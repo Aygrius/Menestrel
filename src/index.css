@@ -20945,3 +20945,15 @@ html, body,
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ══ O ESCOLHIDO NA ALTURA DO CAMPO (28/11/2026) ════════════════════════════
+   Usuário: "onde há um ataque ou magia para selecionar, após selecionar, o
+   campo fica menor. Por exemplo, em editar criatura, no campo Ataque, a Garra
+   selecionada fica menor em relação aos outros campos." A etiqueta media 32px
+   ao lado da busca de 40px. Agora tem a altura de todo campo (--campo-h), e o
+   X cresce junto para continuar fácil de acertar. Vale para Ataque,
+   Equipamento, Magias, Técnicas e Habilidades dos editores. */
+#root .menestrel-ui .catalogo-lista-chip {
+  height: var(--campo-h); padding: 0 8px 0 14px; gap: 6px;
+}
+#root .menestrel-ui .catalogo-lista-chip-x { width: 24px; height: 24px; font-size: var(--fs-sm); }

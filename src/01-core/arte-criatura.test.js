@@ -78,3 +78,13 @@ describe('animais, parcela 2 (28/11/2026)', () => {
     expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo })).toBe('/criaturas/' + arq + '.webp');
   });
 });
+
+describe('místicos, parcela 1 (28/11/2026)', () => {
+  it.each([
+    ['Basilisco', 'basilisco'], ['Centauro', 'centauro'], ['Ciclope', 'ciclope'], ['Duende', 'duende'],
+    ['Ent', 'ent'], ['Esfinge', 'esfinge'], ['Estátua Animada', 'estatua_animada'], ['Fada', 'fada'],
+    ['Fênix', 'fenix'], ['Feratus', 'feratus'],
+  ])('%s → %s', (nome, arq) => {
+    expect(arteDaCriatura({ nome, tipo: 'Místico', subtipo: nome })).toBe('/criaturas/' + arq + '.webp');
+  });
+});

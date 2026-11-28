@@ -32,6 +32,17 @@ const ARTE_CRIATURA = [
   [/^ogro\b/, 'ogro', 'Ogro (Líder, Rei)'],
   [/^gigante\b/, 'gigante', 'Gigante (da Colina, do Deserto, da Neve)'],
   [/^dragoniano\b/, 'dragoniano', 'Dragoniano (Jovem, Guerreiro, Líder)'],
+  // Místicos, parcela 1 (28/11/2026) — já no quadro inteiro, sem pescoço recortado.
+  [/^basilisco\b/, 'basilisco', 'Basilisco'],
+  [/^centauro\b/, 'centauro', 'Centauro'],
+  [/^ciclope\b/, 'ciclope', 'Ciclope'],
+  [/^duende\b/, 'duende', 'Duende'],
+  [/^ent$/, 'ent', 'Ent'],
+  [/^esfinge\b/, 'esfinge', 'Esfinge'],
+  [/^estatua animada\b/, 'estatua_animada', 'Estátua Animada'],
+  [/^fada\b/, 'fada', 'Fada'],
+  [/^fenix\b/, 'fenix', 'Fênix'],
+  [/^feratus\b/, 'feratus', 'Feratus'],
 ];
 
 /* OS ANIMAIS VÃO PELO SUBTIPO (28/11/2026, usuário: "para todos os tipos de

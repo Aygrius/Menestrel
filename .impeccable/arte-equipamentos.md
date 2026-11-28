@@ -873,3 +873,17 @@ pescoço, a imagem deve ocupar o espaço todo, como foi feito com Gorila". As
 já feitas ficam. Prompt: "head and shoulders filling the entire square frame
 edge to edge, the neck and shoulders continuing past the bottom edge, no
 cut-off neck, no floating head".
+
+## Rostos das criaturas — místicos, parcela 1 (28/11/2026)
+
+Primeira parcela já na regra nova (quadro inteiro, sem pescoço recortado).
+Basilisco, Centauro, Ciclope, Duende, Ent, Esfinge, Estátua Animada, Fada,
+Fênix e Feratus (o Pégaso já tinha). O centauro, enquadrado de ombros, mostra
+só a parte humana.
+
+Próxima parcela: Gárgula, Gênio (Djin, Ifrit), Gnomo, Grifo, Harpia, Laracna,
+Lobisomem, Medusa, Minotauro, Shai-Hulud (Monstro), Quimera, Sereia, Trol,
+Megalodonte (Tubarão), Unicórnio.
+
+Editor: a etiqueta escolhida (Ataque, Equipamento, Magias…) passou a ter a
+altura do campo (--campo-h, 40px) — antes 32px.
