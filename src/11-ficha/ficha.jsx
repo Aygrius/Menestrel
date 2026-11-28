@@ -771,6 +771,57 @@ function FichaMedalhoes({ bars, scope = 'cond', onEdit, en, onHover, onHoverEnd 
   );
 }
 
+/* ── ENERGIAS E CONDIÇÕES VIRARAM CASAS (28/11/2026) ──────────────────────────
+   Usuário: "no card 'Energias' e 'Condições', os ícones tenham a mesma
+   aparência de slot da arma, escudo, etc." — aprovado na prévia "Ficha na tela
+   inteira". Cada medida é uma casa do boneco: a pintura de capa (o mesmo
+   fpItemBgStyle das casas de equipamento), o valor no selo do canto e uma
+   barrinha no pé. Sem borda nenhuma ("Eu não quero borda extra"); a condição
+   em 75% ou mais avisa pelo selo e pela barra em brasa.
+
+   O nome sai da vista e mora no balão, em branco, como nas casas e nos
+   antigos medalhões. O clique é o mesmo de antes (usarAbrirMedida): abre o
+   editor da barra para quem pode editar. FichaGemas e FichaMedalhoes seguem
+   no arquivo — a ficha do companheiro ainda usa as gemas. */
+const COR_ENERGIA = { ef: '#D2513F', eh: '#3FBF72', ka: '#5B7CF0' };
+function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
+  const cond = tipo === 'cond';
+  return (
+    <div className={'fp-casas fp-casas--' + tipo}>
+      {bars.map((b) => {
+        let pct, rotulo, cor, critica = false, vazia = false;
+        if (cond) {
+          pct = Math.max(0, Math.min(100, Math.round(Number(b.val) || 0)));
+          rotulo = pct + '%';
+          critica = pct >= 75;
+          vazia = pct === 0;
+          cor = critica ? 'var(--alerta)' : 'var(--magia, #8F6BE8)';
+        } else {
+          const lo = b.min ?? 0;
+          const neg = lo < 0 && b.val <= 0;
+          pct = neg ? 0 : (b.max > 0 ? Math.max(0, Math.min(100, Math.round((b.val / b.max) * 100))) : 0);
+          rotulo = b.max ? `${b.val}/${b.max}` : String(b.val);
+          critica = neg;
+          cor = COR_ENERGIA[b.key] || 'var(--vivo)';
+        }
+        const soNome = typeof onHover === 'function' ? (e) => onHover(e, { title: b.label, tom: 'branco' }) : undefined;
+        const m = usarAbrirMedida(cond ? { ...b, descVal: pct + '%' } : b, scope, onEdit, soNome, onHoverEnd, en);
+        const arte = cond ? ARTE_COND[b.key] : ARTE_GEMA[b.key];
+        return (
+          <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '') + m.className}
+            style={fpItemBgStyle(arte, vazia)} {...m.props}>
+            {!arte && <i className={'ti ' + (b.icon || 'ti-circle')} aria-hidden="true" />}
+            <span className="fp-casa-n" aria-hidden="true">{rotulo}</span>
+            {pct > 0 && (
+              <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pct + '%', background: cor }} /></span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ============================== [11] Popover de edição de barra ============================== */
 /* Clique numa barra de Vitalidade/Condição abre este popover ancorado:
    ajusta o valor ATUAL (0..max) por slider, SEM tocar no máximo (que é
@@ -5945,6 +5996,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             mas balão pede hover — e quem ganhou uma arma sagrada não sabe
             disso olhando o boneco. */}
         {bonusSag > 0 && <span className="inv-selo-bonus" aria-hidden="true">+{bonusSag}</span>}
+        {/* A BARRA VOLTOU (28/11/2026, usuário: "Mostre a barra de resistência
+            dos itens como você está fazendo nos outros slots"): não a linha
+            branca sobre a pintura, e sim a barrinha do pé, a mesma das
+            Energias e Condições; em brasa com 25% ou menos. */}
+        {filled && resMax > 0 && (
+          <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: resPct + '%', background: resPct <= 25 ? 'var(--alerta)' : 'var(--vivo)' }} /></span>
+        )}
         {/* A BARRA DE RESISTÊNCIA SAIU DO ÍCONE (26/10/2026, pedido do
             usuário: "remova a linha branca que representa a resistência de um
             item do ícone no slot"). O número não se perdeu: está no tooltip da
@@ -5994,7 +6052,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
 
   // As gemas do Resumo (27/10/2026) — ver FichaGemas.
   // Tubos e medalhões sem balão (23/10/2026, pedido do usuário); o valor segue no aria-label.
-  const elVit = <FichaGemas bars={vitBars} scope="vit" onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} en={en} />;
+  // As gemas viraram casas em 28/11/2026 — ver FichaCasas.
+  const elVit = <FichaCasas bars={vitBars} scope="vit" tipo="vit" onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} en={en}
+    onHover={abrirTip} onHoverEnd={fecharTip} />;
 
   // As condições viraram medalhões (23/10/2026): o roxo é o do próprio
   // medalhão, e a régua de cor por condição (corCondicao) deixaram de valer aqui.
@@ -6017,7 +6077,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const elCond = (
     <div className="fp-cond-vit">
       {/* Os medalhões do Resumo (23/10/2026) — ver FichaMedalhoes. */}
-      <FichaMedalhoes bars={condBars} scope="cond" onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} en={en}
+      {/* Os medalhões viraram casas em 28/11/2026 — ver FichaCasas. */}
+      <FichaCasas bars={condBars} scope="cond" tipo="cond" onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} en={en}
         onHover={abrirTip} onHoverEnd={fecharTip} />
       {/* OS STATUS ATIVOS VOLTARAM A TER CASA (26/10/2026). Eles moravam no
           card "Status", que saiu a pedido do usuário — e saíram junto, sem
@@ -6384,6 +6445,18 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
               Canela mostravam a pintura da peça sagrada sem dizer que ela é
               sagrada. O bônus é o da peça que está à vista, que é a primeira
               — a mesma de quem deu a pintura ao botão. */}
+          {/* A resistência da região (28/11/2026): a da peça MAIS GASTA, que é
+              a que pede atenção. */}
+          {(() => {
+            const pcts = ocupantes.map((o) => {
+              const c = catalogoBySlug[o.slug];
+              const d = c ? durabilidadeDaPeca(o, c) : null;
+              return d && d.max > 0 ? Math.round((d.atual / d.max) * 100) : null;
+            }).filter((v) => v != null);
+            if (!pcts.length) return null;
+            const pior = Math.min(...pcts);
+            return <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pior + '%', background: pior <= 25 ? 'var(--alerta)' : 'var(--vivo)' }} /></span>;
+          })()}
           {bonusDoItem(primeiro) > 0 && (
             <span className="inv-selo-bonus" aria-hidden="true">+{bonusDoItem(primeiro)}</span>
           )}
@@ -6391,7 +6464,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       );
     }
     return (
-      <div className="fp3-regiao" key={'reg-' + regiao}>
+      <div className={'fp3-regiao fp3-r-' + regiao} key={'reg-' + regiao}>
         <span className="fp3-qtd" aria-hidden="true">{ocupantes.length}/{casas}</span>
         {corpo}
         {/* O nome sob a casa SAIU (30/10/2026, usuário: "Remova o nome do slot
@@ -6415,7 +6488,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const fpMao = (lado) => {
     const slotMao = lado === 'e' ? 'mao_e' : 'mao_d';
     return (
-      <div className="fp3-mao-grupo" key={'mao-' + lado}>
+      <div className={'fp3-mao-grupo fp3-mao-' + lado} key={'mao-' + lado}>
         <div className="fp3-casa fp3-casa--mao">
           {/* Desenha o lado, abre a região das duas mãos — ver fpSlotTile. */}
           {fpSlotTile(slotMao, ocupanteDefesa(slotMao, 0), 'mao-' + lado, 'mao', regiaoSemNada('mao'))}
@@ -6428,7 +6501,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const equipRow = (
     <div className="fp2-equip-wrap fp2-panel">
       <h3 className="fp-col-tit">{en ? 'Equipment' : 'Equipamentos'}</h3>
-      <div className="fp3-boneco">
+      {/* A DISPOSIÇÃO A (28/11/2026, escolhida na prévia "Ficha na tela
+          inteira"): fp3-boneco--grade põe tudo numa grade 8×4 de casas
+          quadradas — ver "A FICHA NA TELA INTEIRA" no fim do index.css. */}
+      <div className="fp3-boneco fp3-boneco--grade">
         {/* trilho esquerdo: adornos e vestes */}
         <div className="fp3-trilho">
           {['rosto', 'orelha', 'pescoco', 'costas', 'peito', 'dedo', 'pulso', 'alforje'].map(fpRegiao)}
@@ -8097,6 +8173,7 @@ window.MagiaDetalhesModal = MagiaDetalhesModal;
 window.FichaVitBars = FichaVitBars;
 window.FichaGemas = FichaGemas;
 window.FichaMedalhoes = FichaMedalhoes;
+window.FichaCasas = FichaCasas;
 // O editor de barra virou a janela do sistema em 04/11/2026 (BarraAjusteModal).
 window.BarraAjusteModal = BarraAjusteModal;
 /* A regra de quem NÃO tem Karma e a tabela de rótulos narrativos das barras

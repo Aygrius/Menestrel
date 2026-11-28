@@ -20911,3 +20911,128 @@ html, body,
   #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo { width: 40px; padding: 0; justify-content: center; }
   #root .menestrel-ui .mc-sidebar .mc-marca-texto { display: none; }
 }
+
+
+/* ══ A FICHA NA TELA INTEIRA (28/11/2026) ═══════════════════════════════════
+   Usuário: "Nas abas 'Ficha, Identificação, Atividades, etc', eu quero que a
+   gente aproveite melhor o espaço nas laterais, ajustado à tela do navegador,
+   inclusive, subindo o rodapé, e impedindo o uso de barra de rolagem." Com a
+   prévia "Ficha na tela inteira" aprovada e a disposição A escolhida ("Escolha
+   A. Ficou perfeito.").
+
+   · O cartão da Ficha ocupa a coluna do console (a mesma das outras páginas)
+     e a altura da janela: o rodapé (Experiência, Peso) fica sempre à vista e
+     a página não rola. Sem o zoom de 23/10 — quem cresce agora são as casas.
+   · Energias e Condições viram casas (FichaCasas, ficha.jsx), do tamanho que
+     cabe em 4 fileiras na altura da coluna (--fp-casa-med).
+   · O equipamento é uma grade de 8×4 casas quadradas (disposição A): o retrato
+     no meio com a altura toda; arma e escudo em 2×2 embaixo, junto dele; as
+     outras 16 regiões em volta. O lado da casa (--fp-u) é o maior que cabe na
+     largura e na altura do cartão Equipamentos (container query).
+   · Os cartões perdem o fundo claro; os títulos ganham a letra do nome do
+     personagem. Nenhuma casa tem borda ([[casa-sem-borda]]).
+   Abaixo de 1024px (tablet em pé, celular) a ficha segue como era. */
+@media (min-width: 1024px) {
+  /* A largura: a coluna inteira, sem o degrau de zoom. */
+  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha)) { width: var(--mc-coluna); --fp-z: 1; --fp-largura: 100%; }
+  #root .menestrel-ui .mc-content .fp-page.fp-ficha > .fp-card {
+    zoom: 1; --fp-zoom: 1; width: 100%; max-width: 100%; margin-inline: 0;
+  }
+  /* A altura: a da janela, menos a barra do topo e os 20px de cima e de baixo. */
+  #root .menestrel-ui .mc-content .fp-page.fp-ficha:has(.fp2-columns--duas) > .fp-card {
+    height: calc(100dvh - var(--barra-h, 60px) - 40px); min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  #root .menestrel-ui .fp-page.fp-ficha:has(.fp2-columns--duas) > .fp-card > .fp2-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #root .menestrel-ui .fp-page.fp-ficha:has(.fp2-columns--duas) .fp2-frame { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns.fp2-columns--duas {
+    flex: 1 1 auto; min-height: 0; height: auto;
+    grid-template-columns: auto minmax(0, 1fr); grid-template-areas: none; align-items: stretch;
+    container-type: size; container-name: fichacols;
+  }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas > .fp2-col-vit,
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas > .fp2-col-main { min-height: 0; height: 100%; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-vitcond-col { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+
+  /* Os cartões sem o fundo claro; os títulos na letra do nome do personagem. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-panel { background: none; box-shadow: none; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp-col-tit {
+    font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .01em; color: var(--tinta);
+  }
+
+  /* Energias e Condições: a casa mede um quarto da altura da coluna, menos os
+     dois títulos e os respiros dos cartões. */
+  /* A conta mora num FILHO do contêiner: as unidades cq de um elemento falam
+     do contêiner acima dele, nunca dele mesmo. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas > .fp2-col-vit {
+    --fp-casa-med: clamp(56px, calc((100cqh - 190px) / 4), 150px);
+  }
+  #root .menestrel-ui .fp-casas { display: grid; grid-template-columns: repeat(3, var(--fp-casa-med, 88px)); gap: 10px; justify-content: center; }
+  #root .menestrel-ui .fp-casa {
+    position: relative; width: var(--fp-casa-med, 88px); height: var(--fp-casa-med, 88px);
+    border-radius: 6px; background-color: rgb(25, 17, 12); overflow: hidden;
+    box-shadow: inset 0 0 18px -6px rgba(0, 0, 0, .75), 0 8px 18px -12px rgba(0, 0, 0, .85);
+    display: grid; place-items: center; color: var(--tinta-3);
+  }
+  #root .menestrel-ui .fp-casa.is-editable { cursor: pointer; }
+  #root .menestrel-ui .fp-casa.is-editable:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+  #root .menestrel-ui .fp-casa > .ti { font-size: 28px; }
+
+  /* O equipamento: a grade 8×4 da disposição A. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-equip-wrap {
+    height: 100%; min-height: 0; display: flex; flex-direction: column;
+    container-type: size; container-name: equip;
+  }
+  #root .menestrel-ui .fp3-boneco.fp3-boneco--grade {
+    flex: 1 1 auto; min-height: 0; margin: 0; padding: 0;
+    /* O lado da casa sai do cartão Equipamentos (o contêiner "equip"): a
+       largura menos os respiros e 7 vãos, em 8; a altura menos o título,
+       os respiros e 3 vãos, em 4 — o menor dos dois. */
+    --fp-vao: 12px;
+    --fp-u: min(calc((100cqw - 28px - 7 * var(--fp-vao)) / 8), calc((100cqh - 70px - 3 * var(--fp-vao)) / 4));
+    grid-template-columns: repeat(8, var(--fp-u)); grid-template-rows: repeat(4, var(--fp-u));
+    gap: var(--fp-vao); justify-content: space-evenly; align-content: space-evenly;
+  }
+  #root .menestrel-ui .fp3-boneco--grade > .fp3-trilho,
+  #root .menestrel-ui .fp3-boneco--grade > .fp3-maos { display: contents; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-regiao,
+  #root .menestrel-ui .fp3-boneco--grade .fp3-mao-grupo { width: auto; height: auto; min-width: 0; min-height: 0; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-mao-grupo > .fp3-casa { height: 100%; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-retrato { grid-column: 4 / span 2; grid-row: 1 / span 4; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-rosto   { grid-column: 1; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-orelha  { grid-column: 2; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-pescoco { grid-column: 3; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-costas  { grid-column: 1; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-peito   { grid-column: 2; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-dedo    { grid-column: 3; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-pulso   { grid-column: 1; grid-row: 3; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-alforje { grid-column: 1; grid-row: 4; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-mao-e     { grid-column: 2 / span 2; grid-row: 3 / span 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-cabeca  { grid-column: 6; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-ombro   { grid-column: 7; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-dorso   { grid-column: 8; grid-row: 1; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-braco   { grid-column: 6; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-perna   { grid-column: 7; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-canela  { grid-column: 8; grid-row: 2; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-cintura { grid-column: 8; grid-row: 3; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-pe      { grid-column: 8; grid-row: 4; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-mao-d     { grid-column: 6 / span 2; grid-row: 3 / span 2; }
+  /* O selo de ocupação cresce com a casa. */
+  #root .menestrel-ui .fp3-boneco--grade .fp3-qtd { top: 6px; right: 6px; font-size: clamp(10px, calc(var(--fp-u) * .1), 13px); padding: 2px 6px; border: 0; }
+}
+
+/* O selo e a barrinha do pé — os mesmos nas casas de Energias, Condições e
+   equipamento (a barra do equipamento é a resistência da peça). */
+#root .menestrel-ui .fp-casa-n {
+  position: absolute; top: 6px; right: 6px; z-index: 3; pointer-events: none;
+  padding: 2px 6px; border-radius: 999px; background: rgba(18, 13, 6, .88);
+  font: 800 clamp(10px, calc(var(--fp-casa-med, 88px) * .11), 14px) var(--font-body); line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--vivo);
+}
+#root .menestrel-ui .fp-casa.is-vazia .fp-casa-n { color: var(--tinta-2); }
+#root .menestrel-ui .fp-casa.is-critica .fp-casa-n { color: var(--alerta); }
+#root .menestrel-ui .fp-casa-barra {
+  position: absolute; left: 10%; right: 10%; bottom: 8%; z-index: 3; height: 4px; border-radius: 3px;
+  background: rgba(255, 255, 255, .10); overflow: hidden; pointer-events: none;
+}
+#root .menestrel-ui .fp-casa-barra > i { display: block; height: 100%; border-radius: inherit; }
