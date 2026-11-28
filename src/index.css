@@ -21125,13 +21125,18 @@ html, body,
    grupo". PaginaCasas em modo lista (paginas-ficha.jsx): a metade esquerda é
    uma lista em duas colunas, cada grupo com o seu título; a direita, o painel.
    O que não couber na altura rola dentro da lista. */
-#root .menestrel-ui .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+/* Meio a meio também dentro da ficha: lá a regra das páginas de casas
+   (.fp-page.is-inventario .bau-corpo--painel, max-content) dava à lista a largura
+   dos nomes e deixava o painel com um terço. */
+#root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
 #root .menestrel-ui .pc-lista {
-  min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto;
-  column-count: 2; column-gap: 28px; column-fill: balance; align-self: start;
+  min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; align-self: stretch;
   scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
 }
-@media (max-width: 1179px) { #root .menestrel-ui .pc-lista { column-count: 1; } }
+/* As colunas moram na camada de dentro, sem limite de altura: a de fora rola. */
+#root .menestrel-ui .pc-lista-colunas { column-count: 2; column-gap: 28px; column-fill: balance; }
+@media (max-width: 1179px) { #root .menestrel-ui .pc-lista-colunas { column-count: 1; } }
 #root .menestrel-ui .pc-lista-grupo { break-inside: avoid; display: flex; flex-direction: column; margin: 0 0 18px; }
 #root .menestrel-ui .pc-lista-grupo-tit { margin: 0 0 6px; padding: 0 10px; }
 #root .menestrel-ui .pc-linha {
@@ -21151,3 +21156,13 @@ html, body,
 #root .menestrel-ui .pc-linha.is-sel > .pc-casa-marca { color: var(--vivo); }
 #root .menestrel-ui .pc-linha > .pc-casa-ponto { position: static; flex: none; }
 #root .menestrel-ui .pc-lista-vazia { margin: 0; padding: 10px; color: var(--tinta-3); }
+
+/* A lista e o painel das páginas de casas cabem na aba da ficha e rolam por
+   dentro (28/11/2026): a página (.pc-pagina) tem a altura da aba, e o corpo
+   dela fica com o que sobra depois da busca. */
+@media (min-width: 1024px) {
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab > .pc-pagina { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab > .pc-pagina > .bau-corpo { flex: 1 1 auto; min-height: 0; height: auto; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab > .pc-pagina > .bau-corpo.pc-bau--lista { grid-template-rows: minmax(0, 1fr); }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .pc-bau--lista > .pc-lista { max-height: none; height: 100%; }
+}

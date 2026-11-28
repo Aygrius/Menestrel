@@ -179,7 +179,11 @@ function PaginaCasas({
             }} />
         )}
         {modo === 'lista' ? (
-          <div className="pc-lista">
+          /* Duas camadas (28/11/2026, usuário: "Por que não está aparecendo todas as
+             habilidades?"): colunas com altura limitada transbordam para o LADO,
+             em colunas a mais que ficavam cortadas. A de fora rola na vertical; a
+             de dentro só divide em duas colunas. */
+          <div className="pc-lista"><div className="pc-lista-colunas">
             {(() => {
               const grupos = [];
               visiveis.forEach((c) => {
@@ -208,7 +212,7 @@ function PaginaCasas({
                 </section>
               ));
             })()}
-          </div>
+          </div></div>
         ) : (
         <div className="inv-grid-wrap">
           <div ref={setGridEl} className="inv-bag-grid inv-bag-grid--slots" style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
