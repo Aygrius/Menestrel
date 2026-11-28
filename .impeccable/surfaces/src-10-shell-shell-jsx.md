@@ -19,7 +19,7 @@ OWN-WORLD: O couro, ouro e brasa das etapas 1 e 2, evoluído: trilho largo de co
 
 STORY: Quem entra vê de cara em que mesa ou personagem está, chega à Batalha ou à Ficha em um clique, encontra qualquer regra pela busca e sabe sempre onde está.
 
-FIRST VIEWPORT: Desktop: trilho de 232px à esquerda (seletor no topo, destinos com ícone e rótulo, régua, Livro de Regras, conta embaixo); à direita, cabeçalho de página de 72px (trilha pequena acima, título em Cinzel, ações à direita, faixa da cena: data · hora · clima · local) e o conteúdo abaixo. Celular: barra inferior com 4–5 destinos e "Mais".
+FIRST VIEWPORT (revisto em 28/11/2026, pedido do usuário: "o menu lateral esquerdo será um menu no topo"): Desktop: faixa de 60px no topo (marca, seletor da mesa ou do personagem, destinos com ícone e rótulo, "Mais" abaixo de 1280px, busca, sino e conta), na mesma coluna do conteúdo (até 1680px, margens iguais); a Ficha e o Estoque mantêm a largura anterior. A faixa da cena segue no pé do cartão da página. Celular: barra inferior com 4–5 destinos e "Mais".
 
 FORM: Mesa em Sessão (pick do impeccable, escolhida pelo usuário), seed 7dd3056a.
 

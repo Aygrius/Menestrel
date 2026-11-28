@@ -105,7 +105,7 @@ e `inventario-casas` entram por `import` ES de dentro de `inventario-helpers`, e
 | `src/07-inventario/` | Inventário, loja do jogador, bancada de fabricação. |
 | `src/08-personagens/` | Lista de PJs, wizard de criação/evolução, guia das regras. |
 | `src/09-bestiario/` | Catálogo (criaturas, itens, magias, técnicas, habilidades) e seu editor genérico. |
-| `src/10-shell/` | O console: barra lateral, navegação, trilho do topo, relógio da mesa. |
+| `src/10-shell/` | O console: menu no topo, navegação, trilho da cena, relógio da mesa. |
 | `src/11-ficha/` | A ficha do personagem e a do companheiro. |
 | `src/12-batalha/` | O motor de combate e o tabuleiro. |
 | `src/13-diario/` | Diário do jogador, lore da mesa, Jornal de Aventuras. |
@@ -290,9 +290,14 @@ do efeito tem uma fonte e um tamanho (`--fx-texto`); só o tom muda.
 
 ### 10-shell — o console e o relógio
 
-`AdminConsole` monta a barra lateral a partir de `NAV_MESA` (mesa ativa em cima,
-Livro de Regras abaixo da régua) e escolhe a página num `if/else` longo por
-seção. O Mestre navega pela **mesa ativa**; o Jogador, pelo **personagem ativo**.
+`AdminConsole` monta o menu a partir de `NAV_MESA` e escolhe a página num
+`if/else` longo por seção. Desde 28/11/2026 o menu é uma faixa de 60px no
+topo (no computador; no celular segue a folha + barra inferior): marca,
+seletor da mesa/personagem, destinos, "Mais" abaixo de 1280px, busca, sino e
+conta. A faixa e o conteúdo usam a mesma coluna (`--mc-coluna`, até 1680px);
+a Ficha (`.fp-ficha`/`.mc-content--ficha`) e o Estoque mantêm a largura de
+antes. É o DOM da antiga `.mc-sidebar`, reordenado por CSS ("O MENU NO TOPO"
+no fim do `index.css`). O Mestre navega pela **mesa ativa**; o Jogador, pelo **personagem ativo**.
 
 `assinatura.jsx` (17/11/2026) é a janela **Assinatura** do menu da conta: monta o
 BR Code do Pix estático (`payloadPix`, CRC16) para a conta simples (Nobre,

@@ -59,9 +59,9 @@ const zDe = (seletor, { ultimo = true } = {}) => {
 
 describe('o menu lateral fica acima do conteúdo', () => {
   it('a barra tem z-index maior que o do conteúdo que mais sobe', () => {
-    // A barra pelo MENOR dos seus (os dois blocos de menu lateral têm de
-    // vencer); o conteúdo pelo MAIOR, que é quem disputa.
-    const barra = zDe('.mc-sidebar { flex: 0 0 72px');
+    // A faixa do topo (28/11/2026) é o último bloco da .mc-sidebar no arquivo;
+    // o conteúdo, pelo MAIOR dos seus, que é quem disputa.
+    const barra = zDe('#root .menestrel-ui .mc-sidebar {');
     const conteudo = zDe('.mc-main:has(.pjs)', { ultimo: false });
     expect(barra, 'não achei o z-index da barra').toBeTypeOf('number');
     expect(conteudo, 'não achei o z-index do .mc-main:has(.pjs)').toBeTypeOf('number');
@@ -83,11 +83,13 @@ describe('o menu lateral fica acima do conteúdo', () => {
     }
   });
 
-  /* A coluna de amigos é a única que mora na faixa invadida: ela desliza os
-     mesmos 160px que o menu cresce. */
-  it('a coluna de amigos sai da faixa que o menu invade', () => {
-    expect(css).toContain('{ --amg-esq: 240px; }');
-    // 240 > 232, que é onde a barra aberta termina (72 + 160).
-    expect(css).toContain('flex-basis: 232px; margin-right: -160px;');
+  /* O MENU NO TOPO (28/11/2026): a faixa é fixa no alto e não se abre mais
+     por cima da página; o conteúdo começa logo abaixo dela. */
+  it('a faixa do topo é fixa e o conteúdo começa abaixo dela', () => {
+    const i = regras.indexOf('#root .menestrel-ui .mc-sidebar {', regras.indexOf('--barra-h: 60px'));
+    const bloco = regras.slice(i, regras.indexOf('}', i));
+    expect(bloco).toMatch(/position: fixed; top: 0; left: 0; right: 0;/);
+    expect(bloco).toContain('height: var(--barra-h);');
+    expect(regras).toContain('padding-top: var(--barra-h); box-sizing: border-box;');
   });
 });

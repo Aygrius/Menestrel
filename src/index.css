@@ -13094,15 +13094,6 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .cm-nav-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
   display: inline-grid; place-items: center; background: var(--alerta); color: var(--sobre-vivo); font-size: 11px; font-weight: 800;
   font-variant-numeric: lining-nums tabular-nums; }
-/* Menu recolhido (30/10/2026, o sino também do Jogador): só a coluna dos
-   ícones. O contador vira marca no canto do sino, em vez de empurrar a linha. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) .cm-nav-badge {
-    position: absolute; top: 4px; left: calc(50% + 3px); margin: 0;
-    min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px;
-    box-shadow: 0 0 0 2px var(--chao-celula-opaco);
-  }
-}
 
 /* ── MENU LATERAL REDESENHADO (23/10/2026) ───────────────────────────────────
    A busca no livro é um campo de verdade logo abaixo da mesa; o grupo da mesa
@@ -14731,48 +14722,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .part-section-titulo-n { letter-spacing: 0; text-transform: none; font-weight: 700; font-size: 13px; color: var(--tinta-3); font-variant-numeric: lining-nums tabular-nums; }
 #root .menestrel-ui .part-section + .part-section { margin-top: 22px; }
 
-/* QUEM ABRE É `.is-expandida`, E NÃO `:hover` (26/10/2026, pedido do usuário:
-   "quando o menu lateral esquerdo expande, muito facilmente ele se fecha").
-   `:hover` fechava no instante em que o ponteiro saía da caixa — e a caixa é
-   um alvo móvel enquanto a faixa cresce de 72 para 232. A classe vem da
-   intenção de hover do AdminConsole (10-shell/shell.jsx): abre na hora, fecha
-   depois de uma pausa curta, e a volta do ponteiro cancela o fechamento.
-   O `:focus-within` fica como está: teclado não tem deslize para perdoar.
-   Vale para os DOIS blocos abaixo — o de ≥769px e o da faixa larga. */
-/* ══ MENU LATERAL RECOLHIDO, ABRE NO HOVER (23/10/2026) ════════════════════
-   Sempre a coluna dos ícones (72px); com o mouse em cima (ou o foco dentro,
-   ou um menu dele aberto) ele se abre por cima da página — a margem negativa
-   mantém os 72px no fluxo, então o conteúdo não anda. Só no computador: no
-   celular o menu já é uma folha. */
-/* Z-INDEX 65, E NAO 60 (27/10/2026, pedido do usuario: "so consigo clicar
-   no menu quando ele expande, se clicar no icone, e nao no texto [...]
-   inclusive na seta para baixo").
-
-   O menu aberto invade 160px da pagina. `.mc-main` e z-index 1 - mas
-   `.mc-main:has(.pjs)` sobe para 60, o MESMO da barra (o 60 entrou de
-   carona numa regra de margem, la no bloco do .pjs). Empate de z-index se
-   decide pela ordem no DOM, e o conteudo vem depois: ele ficava POR CIMA
-   da tira invadida. Como nao tem fundo ali, o menu continuava VISIVEL e o
-   clique ia parar nele - medido no navegador: no icone o clique chega ao
-   item; no texto e na seta, ao `.mc-main`.
-
-   O menu passa por cima do conteudo por desenho, entao tem de estar acima
-   de QUALQUER camada dele, e nao empatado com uma. 65 deixa folga para as
-   proximas e fica abaixo dos veus fixos (70/71), que sao atravessaveis a
-   clique. Vale para os dois blocos de menu lateral deste arquivo. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar { flex: 0 0 72px; padding-left: 10px; padding-right: 10px; z-index: 65;
-    transition: flex-basis .2s cubic-bezier(.16,1,.3,1), margin-right .2s cubic-bezier(.16,1,.3,1), box-shadow .2s ease; }
-  #root .menestrel-ui .mc-sidebar.is-expandida,
-  #root .menestrel-ui .mc-sidebar:focus-within,
-  #root .menestrel-ui .mc-sidebar.is-menu-aberto { flex-basis: 232px; margin-right: -160px; box-shadow: 16px 0 40px rgba(0,0,0,0.45); }
-  /* recolhido: o nome some da vista, mas segue como nome do botão */
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) :is(.mc-marca-texto, .mc-navitem > span, .mc-navbusca > span, .mc-ident-txt, .mc-user-txt) {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) :is(.mc-nav-secao, .mc-navseta, .mc-navmais, .mc-navbusca kbd, .mc-ident-seta, .mc-user .ti-dots-vertical, .mc-navfilhos) { display: none; }
-  /* os textos não quebram enquanto o menu se abre */
-  #root .menestrel-ui .mc-sidebar :is(.mc-navitem > span, .mc-marca-nome, .mc-ident-nome, .mc-user-name) { white-space: nowrap; }
-}
 
 /* O MEDALHÃO DO ESTÁGIO, REVISTO (23/10/2026): menor e mais para fora do
    canto — cobria um quarto do retrato e o rosto —, ouro chapado com aro da
@@ -14783,28 +14732,6 @@ body { background-color: var(--p-pagina); }
   font: 800 11px/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0;
   color: var(--sobre-vivo); background: var(--vivo);
   box-shadow: 0 0 0 2px var(--chao-celula-opaco);
-}/* ══ MENU LATERAL RECOLHIDO, ABRE NO HOVER (23/10/2026) ════════════════════
-   Sempre a coluna dos ícones (72px); com o mouse em cima (ou o foco dentro,
-   ou um menu dele aberto) ele se abre por cima da página — a margem negativa
-   mantém os 72px no fluxo, então o conteúdo não anda. Só no computador: no
-   celular o menu já é uma folha. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar { flex: 0 0 72px; padding-left: 10px; padding-right: 10px; z-index: 65;
-    transition: flex-basis .2s cubic-bezier(.16,1,.3,1), margin-right .2s cubic-bezier(.16,1,.3,1), box-shadow .2s ease; }
-  #root .menestrel-ui .mc-sidebar.is-expandida,
-  #root .menestrel-ui .mc-sidebar:focus-within,
-  #root .menestrel-ui .mc-sidebar.is-menu-aberto { flex-basis: 232px; margin-right: -160px; padding-left: 12px; padding-right: 12px;
-    background: var(--chao-celula-opaco); box-shadow: 16px 0 40px rgba(0,0,0,0.45); }
-  /* recolhido: o nome some da vista, mas segue como nome do botão */
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) :is(.mc-marca-texto, .mc-navitem > span, .mc-navbusca > span, .mc-ident-txt, .mc-user-txt) {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) :is(.mc-nav-secao, .mc-navseta, .mc-navmais, .mc-navbusca kbd, .mc-ident-seta, .mc-user .ti-dots-vertical, .mc-navfilhos) { display: none; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) :is(.mc-navitem, .mc-navbusca) { justify-content: center; padding-left: 0; padding-right: 0; gap: 0; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) .mc-ident { justify-content: center; padding: 6px; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) .mc-user { justify-content: center; padding-left: 0; padding-right: 0; }
-  #root .menestrel-ui .mc-sidebar:not(.is-expandida):not(:focus-within):not(.is-menu-aberto) .mc-marca { justify-content: center; padding-left: 0; padding-right: 0; }
-  /* os textos não quebram enquanto o menu se abre */
-  #root .menestrel-ui .mc-sidebar :is(.mc-navitem > span, .mc-marca-nome, .mc-ident-nome, .mc-user-name) { white-space: nowrap; }
 }
 
 /* O MEDALHÃO DO ESTÁGIO, REVISTO (23/10/2026): menor e mais para fora do
@@ -14837,20 +14764,6 @@ body { background-color: var(--p-pagina); }
 .menestrel-ui .cm-log-lista.cm-log-lista .cm-msg--destaque .cm-msg-cat { color: var(--vivo); }
 .menestrel-ui .cm-log-lista.cm-log-lista .cm-msg-texto { flex-basis: auto; font-size: 15px; line-height: 1.5; color: var(--tinta); }
 
-/* O MENU LATERAL NÃO ANDA NEM MUDA DE COR AO ABRIR (23/10/2026): "quando eu
-   passo o mouse sob o menu ele desloca levemente, além disso, a cor do fundo
-   muda." O fundo é o mesmo nos dois estados, e cada peça tem o MESMO recuo
-   aberto e fechado — calculado para o ícone ficar no meio da coluna de 72px
-   (52px úteis): item 16px (ícone 19), busca 16px (17 + aro), retrato 7px
-   (36 + aro), conta 10px (foto 32), selo 12px (28). */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar .mc-navitem { padding-left: 16px; padding-right: 10px; }
-  #root .menestrel-ui .mc-sidebar .mc-navitem--filho { padding-left: 16px; } /* 31px da gaveta + 16 = alinhado ao nome do pai */
-  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo { padding-left: 16px; }
-  #root .menestrel-ui .mc-sidebar .mc-ident { padding-left: 7px; }
-  #root .menestrel-ui .mc-sidebar .mc-user { padding-left: 10px; }
-  #root .menestrel-ui .mc-sidebar .mc-marca { padding-left: 12px; padding-right: 12px; }
-}
 
 /* O MENU DA CONTA no padrão dos outros menus (23/10/2026): o mesmo fundo,
    aro e sombra do seletor de personagem/mesa — era #261F17 com aro dourado. */
@@ -14916,20 +14829,6 @@ body { background-color: var(--p-pagina); }
 @media (min-width: 1900px) and (min-height: 1150px) {
   #root .menestrel-ui .fp-page:has(.fp2-columns) > .fp-card { zoom: 1.35; --fp-zoom: 1.35; max-width: calc(100% / 1.35); }
 }
-/* Alturas fixas no menu lateral (23/10/2026): o texto que aparece no hover
-   (o nome "Menestrel", o nome do personagem) crescia o topo e o seletor em
-   4px e 2px, e os itens abaixo desciam. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar .mc-marca { height: 48px; box-sizing: border-box; }
-  #root .menestrel-ui .mc-sidebar .mc-ident { height: 54px; min-height: 54px; box-sizing: border-box; }
-  #root .menestrel-ui .mc-sidebar .mc-marca-nome,
-  #root .menestrel-ui .mc-sidebar .mc-ident-nome { line-height: 1.2; }
-}
-
-/* A BORDA DO MENU LATERAL (23/10/2026): era a única ainda translúcida —
-   rgba(bronze, .20) —, então a cor mudava conforme o fundo atrás dela e nunca
-   batia com a dos cartões, trilhos e campos (--regua-forte, sólida). */
-#root .menestrel-ui .mc-sidebar { border-right: 1px solid var(--regua-forte); }
 
 /* ══ UMA BORDA SÓ (23/10/2026) ═══════════════════════════════════════════
    "Algumas bordas são mais claras ou mais opacas que outras, eu quero
@@ -16196,37 +16095,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .fp-animais-parte { padding: 4px 0 0; }
 
 
-/* ── A COLUNA DE AMIGOS SAI DA FRENTE DO MENU (27/10/2026) ──────────────────
-   "Quando eu passo o mouse sob os ícones do menu lateral à esquerda, ele
-   expande, depois quando eu passo o mouse sob o texto, eu só consigo clicar
-   no menu quando o mouse está sob o ícone e não sob o texto."
-
-   Os dois estavam certos sozinhos e errados juntos. O menu recolhido mede
-   72px e, aberto, cresce para 232 POR CIMA da página (margem negativa, para o
-   conteúdo não andar). Os cards de amigos moram em `left: 80px` — logo à
-   direita da coluna de ícones, ou seja, exatamente na faixa que o menu passa
-   a ocupar. E `.amg-root` é z-index 71 contra os 60 da barra, com
-   `pointer-events: auto` nos cards: eles ficam por cima e comem o clique.
-
-   Medido no navegador, sobre um item de menu aberto: no ícone o clique chega
-   ao item; a 110px do início dele chega ao `.amg-amigo`; passados os 132px do
-   card, volta ao item. Era essa faixa morta no meio do texto.
-
-   O menu é a navegação principal e tem de ganhar. Em vez de apagar os amigos
-   (eles são o alvo do arraste de item do inventário), a coluna DESLIZA os
-   mesmos 160px que o menu cresce, no mesmo tempo e na mesma curva: as duas
-   coisas se movem como uma só, e os cards seguem clicáveis ao lado do menu
-   aberto. Abaixo de 769px não há o que resolver — lá o menu é uma folha. */
-@media (min-width: 769px) {
-  .menestrel-ui.amg-root .amg-fab,
-  .menestrel-ui.amg-root .amg-amigo,
-  .menestrel-ui.amg-root .amg-panel {
-    transition: left .2s cubic-bezier(.16,1,.3,1);
-  }
-  #root:has(.mc-sidebar.is-expandida) .menestrel-ui.amg-root,
-  #root:has(.mc-sidebar:focus-within) .menestrel-ui.amg-root,
-  #root:has(.mc-sidebar.is-menu-aberto) .menestrel-ui.amg-root { --amg-esq: 240px; }
-}
 
 /* ── A CASA DO PAINEL É A CASA DA GRADE (27/10/2026) ────────────────────────
    "No card de visualização de item na loja/inventário, o tamanho do slot deve
@@ -19630,26 +19498,6 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .estoque-sim-nao-op.cfg-fonte-spectral { font-family: "Spectral SC", Georgia, serif; font-size: 15px; }
 #root .menestrel-ui .estoque-sim-nao-op.cfg-fonte-goudy { font-family: "Goudy Mediaeval", Georgia, serif; font-size: 17px; }
 
-/* ── O MENU LATERAL SEMPRE RECOLHIDO (15/11/2026) ─────────────────────────────
-   Usuário: "O menu lateral esquerdo não vai expandir mais, ele ficará sempre
-   retraído." No computador, a coluna dos ícones (72px) em qualquer estado —
-   nem o hover (o AdminConsole não abre mais), nem o foco, nem um menu aberto a
-   alargam. Os nomes seguem como nome dos botões (leitor de tela) e no balão.
-   O menu da mesa abre ao lado da coluna (.mc-ident-menu--solto, portal). */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar:is(.is-expandida, :focus-within, .is-menu-aberto) {
-    flex-basis: 72px; margin-right: 0; padding-left: 10px; padding-right: 10px;
-    background: var(--pg-fundo); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;   /* o fundo sólido de 08/11 — o véu deixava o menu transparente */
-  }
-  #root .menestrel-ui .mc-sidebar :is(.mc-marca-texto, .mc-navitem > span, .mc-navbusca > span, .mc-ident-txt, .mc-user-txt) {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
-  #root .menestrel-ui .mc-sidebar :is(.mc-nav-secao, .mc-navseta, .mc-navmais, .mc-navbusca kbd, .mc-ident-seta, .mc-user .ti-dots-vertical, .mc-navfilhos) { display: none; }
-  #root .menestrel-ui .mc-sidebar :is(.mc-navitem, .mc-navbusca) { justify-content: center; padding-left: 0; padding-right: 0; gap: 0; }
-  #root .menestrel-ui .mc-sidebar .mc-ident { justify-content: center; padding: 6px; }
-  #root .menestrel-ui .mc-sidebar .mc-user { justify-content: center; padding-left: 0; padding-right: 0; }
-  #root .menestrel-ui .mc-sidebar .mc-marca { justify-content: center; padding-left: 0; padding-right: 0; }
-}
 #root .menestrel-ui.mc-ident-menu--solto {
   z-index: 90; width: 260px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 10px;
@@ -19689,20 +19537,6 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 }
 #root .menestrel-ui :is(.cartoes-barra .best-header-acoes, .mc-acoes-ficha, .fp-abas-trilho, .cdj-trilho, .mp-grupo, .mp-escala, .wiz-fases, .estoque-sim-nao, .fp3-rodape-trilho) { border-color: transparent; }
 
-/* ── O MENU LATERAL EM CÍRCULOS (16/11/2026) ──────────────────────────────────
-   Usuário: "Os botões do menu esquerdo devem ser círculos perfeitos." Na
-   coluna sempre recolhida, cada botão é um quadrado de lado fixo com raio de
-   metade: 44px os destinos, o Buscar e a conta; 52px o seletor de mesa, que
-   leva o retrato. Centrados na coluna. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar :is(.mc-navitem, .mc-navbusca, .mc-user) {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; gap: 0; flex: none; align-self: center;
-    justify-content: center; border-radius: 50%;
-  }
-  #root .menestrel-ui .mc-sidebar .mc-ident { width: 52px; height: 52px; min-height: 52px; padding: 0; align-self: center; justify-content: center; border-radius: 50%; }
-  #root .menestrel-ui .mc-sidebar .mc-nav { align-items: center; }
-  #root .menestrel-ui .mc-sidebar :is(.mc-nav, .mc-navbusca, .mc-ident, .mc-user)[data-lamina]::before { border-radius: 50%; }
-}
 
 /* A paginação com a lâmina (16/11/2026, usuário: "Aplique o efeito de brilho
    nos botões de navegação das páginas"): a luz desliza entre ‹ 1 2 3 › e
@@ -19712,16 +19546,6 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui [data-lamina] .best-page-btn:not(:disabled):hover,
 #root .menestrel-ui [data-lamina] .best-page-btn.is-active { background: transparent; color: var(--tinta); box-shadow: none; border-color: transparent; }
 
-/* ── O MENU LATERAL, ACERTOS (16/11/2026) ──────────────────────────────────────
-   Usuário: "O botão de selecionar aventura não está redondo e está com borda,
-   o botão de ctrl + k também está com borda, e ele se mexe quando eu clico no
-   botão de selecionar aventuras." Sem borda nos dois; o brasão da mesa e a
-   foto da conta, redondos e sem aro. E o Buscar não anda: com o menu da mesa
-   aberto (:focus-within), uma regra antiga devolvia o recuo de 16px à
-   esquerda — aqui o recuo é zero em qualquer estado. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar.mc-sidebar :is(.mc-navitem, .mc-navbusca.mc-navbusca--topo, .mc-user, .mc-ident) { padding: 0; }
-}
 #root .menestrel-ui .mc-sidebar :is(.mc-ident, .mc-navbusca) { border-color: transparent; }
 #root .menestrel-ui .mc-sidebar .mc-ident-brasao { border-radius: 50%; }
 #root .menestrel-ui .mc-sidebar .mc-user :is(img, .mc-user-avatar, .mc-user-foto) { border-color: transparent; }
@@ -19964,18 +19788,6 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 }
 #root .menestrel-ui .estoque-sim-nao-op:not(.is-on):not(:disabled):hover { background: rgba(var(--bronze-rgb), 0.16); color: var(--tinta); }
 
-/* ── O SELETOR DE MESA COM UM CÍRCULO SÓ (16/11/2026) ───────────────────────────
-   Usuário: "No seletor de aventura, remova o segundo círculo, deixe
-   padronizado como é nos outros menus." Era um círculo de 52px com chão,
-   e dentro dele o brasão, outro círculo. Agora o botão é como os itens do
-   menu — 44px, sem chão — e o brasão o preenche; a luz é a lâmina. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar .mc-ident { width: 44px; height: 44px; min-height: 44px; background: transparent; }
-  #root .menestrel-ui .mc-sidebar .mc-ident:hover,
-  #root .menestrel-ui .mc-ident[data-lamina]:hover { background: transparent; }
-  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-retrato,
-  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-retrato .mc-ident-brasao { width: 36px; height: 36px; }
-}
 
 /* ── O FÓRUM: LISTAS MAIS ELEGANTES (16/11/2026) ────────────────────────────────
    Usuário, das cinco sugestões: "Pode fazer os 5 itens." (1) o ícone da sala
@@ -20041,21 +19853,6 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .inicio-reacao.is-on .ti,
 #root .menestrel-ui .inicio-reacao--nao_gostei.is-on .ti { color: var(--vivo); }
 
-/* O seletor de mesa no eixo da coluna (16/11/2026, "O ícone de selecionar mesa
-   não está centralizado como os demais"): o invólucro dele não é flex, e o
-   botão de 44px encostava à esquerda. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar .mc-ident-wrap { display: flex; justify-content: center; }
-}
-/* (16/11/2026, "e está com um círculo mais claro ainda") O brasão sem o véu de
-   ouro: só a inicial ou o ícone em ouro, como os ícones dos outros itens do
-   menu; com foto de personagem, a foto preenche o círculo. Centrado no botão. */
-@media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar .mc-ident { justify-content: center; align-items: center; gap: 0; }
-  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-brasao { background: transparent; }
-  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-brasao .ti { font-size: 19px; }
-  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-retrato { margin: 0 auto; }
-}
 
 /* ── SEM BORDA NOS CARTÕES DA FICHA (16/11/2026) ────────────────────────────────
    Usuário: "Remova a borda dos cards da ficha, identificação, inventário, etc."
@@ -20957,3 +20754,148 @@ html, body,
   height: var(--campo-h); padding: 0 8px 0 14px; gap: 6px;
 }
 #root .menestrel-ui .catalogo-lista-chip-x { width: 24px; height: 24px; font-size: var(--fs-sm); }
+
+
+/* ══ O MENU NO TOPO (28/11/2026) ════════════════════════════════════════════
+   Usuário: "o menu lateral esquerdo será um menu no topo, e todo o conteúdo
+   do sistema será centralizado de forma igual, dessa forma, quero aproveitar
+   melhor toda a tela, fazendo o conteúdo ocupar mais as laterais" — aprovado
+   na prévia (artifact "Menu no topo"), com uma condição: "não quero que a
+   ficha e os slots mudem".
+
+   No computador (769px para cima) a .mc-sidebar deixa de ser a coluna de 72px
+   e vira uma faixa de 60px fixa no alto: a marca, o seletor da mesa (ou do
+   personagem), os destinos com ícone e nome, e à direita a busca, o sino e a
+   conta. A faixa e o conteúdo usam a MESMA coluna (--mc-coluna): a tela
+   inteira menos 24px de cada lado, até 1680px, igual em todas as páginas.
+
+   A exceção é a Ficha (todas as páginas dela, .fp-ficha, ficha.jsx) e o
+   Estoque do Mestre, que é a grade de casas do baú: mantêm a coluna de antes
+   (1060px, ou 1440px de 1600px para cima) e o mesmo --fp-largura — nada muda
+   de tamanho nelas.
+
+   Abaixo de 1280px os últimos destinos vão para o "Mais" da própria faixa
+   (.mc-mais-topo): só ícones seria voltar ao que a crítica de 22/10 recusou.
+   O celular (até 768px) segue como era: a folha e a barra inferior. */
+@media (min-width: 769px) {
+  #root .menestrel-ui.mc-root {
+    --barra-h: 60px;
+    --mc-coluna: min(1680px, calc(100% - 48px));
+    padding-top: var(--barra-h); box-sizing: border-box;
+  }
+  #root .menestrel-ui.mc-root:has(.batalha-mesa),
+  #root .menestrel-ui.mc-root:has(.mp-pagina.mp-cheia) { padding-top: 0; }
+
+  /* A faixa. */
+  #root .menestrel-ui .mc-sidebar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 65;
+    height: var(--barra-h); width: auto; flex: none; margin: 0;
+    display: flex; flex-direction: row; align-items: center; gap: 4px;
+    padding: 0 max(24px, calc((100% - 1680px) / 2));
+    overflow: visible; box-sizing: border-box;
+    border-right: 0; border-bottom: 1px solid var(--regua-forte);
+    background: var(--pg-fundo); box-shadow: none; transition: none;
+  }
+  #root .menestrel-ui .mc-sidebar > .mc-marca { order: 1; }
+  #root .menestrel-ui .mc-sidebar > .mc-ident-wrap { order: 2; }
+  #root .menestrel-ui .mc-sidebar > .mc-nav { order: 3; }
+  #root .menestrel-ui .mc-sidebar > .mc-mais-topo { order: 4; }
+  #root .menestrel-ui .mc-sidebar > .mc-navbusca { order: 5; }
+  #root .menestrel-ui .mc-sidebar > .mc-sino-lateral { order: 6; }
+  #root .menestrel-ui .mc-sidebar > .mc-user-wrap { order: 7; }
+
+  /* A marca: o selo e o nome, que levam à tela principal. */
+  #root .menestrel-ui .mc-sidebar .mc-marca { height: auto; padding: 0; margin-right: 12px; flex: none; }
+  #root .menestrel-ui .mc-sidebar .mc-marca-nome { font-size: var(--fs-titulo); white-space: nowrap; }
+  #root .menestrel-ui .mc-navfechar { display: none; }
+
+  /* O seletor: o brasão (ou o retrato do personagem), o nome e a seta. */
+  #root .menestrel-ui .mc-sidebar .mc-ident-wrap { margin: 0 12px 0 0; flex: 0 1 auto; min-width: 0; }
+  #root .menestrel-ui .mc-sidebar .mc-ident {
+    width: auto; max-width: 240px; height: 44px; min-height: 44px; padding: 0 12px 0 4px; gap: 9px;
+    border-radius: 999px; border-color: transparent; background: transparent;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-ident:hover { background: var(--chao-celula); }
+  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-retrato,
+  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-brasao { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; }
+  #root .menestrel-ui .mc-sidebar .mc-ident-nome {
+    display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: var(--fs-md); line-height: 1.2;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-ident-seta { flex: none; }
+
+  /* Os destinos: ícone e nome numa pílula; o aceso em ouro. */
+  #root .menestrel-ui .mc-sidebar .mc-nav {
+    flex: 0 1 auto; flex-direction: row; align-items: center; gap: 2px;
+    width: auto; min-width: 0; height: 44px; overflow: visible;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navitem {
+    width: auto; height: 44px; min-height: 44px; flex: none; gap: 8px; padding: 0 14px;
+    border-radius: 999px; font-size: var(--fs-md); font-weight: 600;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navitem.is-active { color: var(--vivo); box-shadow: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navitem.is-active::before { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navitem > i { font-size: 19px; }
+
+  /* À direita: a busca, o sino e a conta. */
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo {
+    width: auto; height: 40px; margin: 0 4px 0 auto; padding: 0 8px 0 12px; flex: none;
+    border-radius: 999px;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral { flex: none; }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav {
+    width: 44px; padding: 0; justify-content: center; gap: 0;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav-badge {
+    position: absolute; top: 4px; left: calc(50% + 3px); margin: 0;
+    min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px;
+    box-shadow: 0 0 0 2px var(--pg-fundo);
+  }
+  #root .menestrel-ui .mc-sidebar .mc-user-wrap { flex: none; margin: 0; padding: 0; border-top: 0; }
+  #root .menestrel-ui .mc-sidebar .mc-user {
+    width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0; gap: 0;
+    justify-content: center; border-top: 0; border-radius: 50%;
+  }
+  #root .menestrel-ui .mc-sidebar :is(.mc-user-txt, .mc-user .ti-dots-vertical) { display: none; }
+
+  /* O "Mais": escondido enquanto tudo cabe. */
+  #root .menestrel-ui .mc-mais-topo { display: none; position: relative; flex: none; }
+  #root .menestrel-ui .mc-mais-topo-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 80; min-width: 220px;
+    display: flex; flex-direction: column; gap: 2px; padding: 6px;
+    background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+  }
+  #root .menestrel-ui .mc-mais-topo-menu .mc-navitem { width: 100%; height: 40px; min-height: 40px; border-radius: 8px; justify-content: flex-start; }
+
+  /* O cabeçalho antigo (só uma faixa vazia desde 23/10) sai; a faixa da cena,
+     quando fica no alto, desce para baixo da barra. */
+  #root .menestrel-ui .mc-topo { display: none; }
+  #root .menestrel-ui .cdj-root:not(.cdj-root--rodape) { top: calc(var(--barra-h, 60px) + 19px); }
+
+  /* A coluna: a mesma em todas as páginas... */
+  #root .menestrel-ui .mc-content { width: var(--mc-coluna); }
+  /* ...menos na Ficha e no Estoque, que ficam do tamanho de antes. */
+  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina)) { width: min(1060px, calc(100% - 48px)); }
+
+  /* Os cards de amigos descem para baixo da barra, rentes à margem. */
+  #root .menestrel-ui.amg-root { --amg-esq: 16px; --amg-topo: calc(60px + 16px); }
+}
+@media (min-width: 1600px) {
+  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina)) { width: min(1440px, calc(100% - 64px)); }
+  /* As outras páginas ocupam a coluna inteira; a Ficha e o Estoque seguem
+     com a largura do baú ou da Ficha no zoom, como antes. */
+  #root .menestrel-ui .mc-content:not(:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina))) { --fp-largura: 100%; }
+}
+/* O "Mais" na tela estreita do computador: os destinos que não cabem. */
+@media (min-width: 769px) and (max-width: 1279px) {
+  #root .menestrel-ui .mc-mais-topo { display: block; }
+  #root .menestrel-ui .mc-sidebar .mc-nav > .mc-navitem:nth-child(n+4) { display: none; }
+  #root .menestrel-ui .mc-mais-topo-menu > .mc-navitem:nth-child(-n+3) { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo > :is(span, kbd) { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo { width: 40px; padding: 0; justify-content: center; }
+  #root .menestrel-ui .mc-sidebar .mc-marca-texto { display: none; }
+}

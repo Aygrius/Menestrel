@@ -851,7 +851,11 @@ function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, prof
       const el = anchorRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      setPos({ left: r.left, bottom: window.innerHeight - r.top + 8 });
+      /* No topo (28/11/2026, o menu no topo) a conta abre para baixo, rente à
+         borda direita do avatar; na folha do celular, ela segue no pé e abre
+         para cima. */
+      if (r.top < window.innerHeight / 2) setPos({ right: window.innerWidth - r.right, top: r.bottom + 8 });
+      else setPos({ left: r.left, bottom: window.innerHeight - r.top + 8 });
     };
     updatePos();
 
@@ -894,7 +898,7 @@ function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, prof
       // inteiro ao clicar em "Perfil"/"Idioma". Conter o clique na raiz do menu impede esse vazamento;
       // os onClick internos (que já dispararam antes na fase de bubble) seguem funcionando normalmente.
       onClick={(e) => e.stopPropagation()}
-      style={{ position: 'fixed', left: pos.left, bottom: pos.bottom, zIndex: 1000 }}
+      style={{ position: 'fixed', left: pos.left, right: pos.right, top: pos.top, bottom: pos.bottom, zIndex: 1000 }}
     >
       {/* ── Cabeçalho: avatar + nome/email ── */}
       <div className="mc-um-header">
@@ -4658,11 +4662,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   // As telas em que uma ficha pode estar aberta (o trilho de baixo dela leva a data).
   const fichaNaTela = profile === 'master' ? currentId === 'personagens_m' : ['ficha', 'inventario', 'loja', 'personagens_j'].includes(currentId);
   const sectionMeta = ac.sections[current.id] || { label: current.id };
-  /* Seções sem o teto de 860px. Lugares/NPCs/Memórias entraram em 12/09/2026:
-     viraram a mesma tabela de Itens e Magias, mas ficaram fora desta lista e a
-     tabela saía mais estreita que a das outras ("a largura da tabela em
-     lugares, npcs está menor que em itens, magias" — usuário). */
-  const isWide = ['criaturas', 'magias', 'habilidades', 'tecnicas', 'itens', 'itens_campanha', 'lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos', 'mapa', 'forum', 'memorias', 'personagens_j', 'personagens_m', 'historias', 'convites', 'aventuras', 'guia_personagem', 'cena', 'batalha', 'loja_mesa', 'jogadores', 'ficha', 'inventario', 'loja'].includes(current.id);
+  /* O TETO DE 860px SAIU (28/11/2026, com o menu no topo: "todo o conteúdo
+     do sistema será centralizado de forma igual"). Toda seção usa a mesma
+     coluna do .mc-content (index.css, "O MENU NO TOPO"). */
 
   // ── Modal de convite (botão "Convites" na sidebar) ───────────
   const [conviteModalAberto, setConviteModalAberto] = useState(false);
@@ -4981,7 +4983,11 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   // 232px com rótulos desde 22/10/2026 (Mesa em Sessão) — ver o comentário acima,
   // que registra a decisão anterior (64px só de ícones) e por que mudou.
   // A coluna recolhida (23/10/2026): o menu abre por cima, a página não anda.
-  const SIDEBAR_LARGURA = 72;
+  /* O MENU NO TOPO (28/11/2026, usuário: "o menu lateral esquerdo será um
+     menu no topo, e todo o conteúdo do sistema será centralizado de forma
+     igual"). Não há mais coluna à esquerda: nada desconta largura dela — a
+     faixa da cena, os avisos do sino e as janelas centram na tela inteira. */
+  const SIDEBAR_LARGURA = 0;
 
   /* A LUZ DO FUNDO SEGUE O RELÓGIO DA MESA (20/09/2026). Quem carrega e assina
      `historias.data_jogo_atual` é o CardDataJogoAtual, lá embaixo na barra do
@@ -5061,6 +5067,17 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const [navExpandida, setNavExpandida] = useState(false);
   const fecharNavRef = React.useRef(null);
   const sidebarRef = React.useRef(null);
+  // O "Mais" da barra do topo (28/11/2026): fecha no clique fora e no Esc.
+  const [maisTopoAberto, setMaisTopoAberto] = useState(false);
+  const maisTopoRef = React.useRef(null);
+  useEffect(() => {
+    if (!maisTopoAberto) return undefined;
+    const fora = (e) => { if (maisTopoRef.current && !maisTopoRef.current.contains(e.target)) setMaisTopoAberto(false); };
+    const esc = (e) => { if (e.key === 'Escape') setMaisTopoAberto(false); };
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc); };
+  }, [maisTopoAberto]);
   const abrirNavLateral = () => {
     if (fecharNavRef.current) { clearTimeout(fecharNavRef.current); fecharNavRef.current = null; }
     setNavExpandida(true);
@@ -5573,10 +5590,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             {identAberto && (() => {
               const solto = typeof window !== 'undefined' && window.innerWidth > 768 && identRef.current;
               const r = solto ? identRef.current.getBoundingClientRect() : null;
-              const fx = solto && sidebarRef.current ? sidebarRef.current.getBoundingClientRect().right : (r ? r.right : 0);
+              /* Com o menu no topo (28/11/2026), o menu da mesa desce do seletor. */
               const menu = (
               <div className={'mc-ident-menu' + (solto ? ' mc-ident-menu--solto menestrel-ui' : '')} role="menu"
-                style={solto ? { position: 'fixed', top: r.top, left: fx + 8 } : undefined}>
+                style={solto ? { position: 'fixed', top: r.bottom + 8, left: r.left } : undefined}>
                 {profile === 'master' ? (
                   <>
                     {(minhasHistorias || []).map((h) => (
@@ -5664,15 +5681,29 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             {/* O rótulo "Personagem"/"Mesa" saiu (23/10/2026): só aparecia com
                 o menu aberto e empurrava os itens para baixo no hover. */}
             {nav.mesa.map(renderNo)}
-            {/* O sino (23/10/2026 no Mestre; 30/10/2026 também no Jogador): a
-                CentralMensagens desenha aqui, e só aqui. */}
-            {mesaAtivaId && (
-              <>
-                <div className="mc-nav-regua" role="separator" />
-                <div id="mc-sino-lateral" className="mc-sino-lateral" />
-              </>
-            )}
           </nav>
+          {/* O "MAIS" DA BARRA DO TOPO (28/11/2026): na tela estreita do
+              computador (tablet deitado, notebook pequeno) os últimos destinos
+              não cabem na faixa e moram aqui. Quais saem é CSS (.mc-mais-topo
+              em index.css): a lista traz todos e esconde os que estão à vista. */}
+          <div className="mc-mais-topo" ref={maisTopoRef}>
+            <button type="button" className="mc-navitem mc-mais-topo-btn" aria-haspopup="menu" aria-expanded={maisTopoAberto}
+              onClick={() => setMaisTopoAberto((v) => !v)}>
+              <i className="ti ti-dots" aria-hidden="true" />
+              <span>{lang === 'en' ? 'More' : 'Mais'}</span>
+            </button>
+            {maisTopoAberto && (
+              /* Os mesmos botões da faixa (renderNo): bloqueio, ícone e aceso
+                 iguais. O clique em qualquer um fecha a lista. */
+              <div className="mc-mais-topo-menu" onClickCapture={() => setMaisTopoAberto(false)}>
+                {nav.mesa.map(renderNo)}
+              </div>
+            )}
+          </div>
+          {/* O sino (23/10/2026 no Mestre; 30/10/2026 também no Jogador): a
+              CentralMensagens desenha aqui, e só aqui. No topo (28/11/2026)
+              ele fica à direita, entre a busca e a conta. */}
+          {mesaAtivaId && <div id="mc-sino-lateral" className="mc-sino-lateral" />}
           {buscaAberta && (
             <BuscaLivro lang={lang} modoJogador={profile === 'player'} onClose={() => setBuscaAberta(false)}
               onEscolher={(r) => {
@@ -5753,7 +5784,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
         </aside>
 
         {/* Tooltip do menu lateral */}
-        <NavTooltip tip={navTip} onEnter={manterNavTip} onLeave={fecharNavTip} />
+        <NavTooltip tip={navTip} onEnter={manterNavTip} onLeave={fecharNavTip} abaixo />
 
         {/* CABEÇALHO DE PÁGINA (22/10/2026): a faixa do topo diz onde se está —
             a trilha (mesa ou personagem, e o grupo) e o título da página. A
@@ -5807,7 +5838,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               120px de vazio debaixo de um cartão que já não cabia na tela do
               notebook: a barra de rolagem que o usuário viu. O valor é o
               mesmo para todo mundo; quem precisa de outro agora consegue. */}
-          <div className="mc-content" style={{ maxWidth: isWide ? 'none' : 860 }}>
+          <div className={'mc-content' + (profile === 'player' && ABAS_DA_FICHA[current.id] ? ' mc-content--ficha' : '')}>
             {/* BARRA DE AÇÕES DA FICHA (22/10/2026): dados, atalhos e amigos
                 entram aqui por portal; vazia, ela some (:empty). Eram botões
                 redondos flutuando nas bordas, por cima do título e da marca. */}

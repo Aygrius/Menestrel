@@ -4561,7 +4561,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const pausado = !!historiaPj?.pausada;
   if (pausado && !isMestre) {
     return (
-      <div className="menestrel-ui fp-page fp-pause-page">
+      <div className="menestrel-ui fp-page fp-ficha fp-pause-page">
         <i className="ti ti-player-pause fp-pause-page-icon" aria-hidden="true" />
         <p className="fp-pause-page-title">
           {en ? 'Story paused' : 'História pausada'}
@@ -7355,7 +7355,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
 
   return (
     <>
-    <div className={'menestrel-ui fp-page' + (fpFull ? ' is-full' : '') + (paginaDeCasas ? ' is-inv is-inventario' : '') + (somenteLeitura ? ' fp-somente-leitura' : '')}>
+    <div className={'menestrel-ui fp-page fp-ficha' + (fpFull ? ' is-full' : '') + (paginaDeCasas ? ' is-inv is-inventario' : '') + (somenteLeitura ? ' fp-somente-leitura' : '')}>
 
       {abasMestreEl}
       {/* O trilho de busca e moedas do Inventário mora fora do painel, logo

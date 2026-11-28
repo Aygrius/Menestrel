@@ -47,8 +47,10 @@ describe('a central de mensagens do Jogador', () => {
     expect(shell).not.toMatch(/useAlvoPortal\('fp-acoes-ficha'\)/);
   });
 
+  /* No menu do topo (28/11/2026) o sino saiu de dentro da lista de destinos:
+     fica à direita da faixa, entre a busca e a conta, sem a régua. */
   it('o lugar do sino no menu existe para os dois papéis', () => {
-    expect(shell).toMatch(/\{mesaAtivaId && \(\r?\n\s*<>\r?\n\s*<div className="mc-nav-regua" role="separator" \/>\r?\n\s*<div id="mc-sino-lateral"/);
+    expect(shell).toContain('{mesaAtivaId && <div id="mc-sino-lateral" className="mc-sino-lateral" />}');
   });
 
   /* Com o menu recolhido, todo `.mc-navitem > span` some (é o nome do item).
