@@ -66,12 +66,14 @@ const secao = (titulo) => [...document.querySelectorAll('.fp-col-title-main')]
   .find((e) => e.textContent === titulo).closest('.fp-info-secao');
 
 describe('FichaInfoView — Identificação sem páginas internas', () => {
-  it('as três colunas, com as seções na ordem pedida', () => {
+  // Quatro colunas desde 28/11/2026 ('Essa página terá 4 colunas, redistribua as informações').
+  it('as quatro colunas, com as seções na ordem pedida', () => {
     montar();
     expect(colunas()).toEqual([
-      ['Identificação', 'Armas'],
+      ['Identificação'],
       ['Caracterizações', 'Atributos'],
-      ['Habilidades Aperfeiçoadas', 'Derivadas', 'Grupo de Armas'],
+      ['Derivadas', 'Armas'],
+      ['Habilidades Aperfeiçoadas', 'Grupo de Armas'],
     ]);
   });
 

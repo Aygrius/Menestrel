@@ -3076,8 +3076,9 @@ function FichaInfoView({
   const secIdentificacao = (
     <SecaoInfo titulo={en ? 'Identification' : 'Identificação'}>
         <>
-          <Row label={en ? 'Name'           : 'Nome'}           value={pj.nome} />
-          <Row label={en ? 'Surname'        : 'Sobrenome'}      value={pj.sobrenome} />
+          {/* Nome e sobrenome numa linha só (28/11/2026, usuário: 'nome vai mostrar
+              "nome + sobrenome" juntos'). */}
+          <Row label={en ? 'Name'           : 'Nome'}           value={[pj.nome, pj.sobrenome].filter(Boolean).join(' ') || null} />
           <Row label={en ? 'Title'          : 'Título'}         value={titulo || null} />
           <Row label={en ? 'Race'           : 'Raça'}           value={pj.raca} />
           {/* Sub-raça: o Jogador só vê quando existe; o Mestre vê sempre,
@@ -3294,10 +3295,17 @@ function FichaInfoView({
     /* `fp-info-uma`: a fila de páginas do personagem. A mesma classe-irmã da
        do bicho (fp-animal-info-uma) divide UMA regra de recuo em index.css —
        é o que impede as duas colunas de divergirem outra vez. */
-    <div className="fp-info-grid fp-info-grid--3 fp-info-uma fp-info-tudo">
-      <div className="fp-col-pad-l">{secIdentificacao}{secArmas}</div>
+    /* QUATRO COLUNAS (28/11/2026, usuário: "Essa página terá 4 colunas,
+       redistribua as informações"), em pesos parecidos:
+         1  Identificação
+         2  Caracterizações · Atributos
+         3  Derivadas · Armas
+         4  Habilidades Aperfeiçoadas · Grupo de Armas */
+    <div className="fp-info-grid fp-info-grid--4 fp-info-grid--3 fp-info-uma fp-info-tudo">
+      <div className="fp-col-pad-l">{secIdentificacao}</div>
       <div>{secCaract}{secAtributos}</div>
-      <div className="fp-col-pad-r">{secAperf}{secDerivadas}{secGrupoArmas}</div>
+      <div>{secDerivadas}{secArmas}</div>
+      <div className="fp-col-pad-r">{secAperf}{secGrupoArmas}</div>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
   );
@@ -7041,6 +7049,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         const nivelPj = doItem ? doItem.nivel : _nivelMag((pjUso.magias || {})[m.key]);
         return {
           key: m.key, nome: m.nome, nivel: nivelPj,
+          // A classe agrupa a lista da página Magias (28/11/2026).
+          classe: m.classe || null,
           // O item que empresta a magia (06/11/2026): a casa e o painel dizem
           // de onde ela vem, e não há o que subir — o nível é do item.
           item: doItem ? doItem.item.nome : null,

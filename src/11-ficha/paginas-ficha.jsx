@@ -62,6 +62,13 @@ function PaginaCasas({
      numa LINHA NOVA da grade: o resto da linha do grupo anterior fica em
      casas vazias. As casas já chegam na ordem dos grupos. */
   grupoDe = null,
+  /* O MODO LISTA (28/11/2026, usuário: "As páginas atividades, habilidades,
+     técnicas e magias vão ser metade card lateral direito com as informações do
+     item selecionado, e à esquerda, duas colunas com a lista dos itens separados
+     por grupo"). Em vez da grade de casas, a metade esquerda é uma lista em duas
+     colunas, com o nome do grupo (grupoDe) abrindo cada bloco; a direita é o
+     painel de sempre. O clique, o leque e o painel não mudam. */
+  modo = 'casas',
 }) {
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
@@ -146,7 +153,7 @@ function PaginaCasas({
   };
 
   return (
-    <div className={'loja pc-pagina ' + classe}>
+    <div className={'loja pc-pagina ' + classe + (modo === 'lista' ? ' pc-modo-lista' : '')}>
       {/* SEM BUSCA NO TRILHO (02/11/2026, usuário: "Remova o botão de buscar
           do trilho superior"): dentro da ficha o trilho é só a navegação. */}
       {!alvoTrilho && trilho}
@@ -156,7 +163,7 @@ function PaginaCasas({
         : <div className="pc-trilho-solto">{noTrilho}</div>)}
       {noPainel && !larga && <div className="pc-painel-topo pc-painel-topo--solto">{noPainel}</div>}
       {(casas || []).length === 0 && !larga && <div className="loja-warn-empty"><span>{vazioTxt}</span></div>}
-      <div className={'bau-corpo loja-bau pc-bau' + (larga ? ' bau-corpo--painel' : '')}>
+      <div className={'bau-corpo loja-bau pc-bau' + (larga ? ' bau-corpo--painel' : '') + (modo === 'lista' ? ' pc-bau--lista' : '')}>
         {lequeC && Leque && (
           <Leque
             acoes={[
@@ -171,6 +178,38 @@ function PaginaCasas({
               else if (onAcao) onAcao(lequeC, a.chave);
             }} />
         )}
+        {modo === 'lista' ? (
+          <div className="pc-lista">
+            {(() => {
+              const grupos = [];
+              visiveis.forEach((c) => {
+                const g = grupoDe ? (grupoDe(c) || '') : '';
+                const ult = grupos[grupos.length - 1];
+                if (ult && ult.g === g) ult.itens.push(c); else grupos.push({ g, itens: [c] });
+              });
+              if (!grupos.length) return <p className="pc-lista-vazia">{vazioTxt}</p>;
+              return grupos.map(({ g, itens }) => (
+                <section key={g || '_'} className="pc-lista-grupo">
+                  {g && <h4 className="mn-rotulo pc-lista-grupo-tit">{g}</h4>}
+                  {itens.map((c) => (
+                    <button key={c.id} type="button" data-casa={c.id}
+                      className={'pc-linha' + (sel === c.id ? ' is-sel' : '')
+                        + (c.apagada ? ' is-apagada' : '') + (c.acesa ? ' is-acesa' : '')
+                        + (leque && leque.id === c.id ? ' inv-card--leque' : '')}
+                      aria-label={c.nome + (c.marca != null ? ' — ' + c.marca : '')}
+                      aria-current={c.acesa ? 'true' : undefined}
+                      aria-haspopup="menu"
+                      onClick={(e) => clicar(c, e.currentTarget)}>
+                      <span className="pc-casa-nome">{c.nome}</span>
+                      {c.acesa && <span className="pc-casa-ponto" aria-hidden="true" />}
+                      {c.marca != null && <span className="pc-casa-marca" aria-hidden="true">{c.marca}</span>}
+                    </button>
+                  ))}
+                </section>
+              ));
+            })()}
+          </div>
+        ) : (
         <div className="inv-grid-wrap">
           <div ref={setGridEl} className="inv-bag-grid inv-bag-grid--slots" style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
             {Array.from({ length: total }, (_, i) => {
@@ -197,6 +236,7 @@ function PaginaCasas({
             })}
           </div>
         </div>
+        )}
         {larga && (
           <aside className="bau-painel loja-painel pc-painel" aria-label={painelRotulo}>
             {noPainel && <div className="pc-painel-topo">{noPainel}</div>}
@@ -259,7 +299,7 @@ function PaginaHabilidades({ lang, habilidades, onRolar, onSubir = null, pontos 
     || String(a.h.grupo || '').localeCompare(String(b.h.grupo || ''), 'pt')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" grupoDe={(c) => c.h.grupo}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" modo="lista" grupoDe={(c) => c.h.grupo}
       buscaRotulo={en ? 'Search skill' : 'Buscar habilidade'}
       painelRotulo={en ? 'Skill' : 'Habilidade'}
       vazioTxt={en ? 'No skills.' : 'Nenhuma habilidade.'}
@@ -334,12 +374,13 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
       icone: <NomeNaCasa nome={t.nome} />,
       marca: t.total != null ? String(t.total) : null,
     };
-  }).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
+  }).sort((a, b) => (a.t.tipo === 'Especializada') - (b.t.tipo === 'Especializada')
+    || String(a.nome).localeCompare(String(b.nome), 'pt'));
   const linhaTexto = (dt, dd) => (dd == null || dd === '' ? null : (
     <div className="mn-janela-linha is-texto"><dt>{dt}</dt><dd>{dd}</dd></div>
   ));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas"
+    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" modo="lista" grupoDe={(c) => c.categoria}
       buscaRotulo={en ? 'Search technique' : 'Buscar técnica'}
       painelRotulo={en ? 'Technique' : 'Técnica'}
       vazioTxt={en ? 'No techniques learned.' : 'Nenhuma técnica aprendida.'}
@@ -377,9 +418,11 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     id: m.key, nome: m.nome, m,
     icone: <NomeNaCasa nome={m.nome} />,
     marca: m.nivel != null ? String(m.nivel) : null,
-  })).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
+    // O grupo da magia na lista: a classe dela (Evocação, Ilusionismo…), ou a do item que a empresta.
+    grupo: m.item ? (en ? 'From items' : 'De itens') : (m.classe || m.colegio || (en ? 'Spells' : 'Magias')),
+  })).sort((a, b) => String(a.grupo).localeCompare(String(b.grupo), 'pt') || String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-magias"
+    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" modo="lista" grupoDe={(c) => c.grupo}
       /* Só o saldo, sem a conta por extenso (07/11/2026, usuário: 'Remova o texto
          "Por estágio: 8 de Mago + 4 de Intelecto = 12..."'). */
       buscaRotulo={en ? 'Search spell' : 'Buscar magia'}
@@ -591,7 +634,7 @@ function PaginaAtividades({
   );
 
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-atividades" selInicial={atual ? atual.id : null}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-atividades" modo="lista" grupoDe={(c) => (c.a.grupo ? (en ? c.a.grupoEn || c.a.grupo : c.a.grupo) : null)} selInicial={atual ? atual.id : null}
       buscaRotulo={en ? 'Search activity' : 'Buscar atividade'}
       painelRotulo={en ? 'Activity' : 'Atividade'}
       vazioTxt={en ? 'No activities.' : 'Nenhuma atividade.'}

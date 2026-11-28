@@ -21113,3 +21113,41 @@ html, body,
    barra da busca, ao lado do +. */
 #root .menestrel-ui .cena-folha-tit.cena-folha-tit--pagina { margin: 8px 0 10px; break-after: avoid; }
 #root .menestrel-ui .best-header-acoes .cena-acao-circulo:disabled { opacity: .45; cursor: default; }
+
+/* A IDENTIFICAÇÃO EM QUATRO COLUNAS (28/11/2026) — ver FichaInfoView. Duas no
+   tablet; uma no celular (a regra de --3 abaixo de 700px continua valendo). */
+@media (min-width: 701px) { #root .menestrel-ui .fp-info-grid.fp-info-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { #root .menestrel-ui .fp-info-grid.fp-info-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+
+/* ══ ATIVIDADES, HABILIDADES, TÉCNICAS E MAGIAS EM LISTA (28/11/2026) ═════════
+   Usuário: "vão ser metade card lateral direito com as informações do item
+   selecionado, e à esquerda, duas colunas com a lista dos itens separados por
+   grupo". PaginaCasas em modo lista (paginas-ficha.jsx): a metade esquerda é
+   uma lista em duas colunas, cada grupo com o seu título; a direita, o painel.
+   O que não couber na altura rola dentro da lista. */
+#root .menestrel-ui .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+#root .menestrel-ui .pc-lista {
+  min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto;
+  column-count: 2; column-gap: 28px; column-fill: balance; align-self: start;
+  scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+}
+@media (max-width: 1179px) { #root .menestrel-ui .pc-lista { column-count: 1; } }
+#root .menestrel-ui .pc-lista-grupo { break-inside: avoid; display: flex; flex-direction: column; margin: 0 0 18px; }
+#root .menestrel-ui .pc-lista-grupo-tit { margin: 0 0 6px; padding: 0 10px; }
+#root .menestrel-ui .pc-linha {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+  padding: 8px 10px; border: 0; border-bottom: 1px solid var(--regua); border-radius: 0; background: none;
+  color: var(--tinta); font: 600 var(--fs-md, 16px) var(--font-body); text-align: left; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+#root .menestrel-ui .pc-linha:hover { background: rgba(var(--tinta-rgb), .05); }
+#root .menestrel-ui .pc-linha:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+#root .menestrel-ui .pc-linha.is-sel { background: var(--vivo-fundo, rgba(230,201,122,.14)); color: var(--vivo); }
+#root .menestrel-ui .pc-linha.is-apagada { color: var(--tinta-3); }
+#root .menestrel-ui .pc-linha > .pc-casa-nome { position: static; flex: 1 1 auto; min-width: 0; font: inherit; color: inherit; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0; background: none; }
+#root .menestrel-ui .pc-linha > .pc-casa-marca { position: static; flex: none; min-width: 28px; padding: 0; background: none; border: 0;
+  text-align: right; font: 700 var(--fs-md, 16px) var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta-2); }
+#root .menestrel-ui .pc-linha.is-sel > .pc-casa-marca { color: var(--vivo); }
+#root .menestrel-ui .pc-linha > .pc-casa-ponto { position: static; flex: none; }
+#root .menestrel-ui .pc-lista-vazia { margin: 0; padding: 10px; color: var(--tinta-3); }

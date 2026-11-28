@@ -35,12 +35,13 @@ const HABS = [
 ];
 
 describe('a moldura é a do Inventário', () => {
-  it('as casas moram na grade de casas do baú', () => {
+  // Desde 28/11/2026 Habilidades, Técnicas, Magias e Atividades são uma lista em duas colunas.
+  it('Habilidades moram na lista, ao lado do painel', () => {
     render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onRolar={() => {}} />);
     expect(casas()).toEqual(['arrombar', 'correr']);
     const casa = document.querySelector('button[data-casa="correr"]');
-    expect(casa.classList.contains('inv-card')).toBe(true);
-    expect(casa.closest('.inv-bag-grid--slots')).toBeTruthy();
+    expect(casa.classList.contains('pc-linha')).toBe(true);
+    expect(casa.closest('.pc-lista')).toBeTruthy();
   });
 });
 
@@ -244,18 +245,15 @@ describe('explicacaoDosPontos refaz a conta com os números do personagem', () =
 /* 08/11/2026: "A ordem que as habilidades aparecem nas casas, deve ser por
    linha e por tipo, por exemplo, habilidades de profissão primeira linha." */
 describe('Habilidades: um grupo por linha, na ordem do jogo', () => {
-  it('Profissional na primeira linha; cada grupo começa numa linha nova', () => {
+  it('Profissional primeiro; cada grupo com o seu título', () => {
     const H = (key, grupo) => ({ key, nome: key, grupo, total: 1 });
     render(<window.PaginaHabilidades lang="pt" habilidades={[
       H('correr', 'Manobra'), H('artesanato', 'Profissional'), H('arrombar', 'Subterfúgio'),
       H('escalar', 'Manobra'), H('agricultura', 'Profissional'),
     ]} onRolar={() => {}} />);
-    const grade = document.querySelector('.inv-bag-grid--slots');
-    const cols = grade.style.gridTemplateColumns.match(/repeat\((\d+)/)[1] * 1;
-    const pos = (k) => [...grade.children].findIndex((el) => el.dataset && el.dataset.casa === k);
     expect(casas()).toEqual(['agricultura', 'artesanato', 'arrombar', 'correr', 'escalar']);
-    expect(pos('agricultura')).toBe(0);
-    expect(pos('arrombar')).toBe(cols);       // Subterfúgio: linha 2
-    expect(pos('correr')).toBe(cols * 2);     // Manobra: linha 3
+    const grupos = [...document.querySelectorAll('.pc-lista-grupo')].map((g) => [
+      g.querySelector('.pc-lista-grupo-tit').textContent, [...g.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
+    expect(grupos).toEqual([['Profissional', ['agricultura', 'artesanato']], ['Subterfúgio', ['arrombar']], ['Manobra', ['correr', 'escalar']]]);
   });
 });
