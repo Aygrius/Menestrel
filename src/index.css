@@ -21036,3 +21036,80 @@ html, body,
   background: rgba(255, 255, 255, .10); overflow: hidden; pointer-events: none;
 }
 #root .menestrel-ui .fp-casa-barra > i { display: block; height: 100%; border-radius: inherit; }
+
+
+/* ══ TODAS AS ABAS DA FICHA NA TELA INTEIRA (28/11/2026) ═════════════════════
+   Usuário: "Você ajudou a aba ficha, mas se esqueceu de ajustar
+   identificação, atividades, etc." A regra da aba Ficha (acima) vale para
+   todas as páginas da ficha: o cartão tem a altura da janela e o rodapé fica
+   à vista. O que não couber rola DENTRO da sua parte (cada coluna da
+   Identificação, o painel do item), nunca a página.
+   · No Inventário e na Loja a grade de 10×8 casas encolhe para caber na
+     altura (o token --inv-casa, que mede tudo do baú, sai da altura da aba —
+     entre 40px e os 78px de sempre). */
+@media (min-width: 1024px) {
+  #root .menestrel-ui .mc-content .fp-page.fp-ficha > .fp-card {
+    height: calc(100dvh - var(--barra-h, 60px) - 40px); min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  #root .menestrel-ui .fp-page.fp-ficha > .fp-card > :is(.fp-card-top, .fp3-pagina-topo, .fp3-rodape-pagina) { flex: none; }
+  #root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab {
+    flex: 1 1 auto; min-height: 0; overflow: hidden;
+    container-type: size; container-name: aba;
+  }
+  #root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab > * { min-height: 0; max-height: 100%; }
+  /* Identificação, Conhecimento, Atividades: cada coluna rola por si. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .fp-info-grid { height: 100%; min-height: 0; align-items: stretch; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .fp-info-grid > * {
+    min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+  }
+  /* Inventário e Loja: as casas do baú cabem na altura da aba. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .inv {
+    --inv-casa: clamp(40px, calc((100cqh - 7 * var(--inv-casa-vao, 6px) - 8px) / 8), 78px);
+    height: 100%; min-height: 0;
+  }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .bau-corpo { height: 100%; min-height: 0; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .bau-painel {
+    min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+  }
+}
+
+/* ── A BARRA DE RESISTÊNCIA NO MESMO LUGAR EM TODA CASA (28/11/2026) ─────────
+   Usuário: "A barra de resistência do escudo e da arma não está alinhada como
+   a dos outros slots." Com recuo em porcentagem, a casa 2×2 da mão punha a
+   barra mais longe da borda que as casas pequenas ao lado. Em pixels, a barra
+   fica à mesma distância do pé em todas — e o pé da mão é o pé da última
+   fileira, então as barras se alinham. */
+#root .menestrel-ui .fp-casa-barra { left: 10px; right: 10px; bottom: 8px; }
+/* O +N da sagração no canto de CIMA, à esquerda (28/11/2026, usuário: "O +5
+   dos itens está em cima da barra, coloque no topo do card à esquerda"): o
+   selo de ocupação mora no da direita. */
+#root .menestrel-ui .fp3-boneco .inv-selo-bonus { top: 6px; left: 6px; right: auto; bottom: auto; z-index: 4; }
+
+/* ── A BUSCA DO TOPO É SÓ UM ÍCONE, COMO O SINO (28/11/2026) ─────────────────
+   Usuário: "O botão de ctrl+k está com dois efeitos. E o botão de ctrl+k será
+   apenas um ícone igual de notificações." Eram dois: a borda que acendia no
+   hover e a lâmina por baixo. Agora é o mesmo círculo de 44px do sino, sem
+   borda, com o fundo do hover dos itens do menu. O nome segue no botão para o
+   leitor de tela, e o Ctrl K continua valendo. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo {
+    width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center;
+    border: 0; border-radius: 50%; background: transparent; color: var(--tinta-2);
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo:is(:hover, :focus-visible) {
+    border: 0; background: rgba(var(--tinta-rgb), 0.06); color: var(--tinta);
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo[data-lamina]::before { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo > kbd { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo .ti { font-size: 19px; color: inherit; }
+}
+
+/* O TÍTULO DO CAPÍTULO NA PÁGINA (28/11/2026): o cabeçalho da folha saiu com a
+   régua dele; o título abre o texto, colado à data. As ações viraram círculos na
+   barra da busca, ao lado do +. */
+#root .menestrel-ui .cena-folha-tit.cena-folha-tit--pagina { margin: 8px 0 10px; break-after: avoid; }
+#root .menestrel-ui .best-header-acoes .cena-acao-circulo:disabled { opacity: .45; cursor: default; }

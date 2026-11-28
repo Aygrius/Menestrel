@@ -5561,20 +5561,25 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               {/* O ESTÁGIO NO RETRATO (23/10/2026): saiu da faixa de experiência
                   da ficha e virou um medalhão de ouro no canto da foto do
                   personagem ativo — lido junto com quem ele é. */}
-              <span className="mc-ident-retrato">
-              {profile === 'player' && pjAtivo && typeof calcEstagio === 'function' && (
-                <span className="mc-ident-estagio" aria-label={(lang === 'en' ? 'Stage ' : 'Estágio ') + calcEstagio(Number(pjAtivo.experiencia) || 0)}>
-                  {calcEstagio(Number(pjAtivo.experiencia) || 0)}
+              {/* SEM O CÍRCULO DA INICIAL NA MESA (28/11/2026, usuário: "Remova o círculo
+                  com a letra inicial do seletor de aventuras"): o Mestre vê só o nome
+                  da mesa. O Jogador segue com o retrato e o estágio do personagem. */}
+              {profile === 'player' && (
+                <span className="mc-ident-retrato">
+                {profile === 'player' && pjAtivo && typeof calcEstagio === 'function' && (
+                  <span className="mc-ident-estagio" aria-label={(lang === 'en' ? 'Stage ' : 'Estágio ') + calcEstagio(Number(pjAtivo.experiencia) || 0)}>
+                    {calcEstagio(Number(pjAtivo.experiencia) || 0)}
+                  </span>
+                )}
+                <span className="mc-ident-brasao" aria-hidden="true">
+                  {profile === 'player' && pjAtivo && pjAtivo.foto_url
+                    ? <img src={pjAtivo.foto_url} alt="" />
+                    : profile === 'player'
+                      ? (nomePersonagem ? nomePersonagem.charAt(0).toUpperCase() : <i className="ti ti-user" />)
+                      : (mesaAtiva ? mesaAtiva.titulo.trim().charAt(0).toUpperCase() : <i className="ti ti-shield" />)}
                 </span>
-              )}
-              <span className="mc-ident-brasao" aria-hidden="true">
-                {profile === 'player' && pjAtivo && pjAtivo.foto_url
-                  ? <img src={pjAtivo.foto_url} alt="" />
-                  : profile === 'player'
-                    ? (nomePersonagem ? nomePersonagem.charAt(0).toUpperCase() : <i className="ti ti-user" />)
-                    : (mesaAtiva ? mesaAtiva.titulo.trim().charAt(0).toUpperCase() : <i className="ti ti-shield" />)}
-              </span>
-              </span>
+                </span>
+                )}
               <span className="mc-ident-txt">
                 <span className="mc-ident-nome">
                   {profile === 'master'

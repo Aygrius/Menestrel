@@ -347,6 +347,10 @@ function ForumView({ lang = 'pt' }) {
     </nav>
   );
 
+  /* NA LISTA DE SALAS, SÓ A BUSCA (28/11/2026, usuário: "Na página 'fórum', o
+     menu 'salas' ainda está aparecendo do lado do botão de busca"). Ali o
+     caminho era um botão só, 'Salas', apontando para a própria página. Dentro
+     de uma sala ele volta: é por ele que se sobe de nível. */
   const Busca = _f('BestBuscaENovo');
   const ac = (typeof ADMIN_COPY !== 'undefined' && (ADMIN_COPY[lang] || ADMIN_COPY.pt)) || {};
   const q = forumSemAcento(query.trim());
@@ -656,8 +660,8 @@ function ForumView({ lang = 'pt' }) {
           <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={setQuery}
             podeCriar={podeCriar} onNovo={onNovo}
             dicaNovo={naRaiz ? (en ? 'New room' : 'Nova sala') : (naSala && papel.ehImperador) ? (en ? 'New topic or room' : 'Novo tópico ou sala') : (en ? 'New topic' : 'Novo tópico')}
-            antes={trilho} />
-        ) : trilho}
+            antes={naRaiz ? null : trilho} />
+        ) : (naRaiz ? null : trilho)}
       </div>
       {menuNovo && (
         <ForumMenuNovo pos={menuNovo} en={en} onClose={() => setMenuNovo(null)}

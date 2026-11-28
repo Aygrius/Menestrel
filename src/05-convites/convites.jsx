@@ -325,17 +325,22 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
                                 usado o banco recusa apagar; o personagem leva o convite
                                 junto (FK com ON DELETE CASCADE). Abre a mesma
                                 confirmação do "Excluir ficha" do leque. */}
-                            <button type="button" className={'convite-cartao-botao is-perigo' + (armada ? ' is-armada' : '')}
-                              disabled={loading}
-                              aria-label={temPj ? (en ? 'Delete sheet' : 'Excluir ficha')
-                                : armada ? (en ? 'Click again to delete' : 'Clique de novo para excluir') : tc.mng.remover}
-                              onClick={() => {
-                                if (temPj) { setLixeira(null); acaoNoPj('excluir', c.personagem_id); return; }
-                                if (armada) { setLixeira(null); excluirConvite(c.id); } else setLixeira(c.id);
-                              }}
-                              onMouseLeave={() => { if (armada) setLixeira(null); }}>
-                              <i className={'ti ' + (armada ? 'ti-trash-x' : 'ti-trash')} aria-hidden="true" />
-                            </button>
+                            {/* SEM A LIXEIRA NO CARTÃO COM PERSONAGEM (28/11/2026, usuário: "Na página
+                                'jogadores', não precisa do botão de excluir no card, pois já está no
+                                leque"). O convite ainda sem ninguém não tem leque: ali ela fica. */}
+                            {!temPj && (
+                              <button type="button" className={'convite-cartao-botao is-perigo' + (armada ? ' is-armada' : '')}
+                                disabled={loading}
+                                aria-label={temPj ? (en ? 'Delete sheet' : 'Excluir ficha')
+                                  : armada ? (en ? 'Click again to delete' : 'Clique de novo para excluir') : tc.mng.remover}
+                                onClick={() => {
+                                  if (temPj) { setLixeira(null); acaoNoPj('excluir', c.personagem_id); return; }
+                                  if (armada) { setLixeira(null); excluirConvite(c.id); } else setLixeira(c.id);
+                                }}
+                                onMouseLeave={() => { if (armada) setLixeira(null); }}>
+                                <i className={'ti ' + (armada ? 'ti-trash-x' : 'ti-trash')} aria-hidden="true" />
+                              </button>
+                              )}
                           </div>
                         </div>
                       </header>

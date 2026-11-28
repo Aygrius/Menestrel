@@ -654,6 +654,27 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     </section>
   );
 
+  /* AS AÇÕES DO CAPÍTULO SÃO CÍRCULOS NA BARRA DA BUSCA (28/11/2026, usuário: "Na
+     página 'cena', os botões inserir imagem, escrever, etc vão ser só um círculo
+     igual 'nova cena'"). O mesmo botão redondo do + (btn-icon best-botao-novo),
+     logo depois dele; o nome mora no balão. */
+  const circulo = (icone, rotulo, onClick, disabled) => (
+    <button type="button" className="btn-icon btn-sm best-botao-novo cena-acao-circulo" aria-label={rotulo}
+      disabled={disabled} onClick={() => { fecharTip(); onClick(); }} {...propsTip(abrirTip, fecharTip, rotulo)}>
+      <i className={'ti ' + icone} aria-hidden="true" />
+    </button>
+  );
+  const acoesDaFolha = folha ? (
+    <>
+      <input ref={imgInputRef} type="file" accept="image/*" hidden onChange={inserirImagem} data-testid="cena-imagem-input" />
+      {circulo('ti-photo', imgEnviando ? (en ? 'Saving…' : 'Salvando…')
+        : imagemDe(folha.c) ? (en ? 'Change image' : 'Trocar imagem') : (en ? 'Insert image' : 'Inserir imagem'),
+        () => imgInputRef.current && imgInputRef.current.click(), imgEnviando || !capId)}
+      {imagemDe(folha.c) && circulo('ti-trash', en ? 'Remove image' : 'Tirar imagem', tirarImagem, imgEnviando)}
+      {circulo('ti-pencil', en ? 'Write' : 'Escrever', onEscrever)}
+    </>
+  ) : null;
+
   return (
     <div className={'pjs cena-cartoes' + (umPorPagina ? ' cena-folhas' : '')}>
       {/* O trilho da página com as páginas da Mesa (Cena, Batalha, Loja) antes
@@ -668,9 +689,12 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             setQuery={(v) => { setBusca(v); setPage(1); setFolhaN(null); setPag(0); }}
             podeCriar={!somenteLeitura}
             onNovo={onNovoCapitulo}
-            dicaNovo={en ? 'New scene' : 'Nova cena'} />
+            dicaNovo={en ? 'New scene' : 'Nova cena'}
+            depois={acoesDaFolha} />
         </div>
       )}
+      {/* Sem a barra da busca (o bestiário não carregou), as ações ficam numa faixa só delas. */}
+      {!BuscaENovo && acoesDaFolha && <div className="cartoes-barra cena-acoes-sem-busca">{acoesDaFolha}</div>}
       {caps.length === 0 ? (
         <div className="best-empty">{somenteLeitura
           ? (en ? 'No chapters yet. The chronicle begins when the Master writes it.' : 'Nenhum capítulo ainda. A crônica começa quando o Mestre escrever.')
@@ -680,36 +704,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
       ) : folha ? (
         <>
           <article className="cena-folha" aria-labelledby="cena-folha-tit">
-            <header className="cena-folha-cab">
-              <div className="cena-folha-id">
-                <h2 id="cena-folha-tit" className="cena-folha-tit">{tituloDe(folha.c)}</h2>
-              </div>
-              {/* AS AÇÕES NUMA PÍLULA DE TRILHO (16/11/2026, usuário: 'Os botões de
-                  navegação em "cena" como "anterior", "próximo", "trocar imagem"
-                  estão com o mesmo tamanho dos botões do trilho? Me parece que não'):
-                  eram btn-ghost soltos (34px sem a casca); agora são as peças do
-                  trilho (.mc-acao) dentro da casca dele, com a lâmina. */}
-              <div className="cena-folha-acoes trilho-solto livro-trilho">
-                <input ref={imgInputRef} type="file" accept="image/*" hidden onChange={inserirImagem}
-                  data-testid="cena-imagem-input" />
-                <button type="button" className="mc-acao" disabled={imgEnviando || !capId}
-                  onClick={() => imgInputRef.current && imgInputRef.current.click()}>
-                  <i className="ti ti-photo" aria-hidden="true" />
-                  <span className="mc-acao-rotulo">{imgEnviando ? (en ? 'Saving…' : 'Salvando…')
-                    : imagemDe(folha.c) ? (en ? 'Change image' : 'Trocar imagem') : (en ? 'Insert image' : 'Inserir imagem')}</span>
-                </button>
-                {imagemDe(folha.c) && (
-                  /* Com o nome no trilho (16/11/2026, usuário: 'no trilho "trocar
-                     imagem, etc" mostra o nome do botão "Tirar imagem"'). */
-                  <button type="button" className="mc-acao" disabled={imgEnviando} onClick={tirarImagem}>
-                    <i className="ti ti-trash" aria-hidden="true" /><span className="mc-acao-rotulo">{en ? 'Remove image' : 'Tirar imagem'}</span>
-                  </button>
-                )}
-                <button type="button" className="mc-acao" onClick={onEscrever}>
-                  <i className="ti ti-pencil" aria-hidden="true" /><span className="mc-acao-rotulo">{en ? 'Write' : 'Escrever'}</span>
-                </button>
-              </div>
-            </header>
             {imgErro && <p className="cena-notas-erro" role="alert">{imgErro}</p>}
             {/* METADE E METADE (11/11/2026, usuário: "a imagem deve ocupar metade
                 da página, a descrição do capítulo e as anotações a outra metade.
@@ -738,6 +732,10 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
                     {/* A DATA ABRE O TEXTO (16/11/2026, usuário: 'o texto "Em andamento · 29
                         de Mês da Justiça" pode ficar acima do texto'): sai do cabeçalho,
                         que fica só com o título e as ações, e encabeça a primeira página. */}
+                    {/* O TÍTULO NA PÁGINA (28/11/2026, usuário: "o título vai ficar na
+                        página, isso vai remover essa linha da tela"): o cabeçalho da
+                        folha, com a régua dele, saiu; o título abre o texto. */}
+                    <h2 id="cena-folha-tit" className="cena-folha-tit cena-folha-tit--pagina">{tituloDe(folha.c)}</h2>
                     {(folha.atual || dataDe(folha.c)) && (
                       <p className="cena-folha-meta">
                         {[folha.atual ? (en ? 'In progress' : 'Em andamento') : '', dataDe(folha.c)].filter(Boolean).join(' · ')}
