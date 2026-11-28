@@ -21125,11 +21125,12 @@ html, body,
    grupo". PaginaCasas em modo lista (paginas-ficha.jsx): a metade esquerda é
    uma lista em duas colunas, cada grupo com o seu título; a direita, o painel.
    O que não couber na altura rola dentro da lista. */
-/* Meio a meio também dentro da ficha: lá a regra das páginas de casas
+/* A LISTA COM DOIS TERÇOS, O PAINEL COM UM (28/11/2026, usuário: "O lado direito
+   está ocupando metade, eu disse 1/3"). Também dentro da ficha: lá a regra das páginas de casas
    (.fp-page.is-inventario .bau-corpo--painel, max-content) dava à lista a largura
    dos nomes e deixava o painel com um terço. */
 #root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
-#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
 #root .menestrel-ui .pc-lista {
   min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; align-self: stretch;
   scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
