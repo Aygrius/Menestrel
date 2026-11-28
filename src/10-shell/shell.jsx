@@ -5067,6 +5067,19 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const [navExpandida, setNavExpandida] = useState(false);
   const fecharNavRef = React.useRef(null);
   const sidebarRef = React.useRef(null);
+  /* A lista aberta de um destino do topo (28/11/2026): { id, rect } do botão.
+     Fecha no clique fora, no Esc, ao rolar ou mudar a janela. */
+  const [grupoMenu, setGrupoMenu] = useState(null);
+  useEffect(() => {
+    if (!grupoMenu) return undefined;
+    const fora = (e) => { if (!(e.target.closest && e.target.closest('.mc-grupo-menu, .mc-navitem--lista'))) setGrupoMenu(null); };
+    const esc = (e) => { if (e.key === 'Escape') setGrupoMenu(null); };
+    const fechar = () => setGrupoMenu(null);
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    window.addEventListener('resize', fechar);
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc); window.removeEventListener('resize', fechar); };
+  }, [grupoMenu]);
   // O "Mais" da barra do topo (28/11/2026): fecha no clique fora e no Esc.
   const [maisTopoAberto, setMaisTopoAberto] = useState(false);
   const maisTopoRef = React.useRef(null);
@@ -5221,32 +5234,14 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     if (no.pj) { abrirFichaDoPj(no.pj, no.aba); ir('personagens_m', '', true); return; }
     ir(d.secao, d.filtro);
   };
-  /* AS PÁGINAS DA AMBIENTAÇÃO NO TRILHO DA PÁGINA (04/11/2026). "A navegação
-     pelas páginas será por um trilho superior parecido com o trilho da ficha.
-     Mas os menus serão reinos, cidades, etc." e, no mesmo dia, "na ficha o
-     trilho fica dentro da página e não fora. Você só vai unir o trilho atual
-     de buscar com o trilho novo" (usuário). As folhas do grupo marcado
-     `trilho` (01-core/constants.jsx) vão para a página (LoreDaMesa), que as
-     põe na MESMA pílula da busca e do +, antes deles. */
-  const grupoDoTrilho = nav.mesa.find((n) => n.trilho && n.filhos && contemSecao(n)) || null;
-  const trilhoPaginas = grupoDoTrilho ? (
-    <nav className="mc-acao-grupo trilho-paginas" aria-label={rotuloDe(grupoDoTrilho)}>
-      {grupoDoTrilho.filhos.map((f) => {
-        const ativo = f.secao === secaoMarcada;
-        // Página vazia para o personagem: esmaecida, não abre (17/11/2026).
-        const vazia = !ativo && motivoPaginaVazia(f.secao);
-        return (
-          <button key={f.secao} type="button" data-secao={f.secao} className={'mc-acao' + (ativo ? ' is-ativo' : '') + (vazia ? ' is-inativo' : '')}
-            aria-current={ativo ? 'page' : undefined} aria-disabled={vazia ? true : undefined}
-            {...(vazia ? propsTip(abrirNavTip, fecharNavTip, vazia) : {})}
-            onClick={() => { if (!vazia) irPara(f); }}>
-            <i className={'ti ' + iconeDe(f)} aria-hidden="true" />
-            <span className="mc-acao-rotulo">{rotuloDe(f)}</span>
-          </button>
-        );
-      })}
-    </nav>
-  ) : null;
+  /* AS PÁGINAS SAÍRAM DO TRILHO DA PÁGINA (28/11/2026, usuário: "Agora que o
+     menu está no topo, ao selecionar os menus [...] deve abrir um menu lista
+     igual é no seletor de mesa. Isso quer dizer que o trilho 'cena, batalha'
+     não vai existir mais, teremos apenas a barra de busca"). Quem troca de
+     página agora é a lista do destino no menu do topo (grupoMenu). Desde
+     04/11/2026 as folhas iam para a pílula da busca; a prop segue nas páginas,
+     vazia, e cada uma desenha só a busca e o +. */
+  const trilhoPaginas = null;
   /* O COMPÊNDIO IGUAL À AMBIENTAÇÃO (15/11/2026, usuário: "ao abrir eu tenho
      menu de 'verificação' que eu não quero, o botão de buscar está do lado
      errado, há uma lista com visualização, ou seja, não está igual
@@ -5357,23 +5352,30 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     if (!no.filhos) return itemNav(no);
     /* GRUPO DE TRILHO (Ambientação e Mesa do Mestre, 04/11/2026): um item só, sem gaveta. O
        clique leva à primeira folha; quem troca de página é o trilho do topo
-       (ver `grupoDoTrilho`). Aceso em qualquer uma das folhas. */
+       (desde 28/11/2026 é a lista do grupoMenu). Aceso em qualquer uma das folhas. */
+    /* A LISTA NO MENU DO TOPO (28/11/2026, usuário: "ao selecionar os menus
+       'mesa, personagens, ambientação, etc', deve abrir um menu lista igual é
+       no seletor de mesa"). O clique não navega mais para a primeira folha:
+       abre a lista das folhas logo abaixo do botão (grupoMenu, desenhada
+       depois do <nav>), e as páginas saíram do trilho da página. */
     if (no.trilho) {
       const contem = contemSecao(no);
       const bloqueio = bloqueioJogador(no);
+      const aberto = grupoMenu && grupoMenu.id === no.id;
       return (
-        <button key={no.id} type="button" className={'mc-navitem' + (contem ? ' is-active' : '') + (bloqueio ? ' is-inativo' : '')}
+        <button key={no.id} type="button" className={'mc-navitem mc-navitem--lista' + (contem ? ' is-active' : '') + (bloqueio ? ' is-inativo' : '') + (aberto ? ' is-aberto' : '')}
           aria-current={contem ? 'page' : undefined}
           aria-disabled={bloqueio ? true : undefined}
+          aria-haspopup="menu" aria-expanded={!!aberto}
           {...propsTip(abrirNavTip, fecharNavTip, bloqueio)}
-          onClick={() => {
+          onClick={(e) => {
             if (bloqueio) return;
-            // A primeira página que tem o que mostrar (as vazias não abrem, 17/11/2026).
-            const primeira = no.filhos.find((f) => !motivoPaginaVazia(f.secao));
-            irPara(primeira || no);
+            const rect = e.currentTarget.getBoundingClientRect();
+            setGrupoMenu((g) => (g && g.id === no.id ? null : { id: no.id, rect }));
           }}>
           <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
           <span>{rotuloDe(no)}</span>
+          <i className="ti ti-chevron-down mc-navseta" aria-hidden="true" />
         </button>
       );
     }
@@ -5682,6 +5684,36 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 o menu aberto e empurrava os itens para baixo no hover. */}
             {nav.mesa.map(renderNo)}
           </nav>
+          {/* A lista do destino aberto (28/11/2026): o mesmo menu do seletor de
+              mesa (.mc-ident-menu--solto), por portal, logo abaixo do botão. As
+              páginas vazias para o personagem seguem esmaecidas (17/11/2026). */}
+          {grupoMenu && (() => {
+            const grupo = nav.mesa.find((n) => n.id === grupoMenu.id);
+            if (!grupo || !grupo.filhos) return null;
+            const r = grupoMenu.rect;
+            return ReactDOM.createPortal(
+              <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
+                aria-label={rotuloDe(grupo)}
+                style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width) }}>
+                {grupo.filhos.filter(podeMostrarFilho).map((f) => {
+                  const atual = f.secao === secaoMarcada;
+                  const vazia = !atual && motivoPaginaVazia(f.secao);
+                  return (
+                    <button key={f.secao} type="button" role="menuitemradio" aria-checked={atual}
+                      aria-disabled={vazia ? true : undefined}
+                      {...(vazia ? propsTip(abrirNavTip, fecharNavTip, vazia) : {})}
+                      className={'mc-menu-item' + (atual ? ' is-atual' : '') + (vazia ? ' is-inativo' : '')}
+                      onClick={() => { if (vazia) return; setGrupoMenu(null); setNavAberta(false); irPara(f); }}>
+                      <i className={'ti ' + iconeDe(f)} aria-hidden="true" />
+                      <span>{rotuloDe(f)}</span>
+                      {atual && <i className="ti ti-check" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>,
+              document.getElementById('root') || document.body
+            );
+          })()}
           {/* O "MAIS" DA BARRA DO TOPO (28/11/2026): na tela estreita do
               computador (tablet deitado, notebook pequeno) os últimos destinos
               não cabem na faixa e moram aqui. Quais saem é CSS (.mc-mais-topo

@@ -668,7 +668,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             setQuery={(v) => { setBusca(v); setPage(1); setFolhaN(null); setPag(0); }}
             podeCriar={!somenteLeitura}
             onNovo={onNovoCapitulo}
-            dicaNovo={en ? 'New chapter' : 'Novo capítulo'} />
+            dicaNovo={en ? 'New scene' : 'Nova cena'} />
         </div>
       )}
       {caps.length === 0 ? (

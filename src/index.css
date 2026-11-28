@@ -20886,6 +20886,22 @@ html, body,
      com a largura do baú ou da Ficha no zoom, como antes. */
   #root .menestrel-ui .mc-content:not(:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina))) { --fp-largura: 100%; }
 }
+/* A seta dos destinos que abrem lista (28/11/2026). */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mc-sidebar .mc-navitem--lista { gap: 6px; padding-right: 10px; }
+  #root .menestrel-ui .mc-sidebar .mc-navitem--lista .mc-navseta { margin-left: 0; font-size: 14px !important; color: var(--tinta-3); }
+  #root .menestrel-ui .mc-sidebar .mc-navitem--lista.is-aberto .mc-navseta { transform: rotate(180deg); }
+  #root .menestrel-ui .mc-grupo-menu .mc-menu-item.is-inativo { opacity: .45; cursor: not-allowed; }
+}
+/* Notebook (até 1439px): a busca fica só no ícone (o nome segue no botão e o
+   Ctrl K continua valendo) e os destinos se apertam um pouco, para todos
+   caberem com as setas. */
+@media (min-width: 769px) and (max-width: 1439px) {
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo > :is(span, kbd) { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo { width: 40px; padding: 0; justify-content: center; }
+  #root .menestrel-ui .mc-sidebar .mc-navitem { padding: 0 12px; }
+  #root .menestrel-ui .mc-sidebar .mc-navitem--lista { padding-right: 8px; }
+}
 /* O "Mais" na tela estreita do computador: os destinos que não cabem. */
 @media (min-width: 769px) and (max-width: 1279px) {
   #root .menestrel-ui .mc-mais-topo { display: block; }

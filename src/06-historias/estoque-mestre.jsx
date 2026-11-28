@@ -1177,7 +1177,8 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
       {/* O RODAPÉ DA MESA (04/11/2026): a data, o lugar, a hora e o clima da
           Cena também na Loja — as três são uma página só. O CardDataJogoAtual
           (10-shell) entra por portal. */}
-      {trilhoPaginas && <div id="pg-rodape-slot" className="pg-rodape estoque-rodape" />}
+      {/* Sempre aberto (28/11/2026): era o trilho que dizia "estou na Mesa"; vazio, o .pg-rodape some. */}
+      <div id="pg-rodape-slot" className="pg-rodape estoque-rodape" />
       </div>
     </div>
   );

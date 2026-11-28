@@ -266,7 +266,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
         {/* O RODAPÉ DA MESA (04/11/2026): a data, o lugar, a hora e o clima da
             Cena também aqui — Cena, Batalha e Loja são uma página só. O
             CardDataJogoAtual (10-shell) entra por portal. */}
-        {trilhoPaginas && <div id="pg-rodape-slot" className="pg-rodape" />}
+        {/* Sempre aberto (28/11/2026): era o trilho que dizia "estou na Mesa"; vazio, o .pg-rodape some. */}
+        <div id="pg-rodape-slot" className="pg-rodape" />
         {/* A JANELA DE CRIAR (07/11/2026): duas páginas — Aliados e Inimigos.
             Batalha | Treino e Aliados | Inimigos ficam no topo do corpo, acima
             da lista; o rodapé tem só a paginação da lista (sem barra de
