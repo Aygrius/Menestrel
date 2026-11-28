@@ -6098,6 +6098,39 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
     </section>
   );
 
+  /* AS ABAS NO TRILHO DA JANELA (28/11/2026, usuário: "No modal de aprender, o
+     trilho está bugado, parece que acima dele há algo cortando o efeito, o
+     fundo está de uma cor diferente e está fora do nosso padrão"). Eram a
+     pílula segmentada da Nova batalha (.nb-paginas) DENTRO do corpo: o corpo
+     rola e cortava o brilho por cima, e o chão da pílula era outro tom. Agora
+     é o trilho dos editores (AbasDoFormulario): a faixa própria da janela,
+     fora do corpo, com a régua de borda a borda, e os mesmos botões .mc-acao.
+     Os pontos seguem na aba (17/11/2026: "Magias 2/2"), no contador dela. */
+  const abasEl = tiposPresentes.length > 1 ? (
+    <div className="form-abas-barra">
+      <div className="trilho-solto livro-trilho form-abas estudar-abas" role="tablist" aria-label={en ? 'What this item teaches' : 'O que este item ensina'}>
+        {tiposPresentes.map((t) => {
+          /* Saldo/total do tipo; com uma linha escolhida nesta aba, o saldo
+             depois de aprender, em brasa se não couber. */
+          const p = pontosDo(t), saldo = p.total - p.gasto;
+          const depois = sel && sel.tipo === t && !semNivel(sel) && sel.custoPasso != null ? saldo - sel.custoPasso : null;
+          const falta = (depois != null ? depois : saldo) < 0;
+          return (
+            <button key={t} type="button" role="tab" aria-selected={aba === t} data-aba={t}
+              className={'mc-acao' + (aba === t ? ' is-ativo' : '')}
+              onClick={() => trocarAba(t)}>
+              <i className={'ti ' + ICONE_ABA[t]} aria-hidden="true" />
+              <span className="mc-acao-rotulo">{NOME_ABA[t]}</span>
+              <span className={'form-aba-contador estudar-pontos' + (falta ? ' estudar-pontos--excedido' : '')} aria-live="polite">
+                {depois != null ? <>{saldo} → {depois}</> : saldo}/{p.total}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  ) : null;
+
   const conteudo = (
     <div className="menestrel-ui">
       <ModalShell
@@ -6113,35 +6146,8 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
         onConfirm={confirmar}
         confirmLabel={enviando ? (en ? 'Learning…' : 'Aprendendo…') : rotuloConfirmar}
         confirmDisabled={!sel || !!sel.bloqueio || enviando}
+        trilho={abasEl}
       >
-        {/* AS ABAS SÃO BOTÕES DIVIDIDOS POR IGUAL (07/11/2026, usuário: "como
-            em 'nova batalha'"): a mesma pílula segmentada (.nb-paginas), uma
-            coluna por tipo, com os ícones da barra da ficha. */}
-        {tiposPresentes.length > 1 && (
-          <div className="nb-paginas estudar-abas" role="tablist" aria-label={en ? 'What this item teaches' : 'O que este item ensina'}
-            style={{ gridTemplateColumns: `repeat(${tiposPresentes.length}, minmax(0, 1fr))` }}>
-            {tiposPresentes.map((t) => {
-              /* OS PONTOS NA ABA (17/11/2026, usuário: "mostre a quantidade de
-                 pontos ao invés de 10, 'Magias 2/2'. E remova o card logo
-                 abaixo"). Saldo/total do tipo; com uma linha escolhida nesta
-                 aba, o saldo depois de aprender, em brasa se não couber. */
-              const p = pontosDo(t), saldo = p.total - p.gasto;
-              const depois = sel && sel.tipo === t && !semNivel(sel) && sel.custoPasso != null ? saldo - sel.custoPasso : null;
-              const falta = (depois != null ? depois : saldo) < 0;
-              return (
-                <button key={t} type="button" role="tab" aria-selected={aba === t} data-aba={t}
-                  className={'nb-pagina-op' + (aba === t ? ' is-on' : '')}
-                  onClick={() => trocarAba(t)}>
-                  <i className={'ti ' + ICONE_ABA[t]} aria-hidden="true" />
-                  <span className="nb-pagina-nome">{NOME_ABA[t]}</span>
-                  <span className={'nb-pagina-n estudar-pontos' + (saldo > 0 ? ' is-vivo' : '') + (falta ? ' estudar-pontos--excedido' : '')} aria-live="polite">
-                    {depois != null ? <>{saldo} → {depois}</> : saldo}/{p.total}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
         {/* O SALDO À ESQUERDA, A REGRA À DIREITA (07/11/2026). Com abas, o saldo
             mora nelas e o card sai (17/11/2026); com um tipo só, sem abas, ele
             continua — é o único lugar dos pontos. */}

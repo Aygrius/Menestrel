@@ -18283,14 +18283,10 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
 #root .menestrel-ui .modal-estudar .estudar-passe--escolha .mn-celula:first-child { flex-basis: 100%; border-top: none; }
 #root .menestrel-ui .modal-estudar .estudar-passe--escolha .mn-celula:nth-child(n+3) { border-left: 1px solid var(--regua-forte); }
 #root .menestrel-ui .modal-estudar .estudar-passe-ident .mn-celula-valor { overflow-wrap: normal; }
-/* As abas da Estudar como a pílula da Nova batalha (07/11/2026): no topo do
-   corpo, na largura toda. */
-#root .menestrel-ui .modal-estudar .nb-paginas.estudar-abas { margin: 0 0 16px; }
 /* O BRILHO DOS TRILHOS, SEM A BORDA (17/11/2026, usuário: "Adicione efeito de
    brilho e remova a borda do trilho 'magias, técnicas, etc' em livro
    inicial"). As abas entraram no TRILHO_SELETOR (10-shell): a lâmina acende
    sob a passagem e pousa na aba aberta, e o chão de ouro do .is-on sai. */
-#root .menestrel-ui .modal-estudar .nb-paginas.estudar-abas { border: none; }
 #root .menestrel-ui [data-lamina] .nb-pagina-op { position: relative; z-index: 1; }
 #root .menestrel-ui [data-lamina] .nb-pagina-op:hover:not(.is-on),
 #root .menestrel-ui [data-lamina] .nb-pagina-op.is-on { background: transparent; border-color: transparent; }
@@ -18328,7 +18324,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
 /* Sem o card (os pontos foram para as abas, 17/11/2026), a frase ocupa a linha. */
 #root .menestrel-ui .modal-estudar .estudar-topo:not(:has(.estudar-saldo)) { grid-template-columns: minmax(0, 1fr); }
 /* Na aba, a brasa quando o que se escolheu não cabe no saldo. */
-#root .menestrel-ui .modal-estudar .nb-pagina-n.estudar-pontos--excedido { color: var(--alerta); }
+#root .menestrel-ui .modal-estudar .form-aba-contador.estudar-pontos--excedido { color: var(--alerta); }
 #root .menestrel-ui .modal-estudar .estudar-saldo { margin: 0; }
 #root .menestrel-ui .modal-estudar .estudar-saldo .mn-celula { min-width: 120px; }
 #root .menestrel-ui .modal-estudar .estudar-passe--escolha { margin-bottom: 16px; }
@@ -20671,8 +20667,8 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 @media (max-width: 640px) {
   #root .menestrel-ui .form-abas-barra { top: -16px; margin: -16px -16px 16px; padding: 12px 16px; }
 }
-/* As abas do Estudar e o topo do Dar item: a mesma régua sob o trilho. */
-#root .menestrel-ui .modal-estudar .nb-paginas.estudar-abas { margin: 0 -24px 18px; padding: 0 24px 14px; border-bottom: 1px solid var(--regua-forte); border-radius: 0; }
+/* O topo do Dar item: a mesma régua sob o trilho. (As abas do Estudar viraram
+   o trilho da janela em 28/11/2026, na prop trilho do ModalShell.) */
 #root .menestrel-ui .dar-item-topo { margin: 0 -24px 6px; padding: 0 24px 16px; border-bottom: 1px solid var(--regua-forte); }
 
 /* ── 3. O EFEITO DOS BOTÕES ──────────────────────────────────────────────
