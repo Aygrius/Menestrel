@@ -1248,13 +1248,19 @@ function FichaAtividadeSeletor({ atividade, podeEditar, lang, onEscolher, treino
    Parar, se ela já está ligada. Como no modal de usar magia aberto direto da
    página, não há lista atrás: o Cancelar fecha.
 
-   Fabricar pede a receita, e quem a escolhe é a bancada (PaginaAtividades,
-   paginas-ficha.jsx). Por isso o verbo de Fabricar, desligada, é "Escolher a
-   receita", que abre a página já em Fabricar (onAbrirBancada). */
-function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, onAbrirBancada, ativo = false }) {
+   FABRICAR, COM AS RECEITAS NO MODAL (29/11/2026, usuário: "Ao abrir
+   'fabricar', continuará sendo um modal com as receitas. Não vai existir mais
+   a página com colunas."). Abaixo da explicação vem a bancada
+   (BancadaReceitas, paginas-ficha.jsx); o verbo do rodapé é Fabricar, travado
+   até haver receita escolhida e possível. Com Fabricar ligada, Parar entra
+   antes dele. Quem rola, paga e liga a atividade é a ficha (onFabricar). */
+function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, ativo = false,
+  // A bancada: receitas do catálogo, o que ele aprendeu e o que tem.
+  receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, habsByKey, onFabricar, resultado }) {
   const en = lang === 'en';
   const [menu, setMenu] = useState(null);       // o retângulo do botão, com a lista aberta
   const [emFoco, setEmFoco] = useState(null);   // a atividade no modal
+  const [receitaSel, setReceitaSel] = useState(null);   // resultado_slug, em Fabricar
   const btnRef = useRef(null);
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(80);
   const LISTA = (typeof window !== 'undefined' && window.ATIVIDADES) || [];
@@ -1289,21 +1295,33 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
     const r = btnRef.current ? btnRef.current.getBoundingClientRect() : { left: 0, bottom: 0, width: 0 };
     setMenu({ left: r.left, bottom: r.bottom, width: r.width });
   };
-  const fechar = () => setEmFoco(null);
+  const fechar = () => { setEmFoco(null); setReceitaSel(null); };
   const ligadaEmFoco = !!(emFoco && atual && atual.id === emFoco.id);
   const bancadaEmFoco = !!(emFoco && emFoco.id === 'fabricando');
   const fila = emFoco ? _filaDaAtividade(emFoco.id, treinos, nomeDoTreino, bancada, en) : [];
 
+  const _bancada = (typeof bancadaDoPersonagem === 'function' ? bancadaDoPersonagem : window.bancadaDoPersonagem);
+  const fab = bancadaEmFoco && _bancada
+    ? _bancada({ receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel) : null;
+  const _Bancada = (typeof BancadaReceitas === 'function' ? BancadaReceitas : window.BancadaReceitas);
+
   const confirmar = () => {
     if (!emFoco) return;
     const a = emFoco;
-    setEmFoco(null);
-    if (ligadaEmFoco) { onEscolher(null); return; }
-    if (a.id === 'fabricando') { if (onAbrirBancada) onAbrirBancada(); return; }
-    onEscolher(a.id);
+    // Fabricar: a receita escolhida vai para a ficha, que rola o dado.
+    if (a.id === 'fabricando') {
+      if (!fab || !fab.escolhida || fab.trava || !onFabricar) return;
+      const receita = fab.escolhida.r;
+      fechar();
+      onFabricar(receita);
+      return;
+    }
+    fechar();
+    onEscolher(ligadaEmFoco ? null : a.id);
   };
-  const verbo = ligadaEmFoco ? (en ? 'Stop' : 'Parar')
-    : bancadaEmFoco ? (en ? 'Choose a recipe' : 'Escolher a receita')
+  const parar = () => { fechar(); onEscolher(null); };
+  const verbo = bancadaEmFoco ? (en ? 'Craft' : 'Fabricar')
+    : ligadaEmFoco ? (en ? 'Stop' : 'Parar')
     : emFoco ? nomeDe(emFoco) : '';
 
   const raiz = (typeof document !== 'undefined') ? (document.querySelector('#root .menestrel-ui') || document.body) : null;
@@ -1363,12 +1381,22 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
             onCancel: fechar,
             onConfirm: confirmar,
             confirmLabel: verbo,
-            confirmDisabled: bancadaEmFoco && !ligadaEmFoco && !onAbrirBancada,
+            confirmDisabled: bancadaEmFoco && (!onFabricar || !fab || !!fab.trava),
+            footerBeforeConfirm: bancadaEmFoco && ligadaEmFoco ? (
+              <button type="button" className="btn-ghost btn-md" data-acao="parar" onClick={parar}>
+                {en ? 'Stop' : 'Parar'}
+              </button>
+            ) : null,
           } : {})}
         >
-          <_AtividadeExplicacao a={emFoco} en={en} atributos={atributos} fila={fila}
-            onAbrirBancada={bancadaEmFoco && ligadaEmFoco && onAbrirBancada
-              ? () => { fechar(); onAbrirBancada(); } : null} />
+          <_AtividadeExplicacao a={emFoco} en={en} atributos={atributos} fila={fila} />
+          {bancadaEmFoco && podeEditar && _Bancada && (
+            <div className="mn-janela-corpo fp-ativ-bancada-corpo">
+            <_Bancada lang={lang} receitas={receitas} receitasAprendidas={receitasAprendidas}
+              catalogoBySlug={catalogoBySlug} itens={itens} pjHabilidades={pjHabilidades} habsByKey={habsByKey}
+              receitaSel={receitaSel} onSel={setReceitaSel} resultado={resultado} />
+            </div>
+          )}
         </_Modal>,
         raiz,
       )}
@@ -4271,8 +4299,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura ? 'ficha' : (abaPedida || 'ficha'));
   const fpTab = somenteLeitura ? 'ficha' : fpTabEstado;
   const setFpTab = somenteLeitura ? () => {} : setFpTabEstado;
-  // Quantas vezes o modal de Fabricar pediu a bancada: abre a página nela (29/11/2026).
-  const [ativSelPagina, setAtivSelPagina] = useState(0);
   /* A BARRA LATERAL ESCOLHE A ABA (22/10/2026, "Mesa em Sessão"): Ficha,
      Inventário e Loja são destinos do menu do Jogador. `abaToken` sobe a cada
      clique, para o mesmo destino reabrir a aba; `onAba` devolve a aba atual,
@@ -6843,15 +6869,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      círculo do cabeçalho de reserva. As peças (FichaStatusSeletor,
      PaginaStatus) seguem no window para quem as quiser na batalha. */
   /* EM LISTA SUSPENSA (29/11/2026): o botão abre a lista das atividades e
-     cada uma abre o modal de confirmar (FichaAtividadesMenu). A página segue
-     como a bancada de Fabricar, aberta pelo modal dela. */
+     cada uma abre o modal de confirmar (FichaAtividadesMenu). Não há mais
+     página de Atividades: as receitas de Fabricar moram no modal dela. */
   const botaoAtividades = (podeEscolherAtividade || atividadeLigada) ? (
     <FichaAtividadesMenu
       atividade={pj.estado_atual && pj.estado_atual.atividade}
       podeEditar={podeEscolherAtividade} lang={lang} atributos={ficha.atributos}
       onEscolher={definirAtividade} treinos={pj.treinos} nomeDoTreino={nomeDoTreinoPj} bancada={bancadaPj}
-      ativo={fpTab === 'atividades'}
-      onAbrirBancada={() => { setAtivSelPagina((n) => n + 1); setFpTab('atividades'); }} />
+      receitas={receitas} receitasAprendidas={pj.receitas_aprendidas || []}
+      catalogoBySlug={catalogoBySlug} itens={itensPj} pjHabilidades={pjUso.habilidades || {}} habsByKey={habsByKey}
+      onFabricar={podeEditarInv && podeEscolherAtividade ? pedirFabricacao : undefined}
+      resultado={fabResultado} />
   ) : null;
   /* EVOLUIR NO TRILHO (23/10/2026): "O botão 'evoluir' que hoje existe no
      card dos personagens, vai para o trilho na ficha do personagem." Só
@@ -6981,7 +7009,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* As páginas desenhadas como o Inventário (02/11/2026): grade de casas,
      painel à direita, busca no trilho. Companheiros só enquanto mostra a
      grade — com a ficha do bicho aberta, é a página dele. */
-  const paginaDeCasas = ['inventario', 'loja', 'atividades', 'habilidades', 'tecnicas', 'magias', 'amigos'].includes(fpTab)
+  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias', 'amigos'].includes(fpTab)
     || (fpTab === 'animais' && !compAberto)
     // O Inventário do companheiro também é de casas (04/11/2026).
     || (fpTab === 'animais' && compAberto && compParte === 'inventario');
@@ -7089,7 +7117,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           <span className="fp-tab-rotulo">{en ? 'Inventory' : 'Inventário'}</span>
         </button>
         {/* A aba FABRICAR saiu em 02/11/2026: escolher a receita é parte da
-            atividade Fabricar (PaginaAtividades, paginas-ficha.jsx). */}
+            atividade Fabricar (o modal dela, FichaAtividadesMenu). */}
         <button type="button" className={'fp-tab-ic ' + (fpTab === 'loja' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm')} role="tab" aria-selected={fpTab === 'loja'}
           data-aba-ficha="loja" disabled={lojaTemItens === false && fpTab !== 'loja'}
           onClick={() => setFpTab('loja')}>
@@ -7689,19 +7717,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           <PaginaCompanheiros lang={lang} animais={animaisPj}
             onAbrir={(id, parte) => { setCompSel(id); setCompParte(parte || 'ficha'); setCompAberto(true); }} />
         </div>
-      ) : fpTab === 'atividades' ? (
-        <div className="fp-invtab">
-          <PaginaAtividades key={'ativ-' + ativSelPagina} selInicial={ativSelPagina ? 'fabricando' : undefined} lang={lang} atividade={pj.estado_atual && pj.estado_atual.atividade}
-            podeEditar={podeEscolherAtividade} onEscolher={definirAtividade} atributos={ficha.atributos}
-            filaDe={(id) => _filaDaAtividade(id, pj.treinos, nomeDoTreinoPj, bancadaPj, en)}
-            /* A bancada mora na atividade Fabricar (02/11/2026): a ficha rola,
-               paga os materiais e, dando certo, liga a atividade. */
-            receitas={receitas} receitasAprendidas={pj.receitas_aprendidas || []}
-            catalogoBySlug={catalogoBySlug} itens={itensPj} pjHabilidades={pjUso.habilidades || {}}
-            habsByKey={habsByKey}
-            onFabricar={podeEditarInv && podeEscolherAtividade ? pedirFabricacao : undefined}
-            resultado={fabResultado} />
-        </div>
+      /* A PÁGINA DE ATIVIDADES SAIU (29/11/2026): a lista suspensa do trilho e o
+         modal de cada atividade (FichaAtividadesMenu) fazem tudo, inclusive a
+         bancada de Fabricar. */
       ) : fpTab === 'habilidades' ? (
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}

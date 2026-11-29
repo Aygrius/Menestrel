@@ -86,17 +86,6 @@ describe('Status: o que está valendo fica aceso', () => {
   });
 });
 
-describe('Atividades: o verbo, ou Parar na ligada', () => {
-  it('a ligada oferece Parar', () => {
-    let escolhida = 'x';
-    render(<window.PaginaAtividades lang="pt" atividade={{ tipo: 'dormindo' }} podeEditar
-      onEscolher={(id) => { escolhida = id; }} />);
-    fireEvent.click(document.querySelector('button[data-casa="dormindo"]'));
-    fireEvent.click(document.querySelector('[data-acao-leque="parar"]'));
-    expect(escolhida).toBeNull();
-  });
-});
-
 describe('o trilho da ficha', () => {
   const ficha = readFileSync(resolve(__dirname, './ficha.jsx'), 'utf8');
   it('Itens saiu: os atalhos não desenham mais botão', () => {
@@ -178,12 +167,6 @@ describe('a casa mostra o nome, não o ícone', () => {
     render(<window.PaginaMagias lang="pt" magias={[{ key: 'luz', nome: 'Luz', nivel: 1 }]} onEvocar={() => {}} />);
     expect(nomeDaCasa('luz').nome.textContent).toBe('Luz');
     expect(nomeDaCasa('luz').glifo).toBeNull();
-  });
-  it('Atividades', () => {
-    render(<window.PaginaAtividades lang="pt" atividade={null} podeEditar={false} />);
-    const treinar = (window.ATIVIDADES || []).find((a) => a.id === 'treinando');
-    expect(nomeDaCasa('treinando').nome.textContent).toBe(treinar.pt);
-    expect(nomeDaCasa('treinando').glifo).toBeNull();
   });
 });
 

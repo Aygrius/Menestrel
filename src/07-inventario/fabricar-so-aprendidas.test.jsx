@@ -42,36 +42,33 @@ const RECEITAS = [
   { resultado_slug: 'avambraco', habilidade_key: 'metalurgia', dificuldade: 'D', materiais: [{ slug: 'cobre', qtd: 5 }] },
 ];
 
-const montar = (aprendidas, onFabricar = () => {}) => render(
-  <window.PaginaAtividades lang="pt" atividade={null} podeEditar onEscolher={() => {}}
-    receitas={RECEITAS} receitasAprendidas={aprendidas} catalogoBySlug={CAT} itens={[]}
-    pjHabilidades={{}} habsByKey={{}} onFabricar={onFabricar} />,
+// Desde 29/11/2026 a bancada mora no modal de Fabricar (FichaAtividadesMenu):
+// as pílulas são a BancadaReceitas, e o que trava o Fabricar é bancadaDoPersonagem.
+const montar = (aprendidas, sel = null) => render(
+  <window.BancadaReceitas lang="pt" receitas={RECEITAS} receitasAprendidas={aprendidas} catalogoBySlug={CAT}
+    itens={[]} pjHabilidades={{}} habsByKey={{}} receitaSel={sel} onSel={() => {}} />,
 );
-const abrirFabricar = () => fireEvent.click(document.querySelector('button[data-casa="fabricando"]'));
 const receitas = () => Array.from(document.querySelectorAll('button[data-receita]')).map((b) => b.dataset.receita);
+const bancada = (aprendidas, sel) => window.bancadaDoPersonagem(
+  { receitas: RECEITAS, receitasAprendidas: aprendidas, catalogoBySlug: CAT, itens: [], pjHabilidades: {}, en: false }, sel);
 
 describe('a atividade Fabricar mostra só o que o personagem aprendeu', () => {
   it('sem receita aprendida, nenhuma', () => {
     montar([]);
-    abrirFabricar();
     expect(receitas()).toEqual([]);
   });
 
   it('com uma aprendida, só ela', () => {
     montar(['anel_de_cobre']);
-    abrirFabricar();
     expect(receitas()).toEqual(['anel_de_cobre']);
   });
 });
 
 describe('não se fabrica sem escolher a receita', () => {
-  it('sem receita escolhida, a bolha Fabricar está travada', () => {
-    let pediu = null;
-    montar(['anel_de_cobre'], (r) => { pediu = r; });
-    abrirFabricar();
-    const bolha = document.querySelector('[data-acao-leque="fabricar"]');
-    expect(bolha.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(bolha);
-    expect(pediu).toBeNull();
+  it('sem receita escolhida, o Fabricar está travado', () => {
+    expect(bancada(['anel_de_cobre'], null).trava).toBe('Escolha uma receita primeiro.');
+  });
+  it('sem receita aprendida, também', () => {
+    expect(bancada([], null).trava).toBe('Nenhuma receita aprendida.');
   });
 });

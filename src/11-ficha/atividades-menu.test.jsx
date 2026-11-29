@@ -15,6 +15,8 @@ import '../01-core/fabricacao.jsx';
 import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';
 import '../07-inventario/inventario.jsx';
+import '../07-inventario/fabricar.jsx';
+import './paginas-ficha.jsx';
 import './ficha.jsx';
 
 let Menu;
@@ -82,16 +84,49 @@ describe('FichaAtividadesMenu', () => {
     expect(onEscolher).toHaveBeenCalledWith(null);
   });
 
-  it('Fabricar leva à bancada para escolher a receita', () => {
-    const onEscolher = vi.fn();
-    const onAbrirBancada = vi.fn();
-    render(<Menu atividade={null} podeEditar lang="pt" onEscolher={onEscolher} onAbrirBancada={onAbrirBancada} />);
+  /* 29/11/2026: "Ao abrir 'fabricar', continuará sendo um modal com as receitas.
+     Não vai existir mais a página com colunas." */
+  const CAT = { anel: { slug: 'anel', nome: 'Anel de Cobre', grupo: 'Joias' }, cobre: { slug: 'cobre', nome: 'Cobre', grupo: 'Materiais' } };
+  const RECEITAS = [{ resultado_slug: 'anel', habilidade_key: 'metalurgia', dificuldade: 'D', materiais: [] }];
+  const abrirFabricar = (props) => {
+    render(<Menu atividade={null} podeEditar lang="pt" onEscolher={() => {}} receitas={RECEITAS}
+      receitasAprendidas={['anel']} catalogoBySlug={CAT} itens={[]} pjHabilidades={{}} habsByKey={{}} {...props} />);
     act(() => { botao().click(); });
     act(() => { itens().find((b) => b.dataset.atividade === 'fabricando').click(); });
-    expect(rodape()).toEqual(['Cancelar', 'Escolher a receita']);
-    clicarRodape('Escolher a receita');
-    expect(onAbrirBancada).toHaveBeenCalled();
-    expect(onEscolher).not.toHaveBeenCalled();
+  };
+  const fabricarBtn = () => Array.from(document.querySelectorAll('.ms-footer button')).find((x) => x.textContent.trim() === 'Fabricar');
+
+  it('Fabricar abre o modal com as receitas aprendidas', () => {
+    abrirFabricar({ onFabricar: () => {} });
+    expect(Array.from(modal().querySelectorAll('button[data-receita]')).map((b) => b.dataset.receita)).toEqual(['anel']);
+    expect(rodape()).toEqual(['Cancelar', 'Fabricar']);
+  });
+
+  it('sem receita escolhida, Fabricar fica travado', () => {
+    const onFabricar = vi.fn();
+    abrirFabricar({ onFabricar });
+    expect(fabricarBtn().disabled).toBe(true);
+  });
+
+  it('com a receita escolhida, Fabricar entrega a receita e fecha', () => {
+    window.podeFabricar = () => ({ ok: true });
+    const onFabricar = vi.fn();
+    abrirFabricar({ onFabricar });
+    act(() => { modal().querySelector('button[data-receita="anel"]').click(); });
+    expect(fabricarBtn().disabled).toBe(false);
+    act(() => { fabricarBtn().click(); });
+    expect(onFabricar).toHaveBeenCalledWith(RECEITAS[0]);
+    expect(modal()).toBeNull();
+  });
+
+  it('Fabricar ligada oferece Parar ao lado', () => {
+    const onEscolher = vi.fn();
+    render(<Menu atividade={{ tipo: 'fabricando' }} podeEditar lang="pt" onEscolher={onEscolher} receitas={[]} onFabricar={() => {}} />);
+    act(() => { botao().click(); });
+    act(() => { itens().find((b) => b.dataset.atividade === 'fabricando').click(); });
+    expect(rodape()).toEqual(['Cancelar', 'Parar', 'Fabricar']);
+    clicarRodape('Parar');
+    expect(onEscolher).toHaveBeenCalledWith(null);
   });
 
   it('quem só olha lê a explicação, sem confirmar', () => {

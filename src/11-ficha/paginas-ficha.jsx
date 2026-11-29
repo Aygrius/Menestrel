@@ -575,36 +575,20 @@ function PaginaStatus({ lang, lista, dataJogo, podeEditar, onAplicar, onRemover 
   );
 }
 
-/* ── ATIVIDADES ────────────────────────────────────────────────────────────
-   A explicação de cada uma é a da janela antiga (_AtividadeExplicacao, em
-   ficha.jsx): o porquê numa frase e o que ela devolve por hora. O leque tem
-   o verbo — ou "Parar", na que está ligada.
+/* ── A BANCADA DE FABRICAR, NO MODAL (29/11/2026) ──────────────────────────
+   "Ao abrir 'fabricar', continuará sendo um modal com as receitas. Não vai
+   existir mais a página com colunas." (usuário) A página de Atividades saiu;
+   o que ela tinha de Fabricar mora aqui e é desenhado DENTRO do modal da
+   atividade (FichaAtividadesMenu, ficha.jsx), abaixo da explicação.
 
-   FABRICAR É A ATIVIDADE, NÃO UMA PÁGINA (02/11/2026, usuário: "Não
-   precisamos de uma página 'fabricar', pois ao clicar na atividade fabricar,
-   ao lado deve aparecer as receitas que o personagem sabe, e escolher uma
-   para iniciar a atividade. Não será possível iniciar a atividade sem
-   selecionar a receita."). O painel de Fabricar lista as receitas
-   aprendidas; a escolhida mostra o teste, o prazo e os materiais
-   (ReceitaCorpo, 07-inventario/fabricar.jsx). O leque só fabrica com uma
-   receita escolhida e possível — o motivo, quando não, vai no balão da
-   bolha. Quem rola, paga e liga a atividade é a ficha (onFabricar). */
-function PaginaAtividades({
-  lang, atividade, podeEditar, onEscolher, atributos, filaDe,
-  // A bancada: receitas do catálogo, o que ele aprendeu e o que tem.
-  receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
-  onFabricar, resultado, selInicial,
-}) {
-  const en = lang === 'en';
-  const LISTA = window.ATIVIDADES || [];
-  const atual = LISTA.find((a) => a.id === (atividade && atividade.tipo)) || null;
-  const nomeDe = (a) => (en ? a.en : a.pt);
-  const Explicacao = window._AtividadeExplicacao || null;
-  const Corpo = window.ReceitaCorpo || null;
-  const [receitaSel, setReceitaSel] = useState(null);   // resultado_slug
-
-  /* Só as aprendidas, sem ataque natural nem receita sem item no catálogo —
-     o mesmo filtro que a página Fabricar tinha. */
+   A regra de 02/11/2026 segue: "ao clicar na atividade fabricar, ao lado deve
+   aparecer as receitas que o personagem sabe, e escolher uma para iniciar a
+   atividade. Não será possível iniciar a atividade sem selecionar a
+   receita." Só as aprendidas, sem ataque natural nem receita sem item no
+   catálogo. A escolha é controlada por quem abre (o rodapé do modal precisa
+   dela para o botão Fabricar), e `bancadaDoPersonagem` diz o que fabrica e
+   por que não. */
+function bancadaDoPersonagem({ receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, en }, receitaSel) {
   const natural = window.ehAtaqueNatural || (() => false);
   const aprendida = window.receitaAprendida || (() => false);
   const podeFab = window.podeFabricar || (() => ({ ok: false }));
@@ -615,38 +599,35 @@ function PaginaAtividades({
     .map((x) => ({ ...x, estado: podeFab(x.r, itens, pjHabilidades, receitasAprendidas) }))
     .sort((a, b) => String(a.cat.nome).localeCompare(String(b.cat.nome), 'pt-BR'));
   const escolhida = minhas.find((x) => x.r.resultado_slug === receitaSel) || null;
-
-  const nomeDaHab = (key) => { const h = (habsByKey || {})[key]; return (h && h.nome) || key; };
-  const nomeDoMaterial = (slug) => { const c = catalogoBySlug[slug]; return (c && c.nome) || slug; };
-  const difLabel = (cod) => {
-    const d = (window.RESULTADOS_ACAO || []).find((x) => x.codigo === cod);
-    return d ? (en ? d.en : d.pt) : cod;
-  };
   const motivoLabel = (estado) => {
     if (!estado || estado.ok) return null;
     if (estado.motivo === 'sem_habilidade') return en ? 'You lack the required skill.' : 'Falta a habilidade exigida.';
     if (estado.motivo === 'sem_material') return en ? 'Not enough materials.' : 'Material insuficiente.';
     return en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
   };
-  // Por que o leque não fabrica: sem receita escolhida, ou a escolhida não dá.
-  const travaFab = !escolhida
+  // Por que não fabrica: sem receita escolhida, ou a escolhida não dá.
+  const trava = !escolhida
     ? (minhas.length ? (en ? 'Choose a recipe first.' : 'Escolha uma receita primeiro.')
                      : (en ? 'No recipes learned yet.' : 'Nenhuma receita aprendida.'))
     : motivoLabel(escolhida.estado);
+  return { minhas, escolhida, trava, motivoLabel };
+}
 
-  const casas = LISTA.map((a) => ({
-    id: a.id, nome: nomeDe(a), a,
-    sub: (atual && atual.id === a.id) ? (en ? 'Current activity' : 'Atividade atual') : (en ? a.propositoEn : a.propositoPt),
-    icone: <NomeNaCasa nome={nomeDe(a)} />,
-    acesa: !!(atual && atual.id === a.id),
-  }));
-
-  const acaoFabricar = {
-    chave: 'fabricar', icone: 'ti-hammer', rotulo: en ? 'Craft' : 'Fabricar',
-    desativado: !onFabricar || !!travaFab, dica: travaFab ? { desc: travaFab } : null,
+function BancadaReceitas({
+  lang, receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
+  receitaSel, onSel, resultado,
+}) {
+  const en = lang === 'en';
+  const Corpo = window.ReceitaCorpo || null;
+  const { minhas, escolhida, motivoLabel } = bancadaDoPersonagem(
+    { receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel);
+  const nomeDaHab = (key) => { const h = (habsByKey || {})[key]; return (h && h.nome) || key; };
+  const nomeDoMaterial = (slug) => { const c = catalogoBySlug[slug]; return (c && c.nome) || slug; };
+  const difLabel = (cod) => {
+    const d = (window.RESULTADOS_ACAO || []).find((x) => x.codigo === cod);
+    return d ? (en ? d.en : d.pt) : cod;
   };
-
-  const painelDaBancada = () => (
+  return (
     <>
       {resultado && (
         <div className={'loja-feedback' + (resultado.sucesso ? '' : ' loja-feedback--erro')} role="status">
@@ -676,7 +657,7 @@ function PaginaAtividades({
                 data-receita={x.r.resultado_slug}
                 aria-checked={receitaSel === x.r.resultado_slug}
                 aria-pressed={receitaSel === x.r.resultado_slug}
-                onClick={() => setReceitaSel(x.r.resultado_slug)}>
+                onClick={() => onSel && onSel(x.r.resultado_slug)}>
                 {x.cat.nome}
               </button>
             ))}
@@ -689,33 +670,6 @@ function PaginaAtividades({
           difLabel={difLabel} motivoLabel={motivoLabel} lang={lang} emPainel />
       )}
     </>
-  );
-
-  return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-atividades" modo="lista" grupoDe={(c) => (c.a.grupo ? (en ? c.a.grupoEn || c.a.grupo : c.a.grupo) : null)} selInicial={selInicial || (atual ? atual.id : null)}
-      buscaRotulo={en ? 'Search activity' : 'Buscar atividade'}
-      painelRotulo={en ? 'Activity' : 'Atividade'}
-      vazioTxt={en ? 'No activities.' : 'Nenhuma atividade.'}
-      escolhaTxt={en ? 'Select an activity to see it here.' : 'Selecione uma atividade para vê-la aqui.'}
-      acoesDe={(c) => {
-        if (!podeEditar) return [];
-        const parar = { chave: 'parar', icone: 'ti-player-stop', rotulo: en ? 'Stop' : 'Parar', perigo: true };
-        // Fabricar começa (ou põe mais uma peça na bancada) pela receita.
-        if (c.a.id === 'fabricando') return c.acesa ? [acaoFabricar, parar] : [acaoFabricar];
-        return [c.acesa ? parar : { chave: 'iniciar', icone: c.a.icon, rotulo: nomeDe(c.a) }];
-      }}
-      onAcao={(c, chave) => {
-        if (chave === 'fabricar') { if (escolhida && onFabricar) onFabricar(escolhida.r); return; }
-        if (onEscolher) onEscolher(chave === 'parar' ? null : c.a.id);
-      }}
-      painelDe={(c) => (
-        <>
-          {Explicacao
-            ? <Explicacao a={c.a} en={en} atributos={atributos} fila={filaDe ? filaDe(c.a.id) : []} />
-            : <p className="mn-janela-frase">{en ? c.a.propositoEn : c.a.propositoPt}</p>}
-          {c.a.id === 'fabricando' && painelDaBancada()}
-        </>
-      )} />
   );
 }
 
@@ -836,6 +790,6 @@ function PaginaAmigos({ lang, pjId }) {
 }
 
 Object.assign(window, {
-  PaginaCasas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, PaginaAtividades,
+  PaginaCasas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
   PaginaCompanheiros, PaginaAmigos, ICONE_GRUPO_HAB,
 });

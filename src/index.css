@@ -21353,3 +21353,5 @@ html, body,
    margem automática é só da busca, que empurra o trio para a direita. */
 #root .menestrel-ui .mc-sidebar > .mc-navbusca.mc-mapa-topo { margin-left: 0; }
 #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-mapa-topo.is-active { background: rgba(var(--vivo-rgb), 0.14); }
+/* A bancada abaixo da explicação, no modal de Fabricar (29/11/2026): o mesmo vão entre os blocos. */
+#root .menestrel-ui .fp-ativ-bancada-corpo { margin-top: 18px; }

@@ -283,6 +283,8 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
   const [modalOpen, setModalOpen] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [toEdit, setToEdit] = useState(null);
+  // Aberto pelo Evoluir: o assistente só com Atributos e Armas (29/11/2026).
+  const [evoluindo, setEvoluindo] = useState(false);
   const [convidarPj, setConvidarPj] = useState(null);
   const [fichaAbertoId, setFichaAbertoId] = useState(null); 
   /* BUSCA E + NA LISTA (23/10/2026): "Adicione a barra de pesquisa e botão de
@@ -638,7 +640,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
           onVoltar={() => setFichaAbertoId(null)}
           onEditar={pjAberto ? () => setToEdit(pjAberto) : undefined}
           onExcluir={pjAberto ? () => setToDelete(pjAberto) : undefined}
-          onEvoluir={pjAberto && temLevelUpPendente(pjAberto) ? () => setToEdit(pjAberto) : null}
+          onEvoluir={pjAberto && temLevelUpPendente(pjAberto) ? () => { setEvoluindo(true); setToEdit(pjAberto); } : null}
           /* A aba vem do submenu da barra (26/10/2026) e volta para ela: o
              trilho de abas do Mestre e o menu marcam a mesma página. */
           abaPedida={abaFicha} abaToken={abaToken} onAba={onAbaFicha}
@@ -653,8 +655,9 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
             lang={lang}
             personagemExistente={toEdit}
             isMaster={isMaster}
-            onClose={() => setToEdit(null)}
-            onSaved={() => { setToEdit(null); refetch(); }}
+            soEvolucao={evoluindo}
+            onClose={() => { setToEdit(null); setEvoluindo(false); }}
+            onSaved={() => { setToEdit(null); setEvoluindo(false); refetch(); }}
           />
         )}
 
@@ -696,7 +699,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
         pjAtivoId={pjAtivoIdLocal}
         onVoltar={voltarParaLista}
         /* Evoluir no trilho da ficha (23/10/2026) — saiu do card. */
-        onEvoluir={pjAtivoObj && temLevelUpPendente(pjAtivoObj) ? () => setToEdit(pjAtivoObj) : null}
+        onEvoluir={pjAtivoObj && temLevelUpPendente(pjAtivoObj) ? () => { setEvoluindo(true); setToEdit(pjAtivoObj); } : null}
         abaPedida={abaFicha} abaToken={abaToken} onAba={onAbaFicha}
         onCompanheiros={onCompanheiros}
         compPedidoId={compPedidoId} compPedidoToken={compPedidoToken}
@@ -706,8 +709,9 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
           lang={lang}
           personagemExistente={toEdit}
           isMaster={false}
-          onClose={() => setToEdit(null)}
-          onSaved={() => { setToEdit(null); refetch(); }}
+          soEvolucao={evoluindo}
+          onClose={() => { setToEdit(null); setEvoluindo(false); }}
+          onSaved={() => { setToEdit(null); setEvoluindo(false); refetch(); }}
         />
       )}
       </>
@@ -894,8 +898,9 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
           lang={lang}
           personagemExistente={toEdit}
           isMaster={isMaster}
-          onClose={() => setToEdit(null)}
-          onSaved={() => { setToEdit(null); refetch(); }}
+          soEvolucao={evoluindo}
+          onClose={() => { setToEdit(null); setEvoluindo(false); }}
+          onSaved={() => { setToEdit(null); setEvoluindo(false); refetch(); }}
         />
       )}
 
@@ -1397,7 +1402,7 @@ function ConfirmarExclusaoModal({ personagem, lang, onCancel, onConfirm }) {
    O DeltaStepper era usado só pelos dois, e foi junto. */
 
 /* ============================== [17] NovoPersonagemModal: wizard de criação em 3 passos ============================== */
-function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = null, isMaster = false }) {
+function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = null, isMaster = false, soEvolucao = false }) {
   const isEdit = !!personagemExistente;
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
   const [step, setStep] = useState(1);
@@ -1545,7 +1550,7 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
     magias:       lang === 'en' ? 'Spells'        : 'Magias',
     tecnicas:     lang === 'en' ? 'Techniques'    : 'Técnicas de Combate',
   };
-  const steps = [
+  const todosOsPassos = [
     { id: 'identidade',   sub: 'principal', label: lang === 'en' ? 'Identity'         : 'Identidade'               },
     { id: 'identidade',   sub: 'fisica',    label: lang === 'en' ? 'Physical Traits'   : 'Caracterização Física'    },
     { id: 'identidade',   sub: 'social',    label: lang === 'en' ? 'Social Traits'     : 'Caracterização Social'    },
@@ -1564,6 +1569,10 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
     /* A REVISÃO SAIU (07/11/2026, usuário: "No modal de editar/criar
        personagem, remova a aba revisão"). O último passo salva. */
   ];
+  /* EVOLUIR SEM A IDENTIDADE (29/11/2026, usuário: "Quando um personagem clica
+     no menu evoluir, não vai aparecer a aba identidade no modal, apenas
+     atributos e armas, que são as informações que ele pode alterar"). */
+  const steps = soEvolucao && isEdit ? todosOsPassos.filter((st) => st.id !== 'identidade') : todosOsPassos;
 
   // Sincroniza maxStep quando steps muda (ex: troca de profissão que usa magia)
   useEffect(() => {
