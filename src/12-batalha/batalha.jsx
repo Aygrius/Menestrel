@@ -13240,9 +13240,15 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
      `abaUnica`, a barra de abas some e o painel fica na ação do botão. A
      rolagem salva e a evocação pronta continuam mandando: são compromissos
      já pagos, e escondê-los atrás de outra aba os perderia. */
+  /* SÓ MAGIA SEM DANO CONTRA O INIMIGO (29/11/2026, Aura Divina do Galadar):
+     aberto em Magia por quem não tem magia de ataque, o painel começa no fluxo
+     de apoio, já na primeira magia que mira inimigo — não num seletor vazio. */
+  const idxApoioInimigo = magiasApoio.findIndex((m) => m.alvo === 'inimigo');
+  const magiaSoDeApoio = !podeMagia && idxApoioInimigo >= 0 && (abaUnica === 'magia' || abaInicial === 'magia');
   const [tab, setTab] = useState(
     (salva && salva.tab)
     || (evMagiaIdx >= 0 ? 'magia' : (evApoioIdx >= 0 ? 'apoio' : null))
+    || (magiaSoDeApoio ? 'apoio' : null)
     || abaUnica
     || ((abaInicial === 'arma' && armas.length > 0) || (abaInicial === 'magia' && podeMagia)
       /* Os botões nomeados do painel da mesa (23/10/2026) abrem direto na aba. */
@@ -13279,7 +13285,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   });
   const alvoIdx = alvoSelId ? alvos.findIndex((p) => p.inst_id === alvoSelId) : 0;
   const setAlvoIdx = (k) => setAlvoSelId(alvos[k] ? alvos[k].inst_id : null);
-  const [apoioIdx, setApoioIdx] = useState(idxSalvo(selSalva.apoioIdx, evApoioIdx >= 0 ? evApoioIdx : 0));
+  const [apoioIdx, setApoioIdx] = useState(idxSalvo(selSalva.apoioIdx, evApoioIdx >= 0 ? evApoioIdx : (magiaSoDeApoio ? idxApoioInimigo : 0)));
   const [alvoApoioIdx, setAlvoApoioIdx] = useState(idxSalvo(selSalva.alvoApoioIdx, 0));
   // Golpe Giratório: inst_ids dos alvos ALÉM do principal. Fica na aba Arma
   // e não reusa tecAliados de propósito — aquele é do seletor da técnica, é
@@ -16801,7 +16807,10 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                           {!ehEu && naVez && podeSerAtacado(p) && ladoNaBatalha(p) !== ladoNaBatalha(meuParticipante) && (() => {
                             const podeAtacar = podeAtacarSobProvocacao(meuParticipante, p, participantes);
                             const temArma = podeAtacar && ataquesDoAtor(meuParticipante, catalogos).length > 0;
-                            const temMagia = podeAtacar && magiasOfensivasDoAtor(meuParticipante, catalogos).length > 0;
+                            // A magia sem dano que mira o inimigo também abre o botão (29/11/2026, a Aura Divina
+                            // do Galadar) — o mesmo da mesa do Mestre, ver o card do inimigo lá.
+                            const temMagia = podeAtacar && (magiasOfensivasDoAtor(meuParticipante, catalogos).length > 0
+                              || magiasDeApoioDoAtor(meuParticipante, catalogos).some((m) => m.alvo === 'inimigo'));
                             // Técnica contra este alvo (08/11/2026) — ver a mesa do Mestre.
                             const temTecnica = podeAtacar && tecnicasDoAtor(meuParticipante, catalogos).length > 0
                               && podeUsarTecnicaAgora(meuParticipante);
