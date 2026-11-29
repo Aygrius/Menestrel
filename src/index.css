@@ -21228,7 +21228,7 @@ html, body,
 }
 #root .menestrel-ui .pc-lista-col .pc-linha {
   min-height: 33px; padding: 4px 6px; margin: 0 -6px; width: calc(100% + 12px);
-  border-bottom-color: var(--regua-forte); border-radius: 6px 6px 0 0;
+  border-bottom-color: var(--regua-forte); border-radius: 0;
   font: 400 15px var(--font-body); color: var(--tinta-2);
 }
 #root .menestrel-ui .pc-lista-col .pc-linha > .pc-casa-marca { font: 500 15px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta); }
