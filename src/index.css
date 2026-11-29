@@ -21464,3 +21464,20 @@ html, body,
 #root .menestrel-ui .fp-item-tip-title { font: 700 15px/1.35 var(--font-body); color: var(--tinta-2); }
 #root .menestrel-ui .mn-tip-title.mn-tip-title--branco { color: var(--tinta); }
 #root .menestrel-ui :is(.mn-tip-desc, .mn-tip-stat, .mn-tip-hint, .fp-item-tip-desc, .fp-item-tip-stat, .fp-item-tip-hint) { font-size: 14px; color: var(--tinta-2); }
+
+/* ── CAMPO SOB O PONTEIRO, UM COMPORTAMENTO SÓ (29/11/2026) ────────────────
+   "No campo nome e subtipo ao passar o mouse, o campo fica mais escuro, ao
+   passar no campo tipo e plano fica mais claro. Padronize." (usuário) O
+   bloco CAMPO ÚNICO (25/09/2026) agrupava o hover dos campos de texto com o
+   desabilitado, e o campo sob o ponteiro ganhava a opacidade de apagado. Agora
+   campo de texto e lista suspensa clareiam igual: o chão de hover. */
+#root .menestrel-ui .diario-input:not(:disabled):not(:focus):hover,
+#root .menestrel-ui .diario-textarea:not(:disabled):not(:focus):hover,
+#root .menestrel-ui .motor-field input:not(:disabled):not(:focus):hover,
+#root .menestrel-ui .wiz-field input:not([type="checkbox"]):not(:disabled):not(:focus):hover,
+#root .menestrel-ui .wiz-field textarea:not(:disabled):not(:focus):hover,
+#root .menestrel-ui .cv-input:not(:disabled):not(:focus):hover,
+#root .menestrel-ui button.select-pill-btn:not(:disabled):hover {
+  opacity: 1; cursor: text; background-color: var(--campo-bg-hover);
+}
+#root .menestrel-ui button.select-pill-btn:not(:disabled):hover { cursor: pointer; }
