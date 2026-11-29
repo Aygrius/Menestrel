@@ -62,6 +62,10 @@ function PaginaCasas({
      numa LINHA NOVA da grade: o resto da linha do grupo anterior fica em
      casas vazias. As casas já chegam na ordem dos grupos. */
   grupoDe = null,
+  /* Colunas fixas (29/11/2026): [[valor do grupoDe, título], …] — cada
+     cartão é um grupo, mesmo vazio (Magias: Básica, Perdida, Ancestral). */
+  colunas = null,
+  colunaVaziaTxt = null,
   /* O MODO LISTA (28/11/2026, usuário: "As páginas atividades, habilidades,
      técnicas e magias vão ser metade card lateral direito com as informações do
      item selecionado, e à esquerda, duas colunas com a lista dos itens separados
@@ -198,35 +202,41 @@ function PaginaCasas({
                 const ult = grupos[grupos.length - 1];
                 if (ult && ult.g === g) ult.itens.push(c); else grupos.push({ g, itens: [c] });
               });
+              const cols = colunas
+                ? colunas.map(([v, rotulo]) => [{ g: rotulo, k: String(v), itens: visiveis.filter((c) => grupoDe && grupoDe(c) === v) }])
+                : null;
+              if (cols) return cols.map((blocos, ci) => colunaDe(blocos, ci));
               if (!grupos.length) return <div className="pc-lista-col"><p className="pc-lista-vazia">{vazioTxt}</p></div>;
               const N_COL = 3;
               const linhas = grupos.reduce((s, x) => s + x.itens.length + (x.g ? 1 : 0), 0);
               // Lista curta fica no primeiro cartão (como a coluna curta da Identificação).
               const alvo = Math.max(Math.ceil(linhas / N_COL), 12);
-              const cols = [[]];
+              const colsAuto = [[]];
               let usadas = 0;
               grupos.forEach(({ g, itens }) => {
                 // Grupo que cabe inteiro numa coluna não se parte: vai para a próxima.
                 const tam = itens.length + (g ? 1 : 0);
-                if (usadas > 0 && usadas + tam > alvo && tam <= alvo && cols.length < N_COL) { cols.push([]); usadas = 0; }
+                if (usadas > 0 && usadas + tam > alvo && tam <= alvo && colsAuto.length < N_COL) { colsAuto.push([]); usadas = 0; }
                 let bloco = null;
                 itens.forEach((c) => {
-                  const cheia = usadas >= alvo && cols.length < N_COL;
-                  if (cheia) { cols.push([]); usadas = 0; bloco = null; }
+                  const cheia = usadas >= alvo && colsAuto.length < N_COL;
+                  if (cheia) { colsAuto.push([]); usadas = 0; bloco = null; }
                   if (!bloco) {
-                    bloco = { g, itens: [], k: g + ':' + cols.length };
-                    cols[cols.length - 1].push(bloco);
+                    bloco = { g, itens: [], k: g + ':' + colsAuto.length };
+                    colsAuto[colsAuto.length - 1].push(bloco);
                     if (g) usadas += 1;
                   }
                   bloco.itens.push(c); usadas += 1;
                 });
               });
-              while (cols.length < N_COL) cols.push([]);
-              return cols.map((blocos, ci) => (
+              while (colsAuto.length < N_COL) colsAuto.push([]);
+              return colsAuto.map((blocos, ci) => colunaDe(blocos, ci));
+              function colunaDe(blocos, ci) { return (
                 <div key={ci} className="pc-lista-col">
                 {blocos.map(({ g, itens, k }) => (
                 <section key={k} className="pc-lista-grupo">
                   {g && <div className="pc-lista-grupo-tit"><h3 className="pc-lista-grupo-nome">{g}</h3></div>}
+                  {!itens.length && <p className="pc-lista-vazia">{colunaVaziaTxt || vazioTxt}</p>}
                   {itens.map((c) => (
                     <button key={c.id} type="button" data-casa={c.id}
                       className={'pc-linha' + (sel === c.id ? ' is-sel' : '')
@@ -244,7 +254,7 @@ function PaginaCasas({
                 </section>
                 ))}
                 </div>
-              ));
+              ); }
             })()}
           </div>
         ) : (
@@ -418,7 +428,12 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
     <div className="mn-janela-linha is-texto"><dt>{dt}</dt><dd>{dd}</dd></div>
   ));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" modo="lista" grupoDe={(c) => c.categoria}
+    /* As três colunas (29/11/2026, usuário: "na página técnica, teremos as colunas
+       Técnica Básica, Técnica Especializada e Técnica Especial"). O catálogo só
+       tem Básica e Especializada; a Especial fica pronta, vazia até existir. */
+    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" modo="lista" grupoDe={(c) => c.t.tipo || 'Básica'}
+      colunas={[['Básica', en ? 'Basic Technique' : 'Técnica Básica'], ['Especializada', en ? 'Specialized Technique' : 'Técnica Especializada'], ['Especial', en ? 'Special Technique' : 'Técnica Especial']]}
+      colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       buscaRotulo={en ? 'Search technique' : 'Buscar técnica'}
       painelRotulo={en ? 'Technique' : 'Técnica'}
       vazioTxt={en ? 'No techniques learned.' : 'Nenhuma técnica aprendida.'}
@@ -458,9 +473,14 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     marca: m.nivel != null ? String(m.nivel) : null,
     // O grupo da magia na lista: a classe dela (Evocação, Ilusionismo…), ou a do item que a empresta.
     grupo: m.item ? (en ? 'From items' : 'De itens') : (m.classe || m.colegio || (en ? 'Spells' : 'Magias')),
-  })).sort((a, b) => String(a.grupo).localeCompare(String(b.grupo), 'pt') || String(a.nome).localeCompare(String(b.nome), 'pt'));
+  })).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" modo="lista" grupoDe={(c) => c.grupo}
+    /* As três colunas (29/11/2026, usuário: "Na página magia, teremos as colunas
+       Magia Básica, Magia Perdida e Magia Ancestral"): o tipo do catálogo. A
+       magia emprestada por item entra na coluna do tipo dela. */
+    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" modo="lista" grupoDe={(c) => c.m.tipo || 'Básica'}
+      colunas={[['Básica', en ? 'Basic Spell' : 'Magia Básica'], ['Perdida', en ? 'Lost Spell' : 'Magia Perdida'], ['Ancestral', en ? 'Ancestral Spell' : 'Magia Ancestral']]}
+      colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       /* Só o saldo, sem a conta por extenso (07/11/2026, usuário: 'Remova o texto
          "Por estágio: 8 de Mago + 4 de Intelecto = 12..."'). */
       buscaRotulo={en ? 'Search spell' : 'Buscar magia'}

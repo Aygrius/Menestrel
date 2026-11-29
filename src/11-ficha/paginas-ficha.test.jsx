@@ -281,3 +281,28 @@ describe('Habilidades: um grupo por linha, na ordem do jogo', () => {
     cols.forEach((c) => expect(c.querySelector('.pc-lista-grupo-tit').textContent).toBe('Geral'));
   });
 });
+
+/* 29/11/2026, usuário: "Na página magia, teremos as colunas Magia Básica, Magia
+   Perdida e Magia Ancestral. Na página técnica, teremos as colunas Técnica
+   Básica, Técnica Especializada e Técnica Especial." */
+describe('Magias e Técnicas: uma coluna por tipo', () => {
+  const titulos = () => [...document.querySelectorAll('.pc-lista-col')].map((c) => [
+    c.querySelector('.pc-lista-grupo-nome').textContent,
+    [...c.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
+  it('Magias: Básica, Perdida e Ancestral, pelo tipo do catálogo', () => {
+    render(<window.PaginaMagias lang="pt" onEvocar={() => {}} magias={[
+      { key: 'luz', nome: 'Luz', nivel: 1, tipo: 'Básica' },
+      { key: 'eco', nome: 'Eco Antigo', nivel: 2, tipo: 'Ancestral' },
+      { key: 'bola', nome: 'Bola de Fogo', nivel: 3 },
+    ]} />);
+    expect(titulos()).toEqual([['Magia Básica', ['bola', 'luz']], ['Magia Perdida', []], ['Magia Ancestral', ['eco']]]);
+    expect(document.querySelectorAll('.pc-lista-col')[1].textContent).toContain('Nenhuma.');
+  });
+  it('Técnicas: Básica, Especializada e Especial', () => {
+    render(<window.PaginaTecnicas lang="pt" tecnicas={[
+      { key: 'desviar', nome: 'Desviar', tipo: 'Básica', total: 3 },
+      { key: 'furia', nome: 'Fúria', tipo: 'Especializada', total: 1 },
+    ]} />);
+    expect(titulos()).toEqual([['Técnica Básica', ['desviar']], ['Técnica Especializada', ['furia']], ['Técnica Especial', []]]);
+  });
+});

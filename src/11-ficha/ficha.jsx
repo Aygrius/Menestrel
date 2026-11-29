@@ -7053,6 +7053,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           key: m.key, nome: m.nome, nivel: nivelPj,
           // A classe agrupa a lista da página Magias (28/11/2026).
           classe: m.classe || null,
+          // O tipo (Básica, Perdida, Ancestral) dá a coluna da página Magias (29/11/2026).
+          tipo: m.tipo || null,
           // O item que empresta a magia (06/11/2026): a casa e o painel dizem
           // de onde ela vem, e não há o que subir — o nível é do item.
           item: doItem ? doItem.item.nome : null,

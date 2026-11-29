@@ -21246,3 +21246,6 @@ html, body,
 }
 /* O recuo da Identificação (16px), não o do baú (18px, com !important). */
 #root .menestrel-ui .fp-page .fp-invtab .bau-corpo.pc-bau--lista { padding: 0 16px !important; }
+/* Sem o fundo que acendia sob o ponteiro (29/11/2026, usuário: "Remova o
+   efeito de fundo brilhando ao passar o mouse"). A escolhida segue marcada. */
+#root .menestrel-ui .pc-linha:hover:not(.is-sel) { background: none; }
