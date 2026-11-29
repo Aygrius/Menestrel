@@ -21610,10 +21610,10 @@ html, body,
 #root .menestrel-ui .fp-casa-gotas > i:nth-child(2) { left: 56%; animation-delay: .22s; }
 #root .menestrel-ui .fp-casa-gotas > i:nth-child(3) { left: 74%; animation-delay: .44s; width: 5px; height: 7px; }
 @keyframes fpGota {
-  0%   { opacity: 0; top: var(--falta, 0%); transform: scaleY(.6); }
+  0%   { opacity: 0; top: var(--g-falta, 0%); transform: scaleY(.6); }
   12%  { opacity: .95; transform: scaleY(1); }
   80%  { opacity: .9; transform: scaleY(1.6); }
-  100% { opacity: 0; top: 100%; transform: scaleY(.4); }
+  100% { opacity: 0; top: 86%; transform: scaleY(.4); }
 }
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .fp-casa--energia > .fp-casa-vazio { transition: none; }
@@ -21651,3 +21651,35 @@ html, body,
   background: none;
   -webkit-backdrop-filter: grayscale(1) brightness(.38); backdrop-filter: grayscale(1) brightness(.38);
 }
+
+/* ── A GEMA MENOR NA CASA (29/11/2026) ──────────────────────────────────────
+   "O efeito das energias ficou bom, mas o ícone parece muito grande em
+   relação ao tamanho da casa." (usuário) A pintura vem do fpItemBgStyle
+   (inline: degradê + imagem, ambos em cover). Nas energias a gema ocupa 72%
+   da casa, centrada; o degradê continua cobrindo tudo. O líquido usa a mesma
+   pintura como máscara, então a máscara encolhe junto. */
+#root .menestrel-ui .fp-casa.fp-casa--energia {
+  background-size: cover, 72% !important;
+  background-repeat: no-repeat !important;
+  background-position: center, center !important;
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido {
+  -webkit-mask-size: 72%; mask-size: 72%;
+}
+/* O nível na régua da GEMA, e não da casa: a gema ocupa o quadro central de
+   72% (14% de margem em cada lado). O véu só escurece esse quadro — a margem
+   vazia da casa fica como está —, e o líquido e o menisco descem dentro dele. */
+#root .menestrel-ui .fp-casa--energia { --g-falta: calc(14% + var(--falta, 0%) * .72); --g-nivel: calc(14% + var(--nivel, 0%) * .72); }
+#root .menestrel-ui .fp-casa--energia > .fp-casa-vazio {
+  top: 0; bottom: 0; height: auto;
+  clip-path: inset(14% 14% var(--g-nivel) 14%);
+  transition: clip-path 1.2s cubic-bezier(.45, 0, .2, 1);
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido { clip-path: inset(var(--g-falta) 0 0 0); }
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::before { top: calc(var(--g-falta) - 3px); }
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::after { top: var(--g-falta); }
+#root .menestrel-ui .fp-casa-gotas > i { top: var(--g-falta, 0%); }
+/* O fundo da pintura das gemas é preto puro; com a gema a 72%, ele aparecia
+   como um quadrado sobre o fundo da casa. A casa de energia fica preta — como
+   as de Condições, que a pintura cobre inteira. */
+#root .menestrel-ui .fp-casa.fp-casa--energia { background-color: #000; }
