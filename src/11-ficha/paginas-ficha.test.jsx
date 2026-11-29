@@ -256,4 +256,28 @@ describe('Habilidades: um grupo por linha, na ordem do jogo', () => {
       g.querySelector('.pc-lista-grupo-tit').textContent, [...g.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
     expect(grupos).toEqual([['Profissional', ['agricultura', 'artesanato']], ['Subterfúgio', ['arrombar']], ['Manobra', ['correr', 'escalar']]]);
   });
+
+  /* 29/11/2026: "mais parecidas com a página identificação [...] um fundo mais
+     claro em cada coluna. E com a mesma largura de coluna" — três cartões de
+     lista; grupo que cabe numa coluna não se parte, o que não cabe continua
+     no cartão seguinte com o título repetido. */
+  it('a lista vira três cartões; a curta fica no primeiro', () => {
+    const H = (key, grupo) => ({ key, nome: key, grupo, total: 1 });
+    render(<window.PaginaHabilidades lang="pt" habilidades={[
+      H('correr', 'Manobra'), H('artesanato', 'Profissional'), H('arrombar', 'Subterfúgio'),
+      H('escalar', 'Manobra'), H('agricultura', 'Profissional'),
+    ]} onRolar={() => {}} />);
+    const cols = [...document.querySelectorAll('.pc-lista-col')].map((c) =>
+      [...c.querySelectorAll('.pc-lista-grupo-tit')].map((t) => t.textContent));
+    expect(cols).toEqual([['Profissional', 'Subterfúgio', 'Manobra'], [], []]);
+  });
+
+  it('um grupo maior que a coluna continua no cartão seguinte', () => {
+    const H = (i) => ({ key: 'h' + i, nome: 'h' + i, grupo: 'Geral', total: 1 });
+    render(<window.PaginaHabilidades lang="pt" habilidades={Array.from({ length: 40 }, (_, i) => H(i))} onRolar={() => {}} />);
+    const cols = [...document.querySelectorAll('.pc-lista-col')];
+    expect(cols).toHaveLength(3);
+    expect(cols.map((c) => c.querySelectorAll('button[data-casa]').length).reduce((a, b) => a + b)).toBe(40);
+    cols.forEach((c) => expect(c.querySelector('.pc-lista-grupo-tit').textContent).toBe('Geral'));
+  });
 });

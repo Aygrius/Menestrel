@@ -21191,3 +21191,58 @@ html, body,
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
   }
 }
+
+/* ── AS PÁGINAS DE LISTA COM OS CARTÕES DA IDENTIFICAÇÃO (29/11/2026) ────────
+   Usuário: "As páginas atividades, habilidades, técnicas e magias precisam
+   ser mais parecidas com a página identificação, ou seja, um fundo mais claro
+   em cada coluna. E com a mesma largura de coluna." A grade é a da
+   Identificação — quatro colunas iguais, 12px entre elas e 16px nas pontas —:
+   três cartões de lista (.pc-lista-col, paginas-ficha.jsx) e o painel no
+   quarto. Cartão, título de grupo e linha copiam os medidos lá (1366px):
+   fundo --chao-celula, canto 10px, recuo 14/14/16; título em Spectral SC de
+   19px na tinta-2, centrado entre dois filetes; linha de 33px com a régua
+   forte, o nome em 400 e o número em 500, ambos de 15px. */
+#root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 16px; align-items: stretch;
+}
+#root .menestrel-ui .pc-bau--lista > .pc-lista { display: contents; }
+#root .menestrel-ui .pc-lista-col {
+  min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto;
+  background: var(--chao-celula); border: 1px solid transparent; border-radius: 10px; padding: 14px 14px 16px;
+  scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+}
+#root .menestrel-ui .pc-bau--lista > .pc-painel { border-radius: 10px; min-width: 0; }
+#root .menestrel-ui .pc-lista-col > .pc-lista-grupo { margin: 0 0 22px; }
+#root .menestrel-ui .pc-lista-col > .pc-lista-grupo:last-child { margin-bottom: 0; }
+#root .menestrel-ui .pc-lista-col .pc-lista-grupo-tit {
+  display: flex; align-items: center; justify-content: center; gap: 9px; margin: 2px 0 14px; padding: 0;
+}
+#root .menestrel-ui .pc-lista-col .pc-lista-grupo-tit::before,
+#root .menestrel-ui .pc-lista-col .pc-lista-grupo-tit::after { content: ""; flex: 1; height: 1px; }
+#root .menestrel-ui .pc-lista-col .pc-lista-grupo-tit::before { background: linear-gradient(90deg, transparent, var(--regua-forte)); }
+#root .menestrel-ui .pc-lista-col .pc-lista-grupo-tit::after { background: linear-gradient(90deg, var(--regua-forte), transparent); }
+#root .menestrel-ui .pc-lista-grupo-nome {
+  margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 19px; letter-spacing: .06em; line-height: 1;
+  text-transform: none; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#root .menestrel-ui .pc-lista-col .pc-linha {
+  min-height: 33px; padding: 4px 6px; margin: 0 -6px; width: calc(100% + 12px);
+  border-bottom-color: var(--regua-forte); border-radius: 6px 6px 0 0;
+  font: 400 15px var(--font-body); color: var(--tinta-2);
+}
+#root .menestrel-ui .pc-lista-col .pc-linha > .pc-casa-marca { font: 500 15px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta); }
+#root .menestrel-ui .pc-lista-col .pc-linha.is-sel,
+#root .menestrel-ui .pc-lista-col .pc-linha.is-sel > .pc-casa-marca { color: var(--vivo); }
+#root .menestrel-ui .pc-lista-col .pc-linha.is-apagada { color: var(--tinta-3); }
+/* Como a Identificação: duas colunas no notebook estreito, uma no celular. */
+@media (max-width: 1099px) {
+  #root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
+  #root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; overflow-y: auto; }
+}
+@media (max-width: 700px) {
+  #root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
+  #root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr); }
+}
+/* O recuo da Identificação (16px), não o do baú (18px, com !important). */
+#root .menestrel-ui .fp-page .fp-invtab .bau-corpo.pc-bau--lista { padding: 0 16px !important; }

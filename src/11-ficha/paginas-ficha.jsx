@@ -183,7 +183,14 @@ function PaginaCasas({
              habilidades?"): colunas com altura limitada transbordam para o LADO,
              em colunas a mais que ficavam cortadas. A de fora rola na vertical; a
              de dentro só divide em duas colunas. */
-          <div className="pc-lista"><div className="pc-lista-colunas">
+          /* TRÊS CARTÕES COMO OS DA IDENTIFICAÇÃO (29/11/2026, usuário: "precisam
+             ser mais parecidas com a página identificação, ou seja, um fundo mais
+             claro em cada coluna. E com a mesma largura de coluna"). A lista se
+             divide em três colunas de verdade — cada uma um cartão que rola por
+             si — e o painel é o quarto: a grade de quatro da Identificação. A
+             divisão equilibra as linhas (título conta uma); um grupo que passa
+             do meio continua no cartão seguinte, com o título repetido. */
+          <div className="pc-lista">
             {(() => {
               const grupos = [];
               visiveis.forEach((c) => {
@@ -191,10 +198,35 @@ function PaginaCasas({
                 const ult = grupos[grupos.length - 1];
                 if (ult && ult.g === g) ult.itens.push(c); else grupos.push({ g, itens: [c] });
               });
-              if (!grupos.length) return <p className="pc-lista-vazia">{vazioTxt}</p>;
-              return grupos.map(({ g, itens }) => (
-                <section key={g || '_'} className="pc-lista-grupo">
-                  {g && <h4 className="mn-rotulo pc-lista-grupo-tit">{g}</h4>}
+              if (!grupos.length) return <div className="pc-lista-col"><p className="pc-lista-vazia">{vazioTxt}</p></div>;
+              const N_COL = 3;
+              const linhas = grupos.reduce((s, x) => s + x.itens.length + (x.g ? 1 : 0), 0);
+              // Lista curta fica no primeiro cartão (como a coluna curta da Identificação).
+              const alvo = Math.max(Math.ceil(linhas / N_COL), 12);
+              const cols = [[]];
+              let usadas = 0;
+              grupos.forEach(({ g, itens }) => {
+                // Grupo que cabe inteiro numa coluna não se parte: vai para a próxima.
+                const tam = itens.length + (g ? 1 : 0);
+                if (usadas > 0 && usadas + tam > alvo && tam <= alvo && cols.length < N_COL) { cols.push([]); usadas = 0; }
+                let bloco = null;
+                itens.forEach((c) => {
+                  const cheia = usadas >= alvo && cols.length < N_COL;
+                  if (cheia) { cols.push([]); usadas = 0; bloco = null; }
+                  if (!bloco) {
+                    bloco = { g, itens: [], k: g + ':' + cols.length };
+                    cols[cols.length - 1].push(bloco);
+                    if (g) usadas += 1;
+                  }
+                  bloco.itens.push(c); usadas += 1;
+                });
+              });
+              while (cols.length < N_COL) cols.push([]);
+              return cols.map((blocos, ci) => (
+                <div key={ci} className="pc-lista-col">
+                {blocos.map(({ g, itens, k }) => (
+                <section key={k} className="pc-lista-grupo">
+                  {g && <div className="pc-lista-grupo-tit"><h3 className="pc-lista-grupo-nome">{g}</h3></div>}
                   {itens.map((c) => (
                     <button key={c.id} type="button" data-casa={c.id}
                       className={'pc-linha' + (sel === c.id ? ' is-sel' : '')
@@ -210,9 +242,11 @@ function PaginaCasas({
                     </button>
                   ))}
                 </section>
+                ))}
+                </div>
               ));
             })()}
-          </div></div>
+          </div>
         ) : (
         <div className="inv-grid-wrap">
           <div ref={setGridEl} className="inv-bag-grid inv-bag-grid--slots" style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
