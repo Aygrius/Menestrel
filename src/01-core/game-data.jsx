@@ -960,7 +960,8 @@ function _forma(ator, permanente) {
 function bloqueioMilagre(ator, opcoes) {
   if (!ator) return null;
   const forma = _forma(ator, !!(opcoes && opcoes.permanente));
-  if (forma === 'Vampiro') return { motivo: 'milagre_vampiro' };
+  /* O vampiro USA milagre desde 29/11/2026 (usuário: "Remova a limitação de que
+     vampiros não usam milagres"). Receber continua barrado (alvoDeMilagreBloqueado). */
   if (forma === 'Lobisomem') return { motivo: 'milagre_lobisomem' };
   if (ator.tipo === 'pj' && !String(ator.deus || '').trim()) return { motivo: 'milagre_sem_religiao' };
   if ((ator.elementos || []).includes('escuridao')) return { motivo: 'milagre_escuridao' };

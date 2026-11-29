@@ -17,7 +17,6 @@ describe('bloqueioMilagre — personagem', () => {
     expect(G.bloqueioMilagre(G.atorMilagreDePj(pj()))).toBeNull();
   });
   it.each([
-    [{ subraca: 'Vampiro' }, 'milagre_vampiro'],
     [{ subraca: 'Lobisomem' }, 'milagre_lobisomem'],
     [{ deus: null }, 'milagre_sem_religiao'],
     [{ deus: '  ' }, 'milagre_sem_religiao'],
@@ -25,8 +24,10 @@ describe('bloqueioMilagre — personagem', () => {
   ])('%j → %s', (x, motivo) => {
     expect(G.bloqueioMilagre(G.atorMilagreDePj(pj(x))).motivo).toBe(motivo);
   });
-  it('vampiro vem antes de sem religião', () => {
-    expect(G.bloqueioMilagre(G.atorMilagreDePj(pj({ subraca: 'Vampiro', deus: null }))).motivo).toBe('milagre_vampiro');
+  // 29/11/2026: "Remova a limitação de que vampiros não usam milagres."
+  it('vampiro usa milagre; sem religião continua barrado', () => {
+    expect(G.bloqueioMilagre(G.atorMilagreDePj(pj({ subraca: 'Vampiro' })))).toBeNull();
+    expect(G.bloqueioMilagre(G.atorMilagreDePj(pj({ subraca: 'Vampiro', deus: null }))).motivo).toBe('milagre_sem_religiao');
   });
   it('permanente ignora a sub-raça temporária e olha só a fixa', () => {
     const ator = { tipo: 'pj', deus: 'Lena', subraca: 'Lobisomem', subraca_fixa: null, elementos: ['luz'] };
@@ -37,13 +38,15 @@ describe('bloqueioMilagre — personagem', () => {
 
 describe('bloqueioMilagre — criatura', () => {
   const cri = (x) => G.atorMilagreDeCriatura({ elemento: 'Luz', subtipo: null, ...x });
+  it('criatura vampira: livre (29/11/2026)', () => {
+    expect(G.bloqueioMilagre(cri({ subtipo: 'Vampiro' }))).toBeNull();
+  });
   it('criatura comum: livre (sem religião não conta)', () => {
     expect(G.bloqueioMilagre(cri())).toBeNull();
   });
   it.each([
     [{ elemento: 'Escuridão' }, 'milagre_escuridao'],
     [{ elemento: 'Fogo, Escuridão' }, 'milagre_escuridao'],
-    [{ subtipo: 'Vampiro' }, 'milagre_vampiro'],
     [{ subtipo: 'Lobisomem' }, 'milagre_lobisomem'],
   ])('%j → %s', (x, motivo) => {
     expect(G.bloqueioMilagre(cri(x)).motivo).toBe(motivo);
