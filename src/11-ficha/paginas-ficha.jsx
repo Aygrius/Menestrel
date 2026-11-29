@@ -347,7 +347,7 @@ function PaginaHabilidades({ lang, habilidades, onRolar, onSubir = null, pontos 
     || String(a.h.grupo || '').localeCompare(String(b.h.grupo || ''), 'pt')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" noPainel={<SeloPontos pontos={pontos} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
       buscaRotulo={en ? 'Search skill' : 'Buscar habilidade'}
       painelRotulo={en ? 'Skill' : 'Habilidade'}
       vazioTxt={en ? 'No skills.' : 'Nenhuma habilidade.'}
@@ -410,14 +410,19 @@ function PaginaHabilidades({ lang, habilidades, onRolar, onSubir = null, pontos 
    número, "sobra/total" (05/11: "5/5, pois ele tem ainda 5 de 5 pontos"),
    os dois no mesmo corpo e peso, o total num tom abaixo. Gasto acima do total
    vira brasa. `pontos` = { total, gasto } (pontosDaPagina, ficha.jsx). */
-function SeloPontos({ pontos, rotulo }) {
+function SeloPontos({ pontos, rotulo, disponiveis = 'Disponíveis' }) {
   if (!pontos || !Number.isFinite(Number(pontos.total))) return null;
   const total = Number(pontos.total) || 0;
   const sobra = total - (Number(pontos.gasto) || 0);
   return (
-    <div className={'pc-pontos mn-celula' + (sobra < 0 ? ' is-excedido' : '')} data-pontos={sobra + '/' + total}>
-      <span className="mn-rotulo">{rotulo}</span>
-      <span className="pc-pontos-num">{sobra}<i>/{total}</i></span>
+    /* COM O TÍTULO E A LINHA DO ITEM ESCOLHIDO (29/11/2026, usuário: "a quantidade
+       de pontos terá o título padrão e a linha, igual é quando seleciona um
+       item"): o cabeçalho do painel (.loja-painel-cab) e uma linha do quadro. */
+    <div className={'pc-pontos' + (sobra < 0 ? ' is-excedido' : '')} data-pontos={sobra + '/' + total}>
+      <div className="loja-painel-cab pc-painel-cab"><div><h3 className="loja-painel-nome">{rotulo}</h3></div></div>
+      <dl className="mn-janela-quadro">
+        <div className="mn-janela-linha"><dt>{disponiveis}</dt><dd className="pc-pontos-num">{sobra}<i>/{total}</i></dd></div>
+      </dl>
     </div>
   );
 }
@@ -449,7 +454,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
     /* As três colunas (29/11/2026, usuário: "na página técnica, teremos as colunas
        Técnica Básica, Técnica Especializada e Técnica Especial"). O catálogo só
        tem Básica e Especializada; a Especial fica pronta, vazia até existir. */
-    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" noPainel={<SeloPontos pontos={pontos} rotulo={en ? 'Technique points' : 'Pontos de técnica'} />} modo="lista" grupoDe={(c) => c.t.tipo || 'Básica'}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Technique points' : 'Pontos de técnica'} />} modo="lista" grupoDe={(c) => c.t.tipo || 'Básica'}
       colunas={[['Básica', en ? 'Basic Technique' : 'Técnica Básica'], ['Especializada', en ? 'Specialized Technique' : 'Técnica Especializada'], ['Especial', en ? 'Special Technique' : 'Técnica Especial']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       buscaRotulo={en ? 'Search technique' : 'Buscar técnica'}
@@ -496,7 +501,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     /* As três colunas (29/11/2026, usuário: "Na página magia, teremos as colunas
        Magia Básica, Magia Perdida e Magia Ancestral"): o tipo do catálogo. A
        magia emprestada por item entra na coluna do tipo dela. */
-    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" noPainel={<SeloPontos pontos={pontos} rotulo={en ? 'Spell points' : 'Pontos de magia'} />} modo="lista" grupoDe={(c) => c.m.tipo || 'Básica'}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Spell points' : 'Pontos de magia'} />} modo="lista" grupoDe={(c) => c.m.tipo || 'Básica'}
       colunas={[['Básica', en ? 'Basic Spell' : 'Magia Básica'], ['Perdida', en ? 'Lost Spell' : 'Magia Perdida'], ['Ancestral', en ? 'Ancestral Spell' : 'Magia Ancestral']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       /* Só o saldo, sem a conta por extenso (07/11/2026, usuário: 'Remova o texto

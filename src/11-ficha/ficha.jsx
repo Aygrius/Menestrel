@@ -787,11 +787,10 @@ const COR_ENERGIA = { ef: '#D2513F', eh: '#3FBF72', ka: '#5B7CF0' };
 function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
   const cond = tipo === 'cond';
   /* A ENERGIA CAINDO (29/11/2026, usuário: "Adicione um efeito na imagem no
-     grupo energias da ficha, para mostrar que a energia está caindo"). Duas
-     coisas: o que FALTA da energia apaga a pintura de cima para baixo (o véu
-     .fp-casa-vazio, cinza e escuro, da altura do que falta), como o nível de
-     um frasco que desce; e, no instante em que o valor CAI, a casa pisca em
-     brasa e treme (is-caindo, menos de um segundo). Só nas energias. */
+     grupo energias da ficha, para mostrar que a energia está caindo"). O que
+     FALTA da energia apaga a pintura de cima para baixo (o véu .fp-casa-vazio),
+     como o nível de um frasco; no instante em que o valor CAI, o líquido
+     escorre (is-caindo, as gotas). Só nas energias. */
   const antes = useRef({});
   const [caindo, setCaindo] = useState({});
   const assinatura = cond ? '' : bars.map((b) => b.key + ':' + b.val).join('|');
@@ -808,7 +807,7 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
     setCaindo((c) => ({ ...c, ...novos }));
     const t = setTimeout(() => setCaindo((c) => {
       const n = { ...c }; Object.keys(novos).forEach((k) => { if (n[k] === novos[k]) delete n[k]; }); return n;
-    }), 900);
+    }), 1600);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assinatura]);
@@ -836,9 +835,21 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
         return (
           <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '')
               + (cond ? '' : ' fp-casa--energia') + (caindo[b.key] ? ' is-caindo' : '') + m.className}
-            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%' }) }} {...m.props}>
+            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%', '--nivel': pct + '%', '--cor': cor, ...(arte ? { '--arte': 'url("' + arte + '")' } : {}) }) }} {...m.props}>
             {!arte && <i className={'ti ' + (b.icon || 'ti-circle')} aria-hidden="true" />}
+            {/* O LÍQUIDO MÁGICO (29/11/2026, 3ª versão — usuário: "eu quero um efeito
+                de líquido, como uma jarra com um líquido mágico"; a onda da 2ª não
+                agradou). A gema é a jarra: o véu apaga a parte vazia, e o líquido
+                (.fp-liquido) enche de baixo até o nível, na cor da energia, com a
+                superfície luminosa balançando e bolhas subindo. Quando cai, o
+                nível desce devagar e gotas escorrem. */}
             {!cond && <span className="fp-casa-vazio" aria-hidden="true" />}
+            {!cond && pct > 0 && (
+              <span className="fp-liquido" aria-hidden="true"><i /><i /><i /><i /></span>
+            )}
+            {!cond && caindo[b.key] && (
+              <span className="fp-casa-gotas" key={caindo[b.key]} aria-hidden="true"><i /><i /><i /></span>
+            )}
             <span className="fp-casa-n" aria-hidden="true">{rotulo}</span>
             {pct > 0 && (
               <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pct + '%', background: cor }} /></span>

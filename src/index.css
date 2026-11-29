@@ -21543,31 +21543,111 @@ html, body,
 #root .menestrel-ui .btn-ghost:hover:not(:disabled) { box-shadow: none !important; }
 #root .menestrel-ui :is(.btn-danger, .mp-acao.perigo):hover:not(:disabled) { box-shadow: none !important; }
 
-/* ── A ENERGIA CAINDO NA PINTURA (29/11/2026) ──────────────────────────────
-   "Adicione um efeito na imagem no grupo energias da ficha, para mostrar que
-   a energia está caindo." (usuário) O véu .fp-casa-vazio cobre, a partir do
-   topo, a fração que FALTA (--falta, FichaCasas): ali a gema perde a cor e a
-   luz, como um frasco que esvazia. A linha do nível é um fio claro. Ao cair o
-   valor, o véu desce devagar e a casa pisca em brasa e treme (.is-caindo). */
+/* ── A ENERGIA COMO LÍQUIDO MÁGICO (29/11/2026, 3ª versão) ───────────────
+   1ª: "para mostrar que a energia está caindo"; 2ª: "eu quero uma animação de
+   líquido escorrendo"; 3ª: "Eu não gostei do efeito de onda, eu quero um
+   efeito de líquido, como uma jarra com um líquido mágico." (usuário)
+   A gema é a jarra. Acima do nível, o véu (.fp-casa-vazio) apaga a pintura;
+   do pé até o nível (--nivel), o líquido (.fp-liquido): a cor da energia
+   (--cor) em luz (mix-blend screen), mais viva na superfície e funda no
+   fundo; a superfície é um menisco luminoso que balança devagar; dentro,
+   quatro bolhas sobem. Ao cair, o nível desce em 1,2 s e as gotas escorrem. */
 #root .menestrel-ui .fp-casa--energia > .fp-casa-vazio {
   position: absolute; left: 0; right: 0; top: 0; height: var(--falta, 0%); z-index: 0; pointer-events: none;
-  -webkit-backdrop-filter: grayscale(1) brightness(.42); backdrop-filter: grayscale(1) brightness(.42);
-  background: rgba(10, 7, 4, .18);
-  box-shadow: 0 1px 0 rgba(var(--tinta-rgb), .35);
-  transition: height .7s cubic-bezier(.16, 1, .3, 1);
+  background: linear-gradient(to bottom, rgba(12, 9, 6, .82), rgba(12, 9, 6, .7));
+  transition: height 1.2s cubic-bezier(.45, 0, .2, 1);
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--nivel, 0%); z-index: 0; pointer-events: none;
+  overflow: hidden; mix-blend-mode: screen;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--cor) 10%, transparent), color-mix(in srgb, var(--cor) 38%, transparent) 85%, color-mix(in srgb, var(--cor) 55%, transparent));
+  transition: height 1.2s cubic-bezier(.45, 0, .2, 1);
+}
+/* O menisco: a linha de luz na superfície, que balança como líquido numa jarra. */
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::before {
+  content: ''; position: absolute; left: -10%; right: -10%; top: -3px; height: 8px; border-radius: 50%;
+  background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--cor) 70%, white), transparent 72%);
+  filter: blur(.6px); transform-origin: 50% 50%;
+  animation: fpMenisco 3.2s ease-in-out infinite;
+}
+/* Um brilho que respira no corpo do líquido: magia, não água. */
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(55% 45% at 50% 70%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 75%);
+  animation: fpRespira 2.8s ease-in-out infinite;
+}
+/* As bolhas sobem do fundo à superfície e somem. */
+#root .menestrel-ui .fp-liquido > i {
+  position: absolute; bottom: -6px; left: 28%; width: 4px; height: 4px; border-radius: 50%;
+  background: color-mix(in srgb, var(--cor) 55%, white); box-shadow: 0 0 4px var(--cor);
+  opacity: 0; animation: fpBolha 3s ease-in infinite;
+}
+#root .menestrel-ui .fp-liquido > i:nth-child(2) { left: 52%; width: 3px; height: 3px; animation-delay: .9s; animation-duration: 3.6s; }
+#root .menestrel-ui .fp-liquido > i:nth-child(3) { left: 66%; width: 5px; height: 5px; animation-delay: 1.7s; animation-duration: 2.8s; }
+#root .menestrel-ui .fp-liquido > i:nth-child(4) { left: 40%; width: 3px; height: 3px; animation-delay: 2.3s; animation-duration: 3.3s; }
+@keyframes fpMenisco {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50%      { transform: rotate(2.5deg) translateY(1px); }
+}
+@keyframes fpRespira { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes fpBolha {
+  0%   { opacity: 0; bottom: -6px; transform: translateX(0); }
+  15%  { opacity: .9; }
+  50%  { transform: translateX(2px); }
+  85%  { opacity: .8; }
+  100% { opacity: 0; bottom: 100%; transform: translateX(-1px); }
 }
 #root .menestrel-ui .fp-casa--energia > .fp-casa-barra { z-index: 1; }
-#root .menestrel-ui .fp-casa--energia.is-caindo { animation: fpEnergiaCai .85s ease-out; }
-#root .menestrel-ui .fp-casa--energia.is-caindo > .fp-casa-vazio { box-shadow: 0 2px 6px rgba(var(--alerta-rgb, 232,131,106), .9); }
-@keyframes fpEnergiaCai {
-  0%   { transform: translateX(0); box-shadow: inset 0 0 0 2px rgba(var(--alerta-rgb, 232,131,106), .95), 0 0 0 0 rgba(var(--alerta-rgb, 232,131,106), .0); filter: brightness(1.25) saturate(1.2); }
-  15%  { transform: translateX(-3px); }
-  30%  { transform: translateX(3px); }
-  45%  { transform: translateX(-2px); }
-  60%  { transform: translateX(1px); filter: brightness(1); }
-  100% { transform: translateX(0); box-shadow: inset 0 0 18px -6px rgba(0, 0, 0, .75), 0 8px 18px -12px rgba(0, 0, 0, .85); filter: none; }
+/* As gotas: da superfície (--falta) ao pé, alongando ao cair. */
+#root .menestrel-ui .fp-casa-gotas { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+#root .menestrel-ui .fp-casa-gotas > i {
+  position: absolute; top: var(--falta, 0%); left: 30%; width: 6px; height: 9px; margin-left: -3px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: var(--cor, var(--vivo)); box-shadow: 0 0 6px var(--cor, var(--vivo));
+  opacity: 0; animation: fpGota 1.1s cubic-bezier(.5, 0, .9, .6) forwards;
+}
+#root .menestrel-ui .fp-casa-gotas > i:nth-child(2) { left: 56%; animation-delay: .22s; }
+#root .menestrel-ui .fp-casa-gotas > i:nth-child(3) { left: 74%; animation-delay: .44s; width: 5px; height: 7px; }
+@keyframes fpGota {
+  0%   { opacity: 0; top: var(--falta, 0%); transform: scaleY(.6); }
+  12%  { opacity: .95; transform: scaleY(1); }
+  80%  { opacity: .9; transform: scaleY(1.6); }
+  100% { opacity: 0; top: 100%; transform: scaleY(.4); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .fp-casa--energia.is-caindo { animation: none; }
   #root .menestrel-ui .fp-casa--energia > .fp-casa-vazio { transition: none; }
+  #root .menestrel-ui .fp-casa--energia > .fp-liquido, #root .menestrel-ui .fp-casa--energia > .fp-liquido::before, #root .menestrel-ui .fp-casa--energia > .fp-liquido::after, #root .menestrel-ui .fp-liquido > i { animation: none; transition: none; }
+  #root .menestrel-ui .fp-casa-gotas { display: none; }
+}
+
+/* Os pontos com o cabeçalho do item escolhido (29/11/2026): o título e a
+   linha do .loja-painel-cab, e o saldo numa linha do quadro. O número segue
+   a regra "5/5": os dois do mesmo corpo, o total num tom abaixo. */
+#root .menestrel-ui .pc-painel-topo > .pc-pontos { display: flex; flex-direction: column; gap: 16px; }
+#root .menestrel-ui .pc-pontos > .loja-painel-cab { padding: 0; margin: 0; }
+#root .menestrel-ui .pc-pontos > .mn-janela-quadro { margin: 0; }
+#root .menestrel-ui .pc-pontos .mn-janela-linha > dd.pc-pontos-num { font-size: 20px; line-height: 32px; }
+#root .menestrel-ui .pc-pontos .pc-pontos-num i { font-style: normal; color: var(--tinta-3); }
+#root .menestrel-ui .pc-pontos.is-excedido .pc-pontos-num { color: var(--alerta); }
+/* A jarra é a gema: o líquido só aparece dentro do desenho dela. A própria
+   pintura (--arte) vira máscara de luminância — a gema clara deixa o líquido
+   passar, o fundo escuro o esconde. O líquido acompanha a casa inteira (top 0),
+   e o nível corta por clip-path, para a máscara casar com a pintura. */
+#root .menestrel-ui .fp-casa--energia > .fp-liquido {
+  top: 0; height: auto;
+  clip-path: inset(var(--falta, 0%) 0 0 0);
+  transition: clip-path 1.2s cubic-bezier(.45, 0, .2, 1);
+  -webkit-mask: var(--arte) center / cover no-repeat; mask: var(--arte) center / cover no-repeat;
+  -webkit-mask-mode: luminance; mask-mode: luminance;
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::before { top: calc(var(--falta, 0%) - 3px); }
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::after { top: var(--falta, 0%); }
+/* O véu da parte vazia (29/11/2026: "O efeito de líquido nas energias não está
+   limitado à imagem, ficou estranho"): filtro de fundo, cinza e escuro, e não
+   uma cor chapada. Sobre o fundo escuro da casa ele não aparece; sobre a gema,
+   apaga a pintura. Assim nada desenha um retângulo fora da gema. */
+#root .menestrel-ui .fp-casa--energia > .fp-casa-vazio {
+  background: none;
+  -webkit-backdrop-filter: grayscale(1) brightness(.38); backdrop-filter: grayscale(1) brightness(.38);
 }
