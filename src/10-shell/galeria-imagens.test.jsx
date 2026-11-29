@@ -136,21 +136,14 @@ describe('a parede mostra só o que o catálogo usa', () => {
   });
 });
 
-describe('a busca filtra a parede', () => {
-  it('procura também pelos itens da pintura', async () => {
+/* 29/11/2026, usuário: 'remova o texto ... e remova o filtro e botão de buscar'. */
+describe('sem texto, busca nem faixas', () => {
+  it('a parede abre sem a introdução, a busca e os chips', async () => {
     abrir();
     await carregada();
-    fireEvent.change(document.querySelector('.gi-barra input'), { target: { value: 'verrogari' } });
-    await waitFor(() => expect(nomesNaParede()).toEqual(['Máscara de Latão']));
-  });
-  it('a busca sem resultado diz isso em vez de mostrar a parede vazia', async () => {
-    abrir();
-    await carregada();
-    fireEvent.change(document.querySelector('.gi-barra input'), { target: { value: 'zzzz' } });
-    await waitFor(() => {
-      expect(document.querySelectorAll('.gi-peca').length).toBe(0);
-      expect(screen.getAllByText(/Nenhuma pintura com/).length).toBeGreaterThan(0);
-    });
+    expect(document.querySelector('.gi-intro')).toBeNull();
+    expect(document.querySelector('.gi-barra')).toBeNull();
+    expect(document.querySelector('.gi-chip')).toBeNull();
   });
 });
 
@@ -164,24 +157,6 @@ describe('o que falta sai do catálogo', () => {
     const nomes = [...document.querySelectorAll('.gi-falta-nomes')].map((n) => n.textContent).join(' ');
     expect(nomes).not.toContain('Máscara Verrogari');
     expect(nomes).not.toContain('Livro de Maira');
-  });
-});
-
-describe('as faixas', () => {
-  it('"Condições" esconde os itens', async () => {
-    abrir();
-    await carregada();
-    fireEvent.click(screen.getByRole('button', { name: 'Condições' }));
-    await waitFor(() => {
-      expect(screen.queryByText('Máscara de Latão')).toBeNull();
-      expect(screen.getByText('Loucura')).toBeTruthy();
-    });
-  });
-  it('"Armas" mostra só as armas', async () => {
-    abrir();
-    await carregada();
-    fireEvent.click(screen.getByRole('button', { name: 'Armas' }));
-    await waitFor(() => expect(nomesNaParede()).toEqual(['Espada Longa', 'Maça de Guerra']));
   });
 });
 
@@ -212,9 +187,9 @@ describe('a seção Sobrando', () => {
   it('lista a pintura registrada que nenhum item usa, e não a que algum usa', async () => {
     abrir();
     await carregada();
-    fireEvent.click(screen.getByRole('button', { name: 'Sobrando' }));
     await waitFor(() => expect(document.querySelectorAll('.gi-peca').length).toBeGreaterThan(0));
-    const srcs = [...document.querySelectorAll('.gi-peca img')].map((i) => i.getAttribute('src'));
+    const sec = [...document.querySelectorAll('.gi-sec')].find((x) => x.querySelector('.gi-sec-titulo')?.textContent === 'Sobrando');
+    const srcs = [...sec.querySelectorAll('.gi-peca img')].map((i) => i.getAttribute('src'));
     expect(srcs).toContain('/equip/mascara-couro.webp');      // nenhum item é máscara de couro
     expect(srcs).not.toContain('/equip/mascara-ferro.webp');  // a máscara de latão usa
     expect(srcs).not.toContain('/equip/arma-espada-medio.webp'); // a Espada Longa usa

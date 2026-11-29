@@ -182,6 +182,17 @@ describe('onde o fórum mora', () => {
       expect(ids[ids.indexOf('compendio') + 1]).toBe('forum');
     });
   });
+  // 29/11/2026: 'O menu fórum vai sair do trilho superior, e vai ficar no menu entre configurações e convite'.
+  it('a faixa do topo não o desenha; o menu da conta o tem entre Configurações e Convites', () => {
+    expect(shellFonte).toContain("const navTopo = nav.mesa.filter((no) => no.secao !== 'forum');");
+    expect(shellFonte).not.toContain('{nav.mesa.map(renderNo)}');
+    const menu = shellFonte.slice(shellFonte.indexOf('function UserMenu('), shellFonte.indexOf('function ConfiguracoesModal('));
+    const cfg = menu.indexOf("'Configurações'"), forum = menu.indexOf("'Fórum'"), conv = menu.indexOf("'Convites'");
+    expect(cfg).toBeGreaterThan(-1);
+    expect(forum).toBeGreaterThan(cfg);
+    expect(conv).toBeGreaterThan(forum);
+    expect(shellFonte).toContain("onForum={() => { setUserMenuOpen(false); setCurrentId('forum'); }}");
+  });
   it('o shell desenha a página', () => {
     expect(shellFonte).toMatch(/current\.id === 'forum' \? \(/);
     expect(shellFonte).toMatch(/forum: 'ti-messages'/);

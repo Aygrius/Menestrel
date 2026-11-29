@@ -21167,3 +21167,27 @@ html, body,
   #root .menestrel-ui .fp-page.fp-ficha .fp-invtab > .pc-pagina > .bau-corpo.pc-bau--lista { grid-template-rows: minmax(0, 1fr); }
   #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .pc-bau--lista > .pc-lista { max-height: none; height: 100%; }
 }
+
+/* ── A FAIXA DO TOPO SEM A MARCA, COM OS DESTINOS NO CENTRO (29/11/2026) ─────
+   Usuário: "No trilho superior, remova o nome 'menestrel' e a logo, e
+   centralize os botões 'ficha, mesa, etc'." A marca sai da faixa do
+   computador (a folha do celular a mantém). Os destinos ficam no centro da
+   FAIXA, não do vão que sobra: de 1280px para cima eles saem do fluxo e se
+   ancoram no meio; abaixo disso, onde o "Mais" entra ao lado deles, o par
+   fica centrado no espaço entre o seletor e a busca.
+   · O seletor sem brasão (o Mestre) tinha 4px à esquerda, medidos para o
+     círculo do brasão: ganha os mesmos 12px da direita.
+   · A busca tinha o ícone na tinta; o sino, que é o padrão, em ouro. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mc-sidebar > .mc-marca { display: none; }
+  #root .menestrel-ui .mc-sidebar .mc-ident:not(:has(.mc-ident-retrato, .mc-ident-brasao)) { padding-left: 12px; }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo .ti { color: var(--vivo); }
+  #root .menestrel-ui .mc-sidebar > .mc-nav { margin-left: auto; }
+  #root .menestrel-ui .mc-sidebar > .mc-navbusca { margin-left: auto; }
+}
+@media (min-width: 1280px) {
+  /* :not(#…) dá o peso de id da regra da lâmina, que punha position: relative. */
+  #root .menestrel-ui .mc-sidebar > .mc-nav:not(#mc-nav-a):not(#mc-nav-b) {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+  }
+}

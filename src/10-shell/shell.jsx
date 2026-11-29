@@ -842,7 +842,7 @@ function aplicarFonte(id) {
   return v;
 }
 
-function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
+function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onForum = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
   const ref = React.useRef(null);
   const [pos, setPos] = useState(null);
 
@@ -943,6 +943,15 @@ function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, prof
         <MenuRow onClick={() => { onConfiguracoes(); onClose(); }}>
           <i className="ti ti-settings" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
           {lang === 'en' ? 'Settings' : 'Configurações'}
+        </MenuRow>
+      )}
+
+      {/* Fórum (29/11/2026): saiu da faixa do topo e mora aqui, entre
+          Configurações e Convites. */}
+      {onForum && (
+        <MenuRow onClick={() => { onForum(); onClose(); }}>
+          <i className="ti ti-messages" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
+          {lang === 'en' ? 'Forum' : 'Fórum'}
         </MenuRow>
       )}
 
@@ -4713,6 +4722,11 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
       ? !n.filhos.every((f) => SECOES_SO_COM_MESA.includes(f.secao))
       : !SECOES_SO_COM_MESA.includes(n.secao))) }
     : navComPjs;
+  /* O FÓRUM SAI DA FAIXA (29/11/2026, usuário: "O menu fórum vai sair do trilho
+     superior, e vai ficar no menu entre configurações e convite"). Continua
+     no NAV_MESA — é por ele que a página passa no "está no menu?" —, mas a
+     faixa (e o seu "Mais") não o desenha: a entrada mora no UserMenu. */
+  const navTopo = nav.mesa.filter((no) => no.secao !== 'forum');
   // Ref pra abrir o modal "Nova história" de fora — o botão fica no pill do
   // topo (CardDataJogoAtual), mas quem dono do modal continua sendo a
   // HistoriasList (regra de limite do plano free fica encapsulada lá).
@@ -5687,7 +5701,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           <nav className="mc-nav">
             {/* O rótulo "Personagem"/"Mesa" saiu (23/10/2026): só aparecia com
                 o menu aberto e empurrava os itens para baixo no hover. */}
-            {nav.mesa.map(renderNo)}
+            {navTopo.map(renderNo)}
           </nav>
           {/* A lista do destino aberto (28/11/2026): o mesmo menu do seletor de
               mesa (.mc-ident-menu--solto), por portal, logo abaixo do botão. As
@@ -5733,7 +5747,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               /* Os mesmos botões da faixa (renderNo): bloqueio, ícone e aceso
                  iguais. O clique em qualquer um fecha a lista. */
               <div className="mc-mais-topo-menu" onClickCapture={() => setMaisTopoAberto(false)}>
-                {nav.mesa.map(renderNo)}
+                {navTopo.map(renderNo)}
               </div>
             )}
           </div>
@@ -5808,6 +5822,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 conta={contaEfetiva}
                 contaValidaAte={contaEfetiva === 'nobre' && userProfile ? userProfile.conta_valida_ate : null}
                 onConfiguracoes={() => { setUserMenuOpen(false); setConfigAberto(true); }}
+                onForum={() => { setUserMenuOpen(false); setCurrentId('forum'); }}
                 onAssinatura={typeof AssinaturaModal !== 'undefined' ? () => { setUserMenuOpen(false); setAssinaturaAberta(true); } : null}
                 profile={profile}
                 lang={lang}

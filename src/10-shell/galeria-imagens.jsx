@@ -78,8 +78,10 @@ function GiSecao({ titulo, conta, nota, children }) {
 
 function GaleriaImagensModal({ lang = 'pt', onClose }) {
   const [catalogo, setCatalogo] = useState(null);   // null = carregando
-  const [busca, setBusca] = useState('');
-  const [faixa, setFaixa] = useState('tudo');        // tudo | armas | equip | itens | criaturas | cond | falta
+  /* Sem busca nem faixas (29/11/2026, usuário: 'remova o filtro e botão de
+     buscar'): a parede mostra tudo de uma vez. */
+  const busca = '';
+  const faixa = 'tudo';
   const [tip, abrirTip, fecharTip, manterTip] = window.useTooltip(60);
   const giTip = { abrir: abrirTip, fechar: fecharTip };
 
@@ -224,10 +226,6 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
   const faltaContada = faltaAVista.reduce((s, g) => s + g.nomes.length, 0);
   const sobrandoAVista = mostra('sobrando') ? sobrando.filter((p) => casa(p.nome, p.arq)) : [];
 
-  const FAIXAS = [
-    ['tudo', 'Tudo'], ['armas', 'Armas'], ['equip', 'Equipáveis'], ['itens', 'Itens'],
-    ['criaturas', 'Criaturas'], ['cond', 'Condições'], ['falta', 'Sem pintura'], ['sobrando', 'Sobrando'],
-  ];
   const vazio = catalogo && !armasAVista.length && !secoesAVista.length && !criaturasAVista.length
     && !condAVista.length && !energiaAVista.length && !faltaAVista.length && !sobrandoAVista.length
     && faixa !== 'falta';
@@ -264,33 +262,6 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
           <div className="mn-celula">
             <span className="mn-rotulo">Condições</span>
             <span className="mn-celula-valor">{GI_CONDICOES.length}</span>
-          </div>
-        </div>
-
-        <p className="gi-intro">
-          A parede sai do <b>catálogo</b>: cada pintura aparece com os itens que a usam, e item
-          excluído some daqui sozinho. As armas aparecem uma a uma; o resto, uma vez por pintura,
-          com a <b>base</b> na legenda.
-        </p>
-
-        {/* ── busca e faixas ── */}
-        <div className="gi-barra">
-          <span className="best-search">
-            <input
-              type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
-              placeholder={lang === 'en' ? 'Search an item…' : 'Procurar um item…'}
-              aria-label={lang === 'en' ? 'Search items' : 'Procurar itens'}
-            />
-          </span>
-          <div className="best-chips" role="group" aria-label="Faixa">
-            {FAIXAS.map(([id, rotulo]) => (
-              <button
-                key={id} type="button"
-                className={'best-chip gi-chip' + (faixa === id ? ' is-active' : '')}
-                aria-pressed={faixa === id}
-                onClick={() => setFaixa(id)}
-              >{rotulo}</button>
-            ))}
           </div>
         </div>
 
