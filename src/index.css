@@ -21683,3 +21683,7 @@ html, body,
    como um quadrado sobre o fundo da casa. A casa de energia fica preta — como
    as de Condições, que a pintura cobre inteira. */
 #root .menestrel-ui .fp-casa.fp-casa--energia { background-color: #000; }
+
+/* Tirar do campo (29/11/2026): o item da fileira de estados em brasa, que é
+   ação sem volta. */
+#root .menestrel-ui .batalha-estado-drop-item.remover .ti { color: var(--alerta); }

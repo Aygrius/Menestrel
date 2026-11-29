@@ -4198,7 +4198,7 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
 
 /* ── EstadoDrop — botão de estado + dropdown via portal por fighter ── */
 function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip,
-                      montarias, onMontar, onDesmontar, comoNome = false }) {
+                      montarias, onMontar, onDesmontar, comoNome = false, onRemover = null }) {
   const tb = tBat(isEn ? 'en' : 'pt'); // i18n-sync (Fase 3.3): este componente recebe o boolean
   const [aberto, setAberto] = React.useState(false);
   const btnRef = React.useRef(null);
@@ -4323,6 +4323,16 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
               <i className="ti ti-horse-toy" aria-hidden="true" />
             </button>
           ))}
+          {/* TIRAR DO CAMPO (29/11/2026): o último da fileira, só para o Mestre. */}
+          {onRemover && (
+            <button className="batalha-estado-drop-item remover"
+              onClick={() => { fecharTip(); setAberto(false); onRemover(); }}
+              aria-label={isEn ? 'Remove from the battlefield' : 'Retirar do campo de batalha'}
+              onMouseEnter={(e) => abrirTip(e, isEn ? 'Remove from the battlefield' : 'Retirar do campo de batalha')}
+              onMouseLeave={fecharTip}>
+              <i className="ti ti-trash" aria-hidden="true" />
+            </button>
+          )}
         </EstadoDropPortal>
       )}
     </div>
@@ -11037,6 +11047,45 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     persistir({ participantes: next }, () => setParticipantes(next));
   };
 
+  /* TIRAR DO CAMPO (29/11/2026, usuário: "Dê a opção para o mestre para remover
+     combatentes do campo de batalha, principalmente aqueles que já morreram").
+     Sai da lista de participantes de vez — do tabuleiro, da iniciativa e dos
+     cards. Antes de sair: quem estava montado nele (ou nele montado) desmonta,
+     e, se era a vez dele, a vez passa pela mesma regra do Desistir
+     (saidaDeCombate), virando a rodada se ele era o último. O log da mesa diz
+     quem saiu. */
+  const removerCombatentes = (instIds) => {
+    const ids = new Set((instIds || []).filter(Boolean));
+    if (!ids.size) return;
+    let base = participantes;
+    base.forEach((p) => {
+      if (!p) return;
+      if (ids.has(p.inst_id) && p.montaria) base = desmontar(base, p.inst_id);
+      else if (p.montaria && ids.has(p.montaria.inst_id)) base = desmontar(base, p.inst_id);
+    });
+    let viraRodada = false;
+    const daVez = base.find((p) => p && p.atual && ids.has(p.inst_id));
+    if (daVez && estado === 'ativa') {
+      const r = saidaDeCombate(base, daVez, 'desistiu');
+      base = r.participantes; viraRodada = !!r.viraRodada;
+    }
+    const nomes = participantes.filter((p) => p && ids.has(p.inst_id)).map((p) => p.nome);
+    const next = base.filter((p) => !(p && ids.has(p.inst_id)));
+    if (historia && historia.id && nomes.length) {
+      const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+      const texto = isEn
+        ? `The GM removed ${lista} from the battlefield.`
+        : `O Mestre retirou ${lista} do campo de batalha.`;
+      aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
+        p_historia_id: historia.id, p_tipo: 'sistema', p_texto: texto,
+        p_meta: { batalha_id: batalha.id, removidos: [...ids] },
+      }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha] registrar_evento_mesa (remover) falhou:', rpcErr); }));
+    }
+    if (viraRodada) { novaRodada(next); return; }
+    persistir({ participantes: next }, () => setParticipantes(next));
+  };
+  const mortosNoCampo = participantes.filter((p) => p && p.status === 'morto');
+
   /* Virada consolidada (Fase 1.2): dano por rodada morde → decrementa status
      → reordena por iniciativa efetiva → escolhe o primeiro elegível.
      MESMA função usada pelo handlePassar do Jogador quando a rodada vira.
@@ -11358,6 +11407,17 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             (leva o estado para a ficha e arquiva o log), então sai o botão
             vermelho com texto e fica o ícone, igual aos vizinhos — decisão do
             usuário. O clique abre o mesmo painel de confirmação. */}
+        {/* Retirar os mortos de uma vez (29/11/2026) — ver removerCombatentes. */}
+        {mortosNoCampo.length > 0 && (
+          <button type="button" className="mc-acao batalha-retirar-mortos"
+            disabled={salvando || rolagemPendente}
+            onClick={() => { fecharTip(); removerCombatentes(mortosNoCampo.map((p) => p.inst_id)); }}
+            onMouseEnter={(e) => abrirTip(e, isEn ? `Remove the dead from the field (${mortosNoCampo.length})` : `Retirar os mortos do campo (${mortosNoCampo.length})`)}
+            onMouseLeave={fecharTip}>
+            <i className="ti ti-trash" aria-hidden="true" />
+            <span className="mc-acao-rotulo">{isEn ? 'Remove dead' : 'Retirar mortos'}</span>
+          </button>
+        )}
         <button type="button" className="mc-acao batalha-encerrar-ic"
           disabled={salvando || rolagemPendente} onClick={() => { fecharTip(); encerrarBatalha(); }}
           aria-label={tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha')}
@@ -11929,6 +11989,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       isEn={isEn}
                       STATUS={STATUS}
                       onMudar={(k) => mudarStatus(i, k)}
+                      onRemover={() => removerCombatentes([p.inst_id])}
                       abrirTip={abrirTip}
                       fecharTip={fecharTip}
                       /* Montaria: só PJ monta, e só em cavalo vivo e livre.
