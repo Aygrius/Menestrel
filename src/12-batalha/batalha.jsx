@@ -9833,7 +9833,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   /* Fecha um pedido: tira a marca do conjurador, põe os que chegaram e conta
      à mesa. `novos` vazio = ninguém veio (criatura fora do bestiário, texto
      ilegível, ou o Mestre dispensou a convocação). */
-  const concluirInvocacao = (conjInstId, pend, novos, motivoVazio) => {
+  const concluirInvocacao = (conjInstId, pend, novosCrus, motivoVazio, silencioso = false) => {
     const idx = participantes.findIndex((p) => p && p.inst_id === conjInstId);
     if (idx < 0) return;
     const conj = participantes[idx];
@@ -9842,8 +9842,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const { invocacao_pendente, ...resto } = p;
       return resto;
     });
+    // A marca do pedido em quem chegou: é por ela que o pedido repetido é reconhecido.
+    const novos = novosCrus.map((n) => ({ ...n, invocacao_id: pend.id, invocacao_magia: pend.magia_key, invocacao_rodada: rodada }));
     const next = novos.length ? [...limpo, ...novos] : limpo;
-    if (historia && historia.id) {
+    if (historia && historia.id && !silencioso) {
       const nomes = novos.map((n) => n.nome);
       const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
       const texto = novos.length
@@ -9888,6 +9890,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     const pend = conj.invocacao_pendente;
     if (invocandoRef.current === pend.id) return undefined;
     invocandoRef.current = pend.id;
+    /* UM APELO, UM ENVIADO (29/11/2026, usuário: "Porque quando o Galadar usou
+       Apelo, apareceram 4 enviados na batalha?"). O log mostrou a resolução do
+       fim da rodada saindo duas vezes e a chegada cinco, em menos de um
+       segundo: o invocandoRef só segura a MESMA tela, e cada eco da gravação
+       (ou outra tela aberta na batalha) trazia o pedido de novo. Agora a
+       trava está nos DADOS: se quem invocou já tem, nesta rodada, um invocado
+       desta mesma magia (ou deste mesmo pedido), o pedido é só descartado. */
+    const jaVeio = participantes.some((p) => p && p.invocado_por === conj.inst_id
+      && (p.invocacao_id === pend.id || (p.invocacao_magia === pend.magia_key && p.invocacao_rodada === rodada)));
+    if (jaVeio) { concluirInvocacao(conj.inst_id, pend, [], null, true); return undefined; }
     if (pend.escolha) { setEscolhaInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
     (async () => {
       let novos = [], motivo = null;
