@@ -231,6 +231,12 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
     : !nivel ? (en ? 'Choose the level.' : 'Escolha o nível.')
     : (!passoMag.semAlvo && !alvo) ? (en ? 'Choose the target.' : 'Escolha o alvo.')
     : (alvo && alvo.bloqueio) ? alvo.bloqueio
+    /* SEM KARMA, SEM MAGIA (29/11/2026, usuário: "A Lysandra está usando magia
+       mesmo sem karma"). O custo do nível (e da coluna, na de dano) contra o
+       karma de agora; a magia do item não cobra. */
+    : (passoMag.dono !== false && Number.isFinite(passoMag.karmaAtual) && karmaTotalMag > passoMag.karmaAtual)
+      ? (en ? `Not enough karma: costs ${karmaTotalMag}, you have ${passoMag.karmaAtual}.`
+            : `Karma insuficiente: custa ${karmaTotalMag}, tem ${passoMag.karmaAtual}.`)
     : null;
 
   let linhas = [];

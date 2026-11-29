@@ -422,7 +422,8 @@ describe('a ficha liga os atalhos às janelas que já existiam', () => {
     expect(fonte, 'o karma de fora de combate').toMatch(/karmaDaEvocacaoForaDeCombate\(motivo, nivel\)/);
     /* O espelho da visão do Mestre: a janela só mostra karma quando quem
        clica é o dono, porque só aí aoEvocarMagia cobra. */
-    expect(fonte, 'karma só para o dono').toMatch(/const dono = !!podeEditarFoto;/);
+    // Desde 29/11/2026 o Mestre também evoca e paga com o karma da ficha.
+    expect(fonte, 'karma para o dono e o Mestre').toMatch(/const dono = !!podeEditarFoto || !!isMestre;/);
     // Magia emprestada por item também não cobra (06/11/2026).
     expect(fonte).toMatch(/const karma = \(!dono \|\| doItem\) \? 0/);
     expect(fonte, 'alcance pessoal não lista colegas').toMatch(/soEmSi \? \[\] : pjsDaHistoria/);

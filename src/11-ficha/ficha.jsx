@@ -5271,6 +5271,12 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      pelo estado `magiaDetalheKey` da janela antiga — que continua existindo
      para a consulta pelo Conhecimento. Sem a chave, vale a de antes. */
   const aoEvocarMagia = ({ nivel, alvo, key, karmaColuna }) => {
+    /* O MESTRE TAMBÉM EVOCA (29/11/2026, usuário: "A lysandra usou a magia curas
+       físicas 5, mas a EF do lamarc não subiu"). Quem evocou foi o Mestre, pela
+       ficha dela: até aqui só o DONO evocava de verdade — para o Mestre não
+       saía karma, não aplicava e nem virava pedido. O Mestre já escreve em
+       todo protagonista da mesa; a evocação dele pousa no alvo na hora. */
+    const podeEvocar = podeEditarFoto || !!isMestre;
     const chave = key || magiaDetalheKey;
     if (!chave) return;
     const mag = magiasByKey[chave];
@@ -5280,7 +5286,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        de verdade. `itensDepois` segue adiante para o Elo não gravar por cima. */
     let itensDepois = pj.inventario?.itens || [];
     let gastouRitual = false;
-    const textoRitual = podeEditarFoto ? ritualDaMagia(mag) : null;
+    const textoRitual = podeEvocar ? ritualDaMagia(mag) : null;
     if (textoRitual && typeof consumirItensDoRitual === 'function') {
       const r = consumirItensDoRitual(itensDepois, textoRitual, catalogoBySlug);
       if (!r.ok) return;
@@ -5296,11 +5302,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        evocador, e quem escolhe qual é o Mestre. Evocado pelo Mestre, a janela
        abre aqui; pelo jogador, vira pedido na fila do Mestre (alvo = o
        evocador), como a magia em terceiro. Não aplica nada na hora. */
-    const ritualSangue = podeEditarFoto && typeof window.ehRitualDeSangue === 'function' && window.ehRitualDeSangue(mag);
+    const ritualSangue = podeEvocar && typeof window.ehRitualDeSangue === 'function' && window.ehRitualDeSangue(mag);
 
     const motivo = (typeof motivoNaoAplicaNaFicha === 'function')
       ? motivoNaoAplicaNaFicha(mag, nivel) : 'narrativa';
-    const aplicou = !ritualSangue && emMim && !motivo && podeEditarFoto;
+    const aplicou = !ritualSangue && emMim && !motivo && podeEvocar;
     /* A magia SAIU do conjurador? Saiu quando ela tem o que fazer fora de
        combate — não importa em quem o efeito vai pousar. É isso que decide o
        karma (degrau 2, 12/09/2026).
@@ -5309,8 +5315,12 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        isso deixava evocação em terceiro sair de graça enquanto esperava o
        Mestre. Agora o custo é do ATO, como em batalha, onde o karma sai na
        largada e não volta se a evocação quebrar. */
-    const saiu = !motivo && podeEditarFoto;
-    const pendente = saiu && !emMim;
+    const saiu = !motivo && podeEvocar;
+    const pendenteBruto = saiu && !emMim;
+    // No colega, evocada pelo Mestre: aplica já (não há quem aprovar).
+    const mestreAplica = !!isMestre && pendenteBruto && !ritualSangue && !!alvo && alvo.tipo !== 'animal'
+      && /^\d+$/.test(String(alvo.id));
+    const pendente = pendenteBruto && !mestreAplica;
     /* 13/09/2026: o karma sai de TODA evocação do dono — narrativa e
        duradoura inclusive, que antes saíam de graça. Só a de rodada não sai
        fora de combate (karmaDaEvocacaoForaDeCombate, 01-core). */
@@ -5323,10 +5333,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        resolve o ataque, e o log diz em que coluna. */
     const deDano = typeof magiaCausaDanoNoNivel === 'function' && magiaCausaDanoNoNivel(mag, nivel);
     const kColuna = deDano ? Math.max(0, Number(karmaColuna) || 0) : null;
-    const karma = !podeEditarFoto ? 0
+    const karma = !podeEvocar ? 0
       : deDano ? karmaTotalDaEvocacao(doItem ? 0 : nivel, kColuna)
       : (!doItem && typeof karmaDaEvocacaoForaDeCombate === 'function'
         ? karmaDaEvocacaoForaDeCombate(motivo, nivel) : 0);
+    /* Sem karma, sem magia (29/11/2026): a janela já trava; esta é a trava de
+       verdade, para quem chegar aqui por outro caminho. */
+    if (karma > 0 && Number.isFinite(karmaAtualPj) && karma > karmaAtualPj) return;
 
     /* Karma quando o efeito NÃO pousa aqui (em terceiro, narrativa,
        duradoura): sai do conjurador agora, na linha dele — que é a única que
@@ -5357,6 +5370,28 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       if (novo !== pj.estado_atual) salvarEstadoAtual(novo);
     }
 
+    if (mestreAplica) {
+      (async () => {
+        try {
+          const { data: alvoPj, error: e1 } = await supabaseClient.from('personagens').select('*').eq('id', alvo.id).maybeSingle();
+          if (e1 || !alvoPj) throw (e1 || new Error('alvo não encontrado'));
+          const fichaAlvo = calcularFicha(alvoPj, null, (alvoPj.estado_atual && alvoPj.estado_atual.condicoes) || null);
+          const dv = fichaAlvo.derivadas || {};
+          const maxAlvo = { ef: Number(dv.energiaFisica) || 0, eh: Number(dv.energiaHeroica) || 0, ka: Number(dv.karmamax) || 0 };
+          const novoAlvo = aplicarMagiaNoEstado(alvoPj.estado_atual, mag, nivel, maxAlvo,
+            historiaPj && historiaPj.data_jogo_atual);
+          if (novoAlvo !== alvoPj.estado_atual) {
+            const { error: e2 } = await supabaseClient.from('personagens').update({ estado_atual: novoAlvo }).eq('id', alvo.id);
+            if (e2) throw e2;
+          }
+        } catch (err) {
+          console.error('[ficha] aplicar a magia no alvo falhou:', err);
+          registrarEventoMesa('magia', (en ? `${mag.nome} did not reach ${nomeAlvo}: ` : `${mag.nome} não chegou a ${nomeAlvo}: `)
+            + (err.message || String(err)), { magia_key: mag.key, alvo_id: alvo.id, aplicado: false });
+        }
+      })();
+    }
+
     const SUFIXO = {
       rodadas:    en ? ' — lasts in rounds, so it is a combat spell: cast it in battle.'
                      : ' — dura em rodadas, então é magia de combate: evoque em batalha.',
@@ -5378,7 +5413,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       : deDano
       ? (en ? ` with ${kColuna} karma on the attack column — resolve the attack at the table.`
             : ` com ${kColuna} de karma na coluna de ataque — resolva o ataque na mesa.`)
-      : aplicou ? ''
+      : (aplicou || mestreAplica) ? ''
       : (pendente
           ? (en ? ' — awaiting the GM to apply it on the target.'
                 : ' — aguardando o Mestre aplicar no alvo.')
@@ -5417,9 +5452,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        forma não pode ser descrita em dois lugares. */
     const _alvoRitual = ritualSangue ? { id: pj.id, nome: nomePj } : alvo;
     registrarEventoMesa('magia', texto, metaDeEvocacao({
-      magia: mag, nivel, alvo: _alvoRitual, aplicou,
+      magia: mag, nivel, alvo: _alvoRitual, aplicou: aplicou || mestreAplica,
       motivo: ritualSangue ? (isMestre ? 'ritual_de_sangue' : 'aprovacao_mestre')
-        : aplicou ? null : (pendente ? 'aprovacao_mestre' : motivo),
+        : (aplicou || mestreAplica) ? null : (pendente ? 'aprovacao_mestre' : motivo),
       karma,
       conjurador: nomePj,
       karmaColuna: kColuna,
@@ -7470,7 +7505,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
 
        Sem este espelho, o quadro mostrava "Karma 5" para o Mestre e o clique
        não gastava nada — a janela prometia o que o código não faz. */
-    const dono = !!podeEditarFoto;
+    // O Mestre evoca pela ficha e paga com o karma dela (29/11/2026).
+    const dono = !!podeEditarFoto || !!isMestre;
     // Magia emprestada por item não gasta karma (06/11/2026): está no item.
     const doItem = magiasDeItemPj[key] || null;
     /* Magia de dano (07/11/2026): o nível sempre custa — ela sai, e a mesa
