@@ -5205,6 +5205,15 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   const _dist = T.distanciaEntre || (typeof distanciaEntre === 'function' ? distanciaEntre : null);
   if (!ator || !catalogos || !_alcance || !_noAlcance || !_dist) return { tipo: 'passar', motivo: 'sem_motor' };
   const perfil = perfilAutoDe(ator.perfil_auto);
+  /* QUEM EVOCA NÃO SAI DO LUGAR (29/11/2026, usuário: "No modo automático, os
+     enviados estão usando magia, e depois se movimentam, perdendo a magia que
+     está sendo evocada"). Preso canalizando (evocando) ou com a magia que sai
+     no fim da rodada (magia_pendente), ele fica sem ações — e o recuo abaixo
+     gastava o movimento grátis, e mover quebra a evocação. Enquanto a magia
+     não sai, ele espera. A evocação pronta segue adiante (é ela que resolve). */
+  if ((evocacaoPrendeAcao(ator) || ator.magia_pendente) && !evocacaoPronta(ator)) {
+    return { tipo: 'passar', motivo: 'evocando' };
+  }
   // Atacou e se afasta (11/11/2026): sem PA, o movimento grátis vira recuo.
   // O agressivo não recua (querRecuarDepoisDoAtaque já diz não para ele).
   if (!temAcaoRestante(ator) && querRecuarDepoisDoAtaque(ator, participantes)) {

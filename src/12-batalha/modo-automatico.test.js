@@ -137,3 +137,18 @@ describe('a criatura se move no automático', () => {
     expect((fonte.match(/!querRecuarDepoisDoAtaque\(/g) || []).length).toBeGreaterThanOrEqual(5);
   });
 });
+
+/* 29/11/2026: "No modo automático, os enviados estão usando magia, e depois se
+   movimentam, perdendo a magia que está sendo evocada." */
+describe('quem evoca não sai do lugar', () => {
+  it('canalizando (evocando com rodadas): passa, não recua', () => {
+    const eu = orc({ pa_rest: 0, evocando: { magia_key: 'meteoros', rodadas_rest: 2 } });
+    const r = M.decidirJogadaAutomatica(eu, [eu, pj({ pos: { x: 1, y: 0 } })], CAT);
+    expect(r).toMatchObject({ tipo: 'passar', motivo: 'evocando' });
+  });
+  it('magia que sai no fim da rodada: passa, não recua', () => {
+    const eu = orc({ pa_rest: 0, magia_pendente: { magia_key: 'bola_de_fogo' } });
+    const r = M.decidirJogadaAutomatica(eu, [eu, pj({ pos: { x: 1, y: 0 } })], CAT);
+    expect(r).toMatchObject({ tipo: 'passar', motivo: 'evocando' });
+  });
+});
