@@ -585,8 +585,11 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
   // Os derivados abaixo ganham Math.max(0, ...) porque o delta de condição
   // pode empurrar o poço abaixo de 0 de propósito, e o resto do app (cascata
   // de dano em batalha, barras de vitalidade) assume >= 0.
-  // EF — 20% do peso + atributo físico (+ Saúde)
-  const ef = Math.max(0, Math.floor(pesoVal / 5) + fisicoC + dPoco.ef);
+  /* EF = ⌈2 × √peso + Físico⌉ (+ Saúde) — A CONTA DA CRIATURA (29/11/2026,
+     usuário: unificar a energia física de personagem e criatura, "a da
+     criatura"; energiaFisica em 09-bestiario/criatura-formulas.jsx). Era
+     ⌊peso ÷ 5⌋ + Físico: um humano de 70 kg ia a 14 e agora vai a 17. */
+  const ef = Math.max(0, Math.ceil(2 * Math.sqrt(Math.max(0, pesoVal)) + fisicoC - 1e-9) + dPoco.ef);
   // EH — percepção + (EH-base da profissão × estágio). Confere com o guia
   // (08-personagens/guia_personagem.jsx) e com o teste congelado; o comentário
   // antigo dizia "(percepção + aura) × estágio + base", que nunca foi o código.

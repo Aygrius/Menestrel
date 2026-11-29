@@ -364,9 +364,10 @@ describe('calcularFicha (smoke — Humano Guerreiro, estágio 1)', () => {
     expect(f.atributos.fisico).toBe(1);
   });
 
-  it('derivadas congeladas: EF 18, EH 14, karma 0, velocidade 19, RF 2, RM 1', () => {
+  // EF ⌈2√peso + Físico⌉ desde 29/11/2026 (a conta da criatura): era 18.
+  it('derivadas congeladas: EF 20, EH 14, karma 0, velocidade 19, RF 2, RM 1', () => {
     const d = G.calcularFicha(pj, null).derivadas;
-    expect(d.energiaFisica).toBe(18);
+    expect(d.energiaFisica).toBe(20);
     expect(d.energiaHeroica).toBe(14);
     expect(d.karma).toBe(0);
     expect(d.velocidade).toBe(19);
@@ -385,7 +386,7 @@ describe('calcularFicha (smoke — Humano Guerreiro, estágio 1)', () => {
   });
 
   it('Doença tira EF; Sono tira Velocidade; Fome tira RF (com piso 0)', () => {
-    expect(G.calcularFicha(pj, null, { vitalidade: 50 }).derivadas.energiaFisica).toBe(15);
+    expect(G.calcularFicha(pj, null, { vitalidade: 50 }).derivadas.energiaFisica).toBe(17);   // 20 − 3 da Doença
     expect(G.calcularFicha(pj, null, { animo: 100 }).derivadas.velocidade).toBe(13);
     expect(G.calcularFicha(pj, null, { nutricao: 25 }).derivadas.resistenciaFisica).toBe(1);
     expect(G.calcularFicha(pj, null, { nutricao: 100 }).derivadas.resistenciaFisica).toBe(0);

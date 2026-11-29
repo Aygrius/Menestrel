@@ -3561,9 +3561,9 @@ const CONDICOES_ANIMAL_KEYS = new Set(CONDICOES_ANIMAL.map((c) => c.key));
 
      • a capacidade é 20% DO PESO DO CORPO. Um cavalo de 400kg leva 80; a
        águia de 6kg leva 1,2 — ou seja, não leva nada, que é o certo. É a
-       mesma proporção que o sistema já usa para a Energia Física do
-       personagem (floor(peso/5) + Físico, em 01-core/game-data.jsx), então o
-       número não é estranho à mesa;
+       mesma proporção que a Energia Física do personagem usava até
+       29/11/2026 (floor(peso/5) + Físico; hoje ⌈2√peso + Físico⌉, a conta da
+       criatura) — a capacidade de carga continua 20%;
      • conta TUDO, "inclusive o cavaleiro montado nele". O arreamento
        completo soma ~39 e um humano adulto pesa ~70: um cavalo de guerra
        arreado e montado chega perto do teto, e é esse o aperto que o Mestre
