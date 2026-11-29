@@ -31,7 +31,10 @@ function AbasDoFormulario({ abas, ativa, onTrocar, rotulo = 'Seções' }) {
             className={'mc-acao' + (a.id === ativa ? ' is-ativo' : '')}
             onClick={() => onTrocar(a.id)}>
             <span className="mc-acao-rotulo">{a.rotulo}</span>
-            {a.alerta && <span className="form-aba-alerta" aria-label="Falta preencher" />}
+            {/* O ponto de brasa da aba com campo obrigatório vazio SAIU (29/11/2026,
+                usuário: "Há uma bolinha laranja na aba geral do modal nova cidade";
+                antes, no item: "há um círculo laranja que eu não pedi"). O Salvar
+                apagado continua dizendo que falta algo. */}
           </button>
         ))}
       </div>
