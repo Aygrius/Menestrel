@@ -117,7 +117,8 @@ function SimuladorEF({ children }) {
   const [fis, setFis] = useState(1);
   const efDe = (g) => {
     const p = typeof peso === 'function' ? peso(raca, g) : 0;
-    return Math.ceil(2 * Math.sqrt(Math.max(0, p)) + Math.max(0, fis) - 1e-9);
+    // + o estágio (29/11/2026); o simulador é o da criação, estágio 1.
+    return Math.ceil(2 * Math.sqrt(Math.max(0, p)) + Math.max(0, fis) - 1e-9) + 1;
   };
   return (
     <SimCarta valores={[['Feminino', efDe('Feminino')], ['Neutro', efDe('Neutro')], ['Masculino', efDe('Masculino')]]}
@@ -241,7 +242,7 @@ function montarCapitulos() {
       { id: 'ef', titulo: 'Quanto de energia física?', frase: 'A diferença de tamanho parece pequena, mas decide quanto dano o seu corpo aguenta antes de cair.',
         sim: SimuladorEF,
         verso: () => (<>
-          <p>A ficha calcula assim: a raiz quadrada do seu peso, vezes 2, mais o seu físico — a mesma conta das criaturas. O peso vem da altura da sua raça, que o gênero aumenta ou diminui em 10%.</p>
+          <p>A ficha calcula assim: a raiz quadrada do seu peso, vezes 2, mais o seu físico e o seu estágio — a mesma conta das criaturas. O peso vem da altura da sua raça, que o gênero aumenta ou diminui em 10%.</p>
         </>) },
     ] },
     { id: 'raca', icone: 'ti-users', titulo: 'Raça', cartas: [
@@ -344,7 +345,7 @@ function montarCapitulos() {
         </>) },
       { id: 'contas', titulo: 'Como a ficha calcula tudo', frase: 'Você não precisa fazer conta nenhuma: a ficha transforma os seus atributos nos números que você usa na mesa.',
         verso: () => (<>
-          <p>Tudo começa na sua altura, que vem da raça e do gênero. Dela sai o seu <b>peso</b> — o anão é mais pesado para o tamanho que tem. O dobro da raiz quadrada do peso, mais o seu físico, dá a sua <b>energia física</b>, a vida do corpo: em 0 você cai, e em −15 morre.</p>
+          <p>Tudo começa na sua altura, que vem da raça e do gênero. Dela sai o seu <b>peso</b> — o anão é mais pesado para o tamanho que tem. O dobro da raiz quadrada do peso, mais o seu físico e o seu estágio, dá a sua <b>energia física</b>, a vida do corpo: em 0 você cai, e em −15 morre.</p>
           <p>A <b>energia heroica</b>, o fôlego e a sorte que o dano gasta primeiro, é a da sua profissão multiplicada pelo estágio, mais a sua percepção.</p>
           <p>As duas resistências crescem com o estágio. A <b>resistência física</b>, que segura venenos, doenças e efeitos no corpo, soma o seu físico; a <b>resistência mágica</b>, que segura as magias lançadas contra você, soma a sua aura. O <b>karma</b>, a energia que você gasta para lançar magias, cresce com a resistência mágica e com a aura.</p>
           <p>Por fim, a <b>velocidade</b> vem da sua altura, mais a sua agilidade. Ela decide quem age primeiro e quanto você anda — e com 30 ou mais, você age duas vezes por rodada.</p>

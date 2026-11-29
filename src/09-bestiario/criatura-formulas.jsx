@@ -48,9 +48,11 @@ const COLUNAS_POR_PONTO_CRIATURA = 2;
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const teto = (v) => Math.ceil(v - 1e-9) || 0;   // margem contra ruído de ponto flutuante; `|| 0` normaliza -0
 
-// EF = ROUNDUP(2·√peso + Físico)
-function energiaFisica({ peso, fisico } = {}) {
-  return teto(2 * Math.sqrt(Math.max(0, num(peso))) + num(fisico));
+// EF = ROUNDUP(2·√peso + Físico) + Estágio — o adicional do estágio desde
+// 29/11/2026 (usuário: "A EF de todos os personagens e criaturas vai ter um
+// adicional igual ao estágio"); o personagem soma o mesmo (calcularFicha).
+function energiaFisica({ peso, fisico, estagio } = {}) {
+  return teto(2 * Math.sqrt(Math.max(0, num(peso))) + num(fisico)) + Math.max(0, num(estagio));
 }
 
 // EH = (12 + Aura) × Estágio

@@ -1534,6 +1534,7 @@ function MensagemEvento({ msg, lang, ehMestre = false }) {
           </span>
         )}
         <span className="cm-msg-texto">{msg.texto}</span>
+        <BotaoEstatisticas meta={msg.meta} lang={lang} />
         {/* A narração do golpe (11/11/2026): só o Mestre lê, para contar à mesa. */}
         {ehMestre && msg.meta && typeof msg.meta.narracao === 'string' && msg.meta.narracao && (
           <p className="cm-msg-narracao">{msg.meta.narracao}</p>
@@ -1564,6 +1565,19 @@ function rotuloDoDia(iso, lang) {
    'Informativo' por exemplo"). A categoria segue na cor do filete e do
    ícone, que abre a linha do texto; o rótulo saiu. O Mestre ganha embaixo o
    detalhe dos números (DetalheDoEvento); o Jogador fica só com o texto. */
+/* O fim da batalha traz as estatísticas no meta (29/11/2026): o botão reabre a
+   janela delas (12-batalha/estatisticas-batalha.jsx), no card e no histórico. */
+function BotaoEstatisticas({ meta, lang }) {
+  if (!meta || !meta.estatisticas || typeof window.abrirEstatisticasBatalha !== 'function') return null;
+  return (
+    <button type="button" className="btn-ghost btn-sm cm-ver-estatisticas"
+      onClick={() => window.abrirEstatisticasBatalha(meta.estatisticas)}>
+      <i className="ti ti-chart-bar" aria-hidden="true" />
+      {lang === 'en' ? 'See statistics' : 'Ver estatísticas'}
+    </button>
+  );
+}
+
 function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
   const cat = LOG_CATEGORIAS[msg.categoria] || LOG_CATEGORIAS.informativo;
   const iconClass = msg.icone || cat.icone;
@@ -1592,6 +1606,7 @@ function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
       {resto > 0 && (
         <p className="cm-card-resto">{lang === 'en' ? `+${resto} more in notifications` : `+${resto} nas notificações`}</p>
       )}
+      <BotaoEstatisticas meta={msg.meta} lang={lang} />
       {/* A narração do golpe (11/11/2026): só o Mestre lê, para contar à mesa. */}
       {ehMestre && msg.meta && typeof msg.meta.narracao === 'string' && msg.meta.narracao && (
         <p className="cm-msg-narracao">{msg.meta.narracao}</p>
@@ -6200,6 +6215,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             ehMestre={profile === 'master'}
             modoNotificacao={modoNotificacao} />
         )}
+        {/* As estatísticas da batalha (29/11/2026): abrem ao encerrar e pelo
+            "Ver estatísticas" da notificação — ver 12-batalha/estatisticas-batalha.jsx. */}
+        {window.EstatisticasBatalhaHost && <window.EstatisticasBatalhaHost lang={lang} />}
 
         {/* Botão de rolagem de d20 livre — só aparece quando a FichaPersonagem
             está montada (fichaAtiva=true). O dado é vinculado ao PJ ativo, não

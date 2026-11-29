@@ -7902,6 +7902,20 @@ function aplicarCurasDaMagia(alvoP, magia, nivel) {
 
    statusPorPools roda no fim porque encher a EH de quem desmaiou reativa, e
    esvaziá-la derruba. */
+/* Quanto um passo de apoio CUROU (29/11/2026, estatísticas da batalha): a soma
+   do que cada combatente ganhou de EF + EH entre o antes e o depois. Perda não
+   conta (o sangue da Oferenda não é "cura negativa"). */
+function curaDoPasso(antes, depois) {
+  if (!Array.isArray(antes) || !Array.isArray(depois)) return 0;
+  const mapa = new Map(antes.filter(Boolean).map((p) => [p.inst_id, p]));
+  return depois.reduce((soma, d) => {
+    const a = d && mapa.get(d.inst_id);
+    if (!a) return soma;
+    const ganho = ((Number(d.ef) || 0) + (Number(d.eh) || 0)) - ((Number(a.ef) || 0) + (Number(a.eh) || 0));
+    return soma + Math.max(0, ganho);
+  }, 0);
+}
+
 function aplicarCuraPool(p, pool, valor, opcoes) {
   if (!p || (pool !== 'eh' && pool !== 'ef')) return p;
   const v = Math.max(0, Math.floor(Number(valor) || 0));
@@ -11040,8 +11054,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     const k = Math.max(0, custo_karma || 0);
     // Larga a canalização OU resolve — a decisão é de passoDeApoio, e é a
     // mesma nos dois lados (ver handleApoio no BatalhaJogadorView).
+    const antesDoApoio = next;
     const passo = passoDeApoio(next, atorIdx, alvoIdx, magia, k, resistiu, falhou_teste, resolvendoPendente);
     next = passo.participantes;
+    const curou = curaDoPasso(antesDoApoio, next);
     /* Pergaminho gasta na RESOLUÇÃO, não na largada: quem começa a canalizar
        e é interrompido não perdeu o papel. Falhar no teste ou perder o alvo,
        sim — o pergaminho foi lido. */
@@ -11059,6 +11075,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       concentracao: !!magia.concentracao,
       custo_karma: k,
       ...(resistencia ? { resistencia, d20, resistiu: !!resistiu } : {}),
+      // Quanto a magia devolveu de EF + EH (29/11/2026, para as estatísticas da batalha).
+      ...(curou > 0 ? { cura_total: curou } : {}),
     };
     const novoLog = [...log, entry];
 
@@ -11537,6 +11555,11 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Desmonta todos antes: a EH emprestada volta ao animal (desmontarTodos).
     const participantesFinais = desmontarTodos(participantes);
     const pjsDaBatalha = participantesFinais.filter((p) => p.tipo === 'pj');
+    /* AS ESTATÍSTICAS (29/11/2026): do log, AGORA — o RPC abaixo apaga a linha
+       da batalha. Ver 12-batalha/estatisticas-batalha.jsx. */
+    const _est = typeof window.estatisticasDaBatalha === 'function'
+      ? window.estatisticasDaBatalha(log, participantesFinais, { rodadas: rodada }) : null;
+    if (_est) _est.gerado_em = Date.now();
     // TREINO (07/11/2026): nenhum dos passos 0 a 3 roda — a ficha, o
     // inventário e as pools ficam como estavam antes da luta. Só o RPC, que
     // apaga a linha sem arquivar nem mandar carne para a loja.
@@ -11643,6 +11666,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       setError(interpolate(tb.falhaMotivo, { motivo }));
       return;
     }
+    // 4b) As estatísticas vão para a mesa (com o botão de reabrir) e abrem aqui.
+    if (_est && historia && historia.id) {
+      const texto = (typeof window.textoResumoDaBatalha === 'function' ? window.textoResumoDaBatalha(_est, isEn) : '')
+        || (isEn ? 'The battle is over.' : 'A batalha terminou.');
+      supabaseClient.rpc('registrar_evento_mesa', {
+        p_historia_id: historia.id, p_tipo: 'sistema', p_texto: texto,
+        p_meta: { icone: 'ti-chart-bar', estatisticas: _est, destaque: true },
+      }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha] registrar estatísticas falhou:', rpcErr); });
+    }
+    if (_est && typeof window.abrirEstatisticasBatalha === 'function') window.abrirEstatisticasBatalha(_est);
     /* 5) O relógio anda a duração da luta — DEPOIS das fichas: a cobrança de
        fome e sede relê o PJ inteiro e grava o estado_atual, e não pode correr
        com o passo 0. Falhar aqui não desfaz a batalha encerrada. */
@@ -16516,8 +16549,10 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // mora na função pura justamente para as duas cópias não divergirem —
     // foi assim que a cópia do Jogador passou meses sem decrementar
     // status_temp (ver o comentário em aplicarEfeitoTecnica).
+    const antesDoApoio = next;
     const passo = passoDeApoio(next, atorIdx, alvoIdx, magia, k, resistiu, falhou_teste);
     next = passo.participantes;
+    const curou = curaDoPasso(antesDoApoio, next);
     /* Pergaminho gasta na RESOLUÇÃO, não na largada: quem começa a canalizar
        e é interrompido não perdeu o papel. Falhar no teste ou perder o alvo,
        sim — o pergaminho foi lido. */
@@ -16540,6 +16575,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       concentracao: !!magia.concentracao,
       custo_karma: k,
       ...(resistencia ? { resistencia, d20, resistiu: !!resistiu } : {}),
+      // Quanto a magia devolveu de EF + EH (29/11/2026, para as estatísticas da batalha).
+      ...(curou > 0 ? { cura_total: curou } : {}),
     };
 
     const historiaId = batalha && batalha.historia_id;

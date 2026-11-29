@@ -122,15 +122,15 @@ describe('a criatura abalada', () => {
     // EH = (12 + Aura) × Estágio, com a Aura nova.
     expect(c.energia_heroica).toBe((12 + c.aura) * 4);
     expect(c.energia_heroica).not.toBe(CAVALO.energia_heroica);
-    // EF = 2√peso + Físico — o Físico não mudou aqui, então a EF fica.
-    expect(c.energia_fisica).toBe(CAVALO.energia_fisica);
+    // EF = 2√peso + Físico + Estágio — o Físico não mudou aqui: é a mesma conta do bicho são.
+    expect(c.energia_fisica).toBe(window.CriaturaFormulas.energiaFisica(CAVALO));
   });
 
   // Desde 29/11/2026 a VB é a do personagem (altura e Agilidade): o Físico não a mexe.
   it('o Físico abatido derruba a EF; a VB segue a conta de altura e Agilidade', () => {
     const c = criaturaAbalada(CAVALO, { vitalidade: 100 });
     expect(c.fisico).toBe(3 - 2);
-    expect(c.energia_fisica).toBeLessThan(CAVALO.energia_fisica);
+    expect(c.energia_fisica).toBeLessThan(window.CriaturaFormulas.energiaFisica(CAVALO));
     expect(c.velocidade).toBe(window.CriaturaFormulas.velocidade(c));
   });
 

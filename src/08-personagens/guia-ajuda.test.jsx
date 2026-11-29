@@ -190,7 +190,7 @@ describe('as regras vêm do código e conferem com ele (auditoria de 11/11/2026)
     expect(textoDe('genero', 'eh')).not.toMatch(/Exemplo: no estágio|Guerreira no estágio/);
     const ef = textoDe('genero', 'ef');
     // ⌈2√peso + Físico⌉ desde 29/11/2026 (a conta da criatura). Humano, Físico +1.
-    const esperado = (g) => Math.ceil(2 * Math.sqrt(window.peso('Humano', g)) + 1 - 1e-9);
+    const esperado = (g) => Math.ceil(2 * Math.sqrt(window.peso('Humano', g)) + 1 - 1e-9) + 1;   // + estágio 1
     expect(ef).toContain(`Feminino${esperado('Feminino')}`);
     expect(ef).toContain(`Masculino${esperado('Masculino')}`);
     expect(esperado('Masculino')).toBeGreaterThan(esperado('Feminino'));

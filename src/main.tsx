@@ -99,6 +99,7 @@ import './12-batalha/narracao-golpe.jsx'   // a narração do golpe para o Mestr
 import './12-batalha/batalha.jsx'
 // Tabuleiro DEPOIS de batalha.jsx: usa mesmoParticipante/statusTemEfeito dele.
 import './12-batalha/tabuleiro.jsx'
+import './12-batalha/estatisticas-batalha.jsx'   // o placar ao encerrar a batalha (29/11/2026)
 import './13-diario/diario.jsx'
 import './13-diario/catalogo-mundo.jsx' // Entidades e Grupos editáveis: código + banco (15/11/2026)
 import './13-diario/entidades.jsx'    // a página Entidades da Ambientação (08/11/2026)

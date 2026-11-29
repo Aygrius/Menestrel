@@ -589,7 +589,8 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
      usuário: unificar a energia física de personagem e criatura, "a da
      criatura"; energiaFisica em 09-bestiario/criatura-formulas.jsx). Era
      ⌊peso ÷ 5⌋ + Físico: um humano de 70 kg ia a 14 e agora vai a 17. */
-  const ef = Math.max(0, Math.ceil(2 * Math.sqrt(Math.max(0, pesoVal)) + fisicoC - 1e-9) + dPoco.ef);
+  // + o ESTÁGIO (29/11/2026, "um adicional igual ao estágio", personagem e criatura).
+  const ef = Math.max(0, Math.ceil(2 * Math.sqrt(Math.max(0, pesoVal)) + fisicoC - 1e-9) + Math.max(0, Number(estagio) || 0) + dPoco.ef);
   // EH — percepção + (EH-base da profissão × estágio). Confere com o guia
   // (08-personagens/guia_personagem.jsx) e com o teste congelado; o comentário
   // antigo dizia "(percepção + aura) × estágio + base", que nunca foi o código.

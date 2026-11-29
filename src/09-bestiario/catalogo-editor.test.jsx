@@ -390,7 +390,7 @@ describe('campos calculados (criaturas)', () => {
     digitar('peso', '6000'); digitar('fisico', '4'); digitar('aura', '3');
     digitar('agilidade', '6'); digitar('estagio', '15');
     const p = await payloadDaCriatura();
-    expect(p).toMatchObject({ energia_fisica: 159, energia_heroica: 225, velocidade: 24 });   // (12+3)×15 · ⌊11×1,70⌋ + 6 (sem altura, 29/11/2026)
+    expect(p).toMatchObject({ energia_fisica: 174, energia_heroica: 225, velocidade: 24 });   // (12+3)×15 · ⌊11×1,70⌋ + 6 (sem altura, 29/11/2026)
     expect('resistencia_fisica' in p).toBe(false);
     expect('resistencia_magica' in p).toBe(false);
   });
