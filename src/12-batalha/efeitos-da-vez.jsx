@@ -201,6 +201,15 @@ function efeitosDaRevelacao(log, revelado, vistaDepois) {
     const alvo = chaveDoAlvoNaEntrada(e, depois);
     const autor = chaveDoAutorNaEntrada(e, depois);
     const extras = Array.isArray(e.alvos_extras_inst_ids) ? e.alvos_extras_inst_ids : [];
+    /* O COMEÇO DA EVOCAÇÃO NÃO É GOLPE (29/11/2026, usuário: 'Quando o lamarc
+       usou meteoros, apareceu uma mensagem dizendo que ele errou, depois mostra
+       ele conjurando'). A largada de uma canalização entra no log como acao
+       'magia' com fase_evocacao 'iniciou', sem dano — e caía aqui, virando
+       'errou'. A largada é só a evocação começando. */
+    if (e.fase_evocacao === 'iniciou') {
+      if (autor) fx.push({ tipo: 'evocacao', alvo: autor });
+      return;
+    }
     if (e.acao === 'arma' || e.acao === 'magia') {
       // Falha crítica: o golpe volta contra quem atacou (dano_self no log).
       if (e.resultado === 'FC' && autor) {

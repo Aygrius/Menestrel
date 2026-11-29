@@ -12027,7 +12027,14 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                   // Provocado só ataca quem provocou (14/09/2026).
                   const podeAtacar = podeAtacarSobProvocacao(current, p, participantes);
                   const temArma = podeAtacar && ataquesDoAtor(current, catalogos).length > 0;
-                  const temMagia = podeAtacar && magiasOfensivasDoAtor(current, catalogos).length > 0;
+                  /* A MAGIA QUE MIRA O INIMIGO SEM DANO TAMBÉM (29/11/2026, usuário: "porque
+                     a magia Aura Divina não aparece na lista do Galadar?"). Debuff e
+                     controle (Aura Divina, Medo, Sono, Esconjuração) moram nas de apoio,
+                     e os botões de apoio só existem no card do aliado e no próprio. Quem
+                     não tinha magia de DANO não via o botão Magia no inimigo — e a magia
+                     ficava sem porta. O seletor do painel já lista as duas juntas. */
+                  const temMagia = podeAtacar && (magiasOfensivasDoAtor(current, catalogos).length > 0
+                    || magiasDeApoioDoAtor(current, catalogos).some((m) => m.alvo === 'inimigo'));
                   /* ATACAR COM TÉCNICA (08/11/2026, usuário: "Ao selecionar um
                      inimigo, não está aparecendo a atacar usando técnica, apenas
                      atacar e magia"). Abre a aba Técnica já com este alvo. */

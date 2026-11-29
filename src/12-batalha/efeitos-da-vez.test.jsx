@@ -64,6 +64,11 @@ describe('os efeitos da revelação', () => {
     expect(f).toMatchObject({ elemento: 'arcano', erro: true, valor: null });
     expect(MC.textoDoValor(f, false)).toBe('Errou');
   });
+  // 29/11/2026: o Meteoros do Lamarc começou a evocar e a tela disse 'errou'.
+  it('a largada da evocação (acao magia, fase iniciou) não é golpe errado', () => {
+    const fx = rev([{ acao: 'magia', fase_evocacao: 'iniciou', autor_inst_id: 'pj:7', alvo_inst_id: 'cri:1', dano: 0 }]);
+    expect(fx).toEqual([{ tipo: 'evocacao', alvo: 'pj:7' }]);
+  });
   it('golpe de arma: o tipo do golpe, o crítico e os alvos extras', () => {
     const fx = rev([{ acao: 'arma', alvo_inst_id: 'cri:1', golpe_tipo: 'PERFURACAO', critico: true, dano: 14, alvos_extras_inst_ids: ['pj:7'] }]);
     expect(fx[0]).toMatchObject({ tipo: 'golpe', variante: 'perfuracao', critico: true, valor: 14 });
