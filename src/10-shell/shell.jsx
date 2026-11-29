@@ -5737,7 +5737,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               computador (tablet deitado, notebook pequeno) os últimos destinos
               não cabem na faixa e moram aqui. Quais saem é CSS (.mc-mais-topo
               em index.css): a lista traz todos e esconde os que estão à vista. */}
-          <div className="mc-mais-topo" ref={maisTopoRef}>
+          <div className="mc-mais-topo" ref={maisTopoRef} data-destinos={navTopo.length}>
             <button type="button" className="mc-navitem mc-mais-topo-btn" aria-haspopup="menu" aria-expanded={maisTopoAberto}
               onClick={() => setMaisTopoAberto((v) => !v)}>
               <i className="ti ti-dots" aria-hidden="true" />
@@ -5864,7 +5864,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               Conhecimento, Companheiros) ficam no Mais — os quatro atalhos do
               Jogador são Ficha, Inventário, Loja e Mesa —, e o destaque segue a
               aba da ficha, como no menu lateral (antes as quatro acendiam juntas). */}
-          {nav.mesa.filter((n) => n.id !== 'diario' && !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha')).slice(0, 4).map((no) => {
+          {navTopo.filter((n) => n.id !== 'diario' && !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha')).slice(0, 4).map((no) => {
             const d = destinoDe(no);
             const ativo = no.filhos ? contemSecao(no) : (no.secao === secaoMarcada
               && (no.secao !== 'ficha' || !no.filtro || no.filtro === (abaFichaAtual || 'ficha')));

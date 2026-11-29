@@ -21249,3 +21249,91 @@ html, body,
 /* Sem o fundo que acendia sob o ponteiro (29/11/2026, usuário: "Remova o
    efeito de fundo brilhando ao passar o mouse"). A escolhida segue marcada. */
 #root .menestrel-ui .pc-linha:hover:not(.is-sel) { background: none; }
+
+/* ── NAVEGAÇÃO NO CELULAR E NO TABLET (29/11/2026) ──────────────────────────
+   Usuário: "Faça uma análise e melhore a navegação em celulares e tablets."
+   O que a análise (390, 820 e 1024px, Mestre e Jogador) achou:
+   · A lista de um destino (Ambientação, Diário, Compêndio, Mesa) abria
+     ATRÁS da gaveta do celular (z 90 contra 95): o toque parecia não fazer
+     nada. Ela sobe acima da gaveta.
+   · O "Mais" da faixa do computador aparecia dentro da gaveta, repetindo os
+     destinos que a gaveta já lista. Some no celular.
+   · No tablet (769–1023px) três destinos não cabiam ao lado do seletor no
+     Mestre: "Ambientação" passava por baixo do "Mais". Ali ficam dois na
+     faixa e o resto no "Mais".
+   · A barra de baixo seguia com o Fórum, que saiu da navegação (shell.jsx,
+     navTopo): mora no menu da conta. */
+#root .menestrel-ui.mc-grupo-menu { z-index: 100; }
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-sidebar .mc-mais-topo { display: none; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  #root .menestrel-ui .mc-sidebar .mc-nav > .mc-navitem:nth-child(n+3) { display: none; }
+  #root .menestrel-ui .mc-mais-topo-menu > .mc-navitem:nth-child(-n+2) { display: none; }
+  #root .menestrel-ui .mc-mais-topo-menu > .mc-navitem:nth-child(3) { display: flex; }
+}
+/* "Mais" vazio não aparece: até 1279px a faixa mostra três destinos, até
+   1023px dois — com isso ou menos, não sobra nada para ele (o Mestre sem
+   mesa tem só Ambientação e Compêndio). */
+@media (min-width: 769px) and (max-width: 1279px) {
+  #root .menestrel-ui .mc-sidebar .mc-mais-topo:is([data-destinos="0"], [data-destinos="1"], [data-destinos="2"], [data-destinos="3"]) { display: none; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  #root .menestrel-ui .mc-sidebar .mc-mais-topo[data-destinos="3"] { display: block; }
+}
+/* · No celular, a faixa do rodapé (data, lugar, hora, clima) quebrava em
+     linhas que saíam POR FORA da pílula de 44px e passavam por cima do que
+     vinha abaixo. A pílula cresce com as linhas (a página rola no .mc-main,
+     acima da barra de baixo). As listas dela continuam subindo do pé.
+   · A navegação dos capítulos da Cena passava da borda direita ("Próximo"
+     cortado): até 480px, Anterior e Próximo ficam só na seta — o nome segue
+     no botão, para o leitor de tela. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .pg-rodape:has(.cdj-root--rodape) { height: auto; min-height: 0; }
+  #root .menestrel-ui .cdj-root--rodape { height: auto; }
+  #root .menestrel-ui .cdj-root--rodape .cdj-trilho {
+    height: auto; min-height: 44px; flex-wrap: wrap; justify-content: center; row-gap: 2px;
+    border-radius: 22px; padding-block: 4px;
+  }
+}
+@media (max-width: 480px) {
+  #root .menestrel-ui .cena-folha-nav .mc-acao { width: 44px; min-width: 44px; padding: 0; justify-content: center; gap: 0; }
+  #root .menestrel-ui .cena-folha-nav .mc-acao > .mc-acao-rotulo {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+/* · A FICHA NO CELULAR E NO TABLET EM PÉ estava quebrada:
+     - As casas de Energias e Condições (FichaCasas, 28/11) só tinham tamanho
+       dentro do bloco de 1024px para cima; abaixo dele mediam 0 de altura e
+       os cartões mostravam só uma barra e um número solto. O tamanho da casa
+       vale em toda largura (88px fora da tela inteira).
+     - O boneco: as posições explícitas de linha e coluna (26/10) venciam o
+       desenho do celular — retrato em cima, trilhos embaixo — e o retrato
+       ficava atrás dos trilhos, com o nome por cima da arma. Até 700px as
+       posições são as do celular: retrato na primeira fileira inteira, os
+       dois trilhos na segunda, as duas mãos na terceira. */
+#root .menestrel-ui .fp-casas { display: grid; grid-template-columns: repeat(3, var(--fp-casa-med, 88px)); gap: 10px; justify-content: center; }
+#root .menestrel-ui .fp-casa {
+  position: relative; width: var(--fp-casa-med, 88px); height: var(--fp-casa-med, 88px);
+  border-radius: 6px; background-color: rgb(25, 17, 12); overflow: hidden;
+  box-shadow: inset 0 0 18px -6px rgba(0, 0, 0, .75), 0 8px 18px -12px rgba(0, 0, 0, .85);
+  display: grid; place-items: center; color: var(--tinta-3);
+}
+#root .menestrel-ui .fp-casa.is-editable { cursor: pointer; }
+#root .menestrel-ui .fp-casa.is-editable:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+#root .menestrel-ui .fp-casa > .ti { font-size: 28px; }
+@media (max-width: 700px) {
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco.fp3-boneco { grid-template-columns: repeat(2, max-content); justify-content: space-evenly; gap: 14px 10px; }
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco > .fp3-retrato { grid-column: 1 / -1; grid-row: 1; min-height: 200px; }
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco > .fp3-trilho:nth-child(1) { grid-column: 1; grid-row: 2; }
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco > .fp3-trilho:nth-child(3) { grid-column: 2; grid-row: 2; }
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco .fp3-mao-grupo:first-child { grid-column: 1; grid-row: 3; }
+  #root .menestrel-ui .fp2-equip-wrap .fp3-boneco .fp3-mao-grupo:last-child { grid-column: 2; grid-row: 3; }
+}
+/*     - O rodapé (Experiência, Peso, dados) dividia 364px em três colunas de
+       101px, e as barras passavam umas por cima das outras: até 700px cada
+       uma ocupa a sua fileira. */
+@media (max-width: 700px) {
+  #root .menestrel-ui .fp3-rodape.fp3-rodape-tres { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  #root .menestrel-ui .fp3-rodape.fp3-rodape-tres > * { min-width: 0; width: 100%; }
+}
