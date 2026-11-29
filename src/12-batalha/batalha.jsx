@@ -1429,6 +1429,8 @@ function magiasDeApoioDoAtor(ator, catalogos) {
       pessoal: /pessoal/i.test(m.alcance || ''),
       alcance: m.alcance || null,
       alvo: reg.alvo,
+      // 'aura' = sai do conjurador e pega todos no raio (apoioNoEscopo, alvosDeAura).
+      area: reg.area || null,
       max_alvos: tetoDeAlvosMagia(key),
       parcial: reg.parcial || null,
       descricao: m['nivel_' + nivel] || null,
@@ -8866,7 +8868,11 @@ function ConsultaModal({ tipo, ator, catalogos, isEn, lang, onClose }) {
      • null      — tudo, como sempre (a mesa do Mestre). */
 function apoioNoEscopo(m, escopo) {
   if (!escopo || !m) return true;
-  if (m.alvo === 'inimigo') return false;
+  /* A AURA QUE SAI DO PERSONAGEM (29/11/2026, usuário: "a magia Aura Divina
+     repele inimigos a partir do personagem"). Mira inimigos, mas não se
+     escolhe alvo: pega todos os válidos no raio em volta de quem lança
+     (alvosDeAura). Por isso ela mora no card do próprio conjurador. */
+  if (m.alvo === 'inimigo') return escopo === 'pessoal' && m.area === 'aura';
   return escopo === 'aliado' ? !m.pessoal : true;
 }
 function tecnicaNoEscopo(t, escopo) {
