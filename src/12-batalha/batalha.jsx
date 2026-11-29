@@ -3518,7 +3518,8 @@ function definirIniciativa(participantes, idx, valor) {
    o Jogador, para o próprio personagem, na tela dele (o servidor sorteia —
    rolar_iniciativa_jogador). Inimigo = criatura sem dono do lado de lá: os
    animais dos personagens e os aliados ficam de fora. */
-function rolarD10() { return 1 + Math.floor(Math.random() * 10); }
+// A face sai do gerador quântico quando há estoque (01-core/dado-quantico.jsx, 29/11/2026).
+function rolarD10() { return (window.rolarFaces ? window.rolarFaces(10) : 1 + Math.floor(Math.random() * 10)); }
 function ehInimigoDoMestre(p) {
   return !!p && p.tipo === 'criatura' && p.dono_pj == null
     && papelNoBando(p) !== 'minion' && ladoNaBatalha(p) === 'inimigos';
@@ -12668,7 +12669,7 @@ const DadoD20BatInline = React.forwardRef(function DadoD20BatInline(props, ref) 
     const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const assentar = () => {
       if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
-      const v = typeof forcado === 'number' ? Math.max(1, Math.min(20, Math.round(forcado))) : 1 + Math.floor(Math.random() * 20);
+      const v = typeof forcado === 'number' ? Math.max(1, Math.min(20, Math.round(forcado))) : (window.rolarFaces ? window.rolarFaces(20) : 1 + Math.floor(Math.random() * 20));
       setValue(v); setRolling(false); rollingRef.current = false;
       if (onRollRef.current) onRollRef.current(v);
     };
@@ -12838,7 +12839,7 @@ function RolagemResistencia({ alvo, pend, lang, ocupado = false, onResultado, on
   const tipoTxt = pend.tipo === 'rm' ? (isEn ? 'Magic resistance' : 'Resistência mágica') : (isEn ? 'Physical resistance' : 'Resistência física');
   const rolar = async () => {
     if (rolando) return;
-    const a = 1 + Math.floor(Math.random() * RESIST_FACES), b = 1 + Math.floor(Math.random() * RESIST_FACES);
+    const a = (window.rolarFaces ? window.rolarFaces(RESIST_FACES) : 1 + Math.floor(Math.random() * RESIST_FACES)), b = (window.rolarFaces ? window.rolarFaces(RESIST_FACES) : 1 + Math.floor(Math.random() * RESIST_FACES));
     setRolando(true); setSoma(null);
     const D3 = window.Dado3D;
     if (D3 && D3.disponivel() && D3.rolarVarios) {

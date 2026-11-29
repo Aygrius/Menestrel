@@ -46,6 +46,7 @@ import './01-core/nomes-criatura.jsx'    // o nome próprio da criatura na batal
 import './01-core/select-pill.jsx'       // o dropdown único do sistema (25/09/2026)
 import './01-core/abas-formulario.jsx'   // as abas dos editores longos (17/11/2026)
 import './01-core/supabase.jsx'
+import './01-core/dado-quantico.jsx'     // os dados saem do gerador quântico da ANU (29/11/2026)
 import './01-core/clima-desgaste.jsx'   // o relógio da mesa desgasta o PJ (20/09/2026)
 import './01-core/game-data.jsx'
 import './01-core/tecnicas-efeito.jsx'

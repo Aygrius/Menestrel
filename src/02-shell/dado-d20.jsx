@@ -133,7 +133,7 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
       var valor3D =
         typeof forcado === "number"
           ? Math.max(1, Math.min(20, Math.round(forcado)))
-          : 1 + Math.floor(Math.random() * 20);
+          : (window.rolarFaces ? window.rolarFaces(20) : 1 + Math.floor(Math.random() * 20));
       usou3DRef.current = true;
       setUsando3D(true);
       D3.rolar({ valor: valor3D }).then(function (r) {
@@ -171,7 +171,7 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
       var v =
         typeof forcado === "number"
           ? Math.max(1, Math.min(20, Math.round(forcado)))
-          : 1 + Math.floor(Math.random() * 20);
+          : (window.rolarFaces ? window.rolarFaces(20) : 1 + Math.floor(Math.random() * 20));
       setValue(v);
       setRolling(false);
       rollingRef.current = false;
