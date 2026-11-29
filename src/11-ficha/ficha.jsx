@@ -786,6 +786,32 @@ function FichaMedalhoes({ bars, scope = 'cond', onEdit, en, onHover, onHoverEnd 
 const COR_ENERGIA = { ef: '#D2513F', eh: '#3FBF72', ka: '#5B7CF0' };
 function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
   const cond = tipo === 'cond';
+  /* A ENERGIA CAINDO (29/11/2026, usuário: "Adicione um efeito na imagem no
+     grupo energias da ficha, para mostrar que a energia está caindo"). Duas
+     coisas: o que FALTA da energia apaga a pintura de cima para baixo (o véu
+     .fp-casa-vazio, cinza e escuro, da altura do que falta), como o nível de
+     um frasco que desce; e, no instante em que o valor CAI, a casa pisca em
+     brasa e treme (is-caindo, menos de um segundo). Só nas energias. */
+  const antes = useRef({});
+  const [caindo, setCaindo] = useState({});
+  const assinatura = cond ? '' : bars.map((b) => b.key + ':' + b.val).join('|');
+  useEffect(() => {
+    if (cond) return undefined;
+    const novos = {};
+    bars.forEach((b) => {
+      const v = Number(b.val);
+      const a = antes.current[b.key];
+      if (Number.isFinite(a) && Number.isFinite(v) && v < a) novos[b.key] = Date.now();
+      antes.current[b.key] = v;
+    });
+    if (!Object.keys(novos).length) return undefined;
+    setCaindo((c) => ({ ...c, ...novos }));
+    const t = setTimeout(() => setCaindo((c) => {
+      const n = { ...c }; Object.keys(novos).forEach((k) => { if (n[k] === novos[k]) delete n[k]; }); return n;
+    }), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assinatura]);
   return (
     <div className={'fp-casas fp-casas--' + tipo}>
       {bars.map((b) => {
@@ -808,9 +834,11 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
         const m = usarAbrirMedida(cond ? { ...b, descVal: pct + '%' } : b, scope, onEdit, soNome, onHoverEnd, en);
         const arte = cond ? ARTE_COND[b.key] : ARTE_GEMA[b.key];
         return (
-          <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '') + m.className}
-            style={fpItemBgStyle(arte, vazia)} {...m.props}>
+          <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '')
+              + (cond ? '' : ' fp-casa--energia') + (caindo[b.key] ? ' is-caindo' : '') + m.className}
+            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%' }) }} {...m.props}>
             {!arte && <i className={'ti ' + (b.icon || 'ti-circle')} aria-hidden="true" />}
+            {!cond && <span className="fp-casa-vazio" aria-hidden="true" />}
             <span className="fp-casa-n" aria-hidden="true">{rotulo}</span>
             {pct > 0 && (
               <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pct + '%', background: cor }} /></span>
