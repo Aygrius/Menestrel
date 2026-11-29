@@ -290,8 +290,9 @@ describe('kit de armadura na criatura — veste as peças', () => {
   ].forEach((c) => { cats[c.slug] = c; });
   const kit = cats.conjunto_media_mercenario;
 
-  it('o campo de itens reconhece o kit (não manda para a mochila)', () => {
-    expect(window.CriaturaFormulas.slotParaPeca(kit, [], cats, 'itens').slot).toBe('kit');
+  // Desde 29/11/2026 quem veste é o campo Armadura; Pertences guarda tudo na mochila.
+  it('o campo Armadura reconhece o kit (não manda para a mochila)', () => {
+    expect(window.CriaturaFormulas.slotParaPeca(kit, [], cats, 'armadura').slot).toBe('kit');
   });
   it('vestir: cada peça no seu lugar, e a conta passa a ver defesa e absorção', () => {
     const F = window.CriaturaFormulas;

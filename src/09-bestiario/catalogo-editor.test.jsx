@@ -345,10 +345,12 @@ const digitar = (col, v) => {
 const blocoEquip = (parte = 'ataque') => document.querySelector(`[data-lista="equipamento-${parte}"]`);
 const parteDoItem = (nome) => {
   const it = (itensArmasFixture || []).find((x) => x.nome === nome);
-  return it && it.grupo === 'Armas' ? 'ataque' : 'itens';
+  // Três campos desde 29/11/2026: Armadura (o que se veste), Arma e Pertences.
+  if (it && it.grupo === 'Armas') return 'ataque';
+  return it && window.CriaturaFormulas.ehPecaDeVestir(it) ? 'armadura' : 'itens';
 };
-const buscarEquip = async (nome) => {
-  fireEvent.change(blocoEquip(parteDoItem(nome)).querySelector('input'), { target: { value: nome } });
+const buscarEquip = async (nome, parte = parteDoItem(nome)) => {
+  fireEvent.change(blocoEquip(parte).querySelector('input'), { target: { value: nome } });
   return vi.waitFor(() => {
     const achou = Array.from(document.querySelectorAll('.catalogo-lista-drop li'))
       .find((x) => x.firstChild && x.firstChild.textContent === nome);
@@ -356,7 +358,7 @@ const buscarEquip = async (nome) => {
     return achou;
   });
 };
-const equipar = async (nome) => fireEvent.click(await buscarEquip(nome));
+const equipar = async (nome, parte) => fireEvent.click(await buscarEquip(nome, parte));
 const salvar = () => fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
 // A criatura gravada — insert ao criar, update ao editar.
 const payloadDaCriatura = async () => {
@@ -426,7 +428,7 @@ describe('equipamento (criaturas)', () => {
     montar({ tabela: 'criaturas', linha: null });
     await equipar('Espada Longa');
     await equipar('Peitoral de Aço');
-    // Equipamento vem antes de Ataque na tela (o Ataque fica "abaixo de equipamento").
+    // Armadura vem antes de Arma na tela (29/11/2026: Armadura, Arma, Pertences).
     const chips = [...document.querySelectorAll('[data-lista^="equipamento-"] .catalogo-lista-chip')];
     expect(chips.map((c) => c.textContent)).toEqual(['Peitoral de Aço', 'Espada Longa']);
     expect(blocoEquip().querySelector('.catalogo-equip-slot')).toBeNull();
@@ -974,7 +976,10 @@ describe('criatura — tipo de armadura', () => {
     const rotulos = Array.from(document.querySelectorAll('label, .motor-field > span'))
       .map((el) => el.textContent.trim());
     expect(rotulos, 'calculado fica fora do modal desde 15/09/2026').not.toContain('Tipo de Armadura');
-    expect(rotulos, 'o campo "Armadura" de texto livre sai').not.toContain('Armadura');
+    // O "Armadura" de texto livre saiu; o rótulo voltou em 29/11/2026, como o
+    // campo que escolhe as peças vestidas no catálogo.
+    expect(document.querySelector('[data-lista="equipamento-armadura"] label').textContent).toBe('Armadura');
+    expect(document.querySelector('input[name="armadura"]')).toBeNull();
     expect(window.descritorDe('criaturas').campos.find((c) => c.col === 'armadura').rotulos)
       .toEqual({ L: 'Leve', M: 'Médio', P: 'Pesado' });
   });
@@ -1299,12 +1304,15 @@ describe('criatura — mochila do Equipamento', () => {
     expect(document.querySelectorAll('.catalogo-lista-drop li')).toHaveLength(0);
   });
 
-  it('peça com o lugar ocupado vai para a mochila e não soma absorção', async () => {
+  it('peça com o lugar ocupado: a Armadura recusa, Pertences guarda sem somar absorção', async () => {
     itensArmasFixture = [...PECAS, PEITORAL2];
     montar({ tabela: 'criaturas', linha: null });
     digitar('nome', 'Cavaleiro');
     await equipar('Peitoral de Aço');
-    await equipar('Peitoral Velho');
+    const li = await buscarEquip('Peitoral Velho');
+    expect(li.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.change(blocoEquip('armadura').querySelector('input'), { target: { value: '' } });
+    await equipar('Peitoral Velho', 'itens');
     const p = await payloadDaCriatura();
     expect(p.equipamento).toEqual([
       { slug: 'peitoral_de_aco', slot: 'peito' },
@@ -1511,5 +1519,26 @@ describe('os sete atributos numa fileira', () => {
     const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
     expect(css).toMatch(/\.catalogo-form-grid > \.catalogo-atributos \{\r?\n\s*grid-column: 1 \/ -1; display: grid; grid-template-columns: repeat\(7, minmax\(0, 1fr\)\);/);
     expect(css).toContain('.modal-catalogo :is(.diario-input, .diario-textarea) { border-color: transparent; }');
+  });
+});
+
+/* 29/11/2026: "No modal de criar/editar criatura, adicione um campo específico
+   para escolher armadura, um campo específico para escolher arma, e o campo
+   'equipamento' será um campo para escolher pertences. O botão de pesquisar
+   sempre ocupará o modal de um extremo ao outro, enquanto que os itens
+   escolhidos vão ocupar as linhas abaixo." E: "O mesmo vale para a aba poderes." */
+describe('criatura — Armadura, Arma e Pertences, com a busca em cima', () => {
+  it('os três campos, nessa ordem', () => {
+    montar({ tabela: 'criaturas', linha: null });
+    const blocos = [...document.querySelectorAll('[data-lista^="equipamento-"]')];
+    expect(blocos.map((b) => b.dataset.lista)).toEqual(['equipamento-armadura', 'equipamento-ataque', 'equipamento-itens']);
+    expect(blocos.map((b) => b.querySelector('label').textContent)).toEqual(['Armadura', 'Arma', 'Pertences']);
+  });
+  it('a busca vem antes das escolhidas, no Equipamento e nos Poderes', () => {
+    montar({ tabela: 'criaturas', linha: { id: 9, nome: 'Orc', magia: 'Luz', equipamento: [{ slug: 'x', slot: 'arma' }] } });
+    ['equipamento-ataque', 'magia', 'tecnicas_especiais', 'habilidades'].forEach((k) => {
+      const caixa = document.querySelector('[data-lista="' + k + '"] .catalogo-lista-caixa');
+      expect(caixa.firstElementChild.classList.contains('catalogo-lista-busca'), k).toBe(true);
+    });
   });
 });

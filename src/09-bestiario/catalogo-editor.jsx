@@ -41,7 +41,7 @@
 
    `catalogo` são os itens de Armas e Armaduras, com as colunas que a conta
    usa; `porSlug` é o mesmo catálogo indexado. */
-const EQUIP_MOTIVO = { ja_equipada: 'equipJaEquipada', slot_ocupado: 'equipSlotOcupado', sem_slot: 'equipSemSlot', nao_e_arma: 'equipNaoEArma' };
+const EQUIP_MOTIVO = { ja_equipada: 'equipJaEquipada', slot_ocupado: 'equipSlotOcupado', sem_slot: 'equipSemSlot', nao_e_arma: 'equipNaoEArma', nao_e_armadura: 'equipNaoEArmadura' };
 
 /* `parte` (25/09/2026): o mesmo jsonb aparece em DOIS campos — 'ataque' (as
    armas) e 'itens' (peças vestidas e mochila). Cada um mostra só a sua parte,
@@ -52,11 +52,16 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
   const lista = Array.isArray(valor) ? valor : [];
   const F = CriaturaFormulas;
   const partes = parte ? F.partesDoEquipamento(lista, porSlug) : null;
+  /* Três partes desde 29/11/2026: 'armadura' (o vestido e o escudo), 'ataque'
+     (as armas) e 'itens' (os pertences, na mochila). */
   const daParte = parte === 'ataque' ? partes.ataque
-    : parte === 'itens' ? [...partes.vestido, ...partes.mochila] : lista;
+    : parte === 'armadura' ? partes.vestido
+    : parte === 'itens' ? partes.mochila : lista;
   const visiveis = lista.map((e, i) => ({ e, i })).filter(({ e }) => daParte.includes(e));
   const termo = listaChave(busca);
-  const doCampo = parte === 'ataque' ? (catalogo || []).filter((it) => it.grupo === 'Armas') : (catalogo || []);
+  const doCampo = parte === 'ataque' ? (catalogo || []).filter((it) => it.grupo === 'Armas')
+    : parte === 'armadura' ? (catalogo || []).filter((it) => F.ehPecaDeVestir(it))
+    : (catalogo || []);
   const sugestoes = termo
     ? doCampo.filter((it) => listaChave(it.nome).includes(termo)).slice(0, 40)
     : [];
@@ -80,29 +85,6 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
       data-lista={parte ? 'equipamento-' + parte : 'equipamento'}>
       <label className="diario-field-label">{label}</label>
       <div className="catalogo-lista-caixa">
-        {visiveis.map(({ e, i }) => {
-          const cat = porSlug && porSlug[e.slug];
-          const nome = cat ? cat.nome : e.slug;
-          const naMochila = e.slot === F.SLOT_MOCHILA;
-          const qtd = Number(e.qtd) || 1;
-          return (
-            <span key={e.slug + ':' + e.slot + ':' + i} className={'catalogo-lista-chip' + (naMochila ? ' catalogo-lista-chip--mochila' : '')}
-              data-slot={e.slot} data-slug={e.slug}>
-              <span className="catalogo-lista-chip-nome">{nome}</span>
-              {/* O seletor do sistema, no tamanho do chip (22/10/2026). */}
-              {naMochila && (
-                <QuantidadeStepper className="catalogo-lista-qtd" value={qtd} min={1}
-                  onChange={(nv) => mudarQtd(i, nv - qtd)}
-                  propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
-                  propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />
-              )}
-              <button type="button" className="catalogo-lista-chip-x"
-                aria-label={`${t.equipRemover} ${nome}`} onClick={() => tirar(i)}>
-                <i className="ti ti-x" aria-hidden="true" />
-              </button>
-            </span>
-          );
-        })}
         <div className="catalogo-lista-busca">
           <i className="ti ti-eye busca-ic" aria-hidden="true" />
           <input className="diario-input" type="text" value={busca}
@@ -134,6 +116,29 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
             </ul>
           )}
         </div>
+        {visiveis.map(({ e, i }) => {
+          const cat = porSlug && porSlug[e.slug];
+          const nome = cat ? cat.nome : e.slug;
+          const naMochila = e.slot === F.SLOT_MOCHILA;
+          const qtd = Number(e.qtd) || 1;
+          return (
+            <span key={e.slug + ':' + e.slot + ':' + i} className={'catalogo-lista-chip' + (naMochila ? ' catalogo-lista-chip--mochila' : '')}
+              data-slot={e.slot} data-slug={e.slug}>
+              <span className="catalogo-lista-chip-nome">{nome}</span>
+              {/* O seletor do sistema, no tamanho do chip (22/10/2026). */}
+              {naMochila && (
+                <QuantidadeStepper className="catalogo-lista-qtd" value={qtd} min={1}
+                  onChange={(nv) => mudarQtd(i, nv - qtd)}
+                  propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
+                  propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />
+              )}
+              <button type="button" className="catalogo-lista-chip-x"
+                aria-label={`${t.equipRemover} ${nome}`} onClick={() => tirar(i)}>
+                <i className="ti ti-x" aria-hidden="true" />
+              </button>
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -187,6 +192,23 @@ function CatalogoLista({ campo, label, valor, onChange, disabled, nomes, t }) {
     <div className="catalogo-campo-full catalogo-lista" data-lista={campo.col}>
       <label className="diario-field-label">{label}</label>
       <div className="catalogo-lista-caixa">
+        <div className="catalogo-lista-busca">
+          <i className="ti ti-eye busca-ic" aria-hidden="true" />
+          <input className="diario-input" type="text" value={busca} disabled={disabled}
+            placeholder={t.listaBuscar} aria-label={`${label}: ${t.listaBuscar}`}
+            onChange={(e) => setBusca(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); if (sugestoes[0]) adicionar(sugestoes[0]); }
+              if (e.key === 'Escape') setBusca('');
+            }} />
+          {sugestoes.length > 0 && (
+            <ul className="select-pill-drop catalogo-lista-drop">
+              {sugestoes.map((n) => (
+                <li key={n} onMouseDown={(e) => e.preventDefault()} onClick={() => adicionar(n)}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         {escolhidos.map((nome, i) => {
           const fora = nomes && nomes.length > 0 && !doCatalogo.has(listaChave(nomeBase(nome)));
           const p = comQtd ? partesDoItem(nome) : null;
@@ -208,23 +230,6 @@ function CatalogoLista({ campo, label, valor, onChange, disabled, nomes, t }) {
             </span>
           );
         })}
-        <div className="catalogo-lista-busca">
-          <i className="ti ti-eye busca-ic" aria-hidden="true" />
-          <input className="diario-input" type="text" value={busca} disabled={disabled}
-            placeholder={t.listaBuscar} aria-label={`${label}: ${t.listaBuscar}`}
-            onChange={(e) => setBusca(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') { e.preventDefault(); if (sugestoes[0]) adicionar(sugestoes[0]); }
-              if (e.key === 'Escape') setBusca('');
-            }} />
-          {sugestoes.length > 0 && (
-            <ul className="select-pill-drop catalogo-lista-drop">
-              {sugestoes.map((n) => (
-                <li key={n} onMouseDown={(e) => e.preventDefault()} onClick={() => adicionar(n)}>{n}</li>
-              ))}
-            </ul>
-          )}
-        </div>
       </div>
     </div>
   );

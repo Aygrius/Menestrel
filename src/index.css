@@ -21355,3 +21355,12 @@ html, body,
 #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-mapa-topo.is-active { background: rgba(var(--vivo-rgb), 0.14); }
 /* A bancada abaixo da explicação, no modal de Fabricar (29/11/2026): o mesmo vão entre os blocos. */
 #root .menestrel-ui .fp-ativ-bancada-corpo { margin-top: 18px; }
+
+/* ── A BUSCA DE PONTA A PONTA, AS ESCOLHAS EMBAIXO (29/11/2026) ────────────
+   "O botão de pesquisar sempre ocupará o modal de um extremo ao outro,
+   enquanto que os itens escolhidos vão ocupar as linhas abaixo." (usuário,
+   no modal de criatura; "o mesmo vale para a aba poderes"). A busca vem
+   primeiro no DOM (catalogo-editor.jsx) e ocupa a linha inteira; as
+   etiquetas quebram nas linhas de baixo. */
+#root .menestrel-ui .catalogo-lista-caixa { gap: 8px 6px; }
+#root .menestrel-ui .catalogo-lista-caixa > .catalogo-lista-busca { flex: 1 1 100%; min-width: 0; }

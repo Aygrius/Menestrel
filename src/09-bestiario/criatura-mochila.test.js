@@ -48,19 +48,24 @@ describe('slotParaPeca por parte', () => {
     expect(F.slotParaPeca(CORDA, [], CAT, 'ataque')).toEqual({ motivo: 'nao_e_arma' });
   });
 
-  it('Equipamento veste a peça no lugar livre', () => {
-    expect(F.slotParaPeca(PEITORAL, [], CAT, 'itens')).toEqual({ slot: 'peito' });
-    expect(F.slotParaPeca(ESCUDO, [], CAT, 'itens')).toEqual({ slot: 'escudo' });
+  /* 29/11/2026: Armadura, Arma e Pertences. Armadura veste (e recusa o que
+     não se veste, ou o lugar ocupado); Pertences guarda tudo na mochila. */
+  it('Armadura veste a peça no lugar livre', () => {
+    expect(F.slotParaPeca(PEITORAL, [], CAT, 'armadura')).toEqual({ slot: 'peito' });
+    expect(F.slotParaPeca(ESCUDO, [], CAT, 'armadura')).toEqual({ slot: 'escudo' });
   });
 
-  it('peça com o lugar ocupado vai para a mochila, não é recusada', () => {
+  it('Armadura recusa o lugar ocupado e o que não se veste', () => {
     const eq = [{ slug: 'peitoral', slot: 'peito' }];
-    expect(F.slotParaPeca(PEITORAL2, eq, CAT, 'itens')).toEqual({ slot: 'mochila' });
+    expect(F.slotParaPeca(PEITORAL2, eq, CAT, 'armadura')).toEqual({ motivo: 'slot_ocupado' });
+    expect(F.slotParaPeca(CORDA, [], CAT, 'armadura')).toEqual({ motivo: 'nao_e_armadura' });
+    expect(F.slotParaPeca(ESPADA, [], CAT, 'armadura')).toEqual({ motivo: 'nao_e_armadura' });
   });
 
-  it('item comum e arma reserva vão para a mochila', () => {
+  it('Pertences: tudo vai para a mochila, até armadura e arma', () => {
     expect(F.slotParaPeca(CORDA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
     expect(F.slotParaPeca(ESPADA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
+    expect(F.slotParaPeca(PEITORAL, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
   });
 
   it('sem parte, a regra antiga segue igual', () => {

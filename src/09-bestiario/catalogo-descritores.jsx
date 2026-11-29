@@ -270,8 +270,13 @@ const CATALOGO_DESCRITORES = {
          armas de ataque. E em Equipamento ficará apenas os demais itens."
          `parte` diz o que cada um mostra e aceita — ver partesDoEquipamento e
          slotParaPeca em criatura-formulas.jsx. */
-      { col: 'equipamento', tipo: 'equipamento', parte: 'itens',  rotuloKey: 'campoEquipamento' },
-      { col: 'equipamento', tipo: 'equipamento', parte: 'ataque', rotuloKey: 'campoArmasAtaque' },
+      /* TRÊS CAMPOS (29/11/2026, usuário: "adicione um campo específico para
+         escolher armadura, um campo específico para escolher arma, e o campo
+         'equipamento' será um campo para escolher pertences"). Armadura é o que
+         a criatura veste (e o escudo); Arma, os ataques; Pertences, a mochila. */
+      { col: 'equipamento', tipo: 'equipamento', parte: 'armadura', rotuloKey: 'campoArmadura' },
+      { col: 'equipamento', tipo: 'equipamento', parte: 'ataque',   rotuloKey: 'campoArmasAtaque' },
+      { col: 'equipamento', tipo: 'equipamento', parte: 'itens',    rotuloKey: 'campoEquipamento' },
       /* Escolhidas na lista do catálogo (13/09/2026): "Quero poder escolher
          quais técnicas, habilidades e magias a criatura possui, escolhendo na
          lista que temos disponíveis." Grava o MESMO texto separado por

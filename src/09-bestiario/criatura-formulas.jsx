@@ -110,6 +110,8 @@ function listaEquipamento(equipamento) {
 
 const ehArma = (cat) => !!cat && cat.grupo === 'Armas';
 const ehEscudo = (cat) => !!cat && !ehArma(cat) && cat.slot_equip === 'maos';
+// O que o campo Armadura aceita (29/11/2026): peça com lugar no corpo, ou o kit.
+const ehPecaDeVestir = (cat) => !!cat && !ehArma(cat) && (!!cat.slot_equip || ehKitArmadura(cat));
 
 /* ── ATAQUE, VESTIDO E MOCHILA (25/09/2026) ─────────────────────────────
    "Adicione um novo campo abaixo de equipamento, que vai se chamar Ataque,
@@ -142,8 +144,9 @@ function vestirKit(equipamento, kit, catalogoBySlug) {
   const pecas = Object.values(cats).filter((c) => c && c.conjunto === kit.conjunto
     && c.slug !== kit.slug && !ehKitArmadura(c));
   return pecas.reduce((acc, c) => {
-    const r = slotParaPeca(c, acc, cats, 'itens');
-    if (!r.slot) return acc;
+    // Lugar ocupado (ou sem lugar): a peça vai para a mochila.
+    const r = slotParaPeca(c, acc, cats);
+    if (!r.slot) return guardarNaMochila(acc, c.slug, 1);
     return r.slot === SLOT_MOCHILA ? guardarNaMochila(acc, c.slug, 1) : [...acc, { slug: c.slug, slot: r.slot }];
   }, listaEquipamento(equipamento));
 }
@@ -198,12 +201,16 @@ function saqueDisponivel(equipamento, saqueado) {
 function slotParaPeca(cat, equipamento, catalogoBySlug, parte) {
   if (!cat) return { motivo: 'item_desconhecido' };
   if (parte === 'ataque' && !ehArma(cat)) return { motivo: 'nao_e_arma' };
-  if (parte === 'itens') {
+  /* ARMADURA E PERTENCES (29/11/2026): o campo de itens virou dois.
+     'armadura' veste — peça com lugar no corpo, escudo ou kit; o resto é
+               recusado, e o lugar ocupado também (como o escudo de antes).
+     'itens'    são os pertences: tudo vai para a MOCHILA, sem recusa. */
+  if (parte === 'armadura') {
     if (ehKitArmadura(cat)) return { slot: SLOT_KIT };
-    if (ehArma(cat)) return { slot: SLOT_MOCHILA };
-    const r = slotParaPeca(cat, equipamento, catalogoBySlug);
-    return r.slot ? r : { slot: SLOT_MOCHILA };
+    if (!ehPecaDeVestir(cat)) return { motivo: 'nao_e_armadura' };
+    return slotParaPeca(cat, equipamento, catalogoBySlug);
   }
+  if (parte === 'itens') return { slot: SLOT_MOCHILA };
   const lista = listaEquipamento(equipamento);
   // A mesma arma duas vezes seria o mesmo ataque repetido — quase sempre um
   // Enter a mais na busca, não intenção.
@@ -368,7 +375,7 @@ Object.assign(window, {
     EH_BASE,
     energiaFisica, energiaHeroica, resistenciaFisica, resistenciaMagica, velocidade,
     tiersDeDano,
-    MAOS, AJUSTE_ATRIBUTO, slotParaPeca, derivadosDoEquipamento, derivadosDaCriatura,
+    MAOS, AJUSTE_ATRIBUTO, slotParaPeca, ehPecaDeVestir, derivadosDoEquipamento, derivadosDaCriatura,
     ataquesDaCriatura,
     /* listaEquipamento entrou no export em 17/09/2026: a seção Equipamentos da
        ficha do bestiário precisa das peças vestidas, e não só das armas que
