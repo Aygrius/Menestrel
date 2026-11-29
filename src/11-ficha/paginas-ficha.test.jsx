@@ -131,16 +131,25 @@ describe('Técnicas: casas e painel, sem leque', () => {
   });
 });
 
-/* O SELO DE PONTOS SAIU (17/11/2026): o saldo mora na janela Aprender. */
-describe('as páginas não mostram mais os pontos', () => {
+/* O SELO DE PONTOS SAIU (17/11/2026) e VOLTOU AO CARTÃO DA DIREITA (29/11/2026,
+   usuário: "mostre no card à direita a quantidade de pontos disponíveis para
+   distribuir"): "sobra/total". */
+describe('os pontos no cartão da direita', () => {
   it.each([
-    ['Habilidades', () => <window.PaginaHabilidades lang="pt" habilidades={[]} onRolar={() => {}} pontos={{ gasto: 0, total: 14 }} />],
-    ['Técnicas', () => <window.PaginaTecnicas lang="pt" tecnicas={[]} pontos={{ gasto: 2, total: 14 }} />],
-    ['Magias', () => <window.PaginaMagias lang="pt" magias={[]} onEvocar={() => {}} pontos={{ gasto: 0, total: 5 }} />],
-  ])('%s: sem o selo', (_, el) => {
+    ['Habilidades', 'Pontos de habilidade', '14/14', () => <window.PaginaHabilidades lang="pt" habilidades={[]} onRolar={() => {}} pontos={{ gasto: 0, total: 14 }} />],
+    ['Técnicas', 'Pontos de técnica', '12/14', () => <window.PaginaTecnicas lang="pt" tecnicas={[]} pontos={{ gasto: 2, total: 14 }} />],
+    ['Magias', 'Pontos de magia', '-1/5', () => <window.PaginaMagias lang="pt" magias={[]} onEvocar={() => {}} pontos={{ gasto: 6, total: 5 }} />],
+  ])('%s: o selo com o saldo', (_, rotulo, valor, el) => {
     render(el());
+    const selo = document.querySelector('.pc-pontos');
+    expect(selo).not.toBeNull();
+    expect(selo.textContent).toContain(rotulo);
+    expect(selo.dataset.pontos).toBe(valor);
+    expect(selo.classList.contains('is-excedido')).toBe(valor.startsWith('-'));
+  });
+  it('sem pontos, sem selo', () => {
+    render(<window.PaginaTecnicas lang="pt" tecnicas={[]} />);
     expect(document.querySelector('.pc-pontos')).toBeNull();
-    expect(document.body.textContent).not.toMatch(/Pontos de (habilidade|técnica|magia)/);
   });
 });
 
