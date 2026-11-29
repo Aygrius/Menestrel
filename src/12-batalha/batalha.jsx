@@ -7726,6 +7726,12 @@ function passoDeApoio(arr, atorIdx, alvoIdx, magia, custoKarma, resistiu, falhou
     : aplicarEfeitoApoio(p, magia, next[atorIdx].inst_id));
   if (reg && reg.area === 'aura') {
     const atingidos = alvosDeAura(cat, next[atorIdx], next, magia.nivel);
+    /* A AURA FICA (29/11/2026, usuário: "Se o Galadar evoca a magia Aura Divina
+       agora, e daqui 2 rodadas aparece uma criatura nova na batalha, o efeito
+       não atinge ela"). Com raio e duração, a aura deixa no conjurador uma
+       marca (status aura_ativa) que conta as rodadas como qualquer status; quem
+       entra no raio depois recebe o efeito por aplicarAurasAtivas. */
+    if (atingidos && !magia.resistencia) next[atorIdx] = comAuraAtiva(next[atorIdx], magia);
     if (atingidos && atingidos.length) {
       const ids = new Set(atingidos.map((p) => p.inst_id));
       for (let i = 0; i < next.length; i++) {
@@ -7735,7 +7741,8 @@ function passoDeApoio(arr, atorIdx, alvoIdx, magia, custoKarma, resistiu, falhou
       }
       return { participantes: next, fase: 'resolveu', atingidos: atingidos.map((p) => p.nome) };
     }
-    // Ninguém válido no raio: a magia saiu e não pegou em ninguém.
+    // Ninguém válido no raio: a magia saiu e não pegou em ninguém — por ora;
+    // a aura segue de pé para quem chegar.
     if (atingidos) return { participantes: next, fase: 'perdeu' };
   }
 
@@ -8200,6 +8207,47 @@ function alvosDeArea(magia, celula, participantes, nivel) {
 
    Devolve null quando não há posição — no setup, antes de os tokens irem ao
    tabuleiro, não há como calcular área, e aí a UI cai na seleção manual. */
+/* A AURA QUE FICA (29/11/2026) — ver o ramo da aura em passoDeApoio.
+   comAuraAtiva: a marca no conjurador, com a duração da magia (rodadas null =
+   até o fim da batalha), contada pela mesma virada que conta todo status.
+   aplicarAurasAtivas: para cada aura de pé, quem está no raio e é alvo válido
+   e ainda não tem o efeito dela (status mag_<key>) o recebe. Idempotente:
+   chamada de novo sem ninguém novo, devolve a MESMA lista. */
+function comAuraAtiva(conj, magia) {
+  if (!conj || !magia || !magia.key) return conj;
+  const rod = Number.isFinite(Number(magia.rodadas)) && magia.rodadas != null ? Number(magia.rodadas) : null;
+  const id = 'aura_' + magia.key;
+  const st = (Array.isArray(conj.status_temp) ? conj.status_temp : []).filter((s) => s && s.id !== id);
+  return { ...conj, status_temp: [...st, {
+    id, nome: (magia.nome || magia.key) + ' (aura)', icone: '🕊️',
+    efeito: { tipo: 'aura_ativa', magia_key: magia.key, nivel: Number(magia.nivel) || 1 },
+    rodadas_rest: rod, rodadas_total: rod,
+  }] };
+}
+function aplicarAurasAtivas(participantes, catalogos) {
+  if (!Array.isArray(participantes) || !catalogos || !catalogos.magiasByKey) return participantes;
+  let next = participantes;
+  participantes.forEach((conj) => {
+    if (!conj || conj.status === 'morto' || conj.status === 'desistiu') return;
+    (Array.isArray(conj.status_temp) ? conj.status_temp : []).forEach((s) => {
+      const ef = s && s.efeito;
+      if (!ef || ef.tipo !== 'aura_ativa') return;
+      const m = catalogos.magiasByKey[ef.magia_key];
+      if (!m) return;
+      const atual = next.find((p) => p && p.inst_id === conj.inst_id) || conj;
+      const atingidos = alvosDeAura({ ...m, key: ef.magia_key }, atual, next, ef.nivel);
+      if (!atingidos || !atingidos.length) return;
+      const statusId = 'mag_' + ef.magia_key;
+      const novos = atingidos.filter((p) => !(Array.isArray(p.status_temp) && p.status_temp.some((x) => x && x.id === statusId)));
+      if (!novos.length) return;
+      const apoio = { key: ef.magia_key, nome: m.nome, nivel: ef.nivel, catalogo: m };
+      const ids = new Set(novos.map((p) => p.inst_id));
+      next = next.map((p) => (p && ids.has(p.inst_id) ? aplicarEfeitoApoio(p, apoio, conj.inst_id) : p));
+    });
+  });
+  return next;
+}
+
 function alvosDeAura(magia, conjurador, participantes, nivel) {
   if (!conjurador || !posValida(conjurador.pos)) return null;
   const raio = parseAlcance(magia && magia.alcance);
@@ -9952,6 +10000,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       concluirInvocacao(conj.inst_id, pend, novos, motivo);
     })();
     return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [participantes, estado, salvando, !!catalogos]);
+  /* AS AURAS DE PÉ (29/11/2026): quem entra no raio — chegou na batalha, andou
+     para dentro dele — recebe o efeito. Só a tela do Mestre grava, como na
+     invocação; aplicarAurasAtivas devolve a mesma lista quando não há ninguém
+     novo, e isso encerra o ciclo. */
+  useEffect(() => {
+    if (estado !== 'ativa' || salvando || !catalogos) return;
+    const next = aplicarAurasAtivas(participantes, catalogos);
+    if (next !== participantes) persistir({ participantes: next }, () => setParticipantes(next));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [participantes, estado, salvando, !!catalogos]);
   const confirmarConvocacao = async (escolhidos) => {
@@ -17152,7 +17210,7 @@ Object.assign(window, {
     efeitoDaMagiaNoGolpe,
     nivelComOferenda, consumirOferenda,
     alvoPermitidoParaMagia, efeitoInverteNoAlvo, tetoDeAlvosMagia, motivoAlvoMagiaOfensiva,
-    alvosDeArea, alvosDeAura, alvosNoRaio,
+    alvosDeArea, alvosDeAura, alvosNoRaio, comAuraAtiva, aplicarAurasAtivas,
     resumoEfeitoMagia, textoEfeitoMagia, aplicarCurasDaMagia, aplicarCondicoesDaMagia,
     curaNaturalDaMagia, textoCuraNatural,
     escalarStatusTemp,

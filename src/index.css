@@ -21687,3 +21687,18 @@ html, body,
 /* Tirar do campo (29/11/2026): o item da fileira de estados em brasa, que é
    ação sem volta. */
 #root .menestrel-ui .batalha-estado-drop-item.remover .ti { color: var(--alerta); }
+
+/* ── O DESTAQUE NA LINHA ESCOLHIDA (29/11/2026) ─────────────────────────────
+   "Quando eu aperto ctrl+k e começo a digitar um texto, parte dele fica
+   invisível pois é a mesma cor do fundo." (usuário) O trecho que casa com a
+   busca (<mark>, em ouro) sumia na linha escolhida, que desde o padrão novo é
+   ouro chapado. Ali o destaque vira letra escura sublinhada; vale para todo
+   texto colorido dentro de um escolhido de trilho. */
+#root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido) :is(mark, b, strong, em, small),
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active) :is(mark, b, strong, em, small) {
+  color: var(--sobre-vivo) !important;
+}
+#root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido) mark {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+#root .menestrel-ui .busca-livro-lista .busca-livro-linha.is-ativa :is(*) { color: var(--sobre-vivo) !important; }

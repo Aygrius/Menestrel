@@ -742,9 +742,11 @@ describe('passoDeApoio aplica a aura em TODOS os atingidos', () => {
     expect(r.participantes[2].status_temp).toHaveLength(0);
   });
 
+  // Desde 29/11/2026 ela leva a MARCA da aura (aura_ativa), mas não o debuff.
   it('a clériga não se debuffa', () => {
     const r = M.passoDeApoio([clerigo, morto(5)], 0, 1, apoio, 1, false);
-    expect(r.participantes[0].status_temp).toHaveLength(0);
+    expect(r.participantes[0].status_temp.filter((s) => s.efeito && s.efeito.tipo !== 'aura_ativa')).toHaveLength(0);
+    expect(r.participantes[0].status_temp.some((s) => s.id === 'aura_aura_divina')).toBe(true);
   });
 
   it('ninguém válido no raio: a magia sai e não pega em ninguém', () => {
