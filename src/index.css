@@ -21376,14 +21376,16 @@ html, body,
    só clareia o texto; a ação principal é ouro chapado com texto escuro
    (#1A1208). Sai a brasa — a luz que nascia da base dos botões e o halo de
    fora —, em todo trilho e em todo botão. A lâmina continua deslizando, mas
-   lisa: ouro chapado, e só no escolhido. */
-#root .menestrel-ui [data-lamina][data-lamina-modo="ativo"]::before,
-:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina][data-lamina-modo="ativo"]::before {
-  background: var(--vivo); box-shadow: none;
-}
-#root .menestrel-ui [data-lamina][data-lamina-modo="passagem"]::before,
-:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina][data-lamina-modo="passagem"]::before {
-  background: transparent; box-shadow: none;
+   sem a lâmina: o escolhido é ouro chapado. */
+/* A LÂMINA SAI (29/11/2026, usuário: "Ao passar o mouse por outros botões, o
+   botão atual fica sem fundo e some"). Ela era UMA pílula por trilho: ia
+   atrás do ponteiro e deixava o escolhido sem fundo. Agora o fundo é do
+   próprio botão escolhido, e o ponteiro só clareia o texto dos outros. */
+#root .menestrel-ui [data-lamina]::before,
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina]::before { display: none !important; }
+#root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido),
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active) {
+  background: var(--vivo) !important; box-shadow: none !important;
 }
 /* O escolhido: ouro chapado com a letra escura, como o seletor do exemplo
    (29/11/2026, usuário: "eu quero a cor amarela com letra escura igual você
@@ -21445,3 +21447,20 @@ html, body,
   #root .menestrel-ui .ms-com-trilho .ms-header > .ms-title { flex: 1 1 auto; }
   #root .menestrel-ui .ms-com-trilho .ms-header-trilho { order: 3; flex: 1 1 100%; }
 }
+
+/* ── O TOOLTIP COM A PELE DA LISTA SUSPENSA (29/11/2026) ───────────────────
+   "Os tooltips do sistema terão o mesmo estilo da lista suspensa, em questão
+   de cores e formato." (usuário) O mesmo chão, o mesmo aro (régua forte), a
+   mesma curva e a mesma sombra do .mc-ident-menu--solto; o texto no corpo
+   do item da lista (700/15px). A seta segue as duas variáveis. */
+#root .menestrel-ui .mn-tip,
+#root .menestrel-ui .fp-item-tip {
+  --tip-fundo: var(--chao-celula-opaco);
+  --tip-aro: var(--regua-forte);
+  border-radius: 16px; padding: 8px 14px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+}
+#root .menestrel-ui .mn-tip-title,
+#root .menestrel-ui .fp-item-tip-title { font: 700 15px/1.35 var(--font-body); color: var(--tinta-2); }
+#root .menestrel-ui .mn-tip-title.mn-tip-title--branco { color: var(--tinta); }
+#root .menestrel-ui :is(.mn-tip-desc, .mn-tip-stat, .mn-tip-hint, .fp-item-tip-desc, .fp-item-tip-stat, .fp-item-tip-hint) { font-size: 14px; color: var(--tinta-2); }

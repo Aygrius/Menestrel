@@ -863,13 +863,9 @@ const ABAS_CATALOGO = {
      três abas; o que não está no mapa cai na primeira. */
   criaturas: { abas: [['geral', 'Geral', 'General'], ['equipamento', 'Equipamento', 'Equipment'], ['poderes', 'Poderes', 'Powers']],
     mapa: { equipamento: 'equipamento', magia: 'poderes', tecnicas_especiais: 'poderes', habilidades: 'poderes', perfil_auto: 'poderes' } },
-  itens: { abas: [['geral', 'Geral', 'General'], ['combate', 'Combate', 'Combat'], ['efeitos', 'Efeitos e magia', 'Effects and magic'], ['descricao', 'Descrição', 'Description']],
-    mapa: Object.fromEntries([
-      ...['dano', 'alcance', 'ajuste_atributo', 'grupo_armas', 'dano_l', 'dano_m', 'dano_p', 'forca_req', 'defesa', 'absorcao', 'tipo_armadura', 'conjunto',
-        'categoria_equip', 'slot_equip', 'resistencia', 'maos_pequenino', 'maos_anao', 'maos_outras'].map((c) => [c, 'combate']),
-      ...['__efeitos', 'efeito_positivo', 'efeito_negativo', 'magia', 'nivel_magia', 'magico', 'tecnica', 'pergaminhos_do_livro'].map((c) => [c, 'efeitos']),
-      ...['descricao', 'doc_url'].map((c) => [c, 'descricao']),
-    ]) },
+  /* O ITEM SEM ABAS (29/11/2026, usuário: "nesse tipo de modal não teremos
+     trilho, geral, efeitos e magia, descrição ficam no mesmo modal"). Sem
+     entrada aqui, todos os campos do item ficam numa página só. */
 };
 // Os campos que o editor mostra para esta linha (a mesma regra da grade).
 function camposVisiveisDoCatalogo(descritor, form) {
@@ -1253,7 +1249,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
     : `${tabLabel} — ${linha ? t.editorEditar : t.editorNovo}`;
 
   // As abas da janela (17/11/2026); o ModalShell as põe na linha do título (29/11/2026).
-  const abasEl = (() => {
+  const abasEl = abasVisiveis.length < 2 ? null : (() => {
     const Abas = (typeof AbasDoFormulario === 'function' ? AbasDoFormulario : window.AbasDoFormulario);
     const falta = (id) => descritor.campos.some((c) => c.obrigatorio && !c.autoDeNome && abaDoCampo(descritor.tabela, c) === id
       && (form[c.col] === undefined || form[c.col] === null || String(form[c.col]).trim() === ''));

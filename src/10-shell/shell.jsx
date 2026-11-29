@@ -5753,9 +5753,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                       {...(vazia ? propsTip(abrirNavTip, fecharNavTip, vazia) : {})}
                       className={'mc-menu-item' + (atual ? ' is-atual' : '') + (vazia ? ' is-inativo' : '')}
                       onClick={() => { if (vazia) return; setGrupoMenu(null); setNavAberta(false); irPara(f); }}>
-                      <i className={'ti ' + iconeDe(f)} aria-hidden="true" />
+                      {/* Só o texto (29/11/2026, usuário: 'a lista suspensa que aparece ao
+                          clicar nos menus não terá ícones, apenas texto'). */}
                       <span>{rotuloDe(f)}</span>
-                      {atual && <i className="ti ti-check" aria-hidden="true" />}
                     </button>
                   );
                 })}
