@@ -21481,3 +21481,26 @@ html, body,
   opacity: 1; cursor: text; background-color: var(--campo-bg-hover);
 }
 #root .menestrel-ui button.select-pill-btn:not(:disabled):hover { cursor: pointer; }
+
+/* ── OS BOTÕES DE ÍCONE DO TOPO E A BUSCA NO PADRÃO NOVO (29/11/2026) ──────
+   "Os botões mapa, ctrl+k, notificação, ainda não estão seguindo o novo
+   padrão criado no trilho superior. O botão de busca também não está."
+   (usuário) O padrão dos destinos do topo: sem fundo na passagem — só o
+   texto clareia —, e o aberto em ouro chapado com o ícone escuro. A busca
+   das páginas, que acendia pela lâmina, ganha o chão de hover dos campos. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mc-sidebar :is(.mc-navbusca.mc-navbusca--topo, .mc-sino-lateral .cm-nav) {
+    background: transparent; box-shadow: none; color: var(--tinta-2);
+  }
+  #root .menestrel-ui .mc-sidebar :is(.mc-navbusca.mc-navbusca--topo, .mc-sino-lateral .cm-nav):is(:hover, :focus-visible) {
+    background: transparent !important; box-shadow: none; color: var(--tinta);
+  }
+  #root .menestrel-ui .mc-sidebar :is(.mc-navbusca.mc-navbusca--topo, .mc-sino-lateral .cm-nav) .ti { color: var(--vivo); }
+  #root .menestrel-ui .mc-sidebar :is(.mc-mapa-topo.is-active, .mc-sino-lateral .cm-nav.is-aberto),
+  #root .menestrel-ui .mc-sidebar :is(.mc-mapa-topo.is-active, .mc-sino-lateral .cm-nav.is-aberto):is(:hover, :focus-visible) {
+    background: var(--vivo) !important; color: var(--sobre-vivo);
+  }
+  #root .menestrel-ui .mc-sidebar :is(.mc-mapa-topo.is-active, .mc-sino-lateral .cm-nav.is-aberto) .ti { color: var(--sobre-vivo) !important; }
+}
+#root .menestrel-ui [data-lamina] .best-search input:is(:hover, :focus),
+#root .menestrel-ui .best-search input:is(:hover, :focus) { background: var(--campo-bg-hover) !important; outline: none; box-shadow: none; }
