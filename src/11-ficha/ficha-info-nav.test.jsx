@@ -70,9 +70,9 @@ describe('FichaInfoView — Identificação sem páginas internas', () => {
   it('as quatro colunas, com as seções na ordem pedida', () => {
     montar();
     expect(colunas()).toEqual([
-      ['Identificação'],
-      ['Caracterizações', 'Atributos'],
-      ['Derivadas', 'Armas'],
+      ['Identificação', 'Armas'],
+      ['Caracterizações'],
+      ['Atributos', 'Derivadas'],
       ['Habilidades Aperfeiçoadas', 'Grupo de Armas'],
     ]);
   });

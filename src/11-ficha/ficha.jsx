@@ -3297,14 +3297,16 @@ function FichaInfoView({
        é o que impede as duas colunas de divergirem outra vez. */
     /* QUATRO COLUNAS (28/11/2026, usuário: "Essa página terá 4 colunas,
        redistribua as informações"), em pesos parecidos:
-         1  Identificação
-         2  Caracterizações · Atributos
-         3  Derivadas · Armas
-         4  Habilidades Aperfeiçoadas · Grupo de Armas */
+         1  Identificação · Armas
+         2  Caracterizações
+         3  Atributos · Derivadas
+         4  Habilidades Aperfeiçoadas · Grupo de Armas
+       29/11/2026, usuário: "o grupo armas fica com o grupo identificação, o
+       grupo atributos fica com o grupo derivadas". */
     <div className="fp-info-grid fp-info-grid--4 fp-info-grid--3 fp-info-uma fp-info-tudo">
-      <div className="fp-col-pad-l">{secIdentificacao}</div>
-      <div>{secCaract}{secAtributos}</div>
-      <div>{secDerivadas}{secArmas}</div>
+      <div className="fp-col-pad-l">{secIdentificacao}{secArmas}</div>
+      <div>{secCaract}</div>
+      <div>{secAtributos}{secDerivadas}</div>
       <div className="fp-col-pad-r">{secAperf}{secGrupoArmas}</div>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
