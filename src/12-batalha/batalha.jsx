@@ -8095,6 +8095,12 @@ function resumoEfeitoMagia(magiaApoio, tb) {
     const nome = rotulo[ef.tipo];
     if (!nome) return;
     if (ef.tipo === 'cura_pool') {
+      /* Sinal negativo é CUSTO, não cura (o sangue da Oferenda, 29/11/2026: o log
+         dizia 'restaura 3 de energia física' enquanto a EF caía 3). */
+      if ((ef.sinal || 1) < 0) {
+        out.push(`−${bruto} ${ef.pool === 'eh' ? rotulo.mod_eh_temp : ((tb && tb.energiaFisica) || 'de energia física')}`);
+        return;
+      }
       out.push(`${nome} ${bruto} ${ef.pool === 'eh' ? rotulo.mod_eh_temp : ((tb && tb.energiaFisica) || 'de energia física')}`);
       return;
     }
