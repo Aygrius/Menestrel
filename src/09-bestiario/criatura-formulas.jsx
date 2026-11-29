@@ -110,8 +110,12 @@ function listaEquipamento(equipamento) {
 
 const ehArma = (cat) => !!cat && cat.grupo === 'Armas';
 const ehEscudo = (cat) => !!cat && !ehArma(cat) && cat.slot_equip === 'maos';
-// O que o campo Armadura aceita (29/11/2026): peça com lugar no corpo, ou o kit.
-const ehPecaDeVestir = (cat) => !!cat && !ehArma(cat) && (!!cat.slot_equip || ehKitArmadura(cat));
+/* O que o campo Armadura aceita (29/11/2026, usuário: "Anel, Amuleto, Roupas,
+   não são armaduras. Armadura é tudo aquilo que tem defesa e absorção."): peça
+   com lugar no corpo e Defesa ou Absorção — o escudo entra —, ou o kit. Anel,
+   amuleto e roupa, sem nenhuma das duas, são Pertences. */
+const ehPecaDeVestir = (cat) => !!cat && !ehArma(cat)
+  && (ehKitArmadura(cat) || (!!cat.slot_equip && (num(cat.defesa) > 0 || num(cat.absorcao) > 0)));
 
 /* ── ATAQUE, VESTIDO E MOCHILA (25/09/2026) ─────────────────────────────
    "Adicione um novo campo abaixo de equipamento, que vai se chamar Ataque,

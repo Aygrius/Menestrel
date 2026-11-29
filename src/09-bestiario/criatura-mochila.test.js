@@ -62,6 +62,20 @@ describe('slotParaPeca por parte', () => {
     expect(F.slotParaPeca(ESPADA, [], CAT, 'armadura')).toEqual({ motivo: 'nao_e_armadura' });
   });
 
+  /* 29/11/2026: "Anel, Amuleto, Roupas, não são armaduras. Armadura é tudo
+     aquilo que tem defesa e absorção." */
+  it('anel, amuleto e roupa não são armadura: vão em Pertences', () => {
+    const ANEL = { slug: 'anel', nome: 'Anel', grupo: 'Joias', slot_equip: 'dedo' };
+    const AMULETO = { slug: 'amuleto', nome: 'Amuleto', grupo: 'Joias', slot_equip: 'pescoco', defesa: 0, absorcao: 0 };
+    const ROUPA = { slug: 'roupa', nome: 'Roupa', grupo: 'Vestimentas', slot_equip: 'dorso' };
+    [ANEL, AMULETO, ROUPA].forEach((it) => {
+      expect(F.ehPecaDeVestir(it), it.nome).toBe(false);
+      expect(F.slotParaPeca(it, [], CAT, 'armadura'), it.nome).toEqual({ motivo: 'nao_e_armadura' });
+    });
+    expect(F.ehPecaDeVestir(PEITORAL)).toBe(true);
+    expect(F.ehPecaDeVestir(ESCUDO)).toBe(true);
+  });
+
   it('Pertences: tudo vai para a mochila, até armadura e arma', () => {
     expect(F.slotParaPeca(CORDA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
     expect(F.slotParaPeca(ESPADA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
