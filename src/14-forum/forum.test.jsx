@@ -184,12 +184,18 @@ describe('onde o fórum mora', () => {
   });
   // 29/11/2026: 'O menu fórum vai sair do trilho superior, e vai ficar no menu entre configurações e convite'.
   it('a faixa do topo não o desenha; o menu da conta o tem entre Configurações e Convites', () => {
-    expect(shellFonte).toContain("const navTopo = nav.mesa.filter((no) => no.secao !== 'forum');");
+    expect(shellFonte).toContain("const navTopo = nav.mesa.filter((no) => !['forum', 'jogadores', 'mapa'].includes(no.secao));");
+    // 29/11/2026: o Mapa só como ícone, ao lado da busca e do sino.
+    expect(shellFonte).toContain("setCurrentId('mapa'); }}>");
     expect(shellFonte).not.toContain('{nav.mesa.map(renderNo)}');
     const menu = shellFonte.slice(shellFonte.indexOf('function UserMenu('), shellFonte.indexOf('function ConfiguracoesModal('));
     const cfg = menu.indexOf("'Configurações'"), forum = menu.indexOf("'Fórum'"), conv = menu.indexOf("'Convites'");
+    // 29/11/2026: 'O menu jogadores deve ficar no menu entre configurações e fórum'.
+    const jog = menu.indexOf("'Jogadores'");
     expect(cfg).toBeGreaterThan(-1);
-    expect(forum).toBeGreaterThan(cfg);
+    expect(jog).toBeGreaterThan(cfg);
+    expect(forum).toBeGreaterThan(jog);
+    expect(shellFonte).toContain("onJogadores={temJogadores ? () => { setUserMenuOpen(false); setCurrentId('jogadores'); } : null}");
     expect(conv).toBeGreaterThan(forum);
     expect(shellFonte).toContain("onForum={() => { setUserMenuOpen(false); setCurrentId('forum'); }}");
   });

@@ -21337,3 +21337,19 @@ html, body,
   #root .menestrel-ui .fp3-rodape.fp3-rodape-tres { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   #root .menestrel-ui .fp3-rodape.fp3-rodape-tres > * { min-width: 0; width: 100%; }
 }
+
+/* ── ATIVIDADES EM LISTA SUSPENSA (29/11/2026) ─────────────────────────────
+   "O menu 'atividades' terá uma lista suspensa, ao clicar, abrirá um modal
+   com a explicação sobre a atividade e um botão para confirmar no modal."
+   A lista é a dos destinos do topo (.mc-grupo-menu); o propósito vai em
+   tom de apoio, ao lado do verbo. */
+#root .menestrel-ui.fp-ativ-menu .fp-ativ-menu-prop { color: var(--tinta-3); }
+#root .menestrel-ui.fp-ativ-menu .mc-menu-item > span { white-space: nowrap; }
+#root .menestrel-ui.fp-ativ-menu .fp-ativ-menu-prop { font-weight: 400; }
+
+/* ── O MAPA, SÓ O ÍCONE, AO LADO DA BUSCA E DO SINO (29/11/2026) ───────────
+   "Na verdade, eu quero o menu 'mapa' apenas como ícone, do lado de
+   notificações e ctrl+k." Veste o círculo da busca (.mc-navbusca--topo); a
+   margem automática é só da busca, que empurra o trio para a direita. */
+#root .menestrel-ui .mc-sidebar > .mc-navbusca.mc-mapa-topo { margin-left: 0; }
+#root .menestrel-ui .mc-sidebar .mc-navbusca.mc-mapa-topo.is-active { background: rgba(var(--vivo-rgb), 0.14); }

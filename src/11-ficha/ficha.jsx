@@ -1236,6 +1236,146 @@ function FichaAtividadeSeletor({ atividade, podeEditar, lang, onEscolher, treino
   );
 }
 
+/* ── FichaAtividadesMenu — Atividades no trilho, em lista suspensa ─────────
+   Pedido do usuário (29/11/2026): "O menu 'atividades' terá uma lista
+   suspensa, ao clicar, abrirá um modal com a explicação sobre a atividade e
+   um botão para confirmar no modal, parecido com o modal de usar magia."
+
+   O botão do trilho deixou de levar à página de casas. Ele abre a mesma
+   lista dos destinos do topo (.mc-ident-menu--solto .mc-grupo-menu), presa
+   logo abaixo do botão; a atividade escolhida abre o ModalShell com a
+   explicação (_AtividadeExplicacao) e, no rodapé, Cancelar e o verbo — ou
+   Parar, se ela já está ligada. Como no modal de usar magia aberto direto da
+   página, não há lista atrás: o Cancelar fecha.
+
+   Fabricar pede a receita, e quem a escolhe é a bancada (PaginaAtividades,
+   paginas-ficha.jsx). Por isso o verbo de Fabricar, desligada, é "Escolher a
+   receita", que abre a página já em Fabricar (onAbrirBancada). */
+function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, onAbrirBancada, ativo = false }) {
+  const en = lang === 'en';
+  const [menu, setMenu] = useState(null);       // o retângulo do botão, com a lista aberta
+  const [emFoco, setEmFoco] = useState(null);   // a atividade no modal
+  const btnRef = useRef(null);
+  const [tip, abrirTip, fecharTip, manterTip] = useTooltip(80);
+  const LISTA = (typeof window !== 'undefined' && window.ATIVIDADES) || [];
+  const atual = LISTA.find((a) => a.id === (atividade && atividade.tipo)) || null;
+  const nomeDe = (a) => (en ? a.en : a.pt);
+  const _Modal = (typeof ModalShell !== 'undefined' ? ModalShell : null) || window.ModalShell || null;
+
+  // A lista fecha no clique fora, no Esc e quando a janela muda de tamanho.
+  useEffect(() => {
+    if (!menu) return undefined;
+    const fora = (e) => {
+      if (btnRef.current && btnRef.current.contains(e.target)) return;
+      if (!(e.target.closest && e.target.closest('.fp-ativ-menu'))) setMenu(null);
+    };
+    const esc = (e) => { if (e.key === 'Escape') setMenu(null); };
+    const fechar = () => setMenu(null);
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    window.addEventListener('resize', fechar);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', fechar);
+    };
+  }, [menu]);
+
+  if (!podeEditar && !atual) return null;
+
+  const alternar = () => {
+    fecharTip();
+    if (menu) { setMenu(null); return; }
+    const r = btnRef.current ? btnRef.current.getBoundingClientRect() : { left: 0, bottom: 0, width: 0 };
+    setMenu({ left: r.left, bottom: r.bottom, width: r.width });
+  };
+  const fechar = () => setEmFoco(null);
+  const ligadaEmFoco = !!(emFoco && atual && atual.id === emFoco.id);
+  const bancadaEmFoco = !!(emFoco && emFoco.id === 'fabricando');
+  const fila = emFoco ? _filaDaAtividade(emFoco.id, treinos, nomeDoTreino, bancada, en) : [];
+
+  const confirmar = () => {
+    if (!emFoco) return;
+    const a = emFoco;
+    setEmFoco(null);
+    if (ligadaEmFoco) { onEscolher(null); return; }
+    if (a.id === 'fabricando') { if (onAbrirBancada) onAbrirBancada(); return; }
+    onEscolher(a.id);
+  };
+  const verbo = ligadaEmFoco ? (en ? 'Stop' : 'Parar')
+    : bancadaEmFoco ? (en ? 'Choose a recipe' : 'Escolher a receita')
+    : emFoco ? nomeDe(emFoco) : '';
+
+  const raiz = (typeof document !== 'undefined') ? (document.querySelector('#root .menestrel-ui') || document.body) : null;
+  /* Na margem direita, a lista cresce para a esquerda: o trilho vai até a
+     borda da tela, e a lista presa à esquerda do último botão sairia dela. */
+  const LARG = 300;
+  const esquerda = menu
+    ? Math.max(8, Math.min(menu.left, (typeof window !== 'undefined' ? window.innerWidth : 1280) - LARG - 8))
+    : 0;
+
+  return (
+    /* Sem invólucro: o botão é filho direto do grupo do trilho, como os
+       vizinhos de botaoPagina, e herda deles a ordem e o rótulo. */
+    <>
+      <button ref={btnRef} type="button"
+        className={'mc-acao' + ((ativo || menu) ? ' is-ativo' : '')} data-acao-ficha="atividades"
+        aria-haspopup="menu" aria-expanded={!!menu}
+        aria-label={en ? 'Activities' : 'Atividades'}
+        data-atividade={atual ? atual.id : ''}
+        onClick={alternar}
+        {...(menu ? {} : propsTip(abrirTip, fecharTip, atual
+          ? { title: nomeDe(atual), desc: en ? 'Current activity' : 'Atividade atual' }
+          : (en ? 'Activities' : 'Atividades')))}>
+        <i className={'ti ' + (atual ? atual.icon : 'ti-moon')} aria-hidden="true" />
+        <span className="mc-acao-rotulo">{en ? 'Activities' : 'Atividades'}</span>
+      </button>
+      <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+      {menu && raiz && ReactDOM.createPortal(
+        <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu fp-ativ-menu menestrel-ui" role="menu"
+          aria-label={en ? 'Activities' : 'Atividades'}
+          style={{ position: 'fixed', top: menu.bottom + 8, left: esquerda, width: 'auto', minWidth: Math.max(LARG, menu.width) }}>
+          {LISTA.map((a) => {
+            const ligada = !!(atual && atual.id === a.id);
+            return (
+              <button key={a.id} type="button" role="menuitemradio" aria-checked={ligada}
+                data-atividade={a.id}
+                className={'mc-menu-item' + (ligada ? ' is-atual' : '')}
+                onClick={() => { setMenu(null); setEmFoco(a); }}>
+                <i className={'ti ' + a.icon} aria-hidden="true" />
+                {/* E para que serve, como na lista de antes (30/10/2026, usuário:
+                    "Dormir (Recuperar as energias)"). */}
+                <span>{nomeDe(a)}{(en ? a.propositoEn : a.propositoPt) && (
+                  <span className="fp-ativ-menu-prop"> ({en ? a.propositoEn : a.propositoPt})</span>)}</span>
+                {ligada && <i className="ti ti-check" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>,
+        document.getElementById('root') || document.body,
+      )}
+      {emFoco && _Modal && raiz && ReactDOM.createPortal(
+        <_Modal
+          title={<><i className={'ti ' + emFoco.icon + ' det-title-ic'} aria-hidden="true" /> {nomeDe(emFoco)}</>}
+          lang={lang} size="sm" extraClass="modal-atalho modal-atividade"
+          onClose={fechar}
+          {...(podeEditar ? {
+            onCancel: fechar,
+            onConfirm: confirmar,
+            confirmLabel: verbo,
+            confirmDisabled: bancadaEmFoco && !ligadaEmFoco && !onAbrirBancada,
+          } : {})}
+        >
+          <_AtividadeExplicacao a={emFoco} en={en} atributos={atributos} fila={fila}
+            onAbrirBancada={bancadaEmFoco && ligadaEmFoco && onAbrirBancada
+              ? () => { fechar(); onAbrirBancada(); } : null} />
+        </_Modal>,
+        raiz,
+      )}
+    </>
+  );
+}
+
 /* A lista, fora do JSX do botão para servir aos dois caminhos (modal e, sem
    ModalShell carregado, a folha ancorada de antes). */
 /* A LISTA DO SISTEMA, E NÃO A FOLHA ANCORADA (27/10/2026, pedido do usuário:
@@ -4131,6 +4271,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura ? 'ficha' : (abaPedida || 'ficha'));
   const fpTab = somenteLeitura ? 'ficha' : fpTabEstado;
   const setFpTab = somenteLeitura ? () => {} : setFpTabEstado;
+  // Quantas vezes o modal de Fabricar pediu a bancada: abre a página nela (29/11/2026).
+  const [ativSelPagina, setAtivSelPagina] = useState(0);
   /* A BARRA LATERAL ESCOLHE A ABA (22/10/2026, "Mesa em Sessão"): Ficha,
      Inventário e Loja são destinos do menu do Jogador. `abaToken` sobe a cada
      clique, para o mesmo destino reabrir a aba; `onAba` devolve a aba atual,
@@ -6700,8 +6842,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      apenas em batalha"). Saíram o botão do trilho, a página de casas e o
      círculo do cabeçalho de reserva. As peças (FichaStatusSeletor,
      PaginaStatus) seguem no window para quem as quiser na batalha. */
-  const botaoAtividades = (podeEscolherAtividade || atividadeLigada)
-    ? botaoPagina('atividades', atividadeLigada ? atividadeLigada.icon : 'ti-moon', 'Atividades', 'Activities') : null;
+  /* EM LISTA SUSPENSA (29/11/2026): o botão abre a lista das atividades e
+     cada uma abre o modal de confirmar (FichaAtividadesMenu). A página segue
+     como a bancada de Fabricar, aberta pelo modal dela. */
+  const botaoAtividades = (podeEscolherAtividade || atividadeLigada) ? (
+    <FichaAtividadesMenu
+      atividade={pj.estado_atual && pj.estado_atual.atividade}
+      podeEditar={podeEscolherAtividade} lang={lang} atributos={ficha.atributos}
+      onEscolher={definirAtividade} treinos={pj.treinos} nomeDoTreino={nomeDoTreinoPj} bancada={bancadaPj}
+      ativo={fpTab === 'atividades'}
+      onAbrirBancada={() => { setAtivSelPagina((n) => n + 1); setFpTab('atividades'); }} />
+  ) : null;
   /* EVOLUIR NO TRILHO (23/10/2026): "O botão 'evoluir' que hoje existe no
      card dos personagens, vai para o trilho na ficha do personagem." Só
      aparece quando há estágio novo a distribuir (onEvoluir).
@@ -7540,7 +7691,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         </div>
       ) : fpTab === 'atividades' ? (
         <div className="fp-invtab">
-          <PaginaAtividades lang={lang} atividade={pj.estado_atual && pj.estado_atual.atividade}
+          <PaginaAtividades key={'ativ-' + ativSelPagina} selInicial={ativSelPagina ? 'fabricando' : undefined} lang={lang} atividade={pj.estado_atual && pj.estado_atual.atividade}
             podeEditar={podeEscolherAtividade} onEscolher={definirAtividade} atributos={ficha.atributos}
             filaDe={(id) => _filaDaAtividade(id, pj.treinos, nomeDoTreinoPj, bancadaPj, en)}
             /* A bancada mora na atividade Fabricar (02/11/2026): a ficha rola,
@@ -8204,6 +8355,7 @@ window.FICHA_VIT_COLORS = FICHA_VIT_COLORS;
 // (status-painel.test.jsx): montá-lo isolado dispensa o fetch do PJ.
 window.FichaStatusPainel = FichaStatusPainel;
 window.FichaAtividadeSeletor = FichaAtividadeSeletor;
+window.FichaAtividadesMenu = FichaAtividadesMenu;
 // A explicação da atividade, no painel da página Atividades (02/11/2026).
 window._AtividadeExplicacao = _AtividadeExplicacao;
 // E o círculo de status, pelo mesmo teste (status-painel.test.jsx).

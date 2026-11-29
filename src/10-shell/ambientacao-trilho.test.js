@@ -29,7 +29,7 @@ describe('a Ambientação do Mestre', () => {
   it('é um grupo de trilho, com as cinco folhas na ordem (Entidades em 08/11/2026)', () => {
     expect(amb).toBeTruthy();
     expect(amb.trilho).toBe(true);
-    expect(amb.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos', 'mapa']);
+    expect(amb.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos']);
   });
 
   it('as folhas seguem contando como páginas do menu (título e acesso)', () => {
@@ -73,9 +73,12 @@ describe('o Compêndio', () => {
   it('vem logo abaixo da Ambientação (Mestre) e do Diário (Jogador)', () => {
     const m = nav.NAV_MESA.master.mesa;
     const iAmb = m.findIndex((n) => n.rotulo && n.rotulo.pt === 'Ambientação');
-    expect(m[iAmb + 1].id).toBe('compendio');
+    // O Mapa saiu da Ambientação para a faixa do topo (29/11/2026) e fica entre os dois.
+    expect(m[iAmb + 1].secao).toBe('mapa');
+    expect(m[iAmb + 2].id).toBe('compendio');
     const p = nav.NAV_MESA.player.mesa;
-    expect(p[p.findIndex((n) => n.id === 'diario') + 1].id).toBe('compendio');
+    expect(p[p.findIndex((n) => n.id === 'diario') + 1].secao).toBe('mapa');
+    expect(p[p.findIndex((n) => n.id === 'diario') + 2].id).toBe('compendio');
   });
   it('é grupo de trilho com as cinco listas da busca, na ordem do trilho do livro', () => {
     const c = nav.NAV_MESA.master.mesa.find((n) => n.id === 'compendio');

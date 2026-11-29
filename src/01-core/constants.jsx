@@ -652,7 +652,7 @@ const CRIATURAS = {
     ['Morto', 'Mortos', 'Undead'],
   ].map(([filtro, pt, en]) => ({ secao: 'criaturas', filtro, rotulo: R(pt, en) })),
 };
-const diario = (comMemorias) => ({
+const diario = (comMemorias, comMapa = true) => ({
   id: 'diario', icon: 'Diario', rotulo: R('Diário', 'Journal'),
   filhos: [
     { secao: 'lugares', rotulo: R('Reinos', 'Kingdoms') },
@@ -664,7 +664,8 @@ const diario = (comMemorias) => ({
     // Grupos (13/11/2026): colégios de magia — catálogo do mundo.
     { secao: 'grupos', rotulo: R('Grupos', 'Groups') },
     // Mapa (15/11/2026): o mapa de Tagmar; o Mestre desenha, o Jogador acompanha.
-    { secao: 'mapa', rotulo: R('Mapa', 'Map') },
+    // Na faixa do topo o Mapa é destino próprio (29/11/2026): ver NAV_MESA.
+    ...(comMapa ? [{ secao: 'mapa', rotulo: R('Mapa', 'Map') }] : []),
     // Memórias é do personagem, não da mesa — só o Jogador tem.
     ...(comMemorias ? [{ secao: 'memorias', rotulo: R('Memórias', 'Memories') }] : []),
   ],
@@ -784,7 +785,10 @@ const NAV_MESA = {
          abre a primeira folha (Reinos) —, e as folhas viram os botões do
          trilho no topo das páginas (10-shell). Os filhos continuam na árvore:
          é por eles que as páginas ganham título e passam no "está no menu?". */
-      { ...diario(false), rotulo: R('Ambientação', 'Setting'), trilho: true },
+      { ...diario(false, false), rotulo: R('Ambientação', 'Setting'), trilho: true },
+      /* O MAPA NA FAIXA DO TOPO (29/11/2026, usuário: 'O menu mapa vai ficar
+         no trilho superior e sair da lista suspensa de ambientação'). */
+      { secao: 'mapa' },
       COMPENDIO,
       // FÓRUM (15/11/2026): as salas de conversa, abaixo do Compêndio.
       { secao: 'forum' },
@@ -848,7 +852,9 @@ const NAV_MESA = {
       /* O `id` é o da seção para o ícone vir de ICONE_NAV; o rótulo sai do
          caso do Jogador em `rotuloDe` ("aventuras" chama-se Mesa para ele). */
       { id: 'aventuras', secao: 'aventuras' },
-      { ...diario(true), trilho: true },
+      { ...diario(true, false), trilho: true },
+      // O Mapa na faixa do topo, fora do Diário (29/11/2026).
+      { secao: 'mapa' },
       COMPENDIO,
       // FÓRUM (15/11/2026): as salas de conversa, abaixo do Compêndio.
       { secao: 'forum' },

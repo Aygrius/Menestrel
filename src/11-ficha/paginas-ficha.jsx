@@ -593,7 +593,7 @@ function PaginaAtividades({
   lang, atividade, podeEditar, onEscolher, atributos, filaDe,
   // A bancada: receitas do catálogo, o que ele aprendeu e o que tem.
   receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
-  onFabricar, resultado,
+  onFabricar, resultado, selInicial,
 }) {
   const en = lang === 'en';
   const LISTA = window.ATIVIDADES || [];
@@ -692,7 +692,7 @@ function PaginaAtividades({
   );
 
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-atividades" modo="lista" grupoDe={(c) => (c.a.grupo ? (en ? c.a.grupoEn || c.a.grupo : c.a.grupo) : null)} selInicial={atual ? atual.id : null}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-atividades" modo="lista" grupoDe={(c) => (c.a.grupo ? (en ? c.a.grupoEn || c.a.grupo : c.a.grupo) : null)} selInicial={selInicial || (atual ? atual.id : null)}
       buscaRotulo={en ? 'Search activity' : 'Buscar atividade'}
       painelRotulo={en ? 'Activity' : 'Atividade'}
       vazioTxt={en ? 'No activities.' : 'Nenhuma atividade.'}

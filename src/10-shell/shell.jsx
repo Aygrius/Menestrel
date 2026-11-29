@@ -842,7 +842,7 @@ function aplicarFonte(id) {
   return v;
 }
 
-function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onForum = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
+function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onJogadores = null, onForum = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
   const ref = React.useRef(null);
   const [pos, setPos] = useState(null);
 
@@ -943,6 +943,15 @@ function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, prof
         <MenuRow onClick={() => { onConfiguracoes(); onClose(); }}>
           <i className="ti ti-settings" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
           {lang === 'en' ? 'Settings' : 'Configurações'}
+        </MenuRow>
+      )}
+
+      {/* Jogadores (29/11/2026, usuário: 'O menu "jogadores" deve ficar no
+          menu entre "configurações" e "fórum"'). Só o Mestre o tem. */}
+      {onJogadores && (
+        <MenuRow onClick={() => { onJogadores(); onClose(); }}>
+          <i className="ti ti-mail" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
+          {lang === 'en' ? 'Players' : 'Jogadores'}
         </MenuRow>
       )}
 
@@ -4726,7 +4735,12 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      superior, e vai ficar no menu entre configurações e convite"). Continua
      no NAV_MESA — é por ele que a página passa no "está no menu?" —, mas a
      faixa (e o seu "Mais") não o desenha: a entrada mora no UserMenu. */
-  const navTopo = nav.mesa.filter((no) => no.secao !== 'forum');
+  // Fórum e Jogadores moram no menu da conta (29/11/2026).
+  /* O Mapa também sai da faixa (29/11/2026, usuário: 'quero o menu mapa apenas
+     como ícone, do lado de notificações e ctrl+k'): é o círculo .mc-mapa-topo. */
+  const navTopo = nav.mesa.filter((no) => !['forum', 'jogadores', 'mapa'].includes(no.secao));
+  const temMapa = nav.mesa.some((no) => no.secao === 'mapa');
+  const temJogadores = nav.mesa.some((no) => no.secao === 'jogadores');
   // Ref pra abrir o modal "Nova história" de fora — o botão fica no pill do
   // topo (CardDataJogoAtual), mas quem dono do modal continua sendo a
   // HistoriasList (regra de limite do plano free fica encapsulada lá).
@@ -5698,6 +5712,17 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             <span>{lang === 'en' ? 'Search' : 'Buscar'}</span>
             <kbd>Ctrl K</kbd>
           </button>
+          {/* O MAPA, SÓ O ÍCONE (29/11/2026), entre a busca e o sino: o mesmo círculo
+              da busca, aceso em ouro quando a página aberta é ele. */}
+          {temMapa && (
+            <button type="button" className={'mc-navbusca mc-navbusca--topo mc-mapa-topo' + (currentId === 'mapa' ? ' is-active' : '')}
+              aria-current={currentId === 'mapa' ? 'page' : undefined}
+              {...propsTip(abrirNavTip, fecharNavTip, lang === 'en' ? 'Map' : 'Mapa')}
+              onClick={() => { fecharNavTip(); setNavAberta(false); setCurrentId('mapa'); }}>
+              <i className="ti ti-map" aria-hidden="true" />
+              <span>{lang === 'en' ? 'Map' : 'Mapa'}</span>
+            </button>
+          )}
           <nav className="mc-nav">
             {/* O rótulo "Personagem"/"Mesa" saiu (23/10/2026): só aparecia com
                 o menu aberto e empurrava os itens para baixo no hover. */}
@@ -5822,6 +5847,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 conta={contaEfetiva}
                 contaValidaAte={contaEfetiva === 'nobre' && userProfile ? userProfile.conta_valida_ate : null}
                 onConfiguracoes={() => { setUserMenuOpen(false); setConfigAberto(true); }}
+                onJogadores={temJogadores ? () => { setUserMenuOpen(false); setCurrentId('jogadores'); } : null}
                 onForum={() => { setUserMenuOpen(false); setCurrentId('forum'); }}
                 onAssinatura={typeof AssinaturaModal !== 'undefined' ? () => { setUserMenuOpen(false); setAssinaturaAberta(true); } : null}
                 profile={profile}

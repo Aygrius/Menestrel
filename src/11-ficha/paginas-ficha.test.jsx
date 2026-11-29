@@ -103,7 +103,9 @@ describe('o trilho da ficha', () => {
     expect(ficha).toMatch(/semBotoes direto=\{\{ tipo: 'magia', id: magiaDireta \}\}/);
   });
   it('as páginas novas têm botão no trilho', () => {
-    ['atividades', 'habilidades', 'tecnicas', 'magias', 'amigos'].forEach((aba) => {
+    // Atividades virou lista suspensa (29/11/2026): FichaAtividadesMenu.
+    expect(ficha).toContain('<FichaAtividadesMenu');
+    ['habilidades', 'tecnicas', 'magias', 'amigos'].forEach((aba) => {
       expect(ficha, aba).toMatch(new RegExp(`botaoPagina\\('${aba}'`));
     });
   });

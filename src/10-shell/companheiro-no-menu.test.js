@@ -125,7 +125,7 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
   // Compêndio (15/11/2026): as listas do livro, grupo de trilho depois do Diário.
   it('quatro itens, nenhuma gaveta', () => {
     // Fórum (15/11/2026): as salas de conversa, depois do Compêndio.
-    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'aventuras', 'diario', 'compendio', 'forum']);
+    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'aventuras', 'diario', 'mapa', 'compendio', 'forum']);
     expect(acha('ficha_ficha').filhos).toBeUndefined();
     expect(acha('aventuras').filhos).toBeUndefined();
   });
@@ -141,7 +141,7 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
   it('o Diário é grupo de trilho, com as seis páginas na ordem (Entidades em 08/11/2026)', () => {
     const diario = acha('diario');
     expect(diario.trilho).toBe(true);
-    expect(diario.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos', 'mapa', 'memorias']);
+    expect(diario.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos', 'memorias']);
   });
 
   it('as páginas seguem sendo destino, e por isso têm título', () => {
