@@ -775,12 +775,13 @@ describe('a busca de criaturas olha além do nome', () => {
    chamada Combate" — e "apesar de ter unido as abas, identifique o que é o
    que": dentro de cada aba, as seções mantêm o subtítulo. */
 describe('as abas Ficha e Combate', () => {
-  it('as abas são Descrição, Ficha, Atributos e Combate', async () => {
+  // 29/11/2026: Ficha e Atributos foram para dentro da aba Descrição.
+  it('as abas são Descrição e Combate', async () => {
     stubBanco(); montar();
     await pronta();
     await abrir('Águia');
     const abas = [...document.querySelectorAll('.best-abas [role="tab"]')].map((b) => b.textContent.trim());
-    expect(abas).toEqual(['Descrição', 'Ficha', 'Atributos', 'Combate']);
+    expect(abas).toEqual(['Descrição', 'Combate']);
   });
 
   it('dentro de Combate, cada lista com o seu subtítulo', async () => {
@@ -790,8 +791,8 @@ describe('as abas Ficha e Combate', () => {
     const combate = det.querySelector('[data-aba="Combate"]');
     expect([...combate.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()))
       .toEqual(['Técnicas de Combate', 'Habilidades', 'Ataques']);
-    const ficha = det.querySelector('[data-aba="Ficha"]');
-    expect([...ficha.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()))
-      .toEqual(['Características', 'Informações']);
+    const desc = det.querySelector('[data-aba="Descrição"]');
+    expect([...desc.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()))
+      .toEqual(['Descrição', 'Características', 'Informações', 'Atributos']);
   });
 });

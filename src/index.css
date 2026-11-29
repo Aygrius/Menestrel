@@ -21502,5 +21502,43 @@ html, body,
   }
   #root .menestrel-ui .mc-sidebar :is(.mc-mapa-topo.is-active, .mc-sino-lateral .cm-nav.is-aberto) .ti { color: var(--sobre-vivo) !important; }
 }
-#root .menestrel-ui [data-lamina] .best-search input:is(:hover, :focus),
-#root .menestrel-ui .best-search input:is(:hover, :focus) { background: var(--campo-bg-hover) !important; outline: none; box-shadow: none; }
+/* A busca das páginas (2ª passada, 29/11/2026: "O botão de busca ainda não está
+   seguindo o padrão"): como os destinos — a passagem só clareia o texto; ao
+   digitar, ela é a escolhida: ouro chapado, letra escura. */
+#root .menestrel-ui .best-search input,
+#root .menestrel-ui .best-search input:hover { background: transparent !important; outline: none; box-shadow: none; }
+#root .menestrel-ui .best-search:hover input::placeholder,
+#root .menestrel-ui .best-search:hover > .busca-ic { color: var(--tinta); }
+#root .menestrel-ui .best-search input:focus { background: var(--vivo) !important; color: var(--sobre-vivo); outline: none; box-shadow: none; }
+#root .menestrel-ui .best-search:focus-within input::placeholder { color: rgba(26,18,8,0.6); }
+#root .menestrel-ui .best-search:focus-within > .busca-ic { color: var(--sobre-vivo) !important; }
+
+/* ── A FICHA DA CRIATURA: DESCRIÇÃO COM FICHA E ATRIBUTOS, EM 4 COLUNAS (29/11/2026) ──
+   "No modal de criaturas, as abas ficha, atributos ainda não foram para a aba
+   descrição, e teremos 4 colunas ao invés de 3." (usuário) A aba Descrição
+   (.best-aba-descricao, bestiario.jsx) empilha Descrição, Características,
+   Informações e Atributos, cada uma com o seu subtítulo; as listas de toda
+   aba da criatura vão em quatro colunas, agora que a janela tem a tela. */
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-ficha-topo,
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-ficha-aba { display: block; }
+#root .menestrel-ui .modal-criatura .best-detail.best-com-abas .best-aba-descricao .best-secao > .best-secao-titulo { display: block; margin: 0 0 8px; }
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-secao + .best-secao,
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-secao + .best-ficha-topo,
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-ficha-topo .best-secao + .best-secao,
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-ficha-aba + .best-secao { margin-top: 18px; }
+#root .menestrel-ui .modal-criatura .best-aba-descricao .best-secao > .best-lista { clip-path: none; margin-bottom: 0; }
+@media (min-width: 641px) {
+  #root .menestrel-ui .ms-modal.modal-criatura .best-detail.best-com-abas .best-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── OS BOTÕES DE ÍCONE DAS JANELAS SEM BRILHO (29/11/2026) ────────────────
+   "Os botões quem pode ver, editar, x estão com efeito de brilho." (usuário)
+   A brasa deles morava em regras mais específicas que o bloco SEM BRILHO.
+   No padrão novo: na passagem, nem fundo nem luz — só o ícone clareia. */
+#root .menestrel-ui :is(.ms-close, .ms-header .ms-acao, .btn-icon:not(.btn-danger), .mp-acao:not(.perigo)):hover:not(:disabled),
+#root .menestrel-ui :is(.ms-close, .ms-header .ms-acao, .btn-icon:not(.btn-danger), .mp-acao:not(.perigo)):focus-visible {
+  box-shadow: none !important; background: transparent !important;
+}
+#root .menestrel-ui :is(.ms-close, .ms-header .ms-acao, .btn-icon:not(.btn-danger), .mp-acao:not(.perigo)):hover:not(:disabled) :is(i, .ti) { color: var(--tinta) !important; }
+#root .menestrel-ui .btn-ghost:hover:not(:disabled) { box-shadow: none !important; }
+#root .menestrel-ui :is(.btn-danger, .mp-acao.perigo):hover:not(:disabled) { box-shadow: none !important; }

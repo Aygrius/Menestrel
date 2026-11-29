@@ -477,7 +477,7 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
        componentes, e o clique aqui dentro chegaria ao onClick da linha que
        abriu a janela — fechando-a no primeiro clique. */
     <div className={'menestrel-ui ' + (alvoPainel ? 'ms-painel' : 'ms-backdrop')} ref={fundoRef} onClick={(e) => e.stopPropagation()}>
-      <div className={"ms-modal ms-lg modal-best-detalhe" + ((topo || acoesEmBarra) ? " modal-item" : "") + (alvoPainel ? " modal-em-painel" : "") + (extraClass ? " " + extraClass : "")} role={alvoPainel ? 'region' : 'dialog'} aria-modal={alvoPainel ? undefined : 'true'}
+      <div className={"ms-modal ms-lg modal-best-detalhe" + (abas.titulos.length > 1 && !alvoPainel ? " ms-com-trilho" : "") + ((topo || acoesEmBarra) ? " modal-item" : "") + (alvoPainel ? " modal-em-painel" : "") + (extraClass ? " " + extraClass : "")} role={alvoPainel ? 'region' : 'dialog'} aria-modal={alvoPainel ? undefined : 'true'}
         style={largura ? { maxWidth: largura } : undefined}
         aria-label={typeof title === 'string' ? title : undefined}>
         {/* A pintura antes do título. Nasceu no painel do inventário
@@ -491,6 +491,24 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
         )}
         <div className="ms-header">
           <h3 className="ms-title">{title}</h3>
+          {/* O TRILHO NA LINHA DO TÍTULO E DO X (29/11/2026, usuário: "No modal de
+              criaturas, o trilho ainda não está na mesma linha de nome e botão
+              com x"). Como no ModalShell: entre o título e as ações. */}
+          {abas.titulos.length > 1 && (
+            /* O trilho de toda janela (17/11/2026): a mesma pílula dos editores
+               (AbasDoFormulario), não mais a faixa sublinhada. */
+            <div className="ms-header-trilho"><div className="form-abas-barra">
+              <div className="trilho-solto livro-trilho form-abas best-abas" role="tablist">
+                {abas.titulos.map((t, i) => (
+                  <button key={t + i} type="button" role="tab" aria-selected={i === abas.ativa}
+                    className={'mc-acao' + (i === abas.ativa ? ' is-ativo' : '')}
+                    onClick={() => abas.setAtiva(i)}>
+                    <span className="mc-acao-rotulo">{t}</span>
+                  </button>
+                ))}
+              </div>
+            </div></div>
+          )}
           {/* As ações ganharam DICA (26/09/2026): no modal de item do inventário
               são até onze ícones lado a lado, e o ícone sozinho não diz qual é
               qual — nem por que Equipar está desativado. `dica` é o conteúdo do
@@ -516,21 +534,6 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
         </div>
         {topo && <div className="best-topo">{topo}</div>}
         {acoesEmBarra && <BarraDeAcoes acoes={acoes} lang={lang} compacta={!!alvoPainel} />}
-        {abas.titulos.length > 1 && (
-          /* O trilho de toda janela (17/11/2026): a mesma pílula dos editores
-             (AbasDoFormulario), não mais a faixa sublinhada. */
-          <div className="form-abas-barra">
-            <div className="trilho-solto livro-trilho form-abas best-abas" role="tablist">
-              {abas.titulos.map((t, i) => (
-                <button key={t + i} type="button" role="tab" aria-selected={i === abas.ativa}
-                  className={'mc-acao' + (i === abas.ativa ? ' is-ativo' : '')}
-                  onClick={() => abas.setAtiva(i)}>
-                  <span className="mc-acao-rotulo">{t}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         <div className={'ms-body best-detail' + (paginar && !alvoPainel ? ' best-paginado' : '')} ref={corpoRef} tabIndex={paginar && !alvoPainel ? -1 : undefined}>{conteudoMarcado(children)}</div>
         {paginar && !alvoPainel && paginas.total > 1 && (
           <div className="ms-footer ms-footer--centro best-paginas-rodape">
@@ -1756,8 +1759,10 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                               usuário escreveu: o nome, o parágrafo, e só então
                               os números. Antes vinha por último, depois das
                               faixas de cards. */}
-                          <BestDescricao texto={row.descricao} lang={lang}
-                            vazio={lang === 'en' ? 'No description yet.' : 'Sem descrição ainda.'} />
+                          {/* Com os catálogos prontos, a descrição vai para dentro da aba
+                              Descrição, junto da ficha e dos atributos (abaixo). */}
+                          {!catalogosFicha && <BestDescricao texto={row.descricao} lang={lang}
+                            vazio={lang === 'en' ? 'No description yet.' : 'Sem descrição ainda.'} />}
                           {/* Enquanto os catálogos não chegam, as três seções
                               que dependem deles vêm vazias — e "vazio" ali
                               significaria "esta criatura não tem magia", que é
@@ -1834,11 +1839,19 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                               <>
                                 {/* A aba Ficha junta Características e Informações, cada uma
                                     com o seu subtítulo (28/09/2026); Atributos segue sozinha. */}
-                                <div className="best-ficha-topo">
-                                  <div className="best-ficha-aba" data-aba={lang === 'en' ? 'Sheet' : 'Ficha'}>
-                                    {doGrupo('topo').filter((s) => s.aba === 'ficha').map(secaoLista)}
+                                {/* FICHA E ATRIBUTOS NA ABA DESCRIÇÃO (29/11/2026, usuário: "No
+                                    modal de criaturas, as abas ficha, atributos [...] vão para a
+                                    aba descrição"). O embrulho com data-aba é UMA aba só: as seções
+                                    de dentro não viram abas próprias (unidadesDasAbas não desce). */}
+                                <div className="best-aba-descricao" data-aba={lang === 'en' ? 'Description' : 'Descrição'}>
+                                  <BestDescricao texto={row.descricao} lang={lang}
+                                    vazio={lang === 'en' ? 'No description yet.' : 'Sem descrição ainda.'} />
+                                  <div className="best-ficha-topo">
+                                    <div className="best-ficha-aba">
+                                      {doGrupo('topo').filter((s) => s.aba === 'ficha').map(secaoLista)}
+                                    </div>
+                                    {doGrupo('topo').filter((s) => s.aba !== 'ficha').map(secaoLista)}
                                   </div>
-                                  {doGrupo('topo').filter((s) => s.aba !== 'ficha').map(secaoLista)}
                                 </div>
                                 {/* Duas colunas desde 26/09/2026: a janela tem a largura padrão (800px). */}
                                 {/* COMBATE (28/09/2026): "Habilidades, Técnicas, Ataques e Magias viram uma
