@@ -13893,8 +13893,8 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
    ══════════════════════════════════════════════════════════════════════════ */
 :root {
   --p-pagina: #19110C; --p-fundo: #120D06; --p-chao-2: #2E2419;
-  --ouro: #C9A44E; --ouro-2: #B8702E; --ouro-3: #7A5E2A; --sobre-vivo: #1C1407;
-  --bronze-rgb: 138,110,64; --ouro-rgb: 201,164,78; --vivo-rgb: 224,190,104;
+  --ouro: #C9A44E; --ouro-2: #B8702E; --ouro-3: #7A5E2A; --sobre-vivo: #1A1208;
+  --bronze-rgb: 138,110,64; --ouro-rgb: 201,164,78; --vivo-rgb: 230,201,122;
   --tinta-rgb: 232,221,198; --tinta3-rgb: 156,143,115; --chao-rgb: 18,13,6; --couro-rgb: 37,26,12;
 }
 :root[data-paleta], :root[data-paleta] .menestrel-ui {
@@ -13914,9 +13914,10 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 :root[data-paleta="couro"], :root[data-paleta="couro"] .menestrel-ui {
   --p-pagina: #19110C; --p-fundo: #120D06; --p-chao-2: #2E2419; --pal-chao: #17110A;
   --pal-tinta: #F1E6CF; --pal-tinta-2: #CDBF9F; --pal-tinta-3: #A3937A;
-  --pal-vivo: #E0BE68; --ouro: #C9A44E; --ouro-2: #B8702E; --ouro-3: #7A5E2A; --sobre-vivo: #1C1407;
+  /* O ouro vivo e o texto sobre ele do exemplo "Menu no topo" (29/11/2026). */
+  --pal-vivo: #E6C97A; --ouro: #C9A44E; --ouro-2: #B8702E; --ouro-3: #7A5E2A; --sobre-vivo: #1A1208;
   --pal-alerta: #E8836A; --alerta-rgb: 232,131,106; --pal-magia: #7D9FEA;
-  --bronze-rgb: 138,110,64; --ouro-rgb: 201,164,78; --vivo-rgb: 224,190,104;
+  --bronze-rgb: 138,110,64; --ouro-rgb: 201,164,78; --vivo-rgb: 230,201,122;
   --tinta-rgb: 232,221,198; --tinta3-rgb: 156,143,115; --chao-rgb: 18,13,6; --couro-rgb: 37,26,12;
   /* A luz do dia nos raios do fundo (luzDaHora, shell.jsx): ouro e bronze. */
   --luz-dia-rgb: 201,164,78; --luz-dia2-rgb: 184,112,46;
@@ -21364,3 +21365,83 @@ html, body,
    etiquetas quebram nas linhas de baixo. */
 #root .menestrel-ui .catalogo-lista-caixa { gap: 8px 6px; }
 #root .menestrel-ui .catalogo-lista-caixa > .catalogo-lista-busca { flex: 1 1 100%; min-width: 0; }
+
+/* ══ SEM BRILHO, COM AS CORES DO EXEMPLO (29/11/2026) ═════════════════════════
+   "Na página Menu no topo eu gostei da cor do trilho e dos botões, vamos
+   remover o efeito de brilho do nosso sistema e usar as cores exatamente como
+   no exemplo que você deu." (usuário)
+
+   O exemplo: a faixa no chão (#17110A) com a régua forte embaixo; o destino
+   escolhido em ouro (#E6C97A) sobre o véu de 14% dele; a passagem do ponteiro
+   só clareia o texto; a ação principal é ouro chapado com texto escuro
+   (#1A1208). Sai a brasa — a luz que nascia da base dos botões e o halo de
+   fora —, em todo trilho e em todo botão. A lâmina continua deslizando, mas
+   lisa: ouro chapado, e só no escolhido. */
+#root .menestrel-ui [data-lamina][data-lamina-modo="ativo"]::before,
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina][data-lamina-modo="ativo"]::before {
+  background: var(--vivo); box-shadow: none;
+}
+#root .menestrel-ui [data-lamina][data-lamina-modo="passagem"]::before,
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina][data-lamina-modo="passagem"]::before {
+  background: transparent; box-shadow: none;
+}
+/* O escolhido: ouro chapado com a letra escura, como o seletor do exemplo
+   (29/11/2026, usuário: "eu quero a cor amarela com letra escura igual você
+   fez no exemplo"). A passagem só clareia o texto. Com !important: cada trilho
+   tinha a sua regra de cor do ativo, várias mais específicas que esta. */
+#root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido),
+:is(.menestrel-ui.mc-usermenu, .menestrel-ui.mc-ident-menu--solto)[data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active) { color: var(--sobre-vivo) !important; }
+#root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido) :is(i, .ti, span, small) { color: var(--sobre-vivo) !important; }
+#root .menestrel-ui [data-lamina] .mc-acao:not(.is-ativo):hover { color: var(--tinta); }
+
+/* A faixa do topo no chão do exemplo. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mc-sidebar { background: var(--chao-celula-opaco, #17110A); border-bottom-color: var(--regua-forte); }
+}
+
+/* Os botões: sem a brasa. A ação principal é ouro chapado. */
+#root .menestrel-ui :is(.btn-ghost, .btn-icon, .btn-danger, .mp-acao, .ms-close, .ms-header .ms-acao):hover:not(:disabled) { box-shadow: none; }
+#root .menestrel-ui .btn-primary,
+#root .menestrel-ui .btn-primary:hover:not(:disabled),
+#root .menestrel-ui .btn-primary:active:not(:disabled) {
+  background: var(--vivo) !important; color: var(--sobre-vivo) !important; box-shadow: none !important; filter: none;
+}
+#root .menestrel-ui .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+#root .menestrel-ui .btn-primary:disabled { background: rgba(var(--bronze-rgb),0.16) !important; color: var(--tinta-3) !important; }
+/* As pílulas de escolha, o leque, o calendário e o fórum: o véu, sem a luz. */
+#root .menestrel-ui .inv-leque-roda.is-aberto .inv-leque-bolha:not([aria-disabled="true"]):is(:hover, :focus-visible),
+#root .menestrel-ui .inv-leque-roda.is-aberto .inv-leque-bolha.is-ativo,
+#root .menestrel-ui .estoque-sim-nao-op.is-on,
+#root .menestrel-ui .forum-icone-op.is-on,
+#root .menestrel-ui :is(.forum-curtir, .inicio-reacao).is-on { box-shadow: none; }
+#root .cal-overlay .menestrel-ui .cal-definir-data-btn,
+#root .cal-overlay .menestrel-ui .cal-definir-data-btn:hover:not(:disabled),
+#root .cal-overlay .menestrel-ui .cal-input-ok:hover:not(:disabled) { background: var(--vivo-fundo); box-shadow: none; }
+
+/* ── O TRILHO NA LINHA DO TÍTULO, E A JANELA DO TAMANHO DA TELA (29/11/2026) ──
+   "No modal, o trilho vai ficar inline com o nome e x. [...] Aumente o modal
+   e padronize o tamanho, para ficar do tamanho da tela." (usuário) Toda janela
+   com trilho (o ModalShell marca .ms-com-trilho): o trilho mora no cabeçalho,
+   entre o título e o X, centrado no espaço que sobra; a janela ocupa a tela
+   menos uma margem de 24px (16px no celular). A faixa própria do trilho
+   (.form-abas-barra) perde a moldura ali dentro. */
+#root .menestrel-ui .ms-modal.ms-com-trilho,
+#root .menestrel-ui.ms-modal.ms-com-trilho {
+  width: calc(100vw - 48px) !important; max-width: none !important;
+  height: calc(100vh - 48px); height: calc(100dvh - 48px); max-height: none;
+}
+#root .menestrel-ui .ms-com-trilho > .ms-body { flex: 1 1 auto; min-height: 0; }
+#root .menestrel-ui .ms-com-trilho .ms-header { gap: 16px; }
+#root .menestrel-ui .ms-com-trilho .ms-header > .ms-title { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#root .menestrel-ui .ms-com-trilho .ms-header-trilho { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
+#root .menestrel-ui .ms-com-trilho .ms-header-trilho > * {
+  position: static; top: auto; margin: 0; padding: 0; border: 0; background: none; min-width: 0; max-width: 100%;
+}
+/* No celular não cabem os três numa linha: o trilho desce para a de baixo. */
+@media (max-width: 640px) {
+  #root .menestrel-ui .ms-modal.ms-com-trilho,
+  #root .menestrel-ui.ms-modal.ms-com-trilho { width: calc(100vw - 32px) !important; height: calc(100dvh - 32px); }
+  #root .menestrel-ui .ms-com-trilho .ms-header { flex-wrap: wrap; row-gap: 10px; }
+  #root .menestrel-ui .ms-com-trilho .ms-header > .ms-title { flex: 1 1 auto; }
+  #root .menestrel-ui .ms-com-trilho .ms-header-trilho { order: 3; flex: 1 1 100%; }
+}

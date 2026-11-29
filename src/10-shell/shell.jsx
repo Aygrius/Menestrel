@@ -694,7 +694,7 @@ function ModalShell({
           (decisão de produto — ver cabeçalho do componente). Fechar só
           via "x", via Cancelar, ou via Escape. */}
       <div
-        className={['ms-modal', `ms-${size}`, extraClass].filter(Boolean).join(' ')}
+        className={['ms-modal', `ms-${size}`, trilho ? 'ms-com-trilho' : '', extraClass].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
@@ -703,6 +703,11 @@ function ModalShell({
         <div className="ms-header">
           <h3 className="ms-title">{title}</h3>
           {headerExtra && <div className="ms-header-extra">{headerExtra}</div>}
+          {/* O TRILHO NA LINHA DO TÍTULO E DO X (29/11/2026, usuário: "No modal, o
+              trilho vai ficar inline com o nome e x [...] Aumente o modal e
+              padronize o tamanho, para ficar do tamanho da tela"). Quem tem
+              trilho vira janela do tamanho da tela (.ms-com-trilho, index.css). */}
+          {trilho && <div className="ms-header-trilho">{trilho}</div>}
           {onClose && (
             <button
               type="button"
@@ -719,8 +724,8 @@ function ModalShell({
             dentro do corpo, a régua de baixo parava no espaço reservado da
             barra de rolagem (usuário: "a linha separadora do trilho não está
             indo de um extremo ao outro do modal"). Fora, ela vai de borda a
-            borda, e o trilho fica parado enquanto o corpo rola. */}
-        {trilho}
+            borda, e o trilho fica parado enquanto o corpo rola. Desde
+            29/11/2026 ele mora no cabeçalho, acima. */}
 
         {/* ── Body ── */}
         <div className="ms-body">

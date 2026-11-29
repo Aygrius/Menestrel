@@ -858,10 +858,11 @@ const ABAS_CATALOGO = {
     mapa: { vantagem: 'descricao', desvantagem: 'descricao', descricao: 'descricao' } },
   magias: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description'], ['niveis', 'Níveis', 'Levels']],
     mapa: { descricao: 'descricao', nivel_1: 'niveis', nivel_3: 'niveis', nivel_5: 'niveis', nivel_7: 'niveis', nivel_9: 'niveis' } },
-  criaturas: { abas: [['geral', 'Geral', 'General'], ['atributos', 'Atributos', 'Attributes'], ['equipamento', 'Equipamento', 'Equipment'],
-    ['poderes', 'Poderes', 'Powers'], ['descricao', 'Descrição', 'Description']],
-    mapa: { intelecto: 'atributos', aura: 'atributos', carisma: 'atributos', forca: 'atributos', fisico: 'atributos', agilidade: 'atributos', percepcao: 'atributos',
-      equipamento: 'equipamento', magia: 'poderes', tecnicas_especiais: 'poderes', habilidades: 'poderes', perfil_auto: 'poderes', descricao: 'descricao' } },
+  /* ATRIBUTOS E DESCRIÇÃO NA GERAL (29/11/2026, usuário: "No modal de
+     criar/editar criatura, descrição e atributos fica na aba geral"). Ficam
+     três abas; o que não está no mapa cai na primeira. */
+  criaturas: { abas: [['geral', 'Geral', 'General'], ['equipamento', 'Equipamento', 'Equipment'], ['poderes', 'Poderes', 'Powers']],
+    mapa: { equipamento: 'equipamento', magia: 'poderes', tecnicas_especiais: 'poderes', habilidades: 'poderes', perfil_auto: 'poderes' } },
   itens: { abas: [['geral', 'Geral', 'General'], ['combate', 'Combate', 'Combat'], ['efeitos', 'Efeitos e magia', 'Effects and magic'], ['descricao', 'Descrição', 'Description']],
     mapa: Object.fromEntries([
       ...['dano', 'alcance', 'ajuste_atributo', 'grupo_armas', 'dano_l', 'dano_m', 'dano_p', 'forca_req', 'defesa', 'absorcao', 'tipo_armadura', 'conjunto',
@@ -1251,6 +1252,14 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
     ? TITULO_EDITOR[(lang === 'en' ? 2 : 0) + (linha ? 1 : 0)]
     : `${tabLabel} — ${linha ? t.editorEditar : t.editorNovo}`;
 
+  // As abas da janela (17/11/2026); o ModalShell as põe na linha do título (29/11/2026).
+  const abasEl = (() => {
+    const Abas = (typeof AbasDoFormulario === 'function' ? AbasDoFormulario : window.AbasDoFormulario);
+    const falta = (id) => descritor.campos.some((c) => c.obrigatorio && !c.autoDeNome && abaDoCampo(descritor.tabela, c) === id
+      && (form[c.col] === undefined || form[c.col] === null || String(form[c.col]).trim() === ''));
+    return Abas ? <Abas abas={abasVisiveis.map(([id, pt, ing]) => ({ id, rotulo: lang === 'en' ? ing : pt, alerta: falta(id) }))}
+      ativa={abaAberta} onTrocar={setAbaAberta} rotulo={lang === 'en' ? 'Sections' : 'Seções'} /> : null;
+  })();
   return (
     <ModalShell title={titulo} lang={lang} size="lg" extraClass="modal-catalogo"
       onClose={onCancel}
@@ -1260,13 +1269,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
       footerLeft={botaoExcluir}
       /* O trilho das abas mora na faixa própria da janela, fora do corpo
          (28/11/2026): a régua dele vai de borda a borda. */
-      trilho={(() => {
-        const Abas = (typeof AbasDoFormulario === 'function' ? AbasDoFormulario : window.AbasDoFormulario);
-        const falta = (id) => descritor.campos.some((c) => c.obrigatorio && !c.autoDeNome && abaDoCampo(descritor.tabela, c) === id
-          && (form[c.col] === undefined || form[c.col] === null || String(form[c.col]).trim() === ''));
-        return Abas ? <Abas abas={abasVisiveis.map(([id, pt, ing]) => ({ id, rotulo: lang === 'en' ? ing : pt, alerta: falta(id) }))}
-          ativa={abaAberta} onTrocar={setAbaAberta} rotulo={lang === 'en' ? 'Sections' : 'Seções'} /> : null;
-      })()}>
+      trilho={abasEl}>
       {/* O Excluir armado avisa NO TOPO — o formulário é longo e quem rolou
           até o rodapé não lê o fim dele. Com itens, diz também quantos
           personagens perdem o item. */}
