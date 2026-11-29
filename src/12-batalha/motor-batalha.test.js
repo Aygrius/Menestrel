@@ -350,7 +350,8 @@ describe('FALHA_CRITICA_TABELA (segundo dado do q=0)', () => {
   it('interpola com os MESMOS tokens do crítico (arma dano 10 → q0 = 10)', () => {
     const msg = M.interpolarCritico(M.FALHA_CRITICA_TABELA.CORTE[0], { dano: 10 });
     expect(msg).toContain('10 de dano na EF');
-    expect(msg).toContain('desmaia');
+    // 29/11/2026: 'Falha crítica impede apenas a próxima jogada.'
+    expect(msg).toContain('perde a próxima jogada');
     expect(msg).not.toContain('${');
   });
 
@@ -375,13 +376,13 @@ describe('FC_EFEITOS (mecânica por qualidade do segundo dado)', () => {
     for (const q of [4, 5, 6, 7]) expect(M.FC_EFEITOS[q].danoTier).toBeUndefined();
   });
 
-  it('q0 desmaia; q2/q4 = sem_acoes (2 e 1 rodadas); q1/q5/q6 duram até o fim da batalha (null)', () => {
-    expect(M.FC_EFEITOS[0].desmaia).toBe(true);
-    expect(M.FC_EFEITOS[2].status).toMatchObject({ rodadas_rest: 2, efeito: { tipo: 'sem_acoes' } });
-    expect(M.FC_EFEITOS[4].status).toMatchObject({ rodadas_rest: 1, efeito: { tipo: 'sem_acoes' } });
-    expect(M.FC_EFEITOS[1].status).toMatchObject({ rodadas_rest: null, efeito: { tipo: 'mod_coluna', valor: -7 } });
-    expect(M.FC_EFEITOS[5].status).toMatchObject({ rodadas_rest: null, efeito: { tipo: 'mod_defesa', valor: -5 } });
-    expect(M.FC_EFEITOS[6].status).toMatchObject({ rodadas_rest: null, efeito: { tipo: 'mod_vb', valor: -5 } });
+  // 29/11/2026: "Falha crítica impede apenas a próxima jogada." Tudo dura 1 rodada.
+  it('todo efeito vale só a próxima jogada: q0/q2/q4 tiram a vez; q1/q5/q6 por 1 rodada', () => {
+    expect(M.FC_EFEITOS[0].desmaia).toBeUndefined();
+    for (const q of [0, 2, 4]) expect(M.FC_EFEITOS[q].status).toMatchObject({ rodadas_rest: 1, efeito: { tipo: 'sem_acoes' } });
+    expect(M.FC_EFEITOS[1].status).toMatchObject({ rodadas_rest: 1, efeito: { tipo: 'mod_coluna', valor: -7 } });
+    expect(M.FC_EFEITOS[5].status).toMatchObject({ rodadas_rest: 1, efeito: { tipo: 'mod_defesa', valor: -5 } });
+    expect(M.FC_EFEITOS[6].status).toMatchObject({ rodadas_rest: 1, efeito: { tipo: 'mod_vb', valor: -5 } });
     expect(M.FC_EFEITOS[7]).toEqual({});
   });
 });
@@ -412,14 +413,15 @@ describe('aplicarFalhaCritica', () => {
     expect(p.ar, 'limiar não se gasta').toBe(3);
     expect(p.res, 'quem se gasta é a resistência').toBe(3);
     expect(p.ef, 'o que passou da absorção').toBe(8);
-    expect(p.status).toBe('desmaiado');
+    expect(p.status, 'não desmaia mais (29/11/2026)').toBe('ativo');
+    expect(M.statusTemEfeito(p, 'sem_acoes'), 'perde a próxima jogada').toBe(true);
   });
 
   it('q0 com a armadura já arrebentada: aí sim o autodano chega na EF', () => {
     const { participante: p } = M.aplicarFalhaCritica(atacante({ res: 0 }), arma, 0);
     expect(p.eh).toBe(10);
     expect(p.ef).toBe(7);           // 10 − 1/3 de 10
-    expect(p.status).toBe('desmaiado');
+    expect(p.status).toBe('ativo');
   });
 
   it('q0 que mata na cascata: morto tem precedência sobre o desmaio', () => {
@@ -428,11 +430,11 @@ describe('aplicarFalhaCritica', () => {
     expect(p.status).toBe('morto'); // −10 − 5 = −15 ≤ EF_MORTE
   });
 
-  it('q1: 1/3 de 75% + status Ações −7 até o fim da batalha; q3: 1/3 de 25%', () => {
+  it('q1: 1/3 de 75% + status Ações −7 na próxima jogada; q3: 1/3 de 25%', () => {
     const r1 = M.aplicarFalhaCritica(atacante(), arma, 1);
     expect(r1.dano).toBe(2);        // floor(ceil(7.5) / 3)
     expect(r1.participante.status_temp).toHaveLength(1);
-    expect(r1.participante.status_temp[0]).toMatchObject({ rodadas_rest: null, efeito: { tipo: 'mod_coluna', valor: -7 } });
+    expect(r1.participante.status_temp[0]).toMatchObject({ rodadas_rest: 1, pula_virada: true, efeito: { tipo: 'mod_coluna', valor: -7 } });
     const r3 = M.aplicarFalhaCritica(atacante(), arma, 3);
     expect(r3.dano).toBe(1);        // floor(ceil(2.5) / 3)
     expect(r3.participante.status_temp).toHaveLength(0);
@@ -778,7 +780,8 @@ describe('Falha Crítica — as rodadas perdidas são as SEGUINTES', () => {
   const M = window.MotorBatalha;
   const base = { eh: 10, eh_max: 10, ar: 0, ef: 30, ef_max: 30, res: 0, status: 'ativo', status_temp: [] };
   const caido = (p) => (p.status_temp || []).some((s) => s.efeito && s.efeito.tipo === 'sem_acoes');
-  it.each([[4, 1], [2, 2]])('q%i: perde %i rodada(s) inteira(s)', (q, n) => {
+  // Desde 29/11/2026 toda Falha Crítica tira só a próxima jogada (q0, q2 e q4).
+  it.each([[4, 1], [2, 1], [0, 1]])('q%i: perde %i rodada(s) inteira(s)', (q, n) => {
     let { participante: p } = M.aplicarFalhaCritica(base, { dano: 0 }, q);
     for (let r = 1; r <= n; r++) {
       p = { ...p, status_temp: M.decrementarStatusTemp(p.status_temp) };

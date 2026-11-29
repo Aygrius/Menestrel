@@ -4885,53 +4885,53 @@ function interpolarCritico(msg, arma) {
 */
 const FALHA_CRITICA_TABELA = {
   CORTE: {
-    0: 'Você escorrega e cai sobre sua própria arma, ela corta seu abdome e você desmaia. Você sofre ${danos.d100} de dano na EF.',
-    1: 'Sua arma cai sobre sua perna e provoca um corte profundo. Suas ações tem -7 por 1 mês e você sofre ${danos.d75} de dano na EF.',
-    2: 'Você perde o equilíbrio e bate a cabeça. Você perde 2 rodadas e sofre ${danos.d50} de dano na EF.',
+    0: 'Você escorrega e cai sobre sua própria arma, ela corta seu abdome. Você sofre ${danos.d100} de dano na EF e perde a próxima jogada.',
+    1: 'Sua arma cai sobre sua perna e provoca um corte profundo. Suas ações têm -7 na próxima jogada e você sofre ${danos.d75} de dano na EF.',
+    2: 'Você perde o equilíbrio e bate a cabeça. Você perde a próxima jogada e sofre ${danos.d50} de dano na EF.',
     3: 'Você torce seu tornozelo enquanto se preparava para atacar. Você sofre ${danos.d25} de dano na EF.',
-    4: 'Um movimento precipitado faz com que você perca 1 rodada.',
-    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até o fim da batalha.',
-    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até o fim da batalha.',
+    4: 'Um movimento precipitado faz com que você perca a próxima jogada.',
+    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até a sua próxima jogada.',
+    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até a sua próxima jogada.',
     7: 'Apesar de errar o golpe, você mantêm firme sua posição sem nenhuma dificuldade.',
   },
   PERFURACAO: {
-    0: 'Você escorrega para trás e sua arma perfura seus órgãos, e você desmaia. Você sofre ${danos.d100} de dano na EF.',
-    1: 'Ao girar o corpo você perfura suas próprias pernas com sua arma. Suas ações tem -7 por 1 mês e você sofre ${danos.d75} de dano na EF.',
-    2: 'Você perde o equilíbrio e bate a cabeça. Você perde 2 rodadas e sofre ${danos.d50} de dano na EF.',
+    0: 'Você escorrega para trás e sua arma perfura seus órgãos. Você sofre ${danos.d100} de dano na EF e perde a próxima jogada.',
+    1: 'Ao girar o corpo você perfura suas próprias pernas com sua arma. Suas ações têm -7 na próxima jogada e você sofre ${danos.d75} de dano na EF.',
+    2: 'Você perde o equilíbrio e bate a cabeça. Você perde a próxima jogada e sofre ${danos.d50} de dano na EF.',
     3: 'Você torce seu tornozelo enquanto se preparava para atacar. Você sofre ${danos.d25} de dano na EF.',
-    4: 'Um movimento precipitado faz com que você perca 1 rodada.',
-    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até o fim da batalha.',
-    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até o fim da batalha.',
+    4: 'Um movimento precipitado faz com que você perca a próxima jogada.',
+    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até a sua próxima jogada.',
+    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até a sua próxima jogada.',
     7: 'Apesar de errar seu golpe, você mantêm firme sua posição sem nenhuma dificuldade.',
   },
   ESMAGAMENTO: {
-    0: 'Você escorrega para o lado e sua arma cai sob sua cabeça, e você desmaia. Você sofre ${danos.d100} de dano na EF.',
-    1: 'Ao girar o corpo você esmaga seus próprios pés com sua arma. Suas ações tem -7 por 1 mês e você sofre ${danos.d75} de dano na EF.',
-    2: 'Você perde o equilíbrio e bate a cabeça. Você perde 2 rodadas e sofre ${danos.d50} de dano na EF.',
+    0: 'Você escorrega para o lado e sua arma cai sob sua cabeça. Você sofre ${danos.d100} de dano na EF e perde a próxima jogada.',
+    1: 'Ao girar o corpo você esmaga seus próprios pés com sua arma. Suas ações têm -7 na próxima jogada e você sofre ${danos.d75} de dano na EF.',
+    2: 'Você perde o equilíbrio e bate a cabeça. Você perde a próxima jogada e sofre ${danos.d50} de dano na EF.',
     3: 'Você torce seu tornozelo enquanto se preparava para atacar. Você sofre ${danos.d25} de dano na EF.',
-    4: 'Um movimento precipitado faz com que você perca 1 rodada.',
-    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até o fim da batalha.',
-    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até o fim da batalha.',
+    4: 'Um movimento precipitado faz com que você perca a próxima jogada.',
+    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até a sua próxima jogada.',
+    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até a sua próxima jogada.',
     7: 'Apesar de errar seu golpe, você mantêm firme sua posição sem nenhuma dificuldade.',
   },
   MAGIA: {
-    0: 'Você escorrega para trás e sua magia detona com todo seu potencial, e você desmaia. Você sofre ${danos.d100} de dano na EF.',
-    1: 'Sua magia é mal evocada e detona em seus braços. Suas ações tem -7 por 1 mês e você sofre ${danos.d75} de dano na EF.',
-    2: 'Você perde o equilíbrio e bate a cabeça. Você perde 2 rodadas e sofre ${danos.d50} de dano na EF.',
+    0: 'Você escorrega para trás e sua magia detona com todo seu potencial. Você sofre ${danos.d100} de dano na EF e perde a próxima jogada.',
+    1: 'Sua magia é mal evocada e detona em seus braços. Suas ações têm -7 na próxima jogada e você sofre ${danos.d75} de dano na EF.',
+    2: 'Você perde o equilíbrio e bate a cabeça. Você perde a próxima jogada e sofre ${danos.d50} de dano na EF.',
     3: 'Você torce seu tornozelo enquanto se preparava para evocar. Você sofre ${danos.d25} de dano na EF.',
-    4: 'Um movimento precipitado faz com que você perca 1 rodada.',
-    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até o fim da batalha.',
-    6: 'Seu adversário desvia facilmente de sua magia e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até o fim da batalha.',
+    4: 'Um movimento precipitado faz com que você perca a próxima jogada.',
+    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até a sua próxima jogada.',
+    6: 'Seu adversário desvia facilmente de sua magia e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até a sua próxima jogada.',
     7: 'Apesar de errar sua magia, você mantêm firme sua posição sem nenhuma dificuldade.',
   },
   DESARMADO: {
-    0: 'Você escorrega e cai sobre a arma do inimigo, o golpe rasga seu abdome e você desmaia. Você sofre ${danos.d100} de dano na EF.',
-    1: 'Seu chute atinge uma região resistente do adversário e quebra sua perna. Suas ações tem -7 por 1 mês e você sofre ${danos.d75} de dano na EF.',
-    2: 'Você perde o equilíbrio e bate a cabeça. Você perde 2 rodadas e sofre ${danos.d50} de dano na EF.',
+    0: 'Você escorrega e cai sobre a arma do inimigo, o golpe rasga seu abdome. Você sofre ${danos.d100} de dano na EF e perde a próxima jogada.',
+    1: 'Seu chute atinge uma região resistente do adversário e quebra sua perna. Suas ações têm -7 na próxima jogada e você sofre ${danos.d75} de dano na EF.',
+    2: 'Você perde o equilíbrio e bate a cabeça. Você perde a próxima jogada e sofre ${danos.d50} de dano na EF.',
     3: 'Você torce seu tornozelo enquanto se preparava para atacar. Você sofre ${danos.d25} de dano na EF.',
-    4: 'Um movimento precipitado faz com que você perca 1 rodada.',
-    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até o fim da batalha.',
-    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até o fim da batalha.',
+    4: 'Um movimento precipitado faz com que você perca a próxima jogada.',
+    5: 'Uma péssima escolha de posicionamento expõe suas vulnerabilidades. Sua defesa tem -5 até a sua próxima jogada.',
+    6: 'Seu adversário desvia facilmente de seu golpe e agora ele tem uma vantagem sobre você. Sua velocidade tem -5 até a sua próxima jogada.',
     7: 'Apesar de errar o golpe, você mantêm firme sua posição sem nenhuma dificuldade.',
   },
 };
@@ -4939,14 +4939,19 @@ const FALHA_CRITICA_TABELA = {
 /* Mecânica por qualidade do segundo dado (uniforme entre tipos — só o texto
    narrativo da FALHA_CRITICA_TABELA varia). rodadas_rest null = até o fim da
    batalha (decrementarStatusTemp preserva; encerramento descarta o snapshot). */
+/* SÓ A PRÓXIMA JOGADA (29/11/2026, usuário: "Falha crítica impede apenas a
+   próxima jogada"). Todo efeito vale até a próxima vez de quem errou: rodadas
+   1, que com pula_virada (aplicarFalhaCritica) é exatamente a vez seguinte.
+   O q0 deixa de desmaiar: tira a próxima jogada, como o q2 e o q4. Era: −7 e
+   defesa/velocidade −5 até o fim da batalha, q2 com 2 rodadas, q0 desmaio. */
 const FC_EFEITOS = {
-  0: { danoTier: 'MD', desmaia: true },   // ver FC_AUTODANO_FATOR: sai 1/3 do tier
-  1: { danoTier: 'D',  status: { id: 'fc_acoes',  nome: 'Ações −7',      icone: '🤕', rodadas_rest: null, efeito: { tipo: 'mod_coluna', valor: -7 } } },
-  2: { danoTier: 'M',  status: { id: 'fc_caido',  nome: 'Caído',         icone: '💫', rodadas_rest: 2,    efeito: { tipo: 'sem_acoes' } } },
+  0: { danoTier: 'MD', status: { id: 'fc_caido',  nome: 'Caído',         icone: '💫', rodadas_rest: 1, efeito: { tipo: 'sem_acoes' } } },   // ver FC_AUTODANO_FATOR: sai 1/3 do tier
+  1: { danoTier: 'D',  status: { id: 'fc_acoes',  nome: 'Ações −7',      icone: '🤕', rodadas_rest: 1, efeito: { tipo: 'mod_coluna', valor: -7 } } },
+  2: { danoTier: 'M',  status: { id: 'fc_caido',  nome: 'Caído',         icone: '💫', rodadas_rest: 1, efeito: { tipo: 'sem_acoes' } } },
   3: { danoTier: 'F' },
-  4: {                 status: { id: 'fc_caido',  nome: 'Caído',         icone: '💫', rodadas_rest: 1,    efeito: { tipo: 'sem_acoes' } } },
-  5: {                 status: { id: 'fc_defesa', nome: 'Defesa −5',     icone: '🛡️', rodadas_rest: null, efeito: { tipo: 'mod_defesa', valor: -5 } } },
-  6: {                 status: { id: 'fc_veloc',  nome: 'Velocidade −5', icone: '🐌', rodadas_rest: null, efeito: { tipo: 'mod_vb', valor: -5 } } },
+  4: {                 status: { id: 'fc_caido',  nome: 'Caído',         icone: '💫', rodadas_rest: 1, efeito: { tipo: 'sem_acoes' } } },
+  5: {                 status: { id: 'fc_defesa', nome: 'Defesa −5',     icone: '🛡️', rodadas_rest: 1, efeito: { tipo: 'mod_defesa', valor: -5 } } },
+  6: {                 status: { id: 'fc_veloc',  nome: 'Velocidade −5', icone: '🐌', rodadas_rest: 1, efeito: { tipo: 'mod_vb', valor: -5 } } },
   7: {},
 };
 
