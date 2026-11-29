@@ -71,13 +71,14 @@ describe('RF, RM e VB', () => {
     expect(F.resistenciaMagica({ estagio: 10, aura: -1 })).toBe(9);
   });
   // 08/11/2026: o estágio deixou de multiplicar (ver criatura-formulas.jsx).
-  it('VB = 15 + 3·Agilidade + Físico + ⌊Estágio/3⌋', () => {
-    expect(F.velocidade({ fisico: 2, agilidade: 3, estagio: 4 })).toBe(27);    // 15+9+2+1
-    expect(F.velocidade({ fisico: 5, agilidade: 6, estagio: 15 })).toBe(43);   // 15+18+5+5
-    expect(F.velocidade({ fisico: 0, agilidade: 0, estagio: 1 })).toBe(15);    // o Goblin
+  // 29/11/2026: a mesma conta do personagem — ⌊11 × altura⌋ + Agilidade.
+  it('VB = ⌊11 × altura⌋ + Agilidade (a do personagem)', () => {
+    expect(F.velocidade({ altura: 1.8, agilidade: 3, fisico: 9, estagio: 30 })).toBe(22);   // 19 + 3; Físico e estágio não entram
+    expect(F.velocidade({ altura: 0.55, agilidade: 4 })).toBe(10);                        // o lobo: 6 + 4
+    expect(F.velocidade({ altura: null, agilidade: 2 })).toBe(20);                        // sem altura: 1,70 m → 18 + 2
   });
   it('VB nunca fica negativa', () => {
-    expect(F.velocidade({ fisico: -3, agilidade: -5, estagio: 1 })).toBe(0);
+    expect(F.velocidade({ altura: 0.2, agilidade: -5 })).toBe(0);
   });
 });
 
@@ -198,7 +199,7 @@ describe('derivadosDaCriatura — tudo junto', () => {
       equipamento: [{ slug: 'espada_longa', slot: 'mao_d' }, { slug: 'peitoral_de_aco', slot: 'peito' }],
     };
     expect(F.derivadosDaCriatura(c, CAT)).toEqual({
-      energia_fisica: 22, energia_heroica: 65, resistencia_fisica: 7, resistencia_magica: 6, velocidade: 27,
+      energia_fisica: 22, energia_heroica: 65, resistencia_fisica: 7, resistencia_magica: 6, velocidade: 21,   // VB: sem altura → ⌊11×1,70⌋ + 3 (29/11/2026)
       ataque: 'Espada Longa', armadura: 'P', absorcao: 8, defesa: 6,
       // L/M/P: −4/0/4 da arma + Força 4 × 2 (07/11/2026) + estágio 5 (06/11/2026).
       dano_l: 9, dano_m: 13, dano_p: 17, dano_100: 32, dano_25: 8, dano_50: 16, dano_75: 24,

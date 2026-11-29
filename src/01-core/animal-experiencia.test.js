@@ -116,7 +116,7 @@ describe('evoluir quando alcançar a xp certa', () => {
     const c = criaturaDoAnimal(evoluido, CAVALO);
     expect(c.estagio).toBe(5);
     expect(c.energia_heroica).toBe((12 + 0) * 5);          // EH = (12+Aura)×Estágio
-    expect(c.velocidade).toBe((3 + 2) * 5);                // VB = (Físico+Agilidade)×Estágio
+    expect(c.velocidade).toBe(window.CriaturaFormulas.velocidade(c)); // VB = ⌊11×altura⌋+Agilidade (29/11/2026)
     expect(c.energia_fisica).toBe(CAVALO.energia_fisica);  // EF não depende do estágio
   });
 

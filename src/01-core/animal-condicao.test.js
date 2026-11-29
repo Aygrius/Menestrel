@@ -126,12 +126,12 @@ describe('a criatura abalada', () => {
     expect(c.energia_fisica).toBe(CAVALO.energia_fisica);
   });
 
-  it('o Físico abatido derruba EF e VB juntos', () => {
+  // Desde 29/11/2026 a VB é a do personagem (altura e Agilidade): o Físico não a mexe.
+  it('o Físico abatido derruba a EF; a VB segue a conta de altura e Agilidade', () => {
     const c = criaturaAbalada(CAVALO, { vitalidade: 100 });
     expect(c.fisico).toBe(3 - 2);
     expect(c.energia_fisica).toBeLessThan(CAVALO.energia_fisica);
-    expect(c.velocidade).toBe(15 + 3 * c.agilidade + c.fisico + 1);   // estágio 4 → +1
-    expect(c.velocidade).toBeLessThan(CAVALO.velocidade);
+    expect(c.velocidade).toBe(window.CriaturaFormulas.velocidade(c));
   });
 
   it('atributo não vai a negativo: fraco, não o contrário de forte', () => {

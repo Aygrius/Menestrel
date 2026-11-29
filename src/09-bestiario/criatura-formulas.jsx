@@ -14,7 +14,7 @@
      EH = (12 + Aura) × Estágio
      RF = Estágio + Físico
      RM = Estágio + Aura
-     VB = 15 + 3·Agilidade + Físico + ⌊Estágio/3⌋   (08/11/2026; ver velocidade)
+     VB = ⌊11 × altura⌋ + Agilidade        (29/11/2026, a do personagem; ver velocidade)
 
    E o que vem do EQUIPAMENTO segue a conta do PERSONAGEM (decisão do usuário):
      • Absorção = soma da absorção das peças equipadas;
@@ -76,9 +76,17 @@ function resistenciaMagica({ estagio, aura } = {}) { return num(estagio) + num(a
    Agilidade pesa mais que o Físico (lobo e cavalo rápidos, zumbi lento) e o
    estágio só soma 1 a cada 3. A altura NÃO entra, ao contrário do
    personagem: bicho pequeno não é lento (o lobo de 0,55 m teria 10). */
+/* A MESMA CONTA DO PERSONAGEM (29/11/2026, usuário: "Faça com que criatura e
+   personagem tenham cálculo de velocidade igual" — escolhida a do personagem).
+   VB = ⌊11 × altura⌋ + Agilidade, piso 0 — calcularFicha, 01-core/game-data.
+   A altura volta a contar, e com ela o que a nota de 08/11 previa: bicho
+   pequeno fica lento. Criatura sem altura no catálogo usa ALTURA_PADRAO
+   (a do humano). VB_BASE_CRIATURA segue exportado só por compatibilidade. */
 const VB_BASE_CRIATURA = 15;
-function velocidade({ fisico, agilidade, estagio } = {}) {
-  return Math.max(0, VB_BASE_CRIATURA + 3 * num(agilidade) + num(fisico) + Math.floor(num(estagio) / 3));
+const ALTURA_PADRAO_CRIATURA = 1.7;
+function velocidade({ altura, agilidade } = {}) {
+  const h = num(altura) > 0 ? num(altura) : ALTURA_PADRAO_CRIATURA;
+  return Math.max(0, Math.floor(h * 11) + num(agilidade));
 }
 
 // Tiers 25/50/75% — mesma regra de arredondamento pra cima do Arsenal da Ficha.
