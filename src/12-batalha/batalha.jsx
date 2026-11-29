@@ -1190,7 +1190,12 @@ function consumirOferenda(p, magia) {
   if (magia && magia.item) return p;
   const st = Array.isArray(p && p.status_temp) ? p.status_temp : null;
   if (!st || !st.some((s) => s.consome_em === 'magia_evocada')) return p;
-  return { ...p, status_temp: st.filter((s) => s.consome_em !== 'magia_evocada') };
+  /* A OFERENDA SAI INTEIRA (29/11/2026, usuário: "Depois que esse bônus for
+     usado, a buff sai. Não faz sentido ele continuar aparecendo"). Gasto o
+     bônus, saem também os outros status da MESMA magia (o sem_cura_ef das 10
+     rodadas) — mesmo id, mag_oferenda. */
+  const ids = new Set(st.filter((s) => s.consome_em === 'magia_evocada').map((s) => s.id).filter(Boolean));
+  return { ...p, status_temp: st.filter((s) => s.consome_em !== 'magia_evocada' && !(s.id && ids.has(s.id))) };
 }
 
 /* ── Magias que os ITENS concedem (puro) ───────────────────────────

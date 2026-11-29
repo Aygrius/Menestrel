@@ -1564,16 +1564,34 @@ function rotuloDoDia(iso, lang) {
    'Informativo' por exemplo"). A categoria segue na cor do filete e do
    ícone, que abre a linha do texto; o rótulo saiu. O Mestre ganha embaixo o
    detalhe dos números (DetalheDoEvento); o Jogador fica só com o texto. */
-function LogCard({ msg, saindo, lang, ehMestre = false }) {
+function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
   const cat = LOG_CATEGORIAS[msg.categoria] || LOG_CATEGORIAS.informativo;
   const iconClass = msg.icone || cat.icone;
+  /* O lance resumido (29/11/2026): os eventos da mesma batalha que chegaram
+     juntos viram linhas do mesmo card — até 4 à vista, o resto em "+N". */
+  const mais = Array.isArray(extras) ? extras : [];
+  const MAX_LINHAS = 4;
+  const visiveis = mais.slice(0, MAX_LINHAS);
+  const resto = mais.length - visiveis.length;
   return (
-    <div className={'cm-card' + (saindo ? ' is-saindo' : '')} style={{ '--log-cor': cat.cor }}
+    <div className={'cm-card' + (saindo ? ' is-saindo' : '') + (mais.length ? ' cm-card--resumo' : '')} style={{ '--log-cor': cat.cor }}
       data-categoria={msg.categoria} role="status">
       <div className="cm-card-linha">
         <i className={'ti ' + iconClass} aria-hidden="true" />
         <p className="cm-card-texto">{msg.texto}</p>
       </div>
+      {visiveis.map((m) => {
+        const c2 = LOG_CATEGORIAS[m.categoria] || LOG_CATEGORIAS.informativo;
+        return (
+          <div key={m.id} className="cm-card-linha cm-card-linha--mais" style={{ '--log-cor': c2.cor }}>
+            <i className={'ti ' + (m.icone || c2.icone)} aria-hidden="true" />
+            <p className="cm-card-texto">{m.texto}</p>
+          </div>
+        );
+      })}
+      {resto > 0 && (
+        <p className="cm-card-resto">{lang === 'en' ? `+${resto} more in notifications` : `+${resto} nas notificações`}</p>
+      )}
       {/* A narração do golpe (11/11/2026): só o Mestre lê, para contar à mesa. */}
       {ehMestre && msg.meta && typeof msg.meta.narracao === 'string' && msg.meta.narracao && (
         <p className="cm-msg-narracao">{msg.meta.narracao}</p>
@@ -1918,22 +1936,47 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
      12-batalha/efeitos-da-vez.jsx) não some no tempo: fica PRESO até chegar
      'menestrel:revelacao' daquela batalha. O que a própria revelação solta
      (`liberado`) segue o tempo de sempre. A pilha de 3 continua valendo. */
+  /* UM CARD POR LANCE DA BATALHA (29/11/2026, usuário: "No campo de batalha,
+     summarize a notificação ao invés de enviar várias ao mesmo tempo"). O que
+     chega da MESMA batalha até JUNTAR_MS depois do card aberto entra nele como
+     mais uma linha (extras), e o card estica o tempo na tela. Fora da batalha,
+     um card por evento, como antes. */
+  const JUNTAR_MS = 2500;
+  /* Sem relógio: cada evento ganha um número (seqCardRef), o card guarda o do
+     último que entrou nele (ultimo), e o tempo de um evento só tira o card da
+     tela se nenhum outro tiver entrado depois. A janela de juntar (juntando)
+     fecha JUNTAR_MS depois de o card abrir. O que a revelação solta no compasso
+     dos efeitos (liberado) não se junta: cada um é um passo. */
+  const seqCardRef = React.useRef(0);
+  const expirarCard = (n) => {
+    setCards((prev) => prev.map((c) => (!c.saindo && !c.preso && c.ultimo === n ? { ...c, saindo: true } : c)));
+    // O fim do fade, agendado AQUI (fora da atualização de estado, que o React roda depois).
+    cardTimersRef.current.push(setTimeout(() => {
+      setCards((prev) => prev.filter((c) => !(c.saindo && c.ultimo === n)));
+    }, FADE_MS));
+  };
   const mostrarCard = (msg, liberado = false) => {
     const bid = msg.meta && msg.meta.batalha_id != null ? String(msg.meta.batalha_id) : null;
     const rev = window.__menestrelRevelacao;
     const preso = !liberado && !!bid && !!rev && rev.has(bid);
+    const n = ++seqCardRef.current;
     setCards((prev) => {
+      if (bid && !liberado) {
+        const alvo = [...prev].reverse().find((c) => !c.saindo && c.bid === bid && c.preso === preso && c.juntando);
+        if (alvo) return prev.map((c) => (c === alvo ? { ...c, extras: [...(c.extras || []), msg], ultimo: n } : c));
+      }
       const vivos = prev.filter((c) => !c.saindo);
       const sobra = Math.max(0, vivos.length - (MAX_CARDS - 1));
       const sair = new Set(vivos.slice(0, sobra).map((c) => c.msg.id));
       if (sair.size) removerDepoisDoFade(sair);
-      return [...prev.map((c) => (sair.has(c.msg.id) ? { ...c, saindo: true } : c)), { msg, saindo: false, preso, bid }];
+      return [...prev.map((c) => (sair.has(c.msg.id) ? { ...c, saindo: true } : c)),
+        { msg, saindo: false, preso, bid, juntando: !!bid && !liberado, abriu: n, ultimo: n }];
     });
+    if (bid && !liberado) {
+      cardTimersRef.current.push(setTimeout(() => setCards((prev) => prev.map((c) => (c.abriu === n ? { ...c, juntando: false } : c))), JUNTAR_MS));
+    }
     if (!preso) {
-      cardTimersRef.current.push(setTimeout(() => {
-        setCards((prev) => prev.map((c) => (c.msg.id === msg.id ? { ...c, saindo: true } : c)));
-        removerDepoisDoFade(new Set([msg.id]));
-      }, CARD_MS));
+      cardTimersRef.current.push(setTimeout(() => expirarCard(n), CARD_MS));
     }
     /* A PAUSA DO AUTOMÁTICO (09/11/2026, usuário: "Adicione no modo
        automático, uma pausa entre cada notificação, para o mestre ler e
@@ -2055,7 +2098,7 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     <div className="menestrel-ui cm-root" style={{ '--cm-sidebar': sidebarLargura + 'px' }}>
       {/* O card do evento que acabou de chegar, no centro da área da página. */}
       <div className="cm-cards" aria-live="polite">
-        {cards.map((c) => <LogCard key={c.msg.id} msg={c.msg} saindo={c.saindo} lang={lang} ehMestre={ehMestre} />)}
+        {cards.map((c) => <LogCard key={c.msg.id} msg={c.msg} extras={c.extras} saindo={c.saindo} lang={lang} ehMestre={ehMestre} />)}
       </div>
 
       {/* O sino abre o HISTÓRICO num modal (27/09/2026): "Ao clicar o ícone

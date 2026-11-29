@@ -21702,3 +21702,8 @@ html, body,
   text-decoration: underline; text-underline-offset: 3px;
 }
 #root .menestrel-ui .busca-livro-lista .busca-livro-linha.is-ativa :is(*) { color: var(--sobre-vivo) !important; }
+
+/* O lance resumido (29/11/2026): as linhas que se juntaram ao card, com régua
+   entre elas, e o "+N" que manda ao histórico. */
+.menestrel-ui.cm-root .cm-card-linha--mais { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--regua); }
+.menestrel-ui.cm-root .cm-card-resto { margin: 10px 0 0; font: 600 var(--fs-sm) var(--font-body); color: var(--tinta-3); }

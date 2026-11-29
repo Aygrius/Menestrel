@@ -820,7 +820,8 @@ describe('Oferenda — a magia seguinte sai ampliada', () => {
     expect(M.consumirOferenda(p).status_temp).toHaveLength(0);
   });
 
-  it('a queima NÃO leva junto o bloqueio de cura de EF', () => {
+  // 29/11/2026, usuário: 'Depois que esse bônus for usado, a buff sai.'
+  it('a queima leva junto o resto da Oferenda (o bloqueio de cura de EF)', () => {
     /* Oferenda deixa três status e só um morre na próxima magia: "enquanto
        este efeito durar, você não poderá recuperar sua energia física" vale
        as 10 rodadas inteiras. Por isso consome_em desce POR EFEITO. */
@@ -830,8 +831,7 @@ describe('Oferenda — a magia seguinte sai ampliada', () => {
       { id: 'mag_oferenda', rodadas_rest: 10, efeito: { tipo: 'sem_cura_ef', valor: true } },
     ] });
     const r = M.consumirOferenda(p);
-    expect(r.status_temp).toHaveLength(1);
-    expect(r.status_temp[0].efeito.tipo).toBe('sem_cura_ef');
+    expect(r.status_temp).toHaveLength(0);
   });
 
   it('sem Oferenda, consumir não muda nada', () => {
