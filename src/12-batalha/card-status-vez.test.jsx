@@ -90,7 +90,7 @@ describe('contador de rodadas do efeito', () => {
     expect(botao.querySelector('i').className).toContain('ti-droplet');
     expect(botao.querySelector('.batalha-efeito-rodadas').textContent).toBe('3');
     expect(botao.getAttribute('data-pct')).toBe('75');
-    expect(botao.getAttribute('aria-label')).toMatch(/Sangrando · 3/);
+    expect(botao.getAttribute('aria-label')).toBe('Sangrando');   // só o nome (30/11/2026)
     // O botão de estado continua por último na linha — aqui é o próprio PJ,
     // sem estado; o efeito vem depois das pools.
     expect(document.querySelector('.batalha-status-chip-rod')).toBeNull();

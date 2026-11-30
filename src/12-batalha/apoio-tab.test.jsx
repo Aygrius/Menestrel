@@ -153,44 +153,15 @@ describe('aba Apoio — quando aparece', () => {
   });
 });
 
+/* 30/11/2026: a linha "Efeito: …" saiu da aba (usuário: "não precisa mostrar
+   'efeito', pois já estamos mostrando 'nível'"). O que a magia faz vem do
+   texto do nível escolhido. */
 describe('aba Apoio — conteúdo', () => {
-  it('mostra o efeito e a duração da magia escolhida', () => {
-    montar({ velocidade: 1 });
-    fireEvent.click(abaApoio());
-    expect(screen.getByText(/\+2/)).toBeTruthy();
-    expect(screen.getByText(/até o fim da batalha/i)).toBeTruthy();
-  });
-
-  it('magia de duração fixa mostra as rodadas', () => {
-    montar({ bencao: 1 });             // Bênção dura 10 rodadas
-    fireEvent.click(abaApoio());
-    expect(screen.getByText(/por 10 rodadas/i)).toBeTruthy();
-  });
-
-  it('duração mais longa que a batalha vira "até o fim"', () => {
-    montar({ bravura: 1 });            // Bravura dura 12 horas
-    fireEvent.click(abaApoio());
-    expect(screen.getByText(/até o fim da batalha/i)).toBeTruthy();
-  });
-
-  /* A PRÉVIA DEIXOU DE SER SÓ VELOCIDADE (11/09/2026).
-
-     Antes a linha de efeito era `mod_vb + " de velocidade"`, fixo. Com a
-     Fase 1, Bênção chegava nessa mesma linha e aparecia como "0 de
-     velocidade" — uma afirmação ERRADA, pior do que não mostrar nada.
-     resumoEfeitoMagia lê o texto do nível e lista o que a magia faz. */
-  it('prévia lista TODOS os efeitos, não só velocidade', () => {
+  it('mostra o texto do nível, sem a linha de efeito', () => {
     montar({ bencao: 1 });
     fireEvent.click(abaApoio());
-    expect(screen.getByText(/\+1 coluna de ataque/i)).toBeTruthy();
-    expect(screen.getByText(/\+5 de energia heroica/i)).toBeTruthy();
-  });
-
-  it('prévia de buff que NÃO mexe em velocidade não diz "0 de velocidade"', () => {
-    montar({ bravura: 1 });
-    fireEvent.click(abaApoio());
-    expect(screen.queryByText(/0 de velocidade/i)).toBeNull();
-    expect(screen.getByText(/\+1 de resistência mágica/i)).toBeTruthy();
+    expect(document.querySelector('.acao-item-efeito')).toBeNull();
+    expect(document.querySelector('.acao-magia-nivel')).toBeTruthy();
   });
 });
 

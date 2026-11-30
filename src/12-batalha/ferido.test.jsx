@@ -63,7 +63,8 @@ describe('Ferido — colunas de penalidade por rodadas', () => {
     const chip = document.querySelector('.batalha-efeito-botao');
     expect(chip.querySelector('.ti-bandage')).toBeTruthy();
     expect(chip.getAttribute('aria-label')).toMatch(/Ferido/);
-    expect(chip.getAttribute('aria-label')).toMatch(/3/);
+    // As rodadas sob o ícone; o balão só com o nome (30/11/2026).
+    expect(chip.querySelector('.batalha-efeito-rodadas').textContent).toBe('3');
   });
 
   it('o token ganha o selo Ferido', () => {

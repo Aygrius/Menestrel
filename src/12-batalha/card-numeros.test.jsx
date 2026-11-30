@@ -66,7 +66,7 @@ describe('números e ações na MESMA fileira', () => {
       .toEqual(['Ações', 'Veloc.']);
     // 30/11/2026: sem Movimento e Defesa no card.
     expect([...barra.querySelectorAll('.batalha-cel-rot')].map((c) => c.textContent))
-      .toEqual(['Absorção']);
+      .toEqual([]);   // a Absorção também saiu (30/11/2026)
     expect([...barra.querySelectorAll('.batalha-turno button')].map((b) => b.getAttribute('aria-label')))
       .toEqual(['Magia', 'Técnica', 'Habilidade', 'Item', 'Mover', 'Encerrar a vez']);
     expect(menu.querySelector('.batalha-fighter-head .batalha-cel')).toBeNull();
@@ -78,7 +78,7 @@ describe('números e ações na MESMA fileira', () => {
     const barras = [...menu.querySelectorAll('.batalha-num-barra .batalha-pool-linha-num')].map((c) => c.textContent);
     expect(barras).toEqual(['2/2', '20']);
     const val = [...menu.querySelectorAll('.batalha-cel-val')].map((c) => c.textContent);
-    expect(val).toEqual(['3']);
+    expect(val).toEqual([]);
   });
 
   // "O jogador não vê velocidade, ações e armadura do adversário. Apenas o

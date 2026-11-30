@@ -114,7 +114,7 @@ describe('protetor', () => {
 
 describe('o card e o painel', () => {
   it('o card troca o perfil; o snapshot da criatura traz o do bestiário', () => {
-    expect(fonte).toMatch(/onClick=\{\(\) => \{ if \(!on\) definirPerfilAuto\(i, v\); \}\}/);
+    expect(fonte).toMatch(/onClick=\{\(\) => \{ fecharTip\(\); if \(!on\) definirPerfilAuto\(i, v\); \}\}/);
     expect(fonte).toMatch(/perfil_auto: perfilAutoDe\(p\.perfil_auto \|\| c\.perfil_auto\)/);
   });
   it('o painel abre a cura do automático na aba de apoio', () => {

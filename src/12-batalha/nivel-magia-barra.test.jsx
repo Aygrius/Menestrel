@@ -89,9 +89,10 @@ describe('nível da magia em barra', () => {
 
   it('escolher um nível troca o efeito mostrado', () => {
     montar(3);
-    expect(document.body.textContent).toMatch(/\+6/);
+    // O texto do nível escolhido (a linha "Efeito" saiu em 30/11/2026).
+    const antes = document.querySelector('.acao-magia-nivel').textContent;
     fireEvent.click(pontos()[1]);
-    expect(document.body.textContent).toMatch(/\+4/);
+    expect(document.querySelector('.acao-magia-nivel').textContent).not.toBe(antes);
   });
 
   // "remova '5 de karma'" (usuário, 14/09/2026)

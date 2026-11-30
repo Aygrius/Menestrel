@@ -22070,3 +22070,9 @@ html, body,
 #root .menestrel-ui button.batalha-num-barra { border: 0; background: none; text-align: left; cursor: pointer; border-radius: 6px; }
 #root .menestrel-ui button.batalha-num-barra:hover { background: rgba(var(--bronze-rgb), .10); }
 #root .menestrel-ui button.batalha-num-barra:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+/* O nome das linhas do card cabe inteiro ("ARMADURA" encostava na barra). */
+#root .menestrel-ui .batalha-pool-linha,
+#root .menestrel-ui .batalha-num-barra { grid-template-columns: 82px minmax(0, 1fr) 56px; }
+/* Os perfis do automático: nome e ícone lado a lado (30/11/2026). */
+#root .menestrel-ui .batalha-auto-perfil .nb-pagina-op { gap: 4px; }
+#root .menestrel-ui .batalha-auto-perfil .nb-pagina-op .ti { font-size: 19px; }

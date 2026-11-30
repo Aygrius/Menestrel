@@ -1359,7 +1359,9 @@ function TabuleiroBatalha({
     /* Em pé (celular, tablet em retrato) o campo cabe pela largura e sobra a
        metade de baixo vazia: abre preenchendo a ALTURA, e o arraste mostra as
        laterais. "Ocupar mais a tela" (30/11/2026). */
-    const pelaAltura = (caixa.h - FOLGA_Y) / (TAB_ROWS * Math.max(1, celEncaixada));
+    // Só EM PÉ (altura maior que a largura): no computador deitado isto
+    // aproximava o campo e o fazia passar da tela (30/11/2026).
+    const pelaAltura = caixa.h > caixa.w ? (caixa.h - FOLGA_Y) / (TAB_ROWS * Math.max(1, celEncaixada)) : 1;
     const minimo = Math.max(pelaFicha, pelaAltura > 1.25 ? pelaAltura : 1);
     setZoom(minimo > 1.05 ? Math.min(zoomMax, Math.floor(minimo * 10) / 10) : 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps

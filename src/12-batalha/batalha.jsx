@@ -4013,15 +4013,10 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarr
         </span>
       );
     }
-    return (
-      <>
-        <span className="batalha-celulas">
-          {/* Sem Movimento e Defesa no card (30/11/2026, usuário: "Não precisa
-              mostrar 'movimento' e 'defesa' no card"). */}
-          {ar > 0 && cel(isEn ? 'Absorption' : 'Absorção', ar, 'ar')}
-        </span>
-      </>
-    );
+    /* Sem células no card (30/11/2026): Movimento e Defesa saíram ("Não
+       precisa mostrar") e a Absorção também ("Remova 'absorção' do lado
+       direito"). Ações e Velocidade são as barras (soBarras). */
+    return null;
   }
   return (
     <>
@@ -4275,8 +4270,9 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
   });
   const chips = [chipEvocando, ...grupos.map(({ chave, itens }, idx) => {
     const s = itens.reduce((a, b) => (b.rodadas_rest == null || (a.rodadas_rest != null && b.rodadas_rest > a.rodadas_rest) ? b : a));
-    const duracao = s.rodadas_rest == null ? (t.ateOFimDa || '') : `${s.rodadas_rest} ${t.rodadaSRestantes || ''}`.trim();
-    const dica = `${s.nome} · ${duracao}` + (somenteLeitura ? '' : ` · ${t.cliqueParaRemover || ''}`);
+    // Só o nome no balão (30/11/2026, usuário: "Altere o tooltip do status,
+    // apenas o nome do status"): as rodadas já estão sob o ícone.
+    const dica = s.nome;
     return (
       <BotaoEfeito key={chave + '_' + idx}
         icone={iconeDoEfeito(s)} fracao={fracaoRodadas(s.rodadas_rest, s.rodadas_total)} dica={dica}
@@ -5318,6 +5314,9 @@ const PERFIL_AUTO_ROTULO = {
   padrao: ['Padrão', 'Standard'], agressivo: ['Agressivo', 'Aggressive'],
   cauteloso: ['Cauteloso', 'Cautious'], protetor: ['Protetor', 'Protective'],
 };
+/* O ícone de cada comportamento (30/11/2026, usuário: "Padrão ti-mood-empty,
+   Agressivo ti-mood-angry, Cauteloso ti-mood-confused, Protetor ti-mood-happy"). */
+const PERFIL_AUTO_ICONE = { padrao: 'ti-mood-empty', agressivo: 'ti-mood-angry', cauteloso: 'ti-mood-confused', protetor: 'ti-mood-happy' };
 function perfilAutoDe(v) {
   const s = String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   return PERFIS_AUTO.includes(s) ? s : 'padrao';
@@ -12577,8 +12576,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           return (
                             <button key={v} type="button" role="radio" aria-checked={on} data-perfil={v}
                               className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
-                              onClick={() => { if (!on) definirPerfilAuto(i, v); }}>
-                              <span className="nb-pagina-nome">{rotuloPerfilAuto(v, isEn)}</span>
+                              aria-label={rotuloPerfilAuto(v, isEn)}
+                              onMouseEnter={(e) => abrirTip(e, rotuloPerfilAuto(v, isEn))} onMouseLeave={fecharTip}
+                              onClick={() => { fecharTip(); if (!on) definirPerfilAuto(i, v); }}>
+                              {/* Só o ícone (30/11/2026, usuário: "Não quero texto no
+                                  comportamento, apenas ícone"); o nome no balão. */}
+                              <i className={'ti ' + PERFIL_AUTO_ICONE[v]} aria-hidden="true" />
                             </button>
                           );
                         })}
@@ -15391,7 +15394,9 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
               {acaoNaLinha}
             </div>
             <DescricaoDaMagia magia={apoioSel} isEn={isEn} />
-            {apoioSel && (
+            {/* O "Efeito: …" saiu (30/11/2026, usuário: "não precisa mostrar
+                'efeito', pois já estamos mostrando 'nível'"). */}
+            {false && apoioSel && (
               <div className="acao-item-efeito">
                 <strong>{tb.efeito}:</strong>{' '}
                 {/* resumoEfeitoMagia lê o texto do nível e lista TODOS os

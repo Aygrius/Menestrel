@@ -48,7 +48,7 @@ describe('StatusTempChips', () => {
     render(<div className="menestrel-ui"><Chips p={{ status_temp: [ENVENENADO, CAIDO] }} tb={tb} somenteLeitura /></div>);
     const chips = document.querySelectorAll('.batalha-status-chip');
     expect(chips).toHaveLength(2);
-    expect(chips[0].getAttribute('aria-label')).toMatch(/Envenenado · 3/);
+    expect(chips[0].getAttribute('aria-label')).toBe('Envenenado');   // só o nome (30/11/2026)
     expect(chips[0].textContent.trim()).toBe('3');   // o número de rodadas sob o ícone (30/11/2026)
   });
 

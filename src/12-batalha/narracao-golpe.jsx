@@ -403,8 +403,11 @@ function narrarGolpe({ tipo, golpeTipo, elemento, defesaSigla, autorNome, alvoNo
   const fim = desfechoDoGolpe({ resultado, dano, onde, critico });
   const a = primeiroNomeNarr(autorNome);
   const b = primeiroNomeNarr(alvoNome);
-  const fa = formasDoNome(a, artigoDoNome(a, autorTipo));
-  const fb = formasDoNome(b, artigoDoNome(b, alvoTipo));
+  /* SEM ARTIGO (30/11/2026, usuário: "Nas notificações, não use o texto 'a
+     Mocna', ou 'o Seraphiel', use apenas o nome da criatura"). A criatura é
+     chamada pelo nome, como o personagem; artigoDoNome fica para quem quiser. */
+  const fa = formasDoNome(a, '');
+  const fb = formasDoNome(b, '');
   const preencher = (s) => preencherNarracao(s, fa, fb);
   return preencher(pick(NARRACAO_ENCONTRO[fam][def])) + ' ' + preencher(pick(desfechosPara(tipo, golpe, fim)));
 }

@@ -67,14 +67,15 @@ describe('a narração de um golpe', () => {
       tipo: 'arma', golpeTipo: 'CORTE', defesaSigla: 'P', autorNome: 'Kael Ventoleste', alvoNome: 'Orc Batedor', autorTipo: 'pj', alvoTipo: 'criatura',
       resultado: { codigo: 'M', erra: false }, dano: 12, onde: { eh: 0, ef: 12 }, sortear: primeira,
     });
-    expect(t).toBe('Kael estuda as placas do Orc por um instante e corta onde o aço não cobre, na dobra do joelho. A lâmina passa, e um talho se abre no corpo do Orc, vermelho e quente.');
+    // Sem artigo antes da criatura desde 30/11/2026 ("use apenas o nome").
+    expect(t).toBe('Kael estuda as placas de Orc por um instante e corta onde o aço não cobre, na dobra do joelho. A lâmina passa, e um talho se abre no corpo de Orc, vermelho e quente.');
   });
   it('bola de fogo contra couro, e o alvo esquiva', () => {
     const t = window.narrarGolpe({
       tipo: 'magia', elemento: 'fogo', defesaSigla: 'L', autorNome: 'Lirael', alvoNome: 'Lobo', autorTipo: 'pj', alvoTipo: 'criatura',
       resultado: { codigo: 'R', erra: true }, dano: 0, sortear: primeira,
     });
-    expect(t).toMatch(/^Lirael abre as mãos e o fogo nasce entre os dedos, .* couro do Lobo\. Mas o Lobo lê o golpe no último instante, gira o corpo, e o ataque morde só o vento\.$/);
+    expect(t).toMatch(/^Lirael abre as mãos e o fogo nasce entre os dedos, .* couro de Lobo\. Mas Lobo lê o golpe no último instante, gira o corpo, e o ataque morde só o vento\.$/);
   });
   it('cada desfecho: falha crítica, crítico, só a armadura, só a energia heroica', () => {
     const d = N().qualDesfecho;
@@ -90,7 +91,7 @@ describe('a narração de um golpe', () => {
     expect(t.startsWith('A avança de mãos nuas')).toBe(true);
     // A magia ferindo usa a voz da magia, não a da arma.
     expect(window.narrarGolpe({ tipo: 'magia', elemento: 'luz', defesaSigla: 'M', autorNome: 'Sena', alvoNome: 'Orc', autorTipo: 'pj', alvoTipo: 'criatura',
-      resultado: { codigo: 'M' }, dano: 8, onde: { ef: 8 }, sortear: () => 0 })).toMatch(/A magia atravessa a defesa, e o Orc sente o corpo queimar por dentro\.$/);
+      resultado: { codigo: 'M' }, dano: 8, onde: { ef: 8 }, sortear: () => 0 })).toMatch(/A magia atravessa a defesa, e Orc sente o corpo queimar por dentro\.$/);
   });
 });
 
