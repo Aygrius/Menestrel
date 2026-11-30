@@ -9840,8 +9840,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
      luta ativa e a coluna NULA (nunca sorteada — [] é "sorteado e vazio"),
      sorteia longe de quem está no campo e grava. */
   const sorteouObstaculos = useRef(false);
+  /* E as do MODELO ANTIGO (30/11/2026, usuário: "Entrei em uma batalha que já
+     existe e só vejo obstáculos retangulares"): obstáculo sem polígono (pts)
+     é do sorteio de retângulos; a batalha ganha o terreno novo uma vez. */
+  const obstaculosAntigos = Array.isArray(obstaculos) && obstaculos.some((o) => o && !Array.isArray(o.pts));
   useEffect(() => {
-    if (sorteouObstaculos.current || estado !== 'ativa' || obstaculos != null) return;
+    if (sorteouObstaculos.current || estado !== 'ativa' || (obstaculos != null && !obstaculosAntigos)) return;
     if (typeof window.gerarObstaculos !== 'function') return;
     sorteouObstaculos.current = true;
     const novos = window.gerarObstaculos(participantes);
