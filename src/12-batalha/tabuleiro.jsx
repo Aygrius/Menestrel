@@ -1694,8 +1694,9 @@ function TabuleiroBatalha({
         /* AS AURAS VIVAS (29/11/2026, usuário: "Magias que funcionam em área
            por mais rodadas, como Aura Divina, devem mostrar a animação ao
            redor do evocador"). Um anel por marca aura_ativa, do tamanho da área
-           de verdade: alvosDeAura mede de borda a borda (Chebyshev), então a
-           área é um quadrado de 2·raio + o token, de cantos arredondados.
+           de verdade: desde 30/11/2026 a aura é um CÍRCULO com centro no
+           evocador e raio = raio + meio token (dentroDoCirculo, batalha.jsx),
+           e o diâmetro é o mesmo lado de 2·raio + o token.
            Segue o evocador porque é desenhada a partir da posição dele. Marca
            antiga, sem raio gravado, usa 3 casas. */
         ...entradas.flatMap(({ p }) => {

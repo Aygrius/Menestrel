@@ -8338,21 +8338,34 @@ function alvosDeAura(magia, conjurador, participantes, nivel) {
      Excluí-lo aqui deixaria o conjurador desprotegido dentro da própria
      parede, que é o oposto do que a magia diz. */
   const hostil = !reg || reg.alvo === 'inimigo';
-  return alvosNoRaio(magia, conjurador.pos, raio, participantes, nivel)
+  return alvosNoRaio(magia, conjurador.pos, raio, participantes, nivel, true)
     .filter((p) => !hostil || !mesmoParticipante(p, conjurador));
 }
 
 /* O miolo comum das duas: quem está dentro do raio a partir de um centro e é
    alvo válido para a magia. "Válido" exclui morto, desistiu e ausente, e
    respeita so_racas e o teto de estágio. */
-function alvosNoRaio(magia, centro, raio, participantes, nivel) {
+/* A AURA É UM CÍRCULO (30/11/2026, usuário: "O efeito da magia 'Aura Divina'
+   deve ser circular a partir do personagem"). O raio conta do CENTRO do
+   evocador: R = raio + meio token. Entra quem tem algum pedaço do token dentro
+   do círculo (o ponto do token mais perto do centro). Na reta o alcance é o
+   mesmo do quadrado de antes; nas diagonais, o canto fica de fora. */
+function dentroDoCirculo(centroPos, alvoPos, raio) {
+  const meio = 1;   // TAB_TOKEN / 2
+  const cx = centroPos.x + meio, cy = centroPos.y + meio;
+  const R = Math.max(0, Number(raio) || 0) + meio;
+  const nx = Math.max(alvoPos.x, Math.min(cx, alvoPos.x + 2 * meio));
+  const ny = Math.max(alvoPos.y, Math.min(cy, alvoPos.y + 2 * meio));
+  return Math.hypot(nx - cx, ny - cy) <= R + 1e-9;
+}
+function alvosNoRaio(magia, centro, raio, participantes, nivel, circular = false) {
   if (!centro || !Array.isArray(participantes)) return null;
   return participantes.filter((p) => {
     if (!p || p.ausente) return false;
     const st = p.status || 'ativo';
     if (st === 'morto' || st === 'desistiu') return false;
     if (!posValida(p.pos)) return false;
-    if (!dentroDoAlcance(centro, p.pos, raio)) return false;
+    if (circular ? !dentroDoCirculo(centro, p.pos, raio) : !dentroDoAlcance(centro, p.pos, raio)) return false;
     return alvoPermitidoParaMagia(p, magia.key, magia, nivel).pode;
   });
 }
@@ -17418,7 +17431,7 @@ Object.assign(window, {
     // Complemento da Central de Mensagens (10/09/2026): extraída dos dois
     // aplicarTeste pra eliminar a dessincronização entre as cópias e pra
     // ficar testável — ver tecnica-efeitos.test.js.
-    textoEfeitoTecnica, textoCurtoTecnica, fotoDoCombatente, danoEfExtraNoNivel, fragmentosPorAlvo,
+    textoEfeitoTecnica, textoCurtoTecnica, fotoDoCombatente, dentroDoCirculo, danoEfExtraNoNivel, fragmentosPorAlvo,
     // Task 8: uso Único é uma vez por batalha; o registro fica em
     // tecnicas_usadas, separado do efeito (Voz de Comando atinge o alvo,
     // mas o uso é do ator).

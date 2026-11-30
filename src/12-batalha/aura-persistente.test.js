@@ -54,3 +54,16 @@ describe('a aura viva no tabuleiro', () => {
     expect(fonte).toMatch(/left: \(p\.pos\.x - r\) \* cel, top: \(p\.pos\.y - r\) \* cel/);
   });
 });
+
+// 30/11/2026: "O efeito da magia 'Aura Divina' deve ser circular a partir do personagem."
+describe('a aura é um círculo', () => {
+  let M;
+  beforeAll(() => { M = window.MotorBatalha; });
+  it('na reta alcança o raio; na diagonal, o canto do quadrado fica de fora', () => {
+    const c = { x: 10, y: 10 };
+    expect(M.dentroDoCirculo(c, { x: 16, y: 10 }, 4)).toBe(true);    // borda a 4 casas na reta
+    expect(M.dentroDoCirculo(c, { x: 17, y: 10 }, 4)).toBe(false);   // 5 casas
+    expect(M.dentroDoCirculo(c, { x: 16, y: 16 }, 4)).toBe(false);   // diagonal: no quadrado, fora do círculo
+    expect(M.dentroDoCirculo(c, { x: 14, y: 14 }, 4)).toBe(true);    // diagonal perto
+  });
+});
