@@ -96,7 +96,8 @@ describe('restaurar no treino', () => {
     expect(b.res).toBeUndefined();
   });
   it('o botão só existe na batalha de treino', () => {
-    expect(fonte).toMatch(/\{batalha\.treinamento && \(\s*<button type="button" className="mc-acao" data-acao="restaurar"/);
+    // 30/11/2026: item da lista de Configurações, só no treino.
+    expect(fonte).toMatch(/batalha\.treinamento && \{ chave: 'restaurar'/);
   });
 });
 

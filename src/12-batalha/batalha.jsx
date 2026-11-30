@@ -4238,6 +4238,64 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
   return chips.length ? <span className="batalha-efeitos">{chips}</span> : null;
 }
 
+/* ── CONFIGURAÇÕES DA BATALHA (30/11/2026) ─────────────────────────────────
+   Usuário: "no trilho superior, Dado Virtual, Restaurar, Encerrar vão virar
+   lista suspensa do menu 'Configurações'". Um botão do trilho que abre a
+   lista solta, no padrão das listas do trilho de cima (só texto, sem ícone;
+   ver FichaAtividadesMenu). `itens`: [{ chave, rotulo, onClick, desativado }]. */
+function MenuConfigBatalha({ isEn, itens, disabled }) {
+  const [menu, setMenu] = React.useState(null);
+  const btnRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!menu) return undefined;
+    const fora = (e) => {
+      if (btnRef.current && btnRef.current.contains(e.target)) return;
+      if (!(e.target.closest && e.target.closest('.batalha-config-menu'))) setMenu(null);
+    };
+    const esc = (e) => { if (e.key === 'Escape') setMenu(null); };
+    const fechar = () => setMenu(null);
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    window.addEventListener('resize', fechar);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', fechar);
+    };
+  }, [menu]);
+  const lista = (itens || []).filter(Boolean);
+  const alternar = () => {
+    if (menu) { setMenu(null); return; }
+    const r = btnRef.current ? btnRef.current.getBoundingClientRect() : { left: 0, bottom: 0, width: 0 };
+    setMenu({ left: r.left, bottom: r.bottom, width: r.width });
+  };
+  const LARG = 220;
+  const esquerda = menu ? Math.max(8, Math.min(menu.left, window.innerWidth - LARG - 8)) : 0;
+  return (
+    <>
+      <button type="button" ref={btnRef} className={'mc-acao' + (menu ? ' is-ativo' : '')} data-acao="configuracoes"
+        aria-haspopup="menu" aria-expanded={!!menu} disabled={disabled || !lista.length} onClick={alternar}>
+        <i className="ti ti-settings" aria-hidden="true" />
+        <span className="mc-acao-rotulo">{isEn ? 'Settings' : 'Configurações'}</span>
+      </button>
+      {menu && ReactDOM.createPortal(
+        <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu batalha-config-menu menestrel-ui" role="menu"
+          aria-label={isEn ? 'Settings' : 'Configurações'}
+          style={{ position: 'fixed', top: menu.bottom + 8, left: esquerda, width: 'auto', minWidth: Math.max(LARG, menu.width), zIndex: 60 }}>
+          {lista.map((it) => (
+            <button key={it.chave} type="button" role="menuitem" data-config={it.chave}
+              className="mc-menu-item" disabled={!!it.desativado}
+              onClick={() => { setMenu(null); it.onClick(); }}>
+              <span>{it.rotulo}</span>
+            </button>
+          ))}
+        </div>,
+        document.getElementById('root') || document.body,
+      )}
+    </>
+  );
+}
+
 /* ── EstadoDrop — botão de estado + dropdown via portal por fighter ── */
 function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip,
                       montarias, onMontar, onDesmontar, comoNome = false, onRemover = null }) {
@@ -11595,7 +11653,6 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           <i className={'ti ' + VISIBILIDADE_ICONE[visibilidade]} aria-hidden="true" />
           <span className="mc-acao-rotulo">{NOME_VISIB[visibilidade] || visibilidade}</span>
         </button>
-        {botaoDadosReais('mc-acao')}
         {/* REFORÇOS (29/09/2026): quem chega entra na próxima rodada. */}
         <button type="button" className="mc-acao" data-acao="reforcos"
           disabled={salvando || rolagemPendente}
@@ -11607,21 +11664,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         </button>
         {/* Sem "Nova rodada" (11/11/2026, usuário: "Remova o botão 'nova
             rodada'"): a rodada vira sozinha quando o último da ordem termina. */}
-        {/* Só no treino: todos de volta ao máximo de EF, EH, AR e KA (11/11/2026). */}
-        {batalha.treinamento && (
-          <button type="button" className="mc-acao" data-acao="restaurar"
-            disabled={salvando || rolagemPendente}
-            onClick={() => {
-              fecharTip();
-              const next = restaurarPoolsDoTreino(participantes);
-              persistir({ participantes: next }, () => setParticipantes(next));
-            }}
-            onMouseEnter={(e) => abrirTip(e, isEn ? 'Restore PE, HE, AR and KA of everyone' : 'Restaurar EF, EH, AR e KA de todos')}
-            onMouseLeave={fecharTip}>
-            <i className="ti ti-heart-plus" aria-hidden="true" />
-            <span className="mc-acao-rotulo">{isEn ? 'Restore' : 'Restaurar'}</span>
-          </button>
-        )}
+        {/* Restaurar (só no treino, 11/11/2026), o modo do dado e Encerrar moram
+            na lista de Configurações desde 30/11/2026 — ver MenuConfigBatalha. */}
         {/* ENCERRAR vira círculo com ícone (13/09/2026): "Remova o botão de
             encerrar no topo." Ele é o ÚNICO caminho para encerrar a batalha
             (leva o estado para a ficha e arquiva o log), então sai o botão
@@ -11638,14 +11682,17 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             <span className="mc-acao-rotulo">{isEn ? 'Remove dead' : 'Retirar mortos'}</span>
           </button>
         )}
-        <button type="button" className="mc-acao batalha-encerrar-ic"
-          disabled={salvando || rolagemPendente} onClick={() => { fecharTip(); encerrarBatalha(); }}
-          aria-label={tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha')}
-          onMouseEnter={(e) => rolagemPendente && abrirTip(e, tb.concluaARolagemPendente)}
-          onMouseLeave={fecharTip}>
-          <i className="ti ti-door-exit" aria-hidden="true" />
-          <span className="mc-acao-rotulo" aria-hidden="true">{isEn ? 'End' : 'Encerrar'}</span>
-        </button>
+        <MenuConfigBatalha isEn={isEn} disabled={salvando || rolagemPendente} itens={[
+          { chave: 'dados-reais', onClick: () => { fecharTip(); trocarDadosReais(); },
+            rotulo: dadosReais ? (isEn ? 'Switch to virtual dice' : 'Usar dado virtual') : (isEn ? 'Switch to real dice' : 'Usar dado real') },
+          batalha.treinamento && { chave: 'restaurar', rotulo: isEn ? 'Restore everyone' : 'Restaurar todos',
+            onClick: () => {
+              fecharTip();
+              const next = restaurarPoolsDoTreino(participantes);
+              persistir({ participantes: next }, () => setParticipantes(next));
+            } },
+          { chave: 'encerrar', rotulo: isEn ? 'End battle' : 'Encerrar batalha', onClick: () => { fecharTip(); encerrarBatalha(); } },
+        ]} />
         {/* REVELAR A VEZ (10/11/2026): a vez terminou e a mesa ainda não viu o
             resultado. O Mestre narra e revela; só então o próximo age. O
             último do trilho (11/11/2026, usuário: "o botão 'revelar' será o
@@ -17317,6 +17364,8 @@ Object.assign(window, {
   BatalhasHistoriaView, BatalhaJogadorView, BatalhaPreparoJogador,
   // O retrato da criatura no tabuleiro (29/11/2026).
   fotoDoCombatente,
+  // A lista de Configurações do trilho da batalha (30/11/2026).
+  MenuConfigBatalha,
   // Dado real (17/11/2026, dado-real.test.jsx).
   DadosReaisCtx, ValorDoDadoReal, ModalDadoReal, DadoOverlay,
   // O d10 da iniciativa extra (11/11/2026, iniciativa-d10.test.js).

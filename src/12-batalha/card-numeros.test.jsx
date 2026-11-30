@@ -172,13 +172,11 @@ describe('o X do card e o Encerrar do topo', () => {
     expect(menu.querySelector('.batalha-token-menu-fechar')).toBeNull();
   });
 
-  it('Encerrar do header virou círculo com ícone, sem o botão vermelho com texto', () => {
+  // 30/11/2026: Encerrar mora na lista de Configurações do trilho.
+  it('Encerrar está na lista de Configurações, sem o botão vermelho com texto', () => {
     const fonte = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'batalha.jsx'), 'utf8');
     expect(fonte).not.toContain('className="btn-danger btn-sm" disabled={salvando || rolagemPendente} onClick={encerrarBatalha}');
-    const i = fonte.indexOf('batalha-encerrar-ic');
-    expect(i).toBeGreaterThan(-1);
-    expect(fonte.slice(i, i + 700)).toContain('encerrarBatalha()');
-    expect(fonte.slice(i, i + 700)).toContain('ti-door-exit');
+    expect(fonte).toContain("{ chave: 'encerrar', rotulo: isEn ? 'End battle' : 'Encerrar batalha', onClick: () => { fecharTip(); encerrarBatalha(); } }");
   });
 });
 
