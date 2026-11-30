@@ -28,7 +28,7 @@ describe('constantes de geometria', () => {
   // "O tabuleiro terá 50x35 posições, e estará centralizado na tela." (17/09/2026)
   // "o campo de batalha aumente, com mais casas, pois vai ocupar a tela inteira" (08/11/2026)
   it('grid 60×44, token 2×2', () => {
-    expect([T.TAB_COLS, T.TAB_ROWS, T.TAB_TOKEN]).toEqual([70, 44, 2]);   // 70 desde 29/11/2026
+    expect([T.TAB_COLS, T.TAB_ROWS, T.TAB_TOKEN]).toEqual([80, 44, 2]);   // 80 desde 30/11/2026
   });
 });
 
@@ -49,11 +49,11 @@ describe('movimentoBase — VB em células', () => {
 describe('posValida — o token 2×2 tem que caber inteiro', () => {
   it('aceita posição interna', () => {
     expect(T.posValida({ x: 0, y: 0 })).toBe(true);
-    expect(T.posValida({ x: 68, y: 42 })).toBe(true);  // 68+2=70, 42+2=44
+    expect(T.posValida({ x: 78, y: 42 })).toBe(true);  // 78+2=80, 42+2=44
   });
   it('recusa quando o token vazaria a borda', () => {
-    expect(T.posValida({ x: 69, y: 42 })).toBe(false); // 69+2=71 > 70
-    expect(T.posValida({ x: 68, y: 43 })).toBe(false); // 43+2=45 > 44
+    expect(T.posValida({ x: 79, y: 42 })).toBe(false); // 79+2=81 > 80
+    expect(T.posValida({ x: 78, y: 43 })).toBe(false); // 43+2=45 > 44
   });
   it('recusa negativo, fracionário, nulo', () => {
     expect(T.posValida({ x: -1, y: 0 })).toBe(false);
@@ -152,7 +152,7 @@ describe('validarMovimento — ordem das guardas', () => {
     expect(T.validarMovimento({ ...base, pos: null }, { x: 13, y: 10 }, []).motivo).toBe('sem_posicao');
   });
   it('destino fora do tabuleiro', () => {
-    expect(T.validarMovimento(base, { x: 69, y: 10 }, []).motivo).toBe('fora_do_tabuleiro');
+    expect(T.validarMovimento(base, { x: 79, y: 10 }, []).motivo).toBe('fora_do_tabuleiro');
   });
   it('mesma célula', () => {
     expect(T.validarMovimento(base, { x: 10, y: 10 }, []).motivo).toBe('mesmo_lugar');
@@ -328,7 +328,7 @@ describe('montarSnapshots semeia o tabuleiro', () => {
   });
 
   it('posição inválida é descartada em vez de entrar torta no snapshot', async () => {
-    const [s] = await montar({ pos: { x: 69, y: 7 } });   // 69+2 = 71 > 70
+    const [s] = await montar({ pos: { x: 79, y: 7 } });   // 79+2 = 81 > 80
     expect(s.pos).toBe(null);
   });
 });

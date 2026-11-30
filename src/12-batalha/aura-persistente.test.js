@@ -51,7 +51,9 @@ describe('a aura viva no tabuleiro', () => {
     const path = await import('node:path');
     const fonte = fs.readFileSync(path.resolve(__dirname, './tabuleiro.jsx'), 'utf8');
     expect(fonte).toMatch(/className: 'batalha-aura-viva'/);
-    expect(fonte).toMatch(/left: \(p\.pos\.x - r\) \* cel, top: \(p\.pos\.y - r\) \* cel/);
+    expect(fonte).toMatch(/const x0 = \(p\.pos\.x - r\) \* cel, y0 = \(p\.pos\.y - r\) \* cel/);
+    // 30/11/2026: o círculo é recortado na borda do campo.
+    expect(fonte).toMatch(/clipPath: `inset\(/);
   });
 });
 

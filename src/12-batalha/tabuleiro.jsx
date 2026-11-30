@@ -53,7 +53,12 @@
    tela toda"). Sem a coluna da iniciativa, a mesa do Mestre ganhou ~1580×1010
    numa 1920×1080 — proporção ~1,56. 70×44 (1,59) enche a largura com a mesma
    casa de antes. Toda posição de 60×44 continua valendo. */
-const TAB_COLS   = 70;      // largura do tabuleiro, em células
+/* 80 COLUNAS (30/11/2026, usuário: "Aumente o tabuleiro de batalha
+   horizontalmente, para ocupar mais a tela"). Com a barra do navegador, a
+   área livre de uma 1920×1080 é ~1610×880 (1,83) e a de uma 1366×768 ~1050×590
+   (1,78): com 70 colunas o campo cabia pela ALTURA e sobrava uma faixa vazia
+   de cada lado. 80×44 (1,82) enche a largura. Posições antigas seguem válidas. */
+const TAB_COLS   = 80;      // largura do tabuleiro, em células
 const TAB_ROWS   = 44;      // altura do tabuleiro, em células
 const TAB_TOKEN  = 2;       // lado do token, em células (2×2)
 const TAB_CELULA = 40;      // px por célula no zoom 1×
@@ -1733,12 +1738,19 @@ function TabuleiroBatalha({
             .map((s) => {
               const r = Number(s.efeito.raio) > 0 ? Number(s.efeito.raio) : 3;
               const lado = (2 * r + TAB_TOKEN) * cel;
+              /* O círculo não passa do tabuleiro (30/11/2026, usuário: "O círculo
+                 da magia não deve passar do tabuleiro"): o que sai do campo é
+                 recortado reto, na borda. */
+              const x0 = (p.pos.x - r) * cel, y0 = (p.pos.y - r) * cel;
+              const corte = [Math.max(0, -y0), Math.max(0, x0 + lado - largura),
+                Math.max(0, y0 + lado - altura), Math.max(0, -x0)];
               return React.createElement('div', {
                 key: 'aura-' + (p.inst_id || p.nome) + '-' + s.id, 'aria-hidden': 'true',
                 'data-aura': s.efeito.magia_key,
                 className: 'batalha-aura-viva' + (s.efeito.hostil === false ? ' is-amiga' : ''),
-                style: { position: 'absolute', left: (p.pos.x - r) * cel, top: (p.pos.y - r) * cel,
-                  width: lado, height: lado, pointerEvents: 'none', zIndex: 0 },
+                style: { position: 'absolute', left: x0, top: y0,
+                  width: lado, height: lado, pointerEvents: 'none', zIndex: 0,
+                  ...(corte.some((v) => v > 0) ? { clipPath: `inset(${corte.map((v) => Math.round(v) + 'px').join(' ')})` } : {}) },
               }, React.createElement('i', null), React.createElement('i', null));
             });
         }),
