@@ -21828,3 +21828,70 @@ html, body,
   #root .menestrel-ui .batalha-aura-viva > i { animation: none; }
   #root .menestrel-ui .batalha-aura-viva > i:last-child { display: none; }
 }
+
+/* ══ O CAMPO MAIOR, E A MESA NO TABLET E NO CELULAR (30/11/2026) ════════════
+   "Aumente o tabuleiro de batalha, para ocupar mais a tela. Melhore a
+   visualização para tablets e celulares." (usuário)
+
+   Na tela larga: a faixa do trilho era 60px para um trilho de ~46, e o campo
+   ainda guardava 10px dos lados e embaixo. Agora o campo começa logo abaixo
+   do trilho e encosta nas bordas (o tabuleiro já guarda a folga do nome).
+
+   Abaixo de 1100px o painel do combatente caía POR CIMA do campo (o campo é
+   absoluto e o painel voltava ao fluxo) e sobrava um vazio embaixo. Agora a
+   mesa vira uma coluna: o campo em cima, com toda a altura que sobra, e o
+   painel como uma gaveta no pé da tela, de altura limitada, que rola. No
+   celular o trilho rola de lado em vez de vazar da janela. */
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mng-page-body,
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-conduzir { inset: 56px 0 0 0; }
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-centro { inset: 0 4px 4px; }
+@media (min-width: 1101px) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-centro { right: 306px; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { top: 0; right: 10px; }
+}
+/* Tablet deitado (721–1100 em paisagem): a tela é larga e baixa — o painel
+   fica DO LADO, mais estreito, e o campo leva a altura inteira. */
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: landscape) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) { overflow: hidden; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-centro { right: 266px; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel {
+    position: absolute; top: 0; right: 8px; width: 252px; margin: 0; max-height: calc(100% - 8px);
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col {
+    position: absolute; left: 8px; top: 0; width: 240px; margin: 0;
+  }
+}
+/* Retrato e celular: o campo em cima, o painel numa gaveta no pé. */
+@media (max-width: 720px), (max-width: 1100px) and (orientation: portrait) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) { overflow: hidden; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa {
+    display: flex; flex-direction: column; gap: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-centro {
+    position: relative; inset: auto; flex: 1 1 auto; min-height: 0; margin: 0 4px;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel {
+    position: relative; inset: auto; width: auto; flex: 0 0 auto; margin: 0 8px;
+    max-height: min(42dvh, 420px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel:empty { display: none; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col {
+    position: relative; inset: auto; width: auto; flex: 0 0 auto; margin: 0 8px; max-height: 30dvh; overflow-y: auto;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col { order: -1; }
+  /* O zoom fica no pé do CAMPO, não da janela — senão cai em cima da gaveta. */
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-zoom { position: absolute; bottom: 8px; }
+}
+@media (max-width: 720px) {
+  /* O trilho rola de lado, de ponta a ponta, sem quebrar nem vazar. */
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho {
+    left: 0; right: 0; transform: none; top: 6px; padding: 0 8px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    display: flex; justify-content: safe center;   /* centra quando cabe; rola do começo quando não */
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho::-webkit-scrollbar { display: none; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho .best-header-acoes {
+    flex-wrap: nowrap; width: max-content; margin: 0 auto;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: 46dvh; }
+}

@@ -1310,7 +1310,14 @@ function TabuleiroBatalha({
      entre os combatentes"). O tamanho sai da casa ENCAIXADA (zoom 1); as
      posições seguem a casa com zoom. Aproximar afasta os avatares e mostra
      o chão entre eles, em vez de só ampliar a mesma cena. */
-  const tamanhoToken = Math.max(14, Math.round(TAB_TOKEN_ESCALA * celEncaixada * 0.95));
+  /* NO TOQUE, O AVATAR TEM TAMANHO DE DEDO (30/11/2026, usuário: "Melhore a
+     visualização para tablets e celulares"). Num celular de 390px a casa
+     encaixada tem ~5px e o avatar caía no piso de 14px — pequeno demais para
+     tocar. Com ponteiro grosso o piso é 26px; o zoom inicial (abaixo) afasta
+     os vizinhos para eles não se encostarem. */
+  const toque = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(pointer: coarse)').matches;
+  const tamanhoToken = Math.max(toque ? 26 : 14, Math.round(TAB_TOKEN_ESCALA * celEncaixada * 0.95));
   // Vão entre vizinhos = TAB_TOKEN × casa × zoom − avatar ⇒ zoom = (vão + avatar) / (TAB_TOKEN × casa).
   const zoomMax = Math.max(TAB_ZOOM_MAX,
     Math.ceil(((TAB_ZOOM_VAO_PX + tamanhoToken) / (TAB_TOKEN * Math.max(1, celEncaixada))) * 10) / 10);
@@ -1318,8 +1325,28 @@ function TabuleiroBatalha({
      avatar diminua no zoom, apenas se distancie") — durou um deploy. O
      tamanho é sempre o da casa encaixada; só as distâncias crescem. */
   const tamanhoNoZoom = tamanhoToken;
+  /* O ZOOM INICIAL NA TELA PEQUENA (30/11/2026): quando o campo inteiro só
+     cabe com casas miúdas, a mesa abre aproximada — o bastante para dois
+     vizinhos (2 casas) não se sobreporem — e o arraste passeia pelo resto.
+     Acompanha a medida da moldura (a primeira pode ser provisória) até quem
+     joga mexer no zoom; daí em diante o zoom é dele. */
+  const zoomTocado = useRef(false);
+  useEffect(() => {
+    if (zoomTocado.current || !encaixado) return;
+    // Só quando o piso do avatar passou do tamanho natural da casa (tela pequena).
+    const natural = Math.round(TAB_TOKEN_ESCALA * celEncaixada * 0.95);
+    const pelaFicha = tamanhoToken > natural ? (tamanhoToken * 1.2) / (TAB_TOKEN * Math.max(1, celEncaixada)) : 1;
+    /* Em pé (celular, tablet em retrato) o campo cabe pela largura e sobra a
+       metade de baixo vazia: abre preenchendo a ALTURA, e o arraste mostra as
+       laterais. "Ocupar mais a tela" (30/11/2026). */
+    const pelaAltura = (caixa.h - FOLGA_Y) / (TAB_ROWS * Math.max(1, celEncaixada));
+    const minimo = Math.max(pelaFicha, pelaAltura > 1.25 ? pelaAltura : 1);
+    setZoom(minimo > 1.05 ? Math.min(zoomMax, Math.floor(minimo * 10) / 10) : 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [encaixado, caixa && caixa.w, caixa && caixa.h]);
   const focoZoom = useRef(null);   // { fx, fy, cx, cy }: o ponto (em casas) que fica sob (cx, cy)
   const zoomPara = (novo, cx, cy) => {
+    zoomTocado.current = true;
     const el = scrollRef.current;
     const z = Math.max(TAB_ZOOM_MIN, Math.min(zoomMax, Math.round(novo * 100) / 100));
     if (z === zoom) return;
