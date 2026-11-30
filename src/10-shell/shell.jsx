@@ -2078,6 +2078,20 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
         setLinhasCruas((prev) => [...prev, row]);
         setNaoLidas((n) => n + 1);
         if (!semSino) tocarSino(); // sino suave — AudioContext já desbloqueado pelo FAB
+        /* A FALA DO COMBATENTE VIRA BALÃO (30/11/2026, usuário: "As falas dos
+           combatentes devem aparecer em um balão no próprio campo de batalha,
+           saindo do seu avatar"). O tabuleiro desenha (12-batalha/tabuleiro.jsx,
+           'menestrel:fala'); o card no pé da tela não sai. O histórico do sino
+           continua com ela. */
+        const metaF = (row.meta && typeof row.meta === 'object') ? row.meta : {};
+        if (metaF.fala && metaF.autor_inst_id) {
+          const m = /“([^”]*)”/.exec(String(row.texto || ''));
+          const frase = metaF.frase || (m ? m[1] : String(row.texto || ''));
+          window.dispatchEvent(new CustomEvent('menestrel:fala', {
+            detail: { instId: metaF.autor_inst_id, texto: frase, gesto: !!metaF.gesto, batalhaId: metaF.batalha_id },
+          }));
+          return;
+        }
         // O card no pé da tela (27/09/2026) — só no modo visível (11/11/2026).
         if (!escondidoRef.current) mostrarCard(msg, liberado);
     }

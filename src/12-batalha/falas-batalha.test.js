@@ -33,3 +33,21 @@ describe('falaDaRodada', () => {
     expect(f.texto).toBe('Lobo rosna e mostra os dentes.');
   });
 });
+
+// 30/11/2026: "As falas dos combatentes devem aparecer em um balão no próprio campo de batalha, saindo do seu avatar."
+describe('a fala vira balão no tabuleiro', () => {
+  it('a fala leva a frase sem o nome, para o balão', () => {
+    const p = { tipo: 'criatura', inst_id: 'cri:1', nome: 'Orc', status: 'ativo', ef: 10, ef_max: 10 };
+    const f = window.falaDaRodada([p], 3, () => 0);
+    expect(f.frase).toBe(window.FALAS_DE_BATALHA.inimigo[0]);
+    expect(f.texto).toContain('Orc');
+  });
+  it('a Central de Mensagens manda a fala para o tabuleiro em vez do card', () => {
+    const fs = require('node:fs'), path = require('node:path');
+    const shell = fs.readFileSync(path.resolve(__dirname, '../10-shell/shell.jsx'), 'utf8');
+    const tab = fs.readFileSync(path.resolve(__dirname, './tabuleiro.jsx'), 'utf8');
+    expect(shell).toMatch(/new CustomEvent\('menestrel:fala'/);
+    expect(tab).toMatch(/addEventListener\('menestrel:fala'/);
+    expect(tab).toMatch(/className: 'batalha-fala'/);
+  });
+});

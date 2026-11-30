@@ -65,6 +65,7 @@ const TAB_CELULA = 40;      // px por célula no zoom 1×
 const TAB_ZOOMS  = [0.15, 0.25, 0.35, 0.5, 0.75, 1, 1.5];
 const TAB_ZOOM_PADRAO = 3;  // índice em TAB_ZOOMS → 0.5
 const TAB_TOKEN_ESCALA = 2; // token renderiza com 2 células de diâmetro
+const FALA_BALAO_MS = 7000;  // o balão da fala do combatente (30/11/2026)
 // Zoom do campo (08/11/2026): sobre a casa encaixada na moldura.
 const TAB_ZOOM_MIN = 1;
 const TAB_ZOOM_MAX = 4;     // piso do teto: o teto real é zoomMax (TabuleiroBatalha)
@@ -1428,6 +1429,26 @@ function TabuleiroBatalha({
      muda por `onSelecionar` — a lista de iniciativa da esquerda também escolhe.
      Clicar na grade ou mover não "fecha" nada: o painel fica. */
   const externo = !!painelEl && typeof onSelecionar === 'function';
+  /* AS FALAS EM BALÃO (30/11/2026, usuário: "As falas dos combatentes devem
+     aparecer em um balão no próprio campo de batalha, saindo do seu
+     avatar"). A Central de Mensagens (10-shell) avisa por 'menestrel:fala'
+     quando a fala chega — já depois da revelação, quando há cortina —, e o
+     balão fica FALA_BALAO_MS sobre o avatar de quem falou. Uma fala por
+     combatente: a nova substitui a dele. */
+  const [falas, setFalas] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    const timers = [];
+    const ouvir = (ev) => {
+      const d = (ev && ev.detail) || {};
+      if (!d.instId || !d.texto) return;
+      const id = String(Date.now()) + Math.random();
+      setFalas((prev) => [...prev.filter((f) => f.instId !== d.instId), { id, instId: d.instId, texto: d.texto, gesto: !!d.gesto }]);
+      timers.push(setTimeout(() => { if (vivo) setFalas((prev) => prev.filter((f) => f.id !== id)); }, FALA_BALAO_MS));
+    };
+    window.addEventListener('menestrel:fala', ouvir);
+    return () => { vivo = false; timers.forEach(clearTimeout); window.removeEventListener('menestrel:fala', ouvir); };
+  }, []);
   // Duas coisas distintas, e essa distinção é o ponto: o menu é um popover
   // que cobre parte do tabuleiro, então enquanto ele está aberto o clique na
   // grade não chega no destino — ele acerta o menu. Por isso abrir o menu NÃO
@@ -2084,7 +2105,31 @@ function TabuleiroBatalha({
           size: tamanhoNoZoom,
           selecionado: e.i === movendo, atual: false, podeSel: false,
           onSelect: () => {},
-        })))
+        }))),
+        /* O balão sai do avatar: em cima dele, ou embaixo quando o avatar está
+           colado no topo do campo. Preso nas laterais para não sair do campo;
+           a ponta continua apontando para o avatar. */
+        falas.map((f) => {
+          const e = noTabuleiro.find((x) => x.p.inst_id === f.instId);
+          if (!e) return null;
+          const cx = (e.p.pos.x + TAB_TOKEN / 2) * cel;
+          // O avatar desenhado passa do tamanho da casa (o anel e o CSS do token): 24px de raio no mínimo.
+          const meio = Math.max(tamanhoNoZoom / 2, 24);
+          const embaixo = (e.p.pos.y + TAB_TOKEN / 2) * cel - meio < 96;
+          const larg = Math.min(260, largura - 16);
+          const esq = Math.max(8, Math.min(largura - 8 - larg, cx - larg / 2));
+          return React.createElement('div', {
+            key: 'fala:' + f.id, role: 'status',
+            className: 'batalha-fala' + (embaixo ? ' is-embaixo' : '') + (f.gesto ? ' is-gesto' : ''),
+            style: {
+              left: esq, width: larg,
+              // Embaixo, passa do nome (que fica sob o avatar); em cima, sobe a própria altura.
+              top: embaixo ? (e.p.pos.y + TAB_TOKEN / 2) * cel + meio + 26 : (e.p.pos.y + TAB_TOKEN / 2) * cel - meio - 12,
+              transform: embaixo ? undefined : 'translateY(-100%)',
+              '--fala-ponta': (cx - esq) + 'px',
+            },
+          }, React.createElement('span', { className: 'batalha-fala-texto' }, f.texto));
+        })
       ),
       /* A rodada (21/11/2026, usuário: "é só informação, então ele deve ficar
          flutuante como o botão de zoom, mas no topo do campo"). Sem rodada, nada. */

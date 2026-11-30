@@ -89,12 +89,13 @@ function falaDaRodada(participantes, rodada, aleatorio = Math.random) {
   if (_ehAnimal(p)) {
     const banco = ferido ? FALAS.animal_ferido : FALAS.animal;
     const frase = banco[Math.floor(aleatorio() * banco.length) % banco.length];
-    return { quem: nome, inst_id: p.inst_id || null, texto: frase.replace('{nome}', nome), gesto: true };
+    const t = frase.replace('{nome}', nome);
+    return { quem: nome, inst_id: p.inst_id || null, texto: t, frase: t, gesto: true };
   }
   const lado = _ladoDaFala(p) === 'aliados' ? 'aliado' : 'inimigo';
   const banco = FALAS[ferido ? lado + '_ferido' : lado];
   const frase = banco[Math.floor(aleatorio() * banco.length) % banco.length];
-  return { quem: nome, inst_id: p.inst_id || null, texto: `${nome}: “${frase}”`, gesto: false };
+  return { quem: nome, inst_id: p.inst_id || null, texto: `${nome}: “${frase}”`, frase, gesto: false };
 }
 
 /* Grava a fala na Central de Mensagens. Fogo e esquece: a fala é tempero,
@@ -107,7 +108,9 @@ function anunciarFalaDaRodada(historiaId, batalhaId, participantes, rodada) {
   if (!sb || typeof sb.rpc !== 'function') return fala;
   Promise.resolve(sb.rpc('registrar_evento_mesa', {
     p_historia_id: historiaId, p_tipo: 'sistema', p_texto: fala.texto,
-    p_meta: { batalha_id: batalhaId, rodada, fala: true, icone: 'ti-message-circle', autor_inst_id: fala.inst_id },
+    // frase e gesto (30/11/2026): o balão no tabuleiro mostra só a frase, sem o nome.
+    p_meta: { batalha_id: batalhaId, rodada, fala: true, icone: 'ti-message-circle', autor_inst_id: fala.inst_id,
+      frase: fala.frase, gesto: !!fala.gesto },
   })).then((r) => { if (r && r.error) console.error('[batalha] fala da rodada falhou:', r.error); }).catch(() => null);
   return fala;
 }
