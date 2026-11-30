@@ -17613,7 +17613,10 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
    dele se ancorava no cartão e aparecia solta no canto (visto na prévia). */
 /* Os menus soltos (mesa, conta) se posicionam sozinhos (fixed/absolute): a
    lâmina não os desloca (16/11/2026). */
-#root .menestrel-ui [data-lamina]:not(#mc-acoes-ficha):not(.mc-ident-menu):not(.mc-usermenu):not(.cdj-tempo-lista):not(.cdj-hora-lista):not(.cdj-local-lista):not(.select-pill-drop) { position: relative; }
+/* A barra de ZOOM do tabuleiro também (30/11/2026, usuário: "Quando eu passo o
+   mouse sob o botão de zoom do tabuleiro, ele some e a tela fica
+   descentralizada"): ela é fixed/absolute, e o `relative` a jogava no fluxo. */
+#root .menestrel-ui [data-lamina]:not(#mc-acoes-ficha):not(.mc-ident-menu):not(.mc-usermenu):not(.cdj-tempo-lista):not(.cdj-hora-lista):not(.cdj-local-lista):not(.select-pill-drop):not(.batalha-zoom) { position: relative; }
 #root .menestrel-ui [data-lamina]::before {
   content: ""; position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
   width: var(--lamina-w, 0px); height: var(--lamina-h, 0px);
