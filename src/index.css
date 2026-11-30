@@ -21920,3 +21920,30 @@ html, body,
   0%, 100% { box-shadow: 0 0 0 rgba(var(--aura), 0); }
   50%      { box-shadow: 0 0 10px rgba(var(--aura), .18); }
 }
+
+/* ══ A FICHA DO CATÁLOGO NUMA PÁGINA SÓ (30/11/2026) ═════════════════════════
+   "Ao abrir uma habilidade no ctrl+k, abre o modal, eu quero que 'descrição',
+   'efeito', 'característica', etc, sejam uma aba só, o trilho superior sai, e
+   teremos 4 colunas ao invés de 3." (usuário) Habilidade, técnica e magia
+   abrem sem trilho (semAbas): as seções uma embaixo da outra, e as
+   características em quatro colunas — duas na tela estreita, uma no celular. */
+/* A especificidade da regra das 3 colunas (.ms-modal.modal-best-detalhe …),
+   mais a classe da ficha única. */
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col { grid-template-columns: minmax(0, 1fr); }
+}
+/* Em quatro colunas o rótulo ao lado do valor não cabe ("A… Armaduras leves"):
+   o rótulo vai em cima e o valor embaixo, como as células do passe. */
+#root .menestrel-ui .modal-ficha-unica .best-lista--2col > .best-stat--linha {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px;
+}
+#root .menestrel-ui .modal-ficha-unica .best-lista--2col > .best-stat--linha > .best-stat-lbl {
+  overflow: visible; white-space: normal; text-overflow: clip;
+}
+#root .menestrel-ui .modal-ficha-unica .best-lista--2col > .best-stat--linha > .best-stat-val { text-align: left; white-space: normal; margin: 0; align-self: flex-start; }
+#root .menestrel-ui .modal-ficha-unica .best-secao + .best-secao,
+#root .menestrel-ui .modal-ficha-unica .best-niveis + .best-secao { margin-top: 24px; }

@@ -2589,7 +2589,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
                           ? new Set(NIVEIS_MAGIA.slice(0, conhecido.magias.get(m.key) || 0))
                           : null;
                         return (
-                        <BestDetalheModal title={m.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao"
+                        <BestDetalheModal title={m.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(m); } }]}>
                           <BestMagiaFicha m={m} lang={lang} niveisPermitidos={niveisPermitidos} />
@@ -2693,7 +2693,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
                   return (
                     <React.Fragment key={h.key}>
                       {isOpen && temDetalhe && (
-                        <BestDetalheModal title={h.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao"
+                        <BestDetalheModal title={h.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(h); } }]}>
                           <BestHabilidadeFicha h={h} lang={lang} />
@@ -2912,7 +2912,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
                   return (
                     <React.Fragment key={t.id || t.key}>
                       {isOpen && (
-                        <BestDetalheModal title={t.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao"
+                        <BestDetalheModal title={t.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(t); } }]}>
                           <BestTecnicaFicha t={t} lang={lang} />
@@ -3074,7 +3074,10 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={m.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={m.custo} />
         {/* Livros que ensinam (22/10/2026), numa linha inteira — no lugar da Exclusividade. */}
-        <BestLinha rotulo={lang === 'en' ? 'Books' : 'Livros'} valor={livros.join(', ')} largo />
+        {/* Sem o Livro do Colégio Elemental (30/11/2026, usuário: "No caso das
+            magias, não precisamos mais do 'livro do colégio elemental'"). */}
+        <BestLinha rotulo={lang === 'en' ? 'Books' : 'Livros'}
+          valor={livros.filter((l) => !/col[ée]gio\s+elemental/i.test(String(l))).join(', ')} largo />
         {/* Tirado do fim da descrição — ver separarItensNecessarios. */}
         {/* Só em Ritual (22/10/2026). */}
         {m.evocacao === 'Ritual' && (

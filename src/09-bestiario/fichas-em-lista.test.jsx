@@ -147,7 +147,8 @@ describe('janelas do catálogo', () => {
     semMiniCard(det);
     await vi.waitFor(() => expect(linhas(det)).toEqual([
       ['Tipo', 'Básica'], ['Classe', 'Feitiço'], ['Evocação', 'Instantânea'], ['Alcance', '30m'],
-      ['Custo', '2'], ['Livros', 'Livro do Mago, Livro Do Colégio Elemental'],
+      // Sem o Livro do Colégio Elemental desde 30/11/2026.
+      ['Custo', '2'], ['Livros', 'Livro do Mago'],
     ]));
     // Numa linha inteira, igual Itens necessários.
     const liv = [...det.querySelectorAll('.best-stat--linha')].find((li) => li.textContent.startsWith('Livros'));
@@ -418,21 +419,20 @@ describe('abas nos modais de detalhe', () => {
   const visivel = (sel) => { const el = document.querySelector(sel); return !!el && !el.closest('[hidden]'); };
 
   // Os níveis moram na Descrição em toda janela de magia (26/09/2026).
-  it('magia: Descrição (com os níveis) e Características; uma de cada vez', async () => {
+  /* 30/11/2026: "'descrição', 'efeito', 'característica', etc, sejam uma aba
+     só, o trilho superior sai, e teremos 4 colunas". */
+  it('magia: Descrição e Características na mesma página, sem trilho', async () => {
     await abrir(window.MagiasList, 'Bola de Fogo');
-    expect(abas()).toEqual(['Descrição', 'Características']);
+    expect(abas()).toEqual([]);
     expect(visivel('.best-secao--descricao')).toBe(true);
-    expect(visivel('.best-secao--lista')).toBe(false);
-    fireEvent.click([...document.querySelectorAll('.best-abas [role="tab"]')][1]);
     expect(visivel('.best-secao--lista')).toBe(true);
-    expect(visivel('.best-secao--descricao')).toBe(false);
-    expect(document.querySelector('.best-abas [aria-selected="true"]').textContent).toBe('Características');
+    expect(document.querySelector('.modal-ficha-unica')).toBeTruthy();
   });
 
   /* Item é página única desde 22/10/2026 ("passe + página única", usuário). */
-  it('técnica ganha abas; item é página única', async () => {
+  it('técnica e item são página única', async () => {
     await abrir(window.TecnicasList, 'Carga de Lança');
-    expect(abas().length).toBeGreaterThan(1);
+    expect(abas()).toEqual([]);
     cleanup();
     await abrir(window.ItensList, 'Adaga');
     expect(abas()).toEqual([]);
