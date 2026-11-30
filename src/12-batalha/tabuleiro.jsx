@@ -972,7 +972,8 @@ function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, 
       className: 'batalha-token-nome',
       style: {
         // Um pouco maior desde 14/09/2026 (era size × 0.26): ~12px no zoom padrão.
-        pointerEvents: 'none', marginTop: 6, textAlign: 'center', maxWidth: size * 2.6, lineHeight: 1.12,
+        // marginTop 12 (era 6): mais longe do avatar (30/11/2026, usuário: "muito colado").
+        pointerEvents: 'none', marginTop: 12, textAlign: 'center', maxWidth: size * 2.6, lineHeight: 1.12,
         fontFamily: 'var(--font-body)', fontSize: Math.max(9, Math.round(size * 0.32)),
         color: 'var(--foreground, #f2e8d5)', textShadow: '0 1px 2px rgba(0,0,0,.85)',
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',

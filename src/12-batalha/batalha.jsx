@@ -9834,6 +9834,22 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
      movimento e o alcance leem; ver tabuleiro.jsx. */
   const [obstaculos, setObstaculos] = useState(Array.isArray(batalha.obstaculos) ? batalha.obstaculos : null);
   if (typeof window.definirObstaculos === 'function') window.definirObstaculos(estado === 'setup' ? [] : obstaculos);
+  /* A BATALHA QUE JÁ CORRIA SEM OBSTÁCULOS (30/11/2026, usuário: "Onde estão os
+     obstáculos do campo de batalha?"): as batalhas iniciadas antes deles nunca
+     passaram pelo sorteio do iniciar(). Na primeira abertura do Mestre com a
+     luta ativa e a coluna NULA (nunca sorteada — [] é "sorteado e vazio"),
+     sorteia longe de quem está no campo e grava. */
+  const sorteouObstaculos = useRef(false);
+  useEffect(() => {
+    if (sorteouObstaculos.current || estado !== 'ativa' || obstaculos != null) return;
+    if (typeof window.gerarObstaculos !== 'function') return;
+    sorteouObstaculos.current = true;
+    const novos = window.gerarObstaculos(participantes);
+    setObstaculos(novos);
+    supabaseClient.from('batalhas').update({ obstaculos: novos }).eq('id', batalha.id)
+      .then(({ error: e }) => { if (e) console.error('[batalha] gravar obstáculos falhou:', e); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado, obstaculos]);
   const [semCortina, setSemCortina] = useState(false);
   /* SÓ A COLUNA AUSENTE DESLIGA (14/11/2026, auditoria item 24). Qualquer erro
      ligava `semCortina` — uma queda de rede no meio da sessão desligava a
