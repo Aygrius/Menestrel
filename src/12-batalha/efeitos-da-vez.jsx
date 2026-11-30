@@ -86,7 +86,20 @@ function participantesNaCortina(participantes, cortina, meus) {
   const livres = new Set((meus || []).filter(Boolean));
   return (participantes || []).map((p) => {
     const ch = chaveFx(p);
-    if (livres.has(ch)) return p;
+    /* O PRÓPRIO TAMBÉM ESPERA A REVELAÇÃO PARA PERDER (30/11/2026, usuário:
+       "As energias, ef, karma, etc, que foram diminuídas só vão ser mostradas
+       após o mestre revelar"). O meu combatente segue vivo na tela (posição,
+       ações, efeitos), mas as energias que DESCERAM desde a vista mostram o
+       valor de antes até o Mestre revelar. O que subiu aparece na hora. */
+    if (livres.has(ch)) {
+      const vm = porChave.get(ch);
+      if (!vm) return p;
+      const out = { ...p };
+      ['ef', 'eh', 'res', 'karma'].forEach((k) => {
+        if (k in vm && Number.isFinite(Number(vm[k])) && Number(vm[k]) > Number(p[k])) out[k] = vm[k];
+      });
+      return out;
+    }
     const v = porChave.get(ch);
     if (!v) return { ...p, oculto_na_cortina: true };
     const out = { ...p };

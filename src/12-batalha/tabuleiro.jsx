@@ -612,6 +612,8 @@ function passoCompleto(p) {
 // Células que o PRÓXIMO movimento pode andar; 0 quando não há movimento.
 function movimentoDisponivel(p) {
   if (!p) return 0;
+  // Preso pelo Prender (30/11/2026): não anda até escapar.
+  if (Array.isArray(p.status_temp) && p.status_temp.some((st) => st && st.efeito && st.efeito.tipo === 'preso')) return 0;
   const n = movimentosFeitos(p);
   if (n >= MOVIMENTOS_POR_RODADA) return 0;
   // Sem mov_rest gravado (snapshot antigo): o passo cheio, pela mesma conta
@@ -1147,8 +1149,10 @@ function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, 
           className: 'batalha-token-ef-nivel', cx: 50, cy: 50, r: 47, pathLength: 100,
           strokeDasharray: pctEf + ' 100', transform: 'rotate(-90 50 50)',
         })),
-      /* O anel da EH, por fora do da EF, no verde da barra de EH. */
-      fracaoEh != null && React.createElement('svg', {
+      /* O anel da EH, por fora do da EF, no verde da barra de EH. Saiu em
+         30/11/2026 (usuário: "Não mostre a barra de karma e barra de eh no
+         avatar, apenas a barra de ef"): o avatar leva só o anel da EF. */
+      false && fracaoEh != null && React.createElement('svg', {
         key: flash && flash.eh ? 'eh-dano-' + flash.n : 'eh',
         className: 'batalha-token-eh' + (flash && flash.eh ? ' is-dano-eh' : '') + (pctEh === 0 ? ' vazia' : ''),
         viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false', 'data-pct': pctEh,
@@ -1159,8 +1163,8 @@ function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, 
           className: 'batalha-token-eh-nivel', cx: 50, cy: 50, r: 47, pathLength: 100,
           strokeDasharray: pctEh + ' 100', transform: 'rotate(-90 50 50)',
         })),
-      /* O anel do Karma, por fora do da EH, no azul da barra de Karma. */
-      fracaoKa != null && React.createElement('svg', {
+      /* O anel do Karma, por fora do da EH — saiu junto (30/11/2026). */
+      false && fracaoKa != null && React.createElement('svg', {
         key: 'ka',
         className: 'batalha-token-ka' + (pctKa === 0 ? ' vazia' : ''),
         viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false', 'data-pct': pctKa,

@@ -58,3 +58,29 @@ describe('o movimento depois de agir, para todos', () => {
     expect(Q(pj({ status: 'desmaiado' }), [])).toBe(false);
   });
 });
+
+// 30/11/2026: 'Criar um botão no alvo chamado "Aproximar"' e "Evocações que chamam outro combatente […] devem ter a aprovação do mestre."
+describe('aproximar e a invocação com aprovação', () => {
+  const base = { status: 'ativo', status_temp: [], pa_max: 1, pa_rest: 1, mov_passo: 5, mov_rest: 5, movimentos_na_rodada: 0 };
+  it('Aproximar leva quem está na vez para mais perto do alvo, numa casa livre', () => {
+    window.definirObstaculos([]);
+    const ator = { ...base, tipo: 'pj', ref_id: 1, inst_id: 'pj:1', pos: { x: 10, y: 10 } };
+    const alvo = { ...base, tipo: 'criatura', ref_id: 2, inst_id: 'cri:2', pos: { x: 18, y: 10 } };
+    const d = window.MotorBatalha.destinoDeAproximar(ator, alvo, [ator, alvo]);
+    const T = window.MotorTabuleiro;
+    expect(T.distanciaEntre({ pos: d }, alvo)).toBeLessThan(T.distanciaEntre(ator, alvo));
+    expect(T.celulaOcupada(d, [ator, alvo], ator)).toBe(false);
+  });
+  it('sem passo ou já encostado, não há Aproximar', () => {
+    const ator = { ...base, tipo: 'pj', ref_id: 1, inst_id: 'pj:1', pos: { x: 10, y: 10 }, movimentos_na_rodada: 2 };
+    const alvo = { ...base, tipo: 'criatura', ref_id: 2, inst_id: 'cri:2', pos: { x: 18, y: 10 } };
+    expect(window.MotorBatalha.destinoDeAproximar(ator, alvo, [ator, alvo])).toBeNull();
+  });
+  it('a invocação de personagem pede aprovação; a da criatura do Mestre, não', () => {
+    const Q = window.MotorBatalha.invocacaoPedeAprovacao;
+    expect(Q({ tipo: 'pj' })).toBe(true);
+    expect(Q({ tipo: 'criatura', dono_pj: 5 })).toBe(true);
+    expect(Q({ tipo: 'criatura', invocado_por: 'pj:64:boot' })).toBe(true);
+    expect(Q({ tipo: 'criatura' })).toBe(false);
+  });
+});

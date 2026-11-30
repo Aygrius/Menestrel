@@ -22170,3 +22170,14 @@ html, body,
 }
 @keyframes batalha-fala-entra { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #root .menestrel-ui .batalha-fala-texto { animation: none; } }
+
+/* ══ OS BOTÕES DO CARD EM PÍLULA (30/11/2026) ═══════════════════════════════
+   "Os botões 'atacar, técnica de combate, etc' devem ter a borda arredondada
+   igual os botões 'aliados, inimigos', padronize no card lateral direito."
+   (usuário) Toda ação com nome do painel da batalha ganha o raio da pílula
+   do lado/perfil (999px). O automático, o lado e o perfil moram num card
+   próprio abaixo (.batalha-card-auto), em coluna. */
+#root .menestrel-ui .batalha-mesa-painel .batalha-acao-nomeada { border-radius: 999px; }
+#root .menestrel-ui .batalha-mesa-painel .batalha-card-auto .batalha-card-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+/* Aproximar (30/11/2026) na largura toda, como o Atacar acima dele. */
+#root .menestrel-ui .batalha-mesa-painel .batalha-card-aproximar { grid-template-columns: 1fr; }

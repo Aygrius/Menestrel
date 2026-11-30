@@ -44,7 +44,11 @@ describe('a cortina', () => {
     const agora = [{ ...lira, atual: true, ef: 3 }, { ...orc, ef: 2, status: 'desmaiado', pos: { x: 5, y: 5 } },
       { tipo: 'criatura', ref_id: 9, inst_id: 'inv:9', nome: 'Enviado' }];
     const vis = MC.participantesNaCortina(agora, c, ['pj:7']);
-    expect(vis[0].ef).toBe(3);
+    // A própria energia que desceu espera a revelação (30/11/2026); o resto é ao vivo.
+    expect(vis[0].ef).toBe(c.vista.find((v) => v.chave === 'pj:7').ef);
+    expect(vis[0].atual).toBe(true);
+    const curado = MC.participantesNaCortina([{ ...lira, ef: 99 }], c, ['pj:7']);
+    expect(curado[0].ef).toBe(99);
     expect(vis[1]).toMatchObject({ ef: 20, status: 'ativo', pos: { x: 5, y: 5 } });
     expect(vis[2].oculto_na_cortina).toBe(true);
   });

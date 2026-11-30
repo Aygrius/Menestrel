@@ -77,7 +77,7 @@ describe('as 7 estão no registro, e a verificação concorda com o texto', () =
     expect(MAP.hipnose.efeitos.map((e) => e.tipo).sort()).toEqual(['dano_por_rodada', 'sem_acoes']);
     expect(MAP.hipnose.efeitos.find((e) => e.tipo === 'dano_por_rodada').valor).toBe(2);
     expect(MAP.prender).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 3, dificuldade: 'facil',
-      efeitos: [{ tipo: 'sem_acoes', valor: true }] });
+      efeitos: [{ tipo: 'preso', valor: true }] });
   });
 });
 
@@ -89,10 +89,18 @@ describe('Ataques Múltiplos — três ataques na rodada', () => {
 });
 
 describe('Hipnose e Prender — o alvo fica sem ações', () => {
-  it('Prender: sem ações por 3 rodadas', () => {
+  /* 30/11/2026: 'Quando um personagem está sob efeito de "prender", ele pode
+     usar a habilidade "escapar", será sua única ação.' */
+  it('Prender: preso por 3 rodadas — não anda, não ataca; Escapar bem-sucedido solta', () => {
     const alvo = M.aplicarEfeitoTecnica(lutador(), NO_BANCO[6], 0);
-    expect(M.statusTemEfeito(alvo, 'sem_acoes')).toBe(true);
+    expect(M.estaPreso(alvo)).toBe(true);
+    expect(M.statusTemEfeito(alvo, 'sem_acoes')).toBe(false);
     expect(alvo.status_temp[0].rodadas_rest).toBe(3);
+    expect(M.podeAtacarAgora(alvo)).toBe(false);
+    expect(window.MotorTabuleiro.movimentoDisponivel({ ...alvo, mov_rest: 5 })).toBe(0);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', false))).toBe(true);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Furtividade', true))).toBe(true);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', true))).toBe(false);
   });
 
   it('Hipnose: sem ações E 2 de dano na EF a cada virada', () => {

@@ -5148,8 +5148,16 @@ function statusTemEfeito(p, tipo) {
    Intimidar tiram só o ATAQUE, Leitura de Batalha tira só as TÉCNICAS.
    Nenhum dos dois é `sem_acoes` (que tira tudo e faz o turno passar sozinho
    — esse é da Falha Crítica). */
-function podeAtacarAgora(p)      { return !statusTemEfeito(p, 'sem_atacar'); }
-function podeUsarTecnicaAgora(p) { return !statusTemEfeito(p, 'sem_tecnicas'); }
+function podeAtacarAgora(p)      { return !statusTemEfeito(p, 'sem_atacar') && !estaPreso(p); }
+function podeUsarTecnicaAgora(p) { return !statusTemEfeito(p, 'sem_tecnicas') && !estaPreso(p); }
+/* Preso (Prender, 30/11/2026): a única ação é o teste de Escapar. */
+function estaPreso(p) { return statusTemEfeito(p, 'preso'); }
+const ehHabilidadeEscapar = (h) => /^escapar$/i.test(String((h && (h.nome || h.key)) || '').trim());
+// O que o teste de Escapar faz no preso: passou, solta (tira o status do Prender).
+function soltarSeEscapou(p, nomeHab, passou) {
+  if (!p || !passou || !estaPreso(p) || !/^escapar$/i.test(String(nomeHab || '').trim())) return p;
+  return { ...p, status_temp: (p.status_temp || []).filter((st) => !(st.efeito && st.efeito.tipo === 'preso')) };
+}
 /* ══ MODO AUTOMÁTICO (08/11/2026) ═══════════════════════════════════════════
    Usuário: "Crie um 'modo automático' para o personagem durante a batalha."
    Decisões dele (08/11/2026): escolhe entre arma, magia e técnica; o sistema
@@ -5266,6 +5274,25 @@ function destinoDeRecuo(ator, lista, { alvo = null, alcance = null } = {}) {
     }
   }
   return melhor && melhor.d > agora ? melhor.c : null;
+}
+/* APROXIMAR (30/11/2026, usuário: 'Criar um botão no alvo chamado
+   "Aproximar", e se selecionado, gasta a movimentação e se aproxima do alvo
+   automaticamente'). A casa do passo de quem está na vez que mais encosta no
+   alvo: a reta (destinoAlcancavel) ou, com alguém no caminho, a casa livre
+   mais perto (destinoMaisPerto). Null quando já está encostado, não tem passo
+   ou um dos dois está fora do tabuleiro. O movimento é o de sempre
+   (moverNoTabuleiro): o 1º da rodada é grátis, o 2º custa 1 PA. */
+function destinoDeAproximar(ator, alvo, lista) {
+  const T = (typeof window !== 'undefined' && window.MotorTabuleiro) || {};
+  if (!ator || !alvo || mesmoParticipante(ator, alvo) || !T.posValida || !T.distanciaEntre) return null;
+  if (!T.posValida(ator.pos) || !T.posValida(alvo.pos)) return null;
+  if (typeof minionPresoAoLider === 'function' && minionPresoAoLider(ator, lista)) return null;
+  const passo = T.movimentoDisponivel ? T.movimentoDisponivel(ator) : 0;
+  if (!(passo > 0)) return null;
+  const d = T.distanciaEntre(ator, alvo);
+  if (d == null || d <= 0) return null;
+  return (T.destinoAlcancavel && T.destinoAlcancavel(ator, alvo.pos, lista, passo))
+    || (T.destinoMaisPerto ? T.destinoMaisPerto(ator, alvo.pos, lista, passo) : null);
 }
 /* Atacou e ainda pode se afastar? Segura a vez no último PA (ver os pontos
    de fim de vez) até a criatura recuar. */
@@ -5415,6 +5442,8 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   if (!temAcaoRestante(ator) || ator.status !== 'ativo' || statusTemEfeito(ator, 'sem_acoes')) {
     return { tipo: 'passar', motivo: 'sem_acoes' };
   }
+  // Preso (30/11/2026): o automático não testa Escapar; a vez passa.
+  if (estaPreso(ator)) return { tipo: 'passar', motivo: 'preso' };
   const lista = participantes || [];
   // A evocação pronta manda: o painel abre nela e no alvo da largada.
   if (typeof evocacaoPronta === 'function' && evocacaoPronta(ator)) {
@@ -7566,6 +7595,12 @@ function pedidoDeInvocacao(inv, magia, nivel) {
   if (inv.sintetico) return texto ? { ...base, sintetico: inv.sintetico, texto } : null;
   return null;
 }
+/* Quem precisa da aprovação do Mestre para trazer um ser à batalha
+   (30/11/2026): o personagem e o que é dele (animal, invocado de PJ). A
+   criatura do Mestre já é decisão dele. */
+function invocacaoPedeAprovacao(conj) {
+  return !!conj && (conj.tipo === 'pj' || conj.dono_pj != null || /^pj:/.test(String(conj.invocado_por || '')));
+}
 // O texto do nível lançado; sem ele, o do maior nível escrito abaixo.
 function textoDoNivelDaMagia(magia, nivel) {
   if (!magia) return '';
@@ -9251,6 +9286,12 @@ function BotoesDoTurno({ ator, catalogos, isEn, tb, travado, motivoTravado, onAc
       : itemJaUsado(ator) ? (isEn ? 'Already used an item this round.' : 'Já usou um item nesta rodada.') : null,
     habilidade: null,
   };
+  // Preso (30/11/2026): tudo apagado menos a Habilidade, que abre só o Escapar.
+  const preso = estaPreso(ator);
+  if (preso) {
+    const msgPreso = isEn ? 'Held: the only action is to try to Escape.' : 'Preso: a única ação é tentar Escapar.';
+    ['arma', 'magia', 'tecnica_teste', 'item'].forEach((k) => { motivoDe[k] = msgPreso; });
+  }
   const ACOES = [
     ...(pessoal ? [] : [['arma', 'ti-sword']]), ['magia', 'ti-sparkles'],
     ['tecnica_teste', 'ti-bolt'], ['habilidade', 'ti-icosahedron'], ['item', 'ti-flask'],
@@ -9276,8 +9317,8 @@ function BotoesDoTurno({ ator, catalogos, isEn, tb, travado, motivoTravado, onAc
         );
       })}
       <BotaoAcaoMenu icone="ti-walk" comRotulo extraClasse="batalha-turno-mover"
-        rotulo={rotMover} disabled={!mover} onClick={mover || undefined}
-        motivo={!mover ? (isEn ? 'No movement left.' : 'Sem movimento sobrando.') : null}
+        rotulo={rotMover} disabled={!mover || preso} onClick={(!preso && mover) || undefined}
+        motivo={preso ? (isEn ? 'Held: cannot move.' : 'Preso: não pode se mover.') : !mover ? (isEn ? 'No movement left.' : 'Sem movimento sobrando.') : null}
         abrirTip={abrirTip} fecharTip={fecharTip} />
       <BotaoAcaoMenu icone="ti-check" variante="primary" comRotulo extraClasse="batalha-acao-encerrar"
         rotulo={isEn ? 'End turn' : 'Encerrar a vez'}
@@ -10274,6 +10315,37 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     }
     return novos;
   };
+  // Põe em campo o que o pedido chama (bestiário ou ficha sintética) e fecha o pedido.
+  const materializarInvocacao = async (conj, pend) => {
+    let novos = [], motivo = null;
+    try {
+      if (pend.criatura) {
+        const { data } = await supabaseClient.from('criaturas').select('id, nome').eq('nome', pend.criatura).limit(1);
+        const cri = data && data[0];
+        if (cri) novos = await invocadosDoBestiario(conj, [{ id: cri.id, nome: cri.nome, qtd: 1 }], 'celestial');
+        else motivo = `mas ${pend.criatura} não está no bestiário`;
+      } else if (pend.sintetico) {
+        const ficha = fichaSintetica(pend, conj, catalogos);
+        if (ficha) novos = [participanteInvocado(snapshotSintetico(ficha, conj), conj, participantes, 'desfaz')];
+        else motivo = 'mas o texto do nível não diz como é o ser';
+      }
+    } catch (e) {
+      console.error('[batalha] invocação falhou:', e);
+      motivo = 'mas a invocação falhou';
+    }
+    concluirInvocacao(conj.inst_id, pend, novos, motivo);
+  };
+  // A invocação à espera da aprovação do Mestre: { conjInstId, pend } (30/11/2026).
+  const [aprovarInvocacao, setAprovarInvocacao] = useState(null);
+  const decidirInvocacao = (aprova) => {
+    const e = aprovarInvocacao;
+    setAprovarInvocacao(null);
+    if (!e) return;
+    const conj = participantes.find((q) => q && q.inst_id === e.conjInstId);
+    if (!conj) return;
+    if (aprova) materializarInvocacao(conj, e.pend);
+    else concluirInvocacao(conj.inst_id, e.pend, [], 'mas o Mestre não aprovou a invocação');
+  };
   useEffect(() => {
     if (estado !== 'ativa' || salvando || !catalogos) return undefined;
     const idx = participantes.findIndex((p) => p && p.invocacao_pendente);
@@ -10293,25 +10365,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       && (p.invocacao_id === pend.id || (p.invocacao_magia === pend.magia_key && p.invocacao_rodada === rodada)));
     if (jaVeio) { concluirInvocacao(conj.inst_id, pend, [], null, true); return undefined; }
     if (pend.escolha) { setEscolhaInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
-    (async () => {
-      let novos = [], motivo = null;
-      try {
-        if (pend.criatura) {
-          const { data } = await supabaseClient.from('criaturas').select('id, nome').eq('nome', pend.criatura).limit(1);
-          const cri = data && data[0];
-          if (cri) novos = await invocadosDoBestiario(conj, [{ id: cri.id, nome: cri.nome, qtd: 1 }], 'celestial');
-          else motivo = `mas ${pend.criatura} não está no bestiário`;
-        } else if (pend.sintetico) {
-          const ficha = fichaSintetica(pend, conj, catalogos);
-          if (ficha) novos = [participanteInvocado(snapshotSintetico(ficha, conj), conj, participantes, 'desfaz')];
-          else motivo = 'mas o texto do nível não diz como é o ser';
-        }
-      } catch (e) {
-        console.error('[batalha] invocação falhou:', e);
-        motivo = 'mas a invocação falhou';
-      }
-      concluirInvocacao(conj.inst_id, pend, novos, motivo);
-    })();
+    /* A APROVAÇÃO DO MESTRE (30/11/2026, usuário: "Evocações que chamam outro
+       combatente, tipo enviado, elemental, etc, devem ter a aprovação do mestre").
+       O pedido de um personagem (ou do animal dele) espera a janela do Mestre;
+       a criatura do próprio Mestre chega direto. */
+    if (invocacaoPedeAprovacao(conj)) { setAprovarInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
+    materializarInvocacao(conj, pend);
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [participantes, estado, salvando, !!catalogos]);
@@ -11036,6 +11095,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Magia "para o próximo teste" (Avaliação, Faro…) some depois dele.
     if (tipo_teste === 'habilidade') {
       next[testIdx] = consumirDificuldadeDoTeste(next[testIdx], { nome: payload.nome, grupo: payload.grupo });
+      // Escapar do Prender (30/11/2026): passou na dificuldade média, solta.
+      next[testIdx] = soltarSeEscapou(next[testIdx], payload.nome,
+        payload.passou != null ? payload.passou : !!(payload.resultado && payload.resultado.q >= D20_QUALIDADE_MINIMA.medio));
     }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
@@ -12600,57 +12662,19 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                     </div>
                   );
                 })()}
-                {/* MODO AUTOMÁTICO (08/11/2026): só o Mestre liga e desliga, em
-                    qualquer combatente. Ligado, a mesa joga a vez dele sozinha
-                    (decidirJogadaAutomatica) e rola o dado. */}
-                {estado === 'ativa' && !ehReforco(p) && (
-                  <div className="batalha-card-botoes batalha-auto-linha">
-                    <BotaoAcaoMenu icone="ti-robot" comRotulo
-                      extraClasse={'batalha-auto' + (p.auto ? ' is-ligado' : '')}
-                      rotulo={p.auto ? (isEn ? 'Automatic: on' : 'Automático ligado') : (isEn ? 'Automatic mode' : 'Modo automático')}
-                      disabled={salvando} onClick={() => alternarAuto(i)}
-                      abrirTip={abrirTip} fecharTip={fecharTip} />
-                    {/* De que lado ele luta no automático (08/11/2026): o Mestre
-                        põe um inimigo com os aliados para os inimigos se atacarem. */}
-                    {p.auto && (
-                      <div className="nb-paginas batalha-auto-lado" role="radiogroup"
-                        aria-label={isEn ? 'Side' : 'Lado'}>
-                        {[['aliados', 'ti-shield', isEn ? 'Allies' : 'Aliados'], ['inimigos', 'ti-skull', isEn ? 'Enemies' : 'Inimigos']].map(([v, ic, rot]) => {
-                          const on = ladoNaBatalha(p) === v;
-                          return (
-                            <button key={v} type="button" role="radio" aria-checked={on} data-lado={v}
-                              className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
-                              onClick={() => { if (!on) definirLado(i, v); }}>
-                              <i className={'ti ' + ic} aria-hidden="true" />
-                              <span className="nb-pagina-nome">{rot}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {/* COMO ELE LUTA (18/11/2026): o perfil do automático. Vem
-                        do bestiário; o Mestre troca aqui. Ver perfilAutoDe. */}
-                    {p.auto && (
-                      <div className="nb-paginas batalha-auto-lado batalha-auto-perfil" role="radiogroup"
-                        aria-label={isEn ? 'Profile' : 'Perfil'}>
-                        {PERFIS_AUTO.map((v) => {
-                          const on = perfilAutoDe(p.perfil_auto) === v;
-                          return (
-                            <button key={v} type="button" role="radio" aria-checked={on} data-perfil={v}
-                              className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
-                              aria-label={rotuloPerfilAuto(v, isEn)}
-                              onMouseEnter={(e) => abrirTip(e, rotuloPerfilAuto(v, isEn))} onMouseLeave={fecharTip}
-                              onClick={() => { fecharTip(); if (!on) definirPerfilAuto(i, v); }}>
-                              {/* Só o ícone (30/11/2026, usuário: "Não quero texto no
-                                  comportamento, apenas ícone"); o nome no balão. */}
-                              <i className={'ti ' + PERFIL_AUTO_ICONE[v]} aria-hidden="true" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {/* APROXIMAR (30/11/2026): quem está na vez anda até este alvo. */}
+                {estado === 'ativa' && current && !p.atual && !aguardandoRevelar && p.status !== 'morto' && (() => {
+                  const destino = destinoDeAproximar(current, p, participantes);
+                  if (!destino) return null;
+                  const idxAtor = participantes.findIndex((q) => mesmoParticipante(q, current));
+                  return (
+                    <div className="batalha-card-botoes batalha-card-aproximar">
+                      <BotaoAcaoMenu icone="ti-walk" comRotulo rotulo={isEn ? 'Approach' : 'Aproximar'}
+                        disabled={salvando || rolagemPendente} onClick={() => { fecharTip(); moverNoTabuleiro(current, idxAtor, destino); }}
+                        abrirTip={abrirTip} fecharTip={fecharTip} />
+                    </div>
+                  );
+                })()}
                 {/* SAQUEAR (25/09/2026): criatura morta ou desmaiada, e o PJ da vez
                     encostado nela — só ele saqueia (saqueadoresDe já filtra). */}
                 {estado === 'ativa' && p.tipo === 'criatura' && catalogos
@@ -12661,6 +12685,62 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       abrirTip={abrirTip} fecharTip={fecharTip} />
                   </div>
                 )}
+              </div>
+
+              {/* O AUTOMÁTICO NUM CARD PRÓPRIO (30/11/2026, usuário: "Os botões
+                  'Automático, aliados, etc' ficam em um card separado abaixo"). */}
+              <div className="batalha-menu-acoes batalha-card-barra batalha-card-auto">
+                  {/* MODO AUTOMÁTICO (08/11/2026): só o Mestre liga e desliga, em
+                      qualquer combatente. Ligado, a mesa joga a vez dele sozinha
+                      (decidirJogadaAutomatica) e rola o dado. */}
+                  {estado === 'ativa' && !ehReforco(p) && (
+                    <div className="batalha-card-botoes batalha-auto-linha">
+                      <BotaoAcaoMenu icone="ti-robot" comRotulo
+                        extraClasse={'batalha-auto' + (p.auto ? ' is-ligado' : '')}
+                        rotulo={p.auto ? (isEn ? 'Automatic: on' : 'Automático ligado') : (isEn ? 'Automatic mode' : 'Modo automático')}
+                        disabled={salvando} onClick={() => alternarAuto(i)}
+                        abrirTip={abrirTip} fecharTip={fecharTip} />
+                      {/* De que lado ele luta no automático (08/11/2026): o Mestre
+                          põe um inimigo com os aliados para os inimigos se atacarem. */}
+                      {p.auto && (
+                        <div className="nb-paginas batalha-auto-lado" role="radiogroup"
+                          aria-label={isEn ? 'Side' : 'Lado'}>
+                          {[['aliados', 'ti-shield', isEn ? 'Allies' : 'Aliados'], ['inimigos', 'ti-skull', isEn ? 'Enemies' : 'Inimigos']].map(([v, ic, rot]) => {
+                            const on = ladoNaBatalha(p) === v;
+                            return (
+                              <button key={v} type="button" role="radio" aria-checked={on} data-lado={v}
+                                className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
+                                onClick={() => { if (!on) definirLado(i, v); }}>
+                                <i className={'ti ' + ic} aria-hidden="true" />
+                                <span className="nb-pagina-nome">{rot}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {/* COMO ELE LUTA (18/11/2026): o perfil do automático. Vem
+                          do bestiário; o Mestre troca aqui. Ver perfilAutoDe. */}
+                      {p.auto && (
+                        <div className="nb-paginas batalha-auto-lado batalha-auto-perfil" role="radiogroup"
+                          aria-label={isEn ? 'Profile' : 'Perfil'}>
+                          {PERFIS_AUTO.map((v) => {
+                            const on = perfilAutoDe(p.perfil_auto) === v;
+                            return (
+                              <button key={v} type="button" role="radio" aria-checked={on} data-perfil={v}
+                                className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
+                                aria-label={rotuloPerfilAuto(v, isEn)}
+                                onMouseEnter={(e) => abrirTip(e, rotuloPerfilAuto(v, isEn))} onMouseLeave={fecharTip}
+                                onClick={() => { fecharTip(); if (!on) definirPerfilAuto(i, v); }}>
+                                {/* Só o ícone (30/11/2026, usuário: "Não quero texto no
+                                    comportamento, apenas ícone"); o nome no balão. */}
+                                <i className={'ti ' + PERFIL_AUTO_ICONE[v]} aria-hidden="true" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
 
               {/* O resumo da última rodada dele, abaixo do último botão (11/11/2026). */}
@@ -12824,6 +12904,25 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       <window.EfeitosDaVez batalhaId={batalha.id} cortina={semCortina ? null : cortina} log={log} isEn={isEn}
         seguraCards={false} />
     )}
+    {/* A invocação de um personagem espera o Mestre (30/11/2026). */}
+    {aprovarInvocacao && (() => {
+      const conjA = participantes.find((q) => q && q.inst_id === aprovarInvocacao.conjInstId) || {};
+      const pendA = aprovarInvocacao.pend || {};
+      const quem = pendA.criatura || (isEn ? 'a summoned being' : 'um ser invocado');
+      return (
+        <ModalShell lang={lang} size="sm" extraClass="modal-aprovar-invocacao"
+          title={<><i className="ti ti-feather" aria-hidden="true" /> {pendA.magia_nome}</>}
+          onClose={() => decidirInvocacao(false)} onCancel={() => decidirInvocacao(false)}
+          cancelLabel={isEn ? 'Refuse' : 'Recusar'}
+          onConfirm={() => decidirInvocacao(true)} confirmLabel={isEn ? 'Approve' : 'Aprovar'}>
+          <p className="batalha-modal-nota">
+            {isEn
+              ? `${conjA.nome || ''} cast ${pendA.magia_nome} (level ${pendA.nivel}) and calls ${quem} into the battle.`
+              : `${conjA.nome || ''} lançou ${pendA.magia_nome} (nível ${pendA.nivel}) e chama ${quem} para a batalha.`}
+          </p>
+        </ModalShell>
+      );
+    })()}
     {/* Convocação Animal (09/11/2026): o Mestre escolhe quem atende. */}
     {escolhaInvocacao && (
       <ConvocacaoModal pend={escolhaInvocacao.pend} lang={lang}
@@ -13686,7 +13785,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
       ? calcularFicha(pj, catalogos.catalogoBySlug, (ator && ator.condicoes) || pj.estado_atual?.condicoes, undefined, ator && ator.subraca) : null;
   }, [isPJ, pj, catalogos, ator]);
   const atributosFicha = (ficha && ficha.atributos) || {};
-  const habilidadesAtor = useMemo(() => {
+  const habilidadesAtorTodas = useMemo(() => {
     // Criatura (13/09/2026): nível = estágio, total = nível + ajuste.
     if (ator && ator.tipo === 'criatura') return habilidadesDeCriatura(ator, catalogos);
     if (!isPJ || !pj || !pj.habilidades) return [];
@@ -13713,6 +13812,9 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     });
     return lista.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
   }, [isPJ, pj, catalogos, atributosFicha, ator]);
+  // Preso (30/11/2026): a aba Habilidade oferece só o Escapar.
+  const habilidadesAtor = useMemo(() => (estaPreso(ator)
+    ? habilidadesAtorTodas.filter(ehHabilidadeEscapar) : habilidadesAtorTodas), [habilidadesAtorTodas, ator]);
 
   const semHab = habilidadesAtor.length === 0;
   const semTecTeste = tecnicas.length === 0;   // tecnicas (todas do ator) já existe abaixo
@@ -16613,6 +16715,9 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Magia "para o próximo teste" some depois dele — espelha aplicarTeste.
     if (tipo_teste === 'habilidade') {
       next[idx] = consumirDificuldadeDoTeste(next[idx], { nome: payload.nome, grupo: payload.grupo });
+      // Escapar do Prender (30/11/2026) — a mesma regra da mesa do Mestre.
+      next[idx] = soltarSeEscapou(next[idx], payload.nome,
+        payload.passou != null ? payload.passou : !!(payload.resultado && payload.resultado.q >= D20_QUALIDADE_MINIMA.medio));
     }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
@@ -17336,7 +17441,9 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                             const temTecnica = podeAtacar && tecnicasDoAtor(meuParticipante, catalogos).length > 0
                               && podeUsarTecnicaAgora(meuParticipante);
                             const podeConduzir = !!mover && conducaoDisponivel(p, meuParticipante) > 0;
-                            if (!temArma && !temMagia && !temTecnica && !podeConduzir) return null;
+                            // Aproximar (30/11/2026): anda até este alvo com o passo da rodada.
+                            const destAprox = podeAgir && !aguardandoRevelar ? destinoDeAproximar(meuParticipante, p, participantes) : null;
+                            if (!temArma && !temMagia && !temTecnica && !podeConduzir && !destAprox) return null;
                             const bloqueado = salvando || rolagemPendente || !temAcaoRestante(meuParticipante);
                             return (
                               <div className="batalha-menu-acoes batalha-card-barra">
@@ -17360,6 +17467,12 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                                     <BotaoAcaoMenu icone="ti-arrows-move" comRotulo
                                       rotulo={tb.conduzir || (isEn ? 'Lead' : 'Conduzir')}
                                       disabled={salvando || rolagemPendente} onClick={mover}
+                                      abrirTip={abrirTip} fecharTip={fecharTip} />
+                                  )}
+                                  {destAprox && (
+                                    <BotaoAcaoMenu icone="ti-walk" comRotulo rotulo={isEn ? 'Approach' : 'Aproximar'}
+                                      disabled={salvando || rolagemPendente}
+                                      onClick={() => { fecharTip(); moverNoTabuleiroJogador(meuParticipante, participantes.findIndex((q) => mesmoParticipante(q, meuParticipante)), destAprox); }}
                                       abrirTip={abrirTip} fecharTip={fecharTip} />
                                   )}
                                 </div>
@@ -17491,7 +17604,7 @@ function tBat(lang) {
 }
 
 Object.assign(window, {
-  BatalhasHistoriaView, BatalhaJogadorView, BatalhaPreparoJogador,
+  BatalhasHistoriaView, BatalhaJogadorView, BatalhaPreparoJogador, ConduzirBatalhaView,
   // O retrato da criatura no tabuleiro (29/11/2026).
   fotoDoCombatente,
   // A lista de Configurações do trilho da batalha (30/11/2026).
@@ -17665,7 +17778,7 @@ Object.assign(window, {
     FALHA_CRITICA_TABELA, FC_EFEITOS, aplicarFalhaCritica,
     FC_AUTODANO_FATOR, danoAutoinfligido, interpolarFalhaCritica,
     somaEfeitosStatus, statusTemEfeito, somaModAtaque, modsDoGolpe, temDesmaioEf, desmaioPorDanoNaEf, DESMAIO_EF_RODADAS, consumirEvitaGolpe, consumirModDano, consumirEfeitosDoGolpe, dispararAoAcertarEf, vbEfetivo, aplicarVentoNosPjs, definirVentoDaBatalha,
-    podeSaquear, saqueadoresDe, anotarSaque, textoSaque,
+    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou,
     decrementarStatusTemp, ordenarIniciativaEfetiva,
     // Task 6a (Fase 2): bloqueios de turno puros — sem_atacar tira só a aba
     // Arma, sem_tecnicas tira só a aba Técnica. Nenhum dos dois é sem_acoes.

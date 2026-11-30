@@ -354,9 +354,14 @@ const TECNICA_EFEITO_MAP = {
                       dificuldade: 'medio',
                       efeitos: [{ tipo: 'sem_acoes', valor: true },
                                 { tipo: 'dano_por_rodada', valor: 2 }] },
+  /* PRESO (30/11/2026, usuário: 'Quando um personagem está sob efeito de
+     "prender", ele pode usar a habilidade "escapar", será sua única ação').
+     Era sem_acoes (a vez passava sozinha). Agora a vez espera: não anda, não
+     ataca, não usa técnica, magia nem item — só o teste de Escapar, que solta
+     quem passa (dificuldade média). */
   prender:            { modo: 'teste', alvo: 'inimigo', rodadas: 3, icone: '🪢',
                       dificuldade: 'facil',
-                      efeitos: [{ tipo: 'sem_acoes', valor: true }] },
+                      efeitos: [{ tipo: 'preso', valor: true }] },
 };
 
 /* ── As que seguem FORA, e por quê ─────────────────────────────────

@@ -66,6 +66,8 @@ const TIPOS_VALIDOS = [
   // 15/09/2026: técnicas de criatura — Hipnose e Prender tiram as ações; os
   // Botes aplicam no alvo quando o golpe chega à EF.
   'sem_acoes', 'ao_acertar_ef',
+  // 30/11/2026: Prender deixa PRESO — a única ação é o teste de Escapar.
+  'preso',
 ];
 // Os que multiplicam o total da técnica (totalTecnica × sinal). O resto é
 // valor fixo (dano_pct 25) ou flag liga/desliga (ignora_eh true).
