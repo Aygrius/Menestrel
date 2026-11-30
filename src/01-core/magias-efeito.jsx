@@ -232,7 +232,12 @@ function lerNivel(magia, nivel) {
   /* POR FRAGMENTO (29/11/2026, usuário: "A magia 'Meteoros' causa dano a cada
      fragmento, porque o dano não está sendo multiplicado?"). "Cada fragmento
      causa 12": o dano do texto é de UM; quantos são diz a descrição. */
-  if (/\bcada\s+fragmento\b/i.test(txt)) out.fragmentos = fragmentosDaMagia(magia);
+  /* Os DARDOS também (29/11/2026, usuário: "O evocador escolhe se os dardos
+     atingem 1 único alvo, ou 3 alvos"): "Cada dardo causa 8" e a descrição
+     diz "três dardos" — repartidos entre os alvos escolhidos, como os
+     fragmentos. O Raio Elétrico ("Cada raio") não diz quantos: fica 1 por alvo. */
+  const mUni = /\bcada\s+(fragmento|dardo|raio)\b/i.exec(txt);
+  if (mUni) out.fragmentos = fragmentosDaMagia(magia, mUni[1].toLowerCase() + 's');
 
   const escrever = (campo, valor) => {
     if (out[campo] !== undefined && out[campo] !== valor) {
@@ -311,8 +316,9 @@ function lerNivel(magia, nivel) {
 
 /* Quantos fragmentos a descrição promete ("arremessa cinco fragmentos"). */
 const _NUM_POR_EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
-function fragmentosDaMagia(magia) {
-  const m = /\b(\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez)\s+fragmentos\b/i.exec(String((magia && magia.descricao) || ''));
+function fragmentosDaMagia(magia, plural = 'fragmentos') {
+  const re = new RegExp('\\b(\\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez)\\s+' + plural + '\\b', 'i');
+  const m = re.exec(String((magia && magia.descricao) || ''));
   if (!m) return 1;
   const w = m[1].toLowerCase();
   return Number(w) || _NUM_POR_EXTENSO[w] || 1;

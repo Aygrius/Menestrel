@@ -31,3 +31,22 @@ describe('os fragmentos repartidos entre os alvos', () => {
     expect(F({}, 3)).toEqual([1, 1, 1]);
   });
 });
+
+// 29/11/2026: "O evocador escolhe se os dardos atingem 1 único alvo, ou 3 alvos."
+describe('os dardos se repartem como os fragmentos', () => {
+  const GELO = { key: 'dardos_de_gelo', descricao: 'Você cria três dardos de gelo no ar que podem ser arremessados em até três alvos escolhidos.',
+    nivel_1: 'Cada dardo causa 4 de dano elemental água.' };
+  const RAIO = { key: 'raio_eletrico', descricao: 'pode lançá-la contra até dois alvos a sua escolha.',
+    nivel_1: 'Cada raio causa 12 de dano elemental de ar.' };
+  it('três dardos; o raio sem número fica 1 por alvo', () => {
+    expect(window.efeitosNoNivel(GELO, 1)).toEqual({ dano: 4, fragmentos: 3 });
+    expect(window.efeitosNoNivel(RAIO, 1)).toEqual({ dano: 12, fragmentos: 1 });
+  });
+  it('um alvo leva os três; três alvos, um cada', async () => {
+    await import('../12-batalha/batalha.jsx');
+    const F = window.MotorBatalha.fragmentosPorAlvo;
+    expect(F({ fragmentos: 3 }, 1)).toEqual([3]);
+    expect(F({ fragmentos: 3 }, 2)).toEqual([2, 1]);
+    expect(F({ fragmentos: 3 }, 3)).toEqual([1, 1, 1]);
+  });
+});
