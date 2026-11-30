@@ -17378,8 +17378,10 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     <DadosReaisCtx.Provider value={!!batalha.dados_reais}>
     <div className="menestrel-ui fp-page batalha-jog-root">
       <div className="fp-card batalha-mng-page batalha-jog-card">
-        {/* Modo Treino: aviso fixo no canto direito inferior (21/11/2026). */}
-        {batalha.treinamento && (
+        {/* Modo Treino: aviso fixo no canto direito inferior (21/11/2026). Saiu
+            da tela do jogador em 30/11/2026 (usuário: 'Não mostre "modo treino",
+            e "claro" para o jogador'). */}
+        {false && batalha.treinamento && (
           <span className="batalha-treino-selo" role="status">
             <i className="ti ti-school" aria-hidden="true" />
             {isEn ? 'Training mode' : 'Modo Treino'}
@@ -17397,12 +17399,13 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
               <i className="ti ti-bell" aria-hidden="true" />
               <span className="mc-acao-rotulo">{isEn ? 'Notifications' : 'Notificações'}</span>
             </button>
-            {/* A luz é do Mestre: aqui só se lê (o nome e, no balão, a penalidade). */}
-            <span className={'mc-acao is-leitura visib-' + visibilidade}
+            {/* A luz é do Mestre: aqui só se lê (o nome e, no balão, a penalidade).
+                Claro não aparece (30/11/2026): só a escuridão, que muda o jogo. */}
+            {visibilidade !== 'clara' && <span className={'mc-acao is-leitura visib-' + visibilidade}
               onMouseEnter={(e) => abrirTip(e, textoVisibilidade(visibilidade, tb))} onMouseLeave={fecharTip}>
               <i className={'ti ' + VISIBILIDADE_ICONE[visibilidade]} aria-hidden="true" />
               <span className="mc-acao-rotulo">{NOME_LUZ[visibilidade] || visibilidade}</span>
-            </span>
+            </span>}
             {current && (
               <span className={'batalha-trilho-vez' + (minhaVezAgora ? ' is-minha' : '')} role="status">
                 <i className={'ti ' + (aguardandoRevelar ? 'ti-feather' : minhaVezAgora ? 'ti-player-play' : 'ti-hourglass')} aria-hidden="true" />
@@ -17419,7 +17422,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           <div className="batalha-conduzir">
             <div className="batalha-mesa batalha-mesa--jogador">
               <div className="batalha-mesa-centro">
-                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null} treino={!!batalha.treinamento}
+                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null} treino={false}
                   // Reforço chegando fica de fora: surpresa até a virada (29/09/2026).
                   entradas={visiveis}
                   meta={{}}
@@ -17467,7 +17470,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                                   <PoolBotao key={d.pool} def={d} valor={p[d.campo]} max={p[d.campo + '_max']}
                                     isEn={isEn} linha abrirTip={abrirTip} fecharTip={fecharTip} />
                                 ))}
-                                <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras />
+                                {/* Ações e Veloc. só do próprio (30/11/2026, usuário: 'Não mostre "ações, veloc." dos outros'). */}
+                                {ehEu && <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras />}
                                 <StatusTempChips p={p} tb={tb} somenteLeitura
                                   abrirTip={abrirTip} fecharTip={fecharTip} />
                                 {!ehEu && (

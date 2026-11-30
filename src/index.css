@@ -22184,3 +22184,15 @@ html, body,
 #root .menestrel-ui .batalha-mesa-painel .batalha-card-auto .batalha-card-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 /* Aproximar (30/11/2026) na largura toda, como o Atacar acima dele. */
 #root .menestrel-ui .batalha-mesa-painel .batalha-card-aproximar { grid-template-columns: 1fr; }
+
+/* ══ A TELA DO JOGADOR, MAIS LIMPA (30/11/2026) ══════════════════════════════
+   'Na vez de um personagem, versão do jogador, o botão "se aproximar" pode
+   ocupar o card todo se só existir ele. […] Mostre apenas a condição sem o
+   círculo claro em volta, apenas o ícone, os buffs e os debuffs.' (usuário)
+   Botão sozinho na fileira ocupa a largura toda (vale para os dois painéis);
+   o selo de estado do card fica só o ícone, sem o fundo redondo. */
+#root .menestrel-ui .batalha-mesa-painel .batalha-card-botoes > :only-child { grid-column: 1 / -1; }
+#root .menestrel-ui .batalha-jog-root .batalha-mesa-painel .batalha-stat.batalha-stat-estado,
+#root .menestrel-ui .batalha-jog-root .batalha-mesa-painel .batalha-stat.batalha-stat-estado:hover {
+  background: none !important; border-color: transparent !important; box-shadow: none !important;
+}
