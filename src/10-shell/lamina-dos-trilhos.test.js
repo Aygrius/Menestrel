@@ -42,7 +42,8 @@ describe('a lâmina dos trilhos', () => {
   it('o trilho de ações do shell segue sticky; o da ficha vira referência', () => {
     // 16/11/2026: os menus soltos (mesa, conta) ficam fora — eles se posicionam sozinhos.
     // E as listas suspensas do rodapé (16/11/2026), que são absolutas sobre o trilho.
-    expect(css).toMatch(/\[data-lamina\]:not\(#mc-acoes-ficha\):not\(\.mc-ident-menu\):not\(\.mc-usermenu\):not\(\.cdj-tempo-lista\):not\(\.cdj-hora-lista\):not\(\.cdj-local-lista\):not\(\.select-pill-drop\) \{ position: relative; \}/);
+    expect(css).toMatch(/\[data-lamina\]:not\(#mc-acoes-ficha\):not\(\.mc-ident-menu\):not\(\.mc-usermenu\):not\(\.cdj-tempo-lista\):not\(\.cdj-hora-lista\):not\(\.cdj-local-lista\):not\(\.select-pill-drop\):not\(\.batalha-zoom\) \{ position: relative; \}/);
+    // 30/11/2026: a barra de zoom do tabuleiro também fica fora (sumia no hover).
   });
 
   it('o selo de pontos não recebe a lâmina', () => {
