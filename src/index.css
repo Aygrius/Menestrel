@@ -22129,3 +22129,9 @@ html, body,
   background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
 }
 #root .menestrel-ui svg.batalha-obstaculo path { fill: rgba(4, 3, 10, .78); }
+/* O AVISO DO ROUBO INTEIRO (30/11/2026, usuário: 'O texto "Roubado pelo Ritual
+   de Sangue, até 30 de Mês do Conflito, ano 1499." está cortado'). Ele é uma
+   .mn-janela-nota, com margin-top: -10px para colar na frase de cima — mas
+   aqui ele ABRE o corpo do painel, que rola, e os 10px de cima ficavam fora
+   da área visível. Sem a margem, e quebrando em linhas se precisar. */
+#root .menestrel-ui .pc-corpo > .pc-roubado { margin-top: 0; white-space: normal; overflow-wrap: anywhere; }
