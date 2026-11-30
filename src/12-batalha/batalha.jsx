@@ -12152,7 +12152,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         );
       })()} />
           <div className="batalha-mesa-centro">
-      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos}
+      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos} treino={!!batalha.treinamento}
         entradas={participantes.map((p, i) => ({ p, i }))}
         meta={metaTokens}
         visibilidade={visibilidade}
@@ -17003,7 +17003,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           <div className="batalha-conduzir">
             <div className="batalha-mesa batalha-mesa--jogador">
               <div className="batalha-mesa-centro">
-                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null}
+                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null} treino={!!batalha.treinamento}
                   // Reforço chegando fica de fora: surpresa até a virada (29/09/2026).
                   entradas={visiveis}
                   meta={{}}

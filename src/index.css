@@ -21992,3 +21992,26 @@ html, body,
 }
 /* Dentro da grade do Combate as seções são colunas, não pilha: sem o vão de cima. */
 #root .menestrel-ui .modal-ficha-unica .best-ficha-listas > .best-secao + .best-secao { margin-top: 0; }
+
+/* ══ RODADA, MODO TREINO E ZOOM DENTRO DO CAMPO (30/11/2026) ════════════════
+   "o botão de zoom no campo de batalha deve ficar igual o botão 'rodada 2',
+   centralizado e dentro do campo de batalha, o botão 'modo treino' fica do
+   lado do botão 'rodada 2'." (usuário) A rodada e o treino numa faixa no
+   topo; o zoom na mesma cápsula (chão da célula, 44px, pílula), centrado no
+   pé do campo — absoluto no quadro, não mais fixo na janela. O selo do treino
+   no canto da janela some quando o tabuleiro está na tela. */
+#root .menestrel-ui .batalha-topo-flut {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+}
+#root .menestrel-ui .batalha-topo-flut > .batalha-rodada-flut { position: static; transform: none; }
+#root .menestrel-ui .batalha-treino-flut { gap: 8px; }
+#root .menestrel-ui .batalha-treino-flut .ti { color: var(--vivo); font-size: 17px; }
+#root .menestrel-ui .batalha-zoom,
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-zoom {
+  position: absolute; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); z-index: 4;
+  height: 44px; padding: 5px; box-sizing: border-box; border: 0; border-radius: 999px;
+  background: var(--chao-celula-opaco); box-shadow: 0 8px 20px rgba(0,0,0,.4);
+}
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-tabuleiro-wrap) .batalha-treino-selo,
+#root .menestrel-ui .batalha-jog-card:has(.batalha-tabuleiro-wrap) .batalha-treino-selo { display: none; }

@@ -1191,7 +1191,7 @@ function TabuleiroBatalha({
   entradas, meta, podeSelecionar, alcanceDe, onMover, salvando, isEn, tb,
   abrirTip, fecharTip, menuDe, aviso, menuTravado, menuVoltar,
   movendoControlado, onMovendoChange, semBancada, abrirMenu, visibilidade, ambiente, rodada,
-  painelEl, selecionado, onSelecionar, obstaculos = null,
+  painelEl, selecionado, onSelecionar, obstaculos = null, treino = false,
 }) {
   /* PAINEL FIXO (23/10/2026, redesenho da batalha): com `painelEl`, o conteúdo
      do menu não abre num popover sobre o token — mora no painel da direita,
@@ -1841,10 +1841,21 @@ function TabuleiroBatalha({
       ),
       /* A rodada (21/11/2026, usuário: "é só informação, então ele deve ficar
          flutuante como o botão de zoom, mas no topo do campo"). Sem rodada, nada. */
-      rodada != null && React.createElement('div', { className: 'batalha-rodada-flut', role: 'status' },
-        isEn ? 'Round ' : 'Rodada ', React.createElement('b', null, rodada)),
-      /* Os controles do zoom (08/11/2026), no canto do campo. */
-      React.createElement('div', { className: 'batalha-zoom', role: 'group', 'aria-label': isEn ? 'Zoom' : 'Zoom' },
+      /* O MODO TREINO AO LADO DA RODADA (30/11/2026, usuário: "o botão 'modo
+         treino' fica do lado do botão 'rodada 2'"): as duas cápsulas numa
+         faixa centrada no topo do campo. */
+      (rodada != null || treino) && React.createElement('div', { className: 'batalha-topo-flut' },
+        rodada != null && React.createElement('div', { className: 'batalha-rodada-flut', role: 'status' },
+          isEn ? 'Round ' : 'Rodada ', React.createElement('b', null, rodada)),
+        treino && React.createElement('div', { className: 'batalha-rodada-flut batalha-treino-flut', role: 'status' },
+          React.createElement('i', { className: 'ti ti-school', 'aria-hidden': 'true' }),
+          isEn ? 'Training mode' : 'Modo Treino')),
+      /* O ZOOM IGUAL À RODADA (30/11/2026, usuário: "o botão de zoom no campo de
+         batalha deve ficar igual o botão 'rodada 2', centralizado e dentro do
+         campo de batalha"): a mesma cápsula, no pé do CAMPO (não da janela) —
+         o topo dele é o fim do campo visível menos a cápsula e a folga. */
+      React.createElement('div', { className: 'batalha-zoom', role: 'group', 'aria-label': isEn ? 'Zoom' : 'Zoom',
+        style: { top: Math.max(0, Math.min(altura, caixa && caixa.h ? caixa.h : altura) - 56) } },
         React.createElement('button', {
           type: 'button', className: 'batalha-zoom-btn', disabled: zoom <= TAB_ZOOM_MIN,
           'aria-label': isEn ? 'Zoom out' : 'Afastar', onClick: () => zoomPara(zoom / TAB_ZOOM_PASSO),
