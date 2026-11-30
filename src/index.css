@@ -22135,3 +22135,11 @@ html, body,
    aqui ele ABRE o corpo do painel, que rola, e os 10px de cima ficavam fora
    da área visível. Sem a margem, e quebrando em linhas se precisar. */
 #root .menestrel-ui .pc-corpo > .pc-roubado { margin-top: 0; white-space: normal; overflow-wrap: anywhere; }
+
+/* ══ O TERRENO: FUNDO ESCURO E BORDA TRACEJADA (30/11/2026) ═════════════════
+   "não teremos dois tipos de obstáculos. Todos serão com fundo escuro e linha
+   tracejada." (usuário) Um preenchimento opaco (a grade não aparece por
+   baixo) e a linha da borda do campo, tracejada. Vale para todo obstáculo. */
+#root .menestrel-ui svg.batalha-obstaculos path.batalha-obstaculo {
+  fill: #050408; stroke: rgba(170, 150, 240, .45); stroke-width: 1px; stroke-dasharray: 4 3; stroke-linejoin: round;
+}

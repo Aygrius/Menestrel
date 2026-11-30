@@ -183,41 +183,6 @@ function alcanceDaAcao({ arma, magia, tecnica } = {}) {
   return daArma || 1;
 }
 
-/* A FORMA DO OBSTÁCULO (30/11/2026, usuário: "Gostei da primeira opção [a
-   sombra], mas eu quero formas menos geométricas e variadas. Como se fossem
-   terrenos"). Um contorno orgânico dentro do retângulo do obstáculo — a regra
-   (ocupar casa, cortar a linha de ataque) continua sendo o retângulo; o
-   desenho só o veste. A semente vem da posição e do tamanho, então o mesmo
-   obstáculo tem a mesma forma para o Mestre e os jogadores, a cada render.
-
-   Pontos ao redor do centro com raio sorteado (de 78% a 100% do meio-lado),
-   ligados por curvas suaves (Catmull-Rom em Bézier). O grande ganha mais
-   pontos e um recorte mais fundo, como um afloramento; o comprido (tronco,
-   ruína) estica no eixo dele. Coordenadas em CASAS (viewBox w×h). */
-function formaDoObstaculo(o) {
-  let s = (((o.x + 1) * 73856093) ^ ((o.y + 1) * 19349663) ^ ((o.w * 31 + o.h) * 83492791)) >>> 0;
-  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const n = o.grande ? 14 : 9 + Math.floor(rnd() * 4);
-  const cx = o.w / 2, cy = o.h / 2;
-  const fundo = o.grande ? 0.34 : 0.22;
-  const pts = [];
-  const giro = rnd() * Math.PI * 2;
-  for (let i = 0; i < n; i++) {
-    const a = giro + (i / n) * Math.PI * 2 + (rnd() - 0.5) * (Math.PI / n);
-    const r = 1 - fundo * rnd();
-    pts.push([cx + Math.cos(a) * cx * r, cy + Math.sin(a) * cy * r]);
-  }
-  const p = (i) => pts[(i + n) % n];
-  let d = 'M' + p(0)[0].toFixed(2) + ' ' + p(0)[1].toFixed(2);
-  for (let i = 0; i < n; i++) {
-    const p0 = p(i - 1), p1 = p(i), p2 = p(i + 1), p3 = p(i + 2);
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ' C' + c1[0].toFixed(2) + ' ' + c1[1].toFixed(2) + ' ' + c2[0].toFixed(2) + ' ' + c2[1].toFixed(2) + ' ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
-  }
-  return d + 'Z';
-}
-
 /* ── Sobreposição de tokens (14/09/2026) ────────────────────────────
    "Dois combatentes não podem estar exatamente no mesmo lugar do tabuleiro,
    mas eles podem ocupar até duas células iguais (isso garante se aproximar
@@ -263,78 +228,265 @@ function celulasEmComum(a, b) {
    movimento e alcance não mudam de assinatura. Vazio = campo aberto, como
    sempre foi. */
 let _obstaculos = [];
+/* ── O TERRENO, EM POLÍGONOS (30/11/2026) ──────────────────────────────────
+   Usuário, nesta ordem: "Adicione pelo menos 1 ou 2 obstáculos maiores. A
+   borda dos obstáculos deve ser a mesma borda do tabuleiro. As formas devem
+   ser diferentes […] Crie formas que podem criar dinâmicas interessantes no
+   jogo, como uma ilha com ponte"; "quero que a montagem seja aleatória"; e,
+   por fim: "não teremos dois tipos de obstáculos. Todos serão com fundo
+   escuro e linha tracejada […] não se esqueça de adicionar sempre 1
+   obstáculo grande". A proposta foi aprovada numa prévia (Artifact).
+
+   Cada obstáculo é um POLÍGONO livre em casas ({ tipo, pts: [[x,y]…], liso,
+   grande }). Bloqueia a casa cujo CENTRO cai dentro dele, para andar
+   (tocaObstaculo) e para a linha de ataque (atrasDeCobertura). Obstáculo
+   antigo ({ x, y, w, h }) vira o retângulo dele.
+
+   O sorteio põe SEMPRE uma formação grande (12–16 × 8–11 casas) perto do
+   meio; depois de 0 a 2 feições sorteadas sem repetir — rio com ponte, ilha
+   com ponte, lago, fenda, muralha em L, cordilheira com passagens,
+   crescente — e de 3 a 8 pedras soltas de lados retos. O registro do módulo
+   (definirObstaculos) é o que o movimento e o alcance leem. */
+function _ptsDoObstaculo(o) {
+  if (o && Array.isArray(o.pts) && o.pts.length >= 3) return o.pts;
+  if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) {
+    const w = o.w || 1, h = o.h || 1;
+    return [[o.x, o.y], [o.x + w, o.y], [o.x + w, o.y + h], [o.x, o.y + h]];
+  }
+  return null;
+}
+function _dentroDoPoligono(x, y, pts) {
+  let dentro = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+// As casas que um obstáculo toma (centro da casa dentro do polígono).
+function celulasDoObstaculo(o) {
+  const pts = _ptsDoObstaculo(o);
+  const out = [];
+  if (!pts) return out;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(TAB_COLS - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(TAB_ROWS - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (_dentroDoPoligono(x + 0.5, y + 0.5, pts)) out.push(x + ',' + y);
+  }
+  return out;
+}
+const _cacheCelulas = new WeakMap();
+function _celulasDe(lista) {
+  if (!Array.isArray(lista) || !lista.length) return null;
+  let s = _cacheCelulas.get(lista);
+  if (!s) { s = new Set(); lista.forEach((o) => celulasDoObstaculo(o).forEach((k) => s.add(k))); _cacheCelulas.set(lista, s); }
+  return s;
+}
 function definirObstaculos(lista) {
-  _obstaculos = Array.isArray(lista) ? lista.filter((o) => o && Number.isFinite(o.x) && Number.isFinite(o.y)) : [];
+  _obstaculos = Array.isArray(lista) ? lista.filter((o) => _ptsDoObstaculo(o)) : [];
   return _obstaculos;
 }
 function obstaculosAtuais() { return _obstaculos; }
 
-/* OS GRANDES (30/11/2026, usuário: "Crie pelo menos 1 grande obstáculo
-   sempre"): um rochedo, uma ruína ou um bosque que ocupa um bom pedaço do
-   campo e divide a luta em dois lados. O sorteio põe UM deles primeiro. */
-const FORMAS_GRANDES = [
-  { tipo: 'rochedo', w: 7, h: 5, grande: true },
-  { tipo: 'ruina', w: 10, h: 3, grande: true },
-  { tipo: 'bosque', w: 6, h: 6, grande: true },
-];
-const FORMAS_OBSTACULO = [
-  { tipo: 'rocha', w: 2, h: 2 }, { tipo: 'rocha', w: 2, h: 2 },
-  { tipo: 'tronco', w: 4, h: 2 }, { tipo: 'tronco', w: 2, h: 4 },
-  { tipo: 'arvore', w: 3, h: 3 },
-];
-function _retSobrepoe(a, b, folga = 0) {
-  return a.x < b.x + b.w + folga && b.x < a.x + a.w + folga
-    && a.y < b.y + b.h + folga && b.y < a.y + a.h + folga;
+/* ── As formas (coordenadas em casas) ──────────────────────────────────── */
+const _j = (rnd, a) => (rnd() - 0.5) * 2 * a;
+// Pedra de lados retos: poucos vértices, raio desigual — nada de círculo.
+function _pedra(rnd, cx, cy, r) {
+  const n = 5 + Math.floor(rnd() * 3), giro = rnd() * Math.PI * 2, alongar = 0.6 + rnd() * 0.8;
+  return Array.from({ length: n }, (_, i) => {
+    const a = giro + (i / n) * Math.PI * 2 + _j(rnd, 0.35);
+    const rr = r * (0.55 + rnd() * 0.45);
+    return [cx + Math.cos(a) * rr * alongar, cy + Math.sin(a) * rr];
+  });
 }
-/* O sorteio: N obstáculos longe dos tokens já postos (2 casas de folga) e uns
-   dos outros (3 casas), para sempre haver caminho. aleatorio() é injetável
-   para o teste ser determinístico. */
-function gerarObstaculos(participantes, { quantos = 12, aleatorio = Math.random } = {}) {
-  const tokens = (participantes || []).filter((p) => p && posValida(p.pos))
-    .map((p) => ({ x: p.pos.x, y: p.pos.y, w: TAB_TOKEN, h: TAB_TOKEN }));
+// A formação grande: um maciço irregular, de lados retos ou curvos.
+function _formacaoGrande(rnd, escala = 1) {
+  const w = (12 + rnd() * 4) * escala, h = (8 + rnd() * 3) * escala;
+  const cx = TAB_COLS / 2 + _j(rnd, TAB_COLS * 0.18), cy = TAB_ROWS / 2 + _j(rnd, TAB_ROWS * 0.15);
+  const n = 9 + Math.floor(rnd() * 4), giro = rnd() * Math.PI * 2;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = giro + (i / n) * Math.PI * 2 + _j(rnd, 0.2);
+    const r = 0.72 + rnd() * 0.28;
+    return [cx + Math.cos(a) * (w / 2) * r, cy + Math.sin(a) * (h / 2) * r];
+  });
+  return [{ tipo: 'formacao', liso: rnd() < 0.5, grande: true, pts }];
+}
+// Faixa ao longo de uma linha (rio, fenda): a borda de um lado e a do outro.
+function _faixa(linha, larg, rnd) {
+  const esq = [], dir = [];
+  linha.forEach((p, i) => {
+    const a = linha[Math.min(i + 1, linha.length - 1)], b = linha[Math.max(i - 1, 0)];
+    let dx = a[0] - b[0], dy = a[1] - b[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+    const l = larg / 2 + _j(rnd, 0.08);
+    esq.push([p[0] - dy * l, p[1] + dx * l]); dir.push([p[0] + dy * l, p[1] - dx * l]);
+  });
+  return [...esq, ...dir.reverse()];
+}
+// Rio sinuoso de borda a borda, cortado por uma ponte de 4 casas.
+function _rioComPonte(rnd) {
+  const vertical = rnd() < 0.5;
+  const comp = vertical ? TAB_ROWS : TAB_COLS, outro = vertical ? TAB_COLS : TAB_ROWS;
+  const base = outro * (0.2 + rnd() * 0.6), amp = 2 + rnd() * 3, fase = rnd() * 6, freq = 2 + rnd() * 2;
+  const ponte = comp * (0.35 + rnd() * 0.3), vao = 4, larg = 3 + rnd();
+  const ponto = (t) => { const c = base + Math.sin(fase + (t / comp) * Math.PI * freq) * amp; return vertical ? [c, t] : [t, c]; };
+  const linha = (a, b) => { const out = []; for (let t = a; t <= b + 0.01; t += 2) out.push(ponto(Math.min(t, b))); return out; };
+  return [
+    { tipo: 'rio', liso: true, pts: _faixa(linha(-1, ponte - vao / 2), larg, rnd) },
+    { tipo: 'rio', liso: true, pts: _faixa(linha(ponte + vao / 2, comp + 1), larg, rnd) },
+  ];
+}
+// Ilha: um anel em volta de um chão livre, com uma ponte (o vão).
+function _ilhaComPonte(rnd) {
+  const cx = 18 + rnd() * (TAB_COLS - 36), cy = 13 + rnd() * (TAB_ROWS - 26);
+  const ri = 5 + rnd() * 1.5, re = ri + 3;
+  const vao = 0.42, ini = rnd() * Math.PI * 2, n = 28;
+  const arco = (r, a0, a1) => Array.from({ length: n + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / n; const rr = r + _j(rnd, 0.3);
+    return [cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr];
+  });
+  const a0 = ini + vao / 2, a1 = ini + Math.PI * 2 - vao / 2;
+  return [{ tipo: 'ilha', liso: true, pts: [...arco(re, a0, a1), ...arco(ri, a1, a0)] }];
+}
+// Lago: uma mancha larga, de borda mole, para contornar.
+function _lago(rnd) {
+  const cx = 12 + rnd() * (TAB_COLS - 24), cy = 9 + rnd() * (TAB_ROWS - 18);
+  const rx = 4 + rnd() * 3, ry = 3 + rnd() * 2, n = 12, giro = rnd() * Math.PI;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2; const r = 0.75 + rnd() * 0.3;
+    const lx = Math.cos(a) * rx * r, ly = Math.sin(a) * ry * r;
+    return [cx + lx * Math.cos(giro) - ly * Math.sin(giro), cy + lx * Math.sin(giro) + ly * Math.cos(giro)];
+  });
+  return [{ tipo: 'lago', liso: true, pts }];
+}
+// Fenda: um rasgo comprido e estreito no chão, em zigue-zague.
+function _fenda(rnd) {
+  const x0 = 10 + rnd() * (TAB_COLS - 20), y0 = 8 + rnd() * (TAB_ROWS - 16), ang = rnd() * Math.PI;
+  const n = 6, passo = 2.6, linha = [];
+  for (let i = 0; i < n; i++) {
+    const d = (i - (n - 1) / 2) * passo, desvio = _j(rnd, 1.2);
+    linha.push([x0 + Math.cos(ang) * d - Math.sin(ang) * desvio, y0 + Math.sin(ang) * d + Math.cos(ang) * desvio]);
+  }
+  return [{ tipo: 'fenda', liso: false, pts: _faixa(linha, 1.9, rnd) }];
+}
+// Muralha em L: dois braços grossos, um canto para se esconder atrás.
+function _muralhaL(rnd) {
+  const x = 8 + rnd() * (TAB_COLS - 26), y = 6 + rnd() * (TAB_ROWS - 20);
+  const a = 9 + rnd() * 5, b = 6 + rnd() * 4, g = 2.2;
+  const sx = rnd() < 0.5 ? 1 : -1, sy = rnd() < 0.5 ? 1 : -1;
+  const p = (dx, dy) => [x + sx * dx + _j(rnd, 0.25), y + sy * dy + _j(rnd, 0.25)];
+  return [{ tipo: 'muralha', liso: false, pts: [p(0, 0), p(a, 0), p(a, g), p(g, g), p(g, b), p(0, b)] }];
+}
+// Cordilheira: três ou quatro picos alongados em fila, com passagens entre eles.
+function _cordilheira(rnd) {
+  const n = 3 + Math.floor(rnd() * 2), ang = rnd() * Math.PI;
+  const cx = 14 + rnd() * (TAB_COLS - 28), cy = 10 + rnd() * (TAB_ROWS - 20), passo = 6;
+  return Array.from({ length: n }, (_, i) => {
+    const d = (i - (n - 1) / 2) * passo;
+    const px = cx + Math.cos(ang) * d, py = cy + Math.sin(ang) * d;
+    const m = 6 + Math.floor(rnd() * 2), comp = 2.6 + rnd(), larg = 1.4 + rnd() * 0.5;
+    const pts = Array.from({ length: m }, (_, k) => {
+      const a = (k / m) * Math.PI * 2; const r = 0.75 + rnd() * 0.35;
+      const lx = Math.cos(a) * comp * r, ly = Math.sin(a) * larg * r;
+      return [px + lx * Math.cos(ang) - ly * Math.sin(ang), py + lx * Math.sin(ang) + ly * Math.cos(ang)];
+    });
+    return { tipo: 'pico', liso: false, pts };
+  });
+}
+// Crescente: uma meia-lua que protege um lado só.
+function _crescente(rnd) {
+  const cx = 14 + rnd() * (TAB_COLS - 28), cy = 10 + rnd() * (TAB_ROWS - 20), r = 6 + rnd() * 2;
+  const ini = rnd() * Math.PI * 2, abre = Math.PI * 1.15, n = 20;
+  const ext = Array.from({ length: n + 1 }, (_, i) => { const a = ini + (abre * i) / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  const int = Array.from({ length: n + 1 }, (_, i) => {
+    const a = ini + abre - (abre * i) / n, meio = Math.sin((Math.PI * i) / n);
+    const rr = r - 0.6 - 2.6 * meio; return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+  });
+  return [{ tipo: 'crescente', liso: true, pts: [...ext, ...int] }];
+}
+const FEICOES_DO_TERRENO = [_rioComPonte, _ilhaComPonte, _lago, _fenda, _muralhaL, _cordilheira, _crescente];
+
+/* O sorteio. Nada encosta em quem já está no campo (2 casas) nem em outro
+   obstáculo (2 casas). aleatorio() é injetável para os testes. */
+function gerarObstaculos(participantes, { aleatorio = Math.random } = {}) {
+  const rnd = aleatorio;
+  const ocupadas = new Set();
+  (participantes || []).filter((p) => p && posValida(p.pos)).forEach((p) => {
+    for (let dy = -2; dy < TAB_TOKEN + 2; dy++) for (let dx = -2; dx < TAB_TOKEN + 2; dx++) ocupadas.add((p.pos.x + dx) + ',' + (p.pos.y + dy));
+  });
+  const folga = new Set();
   const out = [];
-  // Primeiro o grande, longe dos tokens (3 casas), no miolo do campo.
-  for (let tent = 0; tent < 200 && !out.length; tent++) {
-    const f = FORMAS_GRANDES[Math.floor(aleatorio() * FORMAS_GRANDES.length)];
-    const o = { x: 8 + Math.floor(aleatorio() * (TAB_COLS - f.w - 16)),
-      y: 6 + Math.floor(aleatorio() * (TAB_ROWS - f.h - 12)), w: f.w, h: f.h, tipo: f.tipo, grande: true };
-    if (tokens.some((t) => _retSobrepoe(o, t, 3))) continue;
-    out.push(o);
+  const cabe = (polys) => {
+    const cels = polys.flatMap((o) => celulasDoObstaculo(o));
+    return cels.length > 0 && !cels.some((k) => ocupadas.has(k) || folga.has(k));
+  };
+  const marcar = (polys) => polys.forEach((o) => celulasDoObstaculo(o).forEach((k) => {
+    const [x, y] = k.split(',').map(Number);
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) folga.add((x + dx) + ',' + (y + dy));
+  }));
+  const tentar = (gerar, vezes) => {
+    for (let t = 0; t < vezes; t++) {
+      const polys = gerar();
+      if (cabe(polys)) { marcar(polys); out.push(...polys); return true; }
+    }
+    return false;
+  };
+  // SEMPRE a formação grande; com o campo apertado, ela encolhe até caber.
+  [1, 0.85, 0.7, 0.55].some((esc) => tentar(() => _formacaoGrande(rnd, esc), 40));
+  const restam = [...FEICOES_DO_TERRENO];
+  const feicoes = Math.floor(rnd() * 3);   // 0, 1 ou 2
+  for (let g = 0; g < feicoes && restam.length; g++) {
+    const f = restam.splice(Math.floor(rnd() * restam.length), 1)[0];
+    tentar(() => f(rnd), 60);
   }
-  for (let tent = 0; tent < quantos * 40 && out.length < quantos; tent++) {
-    const f = FORMAS_OBSTACULO[Math.floor(aleatorio() * FORMAS_OBSTACULO.length)];
-    const o = { x: 2 + Math.floor(aleatorio() * (TAB_COLS - f.w - 4)),
-      y: 2 + Math.floor(aleatorio() * (TAB_ROWS - f.h - 4)), w: f.w, h: f.h, tipo: f.tipo };
-    if (tokens.some((t) => _retSobrepoe(o, t, 2))) continue;
-    if (out.some((x) => _retSobrepoe(o, x, 3))) continue;
-    out.push(o);
+  const pedras = 3 + Math.floor(rnd() * 6);
+  for (let t = 0, n = 0; t < pedras * 40 && n < pedras; t++) {
+    const o = [{ tipo: 'rocha', liso: false, pts: _pedra(rnd, 3 + rnd() * (TAB_COLS - 6), 3 + rnd() * (TAB_ROWS - 6), 1.4 + rnd() * 1.3) }];
+    if (cabe(o)) { marcar(o); out.push(...o); n++; }
   }
-  return out;
+  return out.map((o) => ({ ...o, pts: o.pts.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) }));
 }
-// O token posto em "pos" tocaria algum obstáculo?
+// O token posto em "pos" tocaria alguma casa de obstáculo?
 function tocaObstaculo(pos, obstaculos = _obstaculos) {
-  if (!pos || !obstaculos.length) return false;
-  const t = { x: pos.x, y: pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
-  return obstaculos.some((o) => _retSobrepoe(t, o));
+  const s = _celulasDe(obstaculos);
+  if (!pos || !s) return false;
+  for (let dy = 0; dy < TAB_TOKEN; dy++) for (let dx = 0; dx < TAB_TOKEN; dx++) {
+    if (s.has((pos.x + dx) + ',' + (pos.y + dy))) return true;
+  }
+  return false;
 }
-/* A reta do centro de um token ao do outro passa por um obstáculo? Amostra a
-   cada quarto de casa; o trecho dentro dos próprios tokens não conta. */
+/* A reta do centro de um token ao do outro passa por uma casa de obstáculo?
+   Amostra a cada quarto de casa; o trecho dentro dos próprios tokens não conta. */
 function atrasDeCobertura(ator, alvo, obstaculos = _obstaculos) {
-  if (!obstaculos.length || !ator || !alvo || !posValida(ator.pos) || !posValida(alvo.pos)) return false;
+  const s = _celulasDe(obstaculos);
+  if (!s || !ator || !alvo || !posValida(ator.pos) || !posValida(alvo.pos)) return false;
   const meio = TAB_TOKEN / 2;
   const ax = ator.pos.x + meio, ay = ator.pos.y + meio;
   const bx = alvo.pos.x + meio, by = alvo.pos.y + meio;
   const passos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 4));
-  const dentro = (x, y, r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
-  const tA = { x: ator.pos.x, y: ator.pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
-  const tB = { x: alvo.pos.x, y: alvo.pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
+  const dentro = (x, y, r) => x >= r.x && x < r.x + TAB_TOKEN && y >= r.y && y < r.y + TAB_TOKEN;
   for (let i = 1; i < passos; i++) {
     const x = ax + ((bx - ax) * i) / passos;
     const y = ay + ((by - ay) * i) / passos;
-    if (dentro(x, y, tA) || dentro(x, y, tB)) continue;
-    if (obstaculos.some((o) => dentro(x, y, o))) return true;
+    if (dentro(x, y, ator.pos) || dentro(x, y, alvo.pos)) continue;
+    if (s.has(Math.floor(x) + ',' + Math.floor(y))) return true;
   }
   return false;
+}
+/* O desenho: o liso em curvas (Catmull-Rom), o de pedra em lados retos. */
+function caminhoDoObstaculo(o) {
+  const pts = _ptsDoObstaculo(o);
+  if (!pts) return '';
+  const f = (v) => Math.round(v * 100) / 100;
+  if (!o.liso) return 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join(' L') + 'Z';
+  const n = pts.length, p = (i) => pts[(i + n) % n];
+  let d = 'M' + f(p(0)[0]) + ' ' + f(p(0)[1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = p(i - 1), p1 = p(i), p2 = p(i + 1), p3 = p(i + 2);
+    d += ' C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' '
+      + f(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
+  }
+  return d + 'Z';
 }
 
 /* Célula ocupada por qualquer participante posicionado (exceto o que está
@@ -1827,14 +1979,18 @@ function TabuleiroBatalha({
             });
         }),
         /* OS OBSTÁCULOS (29/11/2026): abaixo dos tokens, acima da grade. */
-        /* Desde 30/11/2026: a sombra de contorno orgânico (formaDoObstaculo). */
-        ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('svg', {
-          key: 'obst-' + k, 'aria-hidden': 'true', focusable: 'false',
+        /* Desde 30/11/2026: os polígonos do terreno num SVG só, em casas
+           (viewBox = o campo), recortado na borda do campo. Fundo escuro e
+           borda tracejada, um tipo só — ver caminhoDoObstaculo. */
+        Array.isArray(obstaculos) && obstaculos.length > 0 && React.createElement('svg', {
+          key: 'obstaculos', 'aria-hidden': 'true', focusable: 'false', className: 'batalha-obstaculos',
+          viewBox: '0 0 ' + TAB_COLS + ' ' + TAB_ROWS, preserveAspectRatio: 'none',
+          style: { position: 'absolute', left: 0, top: 0, width: largura, height: altura,
+            pointerEvents: 'none', zIndex: 0, overflow: 'hidden' },
+        }, ...obstaculos.map((o, k) => React.createElement('path', {
+          key: 'obst-' + k, d: caminhoDoObstaculo(o), vectorEffect: 'non-scaling-stroke',
           className: 'batalha-obstaculo batalha-obstaculo--' + (o.tipo || 'rocha') + (o.grande ? ' is-grande' : ''),
-          viewBox: '0 0 ' + o.w + ' ' + o.h, preserveAspectRatio: 'none',
-          style: { position: 'absolute', left: o.x * cel, top: o.y * cel, width: o.w * cel, height: o.h * cel,
-            pointerEvents: 'none', zIndex: 0, overflow: 'visible' },
-        }, React.createElement('path', { d: formaDoObstaculo(o) })))),
+        }))),
         /* Halo do movimento do selecionado — REDONDO desde 13/09/2026, o
            mesmo círculo que validarMovimento aceita (distanciaMovimento).
            O círculo é o LIMITE DO CENTRO do avatar ("A área redonda deve ser
@@ -2038,6 +2194,6 @@ Object.assign(window, {
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
     MAX_CELULAS_COMPARTILHADAS, celulasEmComum,
     CONDUCAO_CASAS_PADRAO, conducaoDisponivel, conduzirParticipante,
-    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO, FORMAS_GRANDES, formaDoObstaculo,
+    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, celulasDoObstaculo, caminhoDoObstaculo,
   },
 });

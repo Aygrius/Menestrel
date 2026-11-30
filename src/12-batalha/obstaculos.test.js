@@ -59,13 +59,24 @@ describe('sempre um grande', () => {
   });
 });
 
-// 30/11/2026: "formas menos geométricas e variadas. Como se fossem terrenos."
-describe('a forma de terreno', () => {
-  it('é uma curva fechada, a mesma para o mesmo obstáculo e diferente entre obstáculos', () => {
-    const F = window.MotorTabuleiro.formaDoObstaculo;
-    const a = { x: 10, y: 5, w: 3, h: 3, tipo: 'arvore' };
-    expect(F(a)).toMatch(/^M[\d. ]+ C.*Z$/);
-    expect(F(a)).toBe(F({ ...a }));
-    expect(F(a)).not.toBe(F({ ...a, x: 11 }));
+// 30/11/2026: o terreno em polígonos — a casa bloqueada é a do centro dentro da forma.
+describe('o terreno em polígonos', () => {
+  it('a forma bloqueia as casas de dentro e o desenho é um caminho fechado', () => {
+    const T = window.MotorTabuleiro;
+    const tri = { tipo: 'rocha', liso: false, pts: [[10, 10], [16, 10], [13, 16]] };
+    const cels = T.celulasDoObstaculo(tri);
+    expect(cels).toContain('13,11');
+    expect(cels).not.toContain('10,15');
+    expect(T.caminhoDoObstaculo(tri)).toMatch(/^M10 10 L16 10 L13 16Z$/);
+    expect(T.caminhoDoObstaculo({ ...tri, liso: true })).toMatch(/^M.* C.*Z$/);
+    expect(W.tocaObstaculo({ x: 12, y: 10 }, [tri])).toBe(true);
+    expect(W.tocaObstaculo({ x: 20, y: 10 }, [tri])).toBe(false);
+  });
+  it('o grande do sorteio é uma formação de pelo menos 12×8 casas aproximadas', () => {
+    let s = 3; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    const obs = W.gerarObstaculos([], { aleatorio: rnd });
+    const g = obs.find((o) => o.grande);
+    expect(g.tipo).toBe('formacao');
+    expect(window.MotorTabuleiro.celulasDoObstaculo(g).length).toBeGreaterThan(50);
   });
 });
