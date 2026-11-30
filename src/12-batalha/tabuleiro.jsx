@@ -1678,6 +1678,29 @@ function TabuleiroBatalha({
             pointerEvents: 'none', zIndex: 0,
           },
         }),
+        /* AS AURAS VIVAS (29/11/2026, usuário: "Magias que funcionam em área
+           por mais rodadas, como Aura Divina, devem mostrar a animação ao
+           redor do evocador"). Um anel por marca aura_ativa, do tamanho da área
+           de verdade: alvosDeAura mede de borda a borda (Chebyshev), então a
+           área é um quadrado de 2·raio + o token, de cantos arredondados.
+           Segue o evocador porque é desenhada a partir da posição dele. Marca
+           antiga, sem raio gravado, usa 3 casas. */
+        ...entradas.flatMap(({ p }) => {
+          if (!p || !posValida(p.pos) || p.status === 'morto' || p.status === 'desistiu') return [];
+          return (Array.isArray(p.status_temp) ? p.status_temp : [])
+            .filter((s) => s && s.efeito && s.efeito.tipo === 'aura_ativa')
+            .map((s) => {
+              const r = Number(s.efeito.raio) > 0 ? Number(s.efeito.raio) : 3;
+              const lado = (2 * r + TAB_TOKEN) * cel;
+              return React.createElement('div', {
+                key: 'aura-' + (p.inst_id || p.nome) + '-' + s.id, 'aria-hidden': 'true',
+                'data-aura': s.efeito.magia_key,
+                className: 'batalha-aura-viva' + (s.efeito.hostil === false ? ' is-amiga' : ''),
+                style: { position: 'absolute', left: (p.pos.x - r) * cel, top: (p.pos.y - r) * cel,
+                  width: lado, height: lado, pointerEvents: 'none', zIndex: 0 },
+              }, React.createElement('i', null), React.createElement('i', null));
+            });
+        }),
         /* OS OBSTÁCULOS (29/11/2026): abaixo dos tokens, acima da grade. */
         ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('div', {
           key: 'obst-' + k, 'aria-hidden': 'true',

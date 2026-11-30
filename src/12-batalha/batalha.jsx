@@ -7781,7 +7781,10 @@ function passoDeApoio(arr, atorIdx, alvoIdx, magia, custoKarma, resistiu, falhou
        não atinge ela"). Com raio e duração, a aura deixa no conjurador uma
        marca (status aura_ativa) que conta as rodadas como qualquer status; quem
        entra no raio depois recebe o efeito por aplicarAurasAtivas. */
-    if (atingidos && !magia.resistencia) next[atorIdx] = comAuraAtiva(next[atorIdx], magia);
+    if (atingidos && !magia.resistencia) {
+      next[atorIdx] = comAuraAtiva(next[atorIdx], magia,
+        { raio: parseAlcance(cat && cat.alcance), hostil: reg.alvo === 'inimigo' });
+    }
     if (atingidos && atingidos.length) {
       const ids = new Set(atingidos.map((p) => p.inst_id));
       for (let i = 0; i < next.length; i++) {
@@ -8277,14 +8280,18 @@ function alvosDeArea(magia, celula, participantes, nivel) {
    aplicarAurasAtivas: para cada aura de pé, quem está no raio e é alvo válido
    e ainda não tem o efeito dela (status mag_<key>) o recebe. Idempotente:
    chamada de novo sem ninguém novo, devolve a MESMA lista. */
-function comAuraAtiva(conj, magia) {
+/* O raio e o tom vão na marca (29/11/2026, usuário: "Magias que funcionam em
+   área por mais rodadas, como Aura Divina, devem mostrar a animação ao redor
+   do evocador"): o tabuleiro desenha a área viva sem ler o catálogo. */
+function comAuraAtiva(conj, magia, { raio = null, hostil = false } = {}) {
   if (!conj || !magia || !magia.key) return conj;
   const rod = Number.isFinite(Number(magia.rodadas)) && magia.rodadas != null ? Number(magia.rodadas) : null;
   const id = 'aura_' + magia.key;
   const st = (Array.isArray(conj.status_temp) ? conj.status_temp : []).filter((s) => s && s.id !== id);
   return { ...conj, status_temp: [...st, {
     id, nome: (magia.nome || magia.key) + ' (aura)', icone: '🕊️',
-    efeito: { tipo: 'aura_ativa', magia_key: magia.key, nivel: Number(magia.nivel) || 1 },
+    efeito: { tipo: 'aura_ativa', magia_key: magia.key, nivel: Number(magia.nivel) || 1,
+      ...(Number(raio) > 0 ? { raio: Number(raio) } : {}), hostil: !!hostil },
     rodadas_rest: rod, rodadas_total: rod,
   }] };
 }

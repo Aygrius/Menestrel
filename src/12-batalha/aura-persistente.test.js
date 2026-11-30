@@ -35,3 +35,21 @@ describe('a aura que fica', () => {
     expect(M.aplicarAurasAtivas(depois, cat)).toBe(depois);
   });
 });
+
+// 29/11/2026: "Magias que funcionam em área por mais rodadas, como Aura Divina,
+// devem mostrar a animação ao redor do evocador" — a marca leva o raio e o tom.
+describe('a aura viva no tabuleiro', () => {
+  let M;
+  beforeAll(() => { M = window.MotorBatalha; });
+  it('a marca guarda o raio e se é hostil', () => {
+    const g = M.comAuraAtiva(galadar, { key: 'aura_divina', nome: 'Aura Divina', nivel: 1, rodadas: 30 }, { raio: 4, hostil: true });
+    const s = g.status_temp.find((x) => x.id === 'aura_aura_divina');
+    expect(s.efeito).toMatchObject({ tipo: 'aura_ativa', raio: 4, hostil: true });
+  });
+  it('o tabuleiro desenha um anel por marca, ao redor de quem evocou', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync(new URL('./tabuleiro.jsx', import.meta.url), 'utf8');
+    expect(fonte).toMatch(/className: 'batalha-aura-viva'/);
+    expect(fonte).toMatch(/left: \(p\.pos\.x - r\) \* cel, top: \(p\.pos\.y - r\) \* cel/);
+  });
+});
