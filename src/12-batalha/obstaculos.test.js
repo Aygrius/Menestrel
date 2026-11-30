@@ -58,3 +58,14 @@ describe('sempre um grande', () => {
     }
   });
 });
+
+// 30/11/2026: "formas menos geométricas e variadas. Como se fossem terrenos."
+describe('a forma de terreno', () => {
+  it('é uma curva fechada, a mesma para o mesmo obstáculo e diferente entre obstáculos', () => {
+    const F = window.MotorTabuleiro.formaDoObstaculo;
+    const a = { x: 10, y: 5, w: 3, h: 3, tipo: 'arvore' };
+    expect(F(a)).toMatch(/^M[\d. ]+ C.*Z$/);
+    expect(F(a)).toBe(F({ ...a }));
+    expect(F(a)).not.toBe(F({ ...a, x: 11 }));
+  });
+});

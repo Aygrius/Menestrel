@@ -22119,3 +22119,13 @@ html, body,
    bloco de números ficou vazio (Movimento/Defesa/Absorção saíram) e ainda
    somava o vão da coluna — 25px em cima contra 15 embaixo. */
 #root .menestrel-ui .batalha-mesa-painel .batalha-fighter-stats:empty { display: none; }
+
+/* ══ OS OBSTÁCULOS COMO SOMBRA DE TERRENO (30/11/2026) ══════════════════════
+   "Gostei da primeira opção, mas eu quero formas menos geométricas e
+   variadas. Como se fossem terrenos." (usuário) Sem cor nem textura: um
+   recorte escuro chapado, de contorno orgânico (o desenho vem do SVG,
+   formaDoObstaculo). As cores, gradientes e sombras de antes saem. */
+#root .menestrel-ui svg.batalha-obstaculo {
+  background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
+}
+#root .menestrel-ui svg.batalha-obstaculo path { fill: rgba(4, 3, 10, .78); }

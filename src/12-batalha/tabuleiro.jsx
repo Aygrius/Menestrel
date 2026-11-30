@@ -183,6 +183,41 @@ function alcanceDaAcao({ arma, magia, tecnica } = {}) {
   return daArma || 1;
 }
 
+/* A FORMA DO OBSTÁCULO (30/11/2026, usuário: "Gostei da primeira opção [a
+   sombra], mas eu quero formas menos geométricas e variadas. Como se fossem
+   terrenos"). Um contorno orgânico dentro do retângulo do obstáculo — a regra
+   (ocupar casa, cortar a linha de ataque) continua sendo o retângulo; o
+   desenho só o veste. A semente vem da posição e do tamanho, então o mesmo
+   obstáculo tem a mesma forma para o Mestre e os jogadores, a cada render.
+
+   Pontos ao redor do centro com raio sorteado (de 78% a 100% do meio-lado),
+   ligados por curvas suaves (Catmull-Rom em Bézier). O grande ganha mais
+   pontos e um recorte mais fundo, como um afloramento; o comprido (tronco,
+   ruína) estica no eixo dele. Coordenadas em CASAS (viewBox w×h). */
+function formaDoObstaculo(o) {
+  let s = (((o.x + 1) * 73856093) ^ ((o.y + 1) * 19349663) ^ ((o.w * 31 + o.h) * 83492791)) >>> 0;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const n = o.grande ? 14 : 9 + Math.floor(rnd() * 4);
+  const cx = o.w / 2, cy = o.h / 2;
+  const fundo = o.grande ? 0.34 : 0.22;
+  const pts = [];
+  const giro = rnd() * Math.PI * 2;
+  for (let i = 0; i < n; i++) {
+    const a = giro + (i / n) * Math.PI * 2 + (rnd() - 0.5) * (Math.PI / n);
+    const r = 1 - fundo * rnd();
+    pts.push([cx + Math.cos(a) * cx * r, cy + Math.sin(a) * cy * r]);
+  }
+  const p = (i) => pts[(i + n) % n];
+  let d = 'M' + p(0)[0].toFixed(2) + ' ' + p(0)[1].toFixed(2);
+  for (let i = 0; i < n; i++) {
+    const p0 = p(i - 1), p1 = p(i), p2 = p(i + 1), p3 = p(i + 2);
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ' C' + c1[0].toFixed(2) + ' ' + c1[1].toFixed(2) + ' ' + c2[0].toFixed(2) + ' ' + c2[1].toFixed(2) + ' ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+  return d + 'Z';
+}
+
 /* ── Sobreposição de tokens (14/09/2026) ────────────────────────────
    "Dois combatentes não podem estar exatamente no mesmo lugar do tabuleiro,
    mas eles podem ocupar até duas células iguais (isso garante se aproximar
@@ -1792,12 +1827,14 @@ function TabuleiroBatalha({
             });
         }),
         /* OS OBSTÁCULOS (29/11/2026): abaixo dos tokens, acima da grade. */
-        ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('div', {
-          key: 'obst-' + k, 'aria-hidden': 'true',
+        /* Desde 30/11/2026: a sombra de contorno orgânico (formaDoObstaculo). */
+        ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('svg', {
+          key: 'obst-' + k, 'aria-hidden': 'true', focusable: 'false',
           className: 'batalha-obstaculo batalha-obstaculo--' + (o.tipo || 'rocha') + (o.grande ? ' is-grande' : ''),
+          viewBox: '0 0 ' + o.w + ' ' + o.h, preserveAspectRatio: 'none',
           style: { position: 'absolute', left: o.x * cel, top: o.y * cel, width: o.w * cel, height: o.h * cel,
-            pointerEvents: 'none', zIndex: 0 },
-        }))),
+            pointerEvents: 'none', zIndex: 0, overflow: 'visible' },
+        }, React.createElement('path', { d: formaDoObstaculo(o) })))),
         /* Halo do movimento do selecionado — REDONDO desde 13/09/2026, o
            mesmo círculo que validarMovimento aceita (distanciaMovimento).
            O círculo é o LIMITE DO CENTRO do avatar ("A área redonda deve ser
@@ -2001,6 +2038,6 @@ Object.assign(window, {
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
     MAX_CELULAS_COMPARTILHADAS, celulasEmComum,
     CONDUCAO_CASAS_PADRAO, conducaoDisponivel, conduzirParticipante,
-    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO, FORMAS_GRANDES,
+    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO, FORMAS_GRANDES, formaDoObstaculo,
   },
 });
