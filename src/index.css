@@ -22039,3 +22039,20 @@ html, body,
 }
 /* A seta do Configurações (30/11/2026): colada ao rótulo, no tom do ícone. */
 #root .menestrel-ui .mc-acao[data-acao="configuracoes"] .mc-navseta { margin-left: 2px; font-size: 14px !important; }
+
+/* ══ O DADO E O CONFIRMAR NA LINHA DAS LISTAS, EM TODAS AS ABAS (30/11/2026) ══
+   "No modal de ações, o botão do dado não deve ficar na linha da lista
+   suspensa? Esse é o padrão." "'Usar 1 ponto de ação' deve ser padronizado
+   assim também, apenas com o ícone igual o botão." (usuário) Magia,
+   Habilidade, Técnica, Apoio e Item usam a linha com o dado, como a Arma; o
+   confirmar é o mesmo círculo só com o ícone. Na Magia, Nível e Karma descem
+   para a linha de baixo, inteiros, e o dado fica ao lado de Magia e Alvo. */
+#root .menestrel-ui .acao-modal .atacar-row-acao.atacar-row-dado-inline > .acao-campo-largo { flex: 1 1 100% !important; order: 100; }
+#root .menestrel-ui .acao-modal .atacar-row-acao.atacar-row-dado-inline > .atacar-confirmar,
+#root .menestrel-ui .acao-modal .atacar-confirmar {
+  flex: none; order: 0; margin: 0; width: var(--campo-h); min-width: var(--campo-h); height: var(--campo-h);
+  padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+}
+#root .menestrel-ui .acao-modal .atacar-confirmar .ti {
+  font-size: 20px; width: 20px; height: 20px; line-height: 20px; display: inline-flex; align-items: center; justify-content: center;
+}

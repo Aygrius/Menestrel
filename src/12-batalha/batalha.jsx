@@ -14740,8 +14740,9 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
         onMouseEnter={abrirTip ? (e) => abrirTip(e, rotulo) : undefined}
         onMouseLeave={fecharTip || undefined}>
         <i className={'ti ' + ic} aria-hidden="true" />
-        {/* O verbo e o custo à vista (08/11/2026): é a ação da janela. */}
-        <span className="dado-rotulo">{rotulo}</span>
+        {/* SÓ O ÍCONE (30/11/2026, usuário: '"Usar 1 ponto de ação" deve ser
+            padronizado assim também, apenas com o ícone igual o botão' [do
+            dado]). O verbo e o custo ficam no balão e no aria-label. */}
       </button>
     );
   })();
@@ -15003,7 +15004,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
       {tab === 'magia' && (
         <>
           {/* Magia · Alvo · dado (ou usar), na mesma linha (14/09/2026). */}
-          <div className="atacar-row-acao">
+          <div className="atacar-row-acao atacar-row-dado-inline">
             {/* Seletor ÚNICO da aba Magias (ver opcoesMagias): todas as
                 magias, de ataque e de efeito. Trocar de magia zera o nível; o
                 ritual fica visível e desabilitado; magia de item leva o nome
@@ -15113,7 +15114,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
         ) : (
           <>
             {/* Habilidade · Dificuldade · dado, na mesma linha (14/09/2026). */}
-            <div className="atacar-row-acao">
+            <div className="atacar-row-acao atacar-row-dado-inline">
             <SelectPill
               label={tb.habilidade}
               value={habKey || ''}
@@ -15180,7 +15181,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
         ) : (
           <>
             {/* Técnica · Alvo · dado, na mesma linha (14/09/2026). */}
-            <div className="atacar-row-acao">
+            <div className="atacar-row-acao atacar-row-dado-inline">
             <SelectPill
               label={tb.tecnica}
               value={tecTesteKey || ''}
@@ -15336,7 +15337,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
         ) : (
           <>
             {/* Magia · Alvo · dado (ou usar), na mesma linha (14/09/2026). */}
-            <div className="atacar-row-acao">
+            <div className="atacar-row-acao atacar-row-dado-inline">
               {/* O MESMO seletor da parte de ataque (opcoesMagias). */}
               <SelectPill
                 label={tb.magia}
@@ -15492,7 +15493,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             </p>
           ) : (
             <>
-              <div className="atacar-row-acao">
+              <div className="atacar-row-acao atacar-row-dado-inline">
                 <SelectPill
                   label={tb.item}
                   value={itemSlug}
