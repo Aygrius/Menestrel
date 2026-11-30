@@ -22106,3 +22106,16 @@ html, body,
 #root .menestrel-ui .ms-wizard .wiz-item .wiz-attrs-name {
   font-family: var(--font-body) !important; font-size: var(--fs-rotulo, 11px) !important;
 }
+/* Os nomes da aba Armas ("Combate Desarmado"…) iguais aos dos atributos
+   (30/11/2026, usuário: "os títulos 'combate desarmado, etc' devem ficar igual
+   o título de atributos"): o mesmo rótulo de 11px, caixa alta, cinza. */
+#root .menestrel-ui .ms-wizard .wiz-item .wiz-hab-name {
+  font-style: normal; font-family: var(--font-body) !important; font-size: var(--fs-rotulo, 11px) !important;
+  font-weight: 800; letter-spacing: var(--rotulo-espaco, .12em); text-transform: uppercase; color: var(--tinta-3);
+}
+#root .menestrel-ui .ms-wizard .wiz-item .wiz-hab-name:hover { color: var(--tinta); }
+
+/* O card dos botões com o mesmo respiro em cima e embaixo (30/11/2026): o
+   bloco de números ficou vazio (Movimento/Defesa/Absorção saíram) e ainda
+   somava o vão da coluna — 25px em cima contra 15 embaixo. */
+#root .menestrel-ui .batalha-mesa-painel .batalha-fighter-stats:empty { display: none; }
