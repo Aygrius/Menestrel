@@ -61,8 +61,11 @@ describe('números e ações na MESMA fileira', () => {
     const menu = await cardDe([lutador()], 'Yuldrous');
     const barra = menu.querySelector('.batalha-card-barra');
     expect(barra, 'fileira única do card').toBeTruthy();
+    // 30/11/2026: Ações e Velocidade viraram barras; as células são o resto.
+    expect([...barra.querySelectorAll('.batalha-num-barra .batalha-pool-linha-nome')].map((c) => c.textContent))
+      .toEqual(['Ações', 'Velocidade']);
     expect([...barra.querySelectorAll('.batalha-cel-rot')].map((c) => c.textContent))
-      .toEqual(['Ações', 'Movimento', 'Defesa', 'Velocidade', 'Absorção']);
+      .toEqual(['Movimento', 'Defesa', 'Absorção']);
     expect([...barra.querySelectorAll('.batalha-turno button')].map((b) => b.getAttribute('aria-label')))
       .toEqual(['Magia', 'Técnica', 'Habilidade', 'Item', 'Mover', 'Encerrar a vez']);
     expect(menu.querySelector('.batalha-fighter-head .batalha-cel')).toBeNull();
@@ -71,11 +74,11 @@ describe('números e ações na MESMA fileira', () => {
 
   it('as células trazem os números: ações x/y, a defesa com a sigla', async () => {
     const menu = await cardDe([lutador()], 'Yuldrous');
+    const barras = [...menu.querySelectorAll('.batalha-num-barra .batalha-pool-linha-num')].map((c) => c.textContent);
+    expect(barras).toEqual(['2/2', '20']);
     const val = [...menu.querySelectorAll('.batalha-cel-val')].map((c) => c.textContent);
-    expect(val[0]).toBe('2/2');
-    expect(val[2]).toBe('M4');
-    expect(val[3]).toBe('20');
-    expect(val[4]).toBe('3');
+    expect(val[1]).toBe('M4');
+    expect(val[2]).toBe('3');
   });
 
   // "O jogador não vê velocidade, ações e armadura do adversário. Apenas o

@@ -1304,8 +1304,16 @@ function TabuleiroBatalha({
      calculada sobre a área menos uma margem: dos lados, o anel; embaixo, o
      nome. */
   const FOLGA_X = 16, FOLGA_Y = 28;
+  /* A LARGURA PRIMEIRO (30/11/2026, usuário: "O campo de batalha ainda não está
+     ocupando toda a largura da página de forma otimizada"). A casa era a maior
+     que cabia nas DUAS direções: numa área um pouco mais baixa que o campo, ele
+     encolhia pela altura e sobrava uma faixa dos lados. Agora a casa enche a
+     largura sempre que o que passar da altura for pouco (até 12%) — o resto se
+     vê pelo arraste; passou disso, vale a conta das duas direções. */
+  const celPelaLargura = encaixado ? (caixa.w - FOLGA_X) / TAB_COLS : 0;
+  const celPelaAltura = encaixado ? (caixa.h - FOLGA_Y) / TAB_ROWS : 0;
   const celEncaixada = encaixado
-    ? Math.max(8, Math.min((caixa.w - FOLGA_X) / TAB_COLS, (caixa.h - FOLGA_Y) / TAB_ROWS))
+    ? Math.max(8, celPelaLargura * TAB_ROWS <= (caixa.h - FOLGA_Y) * 1.12 ? celPelaLargura : Math.min(celPelaLargura, celPelaAltura))
     : celPadrao;
   /* ZOOM (08/11/2026, usuário: "Permita que o jogador/mestre consiga dar
      zoom no campo de batalha"). O fator multiplica a casa encaixada: 1 é o

@@ -3971,14 +3971,38 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas }) {
         </span>
       );
     };
+    /* AÇÕES E VELOCIDADE VIRAM BARRA (30/11/2026, usuário: '"velocidade" e
+       "ações" podem virar barra, sendo velocidade a barra cheia 30, e ações a
+       barra cheia 2'). Mesmo desenho das linhas de EF/EH (nome, trilho, número):
+       a barra é a fração do teto fixo; o número continua o de verdade. */
+    const vbAgora = (p.vb || 0) - (Number(p.vento_vb) || 0) + delta.vb;
+    const barra = (k, rot, valor, teto, numero, cor) => {
+      const pct = Math.round(Math.max(0, Math.min(1, (Number(valor) || 0) / teto)) * 100);
+      const d = delta[k] || 0;
+      const nota = d ? (isEn ? `${d > 0 ? '+' : ''}${d} from active effects.` : `${d > 0 ? '+' : ''}${d} pelos efeitos ativos.`) : '';
+      return (
+        <span key={k} className={'batalha-num-barra num-' + k + (d > 0 ? ' is-bonus' : d < 0 ? ' is-penalidade' : '')}
+          role="img" aria-label={rot + ' · ' + valor}
+          onMouseEnter={abrirTip ? (e) => abrirTip(e, { title: rot, desc: DICA[k] + (nota ? ' ' + nota : '') }) : undefined}
+          onMouseLeave={fecharTip || undefined}>
+          <span className="batalha-pool-linha-nome">{rot}</span>
+          <span className="batalha-pool-linha-trilho" aria-hidden="true"><b style={{ width: pct + '%', background: cor }} /></span>
+          <span className="batalha-pool-linha-num">{numero}</span>
+        </span>
+      );
+    };
     return (
-      <span className="batalha-celulas">
-        {cel(isEn ? 'Actions' : 'Ações', <>{p.pa_rest || 0}<small>/{p.pa_max || 0}</small></>, 'pa')}
-        {movFn && cel(isEn ? 'Movement' : 'Movimento', Math.max(0, Math.floor(Number(movFn(p)) || 0)), 'mov')}
-        {cel(isEn ? 'Defense' : 'Defesa', (p.defesa_sigla || '') + ((p.defesa_valor ?? 0) + delta.def), 'def')}
-        {cel(isEn ? 'Speed' : 'Velocidade', (p.vb || 0) - (Number(p.vento_vb) || 0) + delta.vb, 'vb')}
-        {ar > 0 && cel(isEn ? 'Absorption' : 'Absorção', ar, 'ar')}
-      </span>
+      <>
+        <span className="batalha-num-barras">
+          {barra('pa', isEn ? 'Actions' : 'Ações', p.pa_rest || 0, 2, <>{p.pa_rest || 0}<small>/{p.pa_max || 0}</small></>, 'var(--vivo)')}
+          {barra('vb', isEn ? 'Speed' : 'Velocidade', vbAgora, 30, vbAgora, '#5E9FB8')}
+        </span>
+        <span className="batalha-celulas">
+          {movFn && cel(isEn ? 'Movement' : 'Movimento', Math.max(0, Math.floor(Number(movFn(p)) || 0)), 'mov')}
+          {cel(isEn ? 'Defense' : 'Defesa', (p.defesa_sigla || '') + ((p.defesa_valor ?? 0) + delta.def), 'def')}
+          {ar > 0 && cel(isEn ? 'Absorption' : 'Absorção', ar, 'ar')}
+        </span>
+      </>
     );
   }
   return (
@@ -4220,14 +4244,26 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
         classeExtra="batalha-status-chip-evocando" abrirTip={abrirTip} fecharTip={fecharTip} />
     );
   })() : null;
-  const chips = [chipEvocando, ...lista.map((s, idx) => {
+  /* UM ÍCONE POR EFEITO (30/11/2026, usuário: "Está aparecendo ícones de
+     perspicácia várias vezes, ao invés de usar o número com as rodadas"). Uma
+     magia com vários efeitos (ou o mesmo status de várias fontes) grava várias
+     entradas com o mesmo nome: viram UM ícone, com a maior duração restante.
+     Clicar remove todas as entradas do grupo. */
+  const grupos = [];
+  lista.forEach((s) => {
+    const chave = (s && s.nome) || (s && s.id) || '';
+    const g = grupos.find((x) => x.chave === chave);
+    if (g) g.itens.push(s); else grupos.push({ chave, itens: [s] });
+  });
+  const chips = [chipEvocando, ...grupos.map(({ chave, itens }, idx) => {
+    const s = itens.reduce((a, b) => (b.rodadas_rest == null || (a.rodadas_rest != null && b.rodadas_rest > a.rodadas_rest) ? b : a));
     const duracao = s.rodadas_rest == null ? (t.ateOFimDa || '') : `${s.rodadas_rest} ${t.rodadaSRestantes || ''}`.trim();
     const dica = `${s.nome} · ${duracao}` + (somenteLeitura ? '' : ` · ${t.cliqueParaRemover || ''}`);
     return (
-      <BotaoEfeito key={s.id + '_' + (s.efeito ? s.efeito.tipo : '') + '_' + idx}
+      <BotaoEfeito key={chave + '_' + idx}
         icone={iconeDoEfeito(s)} fracao={fracaoRodadas(s.rodadas_rest, s.rodadas_total)} dica={dica}
         rodadas={s.rodadas_rest == null ? null : Math.max(0, Number(s.rodadas_rest) || 0)}
-        onClick={somenteLeitura ? undefined : () => { if (onRemover) onRemover(s.id); }}
+        onClick={somenteLeitura ? undefined : () => { if (onRemover) onRemover(itens.length > 1 ? itens.map((x) => x.id) : s.id); }}
         abrirTip={abrirTip} fecharTip={fecharTip} />
     );
   })].filter(Boolean);
@@ -10459,9 +10495,11 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   // Fase 6 — Remove um status temporário (clique no chip). O núcleo puro
   // mora em removerStatusTempParticipante (I3, abaixo); aqui é só o
   // call site: acha o participante, persiste.
+  // statusId pode ser uma LISTA (o ícone agrupado, 30/11/2026): remove todas numa gravação.
   const removerStatusTemp = (idx, statusId) => {
-    const atualizado = removerStatusTempParticipante(participantes[idx], statusId);
-    if (!atualizado) return;
+    const ids = Array.isArray(statusId) ? statusId : [statusId];
+    const atualizado = ids.reduce((p, id) => (p ? (removerStatusTempParticipante(p, id) || p) : p), participantes[idx]);
+    if (!atualizado || atualizado === participantes[idx]) return;
     const next = participantes.map((q, i) => (i === idx ? atualizado : q));
     persistir({ participantes: next }, () => setParticipantes(next));
   };
@@ -13410,7 +13448,6 @@ function NivelMagiaBarra({ niveis, valor, onChange, disabled, isEn }) {
    de pagar o nível. A linha de baixo diz o total, porque é o total que sai. */
 function KarmaColunaCampo({ valor, max, custoNivel, karmaAtual, travado, pago, onChange, isEn }) {
   const _Step = (typeof QuantidadeStepper === 'function') ? QuantidadeStepper : window.QuantidadeStepper;
-  const total = (Number(custoNivel) || 0) + (Number(valor) || 0);
   return (
     <div className="karma-coluna">
       <span className="karma-coluna-rotulo">{isEn ? 'Karma on the column' : 'Karma na coluna'}</span>
@@ -13423,13 +13460,13 @@ function KarmaColunaCampo({ valor, max, custoNivel, karmaAtual, travado, pago, o
           {isEn ? 'All' : 'Tudo'}
         </button>
       )}
-      <span className="karma-coluna-conta">
-        {pago
-          ? (isEn ? `Column ${valor}, paid when casting began.` : `Coluna ${valor}, paga na largada.`)
-          : (isEn
-            ? `Costs ${total} karma (${custoNivel} level + ${valor} column) · you have ${karmaAtual}`
-            : `Gasta ${total} de karma (${custoNivel} do nível + ${valor} da coluna) · você tem ${karmaAtual}`)}
-      </span>
+      {/* A conta "Gasta N de karma (…) · você tem N" saiu (30/11/2026, usuário:
+          "Remova o texto"): o passe já mostra o karma. Fica só o aviso da largada. */}
+      {pago && (
+        <span className="karma-coluna-conta">
+          {isEn ? `Column ${valor}, paid when casting began.` : `Coluna ${valor}, paga na largada.`}
+        </span>
+      )}
     </div>
   );
 }
@@ -14827,8 +14864,8 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             ))}
             {faltaKA && (
               <p className="acao-passe-motivo" role="status">
-                {interpolate(isEn ? 'Not enough karma: the spell needs {c}, you have {t}.' : 'Karma insuficiente: a magia pede {c}, você tem {t}.',
-                  { c: custoKA, t: ator.karma || 0 })}
+                {/* Curto (30/11/2026, usuário: 'Altere o texto … para "karma insuficiente"'). */}
+                {isEn ? 'Not enough karma' : 'Karma insuficiente'}
               </p>
             )}
           </div>
@@ -15046,11 +15083,8 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             <p className="acao-karma-line">{avisoFimDaRodada}</p>
           )}
 
-          {semKarma && (
-            <span className="acao-karma-warn">
-              {tb.karmaInsuficiente}
-            </span>
-          )}
+          {/* O "Karma insuficiente" do rodapé saiu (30/11/2026, usuário: "está
+              redundante"): o passe já diz, em brasa. */}
         </>
       )}
 

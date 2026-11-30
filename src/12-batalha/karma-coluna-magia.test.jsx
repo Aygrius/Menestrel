@@ -73,20 +73,21 @@ describe('a batalha', () => {
     fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent.trim() === 'Magia'));
   };
 
-  it('pergunta o karma da coluna e diz o total que sai', () => {
+  // 30/11/2026: a conta "Gasta N de karma (…)" saiu do campo (o passe mostra o karma).
+  it('pergunta o karma da coluna, sem a conta por extenso', () => {
     montar();
     const campo = document.querySelector('.karma-coluna');
     expect(campo).toBeTruthy();
-    expect(campo.textContent).toMatch(/Gasta 3 de karma \(3 do nível \+ 0 da coluna\) · você tem 12/);
+    expect(campo.textContent).not.toMatch(/Gasta/);
     const mais = campo.querySelector('button[aria-label="+"]');
     for (let i = 0; i < 5; i++) fireEvent.click(mais);
-    expect(campo.textContent).toMatch(/Gasta 8 de karma \(3 do nível \+ 5 da coluna\)/);
+    expect(campo.querySelector('.fp-pop-stepper-label').textContent).toBe('5');
   });
 
   it('o teto é o karma que sobra depois do nível ("Tudo")', () => {
     montar();
     fireEvent.click(document.querySelector('.karma-coluna-max'));
-    expect(document.querySelector('.karma-coluna').textContent).toMatch(/Gasta 12 de karma \(3 do nível \+ 9 da coluna\)/);
+    expect(document.querySelector('.karma-coluna .fp-pop-stepper-label').textContent).toBe('9');
     expect(document.querySelector('.karma-coluna button[aria-label="+"]').disabled).toBe(true);
   });
 

@@ -22015,3 +22015,25 @@ html, body,
 }
 #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-tabuleiro-wrap) .batalha-treino-selo,
 #root .menestrel-ui .batalha-jog-card:has(.batalha-tabuleiro-wrap) .batalha-treino-selo { display: none; }
+
+/* ══ AÇÕES E VELOCIDADE EM BARRA (30/11/2026) ═══════════════════════════════
+   "'velocidade' e 'ações' podem virar barra, sendo velocidade a barra cheia
+   30, e ações a barra cheia 2." (usuário) As duas linhas seguem o desenho das
+   de EF/EH logo acima (nome, trilho, número) e ficam antes das células. */
+#root .menestrel-ui .batalha-num-barras { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-bottom: 10px; }
+#root .menestrel-ui .batalha-num-barra { cursor: default; }
+#root .menestrel-ui .batalha-num-barra.is-bonus .batalha-pool-linha-num { color: #6FCF97; }
+#root .menestrel-ui .batalha-num-barra.is-penalidade .batalha-pool-linha-num { color: var(--alerta); }
+#root .menestrel-ui .batalha-num-barra {
+  width: 100%; display: grid; grid-template-columns: 70px minmax(0, 1fr) 56px; align-items: center; gap: 8px;
+  padding: 2px 0; font-family: var(--font-body); color: var(--tinta);
+}
+
+/* O DADO NO CENTRO DO CÍRCULO (30/11/2026, usuário: "Dentro do modal de ações,
+   o ícone do dado não está centralizado no círculo"). O ícone tem 20px de
+   fonte numa caixa de 16px (a regra geral do .ti) — o desenho vazava 4px para
+   a direita e para baixo. A caixa passa a ter o tamanho do glifo. */
+#root .menestrel-ui .acao-modal .dado-ov-trigger > .btn-primary .ti,
+#root .menestrel-ui .acao-modal .btn-critico-rolar .ti {
+  width: 20px; height: 20px; line-height: 20px; display: inline-flex; align-items: center; justify-content: center;
+}
