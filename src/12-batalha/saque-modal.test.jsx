@@ -97,3 +97,15 @@ describe('SaqueModal — sem armadura natural', () => {
     expect(document.querySelector('[data-slug="corda"]')).toBeTruthy();
   });
 });
+
+// 30/11/2026: "Em treinamento não há espólio, então nenhum item pode ser coletado dos inimigos."
+describe('treino não tem saque', () => {
+  it('toda porta do saque na tela confere a batalha de treino', () => {
+    const fonte = require('node:fs').readFileSync(require('node:path').resolve(__dirname, './batalha.jsx'), 'utf8');
+    expect((fonte.match(/!batalha\.treinamento && saqueadoresDe\(/g) || []).length).toBe(1);
+    expect(fonte).toMatch(/catalogos && !batalha\.treinamento && p && saqueadoresDe\(/);
+    expect((fonte.match(/!batalha\.treinamento && podeSaquear\(/g) || []).length).toBe(2);
+    expect(fonte).toMatch(/saqueDe && catalogos && !batalha\.treinamento/);
+    expect(fonte).toMatch(/batalha\.treinamento \|\| !podeSaquear\(meuParticipante, alvo\)/);
+  });
+});

@@ -12325,7 +12325,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         onSelecionar={(i) => {
           const p = participantes[i];
           setEscolhidoChave(chave(p));
-          if (estado === 'ativa' && catalogos && p && saqueadoresDe(p, participantes).length > 0) setSaqueDe(p.inst_id);
+          if (estado === 'ativa' && catalogos && !batalha.treinamento && p && saqueadoresDe(p, participantes).length > 0) setSaqueDe(p.inst_id);
         }}
         /* Conduzir Oponente (14/09/2026): o adversário conduzido por quem está
            na vez também é selecionável, e o halo dele é o que a condução anda.
@@ -12654,7 +12654,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                 {/* SAQUEAR (25/09/2026): criatura morta ou desmaiada, e o PJ da vez
                     encostado nela — só ele saqueia (saqueadoresDe já filtra). */}
                 {estado === 'ativa' && p.tipo === 'criatura' && catalogos
-                  && saqueadoresDe(p, participantes).length > 0 && (
+                  && !batalha.treinamento && saqueadoresDe(p, participantes).length > 0 && (
                   <div className="batalha-card-botoes">
                     <BotaoAcaoMenu icone="ti-backpack" comRotulo rotulo={isEn ? 'Loot' : 'Saquear'}
                       disabled={salvando} onClick={() => { setSaqueDe(p.inst_id); fechar(); }}
@@ -12731,7 +12731,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           adicionarReforcos(iniReforco.crus, valores);
         }} />
     )}
-    {saqueDe && catalogos && (() => {
+    {saqueDe && catalogos && !batalha.treinamento && (() => {
       const alvo = participantes.find((q) => q.inst_id === saqueDe);
       if (!alvo) return null;
       const saqueadores = saqueadoresDe(alvo, participantes);
@@ -17186,7 +17186,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                   onSelecionar={(i) => {
                     const p = participantes[i];
                     setEscolhidoChave(chaveDe(p));
-                    if (p && meuParticipante && p !== meuParticipante && podeSaquear(meuParticipante, p)) setSaqueDe(p.inst_id);
+                    if (p && meuParticipante && p !== meuParticipante && !batalha.treinamento && podeSaquear(meuParticipante, p)) setSaqueDe(p.inst_id);
                   }}
                   /* O próprio token, e — Conduzir Oponente (14/09/2026) — o do
                      adversário que eu conduzo. */
@@ -17368,7 +17368,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                           })()}
                           {/* SAQUEAR (25/09/2026): meu PJ de pé encostado numa
                               criatura caída. Não gasta PA. */}
-                          {!ehEu && meuParticipante && podeSaquear(meuParticipante, p) && (
+                          {!ehEu && meuParticipante && !batalha.treinamento && podeSaquear(meuParticipante, p) && (
                             <div className="batalha-menu-acoes batalha-card-barra">
                               <div className="batalha-card-botoes batalha-acoes-nomeadas batalha-turno">
                                 <BotaoAcaoMenu icone="ti-backpack" comRotulo rotulo={isEn ? 'Loot' : 'Saquear'}
@@ -17441,7 +17441,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       )}
       {saqueDe && catalogos && meuParticipante && (() => {
         const alvo = participantes.find((q) => q.inst_id === saqueDe);
-        if (!alvo || !podeSaquear(meuParticipante, alvo)) return null;
+        // Treino não tem espólio (30/11/2026, usuário: "Em treinamento não há espólio").
+        if (!alvo || batalha.treinamento || !podeSaquear(meuParticipante, alvo)) return null;
         return (
           <SaqueModal alvo={alvo} criatura={catalogos.criById[alvo.ref_id]}
             catalogoBySlug={catalogos.catalogoBySlug} saqueadores={[meuParticipante]}
