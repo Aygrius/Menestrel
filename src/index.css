@@ -22056,3 +22056,17 @@ html, body,
 #root .menestrel-ui .acao-modal .atacar-confirmar .ti {
   font-size: 20px; width: 20px; height: 20px; line-height: 20px; display: inline-flex; align-items: center; justify-content: center;
 }
+
+/* ══ O CARD DA DIREITA, MAIS ENXUTO (30/11/2026) ══════════════════════════════
+   "Nos círculos de status, remova o fundo circular, deixe apenas o ícone."
+   (usuário) O ícone sozinho, com o número de rodadas embaixo. As barras de
+   Ações e Velocidade viram botão para o Mestre (como as energias). */
+#root .menestrel-ui .batalha-status-chip.batalha-efeito-botao,
+#root .menestrel-ui .batalha-status-chip.batalha-efeito-botao:hover,
+#root .menestrel-ui .batalha-status-chip.batalha-efeito-botao.somente-leitura:hover {
+  background: none !important; box-shadow: none !important; width: 26px; height: 26px;
+}
+#root .menestrel-ui .batalha-status-chip.batalha-efeito-botao:hover .ti { color: var(--vivo); }
+#root .menestrel-ui button.batalha-num-barra { border: 0; background: none; text-align: left; cursor: pointer; border-radius: 6px; }
+#root .menestrel-ui button.batalha-num-barra:hover { background: rgba(var(--bronze-rgb), .10); }
+#root .menestrel-ui button.batalha-num-barra:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }

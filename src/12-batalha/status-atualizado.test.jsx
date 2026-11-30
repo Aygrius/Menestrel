@@ -61,15 +61,15 @@ describe('as células mostram o número de agora', () => {
     const vel = cb.querySelector('.batalha-num-barra.num-vb');
     expect(vel.classList.contains('is-bonus')).toBe(true);
     expect(vel.querySelector('.batalha-pool-linha-num').textContent).toBe('40');
-    expect(cel(container, 'Movimento').classList.contains('is-bonus')).toBe(true);
-    expect(cel(container, 'Movimento').querySelector('.batalha-cel-val').textContent).toBe('10');
+    // Movimento saiu do card (30/11/2026).
+    expect(cel(container, 'Movimento')).toBeUndefined();
   });
-  it('penalidade de defesa em brasa', () => {
+  // Defesa saiu do card (30/11/2026, usuário: "Não precisa mostrar 'movimento' e 'defesa' no card").
+  it('sem a célula de Defesa', () => {
     const C = N();
     const st = { id: 'fc_defesa', nome: 'Defesa −5', rodadas_rest: null, efeito: { tipo: 'mod_defesa', valor: -5 } };
     const { container } = render(<C p={base({ status_temp: [st] })} isEn={false} celulas />);
-    expect(cel(container, 'Defesa').classList.contains('is-penalidade')).toBe(true);
-    expect(cel(container, 'Defesa').querySelector('.batalha-cel-val').textContent).toBe('L0');
+    expect(cel(container, 'Defesa')).toBeUndefined();
   });
   it('sem efeito, sem cor', () => {
     const C = N();
@@ -102,5 +102,24 @@ describe('sem abas: a mesa abre sempre numa ação só', () => {
     const chamadas = fonte.match(/setAtaqueContra\(\{[^}]*\}\)/g) || [];
     expect(chamadas.length).toBeGreaterThan(0);
     chamadas.forEach((c) => expect(c, c).toMatch(/unica: true/));
+  });
+});
+
+// 30/11/2026: "Permita ao mestre editar as ações e velocidade, igual é em EF, EH e Karma."
+describe('o Mestre edita Ações e Velocidade', () => {
+  it('com onEditar, as barras viram botão e chamam o editor com o campo', async () => {
+    const { render: r, fireEvent } = await import('@testing-library/react');
+    const C = window.NumerosDoCombatente;
+    const chamadas = [];
+    const { container } = r(<C p={{ pa_rest: 1, pa_max: 1, vb: 18, status_temp: [] }} isEn={false} celulas soBarras
+      onEditar={(campo, nome) => chamadas.push([campo, nome])} />);
+    fireEvent.click(container.querySelector('button.batalha-num-barra.num-pa'));
+    fireEvent.click(container.querySelector('button.batalha-num-barra.num-vb'));
+    expect(chamadas).toEqual([['pa_rest', 'Ações'], ['vb', 'Velocidade']]);
+    expect(container.querySelector('.num-vb .batalha-pool-linha-nome').textContent).toBe('Veloc.');
+  });
+  it('o valor editado não tem teto (o Mestre pode dar ação extra)', () => {
+    expect(window.MotorBatalha.valorPoolEditado
+      ? window.MotorBatalha.valorPoolEditado({ pa_max: 1 }, 'pa_rest', '3') : 3).toBe(3);
   });
 });

@@ -63,9 +63,10 @@ describe('números e ações na MESMA fileira', () => {
     expect(barra, 'fileira única do card').toBeTruthy();
     // 30/11/2026: Ações e Velocidade viraram barras; as células são o resto.
     expect([...menu.querySelectorAll('.batalha-card-pools-nome .batalha-num-barra .batalha-pool-linha-nome')].map((c) => c.textContent))
-      .toEqual(['Ações', 'Velocidade']);
+      .toEqual(['Ações', 'Veloc.']);
+    // 30/11/2026: sem Movimento e Defesa no card.
     expect([...barra.querySelectorAll('.batalha-cel-rot')].map((c) => c.textContent))
-      .toEqual(['Movimento', 'Defesa', 'Absorção']);
+      .toEqual(['Absorção']);
     expect([...barra.querySelectorAll('.batalha-turno button')].map((b) => b.getAttribute('aria-label')))
       .toEqual(['Magia', 'Técnica', 'Habilidade', 'Item', 'Mover', 'Encerrar a vez']);
     expect(menu.querySelector('.batalha-fighter-head .batalha-cel')).toBeNull();
@@ -77,8 +78,7 @@ describe('números e ações na MESMA fileira', () => {
     const barras = [...menu.querySelectorAll('.batalha-num-barra .batalha-pool-linha-num')].map((c) => c.textContent);
     expect(barras).toEqual(['2/2', '20']);
     const val = [...menu.querySelectorAll('.batalha-cel-val')].map((c) => c.textContent);
-    expect(val[1]).toBe('M4');
-    expect(val[2]).toBe('3');
+    expect(val).toEqual(['3']);
   });
 
   // "O jogador não vê velocidade, ações e armadura do adversário. Apenas o

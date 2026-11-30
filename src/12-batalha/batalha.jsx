@@ -2568,6 +2568,8 @@ function valorPoolEditado(p, pool, bruto) {
   const max = Number(p[pool + '_max']) || 0;
   if (pool === 'ef') return Math.max(EF_MORTE, Math.min(max, v));
   if (pool === 'ar') return Math.max(0, v);
+  // Ações e Velocidade (editáveis pelo Mestre desde 30/11/2026): sem teto.
+  if (pool === 'pa_rest' || pool === 'vb') return Math.max(0, v);
   return Math.max(0, Math.min(max, v));
 }
 
@@ -3912,7 +3914,7 @@ function NumeroStat({ nome, valor, detalhe, abrirTip, fecharTip }) {
 /* Os números do combatente, na ordem da fileira: velocidade, PA, defesa e —
    só para quem tem — absorção. Um componente para os dois cards (Mestre e
    Jogador), que já tinham divergido uma vez nestes mesmos chips. */
-function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarras = false }) {
+function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarras = false, onEditar = null }) {
   const nome = (k, padrao) => (tb && tb.statNome && tb.statNome[k]) || padrao;
   const arMax = Number(p.ar_max) || 0;
   const ar = Number(p.ar) || 0;
@@ -3924,14 +3926,14 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarr
      voltaram a Movimento e Velocidade; a quebra em linhas é do CSS
      (.batalha-celulas). */
   if (celulas) {
-    const movFn = typeof movimentoDisponivel === 'function' ? movimentoDisponivel : null;
     /* O QUE CADA CÉLULA QUER DIZER (08/11/2026, usuário: "Coloque um tooltip
        explicando o que significa cada card"). O nome no alto e, embaixo, a
        regra em uma ou duas frases — o que o número conta e de onde vem. */
     const DICA = {
+      // Textos do usuário (30/11/2026).
       pa: isEn
-        ? 'Action points left this round, out of the total. Attacking, casting, using a technique, skill or item spends 1. At 0, the turn passes on its own.'
-        : 'Pontos de ação que restam nesta rodada, do total. Atacar, lançar magia, usar técnica, habilidade ou item gasta 1. Ao chegar a 0, a vez passa sozinha.',
+        ? 'Action points are how many actions you can take each round.'
+        : 'Os pontos de ações representam as quantidades de ações que você pode exercer em cada rodada.',
       mov: isEn
         ? 'Squares you can still walk on the board. Up to two moves per round: the first is free, the second costs 1 action.'
         : 'Casas que ainda dá para andar no tabuleiro. São até dois movimentos por rodada: o primeiro é grátis, o segundo custa 1 ação.',
@@ -3939,8 +3941,8 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarr
         ? 'Armor type (L light, M medium, P heavy) and defense value. The higher it is, the harder to hit: it lowers the attacker’s column.'
         : 'Tipo de armadura (L leve, M média, P pesada) e valor de defesa. Quanto mais alto, mais difícil acertar: ele baixa a coluna de quem ataca.',
       vb: isEn
-        ? 'Base Speed. It sets the initiative order and how far you walk; headwind is already discounted.'
-        : 'Velocidade Base. Define a ordem da iniciativa e quanto se anda no tabuleiro; o vento contra já vem descontado.',
+        ? 'Your speed sets how far you move and how many actions you get.'
+        : 'Sua velocidade determina sua movimentação e sua quantidade de ações.',
       ar: isEn
         ? 'Armor left. Damage that gets past Heroic Energy falls here before reaching Physical Energy.'
         : 'O que resta da armadura. O dano que passa da Energia Heroica cai aqui antes de chegar à Energia Física.',
@@ -3976,20 +3978,28 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarr
        barra cheia 2'). Mesmo desenho das linhas de EF/EH (nome, trilho, número):
        a barra é a fração do teto fixo; o número continua o de verdade. */
     const vbAgora = (p.vb || 0) - (Number(p.vento_vb) || 0) + delta.vb;
-    const barra = (k, rot, valor, teto, numero, cor) => {
+    /* O Mestre edita Ações e Velocidade como edita EF, EH e Karma (30/11/2026):
+       `onEditar(campo, rotulo)` abre o mesmo editor de pool. */
+    const barra = (k, rot, valor, teto, numero, cor, campo, nomeLongo) => {
       const pct = Math.round(Math.max(0, Math.min(1, (Number(valor) || 0) / teto)) * 100);
       const d = delta[k] || 0;
       const nota = d ? (isEn ? `${d > 0 ? '+' : ''}${d} from active effects.` : `${d > 0 ? '+' : ''}${d} pelos efeitos ativos.`) : '';
-      return (
-        <span key={k} className={'batalha-num-barra num-' + k + (d > 0 ? ' is-bonus' : d < 0 ? ' is-penalidade' : '')}
-          role="img" aria-label={rot + ' · ' + valor}
-          onMouseEnter={abrirTip ? (e) => abrirTip(e, { title: rot, desc: DICA[k] + (nota ? ' ' + nota : '') }) : undefined}
-          onMouseLeave={fecharTip || undefined}>
+      const classe = 'batalha-num-barra num-' + k + (d > 0 ? ' is-bonus' : d < 0 ? ' is-penalidade' : '') + (onEditar ? ' editavel' : '');
+      const tip = {
+        onMouseEnter: abrirTip ? (e) => abrirTip(e, { title: nomeLongo, desc: DICA[k] + (nota ? ' ' + nota : '') }) : undefined,
+        onMouseLeave: fecharTip || undefined,
+      };
+      const corpo = (
+        <>
           <span className="batalha-pool-linha-nome">{rot}</span>
           <span className="batalha-pool-linha-trilho" aria-hidden="true"><b style={{ width: pct + '%', background: cor }} /></span>
           <span className="batalha-pool-linha-num">{numero}</span>
-        </span>
+        </>
       );
+      return onEditar
+        ? <button key={k} type="button" className={classe} aria-label={nomeLongo + ' · ' + valor} {...tip}
+            onClick={() => { if (fecharTip) fecharTip(); onEditar(campo, nomeLongo); }}>{corpo}</button>
+        : <span key={k} className={classe} role="img" aria-label={nomeLongo + ' · ' + valor} {...tip}>{corpo}</span>;
     };
     /* As barras moram com as energias (30/11/2026, usuário: "As barras ações e
        velocidade ficam abaixo de armadura"): o card as pede com `soBarras`
@@ -3997,16 +4007,17 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarr
     if (soBarras) {
       return (
         <span className="batalha-num-barras">
-          {barra('pa', isEn ? 'Actions' : 'Ações', p.pa_rest || 0, 2, <>{p.pa_rest || 0}<small>/{p.pa_max || 0}</small></>, 'var(--vivo)')}
-          {barra('vb', isEn ? 'Speed' : 'Velocidade', vbAgora, 30, vbAgora, '#5E9FB8')}
+          {barra('pa', isEn ? 'Actions' : 'Ações', p.pa_rest || 0, 2, <>{p.pa_rest || 0}<small>/{p.pa_max || 0}</small></>, 'var(--vivo)', 'pa_rest', isEn ? 'Actions' : 'Ações')}
+          {/* "Veloc." (30/11/2026, usuário): cabe na coluna do nome das energias. */}
+          {barra('vb', isEn ? 'Speed' : 'Veloc.', vbAgora, 30, vbAgora, '#5E9FB8', 'vb', isEn ? 'Speed' : 'Velocidade')}
         </span>
       );
     }
     return (
       <>
         <span className="batalha-celulas">
-          {movFn && cel(isEn ? 'Movement' : 'Movimento', Math.max(0, Math.floor(Number(movFn(p)) || 0)), 'mov')}
-          {cel(isEn ? 'Defense' : 'Defesa', (p.defesa_sigla || '') + ((p.defesa_valor ?? 0) + delta.def), 'def')}
+          {/* Sem Movimento e Defesa no card (30/11/2026, usuário: "Não precisa
+              mostrar 'movimento' e 'defesa' no card"). */}
           {ar > 0 && cel(isEn ? 'Absorption' : 'Absorção', ar, 'ar')}
         </span>
       </>
@@ -12375,7 +12386,15 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           } : undefined} />
                       );
                     })}
-                    <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras />
+                    <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras
+                      onEditar={estado === 'ativa' ? (campo, nomeLongo) => {
+                        const atual = Number(p[campo]) || 0;
+                        setPoolOpen({ idx: i, pool: campo, sigla: nomeLongo, icone: campo === 'vb' ? 'ti-run' : 'ti-bolt',
+                                      nome: p.nome, atual, max: campo === 'pa_rest' ? (p.pa_max || 0) : atual });
+                        setPoolVal(String(atual));
+                        setVenenoOpen(null);
+                        fechar();
+                      } : null} />
                     {/* Efeitos temporários como botões redondos, com as rodadas
                         na borda azul (14/09/2026) — clique remove (Mestre). */}
                     <StatusTempChips p={p} tb={tb}

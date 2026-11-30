@@ -1291,8 +1291,10 @@ function TabuleiroBatalha({
   // "Mover": fecha o menu e deixa o token armado. O clique seguinte na grade
   // é que move.
   // Sem useCallback: setMovendo lê a lista ATUAL para traduzir índice em chave.
+  // O segundo clique em Mover DESARMA (30/11/2026, usuário: "Ao clicar em
+  // 'mover' pela segunda vez, desabilita a movimentação").
   const armarMovimento = () => {
-    setMovendo(menuAberto);
+    setMovendo(movendo === menuAberto ? null : menuAberto);
     if (!externo) setMenuChave(null);
   };
 
@@ -1918,7 +1920,7 @@ function TabuleiroBatalha({
         className: 'batalha-painel-card' + (e.i === entradaMenu.i ? ' is-escolhido' : ''),
       }, menuDe(e.p, e.i, fecharMenu,
         (onMover && !salvando && podeSelecionar(e.p) && !_emUso(e.p, participantesTab))
-          ? () => setMovendo(e.i) : null)));
+          ? () => setMovendo(movendo === e.i ? null : e.i) : null)));
     })(), painelEl),
     !externo && menuDe && entradaMenu && React.createElement(TabuleiroMenu, {
       alvoEl: refDoToken(entradaMenu.i), onFechar: fecharMenu,
