@@ -97,14 +97,18 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
      jogando sozinha), tudo segue como antes. */
   // Já nasce escondido quando o 3D vai rolar: senão o dado 2D aparecia por
   // um instante antes do 3D entrar (17/11/2026, usuário).
-  var usando3DState = useState(function () { return !!(window.Dado3D && window.Dado3D.disponivel()); });
+  /* SEM ANIMAÇÃO (30/11/2026, usuário: "Tirar animação do dado para o
+     mestre"): com `instantaneo`, o dado cai direto no número — nem o 3D nem
+     o giro do 2D. O sorteio é o mesmo (rolarFaces). */
+  var instantaneo = !!props.instantaneo;
+  var usando3DState = useState(function () { return !instantaneo && !!(window.Dado3D && window.Dado3D.disponivel()); });
   var usando3D = usando3DState[0];
   var setUsando3D = usando3DState[1];
   var vivoRef = useRef(true);
   var usou3DRef = useRef(false);
   useEffect(function () {
     // Já vai baixando a física enquanto a janela abre.
-    if (window.Dado3D && window.Dado3D.disponivel()) window.Dado3D.preparar();
+    if (!instantaneo && window.Dado3D && window.Dado3D.disponivel()) window.Dado3D.preparar();
   }, []);
 
   // limpa timers ao desmontar (e tira o dado 3D da tela)
@@ -128,6 +132,17 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
     var reduz =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    if (instantaneo) {
+      var vi =
+        typeof forcado === "number"
+          ? Math.max(1, Math.min(20, Math.round(forcado)))
+          : (window.rolarFaces ? window.rolarFaces(20) : 1 + Math.floor(Math.random() * 20));
+      setValue(vi);
+      setRolling(false);
+      rollingRef.current = false;
+      if (onRollRef.current) onRollRef.current(vi);
+      return;
+    }
     var D3 = window.Dado3D;
     if (D3 && D3.disponivel()) {
       var valor3D =

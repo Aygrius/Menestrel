@@ -5270,6 +5270,28 @@ function destinoDeRecuo(ator, lista, { alvo = null, alcance = null } = {}) {
 /* Atacou e ainda pode se afastar? Segura a vez no último PA (ver os pontos
    de fim de vez) até a criatura recuar. */
 function querRecuarDepoisDoAtaque(p, lista) {
+  if (!p || (p.status || 'ativo') !== 'ativo') return false;
+  /* MOVIMENTO PÓS-ATAQUE PARA TODOS (30/11/2026, usuário: "Movimentação extra
+     pós-ataque, todos os combatentes terão"). Quem não está no automático —
+     personagem, animal, criatura conduzida pelo Mestre — também segura a vez
+     no último PA enquanto o movimento grátis da rodada não foi usado: anda
+     depois de atacar, e a vez passa ao mover (ou no Encerrar a vez). Não
+     segura quem começou a evocar (mover quebraria a magia), quem está fora do
+     tabuleiro ou não tem passo. */
+  if (!p.auto) {
+    if (statusTemEfeito(p, 'sem_acoes') || evocacaoPrendeAcao(p) || p.magia_pendente) return false;
+    if (movimentosFeitosAuto(p) > 0) return false;
+    if (typeof minionPresoAoLider === 'function' && minionPresoAoLider(p, lista)) return false;
+    if (typeof ehMontariaEmUso === 'function' && ehMontariaEmUso(p, lista || [])) return false;
+    const Tm = (typeof window !== 'undefined' && window.MotorTabuleiro) || {};
+    if (!Tm.posValida || !Tm.posValida(p.pos) || !Tm.movimentoDisponivel) return false;
+    return Tm.movimentoDisponivel(p) > 0;
+  }
+  return recuoDoAutomatico(p, lista);
+}
+/* O recuo da criatura no automático (11/11/2026): atacou, não se moveu e tem
+   inimigo perto — anda para longe antes de a vez passar. */
+function recuoDoAutomatico(p, lista) {
   if (!p || !p.auto || p.tipo !== 'criatura' || (p.status || 'ativo') !== 'ativo') return false;
   // O agressivo não recua (perfis do automático, 18/11/2026).
   if (perfilAutoDe(p.perfil_auto) === 'agressivo') return false;
@@ -5386,7 +5408,7 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   }
   // Atacou e se afasta (11/11/2026): sem PA, o movimento grátis vira recuo.
   // O agressivo não recua (querRecuarDepoisDoAtaque já diz não para ele).
-  if (!temAcaoRestante(ator) && querRecuarDepoisDoAtaque(ator, participantes)) {
+  if (!temAcaoRestante(ator) && recuoDoAutomatico(ator, participantes)) {
     const destino = destinoDeRecuo(ator, participantes);
     if (destino) return { tipo: 'mover', destino, recuo: true };
   }
@@ -12113,6 +12135,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
 
   // ── ATIVA / ENCERRADA ──
   return (
+    <DadoSemAnimacaoCtx.Provider value={true}>
     <DadosReaisCtx.Provider value={dadosReais}>
     <div className="batalha-conduzir">
       {/* Barra de Rodada/Vez/Encerrada removida: o card do lutador atual já
@@ -12893,6 +12916,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       </ModalShell>
     )}
     </DadosReaisCtx.Provider>
+    </DadoSemAnimacaoCtx.Provider>
   );
 }
 
@@ -13069,6 +13093,9 @@ const DadoD20BatInline = React.forwardRef(function DadoD20BatInline(props, ref) 
    trava de "rolou, não rola de novo", gravação. O modo automático segue com
    dado virtual: quem joga ali é a mesa, não uma pessoa com um dado na mão. */
 const DadosReaisCtx = React.createContext(false);
+/* O dado do Mestre não anima (30/11/2026, usuário: "Tirar animação do dado
+   para o mestre"). A tela do Mestre põe true; a do Jogador, nada. */
+const DadoSemAnimacaoCtx = React.createContext(false);
 
 /* O campo do número que caiu. `faces` 20 (ação) ou 10 (iniciativa). Enter
    informa; fora de 1..faces o botão apaga e a linha de erro diz o intervalo. */
@@ -13153,6 +13180,7 @@ function textoResistenciaNaMesa(alvo, pend, soma, desfecho) {
 function RolagemResistencia({ alvo, pend, lang, ocupado = false, onResultado, onAceitar = null }) {
   const isEn = lang === 'en';
   const dadoReal = !!React.useContext(DadosReaisCtx);
+  const semAnimacao = !!React.useContext(DadoSemAnimacaoCtx);   // o Mestre (30/11/2026)
   const [soma, setSoma] = useState(null);           // a soma, depois de rolar ou informar
   const [rolando, setRolando] = useState(false);
   const [digitado, setDigitado] = useState(null);   // dado real: o valor no campo
@@ -13164,6 +13192,7 @@ function RolagemResistencia({ alvo, pend, lang, ocupado = false, onResultado, on
   const rolar = async () => {
     if (rolando) return;
     const a = (window.rolarFaces ? window.rolarFaces(RESIST_FACES) : 1 + Math.floor(Math.random() * RESIST_FACES)), b = (window.rolarFaces ? window.rolarFaces(RESIST_FACES) : 1 + Math.floor(Math.random() * RESIST_FACES));
+    if (semAnimacao) { setSoma(a + b); return; }
     setRolando(true); setSoma(null);
     const D3 = window.Dado3D;
     if (D3 && D3.disponivel() && D3.rolarVarios) {
@@ -13264,6 +13293,7 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
   const jaRolou = useRef(false);
   // Dado real (17/11/2026): a batalha em dado real e quem rola é uma pessoa.
   const dadoReal = !!React.useContext(DadosReaisCtx) && !dadoVirtual;
+  const semAnimacao = !!React.useContext(DadoSemAnimacaoCtx);
   const [informado, setInformado] = useState(false);
   const [valorReal, setValorReal] = useState(null);
   /* O DADO DO CRÍTICO É NO CLIQUE (17/11/2026, usuário: "Rolar novamente,
@@ -13393,6 +13423,7 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
             ref={dadoRef}
             size="clamp(150px, 42vw, 208px)"
             ariaLabel={(tb.rolandoDadoPara) + titulo}
+            instantaneo={semAnimacao}
             onRoll={aoRolar}
             disabled={!!resultado}
           />
@@ -16206,6 +16237,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     if (!(a.atual && (!temAcaoRestante(a) || incapaz || statusTemEfeito(a, 'sem_acoes')))) {
       return vazio;
     }
+    // Ainda pode se mover depois de agir (30/11/2026): a vez espera o passo.
+    if (!incapaz && querRecuarDepoisDoAtaque(a, arr)) return vazio;
     const prox = proximoAtivo(arr, a.ordem);
     if (prox) {
       return {

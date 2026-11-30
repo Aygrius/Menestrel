@@ -130,7 +130,10 @@ describe('a criatura se move no automático', () => {
     expect(M.querRecuarDepoisDoAtaque(autoOrc({ pa_rest: 0, movimentos_na_rodada: 1 }), [autoOrc(), perto()])).toBe(false);
     const longe = perto({ pos: { x: 25, y: 10 } });
     expect(M.querRecuarDepoisDoAtaque(autoOrc({ pa_rest: 0 }), [autoOrc(), longe])).toBe(false);
-    expect(M.querRecuarDepoisDoAtaque(autoOrc({ pa_rest: 0, auto: false }), [autoOrc(), perto()])).toBe(false);
+    // Fora do automático, desde 30/11/2026 ("Movimentação extra pós-ataque, todos os
+    // combatentes terão"): segura a vez enquanto o movimento grátis não foi usado.
+    expect(M.querRecuarDepoisDoAtaque(autoOrc({ pa_rest: 0, auto: false }), [autoOrc(), perto()])).toBe(true);
+    expect(M.querRecuarDepoisDoAtaque(autoOrc({ pa_rest: 0, auto: false, movimentos_na_rodada: 1 }), [autoOrc(), perto()])).toBe(false);
     expect(M.querRecuarDepoisDoAtaque(pj({ auto: true, pa_rest: 0, pos: { x: 10, y: 10 } }), [perto()])).toBe(false);
   });
   it('os fins de vez seguram quem ainda vai recuar', () => {
