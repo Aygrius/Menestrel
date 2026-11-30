@@ -151,3 +151,23 @@ describe('ligações', () => {
     expect(shell.match(/\{textoDoEvento\((msg|m), ehMestre\)\}/g) || []).toHaveLength(3);
   });
 });
+
+// 30/11/2026: 'ao invés de dizer: "Yuldrous gira sua arma pesada..." diga "Yuldrous gira seu machado..."'.
+describe('a arma pelo nome na narração', () => {
+  it('possessivo pelo gênero da primeira palavra', () => {
+    const f = window.NARRACAO_GOLPE.armaNaFrase;
+    expect(f('Martelo de Guerra')).toBe('seu martelo de guerra');
+    expect(f('Machado')).toBe('seu machado');
+    expect(f('Maça')).toBe('sua maça');
+    expect(f('Espada Longa')).toBe('sua espada longa');
+    expect(f(null)).toBe('sua arma');
+  });
+  it('nenhuma frase fala de "a arma" genérica no esmagamento', () => {
+    const e = window.NARRACAO_GOLPE.encontro.ESMAGAMENTO;
+    const todas = [...e.L, ...e.M, ...e.P].join(' ');
+    expect(todas).not.toMatch(/a arma pesada|A arma de|descarrega a arma/);
+    const t = window.narrarGolpe({ tipo: 'arma', golpeTipo: 'ESMAGAMENTO', defesaSigla: 'L', autorNome: 'Yuldrous', alvoNome: 'Surtur',
+      resultado: 'M', dano: 5, armaNome: 'Martelo de Guerra', sortear: () => 0 });
+    expect(t).toMatch(/^Yuldrous gira seu martelo de guerra/);
+  });
+});

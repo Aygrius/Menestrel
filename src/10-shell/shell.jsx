@@ -1429,7 +1429,13 @@ const MSG_TIPO_ICON = {
      informativo  azul      sistema (clima, relógio, atividade…)
      destaque     ouro      meta.destaque (subir de estágio) */
 const LOG_CATEGORIAS = {
-  batalha:     { cor: '#D0583F', pt: 'Batalha',     en: 'Battle',  icone: 'ti-swords' },
+  /* A COR PELA AÇÃO (30/11/2026, usuário: "Mude a cor das notificações com
+     base no tipo de ação, magia, técnica, ataque, etc."). Na luta, o ataque é
+     vermelho, a técnica violeta, a magia verde-água, o teste âmbar e o item
+     verde; o resto da batalha (rodada, fuga, falas) fica no bronze. */
+  ataque:      { cor: '#D0583F', pt: 'Ataque',      en: 'Attack',  icone: 'ti-sword' },
+  tecnica:     { cor: '#A784D8', pt: 'Técnica',     en: 'Technique', icone: 'ti-bolt' },
+  batalha:     { cor: '#B8875A', pt: 'Batalha',     en: 'Battle',  icone: 'ti-swords' },
   magia:       { cor: '#4FB3A5', pt: 'Magia',       en: 'Magic',   icone: 'ti-meteor' },
   item:        { cor: '#7FB05A', pt: 'Item',        en: 'Item',    icone: 'ti-backpack' },
   teste:       { cor: '#D9A441', pt: 'Teste',       en: 'Test',    icone: 'ti-icosahedron' },
@@ -1440,11 +1446,14 @@ const LOG_CATEGORIAS = {
 function categoriaDoLog(tipo, meta) {
   const m = meta && typeof meta === 'object' ? meta : {};
   if (m.destaque) return 'destaque';
-  if (m.batalha_id != null || tipo === 'ataque' || tipo === 'tecnica') return 'batalha';
+  if (tipo === 'ataque') return 'ataque';
+  // O teste de técnica chega como 'teste' com meta.tipo_teste 'tecnica'.
+  if (tipo === 'tecnica' || (tipo === 'teste' && m.tipo_teste === 'tecnica')) return 'tecnica';
   if (tipo === 'magia') return 'magia';
   if (tipo === 'item') return 'item';
   if (tipo === 'teste') return 'teste';
   if (tipo === 'aviso') return 'aviso';
+  if (m.batalha_id != null) return 'batalha';
   return 'informativo';
 }
 

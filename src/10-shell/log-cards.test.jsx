@@ -32,11 +32,16 @@ beforeAll(() => { W = window; });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('categoriaDoLog — uma cor por tipo', () => {
-  it('batalha: tudo o que tem batalha_id, e ataque/técnica', () => {
+  // 30/11/2026: "Mude a cor das notificações com base no tipo de ação, magia, técnica, ataque, etc."
+  it('na batalha, a cor é a da ação; o resto da luta é Batalha', () => {
     expect(W.categoriaDoLog('sistema', { batalha_id: 3 })).toBe('batalha');
-    expect(W.categoriaDoLog('teste', { batalha_id: 3 })).toBe('batalha');
-    expect(W.categoriaDoLog('ataque', {})).toBe('batalha');
-    expect(W.categoriaDoLog('tecnica', null)).toBe('batalha');
+    expect(W.categoriaDoLog('teste', { batalha_id: 3 })).toBe('teste');
+    expect(W.categoriaDoLog('magia', { batalha_id: 3 })).toBe('magia');
+    expect(W.categoriaDoLog('ataque', {})).toBe('ataque');
+    expect(W.categoriaDoLog('tecnica', null)).toBe('tecnica');
+    expect(W.categoriaDoLog('teste', { batalha_id: 3, tipo_teste: 'tecnica' })).toBe('tecnica');
+    const cores = ['ataque', 'tecnica', 'magia', 'teste', 'item', 'batalha'].map((k) => W.LOG_CATEGORIAS[k].cor);
+    expect(new Set(cores).size).toBe(cores.length);
   });
   it('os demais tipos', () => {
     expect(W.categoriaDoLog('sistema', {})).toBe('informativo');
@@ -46,8 +51,8 @@ describe('categoriaDoLog — uma cor por tipo', () => {
     expect(W.categoriaDoLog('aviso', {})).toBe('aviso');
     expect(W.categoriaDoLog('sistema', { destaque: true })).toBe('destaque');
   });
-  it('batalha é vermelho e informativo é azul', () => {
-    expect(W.LOG_CATEGORIAS.batalha.cor).toMatch(/^#[CD]/i);   // vermelho
+  it('o ataque é vermelho e informativo é azul', () => {
+    expect(W.LOG_CATEGORIAS.ataque.cor).toMatch(/^#[CD]/i);    // vermelho (era a Batalha até 30/11/2026)
     expect(W.LOG_CATEGORIAS.informativo.cor).toBe('#5B92CF'); // azul
     const cores = Object.values(W.LOG_CATEGORIAS).map((c) => c.cor);
     expect(new Set(cores).size).toBe(cores.length);             // uma cor para cada

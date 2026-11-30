@@ -84,3 +84,32 @@ describe('aproximar e a invocação com aprovação', () => {
     expect(Q({ tipo: 'criatura' })).toBe(false);
   });
 });
+
+// 30/11/2026: "Sempre que um ataque tenha resultado 'rotineiro', o combatente 'encerra sua vez'" e a Resistência à Dor.
+describe('rotineiro encerra a vez e a Resistência à Dor', () => {
+  const M = () => window.MotorBatalha;
+  it('rotineiro zera ações e movimento: a vez não espera nada', () => {
+    const p = M().encerrarPorRotineiro({ tipo: 'pj', status: 'ativo', status_temp: [], pa_rest: 2, pa_ataque_extra: 1, mov_rest: 5, movimentos_na_rodada: 0, pos: { x: 3, y: 3 } });
+    expect(M().temAcaoRestante(p)).toBe(false);
+    expect(M().querRecuarDepoisDoAtaque(p, [p])).toBe(false);
+  });
+  it('quem tem Resistência à Dor fica de pé com a escolha; sem ela, desmaia', () => {
+    const base = { tipo: 'pj', status: 'ativo', status_temp: [], eh: 0, eh_max: 0, ar: 0, res: 0, ef: 3, ef_max: 10, tecnicas_usadas: [] };
+    const com = M().aplicarDanoCascata(5, { ...base, resistencia_dor: true });
+    expect(com).toMatchObject({ status: 'ativo', escolha_dor: true, ef: -2 });
+    const sem = M().aplicarDanoCascata(5, { ...base, resistencia_dor: false });
+    expect(sem.status).toBe('desmaiado');
+    const gasta = M().aplicarDanoCascata(5, { ...base, resistencia_dor: true, tecnicas_usadas: ['resistencia_a_dor'] });
+    expect(gasta.status).toBe('desmaiado');
+  });
+  it('usar segue lutando e gasta a técnica; não usar desmaia', () => {
+    const p = { tipo: 'pj', status: 'ativo', status_temp: [], ef: -2, escolha_dor: true, resistencia_dor: true, tecnicas_usadas: [] };
+    const u = M().usarResistenciaADor(p, null);
+    expect(u.escolha_dor).toBeUndefined();
+    expect(u.desmaio_cumprido).toBe(true);
+    expect(u.tecnicas_usadas).toContain('resistencia_a_dor');
+    expect(M().desmaiarSemDor(p).status).toBe('desmaiado');
+    expect(M().temResistenciaADor({ resistencia_a_dor: 2 })).toBe(true);
+    expect(M().temResistenciaADor('Escolta, Resistência à Dor')).toBe(true);
+  });
+});

@@ -1992,8 +1992,47 @@ function aplicarDanoCascata(dano, p, mods) {
   // alvo vira saco de pancada imortal.
   if (ef <= EF_MORTE && status !== 'morto') status = 'morto';
   else if (!p.desmaio_cumprido && ef < 0 && status === 'ativo') status = 'desmaiado';
+  // Resistência à Dor (30/11/2026): quem a tem escolhe, em vez de desmaiar já.
+  if (status === 'desmaiado' && p.status === 'ativo' && podeResistirADor(p)) {
+    return { ...(desg || p), eh, ef, status: 'ativo', sobra: r, res: desg ? desg.res : res, escolha_dor: true };
+  }
   // O zz de 4 rodadas quando a EF cai abaixo de 0 (ver desmaioPorDanoNaEf).
   return desmaioPorDanoNaEf({ ...(desg || p), eh, ef, status, sobra: r, res: desg ? desg.res : res }, p.ef);
+}
+
+/* ── RESISTÊNCIA À DOR NO DESMAIO (30/11/2026) ───────────────────────────
+   Usuário: 'Quando a EF ficar a zero, o combatente terá a opção de usar
+   "Resistência à Dor" para continuar combatendo, do contrário, irá desmaiar.'
+   Quem tem a técnica (PJ: pj.tecnicas; criatura: tecnicas_especiais) e ainda
+   não a gastou nesta batalha (é de uso Único) não desmaia na hora: fica de pé
+   com `escolha_dor`, e a janela pergunta. Usar: segue lutando com a EF
+   negativa (desmaio_cumprido) até a morte em EF_MORTE, gasta a técnica e
+   aplica o efeito dela (o total na RF por 5 rodadas). Não usar: desmaia,
+   como antes. */
+const TEC_DOR = 'resistencia_a_dor';
+function temResistenciaADor(fonte) {
+  if (!fonte) return false;
+  if (typeof fonte === 'string') return /resist[êe]ncia\s+[àa]\s+dor/i.test(fonte);
+  if (typeof fonte === 'object') return Number(fonte[TEC_DOR]) > 0;
+  return false;
+}
+function podeResistirADor(p) {
+  return !!(p && p.resistencia_dor && !(p.tecnicas_usadas || []).includes(TEC_DOR));
+}
+function usarResistenciaADor(p, catalogos) {
+  if (!p) return p;
+  const { escolha_dor, ...resto } = p;
+  let out = { ...resto, desmaio_cumprido: true, tecnicas_usadas: [...(p.tecnicas_usadas || []), TEC_DOR] };
+  const tec = catalogos && typeof tecnicasDoAtor === 'function'
+    ? tecnicasDoAtor(p, catalogos).find((t) => t && t.key === TEC_DOR) : null;
+  if (tec && typeof aplicarEfeitoTecnica === 'function') out = aplicarEfeitoTecnica(out, tec, Number(tec.total) || 0, {});
+  return out;
+}
+function desmaiarSemDor(p) {
+  if (!p) return p;
+  const { escolha_dor, ...resto } = p;
+  const d = { ...resto, status: 'desmaiado' };
+  return d.tipo === 'pj' && !temDesmaioEf(d) ? comDesmaioEf(d) : d;
 }
 
 /* ── Chaves das 8 condições (Reputação, Sono, Sanidade, Saúde, Hidratação,
@@ -2279,6 +2318,7 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
         tecnicas_usadas: [],   // Task 8: keys de técnicas Único já gastas nesta batalha
         tecnica_livre_usada: false,   // REGRA NOVA: ativação livre (0 PA) já usada nesta rodada
         pa_ataque_extra: 0,   // Fase 2: contador de ataques extras (Golpe Duplo etc.) da rodada
+        resistencia_dor: temResistenciaADor(pj.tecnicas),   // 30/11/2026, ver podeResistirADor
       };
       /* QUEM ENTRA CAÍDO CONTA O ZZ (14/11/2026, auditoria item 22). O PJ com a
          EF em zero ou menos (mas vivo) entrava desmaiado SEM o `desmaio_ef` de
@@ -2386,6 +2426,7 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
       tecnicas_usadas: [],   // Task 8: keys de técnicas Único já gastas nesta batalha
       tecnica_livre_usada: false,   // REGRA NOVA: ativação livre (0 PA) já usada nesta rodada
       pa_ataque_extra: 0,   // Fase 2: contador de ataques extras (Golpe Duplo etc.) da rodada
+      resistencia_dor: temResistenciaADor(c.tecnicas_especiais),   // 30/11/2026
       // Animal de PJ (14/09/2026): o dono age por ele; a instância volta ao
       // inventário no encerramento. `montar_em_pj` é consumido na largada.
       ...(p.dono_pj != null ? { dono_pj: p.dono_pj, item_instance_id: p.item_instance_id } : {}),
@@ -5156,6 +5197,15 @@ function statusTemEfeito(p, tipo) {
    — esse é da Falha Crítica). */
 function podeAtacarAgora(p)      { return !statusTemEfeito(p, 'sem_atacar') && !estaPreso(p); }
 function podeUsarTecnicaAgora(p) { return !statusTemEfeito(p, 'sem_tecnicas') && !estaPreso(p); }
+/* O ATAQUE ROTINEIRO ENCERRA A VEZ (30/11/2026, usuário: 'Sempre que um
+   ataque tenha resultado "rotineiro", o combatente "encerra sua vez"
+   automaticamente'). Zera o que sobrou da vez — ações, ataque extra e o
+   movimento (o grátis de depois do ataque também) — e as redes de fim de vez
+   passam a vez. */
+function encerrarPorRotineiro(p) {
+  if (!p) return p;
+  return { ...p, pa_rest: 0, pa_ataque_extra: 0, movimentos_na_rodada: 2, moveu_na_rodada: true };
+}
 /* Preso (Prender, 30/11/2026): a única ação é o teste de Escapar. */
 function estaPreso(p) { return statusTemEfeito(p, 'preso'); }
 const ehHabilidadeEscapar = (h) => /^escapar$/i.test(String((h && (h.nome || h.key)) || '').trim());
@@ -5942,6 +5992,8 @@ function metaNarracaoDoGolpe({ tipo, arma, elemento, autor, alvo, resultado, dan
       // Personagem sem artigo; criatura com "o"/"a" (11/11/2026).
       autorTipo: autor && autor.tipo,
       alvoTipo: alvo && alvo.tipo,
+      // O nome da arma na frase (30/11/2026): "Yuldrous gira seu martelo de guerra…".
+      armaNome: tipo === 'arma' && arma ? arma.nome : null,
       resultado, dano, onde, critico,
     });
     return narracao ? { narracao } : {};
@@ -9515,6 +9567,25 @@ function SaqueModal({ alvo, criatura, catalogoBySlug, saqueadores, isEn, lang, o
    máximo de cada animal é 2". O Mestre escolhe no bestiário, dentro dos dois
    limites; a soma dos estágios escolhidos não passa do total. Dispensar =
    nenhum animal atende. Os que vêm entram ao lado de quem convocou. */
+/* A janela da Resistência à Dor (30/11/2026): usar e seguir de pé, ou desmaiar. */
+function EscolhaDorModal({ p, lang, ocupado = false, onEscolher }) {
+  const isEn = lang === 'en';
+  return (
+    <ModalShell lang={lang} size="sm" extraClass="modal-escolha-dor"
+      title={<><i className="ti ti-heart-broken" aria-hidden="true" /> {p.nome}</>}
+      onClose={null} onCancel={() => { if (!ocupado) onEscolher(false); }}
+      cancelLabel={isEn ? 'Faint' : 'Desmaiar'} cancelDisabled={ocupado}
+      onConfirm={() => { if (!ocupado) onEscolher(true); }}
+      confirmLabel={isEn ? 'Use Pain Resistance' : 'Usar Resistência à Dor'} confirmDisabled={ocupado}>
+      <p className="batalha-modal-nota">
+        {isEn
+          ? `${p.nome}'s Physical Energy ran out. With Pain Resistance, ${p.nome} keeps fighting (the technique can be used once per battle); otherwise, ${p.nome} faints.`
+          : `A Energia Física de ${p.nome} acabou. Com Resistência à Dor, segue lutando (a técnica é usada uma vez por batalha); sem ela, desmaia.`}
+      </p>
+    </ModalShell>
+  );
+}
+
 function ConvocacaoModal({ pend, conjNome, lang, onConfirmar, onDispensar }) {
   const isEn = lang === 'en';
   const [opcoes, setOpcoes] = useState(null);
@@ -10363,6 +10434,19 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     }
     concluirInvocacao(conj.inst_id, pend, novos, motivo);
   };
+  /* A ESCOLHA DO JOGADOR NA RESISTÊNCIA À DOR (30/11/2026): ele anota
+     dor_decisao pela RPC; só a tela do Mestre aplica, como na invocação. */
+  useEffect(() => {
+    if (estado !== 'ativa' || salvando || !catalogos) return;
+    const idx = participantes.findIndex((x) => x && x.escolha_dor && (x.dor_decisao === 'usar' || x.dor_decisao === 'desmaiar'));
+    if (idx < 0) return;
+    const x = participantes[idx];
+    const { dor_decisao, ...semDecisao } = x;
+    const feito = dor_decisao === 'usar' ? usarResistenciaADor(semDecisao, catalogos) : desmaiarSemDor(semDecisao);
+    const next = participantes.map((q, k) => (k === idx ? feito : q));
+    persistir({ participantes: next }, () => setParticipantes(next));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [participantes, estado, salvando, !!catalogos]);
   // A invocação à espera da aprovação do Mestre: { conjInstId, pend } (30/11/2026).
   const [aprovarInvocacao, setAprovarInvocacao] = useState(null);
   const decidirInvocacao = (aprova) => {
@@ -10829,6 +10913,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     const fcExtra = (resultado && resultado.q === 0)
       ? acaoExtraPorFalhaCritica(next, next[atorIdx]) : { participantes: next, ganharam: [] };
     next = fcExtra.participantes;
+    // Rotineiro encerra a vez (30/11/2026) — ver encerrarPorRotineiro.
+    if (resultado && resultado.codigo === 'R') next[atorIdx] = encerrarPorRotineiro(next[atorIdx]);
 
     // PA zerado, incapaz OU sem ações (FC caído) → auto-passa a vez
     let viraRodada = false;
@@ -12933,6 +13019,18 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       <window.EfeitosDaVez batalhaId={batalha.id} cortina={semCortina ? null : cortina} log={log} isEn={isEn}
         seguraCards={false} />
     )}
+    {/* Resistência à Dor (30/11/2026): a criatura do Mestre que ia desmaiar.
+        A escolha do jogador (dor_decisao, gravada pela RPC) é aplicada no efeito acima. */}
+    {estado === 'ativa' && (() => {
+      const q = participantes.find((x) => x && x.escolha_dor && x.tipo === 'criatura' && x.dono_pj == null);
+      if (!q) return null;
+      return (
+        <EscolhaDorModal p={q} lang={lang} ocupado={salvando} onEscolher={(usa) => {
+          const next = participantes.map((x) => (x === q ? (usa ? usarResistenciaADor(x, catalogos) : desmaiarSemDor(x)) : x));
+          persistir({ participantes: next }, () => setParticipantes(next));
+        }} />
+      );
+    })()}
     {/* A invocação de um personagem espera o Mestre (30/11/2026). */}
     {aprovarInvocacao && (() => {
       const conjA = participantes.find((q) => q && q.inst_id === aprovarInvocacao.conjInstId) || {};
@@ -16580,6 +16678,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     const fcExtra = (resultado && resultado.q === 0)
       ? acaoExtraPorFalhaCritica(next, next[atorIdx]) : { participantes: next, ganharam: [] };
     next = fcExtra.participantes;
+    // Rotineiro encerra a vez (30/11/2026) — espelha o Mestre.
+    if (resultado && resultado.codigo === 'R') next[atorIdx] = encerrarPorRotineiro(next[atorIdx]);
     // Se o ATOR zerou PA, ficou incapaz OU está sem ações (FC caído), passa a vez também
     const rAtor = autoPassarSeNecessario(next, next[atorIdx]);
     next = rAtor.participantes;
@@ -17573,6 +17673,20 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
         />
       )}
       {window.EfeitosDaVez && <window.EfeitosDaVez batalhaId={batalha.id} cortina={cortina} log={log} isEn={isEn} />}
+      {/* Resistência à Dor (30/11/2026): o meu personagem, ou o animal dele, ia desmaiar. */}
+      {(batalha.estado || 'ativa') === 'ativa' && meuPj && (() => {
+        const q = participantes.find((x) => x && x.escolha_dor && !x.dor_decisao
+          && (mesmoParticipante(x, meuPj) || (x.dono_pj != null && String(x.dono_pj) === String(meuPj.ref_id))));
+        if (!q) return null;
+        /* Fora da vez o jogador não grava a batalha: a escolha vai pela RPC
+           escolher_resistencia_dor, e a tela do Mestre a aplica. */
+        return (
+          <EscolhaDorModal p={q} lang={lang} ocupado={salvando} onEscolher={(usa) => {
+            supabaseClient.rpc('escolher_resistencia_dor', { p_batalha_id: batalha.id, p_inst_id: q.inst_id, p_usar: !!usa })
+              .then(({ data, error: e }) => { if (e || !(data && data.ok)) setErro((e && e.message) || (data && data.motivo) || 'erro'); });
+          }} />
+        );
+      })()}
       {avisoVez && (
         <div className="batalha-aviso-vez" role="status" aria-live="assertive">
           <i className="ti ti-sword" aria-hidden="true" />
@@ -17819,7 +17933,7 @@ Object.assign(window, {
     FALHA_CRITICA_TABELA, FC_EFEITOS, aplicarFalhaCritica,
     FC_AUTODANO_FATOR, danoAutoinfligido, interpolarFalhaCritica,
     somaEfeitosStatus, statusTemEfeito, somaModAtaque, modsDoGolpe, temDesmaioEf, desmaioPorDanoNaEf, DESMAIO_EF_RODADAS, consumirEvitaGolpe, consumirModDano, consumirEfeitosDoGolpe, dispararAoAcertarEf, vbEfetivo, aplicarVentoNosPjs, definirVentoDaBatalha,
-    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou, marcarDificuldadeDoPreso, dificuldadeDeEscapar,
+    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou, encerrarPorRotineiro, temResistenciaADor, podeResistirADor, usarResistenciaADor, desmaiarSemDor, marcarDificuldadeDoPreso, dificuldadeDeEscapar,
     decrementarStatusTemp, ordenarIniciativaEfetiva,
     // Task 6a (Fase 2): bloqueios de turno puros — sem_atacar tira só a aba
     // Arma, sem_tecnicas tira só a aba Técnica. Nenhum dos dois é sem_acoes.

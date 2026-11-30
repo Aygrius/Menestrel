@@ -67,17 +67,17 @@ const NARRACAO_ENCONTRO = {
   },
   ESMAGAMENTO: {
     L: [
-      '{a} gira a arma pesada duas vezes no ar e a deixa cair sobre as costelas de {b}.',
+      '{a} gira {arma} duas vezes no ar e desce o golpe sobre as costelas de {b}.',
       'Com as duas mãos no cabo, {a} desce a pancada de cima, sem pressa e sem piedade, contra {b}.',
       '{a} acerta de lado, um golpe largo e baixo que mira o quadril de {b}, onde o couro não segura nada.',
     ],
     M: [
       '{a} carrega o golpe desde as costas e o solta contra a malha de {b}, que pouco pode contra tanto peso.',
-      'A arma de {a} desce como um martelo na bigorna, e a cota de {b} tilinta sob o impacto.',
+      '{a} desce {arma} como um martelo na bigorna, e a cota de {b} tilinta sob o impacto.',
       '{a} bate de baixo para cima, querendo dobrar {b} dentro da própria malha.',
     ],
     P: [
-      '{a} descarrega a arma no elmo de {b}, e o som ecoa pelo campo como o de um sino rachado.',
+      '{a} descarrega {arma} no elmo de {b}, e o som ecoa pelo campo como o de um sino rachado.',
       'O golpe de {a} encontra as placas de {b} de frente, e o aço range ao se curvar.',
       '{a} mira o ombro de {b} com toda a força, tentando derrubar o guerreiro dentro da própria armadura.',
     ],
@@ -393,8 +393,20 @@ function desfechosPara(tipo, golpeTipo, fim) {
   return (voz && voz[fim]) || NARRACAO_DESFECHO[fim];
 }
 
+/* A ARMA PELO NOME (30/11/2026, usuário: 'ao invés de dizer: "Yuldrous gira
+   sua arma pesada..." diga "Yuldrous gira seu machado..." ou a arma que tiver
+   usando'). {arma} vira o possessivo e o nome em minúsculas: "seu martelo de
+   guerra", "sua maça". O gênero sai da primeira palavra (termina em "a" é
+   feminina; "machado", "martelo", "porrete" não). Sem nome, "sua arma". */
+function armaNaFrase(nome) {
+  const n = String(nome || '').trim().toLowerCase();
+  if (!n) return 'sua arma';
+  const primeira = n.split(/\s+/)[0];
+  const fem = /a$/.test(primeira) || /(ção|são|gem|dade)$/.test(primeira);
+  return (fem ? 'sua ' : 'seu ') + n;
+}
 /* A narração do golpe. `sortear` (0..1) é injetável para os testes. */
-function narrarGolpe({ tipo, golpeTipo, elemento, defesaSigla, autorNome, alvoNome, autorTipo, alvoTipo, resultado, dano, onde, critico, sortear } = {}) {
+function narrarGolpe({ tipo, golpeTipo, elemento, defesaSigla, autorNome, alvoNome, autorTipo, alvoTipo, resultado, dano, onde, critico, sortear, armaNome } = {}) {
   const rnd = typeof sortear === 'function' ? sortear : Math.random;
   const pick = (lista) => lista[Math.min(lista.length - 1, Math.floor(rnd() * lista.length))];
   const golpe = NARRACAO_ENCONTRO[golpeTipo] ? golpeTipo : 'DESARMADO';
@@ -408,7 +420,7 @@ function narrarGolpe({ tipo, golpeTipo, elemento, defesaSigla, autorNome, alvoNo
      chamada pelo nome, como o personagem; artigoDoNome fica para quem quiser. */
   const fa = formasDoNome(a, '');
   const fb = formasDoNome(b, '');
-  const preencher = (s) => preencherNarracao(s, fa, fb);
+  const preencher = (s) => preencherNarracao(s.replace(/\{arma\}/g, armaNaFrase(armaNome)), fa, fb);
   return preencher(pick(NARRACAO_ENCONTRO[fam][def])) + ' ' + preencher(pick(desfechosPara(tipo, golpe, fim)));
 }
 
@@ -416,6 +428,6 @@ Object.assign(window, {
   narrarGolpe,
   NARRACAO_GOLPE: {
     encontro: NARRACAO_ENCONTRO, desfecho: NARRACAO_DESFECHO, desfechoDoGolpe: NARRACAO_DESFECHO_DO_GOLPE,
-    familiaDoElemento, qualDesfecho: desfechoDoGolpe, artigoDoNome, formasDoNome, preencherNarracao,
+    familiaDoElemento, qualDesfecho: desfechoDoGolpe, artigoDoNome, formasDoNome, preencherNarracao, armaNaFrase,
   },
 });

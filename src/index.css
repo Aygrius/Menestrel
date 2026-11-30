@@ -22068,7 +22068,10 @@ html, body,
 }
 #root .menestrel-ui .batalha-status-chip.batalha-efeito-botao:hover .ti { color: var(--vivo); }
 #root .menestrel-ui button.batalha-num-barra { border: 0; background: none; text-align: left; cursor: pointer; border-radius: 6px; }
-#root .menestrel-ui button.batalha-num-barra:hover { background: rgba(var(--bronze-rgb), .10); }
+/* Sem o fundo claro no hover (30/11/2026, usuário: "Remova o fundo claro ao
+   passar o mouse em 'ações, veloc.'"), como as barras de Física e Heroica: o
+   texto clareia. */
+#root .menestrel-ui button.batalha-num-barra:hover { background: none; color: var(--tinta); }
 #root .menestrel-ui button.batalha-num-barra:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
 /* O nome das linhas do card cabe inteiro ("ARMADURA" encostava na barra). */
 #root .menestrel-ui .batalha-pool-linha,
