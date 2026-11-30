@@ -285,20 +285,20 @@ describe('ROTEIRO 5 — multisseleção de aliados (Voz de Comando, teto 4)', ()
 
      POR EXTENSO, e só o número (usuário, no mesmo dia): "Não abrevie PA, use
      Pontos de Ação. E remova o texto 'ativação livre, uma por rodada'." */
-  it('o quadro mostra total, pontos de ação e uso', () => {
+  // 30/11/2026: o quadro saiu — Ações (quanto gasta/quanto tem) e Uso estão no passe.
+  it('o passe mostra as ações gastas e o uso', () => {
     montar();
     abrirAbaTecnica();
     escolherTecnica('Voz de Comando');
-    const linhas = Array.from(document.querySelectorAll('.mn-janela-linha')).map((l) => l.textContent);
+    const cel = (k) => document.querySelector('.acao-passe-' + k + ' .mn-celula-valor').textContent;
     // Voz de Comando é modo 'total': não rola dado e é a ativação livre.
-    expect(linhas.find((l) => l.startsWith('Pontos de Ação'))).toBe('Pontos de Ação0');
-    expect(linhas.find((l) => l.startsWith('Uso'))).toBe('UsoÚnico');
-    expect(linhas.join(' ')).not.toMatch(/ativação livre/);
+    expect(cel('acoes').startsWith('0')).toBe(true);
+    expect(cel('uso')).toBe('Único');
+    expect(document.querySelector('.mn-janela-quadro')).toBeNull();
     escolherTecnica('Sangramento');
-    const outras = Array.from(document.querySelectorAll('.mn-janela-linha')).map((l) => l.textContent);
     // Sangramento rola dado: custa 1 ponto, como toda técnica que não é livre.
-    expect(outras.find((l) => l.startsWith('Pontos de Ação'))).toBe('Pontos de Ação1');
-    expect(outras.find((l) => l.startsWith('Uso'))).toBe('UsoIntermitente');
+    expect(cel('acoes').startsWith('1')).toBe(true);
+    expect(cel('uso')).toBe('Intermitente');
   });
 
   // item 11 (revisão final): Voz de Comando pode legitimamente mirar em

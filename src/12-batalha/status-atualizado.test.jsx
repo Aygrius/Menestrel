@@ -56,7 +56,9 @@ describe('as células mostram o número de agora', () => {
     const C = N();
     const { container } = render(<C p={base({ status_temp: [velocidade(20)] })} isEn={false} celulas />);
     // A Velocidade virou barra (30/11/2026): o bônus segue marcado nela.
-    const vel = container.querySelector('.batalha-num-barra.num-vb');
+    // As barras vêm com soBarras, junto das energias (30/11/2026).
+    const { container: cb } = render(<C p={base({ status_temp: [velocidade(20)] })} isEn={false} celulas soBarras />);
+    const vel = cb.querySelector('.batalha-num-barra.num-vb');
     expect(vel.classList.contains('is-bonus')).toBe(true);
     expect(vel.querySelector('.batalha-pool-linha-num').textContent).toBe('40');
     expect(cel(container, 'Movimento').classList.contains('is-bonus')).toBe(true);

@@ -62,7 +62,7 @@ describe('números e ações na MESMA fileira', () => {
     const barra = menu.querySelector('.batalha-card-barra');
     expect(barra, 'fileira única do card').toBeTruthy();
     // 30/11/2026: Ações e Velocidade viraram barras; as células são o resto.
-    expect([...barra.querySelectorAll('.batalha-num-barra .batalha-pool-linha-nome')].map((c) => c.textContent))
+    expect([...menu.querySelectorAll('.batalha-card-pools-nome .batalha-num-barra .batalha-pool-linha-nome')].map((c) => c.textContent))
       .toEqual(['Ações', 'Velocidade']);
     expect([...barra.querySelectorAll('.batalha-cel-rot')].map((c) => c.textContent))
       .toEqual(['Movimento', 'Defesa', 'Absorção']);

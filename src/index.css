@@ -22020,7 +22020,7 @@ html, body,
    "'velocidade' e 'ações' podem virar barra, sendo velocidade a barra cheia
    30, e ações a barra cheia 2." (usuário) As duas linhas seguem o desenho das
    de EF/EH logo acima (nome, trilho, número) e ficam antes das células. */
-#root .menestrel-ui .batalha-num-barras { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-bottom: 10px; }
+#root .menestrel-ui .batalha-num-barras { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 #root .menestrel-ui .batalha-num-barra { cursor: default; }
 #root .menestrel-ui .batalha-num-barra.is-bonus .batalha-pool-linha-num { color: #6FCF97; }
 #root .menestrel-ui .batalha-num-barra.is-penalidade .batalha-pool-linha-num { color: var(--alerta); }
@@ -22037,3 +22037,5 @@ html, body,
 #root .menestrel-ui .acao-modal .btn-critico-rolar .ti {
   width: 20px; height: 20px; line-height: 20px; display: inline-flex; align-items: center; justify-content: center;
 }
+/* A seta do Configurações (30/11/2026): colada ao rótulo, no tom do ícone. */
+#root .menestrel-ui .mc-acao[data-acao="configuracoes"] .mc-navseta { margin-left: 2px; font-size: 14px !important; }

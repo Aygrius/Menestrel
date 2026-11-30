@@ -3912,7 +3912,7 @@ function NumeroStat({ nome, valor, detalhe, abrirTip, fecharTip }) {
 /* Os números do combatente, na ordem da fileira: velocidade, PA, defesa e —
    só para quem tem — absorção. Um componente para os dois cards (Mestre e
    Jogador), que já tinham divergido uma vez nestes mesmos chips. */
-function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas }) {
+function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas, soBarras = false }) {
   const nome = (k, padrao) => (tb && tb.statNome && tb.statNome[k]) || padrao;
   const arMax = Number(p.ar_max) || 0;
   const ar = Number(p.ar) || 0;
@@ -3991,12 +3991,19 @@ function NumerosDoCombatente({ p, tb, isEn, abrirTip, fecharTip, celulas }) {
         </span>
       );
     };
-    return (
-      <>
+    /* As barras moram com as energias (30/11/2026, usuário: "As barras ações e
+       velocidade ficam abaixo de armadura"): o card as pede com `soBarras`
+       logo depois das linhas de EF/EH/Armadura/Karma; as células seguem aqui. */
+    if (soBarras) {
+      return (
         <span className="batalha-num-barras">
           {barra('pa', isEn ? 'Actions' : 'Ações', p.pa_rest || 0, 2, <>{p.pa_rest || 0}<small>/{p.pa_max || 0}</small></>, 'var(--vivo)')}
           {barra('vb', isEn ? 'Speed' : 'Velocidade', vbAgora, 30, vbAgora, '#5E9FB8')}
         </span>
+      );
+    }
+    return (
+      <>
         <span className="batalha-celulas">
           {movFn && cel(isEn ? 'Movement' : 'Movimento', Math.max(0, Math.floor(Number(movFn(p)) || 0)), 'mov')}
           {cel(isEn ? 'Defense' : 'Defesa', (p.defesa_sigla || '') + ((p.defesa_valor ?? 0) + delta.def), 'def')}
@@ -4313,6 +4320,8 @@ function MenuConfigBatalha({ isEn, itens, disabled }) {
         aria-haspopup="menu" aria-expanded={!!menu} disabled={disabled || !lista.length} onClick={alternar}>
         <i className="ti ti-settings" aria-hidden="true" />
         <span className="mc-acao-rotulo">{isEn ? 'Settings' : 'Configurações'}</span>
+        {/* A seta de lista suspensa, padrão do sistema (30/11/2026). */}
+        <i className={'ti ti-chevron-down mc-navseta' + (menu ? ' is-aberta' : '')} aria-hidden="true" />
       </button>
       {menu && ReactDOM.createPortal(
         <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu batalha-config-menu menestrel-ui" role="menu"
@@ -12366,6 +12375,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           } : undefined} />
                       );
                     })}
+                    <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras />
                     {/* Efeitos temporários como botões redondos, com as rodadas
                         na borda azul (14/09/2026) — clique remove (Mestre). */}
                     <StatusTempChips p={p} tb={tb}
@@ -14845,8 +14855,14 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           ['acoes', isEn ? 'Actions' : 'Ações', <>{custoPA}<small>/{ator.pa_rest || 0}</small></>],
           (tab === 'apoio' || tab === 'resistencia') && alvoResist != null
             ? ['resist', isEn ? 'Resistance' : 'Resistência', alvoResist]
-            // Na Técnica o número é o total dela, que a lista embaixo já diz.
-            : (colunaClamped != null && tab !== 'tecnica_teste') ? ['coluna', isEn ? 'Column' : 'Coluna', colunaClamped] : null,
+            /* A Técnica também mostra a coluna aqui (30/11/2026, usuário: "O modal
+               de ações de técnica está de um jeito, de magia está de outro, de
+               habilidade está de outro. Padronize!"): a lista Total/PA/Uso que
+               ficava embaixo saiu — o total É a coluna que rola, e o uso ganha
+               a célula dele. */
+            : colunaClamped != null ? ['coluna', isEn ? 'Column' : 'Coluna', colunaClamped] : null,
+          tab === 'tecnica_teste' && tecnicaTesteSel && tecnicaTesteSel.uso
+            ? ['uso', isEn ? 'Use' : 'Uso', tecnicaTesteSel.uso] : null,
           alcanceAcao != null && (tab === 'arma' || tab === 'magia')
             ? ['alcance', isEn ? 'Reach' : 'Alcance', <>{alcanceAcao}<small> m</small></>] : null,
           distanciaAoAlvo != null && (tab === 'arma' || tab === 'magia')
@@ -15212,36 +15228,12 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
                 total que vai rolar, o PA que sai e se a técnica é de um uso
                 só. Estava tudo escondido atrás do nome no seletor. */}
             <div className="mn-janela-corpo acao-tecnica-corpo">
+              {/* O efeito no mesmo bloco de texto das abas irmãs (30/11/2026). */}
               {tecnicaTesteSel && tecnicaTesteSel.efeito && (
-                <p className="mn-janela-frase">{tecnicaTesteSel.efeito}</p>
+                <p className="acao-efeito-texto">{tecnicaTesteSel.efeito}</p>
               )}
 
-              {tecnicaTesteSel && (
-                <dl className="mn-janela-quadro">
-                  {tecnicaTesteSel.total != null && (
-                    <div className="mn-janela-linha">
-                      <dt>{isEn ? 'Total' : 'Total'}</dt><dd>{tecnicaTesteSel.total}</dd>
-                    </div>
-                  )}
-                  {/* O MESMO número que o Atacar debita (custoPA, mais
-                      abaixo): modo 'total' é a ativação livre de 0 ponto, uma
-                      por rodada. Dois lugares com o mesmo cálculo divergem,
-                      então a conta é uma só.
-
-                      Por extenso, não "PA" (28/10/2026, usuário: "Não abrevie
-                      PA, use Pontos de Ação"), e sem a nota da ativação livre
-                      embaixo — no mesmo pedido. O zero já diz que é de graça. */}
-                  <div className="mn-janela-linha">
-                    <dt>{isEn ? 'Action Points' : 'Pontos de Ação'}</dt>
-                    <dd>{tecSemDado ? 0 : 1}</dd>
-                  </div>
-                  {tecnicaTesteSel.uso && (
-                    <div className="mn-janela-linha is-texto">
-                      <dt>{isEn ? 'Use' : 'Uso'}</dt><dd>{tecnicaTesteSel.uso}</dd>
-                    </div>
-                  )}
-                </dl>
-              )}
+              {/* O quadro Total / Pontos de Ação / Uso saiu para o passe (30/11/2026). */}
 
               {/* Os aliados em PÍLULAS, não em caixas de marcar: é a mesma
                   escolha-de-vários do resto do sistema, e a caixa pequena ao
@@ -17127,6 +17119,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                                   <PoolBotao key={d.pool} def={d} valor={p[d.campo]} max={p[d.campo + '_max']}
                                     isEn={isEn} linha abrirTip={abrirTip} fecharTip={fecharTip} />
                                 ))}
+                                <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras />
                                 <StatusTempChips p={p} tb={tb} somenteLeitura
                                   abrirTip={abrirTip} fecharTip={fecharTip} />
                                 {!ehEu && (
