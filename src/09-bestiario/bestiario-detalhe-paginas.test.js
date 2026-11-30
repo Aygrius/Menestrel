@@ -12,8 +12,8 @@ const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
 describe('a janela de leitura em páginas', () => {
   it('só nas janelas da Ambientação e do Compêndio, fora do painel', () => {
     expect(fonte).toContain("const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao')");
-    // 30/11/2026: a ficha única (habilidade, técnica, magia, criatura) não pagina.
-    expect(fonte).toContain("&& !extraClass.split(' ').includes('modal-ficha-unica');");
+    // 30/11/2026: a ficha única também pagina — sem barra de rolagem.
+    expect(fonte).not.toContain("!extraClass.split(' ').includes('modal-ficha-unica')");
   });
   it('a navegação é a paginação do sistema, no rodapé, só com mais de uma página', () => {
     expect(fonte).toMatch(/paginar && !alvoPainel && paginas\.total > 1 && \(\s*<div className="ms-footer ms-footer--centro best-paginas-rodape">/);

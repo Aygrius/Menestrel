@@ -428,9 +428,9 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
   const [tipAcao, abrirTipAcao, fecharTipAcao, manterTipAcao] = useTooltip(60);
   const corpoRef = React.useRef(null);
   const abas = useAbasDoCorpo(corpoRef, !semAbas);
-  // A ficha única (30/11/2026) não pagina: tudo numa página só, rolando.
-  const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao')
-    && !extraClass.split(' ').includes('modal-ficha-unica');
+  // A ficha única também pagina (30/11/2026, usuário: "saiu o rodapé com os
+  // botões de navegação, eu não quero barra de rolagem").
+  const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao');
   const paginas = usePaginasDoCorpo(corpoRef, paginar && !alvoPainel, abas.ativa + ':' + abas.titulos.length);
   const fecharRef = React.useRef(onClose);
   React.useEffect(() => { fecharRef.current = onClose; }, [onClose]);
