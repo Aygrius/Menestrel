@@ -21895,3 +21895,28 @@ html, body,
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: 46dvh; }
 }
+
+/* ══ STATUS SÓ NO CARD, COM AS RODADAS EMBAIXO; AURA MAIS SUTIL (30/11/2026) ══
+   "Eu não quero ícone de status em cima do avatar, o ícone de status fica
+   apenas no card lateral direito, para representar o número de rodadas do
+   status, use um número sob o ícone de status." "O efeito da magia em área
+   fica mais sutil." (usuário) O anel de fração em volta do ícone sai; o
+   número fica embaixo, pequeno, em algarismos tabulares. A aura perde
+   metade do brilho e a onda fica tênue. */
+#root .menestrel-ui .batalha-status-chip.batalha-efeito-botao { overflow: visible; margin-bottom: 12px; }
+#root .menestrel-ui .batalha-efeito-botao .batalha-efeito-anel { display: none; }
+#root .menestrel-ui .batalha-efeito-rodadas {
+  position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%);
+  font: 700 11px/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+  color: var(--tinta-2); pointer-events: none;
+}
+#root .menestrel-ui .batalha-aura-viva {
+  background: radial-gradient(closest-side, rgba(var(--aura), .015) 60%, rgba(var(--aura), .07) 100%);
+  box-shadow: inset 0 0 14px rgba(var(--aura), .1);
+}
+#root .menestrel-ui .batalha-aura-viva > i:last-child { border-color: rgba(var(--aura), .22); border-width: 1px; }
+#root .menestrel-ui .batalha-aura-viva > i:first-child { animation-name: mn-aura-pulsa-sutil; }
+@keyframes mn-aura-pulsa-sutil {
+  0%, 100% { box-shadow: 0 0 0 rgba(var(--aura), 0); }
+  50%      { box-shadow: 0 0 10px rgba(var(--aura), .18); }
+}

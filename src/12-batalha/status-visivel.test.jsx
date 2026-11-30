@@ -49,7 +49,7 @@ describe('StatusTempChips', () => {
     const chips = document.querySelectorAll('.batalha-status-chip');
     expect(chips).toHaveLength(2);
     expect(chips[0].getAttribute('aria-label')).toMatch(/Envenenado · 3/);
-    expect(chips[0].textContent.trim()).toBe('');
+    expect(chips[0].textContent.trim()).toBe('3');   // o número de rodadas sob o ícone (30/11/2026)
   });
 
   it('só leitura (jogador): clicar não remove nada', () => {
@@ -83,11 +83,10 @@ describe('token do tabuleiro — selos que todos veem', () => {
     onMover: () => false, salvando: false, isEn: false, tb: {}, abrirTip: null, fecharTip: null,
   }));
 
-  it('envenenado ganha o selo de veneno', () => {
+  // 30/11/2026: "Eu não quero ícone de status em cima do avatar".
+  it('envenenado NÃO ganha selo sobre o avatar (o status mora no card)', () => {
     montar(token({ status_temp: [ENVENENADO] }));
-    const selo = document.querySelector('.batalha-token-selo-veneno');
-    expect(selo).toBeTruthy();
-    expect(selo.getAttribute('aria-label')).toBe('Envenenado');
+    expect(document.querySelector('.batalha-token-selo-veneno')).toBeNull();
   });
 
   it('sem veneno, sem selo', () => {
@@ -116,11 +115,9 @@ describe('token do tabuleiro — selos que todos veem', () => {
     expect(fonte).not.toMatch(/function ReguaTabuleiro/);
   });
 
-  it('desistiu mostra a bandeira, com nome', () => {
+  // 30/11/2026: nenhum ícone de status sobre o avatar.
+  it('desistiu não ganha selo sobre o avatar', () => {
     montar(token({ status: 'desistiu' }));
-    const selo = document.querySelector('.batalha-token-selo-estado');
-    expect(selo).toBeTruthy();
-    expect(selo.getAttribute('aria-label')).toBe('Desistiu');
-    expect(selo.querySelector('.ti-flag')).toBeTruthy();
+    expect(document.querySelector('.batalha-token-selo-estado')).toBeNull();
   });
 });

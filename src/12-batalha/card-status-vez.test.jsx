@@ -84,11 +84,11 @@ describe('contador de rodadas do efeito', () => {
     await pronto(container);
     container.querySelector('.batalha-token').click();
     await waitFor(() => expect(document.querySelector('.batalha-mesa-painel .batalha-fighter')).toBeTruthy());
-    // "o botão de status tenha a borda azul, sem um badge extra" (14/09/2026)
+    // 30/11/2026: o anel saiu; as rodadas são um número sob o ícone.
     const botao = document.querySelector('.batalha-card-pools-nome .batalha-efeito-botao');
-    expect(botao.querySelector('svg .batalha-efeito-anel-nivel')).toBeTruthy();
+    expect(botao.querySelector('svg')).toBeNull();
     expect(botao.querySelector('i').className).toContain('ti-droplet');
-    expect(botao.textContent.trim()).toBe('');
+    expect(botao.querySelector('.batalha-efeito-rodadas').textContent).toBe('3');
     expect(botao.getAttribute('data-pct')).toBe('75');
     expect(botao.getAttribute('aria-label')).toMatch(/Sangrando · 3/);
     // O botão de estado continua por último na linha — aqui é o próprio PJ,

@@ -45,8 +45,9 @@ describe('o resumo da última rodada', () => {
   it('quem ainda não agiu não tem resumo', () => {
     expect(W.resumoDaUltimaRodada(lia, [])).toBeNull();
   });
-  it('fica abaixo dos botões do card, na luta', () => {
-    expect(fonte).toMatch(/estado === 'ativa' && <ResumoUltimaRodada p=\{p\} log=\{log\} isEn=\{isEn\} \/>/);
+  // 30/11/2026: "Remova o bloco 'última rodada' do card lateral direito."
+  it('não aparece mais no card', () => {
+    expect(fonte).not.toMatch(/<ResumoUltimaRodada /);
   });
 });
 

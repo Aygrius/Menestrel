@@ -120,14 +120,15 @@ describe('token: anel da EF no lugar das barras', () => {
     expect(token.getAttribute('aria-label')).toBe('Yuldrous');
   });
 
-  it('os ícones internos continuam: selo de estado e de veneno', () => {
+  // 30/11/2026: nenhum ícone de status sobre o avatar — os selos saíram.
+  it('sem selo de estado nem de veneno sobre o avatar', () => {
     const envenenado = lutador({
       status: 'desmaiado',
       status_temp: [{ id: 'veneno:1', nome: 'Envenenado', rodadas_rest: 2, efeito: { tipo: 'dano_por_rodada', valor: 2 } }],
     });
     const { container } = render(React.createElement(Token, props(envenenado)));
-    expect(container.querySelector('.batalha-token-selo-estado .ti-zzz')).not.toBeNull();
-    expect(container.querySelector('.batalha-token-selo-veneno .ti-flask-2')).not.toBeNull();
+    expect(container.querySelector('.batalha-token-selo-estado')).toBeNull();
+    expect(container.querySelector('.batalha-token-selo-veneno')).toBeNull();
   });
 });
 

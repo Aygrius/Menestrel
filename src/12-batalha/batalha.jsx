@@ -4167,20 +4167,19 @@ function iconeDoEfeito(s) {
   return { ti: 'ti-bolt' };
 }
 
-function BotaoEfeito({ icone, fracao, dica, classeExtra, onClick, abrirTip, fecharTip }) {
+/* O NÚMERO DE RODADAS SOB O ÍCONE (30/11/2026, usuário: "para representar o
+   número de rodadas do status, use um número sob o ícone de status"). O anel
+   de fração saiu; `rodadas` null = até o fim (sem número). */
+function BotaoEfeito({ icone, fracao, dica, classeExtra, onClick, abrirTip, fecharTip, rodadas = null }) {
   const pct = Math.round(Math.max(0, Math.min(1, fracao)) * 100);
   const classe = 'batalha-status-chip batalha-efeito-botao' + (onClick ? '' : ' somente-leitura')
     + (classeExtra ? ' ' + classeExtra : '') + (pct === 0 ? ' vazia' : '');
   const conteudo = (
     <>
-      <svg className="batalha-efeito-anel" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-        <circle className="batalha-efeito-anel-trilho" cx="18" cy="18" r="16.5" pathLength="100" />
-        <circle className="batalha-efeito-anel-nivel" cx="18" cy="18" r="16.5" pathLength="100"
-          strokeDasharray={`${pct} 100`} transform="rotate(-90 18 18)" />
-      </svg>
       {icone.emoji
         ? <span className="batalha-efeito-emoji" aria-hidden="true">{icone.emoji}</span>
         : <i className={'ti ' + icone.ti} aria-hidden="true" />}
+      {rodadas != null && <small className="batalha-efeito-rodadas" aria-hidden="true">{rodadas}</small>}
     </>
   );
   const tip = {
@@ -4216,7 +4215,7 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
       : interpolate(t.magiaPronta || '{nome}', { nome });
     return (
       <BotaoEfeito key="evocando" icone={{ ti: iconeStatus('evocando') }}
-        fracao={n > 0 ? fracaoRodadas(n, ev.rodadas_total) : 1}
+        fracao={n > 0 ? fracaoRodadas(n, ev.rodadas_total) : 1} rodadas={n > 0 ? n : null}
         dica={(t.evocandoChip || 'Evocando') + ' ' + nome + ' · ' + dica}
         classeExtra="batalha-status-chip-evocando" abrirTip={abrirTip} fecharTip={fecharTip} />
     );
@@ -4227,6 +4226,7 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
     return (
       <BotaoEfeito key={s.id + '_' + (s.efeito ? s.efeito.tipo : '') + '_' + idx}
         icone={iconeDoEfeito(s)} fracao={fracaoRodadas(s.rodadas_rest, s.rodadas_total)} dica={dica}
+        rodadas={s.rodadas_rest == null ? null : Math.max(0, Number(s.rodadas_rest) || 0)}
         onClick={somenteLeitura ? undefined : () => { if (onRemover) onRemover(s.id); }}
         abrirTip={abrirTip} fecharTip={fecharTip} />
     );
@@ -12485,7 +12485,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
               </div>
 
               {/* O resumo da última rodada dele, abaixo do último botão (11/11/2026). */}
-              {estado === 'ativa' && <ResumoUltimaRodada p={p} log={log} isEn={isEn} />}
+              {/* "Última rodada" saiu do card (30/11/2026, usuário: "Remova o bloco
+                  'última rodada' do card lateral direito"). */}
 
               {/* O Envenenado virou MODAL (01/09/2026) e é renderizado fora do
                   card, no fim da view — dois campos numa faixa inline dentro

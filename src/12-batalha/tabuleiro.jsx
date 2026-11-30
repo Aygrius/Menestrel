@@ -944,7 +944,9 @@ function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, 
         }))),
     // selo de status (caveira / zzz / bandeira) — com nome, para leitor de
     // tela e para quem pergunta "o que é isso" (13/09/2026).
-    status !== 'ativo' && size >= 18 && React.createElement('span', {
+    // Também sai (30/11/2026): nenhum ícone de status sobre o avatar — o morto
+    // já é cinza, o desmaiado já se vê no card.
+    false && status !== 'ativo' && size >= 18 && React.createElement('span', {
       className: 'batalha-token-selo-estado', role: 'img',
       'aria-label': status === 'morto' ? 'Morto' : status === 'desmaiado' ? 'Desmaiado' : 'Desistiu',
       style: { position: 'absolute', top: -4, right: -6, lineHeight: 1, fontSize: Math.max(10, Math.round(size * 0.32)) },
@@ -954,7 +956,10 @@ function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, 
     })),
     /* Selos de estado temporário (veneno, sangrando, caído, evocando), na
        coluna da esquerda, um embaixo do outro (13/09/2026). */
-    fora || size < 18 ? null : selosDoToken(p).map((selo, k) => React.createElement('span', {
+    /* SEM SELO EM CIMA DO AVATAR (30/11/2026, usuário: "Eu não quero ícone de
+       status em cima do avatar, o ícone de status fica apenas no card lateral
+       direito"). selosDoToken segue existindo para quem lê o estado. */
+    true ? null : selosDoToken(p).map((selo, k) => React.createElement('span', {
       key: selo.classe, className: selo.classe, role: 'img', 'aria-label': selo.nome,
       style: { position: 'absolute', top: -4 + k * Math.max(10, Math.round(size * 0.34)), left: -6,
         lineHeight: 1, fontSize: Math.max(10, Math.round(size * 0.32)) },
@@ -1656,7 +1661,10 @@ function TabuleiroBatalha({
           /* Encaixado (08/11/2026): o campo tem o tamanho exato e fica no
              centro; a sobra da proporção (50×35 numa área de outro formato)
              se divide dos dois lados. Sem medida, o comportamento de antes. */
-          ...(encaixado ? { margin: 'auto' } : { minWidth: '100%', minHeight: '100%' }),
+          /* ALINHADO PELO TOPO (30/11/2026, usuário: "eu quero que o tabuleiro e
+             o card lateral direito fiquem alinhados"): centrado só na largura;
+             o topo do campo é o topo do card. */
+          ...(encaixado ? { margin: '0 auto' } : { minWidth: '100%', minHeight: '100%' }),
           // `flex:none` para o grid não ser esticado nem encolhido pelo flex
           // do container.
           flex: 'none',
