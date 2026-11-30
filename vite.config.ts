@@ -21,6 +21,7 @@ export default defineConfig({
        de 6 MB. */
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,   // o registro mora em src/main.tsx (procura versão nova a cada minuto)
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'Menestrel',

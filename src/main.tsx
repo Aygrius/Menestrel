@@ -120,3 +120,20 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </QueryClientProvider>,
 )
+
+/* ── A VERSÃO NOVA ENTRA SOZINHA (30/11/2026) ─────────────────────────────
+   O usuário publicava e a mesa seguia na versão antiga ("Eu ainda não estou
+   vendo a resistência da armadura"): o service worker do PWA só procurava
+   código novo ao navegar, e a aba da batalha fica aberta por horas — às vezes
+   eram precisas duas recargas. Agora o registro é nosso (injectRegister: false
+   no vite.config.ts): procura a versão nova a cada minuto e, com
+   registerType 'autoUpdate', a página recarrega quando ela assume. O estado
+   da mesa mora no banco, então a recarga não perde a batalha. */
+import { registerSW } from 'virtual:pwa-register'
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return
+    setInterval(() => { reg.update().catch(() => {}) }, 60 * 1000)
+  },
+})
