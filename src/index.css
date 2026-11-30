@@ -21806,7 +21806,9 @@ html, body,
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
 }
 #root .menestrel-ui .batalha-aura-viva > i:first-child {
-  border: 2px dashed rgba(var(--aura), .7);
+  /* Sem o pontilhado (30/11/2026, usuário: "Remova o pontilhado como borda da
+     magia"): a borda é só o brilho que respira. */
+  border: 0;
   animation: mn-aura-pulsa 2.8s ease-in-out infinite;
 }
 #root .menestrel-ui .batalha-aura-viva > i:last-child {
