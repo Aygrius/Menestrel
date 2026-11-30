@@ -48,7 +48,8 @@ describe('a aura viva no tabuleiro', () => {
   });
   it('o tabuleiro desenha um anel por marca, ao redor de quem evocou', async () => {
     const fs = await import('node:fs');
-    const fonte = fs.readFileSync(new URL('./tabuleiro.jsx', import.meta.url), 'utf8');
+    const path = await import('node:path');
+    const fonte = fs.readFileSync(path.resolve(__dirname, './tabuleiro.jsx'), 'utf8');
     expect(fonte).toMatch(/className: 'batalha-aura-viva'/);
     expect(fonte).toMatch(/left: \(p\.pos\.x - r\) \* cel, top: \(p\.pos\.y - r\) \* cel/);
   });
