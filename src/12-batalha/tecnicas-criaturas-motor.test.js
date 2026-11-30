@@ -98,9 +98,19 @@ describe('Hipnose e Prender — o alvo fica sem ações', () => {
     expect(alvo.status_temp[0].rodadas_rest).toBe(3);
     expect(M.podeAtacarAgora(alvo)).toBe(false);
     expect(window.MotorTabuleiro.movimentoDisponivel({ ...alvo, mov_rest: 5 })).toBe(0);
-    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', false))).toBe(true);
-    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Furtividade', true))).toBe(true);
-    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', true))).toBe(false);
+    // Sem o resultado gravado: Médio (q 3).
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', 2))).toBe(true);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Furtividade', 7))).toBe(true);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', 3))).toBe(false);
+  });
+  // 30/11/2026: 'se ele tirou um resultado Difícil, o personagem tem que tirar um dado Difícil de escapar'.
+  it('a dificuldade de escapar é o resultado de quem prendeu', () => {
+    const alvo = M.marcarDificuldadeDoPreso(M.aplicarEfeitoTecnica(lutador(), NO_BANCO[6], 0), { q: 4, pt: 'Difícil' });
+    expect(M.dificuldadeDeEscapar(alvo)).toEqual({ q: 4, nome: 'Difícil' });
+    expect(alvo.status_temp[0].nome).toBe('Prender (Difícil)');
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', 3))).toBe(true);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', 4))).toBe(false);
+    expect(M.estaPreso(M.soltarSeEscapou(alvo, 'Escapar', 6))).toBe(false);
   });
 
   it('Hipnose: sem ações E 2 de dano na EF a cada virada', () => {

@@ -5153,9 +5153,31 @@ function podeUsarTecnicaAgora(p) { return !statusTemEfeito(p, 'sem_tecnicas') &&
 /* Preso (Prender, 30/11/2026): a única ação é o teste de Escapar. */
 function estaPreso(p) { return statusTemEfeito(p, 'preso'); }
 const ehHabilidadeEscapar = (h) => /^escapar$/i.test(String((h && (h.nome || h.key)) || '').trim());
-// O que o teste de Escapar faz no preso: passou, solta (tira o status do Prender).
-function soltarSeEscapou(p, nomeHab, passou) {
-  if (!p || !passou || !estaPreso(p) || !/^escapar$/i.test(String(nomeHab || '').trim())) return p;
+/* A DIFICULDADE DE ESCAPAR É O ACERTO DE QUEM PRENDEU (30/11/2026, usuário:
+   "A dificuldade é com base no acerto do gigante, ou seja, se ele tirou um
+   resultado Difícil, o personagem tem que tirar um dado Difícil de escapar").
+   O teste de Prender grava o resultado (q, 0–7) no status (escapar_q); o
+   Escapar solta quem tira esse resultado ou melhor. Status antigo, sem o
+   campo, pede Médio. */
+function marcarDificuldadeDoPreso(p, resultado) {
+  if (!p || !resultado || !Number.isFinite(Number(resultado.q)) || !estaPreso(p)) return p;
+  return { ...p, status_temp: (p.status_temp || []).map((st) => (st.efeito && st.efeito.tipo === 'preso' && st.escapar_q == null
+    ? { ...st, escapar_q: Number(resultado.q), escapar_nome: resultado.pt || null,
+        nome: (st.nome || 'Prender') + (resultado.pt ? ' (' + resultado.pt + ')' : '') }
+    : st)) };
+}
+function dificuldadeDeEscapar(p) {
+  const st = ((p && p.status_temp) || []).find((s) => s.efeito && s.efeito.tipo === 'preso');
+  if (!st) return null;
+  const q = Number.isFinite(Number(st.escapar_q)) ? Number(st.escapar_q)
+    : ((typeof D20_QUALIDADE_MINIMA === 'object' && D20_QUALIDADE_MINIMA.medio) || 3);
+  return { q, nome: st.escapar_nome || (q === 3 ? 'Médio' : null) };
+}
+// O que o teste de Escapar faz no preso: tirou a dificuldade, solta (tira o status do Prender).
+function soltarSeEscapou(p, nomeHab, qEscape) {
+  if (!p || !estaPreso(p) || !/^escapar$/i.test(String(nomeHab || '').trim())) return p;
+  const dif = dificuldadeDeEscapar(p);
+  if (!(Number(qEscape) >= dif.q)) return p;
   return { ...p, status_temp: (p.status_temp || []).filter((st) => !(st.efeito && st.efeito.tipo === 'preso')) };
 }
 /* ══ MODO AUTOMÁTICO (08/11/2026) ═══════════════════════════════════════════
@@ -11096,8 +11118,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     if (tipo_teste === 'habilidade') {
       next[testIdx] = consumirDificuldadeDoTeste(next[testIdx], { nome: payload.nome, grupo: payload.grupo });
       // Escapar do Prender (30/11/2026): passou na dificuldade média, solta.
-      next[testIdx] = soltarSeEscapou(next[testIdx], payload.nome,
-        payload.passou != null ? payload.passou : !!(payload.resultado && payload.resultado.q >= D20_QUALIDADE_MINIMA.medio));
+      next[testIdx] = soltarSeEscapou(next[testIdx], payload.nome, payload.resultado && payload.resultado.q);
     }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
@@ -11135,6 +11156,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           // Estilhaçar e Retalhar gastam a armadura do alvo NA HORA — é dano
           // em equipamento, não um status que dura rodadas.
           next[dIdx] = aplicarDanoEquipamento(next[dIdx], reg);
+          // Prender (30/11/2026): o resultado vira a dificuldade de escapar.
+          next[dIdx] = marcarDificuldadeDoPreso(next[dIdx], payload.resultado);
           atingidos.push(next[dIdx].nome);
         });
         // O uso Único é do ATOR, mesmo quando o efeito cai só nos outros.
@@ -15307,6 +15330,17 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           </p>
         ) : (
           <>
+            {/* Preso (30/11/2026): o resultado que solta é o acerto de quem prendeu. */}
+            {estaPreso(ator) && (() => {
+              const dif = dificuldadeDeEscapar(ator);
+              const nome = (dif && dif.nome) || (isEn ? 'that result' : 'esse resultado');
+              return (
+                <p className="batalha-modal-nota">
+                  {isEn ? `Held. To break free, roll Escape and get ${nome} or better.`
+                    : `Preso. Para se soltar, role Escapar e tire ${nome} ou melhor.`}
+                </p>
+              );
+            })()}
             {/* Habilidade · Dificuldade · dado, na mesma linha (14/09/2026). */}
             <div className="atacar-row-acao atacar-row-dado-inline">
             <SelectPill
@@ -16716,8 +16750,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     if (tipo_teste === 'habilidade') {
       next[idx] = consumirDificuldadeDoTeste(next[idx], { nome: payload.nome, grupo: payload.grupo });
       // Escapar do Prender (30/11/2026) — a mesma regra da mesa do Mestre.
-      next[idx] = soltarSeEscapou(next[idx], payload.nome,
-        payload.passou != null ? payload.passou : !!(payload.resultado && payload.resultado.q >= D20_QUALIDADE_MINIMA.medio));
+      next[idx] = soltarSeEscapou(next[idx], payload.nome, payload.resultado && payload.resultado.q);
     }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
@@ -16755,6 +16788,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           // Estilhaçar e Retalhar gastam a armadura do alvo NA HORA — é dano
           // em equipamento, não um status que dura rodadas.
           next[dIdx] = aplicarDanoEquipamento(next[dIdx], reg);
+          // Prender (30/11/2026): o resultado vira a dificuldade de escapar.
+          next[dIdx] = marcarDificuldadeDoPreso(next[dIdx], payload.resultado);
           atingidos.push(next[dIdx].nome);
         });
         // O uso Único é do ATOR, mesmo quando o efeito cai só nos outros.
@@ -17778,7 +17813,7 @@ Object.assign(window, {
     FALHA_CRITICA_TABELA, FC_EFEITOS, aplicarFalhaCritica,
     FC_AUTODANO_FATOR, danoAutoinfligido, interpolarFalhaCritica,
     somaEfeitosStatus, statusTemEfeito, somaModAtaque, modsDoGolpe, temDesmaioEf, desmaioPorDanoNaEf, DESMAIO_EF_RODADAS, consumirEvitaGolpe, consumirModDano, consumirEfeitosDoGolpe, dispararAoAcertarEf, vbEfetivo, aplicarVentoNosPjs, definirVentoDaBatalha,
-    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou,
+    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou, marcarDificuldadeDoPreso, dificuldadeDeEscapar,
     decrementarStatusTemp, ordenarIniciativaEfetiva,
     // Task 6a (Fase 2): bloqueios de turno puros — sem_atacar tira só a aba
     // Arma, sem_tecnicas tira só a aba Técnica. Nenhum dos dois é sem_acoes.
