@@ -22196,3 +22196,6 @@ html, body,
 #root .menestrel-ui .batalha-jog-root .batalha-mesa-painel .batalha-stat.batalha-stat-estado:hover {
   background: none !important; border-color: transparent !important; box-shadow: none !important;
 }
+/* "Habilidade" inteiro (30/11/2026, usuário: 'o botão "habilidades" está muito
+   pequeno'): na coluna de 127px o nome saía "Habilida…". Menos recuo e vão. */
+#root .menestrel-ui .batalha-mesa-painel .batalha-acao-nomeada { padding-inline: 8px !important; gap: 6px !important; }
