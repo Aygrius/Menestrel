@@ -100,10 +100,11 @@ describe('celulaOcupada', () => {
   it('bloqueia o MESMO lugar', () => {
     expect(T.celulaOcupada({ x: 10, y: 10 }, [vivo])).toBe(true);
   });
-  it('aceita dividir até duas células: meio token de lado ou na diagonal', () => {
-    expect(T.celulaOcupada({ x: 11, y: 10 }, [vivo])).toBe(false);  // 2 células
-    expect(T.celulaOcupada({ x: 10, y: 9 }, [vivo])).toBe(false);   // 2 células
-    expect(T.celulaOcupada({ x: 11, y: 11 }, [vivo])).toBe(false);  // 1 célula
+  // 29/11/2026: "Os avatares dos combatentes não podem mais ficar uns acima dos outros."
+  it('não aceita dividir célula nenhuma; lado a lado pode', () => {
+    expect(T.celulaOcupada({ x: 11, y: 10 }, [vivo])).toBe(true);   // 2 células
+    expect(T.celulaOcupada({ x: 10, y: 9 }, [vivo])).toBe(true);    // 2 células
+    expect(T.celulaOcupada({ x: 11, y: 11 }, [vivo])).toBe(true);   // 1 célula
     expect(T.celulaOcupada({ x: 12, y: 10 }, [vivo])).toBe(false);  // lado a lado
   });
   it('conta as células em comum', () => {
@@ -111,11 +112,12 @@ describe('celulaOcupada', () => {
     expect(T.celulasEmComum({ x: 10, y: 10 }, { x: 11, y: 10 })).toBe(2);
     expect(T.celulasEmComum({ x: 10, y: 10 }, { x: 11, y: 11 })).toBe(1);
     expect(T.celulasEmComum({ x: 10, y: 10 }, { x: 12, y: 10 })).toBe(0);
-    expect(T.MAX_CELULAS_COMPARTILHADAS).toBe(2);
+    expect(T.MAX_CELULAS_COMPARTILHADAS).toBe(0);
   });
-  it('morto e desistiu NÃO bloqueiam', () => {
-    expect(T.celulaOcupada({ x: 10, y: 10 }, [{ ...vivo, status: 'morto' }])).toBe(false);
+  it('o corpo do morto bloqueia; desistiu e a montaria em uso não', () => {
+    expect(T.celulaOcupada({ x: 10, y: 10 }, [{ ...vivo, status: 'morto' }])).toBe(true);
     expect(T.celulaOcupada({ x: 10, y: 10 }, [{ ...vivo, status: 'desistiu' }])).toBe(false);
+    expect(T.celulaOcupada({ x: 10, y: 10 }, [{ ...vivo, montado_por: 'pj:9' }])).toBe(false);
   });
   it('ignora o próprio participante que está se movendo', () => {
     expect(T.celulaOcupada({ x: 10, y: 10 }, [vivo], vivo)).toBe(false);
@@ -406,9 +408,10 @@ describe('destinoAlcancavel — o clique não precisa mais cair numa célula leg
     expect(T.distanciaCelulas({ x: 10, y: 10 }, d)).toBeLessThan(5);
   });
 
-  it('morto no caminho não bloqueia — celulaOcupada já o ignora', () => {
+  // 29/11/2026: o corpo do morto ocupa a casa — o passo para antes dele.
+  it('o corpo do morto bloqueia: o passo para encostado nele', () => {
     const morto = { tipo: 'pj', ref_id: 'y', pos: { x: 15, y: 10 }, status: 'morto' };
-    expect(T.destinoAlcancavel(andarilho(), { x: 15, y: 10 }, [morto])).toEqual({ x: 15, y: 10 });
+    expect(T.destinoAlcancavel(andarilho(), { x: 15, y: 10 }, [morto])).toEqual({ x: 13, y: 10 });
   });
 
   it('clicar na própria célula não vira movimento', () => {

@@ -55,8 +55,9 @@ describe('revide: o último que o atacou vem primeiro', () => {
   const lobo = (over = {}) => ({ ...base, tipo: 'criatura', ref_id: 3, inst_id: 'cri:3', nome: 'Lobo', pos: { x: 2, y: 2 }, ...over });
   it('entre dois inimigos, revida o que atacou (mesmo não sendo o mais perto)', () => {
     const eu = pj({ atual: true, pos: { x: 0, y: 0 } });
-    const perto = orc({ atual: false, pos: { x: 2, y: 0 } });
-    const longeQueAtacou = { ...orc({ atual: false }), inst_id: 'cri:9', ref_id: 9, nome: 'Ogro', pos: { x: 2, y: 2 } };
+    // Afastados desde 29/11/2026: os avatares não se sobrepõem mais, e o passo precisa de casa livre.
+    const perto = orc({ atual: false, pos: { x: 6, y: 0 } });
+    const longeQueAtacou = { ...orc({ atual: false }), inst_id: 'cri:9', ref_id: 9, nome: 'Ogro', pos: { x: 8, y: 8 } };
     const log = [{ acao: 'arma', autor_inst_id: 'cri:9', alvo_inst_id: 'pj:7' }];
     const cat = { ...CAT, criById: { ...CAT.criById, 9: CAT.criById[1] } };
     const r = M.decidirJogadaAutomatica(eu, [eu, perto, longeQueAtacou], cat, [], log);
@@ -76,8 +77,8 @@ describe('revide: o último que o atacou vem primeiro', () => {
   });
   it('quem atacou e já caiu: volta ao inimigo mais perto', () => {
     const eu = pj({ atual: true, pos: { x: 0, y: 0 } });
-    const caido = { ...orc({ atual: false }), inst_id: 'cri:9', ref_id: 9, nome: 'Ogro', status: 'morto', pos: { x: 2, y: 2 } };
-    const perto = orc({ atual: false, pos: { x: 2, y: 0 } });
+    const caido = { ...orc({ atual: false }), inst_id: 'cri:9', ref_id: 9, nome: 'Ogro', status: 'morto', pos: { x: 8, y: 8 } };
+    const perto = orc({ atual: false, pos: { x: 6, y: 0 } });
     const log = [{ acao: 'arma', autor_inst_id: 'cri:9', alvo_inst_id: 'pj:7' }];
     expect(M.decidirJogadaAutomatica(eu, [eu, perto, caido], CAT, [], log).alvoId).toBe('cri:1');
   });

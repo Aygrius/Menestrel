@@ -181,8 +181,13 @@ function alcanceDaAcao({ arma, magia, tecnica } = {}) {
    Quantas células dois tokens 2×2 dividem: 4 no mesmo lugar, 2 deslocados de
    uma casa num eixo, 1 na diagonal, 0 afastados. Até
    MAX_CELULAS_COMPARTILHADAS é aproximação legítima; acima disso é empilhar.
-   Até esta data qualquer célula em comum bloqueava. */
-const MAX_CELULAS_COMPARTILHADAS = 2;
+   Até esta data qualquer célula em comum bloqueava.
+
+   NENHUMA CÉLULA EM COMUM (29/11/2026, usuário: "Os avatares dos combatentes
+   não podem mais ficar uns acima dos outros"). Volta a regra de antes de
+   14/09: o teto é 0. Lado a lado (distância 1) continua sendo corpo a corpo,
+   então aproximar-se do adversário não depende mais de sobrepor. */
+const MAX_CELULAS_COMPARTILHADAS = 0;
 
 function celulasEmComum(a, b) {
   if (!a || !b) return 0;
@@ -271,8 +276,10 @@ function atrasDeCobertura(ator, alvo, obstaculos = _obstaculos) {
   return false;
 }
 
-/* Célula ocupada por qualquer participante VIVO e posicionado (exceto o
-   que está se movendo). Morto/desistiu não bloqueia. "Ocupada" = o token
+/* Célula ocupada por qualquer participante posicionado (exceto o que está
+   se movendo). Desde 29/11/2026 o MORTO também bloqueia: o corpo fica no
+   campo (o avatar cinza) e nada pode ficar em cima dele. Desistiu, ausente
+   e a montaria em uso (escondida sob o cavaleiro) não bloqueiam. "Ocupada" = o token
    posto ali dividiria MAIS de MAX_CELULAS_COMPARTILHADAS com alguém. */
 function celulaOcupada(pos, participantes, ignorar) {
   if (!posValida(pos)) return false;
@@ -284,9 +291,10 @@ function celulaOcupada(pos, participantes, ignorar) {
   const mesmo = (window.MotorBatalha && window.MotorBatalha.mesmoParticipante)
     || ((a, b) => !!a && !!b && a.tipo === b.tipo && a.ref_id === b.ref_id);
   return (participantes || []).some((p) => {
-    if (!p || (ignorar && mesmo(p, ignorar)) || p.ausente) return false;
+    if (!p || (ignorar && mesmo(p, ignorar)) || p.ausente || p.fugiu) return false;
+    if (p.montado_por) return false;   // a montaria anda sob o cavaleiro
     const st = p.status || 'ativo';
-    if (st === 'morto' || st === 'desistiu') return false;
+    if (st === 'desistiu') return false;
     return posValida(p.pos) && celulasEmComum(pos, p.pos) > MAX_CELULAS_COMPARTILHADAS;
   });
 }

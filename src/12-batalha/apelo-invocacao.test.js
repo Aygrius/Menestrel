@@ -51,7 +51,8 @@ describe('o enviado em campo', () => {
     expect(novo.lado).toBe('aliados');
     expect(novo.auto).toBe(true);
     expect(novo.ordem).toBe(6);
-    expect(Math.max(Math.abs(novo.pos.x - 10), Math.abs(novo.pos.y - 10))).toBe(1);
+    // Encostado sem sobrepor (29/11/2026): um token (2 casas) ao lado.
+    expect(Math.max(Math.abs(novo.pos.x - 10), Math.abs(novo.pos.y - 10))).toBe(2);
   });
   it('quando cai, volta ao Plano Celestial na virada', () => {
     const caido = { ...M.participanteInvocado(snap, sacerdote, [sacerdote]), status: 'morto' };
