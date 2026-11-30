@@ -22076,3 +22076,33 @@ html, body,
 /* Os perfis do automático: nome e ícone lado a lado (30/11/2026). */
 #root .menestrel-ui .batalha-auto-perfil .nb-pagina-op { gap: 4px; }
 #root .menestrel-ui .batalha-auto-perfil .nb-pagina-op .ti { font-size: 19px; }
+
+/* ══ OS BOTÕES DO TURNO NUM CARD PRÓPRIO (30/11/2026) ════════════════════════
+   "No card direito da batalha, separe os botões 'Magia, técnica, encerrar a
+   vez, etc' em um card próprio, abaixo do card com os status e informações do
+   personagem." (usuário) O card do painel vira um invólucro sem fundo; o
+   cabeçalho (retrato, nome, energias, barras e status) e a fileira de ações
+   ganham cada um o seu card, com o mesmo chão, régua e raio, e um vão entre
+   eles. Sem botão nenhum na fileira, ela não vira card. */
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel .batalha-painel-card,
+#root .menestrel-ui .batalha-mesa-painel .batalha-painel-card {
+  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0;
+}
+#root .menestrel-ui .batalha-mesa-painel .batalha-painel-card + .batalha-painel-card { margin-top: 10px; }
+#root .menestrel-ui .batalha-mesa-painel .batalha-fighter.em-menu { padding: 0; }
+#root .menestrel-ui .batalha-mesa-painel .batalha-fighter-head,
+#root .menestrel-ui .batalha-mesa-painel .batalha-menu-acoes.batalha-card-barra:has(button) {
+  padding: 14px; background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.45);
+}
+#root .menestrel-ui .batalha-mesa-painel .batalha-menu-acoes.batalha-card-barra:has(button) { margin-top: 10px; }
+#root .menestrel-ui .batalha-mesa-painel .batalha-menu-acoes.batalha-card-barra:not(:has(button)) { display: none; }
+
+/* OS NOMES DOS ATRIBUTOS NO TAMANHO DOS OUTROS RÓTULOS (30/11/2026, usuário:
+   'No modal de "Editar personagem" porque "Intelecto, Físico, etc" estão
+   maiores comparados aos demais títulos?'). A regra do rótulo (11px, caixa
+   alta) existia, mas perdia para um \`font-size: var(--fs-sm) !important\`
+   antigo (.wiz-attrs-name, 22/09). */
+#root .menestrel-ui .ms-wizard .wiz-item .wiz-attrs-name {
+  font-family: var(--font-body) !important; font-size: var(--fs-rotulo, 11px) !important;
+}
