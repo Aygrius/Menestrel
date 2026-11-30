@@ -44,3 +44,17 @@ describe('a cobertura', () => {
     expect(W.alvoNoAlcance(p('a', 10, 10), p('b', 18, 10), 20)).toBe(true);
   });
 });
+
+// 30/11/2026: "Crie pelo menos 1 grande obstáculo sempre."
+describe('sempre um grande', () => {
+  it('cada sorteio traz ao menos um obstáculo grande, longe de quem está no campo', () => {
+    for (let semente = 1; semente <= 20; semente++) {
+      let s = semente;
+      const aleatorio = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      const obs = W.gerarObstaculos([p('a', 10, 10), p('b', 50, 30)], { aleatorio });
+      const grande = obs.filter((o) => o.grande);
+      expect(grande.length, 'semente ' + semente).toBeGreaterThanOrEqual(1);
+      expect(W.tocaObstaculo({ x: 10, y: 10 }, grande)).toBe(false);
+    }
+  });
+});

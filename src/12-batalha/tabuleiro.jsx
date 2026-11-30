@@ -234,6 +234,14 @@ function definirObstaculos(lista) {
 }
 function obstaculosAtuais() { return _obstaculos; }
 
+/* OS GRANDES (30/11/2026, usuário: "Crie pelo menos 1 grande obstáculo
+   sempre"): um rochedo, uma ruína ou um bosque que ocupa um bom pedaço do
+   campo e divide a luta em dois lados. O sorteio põe UM deles primeiro. */
+const FORMAS_GRANDES = [
+  { tipo: 'rochedo', w: 7, h: 5, grande: true },
+  { tipo: 'ruina', w: 10, h: 3, grande: true },
+  { tipo: 'bosque', w: 6, h: 6, grande: true },
+];
 const FORMAS_OBSTACULO = [
   { tipo: 'rocha', w: 2, h: 2 }, { tipo: 'rocha', w: 2, h: 2 },
   { tipo: 'tronco', w: 4, h: 2 }, { tipo: 'tronco', w: 2, h: 4 },
@@ -250,6 +258,14 @@ function gerarObstaculos(participantes, { quantos = 12, aleatorio = Math.random 
   const tokens = (participantes || []).filter((p) => p && posValida(p.pos))
     .map((p) => ({ x: p.pos.x, y: p.pos.y, w: TAB_TOKEN, h: TAB_TOKEN }));
   const out = [];
+  // Primeiro o grande, longe dos tokens (3 casas), no miolo do campo.
+  for (let tent = 0; tent < 200 && !out.length; tent++) {
+    const f = FORMAS_GRANDES[Math.floor(aleatorio() * FORMAS_GRANDES.length)];
+    const o = { x: 8 + Math.floor(aleatorio() * (TAB_COLS - f.w - 16)),
+      y: 6 + Math.floor(aleatorio() * (TAB_ROWS - f.h - 12)), w: f.w, h: f.h, tipo: f.tipo, grande: true };
+    if (tokens.some((t) => _retSobrepoe(o, t, 3))) continue;
+    out.push(o);
+  }
   for (let tent = 0; tent < quantos * 40 && out.length < quantos; tent++) {
     const f = FORMAS_OBSTACULO[Math.floor(aleatorio() * FORMAS_OBSTACULO.length)];
     const o = { x: 2 + Math.floor(aleatorio() * (TAB_COLS - f.w - 4)),
@@ -1778,7 +1794,7 @@ function TabuleiroBatalha({
         /* OS OBSTÁCULOS (29/11/2026): abaixo dos tokens, acima da grade. */
         ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('div', {
           key: 'obst-' + k, 'aria-hidden': 'true',
-          className: 'batalha-obstaculo batalha-obstaculo--' + (o.tipo || 'rocha'),
+          className: 'batalha-obstaculo batalha-obstaculo--' + (o.tipo || 'rocha') + (o.grande ? ' is-grande' : ''),
           style: { position: 'absolute', left: o.x * cel, top: o.y * cel, width: o.w * cel, height: o.h * cel,
             pointerEvents: 'none', zIndex: 0 },
         }))),
@@ -1985,6 +2001,6 @@ Object.assign(window, {
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
     MAX_CELULAS_COMPARTILHADAS, celulasEmComum,
     CONDUCAO_CASAS_PADRAO, conducaoDisponivel, conduzirParticipante,
-    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO,
+    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO, FORMAS_GRANDES,
   },
 });
