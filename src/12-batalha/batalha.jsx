@@ -5483,7 +5483,13 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
         && alcanca({ arma: armaPrincipal, tecnica: t });
     });
     if (tec) return { escolha: { tipo: 'acao', aba: 'tecnica_teste', tecKey: tec.key, alvoId: alvo.inst_id }, alcanceEscolha: 0 };
-    const magia = magias.find((m) => alcanca({ magia: m })) || null;
+    /* O ALVO QUE NÃO RECEBE MILAGRE (30/11/2026, usuário: "O enviado não está
+       agindo, porque?"). Vampiro e lobisomem não recebem milagre — e as magias
+       de ataque do Enviado são todas milagre. A jogada escolhia a Flecha
+       Divina, o painel recusava (motivoAlvoMagiaOfensiva) e o vigia passava a
+       vez 12 s depois, sem ação nenhuma. A mesma regra do painel, aqui: sem
+       magia que sirva, vai a arma, ou anda até alcançar. */
+    const magia = magias.find((m) => alcanca({ magia: m }) && !motivoAlvoMagiaOfensiva(alvo, m)) || null;
     const arma = armas.filter((a) => alcanca({ arma: a })).sort((a, b) => danoDaArma(b) - danoDaArma(a))[0] || null;
     if (!magia && !arma) return null;
     const jogaMagia = magia && { tipo: 'acao', aba: 'magia', magiaKey: magia.key, alvoId: alvo.inst_id,
@@ -5524,7 +5530,9 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   // Nada alcança ninguém: anda na direção do primeiro da ordem.
   const alvo = ordem[0];
   if (passoLivre > 0 && T.destinoAlcancavel && T.posValida && T.posValida(ator.pos) && T.posValida(alvo.pos) && podeMover) {
-    const destino = T.destinoAlcancavel(ator, alvo.pos, lista, passoLivre);
+    // Reta bloqueada (um aliado no caminho): a casa livre mais perto (30/11/2026).
+    const destino = T.destinoAlcancavel(ator, alvo.pos, lista, passoLivre)
+      || (T.destinoMaisPerto ? T.destinoMaisPerto(ator, alvo.pos, lista, passoLivre) : null);
     if (destino) return { tipo: 'mover', destino, alvoId: alvo.inst_id };
   }
   return { tipo: 'passar', motivo: 'nada_alcanca' };

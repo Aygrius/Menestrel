@@ -786,6 +786,31 @@ function destinoAlcancavel(p, desejado, participantes, passoMax) {
   return null;
 }
 
+/* A CASA LIVRE MAIS PERTO DO ALVO (30/11/2026). destinoAlcancavel anda em
+   linha reta e, sem sobreposição de avatares, um aliado no meio do caminho
+   bloqueava todas as casas da reta: o automático ficava parado (o Enviado ao
+   lado do Yuldrous, sem chegar ao Vampiro). Aqui vale qualquer casa livre ao
+   alcance do passo — a que mais encurta a distância das bordas até o alvo, e
+   entre as iguais a de menor custo. Só devolve se chegar mais perto. */
+function destinoMaisPerto(p, alvoPos, participantes, passoMax) {
+  if (!p || !posValida(p.pos) || !posValida(alvoPos)) return null;
+  const mov = Number.isFinite(passoMax) ? passoMax : movimentoDisponivel(p);
+  if (!(mov > 0)) return null;
+  let melhor = null, melhorDist = distanciaBordas(p.pos, alvoPos), melhorCusto = Infinity;
+  for (let dy = -mov; dy <= mov; dy++) for (let dx = -mov; dx <= mov; dx++) {
+    if (!dx && !dy) continue;
+    const c = { x: p.pos.x + dx, y: p.pos.y + dy };
+    if (!posValida(c)) continue;
+    const custo = custoMovimento(p.pos, c);
+    if (custo === 0 || custo > mov) continue;
+    const d = distanciaBordas(c, alvoPos);
+    if (d > melhorDist || (d === melhorDist && (melhor == null || custo >= melhorCusto))) continue;
+    if (celulaOcupada(c, participantes, p)) continue;
+    melhor = c; melhorDist = d; melhorCusto = custo;
+  }
+  return melhor;
+}
+
 /* Preserva as posições ao REMONTAR snapshots (ex.: reabrir a batalha).
    Casa por índice + tipo + ref_id: se o participante daquele índice é o
    mesmo, herda a posição antiga; senão fica sem posição (vai pra bancada). */
@@ -2188,7 +2213,7 @@ Object.assign(window, {
     movimentoBase, posValida, distanciaCelulas, distanciaMovimento, custoMovimento, distanciaBordas, posicionarMenu,
     parseAlcance, dentroDoAlcance, alcanceDaAcao, celulaOcupada,
     GRUPOS_CORPO_A_CORPO_DOBRADO, ALCANCE_CORPO_A_CORPO_DOBRADO,
-    validarMovimento, moverParticipante, preservarPosicoes, destinoAlcancavel, movimentoDisponivel,
+    validarMovimento, moverParticipante, preservarPosicoes, destinoAlcancavel, destinoMaisPerto, movimentoDisponivel,
     distanciaEntre, alvoNoAlcance, motivoMovimento, selosDoToken,
     danoNasPools, FLASH_DANO_MS, ESCURIDAO_NIVEIS, fracaoEfDoToken, fracaoEhDoToken,
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
