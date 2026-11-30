@@ -9343,9 +9343,13 @@ function SaqueModal({ alvo, criatura, catalogoBySlug, saqueadores, isEn, lang, o
     return out;
   }, [alvo, tiradoAqui]);
   // Arma NATURAL (grupo Livre: Garra, Mordida, Chifre…) é parte do corpo:
-  // não se saqueia (08/11/2026) — a mesma regra do saque que vai para a loja.
+  // não se saqueia (08/11/2026). Nem a ARMADURA NATURAL (30/11/2026, usuário:
+  // "A armadura natural não será um item saqueado"): conjunto *-natural.
   const itens = (F ? F.saqueDisponivel(criatura && criatura.equipamento, saqueadoEfetivo) : [])
-    .filter((it) => ((catalogoBySlug && catalogoBySlug[it.slug]) || {}).grupo_armas !== 'Livre');
+    .filter((it) => {
+      const c = (catalogoBySlug && catalogoBySlug[it.slug]) || {};
+      return c.grupo_armas !== 'Livre' && !/-natural$/.test(c.conjunto || '');
+    });
   const [destinoId, setDestinoId] = useState(saqueadores[0] ? saqueadores[0].inst_id : null);
   const [qtds, setQtds] = useState({});
   const [pegando, setPegando] = useState(null);
@@ -12284,7 +12288,14 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         semBancada
         painelEl={painelEl}
         selecionado={idxEscolhido}
-        onSelecionar={(i) => setEscolhidoChave(chave(participantes[i]))}
+        /* SAQUE NO CLIQUE (30/11/2026, usuário: "assim que um combatente morrer,
+           será possível clicar nele para saquear e escolher os itens"): o clique
+           no caído que dá para saquear já abre a janela de saque. */
+        onSelecionar={(i) => {
+          const p = participantes[i];
+          setEscolhidoChave(chave(p));
+          if (estado === 'ativa' && catalogos && p && saqueadoresDe(p, participantes).length > 0) setSaqueDe(p.inst_id);
+        }}
         /* Conduzir Oponente (14/09/2026): o adversário conduzido por quem está
            na vez também é selecionável, e o halo dele é o que a condução anda.
            Mesma condição em moverNoTabuleiro, que desvia para a condução. */
@@ -17130,7 +17141,12 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                   semBancada
                   painelEl={painelEl}
                   selecionado={idxEscolhido}
-                  onSelecionar={(i) => setEscolhidoChave(chaveDe(participantes[i]))}
+                  /* Saque no clique (30/11/2026): o caído que eu posso saquear abre a janela. */
+                  onSelecionar={(i) => {
+                    const p = participantes[i];
+                    setEscolhidoChave(chaveDe(p));
+                    if (p && meuParticipante && p !== meuParticipante && podeSaquear(meuParticipante, p)) setSaqueDe(p.inst_id);
+                  }}
                   /* O próprio token, e — Conduzir Oponente (14/09/2026) — o do
                      adversário que eu conduzo. */
                   podeSelecionar={(p) => !salvando && podeAgir && !aguardandoRevelar && ehMinhaVez && !!meuParticipante

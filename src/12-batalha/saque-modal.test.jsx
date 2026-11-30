@@ -83,3 +83,17 @@ describe('SaqueModal — sem armas naturais', () => {
     expect(document.querySelector('[data-slug="corda"]')).toBeTruthy();
   });
 });
+
+// 30/11/2026: "A armadura natural não será um item saqueado."
+describe('SaqueModal — sem armadura natural', () => {
+  it('a peça do conjunto natural não aparece para pegar', () => {
+    render(<div className="menestrel-ui"><window.SaqueModal
+      alvo={{ inst_id: 'x', nome: 'Lobo', saqueado: {} }}
+      criatura={{ equipamento: [{ slug: 'pele_grossa_dorso', slot: 'dorso' }, { slug: 'corda', slot: 'mochila', qtd: 1 }] }}
+      catalogoBySlug={{ pele_grossa_dorso: { slug: 'pele_grossa_dorso', nome: 'Pele Grossa do Dorso', grupo: 'Armaduras', conjunto: 'leve-natural' },
+        corda: { slug: 'corda', nome: 'Corda' } }}
+      saqueadores={[]} isEn={false} lang="pt" onPegar={async () => ({})} onClose={() => {}} /></div>);
+    expect(document.querySelector('[data-slug="pele_grossa_dorso"]')).toBeNull();
+    expect(document.querySelector('[data-slug="corda"]')).toBeTruthy();
+  });
+});
