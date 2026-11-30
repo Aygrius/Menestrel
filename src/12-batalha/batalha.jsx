@@ -2313,7 +2313,13 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
     const ehCri = minion ? poolDeMinion(c.energia_heroica) : (c.energia_heroica || 0);
     const arCri = minion ? poolDeMinion(c.absorcao) : (c.absorcao || 0);
     const efCri = minion ? poolDeMinion(c.energia_fisica) : (c.energia_fisica || 0);
-    const kaCheio = typeof karmaPelaRegra === 'function' ? karmaPelaRegra(resist.rm, c.aura) : 0;
+    /* A CRIATURA QUE CONJURA TEM KARMA (29/11/2026, usuário: "As criaturas
+       estão sem karma"). A regra do personagem zera o karma com Aura abaixo de
+       1 — e Mocna (Aura −1) e Vladimir (Aura 0) têm magia no bestiário, que
+       nunca podiam evocar. Quem tem magia conta a Aura como no mínimo 1. */
+    const temMagiaCri = !!(c.magia && String(c.magia).trim());
+    const auraKarma = temMagiaCri ? Math.max(1, Number(c.aura) || 0) : c.aura;
+    const kaCheio = typeof karmaPelaRegra === 'function' ? karmaPelaRegra(resist.rm, auraKarma) : 0;
     const kaCri = minion ? poolDeMinion(kaCheio) : kaCheio;
     return {
       tipo: 'criatura', ref_id: p.ref_id, nome: p.nome,
@@ -11302,6 +11308,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // era copiado aqui e lá, e passou a ser um só quando os quatro handle* do
     // Jogador também precisaram dele.
     const entradaVirada = entradaLogViradaRodada(eventos, novaR);
+    // A fala da rodada (29/11/2026): a cada 3, um combatente do Mestre grita — ver falas-batalha.jsx.
+    if (historia && historia.id && typeof window.anunciarFalaDaRodada === 'function') {
+      aposGravar(() => window.anunciarFalaDaRodada(historia.id, batalha.id, next, novaR));
+    }
     let novoLog = logBase || log;
     if (entradaVirada) {
       novoLog = [...novoLog, entradaVirada];
@@ -16064,6 +16074,10 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
      saída do handlePassar e do novaRodada do Mestre, agora numa função só
      porque os quatro handle* passaram a precisar dela também. */
   const registrarViradaNoLog = (logBase, eventos, novaR) => {
+    // A fala da rodada (29/11/2026), também quando é o Jogador quem vira a rodada.
+    if (batalha && batalha.historia_id && typeof window.anunciarFalaDaRodada === 'function') {
+      aposGravar(() => window.anunciarFalaDaRodada(batalha.historia_id, batalha.id, participantes, novaR));
+    }
     const entrada = entradaLogViradaRodada(eventos, novaR);
     if (!entrada) return logBase;
     const historiaId = batalha && batalha.historia_id;

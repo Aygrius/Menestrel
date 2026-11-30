@@ -48,7 +48,12 @@
    entre 1,3 e 1,6. 60×44 (1,36) serve às duas com casas de ~22px, e são
    2.640 casas contra as 1.750 de antes. Batalhas antigas seguem válidas —
    toda posição de 50×35 cabe em 60×44. */
-const TAB_COLS   = 60;      // largura do tabuleiro, em células
+/* 70 COLUNAS (29/11/2026, usuário: "Agora temos bastante espaço no campo de
+   batalha, então aumente o campo de batalha horizontalmente para ocupar a
+   tela toda"). Sem a coluna da iniciativa, a mesa do Mestre ganhou ~1580×1010
+   numa 1920×1080 — proporção ~1,56. 70×44 (1,59) enche a largura com a mesma
+   casa de antes. Toda posição de 60×44 continua valendo. */
+const TAB_COLS   = 70;      // largura do tabuleiro, em células
 const TAB_ROWS   = 44;      // altura do tabuleiro, em células
 const TAB_TOKEN  = 2;       // lado do token, em células (2×2)
 const TAB_CELULA = 40;      // px por célula no zoom 1×
