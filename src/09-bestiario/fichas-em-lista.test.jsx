@@ -147,12 +147,10 @@ describe('janelas do catálogo', () => {
     semMiniCard(det);
     await vi.waitFor(() => expect(linhas(det)).toEqual([
       ['Tipo', 'Básica'], ['Classe', 'Feitiço'], ['Evocação', 'Instantânea'], ['Alcance', '30m'],
-      // Sem o Livro do Colégio Elemental desde 30/11/2026.
-      ['Custo', '2'], ['Livros', 'Livro do Mago'],
+      // Sem a linha dos livros desde 30/11/2026.
+      ['Custo', '2'],
     ]));
-    // Numa linha inteira, igual Itens necessários.
-    const liv = [...det.querySelectorAll('.best-stat--linha')].find((li) => li.textContent.startsWith('Livros'));
-    expect(liv.classList.contains('best-stat--largo')).toBe(true);
+    expect(det.textContent).not.toMatch(/Livros/);
     expect(det.textContent).not.toMatch(/Exclusividade/);
   });
 

@@ -428,7 +428,9 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
   const [tipAcao, abrirTipAcao, fecharTipAcao, manterTipAcao] = useTooltip(60);
   const corpoRef = React.useRef(null);
   const abas = useAbasDoCorpo(corpoRef, !semAbas);
-  const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao');
+  // A ficha única (30/11/2026) não pagina: tudo numa página só, rolando.
+  const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao')
+    && !extraClass.split(' ').includes('modal-ficha-unica');
   const paginas = usePaginasDoCorpo(corpoRef, paginar && !alvoPainel, abas.ativa + ':' + abas.titulos.length);
   const fecharRef = React.useRef(onClose);
   React.useEffect(() => { fecharRef.current = onClose; }, [onClose]);
@@ -1746,7 +1748,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                         <BestDetalheModal title={row.nome} lang={lang} onClose={() => setExpandida(null)}
                           /* A criatura mantém o corpo anterior até a etapa do
                              bestiário poder vê-la (22/10/2026). */
-                          extraClass="modal-criatura modal-ambientacao"
+                          extraClass="modal-criatura modal-ambientacao modal-ficha-unica" semAbas
                           acoes={[
                             /* O olho vem ANTES do lápis, como nas janelas de
                                Reinos e Conhecidos. */
@@ -3046,7 +3048,6 @@ function useLivrosDaMagia(key) {
 }
 
 function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescricao = true }) {
-  const livros = useLivrosDaMagia(m && m.key);
   /* `niveisNaDescricao` (26/09/2026, janela de usar da ficha): "coloque os
      níveis junto com descrição, e chama tudo de descrição". Sem o data-aba, o
      bloco dos níveis entra na aba da seção anterior — a Descrição. */
@@ -3073,11 +3074,8 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(m.alcance)} />
         <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={m.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={m.custo} />
-        {/* Livros que ensinam (22/10/2026), numa linha inteira — no lugar da Exclusividade. */}
-        {/* Sem o Livro do Colégio Elemental (30/11/2026, usuário: "No caso das
-            magias, não precisamos mais do 'livro do colégio elemental'"). */}
-        <BestLinha rotulo={lang === 'en' ? 'Books' : 'Livros'}
-          valor={livros.filter((l) => !/col[ée]gio\s+elemental/i.test(String(l))).join(', ')} largo />
+        {/* A linha dos LIVROS saiu (30/11/2026, usuário: "No modal de magias, ainda
+            há o 'Livro da Trilha dos Exploradores'"): nenhum livro na ficha da magia. */}
         {/* Tirado do fim da descrição — ver separarItensNecessarios. */}
         {/* Só em Ritual (22/10/2026). */}
         {m.evocacao === 'Ritual' && (

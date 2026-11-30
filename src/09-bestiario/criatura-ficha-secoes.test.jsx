@@ -776,12 +776,14 @@ describe('a busca de criaturas olha além do nome', () => {
    que": dentro de cada aba, as seções mantêm o subtítulo. */
 describe('as abas Ficha e Combate', () => {
   // 29/11/2026: Ficha e Atributos foram para dentro da aba Descrição.
-  it('as abas são Descrição e Combate', async () => {
+  // 30/11/2026: "No modal criaturas, ainda há trilho superior" — sem abas, página única.
+  it('sem trilho: Descrição e Combate na mesma página', async () => {
     stubBanco(); montar();
     await pronta();
-    await abrir('Águia');
-    const abas = [...document.querySelectorAll('.best-abas [role="tab"]')].map((b) => b.textContent.trim());
-    expect(abas).toEqual(['Descrição', 'Combate']);
+    const det = await abrir('Águia');
+    expect(document.querySelectorAll('.best-abas [role="tab"]')).toHaveLength(0);
+    expect(det.querySelector('[data-aba="Combate"]')).toBeTruthy();
+    expect(document.querySelector('.modal-criatura.modal-ficha-unica')).toBeTruthy();
   });
 
   it('dentro de Combate, cada lista com o seu subtítulo', async () => {

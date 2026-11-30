@@ -21947,3 +21947,45 @@ html, body,
 #root .menestrel-ui .modal-ficha-unica .best-lista--2col > .best-stat--linha > .best-stat-val { text-align: left; white-space: normal; margin: 0; align-self: flex-start; }
 #root .menestrel-ui .modal-ficha-unica .best-secao + .best-secao,
 #root .menestrel-ui .modal-ficha-unica .best-niveis + .best-secao { margin-top: 24px; }
+/* A régua em toda linha das características (30/11/2026, usuário: "No modal
+   de habilidades, não tem a linha das colunas"). A .best-lista recorta o
+   último pixel (clip-path) para esconder a régua da última linha; em quatro
+   colunas a única linha É a última, e a régua sumia de todas. */
+#root .menestrel-ui .modal-ficha-unica .best-lista { clip-path: none; }
+
+/* ══ A CRIATURA NO MESMO PADRÃO DAS OUTRAS FICHAS (30/11/2026) ═══════════════
+   "Nós estamos sofrendo com falta de padronização. […] No modal criaturas,
+   ainda há trilho superior e o modal está bem maior." (usuário) A criatura
+   abre como habilidade, técnica e magia: sem trilho, na mesma largura, sem
+   paginar, os títulos de seção em rótulo cinza, as listas da descrição em
+   quatro colunas (rótulo em cima, valor embaixo, régua) e o Combate em
+   quatro colunas de seções. */
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-secao-titulo {
+  font-size: var(--fs-rotulo); letter-spacing: var(--rotulo-espaco); color: var(--tinta-3); margin: 0 0 6px;
+}
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-desc { font-size: var(--fs-md); line-height: 1.6; color: var(--tinta-2); text-align: left; hyphens: manual; }
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-stat.best-stat--linha { padding: 9px 0; border-bottom-color: var(--regua-forte); }
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-stat--linha .best-stat-lbl { font-size: var(--fs-sm); color: var(--tinta-2); }
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-stat--linha .best-stat-val { font-size: var(--fs-sm); font-weight: 700; color: var(--tinta); }
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-aba-descricao .best-lista {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 28px;
+}
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-aba-descricao .best-lista > .best-stat--linha {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px;
+}
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-aba-descricao .best-lista > .best-stat--linha > .best-stat-val { text-align: left; margin: 0; }
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px;
+}
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-ficha-listas--2 .best-lista { grid-template-columns: minmax(0, 1fr); }
+#root .menestrel-ui .modal-criatura.modal-ficha-unica .best-aba-descricao .best-secao + .best-secao { margin-top: 24px; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-aba-descricao .best-lista,
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-aba-descricao .best-lista,
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* Dentro da grade do Combate as seções são colunas, não pilha: sem o vão de cima. */
+#root .menestrel-ui .modal-ficha-unica .best-ficha-listas > .best-secao + .best-secao { margin-top: 0; }
