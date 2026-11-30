@@ -954,11 +954,36 @@ function danoMagiaNoNivel(magia, nivelEfetivo) {
   if (!magia) return 0;
   const ef = (typeof efeitosNoNivel === 'function')
     ? efeitosNoNivel(magia, nivelEfetivo) : {};
+  // Meteoros: o dano do texto é de UM fragmento — a conta por alvo é de fragmentosPorAlvo.
   if (ef.dano != null) return ef.dano;
   // Texto de nível que REDUZ dano não pode cair no fallback: uma proteção com
   // a coluna `dano` preenchida na tabela voltaria a virar ataque por outra via.
   if (ef.reducao_dano != null) return 0;
   return magia.dano || 0;
+}
+
+/* OS FRAGMENTOS REPARTIDOS (29/11/2026, usuário: "A magia 'Meteoros' causa
+   dano a cada fragmento, porque o dano não está sendo multiplicado?"). Os
+   cinco fragmentos caem nos alvos escolhidos (até 5): um alvo só leva os
+   cinco; dois levam 3 e 2; cinco levam um cada. O principal fica com a sobra.
+   Devolve [principal, extra1, extra2, …] em fragmentos. */
+function fragmentosPorAlvo(magia, nAlvos) {
+  const f = Math.max(1, Number(magia && magia.fragmentos) || 1);
+  const n = Math.max(1, Math.floor(Number(nAlvos) || 1));
+  if (f <= 1) return Array(n).fill(1);
+  const base = Math.floor(f / n), sobra = f % n;
+  return Array.from({ length: n }, (_, i) => Math.max(1, base + (i < sobra ? 1 : 0)));
+}
+function fragmentosNoNivel(magia, nivelEfetivo) {
+  if (!magia || typeof efeitosNoNivel !== 'function') return 1;
+  return Math.max(1, Number(efeitosNoNivel(magia, nivelEfetivo).fragmentos) || 1);
+}
+
+/* O dano extra que vai DIRETO na EF depois do golpe (Bola de Fogo: "e mais 1
+   de dano na energia física"), lido por efeitosNoNivel. 29/11/2026. */
+function danoEfExtraNoNivel(magia, nivelEfetivo) {
+  if (!magia || typeof efeitosNoNivel !== 'function') return 0;
+  return Math.max(0, Number(efeitosNoNivel(magia, nivelEfetivo).dano_ef_extra) || 0);
 }
 
 /* ── Modificador de VELOCIDADE lido do texto do nível ──────────────
@@ -1356,6 +1381,9 @@ function magiasOfensivasDoAtor(ator, catalogos) {
       passos, nivel,              // nível efetivo (1/3/5/7/9)
       custo_karma,                // PJ e criatura pagam o nível; o item, nada
       dano,                       // base; tier final calculado por danoNoTier
+      // O extra direto na EF (Bola de Fogo 3+, 29/11/2026).
+      dano_ef_extra: danoEfExtraNoNivel(m, nivel),
+      fragmentos: fragmentosNoNivel(m, nivel),   // Meteoros: 5 (29/11/2026)
       // Elemento do dano: casa com a proteção elemental do alvo em danoFinal.
       // null = "dano base" (Toque Gélido), que proteção elemental não alcança.
       elemento: (typeof elementoDoNivel === 'function') ? elementoDoNivel(m, nivel) : null,
@@ -1486,7 +1514,7 @@ function magiaNoNivel(base, nivel) {
     descricao: m['nivel_' + nivel] || null,
     // Ofensiva: dano e elemento saem do texto daquele nível.
     ...(base.dano !== undefined
-      ? { dano: danoMagiaNoNivel(m, nivel),
+      ? { dano: danoMagiaNoNivel(m, nivel), dano_ef_extra: danoEfExtraNoNivel(m, nivel), fragmentos: fragmentosNoNivel(m, nivel),
           elemento: (typeof elementoDoNivel === 'function') ? elementoDoNivel(m, nivel) : null }
       : {}),
     // Apoio: duração, velocidade e o teste de habilidade também.
@@ -1951,6 +1979,10 @@ function aplicarDanoCascata(dano, p, mods) {
     if (extra > 0) r = Math.max(0, r - extra);
   }
   if (r > 0 && ef > EF_MORTE) { const c = Math.min(ef - EF_MORTE, r); ef -= c; r -= c; }
+  /* SEM EF, A EH ESGOTA (29/11/2026, usuário: "O combatente que perde toda sua
+     EF, a EH esgota"). O crítico e o golpe que ignora a EH chegam à EF com a
+     EH cheia; quando a EF acaba, a EH vai junto. */
+  if (ef <= 0 && (Number(p.ef) || 0) > 0 && eh > 0) eh = 0;
   let status = p.status;
   // Qualquer um que não esteja morto pode morrer — inclusive quem desistiu.
   // Espelha podeSerAtacado: se dá pra atacar, tem que dar pra matar, senão o
@@ -2297,7 +2329,8 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
       pos: (p.pos && posValida(p.pos)) ? { x: p.pos.x, y: p.pos.y } : null,
       mov_rest: movimentoBase(c.velocidade || 0),
       mov_passo: movimentoBase(c.velocidade || 0),
-      foto_url: null,
+      // A pintura do bestiário (29/11/2026): o token mostra a criatura, não a inicial.
+      foto_url: (typeof window.arteDaCriatura === 'function' && window.arteDaCriatura(c)) || null,
       raca: c.tipo || null,
       // Subtipo (22/10/2026): Vampiro e Lobisomem não recebem milagre.
       subtipo: c.subtipo || null,
@@ -5265,7 +5298,7 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
     : [];
   const curarQuem = (quem) => {
     const m = curas.find((c) => apoioMiraEm(c, quem, ator)
-      && (mesmoParticipante(quem, ator) || _noAlcance(ator, quem, _alcance({ magia: c }))));
+      && (mesmoParticipante(quem, ator) || _noAlcance(ator, quem, _alcance({ magia: c }), { ignoraCobertura: true })));
     return m ? { tipo: 'acao', aba: 'apoio', magiaKey: m.key, alvoId: quem.inst_id } : null;
   };
   if (perfil === 'protetor' && curas.length) {
@@ -5841,7 +5874,9 @@ function aplicarDanoDiretoEF(dano, p) {
   let status = p.status;
   if (ef <= EF_MORTE && status !== 'morto') status = 'morto';
   else if (!p.desmaio_cumprido && ef < 0 && status === 'ativo') status = 'desmaiado';
-  return desmaioPorDanoNaEf({ ...p, ef, status, sobra: r }, p.ef);
+  // Sem EF, a EH esgota (29/11/2026) — o mesmo de aplicarDanoCascata.
+  const eh = (ef <= 0 && (Number(p.ef) || 0) > 0) ? 0 : p.eh;
+  return desmaioPorDanoNaEf({ ...p, eh, ef, status, sobra: r }, p.ef);
 }
 
 // Aplica TODOS os dano_por_rodada de um participante de uma vez (soma) e
@@ -6972,7 +7007,7 @@ function debitarCustoAtaque(p, tipo, custoKarma, magia) {
    Por isso a função recebe o dano BRUTO e chama danoFinal contra CADA
    alvo. Para o alvo principal o resultado é idêntico ao de antes — é a
    mesma conta, com os mesmos dois participantes. */
-function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento, drena, furaEh) {
+function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento, drena, furaEh, extraEf = 0) {
   if (!Array.isArray(arr) || alvoIdx < 0 || alvoIdx >= arr.length) return arr;
   if (!(danoBruto > 0)) return arr;
   const next = [...arr];
@@ -7010,6 +7045,10 @@ function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento,
         }
         // Os Botes: "se acertar a energia física do alvo" — mesma conta do dreno.
         if (naEf > 0) next[alvoIdx] = dispararAoAcertarEf(next[atorIdx], next[alvoIdx]);
+        // O extra na EF (Bola de Fogo, 29/11/2026): passa direto, sem EH nem armadura.
+        if (Number(extraEf) > 0 && next[alvoIdx].status !== 'morto') {
+          next[alvoIdx] = aplicarDanoDiretoEF(Number(extraEf), next[alvoIdx]);
+        }
       }
   // E o golpe derruba a concentração do ALVO se furou até a EF dele ou se o
   // derrubou/matou. Dano contido em EH ou AR não quebra — mas zerar a EH
@@ -8308,6 +8347,20 @@ function alvosNoRaio(magia, centro, raio, participantes, nivel) {
   });
 }
 
+/* O RETRATO DE QUEM LUTA (29/11/2026, usuário: "Porque o avatar das criaturas
+   no campo de batalha não está mostrando a imagem delas?"). O snapshot da
+   criatura gravava foto_url: null — "criatura não tem foto". Ela tem: a
+   pintura do bestiário (arteDaCriatura, 01-core/arte-criatura.jsx), achada
+   pelo nome da espécie, o tipo e o subtipo. Também vale para as batalhas que
+   já estavam gravadas sem a foto. */
+function fotoDoCombatente(p, meta) {
+  if (!p) return null;
+  const m = (meta || {})[p.tipo + ':' + p.ref_id] || {};
+  if (p.foto_url || m.foto_url) return p.foto_url || m.foto_url;
+  if (p.tipo !== 'criatura' || typeof window.arteDaCriatura !== 'function') return null;
+  return window.arteDaCriatura({ nome: p.especie || p.nome, tipo: p.raca, subtipo: p.subtipo }) || null;
+}
+
 /* ── Texto do efeito de técnica pra Central de Mensagens (puro) ────
    Fecha a lacuna relatada em mesa: "usou Esquiva → Falha Crítica (col 11,
    d20 1)" não dizia NADA sobre o efeito, e o jogador não distinguia (1)
@@ -8368,6 +8421,24 @@ function textoEfeitoTecnica(chaveTecnica, efeitoAplicado, nomeAutor) {
   return alvos.length
     ? ` — efeito aplicado em ${alvos.join(', ')}${sufixoValor}`
     : ` — efeito aplicado${sufixoValor}`;
+}
+
+/* A TÉCNICA EM UMA FRASE (29/11/2026, usuário: o texto "Vladimir usou Ataque
+   Oportuno -> Médio (Col20, d20 7) - efeito aplicado em Mocna" pode ser
+   "Vladimir usou Ataque Oportuno em Mocna com sucesso"). A coluna e o d20
+   continuam no meta do evento (o detalhe do Mestre); a frase diz só o que
+   aconteceu. Três desfechos, os mesmos de textoEfeitoTecnica: aplicou, o
+   teste falhou, ou a técnica é narrativa. */
+function textoCurtoTecnica(nomeAutor, nomeTecnica, chaveTecnica, efeitoAplicado, resultadoPt) {
+  const quem = (typeof primeiroNome === 'function' ? primeiroNome(nomeAutor) : nomeAutor) || '';
+  const base = `${quem} usou ${nomeTecnica}`;
+  const reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(chaveTecnica) : null;
+  const alvos = ((efeitoAplicado && efeitoAplicado.alvos) || []).filter((n) => n && n !== nomeAutor);
+  const em = alvos.length ? ` em ${alvos.join(', ')}` : '';
+  if (reg && efeitoAplicado) return `${base}${em} com sucesso.`;
+  if (reg) return `${base} e falhou.`;
+  const falhou = /falha/i.test(String(resultadoPt || ''));
+  return falhou ? `${base} e falhou.` : `${base} com sucesso — o efeito se resolve na mesa.`;
 }
 
 /* `uso: 'Único'` significa uma vez por batalha (decisão de 09/09/2026).
@@ -8507,9 +8578,13 @@ function podeAtacarSobProvocacao(ator, alvo, participantes) {
    a técnica, e a ativação livre não faz nada pra segurar o turno aberto. Na
    prática, "0 PA" para o jogador significa "ative antes de agir, ou perdeu
    a rodada". Não corrigir sem confirmar de novo com o usuário. */
+/* A SEGUNDA TÉCNICA PAGA (29/11/2026, usuário: "A mensagem 'Já ativou uma
+   técnica gratuita nesta rodada.' não me impede de usar uma nova técnica,
+   habilidade ou magia gastando meu ponto de ação restante"). A gratuita é UMA
+   por rodada; depois dela, a técnica registrada custa 1 PA como as outras. */
 function debitarCustoTecnica(participante, tecnicaKey) {
   const reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(tecnicaKey) : null;
-  if (reg) {
+  if (reg && !participante.tecnica_livre_usada) {
     return { ...participante, tecnica_livre_usada: true };
   }
   /* Técnica paga primeiro do pool EXCLUSIVO (Guerreiro/Ladino especializado),
@@ -8534,7 +8609,11 @@ function podeAtivarTecnicaLivre(p, tecnica) {
   const reg = (typeof tecnicaEfeitoDe === 'function')
     ? tecnicaEfeitoDe(tecnica && tecnica.key) : null;
   if (!reg) return { pode: true, motivo: null };
-  if (p && p.tecnica_livre_usada) return { pode: false, motivo: 'livre_usada' };
+  // Gratuita já gasta: passa, pagando 1 PA (29/11/2026) — bloqueia só sem PA.
+  if (p && p.tecnica_livre_usada) {
+    const pa = (Number(p.pa_rest) || 0) + (Number(p.pa_tecnica_rest) || 0);
+    return pa > 0 ? { pode: true, motivo: null, paga: true } : { pode: false, motivo: 'livre_usada' };
+  }
   return { pode: true, motivo: null };
 }
 
@@ -9309,7 +9388,14 @@ function textoSaque(pjNome, qtd, itemNome, alvoNome, en) {
    direita. Fica fora da lista quem não tem vez própria: o minion (age com o
    líder), o reforço que ainda não chegou e a montaria em uso (anda dentro do
    cavaleiro) — esta vira um selo no retrato do cavaleiro. */
-function IniciativaLista({ participantes, meta, isEn, rodada, escolhido, onEscolher, abaixo = null }) {
+function IniciativaLista({ participantes, meta, isEn, rodada, escolhido, onEscolher, abaixo = null, semLista = false }) {
+  /* SEM A COLUNA DA ORDEM (29/11/2026, usuário: "Não precisa mostrar o card
+     lateral esquerdo com a iniciativa dos personagens, por isso teremos mais
+     espaço para mostrar o tabuleiro de batalha"). Com semLista, a coluna só
+     aparece para os reforços a caminho, que moram nela; sem eles, nada. */
+  if (semLista) {
+    return abaixo ? <nav className="batalha-ini-col batalha-ini-col--so-reforcos" aria-label={isEn ? 'Reinforcements' : 'Reforços'}>{abaixo}</nav> : null;
+  }
   /* A criatura MORTA sai da ordem (08/11/2026, usuário: "Depois que um npc
      morre, ele some da lista de iniciativa" — e, perguntado, "sumir só da
      lista" e "personagem sempre fica"). O corpo segue no campo, em cinza,
@@ -9319,7 +9405,7 @@ function IniciativaLista({ participantes, meta, isEn, rodada, escolhido, onEscol
       && !ehMontariaEmUso(p, participantes)
       && !(p.tipo === 'criatura' && p.status === 'morto'))
     .sort((a, b) => (a.p.ordem || 0) - (b.p.ordem || 0));
-  const fotoDe = (p) => p.foto_url || ((meta || {})[p.tipo + ':' + p.ref_id] || {}).foto_url || null;
+  const fotoDe = (p) => fotoDoCombatente(p, meta);
   const fio = (v, m, cor) => (m > 0 ? (
     <i key={cor}><b style={{ width: Math.max(0, Math.min(100, ((Number(v) || 0) / m) * 100)) + '%', background: cor }} /></i>
   ) : null);
@@ -9607,6 +9693,11 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   };
   const MC = window.MotorCortina;
   const [cortina, setCortina] = useState(batalha.cortina || null);
+  /* OS OBSTÁCULOS DO CAMPO (29/11/2026): sorteados ao iniciar, gravados na
+     linha da batalha. O registro do tabuleiro (definirObstaculos) é o que o
+     movimento e o alcance leem; ver tabuleiro.jsx. */
+  const [obstaculos, setObstaculos] = useState(Array.isArray(batalha.obstaculos) ? batalha.obstaculos : null);
+  if (typeof window.definirObstaculos === 'function') window.definirObstaculos(estado === 'setup' ? [] : obstaculos);
   const [semCortina, setSemCortina] = useState(false);
   /* SÓ A COLUNA AUSENTE DESLIGA (14/11/2026, auditoria item 24). Qualquer erro
      ligava `semCortina` — uma queda de rede no meio da sessão desligava a
@@ -9864,6 +9955,13 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       await persistir({ estado: 'ativa', rodada: 1, participantes: ordenados }, () => {
         setParticipantes(ordenados); setRodada(1); setEstado('ativa');
       });
+      // Os obstáculos: sorteados uma vez, longe de quem já está no campo.
+      if (!(Array.isArray(obstaculos) && obstaculos.length) && typeof window.gerarObstaculos === 'function') {
+        const novos = window.gerarObstaculos(ordenados);
+        setObstaculos(novos);
+        const { error: errObs } = await supabaseClient.from('batalhas').update({ obstaculos: novos }).eq('id', batalha.id);
+        if (errObs) console.error('[batalha] gravar obstáculos falhou:', errObs);
+      }
     } catch (e) {
       setError((e && e.message) || String(e));
     } finally {
@@ -10195,7 +10293,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   const metaTokens = useMemo(() => {
     const m = {};
     (personagens || []).forEach((x) => { m['pj:' + x.id] = { foto_url: x.foto_url || null, raca: x.raca || null }; });
-    (criaturas || []).forEach((x) => { m['criatura:' + x.id] = { foto_url: null, raca: x.tipo || null }; });
+    (criaturas || []).forEach((x) => { m['criatura:' + x.id] = { foto_url: (typeof window.arteDaCriatura === 'function' && window.arteDaCriatura(x)) || null, raca: x.tipo || null }; });
     return m;
   }, [personagens, criaturas]);
 
@@ -10297,7 +10395,13 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // painel manda os dois: `dano` já finalizado contra o alvo principal,
     // que é o número que vai pro log, e `dano_bruto`, que é o que o motor
     // usa. Payload antigo (sem dano_bruto) cai de volta em `dano`.
-    const danoPraGolpe = (dano_bruto != null) ? dano_bruto : dano;
+    const danoBase = (dano_bruto != null) ? dano_bruto : dano;
+    // Meteoros (29/11/2026): os fragmentos repartidos entre os alvos — ver fragmentosPorAlvo.
+    const fragsGolpe = (tipo === 'magia' && magia && Number(magia.fragmentos) > 1)
+      ? fragmentosPorAlvo(magia, 1 + (Array.isArray(alvos_extras) ? alvos_extras.length : 0)) : null;
+    const danoPraGolpe = danoBase * (fragsGolpe ? fragsGolpe[0] : 1);
+    let _iFrag = 0;
+    const danoDoExtra = () => { _iFrag += 1; return danoBase * (fragsGolpe ? (fragsGolpe[_iFrag] || 1) : 1); };
     const criticoBruto = !!(resultado && resultado.critico);
     // Evocação pronta com o alvo perdido: sai sem efeito (ver concluirEvocacaoPerdida).
     if (payload.evocacao_perdida) {
@@ -10331,6 +10435,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Elemento do golpe: só magia tem. Arma e "dano base" (Toque Gélido) vão
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
+    const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
@@ -10377,7 +10482,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Atacar É uma ação: derruba a concentração de quem ataca.
     if (!resolvendoPendente) next = [...quebrarConcentracao(next, next[atorIdx].inst_id)];
     const alvoAntesDoGolpe = next[alvoIdx];
-    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe);
+    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
     // O desfecho de cada alvo, para os efeitos da revelação (17/11/2026) — ver fxDoGolpeNoAlvo.
     const fxAlvos = fxDoGolpeAnotado({}, alvoAntesDoGolpe, next[alvoIdx], danoPraGolpe, catalogos);
     // O efeito que acompanha o golpe da magia (derrubar, veneno, penalidade) — ver efeitoDaMagiaNoGolpe.
@@ -10405,8 +10510,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       nomesAlvosExtras.push(next[exIdx].nome);
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
-      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe);
-      fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoPraGolpe, catalogos);
+      const danoEx = danoDoExtra();
+      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+      fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoEx, catalogos);
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
     });
@@ -10505,7 +10611,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const atorNome = participantes[atorIdx].nome;
       const texto = textoGolpeNaMesa({
         ator: participantes[atorIdx], alvoNome: alvo.nome, acaoNome: nomeAcao, tipo,
-        resultado, dano, alvosExtras: nomesAlvosExtras, msgCritico: msg_critico, ondeDano,
+        resultado, dano: (Number(dano) || 0) * (fragsGolpe ? fragsGolpe[0] : 1), alvosExtras: nomesAlvosExtras, msgCritico: msg_critico, ondeDano,
       }) + textoVenenoDoGolpe(arma, venenoPrincipal, lang === 'en');
       const meta = {
           batalha_id:     batalha.id,
@@ -10864,7 +10970,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         // ver textoEfeitoTecnica. Duplicado no handler do Jogador; mantenha
         // os dois iguais.
         if (tipo_teste === 'tecnica' && payload.tecnica) {
-          texto += textoEfeitoTecnica(payload.tecnica.key, efeitoTecnicaAplicado, testador.nome);
+          texto = textoCurtoTecnica(testador.nome, payload.nome || payload.chave, payload.tecnica.key, efeitoTecnicaAplicado, resNome);
         }
       }
       aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
@@ -11667,7 +11773,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       return;
     }
     // 4b) As estatísticas vão para a mesa (com o botão de reabrir) e abrem aqui.
-    if (_est && historia && historia.id) {
+    // O treino não deixa rastro na mesa (o RPC apaga os eventos dele): só a janela.
+    if (_est && !treino && historia && historia.id) {
       const texto = (typeof window.textoResumoDaBatalha === 'function' ? window.textoResumoDaBatalha(_est, isEn) : '')
         || (isEn ? 'The battle is over.' : 'A batalha terminou.');
       supabaseClient.rpc('registrar_evento_mesa', {
@@ -11961,7 +12068,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         })();
         return (
         <div className="batalha-mesa">
-          <IniciativaLista participantes={participantes} meta={metaTokens} isEn={isEn}
+          <IniciativaLista participantes={participantes} meta={metaTokens} isEn={isEn} semLista
             rodada={rodada} escolhido={idxEscolhido}
             /* REFORÇOS A CAMINHO (29/09/2026) — só nesta tela, a do Mestre: a do
           Jogador nem recebe quem está chegando. Minion não tem linha (segue o
@@ -12018,7 +12125,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         );
       })()} />
           <div className="batalha-mesa-centro">
-      <TabuleiroBatalha rodada={rodada || 1}
+      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos}
         entradas={participantes.map((p, i) => ({ p, i }))}
         meta={metaTokens}
         visibilidade={visibilidade}
@@ -12075,7 +12182,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       nome por causa da largura da coluna, restrição que sumiu. */}
                   {/* Retrato ao lado do nome no painel fixo (23/10/2026). */}
                   {(() => {
-                    const foto = p.foto_url || ((metaTokens || {})[p.tipo + ':' + p.ref_id] || {}).foto_url;
+                    const foto = fotoDoCombatente(p, metaTokens);
                     const inimigo = p.tipo === 'criatura' && p.dono_pj == null;
                     return foto
                       ? <img className="batalha-painel-ret" src={foto} alt="" />
@@ -13775,6 +13882,8 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     : null;
   const distanciaAoAlvo = alvo ? distanciaEntre(ator, alvo) : null;
   const foraDeAlcance = !!(alcanceAcao != null && alvo && !alvoNoAlcance(ator, alvo, alcanceAcao));
+  // Coberto por um obstáculo (29/11/2026): perto o bastante, mas a reta não passa.
+  const alvoCoberto = !!(foraDeAlcance && alvo && alvoNoAlcance(ator, alvo, alcanceAcao, { ignoraCobertura: true }));
   // Magia pronta, alvo caído ou longe: não há dado a rolar, só concluir sem efeito.
   const evocacaoAlvoPerdido = resolvendoEvocacao && (!alvo || foraDeAlcance);
   /* ALCANCE DO APOIO (28/09/2026): "Magias de alcance 'Toque' só podem ser
@@ -13786,7 +13895,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const alcanceApoio = (tab === 'apoio' && apoioSel && apoioSel.alcance)
     ? parseAlcance(apoioSel.alcance) : null;
   const apoioForaDeAlcance = !!(alcanceApoio != null && alvoApoio && alvoApoio !== ator
-    && !alvoNoAlcance(ator, alvoApoio, alcanceApoio));
+    && !alvoNoAlcance(ator, alvoApoio, alcanceApoio, { ignoraCobertura: true }));
 
   // ── Cálculos por tab ───────────────────────────────────────
   // Arma: coluna = dano_categoria + bônus_grupo − defesa_valor (clamp [-7,50]).
@@ -14453,7 +14562,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             : tab === 'resistencia' ? tb.verboResistir
             : tb.verboUsar;
     // REGRA NOVA (revisão final): técnica modo 'total' é ativação livre — 0 PA.
-    const custoPA = ((tab === 'tecnica_teste' && tecSemDado) || tab === 'item' || abaInstantanea) ? 0 : 1;   // item e instantânea: sem PA (18/11/2026)
+    const custoPA = ((tab === 'tecnica_teste' && tecSemDado && !tecLivre.paga) || tab === 'item' || abaInstantanea) ? 0 : 1;   // item e instantânea: sem PA (18/11/2026)
     const pa = custoPA === 1 ? (isEn ? '1 Action Point' : '1 Ponto de Ação')
       : custoPA === 0 ? (isEn ? 'no Action Point' : 'sem Ponto de Ação')
       : (isEn ? `${custoPA} Action Points` : `${custoPA} Pontos de Ação`);
@@ -14610,7 +14719,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           coluna (ou a resistência do alvo), o alcance, a distância e o custo.
           Só entra a célula que tem o que dizer. */}
       {(() => {
-        const custoPA = ((tab === 'tecnica_teste' && tecSemDado) || tab === 'item' || abaInstantanea) ? 0 : 1;
+        const custoPA = ((tab === 'tecnica_teste' && tecSemDado && !tecLivre.paga) || tab === 'item' || abaInstantanea) ? 0 : 1;
         /* O karma do APOIO também (08/11/2026): só a magia de ataque punha o
            KA no custo, e o apoio sem karma travava o Usar sem dizer por quê.
            Concluindo uma canalização, o karma já foi pago. */
@@ -15514,7 +15623,12 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             {isEn ? 'No arrows — the bow needs arrows in the inventory.' : 'Sem flechas — o arco precisa de flechas no inventário.'}
           </span>
         )}
-        {foraDeAlcance && (
+        {foraDeAlcance && alvoCoberto && (
+          <span className="batalha-fora-alcance">
+            {isEn ? 'The target is behind cover — move to get a clear line.' : 'O alvo está atrás de um obstáculo — mova-se para ter a linha livre.'}
+          </span>
+        )}
+        {foraDeAlcance && !alvoCoberto && (
           <span className="batalha-fora-alcance">
             {interpolate(tb.alvoForaDeAlcance || (isEn
               ? 'Target out of reach ({dist} m - weapon reaches {alc} m)'
@@ -15621,6 +15735,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
   // O jogador LÊ a visibilidade; quem a define é o Mestre. Vem por prop e se
   // atualiza sozinha pelo realtime, como o resto da batalha.
   const visibilidade = batalha.visibilidade || 'clara';
+  // Os obstáculos do campo (29/11/2026), os mesmos do Mestre.
+  if (typeof window.definirObstaculos === 'function') window.definirObstaculos(batalha.obstaculos || []);
   // O jogador vê o mesmo fundo que o Mestre escolheu (24/10/2026).
   const ambiente = batalha.ambiente || '';
   const [catalogos, setCatalogos] = useState(null);
@@ -15968,7 +16084,13 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // painel manda os dois: `dano` já finalizado contra o alvo principal,
     // que é o número que vai pro log, e `dano_bruto`, que é o que o motor
     // usa. Payload antigo (sem dano_bruto) cai de volta em `dano`.
-    const danoPraGolpe = (dano_bruto != null) ? dano_bruto : dano;
+    const danoBase = (dano_bruto != null) ? dano_bruto : dano;
+    // Meteoros (29/11/2026): os fragmentos repartidos entre os alvos — ver fragmentosPorAlvo.
+    const fragsGolpe = (tipo === 'magia' && magia && Number(magia.fragmentos) > 1)
+      ? fragmentosPorAlvo(magia, 1 + (Array.isArray(alvos_extras) ? alvos_extras.length : 0)) : null;
+    const danoPraGolpe = danoBase * (fragsGolpe ? fragsGolpe[0] : 1);
+    let _iFrag = 0;
+    const danoDoExtra = () => { _iFrag += 1; return danoBase * (fragsGolpe ? (fragsGolpe[_iFrag] || 1) : 1); };
     const criticoBruto = !!(resultado && resultado.critico);
     // Evocação pronta com o alvo perdido: sai sem efeito — espelha aplicarAcao.
     if (payload.evocacao_perdida) {
@@ -15991,6 +16113,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Elemento do golpe: só magia tem. Arma e "dano base" (Toque Gélido) vão
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
+    const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
@@ -16043,7 +16166,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Atacar quebra a concentração de quem ataca — espelha aplicarAcao.
     next = [...quebrarConcentracao(next, next[atorIdx].inst_id)];
     const alvoAntesDoGolpe = next[alvoIdx];
-    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe);
+    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
     // O desfecho de cada alvo, para os efeitos da revelação (17/11/2026) — ver fxDoGolpeNoAlvo.
     const fxAlvos = fxDoGolpeAnotado({}, alvoAntesDoGolpe, next[alvoIdx], danoPraGolpe, catalogos);
     // O efeito que acompanha o golpe da magia (derrubar, veneno, penalidade) — ver efeitoDaMagiaNoGolpe.
@@ -16071,8 +16194,9 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       nomesAlvosExtras.push(next[exIdx].nome);
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
-      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe);
-      fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoPraGolpe, catalogos);
+      const danoEx = danoDoExtra();
+      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+      fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoEx, catalogos);
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
     });
@@ -16152,7 +16276,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     if (historiaId) {
       const texto = textoGolpeNaMesa({
         ator: meuParticipante, alvoNome: alvo.nome, acaoNome: nomeAcao, tipo,
-        resultado, dano, alvosExtras: nomesAlvosExtras, msgCritico: msg_critico, ondeDano,
+        resultado, dano: (Number(dano) || 0) * (fragsGolpe ? fragsGolpe[0] : 1), alvosExtras: nomesAlvosExtras, msgCritico: msg_critico, ondeDano,
       }) + textoVenenoDoGolpe(arma, venenoPrincipal, lang === 'en');
       aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
         p_historia_id: historiaId,
@@ -16375,7 +16499,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
         // ver textoEfeitoTecnica. Duplicado no handler do Mestre; mantenha os
         // dois iguais.
         if (tipo_teste === 'tecnica' && payload.tecnica) {
-          texto += textoEfeitoTecnica(payload.tecnica.key, efeitoTecnicaAplicado, meuParticipante.nome);
+          texto = textoCurtoTecnica(meuParticipante.nome, payload.nome || payload.chave, payload.tecnica.key, efeitoTecnicaAplicado, resNome);
         }
       }
       aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
@@ -16796,8 +16920,9 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
   const abrirAcao = (aba, alvoId, escopo) => { setAtaqueContra({ id: alvoId, aba, unica: true, escopo: escopo || null }); setAcaoOpen(true); };
   const retratoDe = (p) => {
     const inimigo = p.tipo === 'criatura' && p.dono_pj == null;
-    return p.foto_url
-      ? <img className="batalha-painel-ret" src={p.foto_url} alt="" />
+    const foto = fotoDoCombatente(p, null);
+    return foto
+      ? <img className="batalha-painel-ret" src={foto} alt="" />
       : <span className={'batalha-painel-ret batalha-painel-mono' + (inimigo ? ' is-inimigo' : '')} aria-hidden="true">{String(p.nome || '?').charAt(0)}</span>;
   };
 
@@ -16846,7 +16971,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           <div className="batalha-conduzir">
             <div className="batalha-mesa batalha-mesa--jogador">
               <div className="batalha-mesa-centro">
-                <TabuleiroBatalha rodada={rodada || 1}
+                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null}
                   // Reforço chegando fica de fora: surpresa até a virada (29/09/2026).
                   entradas={visiveis}
                   meta={{}}
@@ -17158,6 +17283,8 @@ function tBat(lang) {
 
 Object.assign(window, {
   BatalhasHistoriaView, BatalhaJogadorView, BatalhaPreparoJogador,
+  // O retrato da criatura no tabuleiro (29/11/2026).
+  fotoDoCombatente,
   // Dado real (17/11/2026, dado-real.test.jsx).
   DadosReaisCtx, ValorDoDadoReal, ModalDadoReal, DadoOverlay,
   // O d10 da iniciativa extra (11/11/2026, iniciativa-d10.test.js).
@@ -17273,7 +17400,7 @@ Object.assign(window, {
     // Complemento da Central de Mensagens (10/09/2026): extraída dos dois
     // aplicarTeste pra eliminar a dessincronização entre as cópias e pra
     // ficar testável — ver tecnica-efeitos.test.js.
-    textoEfeitoTecnica,
+    textoEfeitoTecnica, textoCurtoTecnica, fotoDoCombatente, danoEfExtraNoNivel, fragmentosPorAlvo,
     // Task 8: uso Único é uma vez por batalha; o registro fica em
     // tecnicas_usadas, separado do efeito (Voz de Comando atinge o alvo,
     // mas o uso é do ator).

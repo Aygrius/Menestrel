@@ -1009,7 +1009,8 @@ describe('ignora_eh — Garras crava na carne', () => {
       resolve(dirname(fileURLToPath(import.meta.url)), 'batalha.jsx'), 'utf8');
     const derivacoes = fonte.match(/const furaEhGolpe =/g) || [];
     expect(derivacoes.length, 'Mestre e Jogador').toBe(2);
-    const passagens = fonte.match(/aplicarGolpeEmAlvo\([^)]*furaEhGolpe\)/g) || [];
+    // + o extra na EF da Bola de Fogo depois dele (29/11/2026).
+    const passagens = fonte.match(/aplicarGolpeEmAlvo\([^)]*furaEhGolpe, extraEfGolpe\)/g) || [];
     expect(passagens.length, 'alvo principal e alvos extras, nos dois').toBe(4);
   });
 });

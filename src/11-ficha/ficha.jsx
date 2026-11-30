@@ -1400,10 +1400,9 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
                 className={'mc-menu-item' + (ligada ? ' is-atual' : '')}
                 onClick={() => { setMenu(null); setEmFoco(a); }}>
                 <i className={'ti ' + a.icon} aria-hidden="true" />
-                {/* E para que serve, como na lista de antes (30/10/2026, usuário:
-                    "Dormir (Recuperar as energias)"). */}
-                <span>{nomeDe(a)}{(en ? a.propositoEn : a.propositoPt) && (
-                  <span className="fp-ativ-menu-prop"> ({en ? a.propositoEn : a.propositoPt})</span>)}</span>
+                {/* Só o nome (29/11/2026, usuário: "remova o texto entre ()");
+                    para que serve fica no modal. */}
+                <span>{nomeDe(a)}</span>
                 {ligada && <i className="ti ti-check" aria-hidden="true" />}
               </button>
             );
@@ -4448,6 +4447,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [transferErroFicha, setTransferErroFicha] = useState(null);
   // A recusa do "Subir nível" (05/11/2026), em cima da página que a pediu.
   const [subirErro, setSubirErro] = useState(null);
+  /* O EVOLUIR MOSTRA OS PONTOS (29/11/2026, usuário: "vamos remover o 'pontos
+     de...' e [ao] clicar em botão do leque de evoluir, vai mostrar os pontos
+     do personagem"). O clique abre a confirmação com o saldo, o custo e o que
+     sobra; o Subir do rodapé chama subirNivel. { tipo, key, nome, rotulo, custo } */
+  const [subirConfirma, setSubirConfirma] = useState(null);
   const [magiaDetalheKey, setMagiaDetalheKey] = useState(null); // key da magia com modal de detalhes aberto (fora de combate)
   const [habilidadeDetalheKey, setHabilidadeDetalheKey] = useState(null);
   /* A CONSULTA aberta pelo Conhecimento (26/09/2026): { tipo, key }, tipo
@@ -7377,7 +7381,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       const prox = tipo === 'magia' ? atual + 2 : atual + 1;
       rotulo = _en ? `Raise to level ${prox} · ${pts}` : `Subir para nível ${prox} · ${pts}`;
     }
-    return { rotulo, desativado: !!b, dica: b && rotuloMotivo ? rotuloMotivo(b.motivo, tipo, _en) : null, novo };
+    return { rotulo, desativado: !!b, dica: b && rotuloMotivo ? rotuloMotivo(b.motivo, tipo, _en) : null, novo,
+      custo: Number(custoFn(tipo, item, pj)) || 0 };
   }
   const subirNivel = async (tipo, key) => {
     setSubirErro(null);
@@ -7421,6 +7426,32 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     const pagas = filaFn ? filaFn(pj.magias || {}, pj.treinos, 'magia') : (pj.magias || {});
     return { total: totalFn(pj.profissao, estagioNum, pj.intelecto_base, pj.aura_base), gasto: gastoFn(pagas, catalogoMag || []) };
   })();
+  // O clique no Evoluir do leque: acha a casa e abre a confirmação com os pontos.
+  const pedirSubir = (tipo, key) => {
+    const lista = tipo === 'habilidade' ? atalhoHabilidades : tipo === 'tecnica' ? paginaTecnicas : atalhoMagias;
+    const it = (lista || []).find((x) => x && x.key === key);
+    if (!it || !it.subir) return;
+    setSubirConfirma({ tipo, key, nome: it.nome, rotulo: it.subir.rotulo, custo: it.subir.custo || 0 });
+  };
+  const subirModalEl = subirConfirma ? (() => {
+    const _en = lang === 'en';
+    const tot = pontosDaPagina ? Number(pontosDaPagina.total) || 0 : null;
+    const sobra = pontosDaPagina ? tot - (Number(pontosDaPagina.gasto) || 0) : null;
+    const depois = sobra == null ? null : sobra - subirConfirma.custo;
+    const fechar = () => setSubirConfirma(null);
+    return (
+      <ModalShell title={subirConfirma.nome} lang={lang} size="sm" extraClass="modal-subir-nivel" onClose={fechar}
+        onCancel={fechar} confirmLabel={_en ? 'Raise' : 'Evoluir'} confirmDisabled={depois != null && depois < 0}
+        onConfirm={() => { const c = subirConfirma; fechar(); subirNivel(c.tipo, c.key); }}>
+        <dl className="mn-janela-quadro" data-subir-pontos={sobra != null ? sobra + '/' + tot : ''}>
+          <div className="mn-janela-linha"><dt>{_en ? 'Change' : 'Evolução'}</dt><dd>{String(subirConfirma.rotulo || '').replace(/ · \d+ pts$/, '')}</dd></div>
+          {sobra != null && <div className="mn-janela-linha"><dt>{_en ? 'Available points' : 'Pontos disponíveis'}</dt><dd className="pc-pontos-num">{sobra}<i>/{tot}</i></dd></div>}
+          <div className="mn-janela-linha"><dt>{_en ? 'Cost' : 'Custo'}</dt><dd>{subirConfirma.custo}</dd></div>
+          {depois != null && <div className={'mn-janela-linha' + (depois < 0 ? ' is-alerta' : '')}><dt>{_en ? 'Left after' : 'Sobram'}</dt><dd>{depois}</dd></div>}
+        </dl>
+      </ModalShell>
+    );
+  })() : null;
   /* ── O PASSO DA MAGIA, REGRA POR REGRA (28/10/2026) ─────────────────────
      A regra fica AQUI, onde os dados moram — eu com deus e sub-raça, os
      colegas da história, os animais e os elos, o ritual, a data de jogo. A
@@ -7798,20 +7829,23 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       ) : fpTab === 'habilidades' ? (
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
+          {subirModalEl}
           <PaginaHabilidades lang={lang} habilidades={atalhoHabilidades} onRolar={rolarHabilidade}
-            onSubir={podeEditarFoto ? (key) => subirNivel('habilidade', key) : null} pontos={pontosDaPagina} />
+            onSubir={podeEditarFoto ? (key) => pedirSubir('habilidade', key) : null} />
         </div>
       ) : fpTab === 'tecnicas' ? (
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
-          <PaginaTecnicas lang={lang} tecnicas={paginaTecnicas} pontos={pontosDaPagina}
-            onSubir={podeEditarFoto ? (key) => subirNivel('tecnica', key) : null} />
+          {subirModalEl}
+          <PaginaTecnicas lang={lang} tecnicas={paginaTecnicas}
+            onSubir={podeEditarFoto ? (key) => pedirSubir('tecnica', key) : null} />
         </div>
       ) : fpTab === 'magias' ? (
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
-          <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={setMagiaDireta} pontos={pontosDaPagina}
-            onSubir={podeEditarFoto ? (key) => subirNivel('magia', key) : null} />
+          {subirModalEl}
+          <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={setMagiaDireta}
+            onSubir={podeEditarFoto ? (key) => pedirSubir('magia', key) : null} />
         </div>
       ) : fpTab === 'amigos' ? (
         <div className="fp-invtab">

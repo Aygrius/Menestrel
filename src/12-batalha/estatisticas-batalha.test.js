@@ -54,3 +54,20 @@ describe('estatisticasDaBatalha', () => {
     expect(lam).toBeLessThan(xp.find((l) => l.nome === 'Galadar').xp);
   });
 });
+
+describe('quem saiu do campo também entra (29/11/2026)', () => {
+  it('o enviado que já partiu aparece, do lado de quem o invocou', () => {
+    const lista = [
+      { inst_id: 'pj:2', tipo: 'pj', ref_id: 2, nome: 'Galadar', status: 'ativo' },
+      { inst_id: 'cri:9', tipo: 'criatura', ref_id: 9, nome: 'Mocna', estagio: 30, status: 'ativo' },
+    ];
+    const reg = [
+      { rodada: 2, acao: 'arma', autor_inst_id: 'inv:5:abc', autor_tipo: 'criatura', autor_ref_id: 5, autor_nome: 'Enviado', alvo_inst_id: 'cri:9', dano: 14, resultado: 'M' },
+    ];
+    const est = window.estatisticasDaBatalha(reg, lista, {});
+    const env = est.combatentes.find((c) => c.nome === 'Enviado');
+    expect(env).toBeTruthy();
+    expect(env.dano_causado).toBe(14);
+    expect(env.lado).toBe('aliados');
+  });
+});

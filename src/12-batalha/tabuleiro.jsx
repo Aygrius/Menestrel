@@ -191,11 +191,93 @@ function celulasEmComum(a, b) {
   return lx * ly;
 }
 
+/* ── OBSTÁCULOS E COBERTURA (29/11/2026) ────────────────────────────
+   Usuário: "Adicione aleatoriamente obstáculos no campo de batalha, servindo
+   de barreiras naturais contra ataques, sendo necessário que o combatente use
+   como cobertura."
+
+   Cada obstáculo é um retângulo de células { x, y, w, h, tipo } — rocha 2×2,
+   tronco caído 4×2 ou 2×4, árvore 3×3. Sorteados uma vez, quando a batalha
+   começa (gerarObstaculos), e gravados na linha da batalha (coluna
+   obstaculos): Mestre e jogadores veem o mesmo campo.
+
+   Duas regras:
+     • ninguém pisa num obstáculo — celulaOcupada recusa o token que o toca;
+     • ele CORTA a linha do ataque — atrasDeCobertura traça a reta de centro
+       a centro e, se ela passa por um obstáculo, o alvo está coberto e não
+       pode ser atacado (alvoNoAlcance devolve false). O apoio (cura, bênção)
+       não é ataque e passa por cima.
+
+   O registro é do módulo (definirObstaculos), como o resto do tabuleiro lê o
+   window: a tela da batalha o atualiza a cada render, e as funções puras de
+   movimento e alcance não mudam de assinatura. Vazio = campo aberto, como
+   sempre foi. */
+let _obstaculos = [];
+function definirObstaculos(lista) {
+  _obstaculos = Array.isArray(lista) ? lista.filter((o) => o && Number.isFinite(o.x) && Number.isFinite(o.y)) : [];
+  return _obstaculos;
+}
+function obstaculosAtuais() { return _obstaculos; }
+
+const FORMAS_OBSTACULO = [
+  { tipo: 'rocha', w: 2, h: 2 }, { tipo: 'rocha', w: 2, h: 2 },
+  { tipo: 'tronco', w: 4, h: 2 }, { tipo: 'tronco', w: 2, h: 4 },
+  { tipo: 'arvore', w: 3, h: 3 },
+];
+function _retSobrepoe(a, b, folga = 0) {
+  return a.x < b.x + b.w + folga && b.x < a.x + a.w + folga
+    && a.y < b.y + b.h + folga && b.y < a.y + a.h + folga;
+}
+/* O sorteio: N obstáculos longe dos tokens já postos (2 casas de folga) e uns
+   dos outros (3 casas), para sempre haver caminho. aleatorio() é injetável
+   para o teste ser determinístico. */
+function gerarObstaculos(participantes, { quantos = 12, aleatorio = Math.random } = {}) {
+  const tokens = (participantes || []).filter((p) => p && posValida(p.pos))
+    .map((p) => ({ x: p.pos.x, y: p.pos.y, w: TAB_TOKEN, h: TAB_TOKEN }));
+  const out = [];
+  for (let tent = 0; tent < quantos * 40 && out.length < quantos; tent++) {
+    const f = FORMAS_OBSTACULO[Math.floor(aleatorio() * FORMAS_OBSTACULO.length)];
+    const o = { x: 2 + Math.floor(aleatorio() * (TAB_COLS - f.w - 4)),
+      y: 2 + Math.floor(aleatorio() * (TAB_ROWS - f.h - 4)), w: f.w, h: f.h, tipo: f.tipo };
+    if (tokens.some((t) => _retSobrepoe(o, t, 2))) continue;
+    if (out.some((x) => _retSobrepoe(o, x, 3))) continue;
+    out.push(o);
+  }
+  return out;
+}
+// O token posto em "pos" tocaria algum obstáculo?
+function tocaObstaculo(pos, obstaculos = _obstaculos) {
+  if (!pos || !obstaculos.length) return false;
+  const t = { x: pos.x, y: pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
+  return obstaculos.some((o) => _retSobrepoe(t, o));
+}
+/* A reta do centro de um token ao do outro passa por um obstáculo? Amostra a
+   cada quarto de casa; o trecho dentro dos próprios tokens não conta. */
+function atrasDeCobertura(ator, alvo, obstaculos = _obstaculos) {
+  if (!obstaculos.length || !ator || !alvo || !posValida(ator.pos) || !posValida(alvo.pos)) return false;
+  const meio = TAB_TOKEN / 2;
+  const ax = ator.pos.x + meio, ay = ator.pos.y + meio;
+  const bx = alvo.pos.x + meio, by = alvo.pos.y + meio;
+  const passos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 4));
+  const dentro = (x, y, r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+  const tA = { x: ator.pos.x, y: ator.pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
+  const tB = { x: alvo.pos.x, y: alvo.pos.y, w: TAB_TOKEN, h: TAB_TOKEN };
+  for (let i = 1; i < passos; i++) {
+    const x = ax + ((bx - ax) * i) / passos;
+    const y = ay + ((by - ay) * i) / passos;
+    if (dentro(x, y, tA) || dentro(x, y, tB)) continue;
+    if (obstaculos.some((o) => dentro(x, y, o))) return true;
+  }
+  return false;
+}
+
 /* Célula ocupada por qualquer participante VIVO e posicionado (exceto o
    que está se movendo). Morto/desistiu não bloqueia. "Ocupada" = o token
    posto ali dividiria MAIS de MAX_CELULAS_COMPARTILHADAS com alguém. */
 function celulaOcupada(pos, participantes, ignorar) {
   if (!posValida(pos)) return false;
+  // O obstáculo também ocupa (29/11/2026).
+  if (tocaObstaculo(pos)) return true;
   // mesmoParticipante mora em batalha.jsx e chega via MotorBatalha (main.tsx
   // carrega batalha.jsx antes deste arquivo). Resolvido em CHAMADA, não na
   // carga do módulo, pra não depender da ordem de import nos testes.
@@ -505,9 +587,11 @@ function distanciaEntre(a, b) {
 /* Alvo alcançável? Participante fora do tabuleiro NÃO bloqueia a ação
    (devolve true) — o tabuleiro é opcional, quem não posicionou joga
    como antes, sem restrição de alcance. */
-function alvoNoAlcance(ator, alvo, alcance) {
+function alvoNoAlcance(ator, alvo, alcance, { ignoraCobertura = false } = {}) {
   const d = distanciaEntre(ator, alvo);
   if (d == null) return true;
+  // Atrás de um obstáculo, o ataque não passa (29/11/2026); o apoio passa.
+  if (!ignoraCobertura && ator !== alvo && atrasDeCobertura(ator, alvo)) return false;
   /* Alcance 0 é Pessoal e vale 0 (revisão de 24/09/2026 — o `Math.max(1, …)`
      de antes o transformava em 1, e a magia Pessoal aceitava o vizinho).
      Ausente ou ilegível continua sendo corpo a corpo. */
@@ -659,7 +743,8 @@ function fracaoKarmaDoToken(p) {
 function TabuleiroToken({ p, meta, size, selecionado, atual, podeSel, onSelect, refAvatar, atravessavel }) {
   const flash = useFlashDeDano(p);
   const m = meta || {};
-  const foto = p.foto_url || m.foto_url || null;
+  const _foto = (typeof fotoDoCombatente === 'function' ? fotoDoCombatente : window.fotoDoCombatente);
+  const foto = (typeof _foto === 'function' ? _foto(p, meta ? { [p.tipo + ':' + p.ref_id]: meta } : null) : null) || p.foto_url || m.foto_url || null;
   const inicial = ((p.nome || '?').trim()[0] || '?').toUpperCase();
   /* ÍCONE POR TIPO DE CRIATURA (17/09/2026): "ao invés de mostrar a primeira
      letra do nome da criatura, mostre seu ícone de acordo com seu tipo."
@@ -1083,7 +1168,7 @@ function TabuleiroBatalha({
   entradas, meta, podeSelecionar, alcanceDe, onMover, salvando, isEn, tb,
   abrirTip, fecharTip, menuDe, aviso, menuTravado, menuVoltar,
   movendoControlado, onMovendoChange, semBancada, abrirMenu, visibilidade, ambiente, rodada,
-  painelEl, selecionado, onSelecionar,
+  painelEl, selecionado, onSelecionar, obstaculos = null,
 }) {
   /* PAINEL FIXO (23/10/2026, redesenho da batalha): com `painelEl`, o conteúdo
      do menu não abre num popover sobre o token — mora no painel da direita,
@@ -1593,6 +1678,13 @@ function TabuleiroBatalha({
             pointerEvents: 'none', zIndex: 0,
           },
         }),
+        /* OS OBSTÁCULOS (29/11/2026): abaixo dos tokens, acima da grade. */
+        ...((Array.isArray(obstaculos) ? obstaculos : []).map((o, k) => React.createElement('div', {
+          key: 'obst-' + k, 'aria-hidden': 'true',
+          className: 'batalha-obstaculo batalha-obstaculo--' + (o.tipo || 'rocha'),
+          style: { position: 'absolute', left: o.x * cel, top: o.y * cel, width: o.w * cel, height: o.h * cel,
+            pointerEvents: 'none', zIndex: 0 },
+        }))),
         /* Halo do movimento do selecionado — REDONDO desde 13/09/2026, o
            mesmo círculo que validarMovimento aceita (distanciaMovimento).
            O círculo é o LIMITE DO CENTRO do avatar ("A área redonda deve ser
@@ -1758,6 +1850,8 @@ Object.assign(window, {
   // alcance e tinham o mesmo defeito.
   posValida, movimentoBase, preservarPosicoes,
   celulaOcupada, moverParticipante, motivoMovimento,
+  // 29/11/2026: obstáculos e cobertura.
+  definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura,
   // dentroDoAlcance entrou com alvosDeArea (magias, Fase 1) e parseAlcance com
   // alvosDeAura (Fase 2): batalha.jsx chama as duas sem prefixo pra montar a
   // lista de alvos de uma magia de área — a aura usa o `alcance` como raio.
@@ -1783,5 +1877,6 @@ Object.assign(window, {
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
     MAX_CELULAS_COMPARTILHADAS, celulasEmComum,
     CONDUCAO_CASAS_PADRAO, conducaoDisponivel, conduzirParticipante,
+    definirObstaculos, obstaculosAtuais, gerarObstaculos, tocaObstaculo, atrasDeCobertura, FORMAS_OBSTACULO,
   },
 });

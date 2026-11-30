@@ -555,14 +555,20 @@ describe('podeAtivarTecnicaLivre — teto de 1 ativação livre por rodada', () 
     expect(M.podeAtivarTecnicaLivre(lutador(), { key: 'mira' }).pode).toBe(true);
   });
 
-  it('bloqueia a segunda ativação de modo total na mesma rodada', () => {
-    const p = lutador({ tecnica_livre_usada: true });
+  // 29/11/2026: a segunda passa PAGANDO 1 PA; sem PA, bloqueia.
+  it('bloqueia a segunda ativação de modo total na mesma rodada (sem PA)', () => {
+    const p = lutador({ tecnica_livre_usada: true, pa_rest: 0, pa_tecnica_rest: 0 });
     expect(M.podeAtivarTecnicaLivre(p, { key: 'furia' }))
       .toEqual({ pode: false, motivo: 'livre_usada' });
   });
 
+  it('a segunda ativação com PA sobrando passa, paga', () => {
+    expect(M.podeAtivarTecnicaLivre(lutador({ tecnica_livre_usada: true, pa_rest: 1 }), { key: 'furia' }))
+      .toEqual({ pode: true, motivo: null, paga: true });
+  });
+
   it('sangramento (modo teste) PASSOU a disputar a cota na Fase 2', () => {
-    const p = lutador({ tecnica_livre_usada: true });
+    const p = lutador({ tecnica_livre_usada: true, pa_rest: 0, pa_tecnica_rest: 0 });
     expect(M.podeAtivarTecnicaLivre(p, { key: 'sangramento' }))
       .toEqual({ pode: false, motivo: 'livre_usada' });
   });

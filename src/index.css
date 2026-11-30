@@ -21747,3 +21747,45 @@ html, body,
   #root .menestrel-ui .est-destaques, #root .menestrel-ui .est-graficos { grid-template-columns: minmax(0, 1fr); }
 }
 #root .menestrel-ui .est-tabela-sec > .mn-rotulo { margin: 0 0 10px; }
+
+/* ══ OS PERFIS DO AUTOMÁTICO NO PADRÃO (29/11/2026) ═════════════════════════
+   "os botões 'padrão, agressivo, cauteloso, protetor' está fora de padrão"
+   (usuário). Eram quatro numa grade de duas colunas dentro da pílula — duas
+   linhas numa cápsula — e o escolhido com o aro antigo. Agora: uma linha só,
+   e o escolhido em ouro sólido com letra escura, como o resto do sistema. */
+#root .menestrel-ui .batalha-auto-perfil { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#root .menestrel-ui .batalha-auto-perfil .nb-pagina-op { padding-inline: 4px; font-size: var(--fs-xs); }
+#root .menestrel-ui .batalha-auto-lado .nb-pagina-op.is-on {
+  background: var(--vivo) !important; border-color: var(--vivo) !important; color: var(--sobre-vivo) !important;
+}
+#root .menestrel-ui .batalha-auto-lado .nb-pagina-op.is-on :is(.ti, span) { color: var(--sobre-vivo) !important; }
+
+/* ══ O TABULEIRO SEM A COLUNA DA INICIATIVA (29/11/2026) ════════════════════
+   "Não precisa mostrar o card lateral esquerdo com a iniciativa dos
+   personagens, por isso teremos mais espaço para mostrar o tabuleiro"
+   (usuário). A coluna só volta para os reforços a caminho; sem ela, o campo
+   começa na borda. */
+#root .menestrel-ui .batalha-mesa:not(:has(> .batalha-ini-col)) { grid-template-columns: minmax(0, 1fr) 320px; }
+
+/* ══ OS OBSTÁCULOS DO CAMPO (29/11/2026) ════════════════════════════════════
+   "Adicione aleatoriamente obstáculos no campo de batalha, servindo de
+   barreiras naturais contra ataques" (usuário). Desenhados em gradiente, sem
+   imagem: a rocha cinza, o tronco caído em madeira, a árvore como copa vista
+   de cima. Abaixo dos tokens, acima da grade. */
+#root .menestrel-ui .batalha-obstaculo { box-sizing: border-box; }
+#root .menestrel-ui .batalha-obstaculo--rocha {
+  border-radius: 38% 46% 42% 50%;
+  background: radial-gradient(circle at 35% 30%, #8b8794 0%, #5d5966 45%, #34313b 100%);
+  box-shadow: inset -4px -6px 10px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.5);
+}
+#root .menestrel-ui .batalha-obstaculo--tronco {
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #6b4a2b 0 6px, #5a3d22 6px 10px), #5a3d22;
+  box-shadow: inset 0 -5px 8px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.5);
+}
+#root .menestrel-ui .batalha-obstaculo--tronco[style*="height"] { background-size: auto; }
+#root .menestrel-ui .batalha-obstaculo--arvore {
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4f7a3a 0%, #36592a 50%, #1f3519 100%);
+  box-shadow: inset -6px -8px 14px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.55);
+}

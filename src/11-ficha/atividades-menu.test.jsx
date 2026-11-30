@@ -38,13 +38,13 @@ describe('FichaAtividadesMenu', () => {
     expect(itens()).toHaveLength(0);
     act(() => { botao().click(); });
     expect(itens().map((b) => b.textContent)).toEqual([
-      'Dormir (Recuperar as energias)',
-      'Meditar (Aprender novas transmutações)',
-      'Orar (Aprender novos milagres)',
-      'Estudar (Aprender novas magias)',
-      'Treinar (Aprender novas técnicas)',
-      'Praticar (Aprender novos encantamentos)',
-      'Fabricar (Fabricar novos itens)',
+      'Dormir',
+      'Meditar',
+      'Orar',
+      'Estudar',
+      'Treinar',
+      'Praticar',
+      'Fabricar',
     ]);
   });
 

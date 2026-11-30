@@ -303,8 +303,9 @@ describe('ativação livre vale para QUALQUER modo (mudança da Fase 2)', () => 
     expect(p.tecnica_livre_usada).toBe(true);
   });
 
-  it('a SEGUNDA da rodada é bloqueada, seja qual for o modo', () => {
-    const usado = ator({ tecnica_livre_usada: true });
+  // 29/11/2026: a segunda só passa pagando 1 PA — sem PA, bloqueia.
+  it('a SEGUNDA da rodada sem PA é bloqueada, seja qual for o modo', () => {
+    const usado = ator({ tecnica_livre_usada: true, pa_rest: 0, pa_tecnica_rest: 0 });
     expect(M.podeAtivarTecnicaLivre(usado, { key: 'golpe_letal' }).pode).toBe(false);
     expect(M.podeAtivarTecnicaLivre(usado, { key: 'mira' }).pode).toBe(false);
   });

@@ -1533,12 +1533,8 @@ function MensagemEvento({ msg, lang, ehMestre = false }) {
             {categoria !== 'informativo' && (lang === 'en' ? cat.en : cat.pt)}
           </span>
         )}
-        <span className="cm-msg-texto">{msg.texto}</span>
+        <span className="cm-msg-texto">{textoDoEvento(msg, ehMestre)}</span>
         <BotaoEstatisticas meta={msg.meta} lang={lang} />
-        {/* A narração do golpe (11/11/2026): só o Mestre lê, para contar à mesa. */}
-        {ehMestre && msg.meta && typeof msg.meta.narracao === 'string' && msg.meta.narracao && (
-          <p className="cm-msg-narracao">{msg.meta.narracao}</p>
-        )}
         {ehMestre && <DetalheDoEvento meta={msg.meta} lang={lang} />}
       </div>
     </div>
@@ -1578,6 +1574,15 @@ function BotaoEstatisticas({ meta, lang }) {
   );
 }
 
+/* O TEXTO E A NARRAÇÃO NUM SÓ (29/11/2026, usuário: "você também pode unir os
+   dois textos"). A narração do golpe (11/11/2026) continua só do Mestre; ela
+   entra no mesmo parágrafo do fato, em vez de um segundo bloco abaixo. */
+function textoDoEvento(m, ehMestre) {
+  const t = (m && m.texto) || '';
+  const n = ehMestre && m && m.meta && typeof m.meta.narracao === 'string' ? m.meta.narracao.trim() : '';
+  return n ? (t ? t + ' ' + n : n) : t;
+}
+
 function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
   const cat = LOG_CATEGORIAS[msg.categoria] || LOG_CATEGORIAS.informativo;
   const iconClass = msg.icone || cat.icone;
@@ -1592,14 +1597,14 @@ function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
       data-categoria={msg.categoria} role="status">
       <div className="cm-card-linha">
         <i className={'ti ' + iconClass} aria-hidden="true" />
-        <p className="cm-card-texto">{msg.texto}</p>
+        <p className="cm-card-texto">{textoDoEvento(msg, ehMestre)}</p>
       </div>
       {visiveis.map((m) => {
         const c2 = LOG_CATEGORIAS[m.categoria] || LOG_CATEGORIAS.informativo;
         return (
           <div key={m.id} className="cm-card-linha cm-card-linha--mais" style={{ '--log-cor': c2.cor }}>
             <i className={'ti ' + (m.icone || c2.icone)} aria-hidden="true" />
-            <p className="cm-card-texto">{m.texto}</p>
+            <p className="cm-card-texto">{textoDoEvento(m, ehMestre)}</p>
           </div>
         );
       })}
@@ -1607,10 +1612,6 @@ function LogCard({ msg, saindo, lang, ehMestre = false, extras = null }) {
         <p className="cm-card-resto">{lang === 'en' ? `+${resto} more in notifications` : `+${resto} nas notificações`}</p>
       )}
       <BotaoEstatisticas meta={msg.meta} lang={lang} />
-      {/* A narração do golpe (11/11/2026): só o Mestre lê, para contar à mesa. */}
-      {ehMestre && msg.meta && typeof msg.meta.narracao === 'string' && msg.meta.narracao && (
-        <p className="cm-msg-narracao">{msg.meta.narracao}</p>
-      )}
       {ehMestre && <DetalheDoEvento meta={msg.meta} lang={lang} />}
     </div>
   );

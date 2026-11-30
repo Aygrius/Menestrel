@@ -33,7 +33,42 @@ const XP_FATIA_IGUAL = 0.3;
 function _chaveDe(p) { return p && (p.inst_id || (p.tipo + ':' + p.ref_id)); }
 
 function estatisticasDaBatalha(log, participantes, opcoes) {
-  const lista = (Array.isArray(participantes) ? participantes : []).filter(Boolean);
+  const entradas = Array.isArray(log) ? log : [];
+  /* QUEM SAIU DO CAMPO TAMBÉM CONTA (29/11/2026, usuário: "Criaturas que entram
+     depois da batalha começar, ou são evocadas, não estão aparecendo nas
+     estatísticas"). O enviado que cai volta ao seu plano e sai da lista; o
+     morto retirado pelo Mestre também. O log ainda os tem: quem agiu ou
+     apanhou e não está na lista entra pelo que o log diz dele. O lado é o
+     contrário de quem ele atacou (ou de quem o atacou); sem pista, pelo tipo. */
+  const lista = (Array.isArray(participantes) ? participantes : []).filter(Boolean).slice();
+  const temNaLista = (inst, tipo, ref, nome) => lista.some((p) => (inst ? p.inst_id === inst
+    : (p.tipo === tipo && String(p.ref_id) === String(ref) && (!nome || p.nome === nome))));
+  const doLog = new Map();
+  const anotar = (inst, tipo, ref, nome) => {
+    if (!nome && !inst) return;
+    if (temNaLista(inst, tipo, ref, nome)) return;
+    const k = inst || (tipo + ':' + ref + ':' + nome);
+    if (!doLog.has(k)) doLog.set(k, { inst_id: inst || k, tipo: tipo || 'criatura', ref_id: ref, nome: nome || '—', status: 'fora', _doLog: true });
+  };
+  entradas.forEach((e) => {
+    if (!e) return;
+    anotar(e.autor_inst_id, e.autor_tipo, e.autor_ref_id, e.autor_nome);
+    anotar(e.alvo_inst_id, e.alvo_tipo, e.alvo_ref_id, e.alvo_nome);
+  });
+  const ladoDe = (p) => (p.lado === 'aliados' || p.lado === 'inimigos') ? p.lado
+    : (p.tipo === 'pj' || p.dono_pj != null ? 'aliados' : 'inimigos');
+  doLog.forEach((novo) => {
+    const ehEle = (inst, nome) => (inst ? inst === novo.inst_id : nome === novo.nome);
+    let lado = null;
+    for (const e of entradas) {
+      if (!e || (e.acao !== 'arma' && e.acao !== 'magia')) continue;
+      const outroInst = ehEle(e.autor_inst_id, e.autor_nome) ? e.alvo_inst_id
+        : ehEle(e.alvo_inst_id, e.alvo_nome) ? e.autor_inst_id : null;
+      const outro = outroInst && lista.find((p) => p.inst_id === outroInst);
+      if (outro) { lado = ladoDe(outro) === 'aliados' ? 'inimigos' : 'aliados'; break; }
+    }
+    lista.push({ ...novo, lado: lado || ladoDe(novo) });
+  });
   const porChave = new Map();
   lista.forEach((p) => {
     porChave.set(_chaveDe(p), {
@@ -54,7 +89,7 @@ function estatisticasDaBatalha(log, participantes, opcoes) {
     return c ? porChave.get(_chaveDe(c)) : null;
   };
   let rodadas = Number(opcoes && opcoes.rodadas) || 0;
-  (Array.isArray(log) ? log : []).forEach((e) => {
+  entradas.forEach((e) => {
     if (!e || !e.acao) return;
     if (Number(e.rodada) > rodadas) rodadas = Number(e.rodada);
     const autor = achar(e.autor_inst_id, e.autor_tipo, e.autor_ref_id, e.autor_nome);
@@ -118,7 +153,7 @@ function estatisticasDaBatalha(log, participantes, opcoes) {
     const top = pool.reduce((a, b) => (b[campo] > a[campo] ? b : a));
     return { nome: top.nome, valor: top[campo], chave: top.chave };
   };
-  const caiu = (c) => c.status === 'morto' || c.status === 'desmaiado' || c.status === 'desistiu' || c.status === 'fugiu';
+  const caiu = (c) => c.status === 'morto' || c.status === 'desmaiado' || c.status === 'desistiu' || c.status === 'fugiu' || c.status === 'fora';   // 'fora': saiu do campo (retirado ou partiu)
   const inimigos = combatentes.filter((c) => c.lado === 'inimigos');
   const aliados = combatentes.filter((c) => c.lado === 'aliados');
   const resultado = inimigos.length && inimigos.every(caiu) ? 'vitoria'

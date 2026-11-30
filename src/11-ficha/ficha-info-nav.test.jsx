@@ -166,6 +166,9 @@ describe('o trilho da ficha', () => {
     expect(tec).toBeGreaterThan(hab);
     expect(mag).toBeGreaterThan(tec);
     // 05/11/2026: a página também recebe onSubir (o "Subir nível").
-    expect(fonte).toMatch(/<PaginaTecnicas lang=\{lang\} tecnicas=\{paginaTecnicas\} pontos=\{pontosDaPagina\}/);
+    expect(fonte).toMatch(/<PaginaTecnicas lang=\{lang\} tecnicas=\{paginaTecnicas\}/);
+    // 29/11/2026: os pontos saem do cartão e aparecem no Evoluir do leque.
+    expect(fonte).toMatch(/onSubir=\{podeEditarFoto \? \(key\) => pedirSubir\('tecnica', key\)/);
+    expect(fonte).toMatch(/Pontos disponíveis/);
   });
 });

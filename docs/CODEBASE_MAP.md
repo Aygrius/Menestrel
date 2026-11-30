@@ -264,6 +264,17 @@ luta), e a ordem das operações em `danoFinal` muda o número.
 `tabuleiro.jsx` é um caso à parte: foi **reconstruído a partir do bundle de
 produção** porque o fonte original nunca foi commitado. A geometria e o CSS são
 fiéis valor por valor; os nomes internos de função são invenção do reconstrutor.
+Desde 29/11/2026 ele guarda os **obstáculos** (`batalhas.obstaculos`,
+`[{x,y,w,h,tipo}]`, sorteados no `iniciar()` por `gerarObstaculos`): o registro
+do módulo (`definirObstaculos`, chamado a cada render pelas duas telas) faz
+`celulaOcupada` recusar a casa e `alvoNoAlcance` recusar o alvo atrás de
+cobertura (`atrasDeCobertura`); o apoio passa com `{ ignoraCobertura: true }`.
+
+`estatisticas-batalha.jsx` (29/11/2026) é o placar do fim da luta:
+`estatisticasDaBatalha(log, participantes)` é pura e lê só o log (inclui quem
+saiu do campo); o `finalizarEncerramento` a calcula antes do RPC apagar a
+batalha, grava em `mesa_log.meta.estatisticas` e abre a janela pelo evento
+`menestrel:estatisticas-batalha` (anfitrião montado no 10-shell).
 
 `efeitos-da-vez.jsx` (+ `.css`, 10/11/2026) é a **cortina**: o Mestre aprova
 cada troca de vez. A coluna `batalhas.cortina` (`{vez, nome, log_desde, vista,

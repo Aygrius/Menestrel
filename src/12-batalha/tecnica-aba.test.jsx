@@ -442,12 +442,15 @@ describe('ROTEIRO 10 — REGRA NOVA: modo total custa 0 PA, 1 ativação livre p
     expect(btnRolar().getAttribute('aria-label')).toMatch(/1 Ponto de Ação/);
   });
 
-  it('quem já ativou a técnica livre nesta rodada vê Fúria bloqueada, mesmo com PA sobrando', () => {
+  // 29/11/2026: depois da gratuita, a técnica PAGA 1 PA — só sem PA bloqueia.
+  it('quem já ativou a técnica livre nesta rodada usa Fúria pagando 1 PA', () => {
     montar({ tecnica_livre_usada: true, pa_rest: 2 });
     abrirAbaTecnica();
     escolherTecnica('Fúria');
-    expect(textoNaTela(/Já ativou uma técnica gratuita nesta rodada/)).toBe(true);
-    expect(aplicarBtn().disabled).toBe(true);
+    expect(textoNaTela(/Já ativou uma técnica gratuita nesta rodada/)).toBe(false);
+    expect(aplicarBtn().disabled).toBe(false);
+    const pago = M.debitarCustoTecnica({ tecnica_livre_usada: true, pa_rest: 2 }, 'furia');
+    expect(pago.pa_rest).toBe(1);
   });
 
   it('contrato do motor: podeAtivarTecnicaLivre ignora pa_rest, só olha a flag (pa_rest 0 não é estado alcançável pela UI — ver regra em debitarCustoTecnica)', () => {

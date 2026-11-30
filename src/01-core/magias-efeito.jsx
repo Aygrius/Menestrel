@@ -216,8 +216,23 @@ const RE_VERBO = /\b(remove|remova|aumenta|aumente|reduz|reduza|diminui|diminua|
 function lerNivel(magia, nivel) {
   const out = {};
   const avisos = [];
-  const txt = (magia && magia['nivel_' + nivel]) || '';
-  if (!txt) return { valores: out, avisos, texto: '' };
+  const bruto = (magia && magia['nivel_' + nivel]) || '';
+  if (!bruto) return { valores: out, avisos, texto: '' };
+  /* O DANO EXTRA NA EF (29/11/2026, usuário: "A magia bola de fogo causa dano
+     extra na EF"). "Causa 18 de dano … e mais 1 de dano na energia física":
+     os dois números caíam sob o mesmo verbo e o 1 sobrescrevia o 18 — a Bola
+     de Fogo dos níveis 3 a 9 batia 1 a 4. O extra sai do texto antes da
+     leitura e vira o campo dano_ef_extra (direto na EF, depois do golpe). */
+  let txt = bruto;
+  const mExtra = /,?\s*e\s+mais\s+(\d+)\s+de\s+dano\s+na\s+energia\s+f[ií]sica/i.exec(txt);
+  if (mExtra) {
+    out.dano_ef_extra = parseInt(mExtra[1], 10);
+    txt = txt.slice(0, mExtra.index) + txt.slice(mExtra.index + mExtra[0].length);
+  }
+  /* POR FRAGMENTO (29/11/2026, usuário: "A magia 'Meteoros' causa dano a cada
+     fragmento, porque o dano não está sendo multiplicado?"). "Cada fragmento
+     causa 12": o dano do texto é de UM; quantos são diz a descrição. */
+  if (/\bcada\s+fragmento\b/i.test(txt)) out.fragmentos = fragmentosDaMagia(magia);
 
   const escrever = (campo, valor) => {
     if (out[campo] !== undefined && out[campo] !== valor) {
@@ -292,6 +307,15 @@ function lerNivel(magia, nivel) {
     }
   });
   return { valores: out, avisos, texto: txt };
+}
+
+/* Quantos fragmentos a descrição promete ("arremessa cinco fragmentos"). */
+const _NUM_POR_EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
+function fragmentosDaMagia(magia) {
+  const m = /\b(\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez)\s+fragmentos\b/i.exec(String((magia && magia.descricao) || ''));
+  if (!m) return 1;
+  const w = m[1].toLowerCase();
+  return Number(w) || _NUM_POR_EXTENSO[w] || 1;
 }
 
 // A leitura crua, sem diagnóstico — o que o motor usa em combate.
@@ -1970,7 +1994,7 @@ function resumoAuditoria(r) {
   };
 }
 
-Object.assign(window, { lerNivel, auditarMagias, resumoAuditoria, MAGIA_NIVEIS,
+Object.assign(window, { lerNivel, auditarMagias, resumoAuditoria, MAGIA_NIVEIS, fragmentosDaMagia,
   FUNCAO_DA_MAGIA, funcaoDaMagia, estatisticasMagias });
 
 /* ── Casamento nome → magia, usado pelas criaturas ─────────────────

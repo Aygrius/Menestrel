@@ -143,8 +143,10 @@ describe('ligações', () => {
     expect(main.indexOf("'./12-batalha/narracao-golpe.jsx'")).toBeGreaterThan(-1);
     expect(main.indexOf("'./12-batalha/narracao-golpe.jsx'")).toBeLessThan(main.indexOf("'./12-batalha/batalha.jsx'"));
   });
-  it('só o Mestre vê a narração no card e no histórico', () => {
+  // 29/11/2026: no mesmo parágrafo do fato (textoDoEvento), no card e no histórico.
+  it('só o Mestre vê a narração, junto do texto, no card e no histórico', () => {
     const shell = src('../10-shell/shell.jsx');
-    expect(shell.match(/ehMestre && msg\.meta && typeof msg\.meta\.narracao === 'string'/g) || []).toHaveLength(2);
+    expect(shell).toMatch(/const n = ehMestre && m && m\.meta && typeof m\.meta\.narracao === 'string'/);
+    expect(shell.match(/\{textoDoEvento\((msg|m), ehMestre\)\}/g) || []).toHaveLength(3);
   });
 });
