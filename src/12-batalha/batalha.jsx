@@ -2313,13 +2313,10 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
     const ehCri = minion ? poolDeMinion(c.energia_heroica) : (c.energia_heroica || 0);
     const arCri = minion ? poolDeMinion(c.absorcao) : (c.absorcao || 0);
     const efCri = minion ? poolDeMinion(c.energia_fisica) : (c.energia_fisica || 0);
-    /* A CRIATURA QUE CONJURA TEM KARMA (29/11/2026, usuário: "As criaturas
-       estão sem karma"). A regra do personagem zera o karma com Aura abaixo de
-       1 — e Mocna (Aura −1) e Vladimir (Aura 0) têm magia no bestiário, que
-       nunca podiam evocar. Quem tem magia conta a Aura como no mínimo 1. */
-    const temMagiaCri = !!(c.magia && String(c.magia).trim());
-    const auraKarma = temMagiaCri ? Math.max(1, Number(c.aura) || 0) : c.aura;
-    const kaCheio = typeof karmaPelaRegra === 'function' ? karmaPelaRegra(resist.rm, auraKarma) : 0;
+    /* A regra do personagem, sem exceção (29/11/2026, usuário: "Não altere a
+       regra, eu vou mudar a Aura das criaturas que estão com -1"): Aura abaixo
+       de 1 não tem karma — o dado se corrige no bestiário. */
+    const kaCheio = typeof karmaPelaRegra === 'function' ? karmaPelaRegra(resist.rm, c.aura) : 0;
     const kaCri = minion ? poolDeMinion(kaCheio) : kaCheio;
     return {
       tipo: 'criatura', ref_id: p.ref_id, nome: p.nome,

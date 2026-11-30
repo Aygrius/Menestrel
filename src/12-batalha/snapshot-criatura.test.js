@@ -113,17 +113,3 @@ describe('montarSnapshots — posição do setup sobrevive ao iniciar()', () => 
     expect(snaps.map((x) => x.pos)).toEqual([{ x: 5, y: 5 }, { x: 30, y: 20 }]);
   });
 });
-
-// 29/11/2026: "As criaturas estão sem karma." Quem tem magia conta Aura ≥ 1.
-describe('montarSnapshots — o karma da criatura que conjura', () => {
-  it('com magia e Aura −1, o karma sai como se a Aura fosse 1', async () => {
-    const [snap] = await montar({ ...LOBISOMEM, estagio: 99, fisico: 8, aura: -1, magia: 'Manipulação Infernal' });
-    // RM = estágio + Aura (piso 0) = 98 → (98 + 1) × (1 + 1)
-    expect(snap.karma_max).toBe(198);
-    expect(snap.karma).toBe(198);
-  });
-  it('sem magia e Aura 0, segue sem karma', async () => {
-    const [snap] = await montar({ ...LOBISOMEM, estagio: 5, aura: 0, magia: null });
-    expect(snap.karma_max).toBe(0);
-  });
-});
