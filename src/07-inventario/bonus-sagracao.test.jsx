@@ -233,11 +233,11 @@ describe('o leque da Resistência', () => {
 
   it('o Mestre escolhe o valor, e o atual vem aceso', () => {
     const onResistencia = vi.fn();
-    // Peitoral de Aço: resistência 8 → degraus de 0 a 8.
-    abrirLeque({ instanceId: 'p1', slug: 'peitoral_de_aco', quantidade: 1, res: 5 }, { onResistencia });
+    // Peitoral de Aço: resistência = metade da absorção 8 → degraus de 0 a 4 (30/11/2026).
+    abrirLeque({ instanceId: 'p1', slug: 'peitoral_de_aco', quantidade: 1, res: 3 }, { onResistencia });
     fireEvent.click(bolha('resistencia'));
-    expect(document.querySelectorAll('[data-acao-leque^="res-"]')).toHaveLength(9);
-    expect(bolha('res-5').getAttribute('aria-current')).toBe('true');
+    expect(document.querySelectorAll('[data-acao-leque^="res-"]')).toHaveLength(5);
+    expect(bolha('res-3').getAttribute('aria-current')).toBe('true');
     fireEvent.click(bolha('res-0'));
     expect(onResistencia).toHaveBeenCalledWith('p1', 0);
   });

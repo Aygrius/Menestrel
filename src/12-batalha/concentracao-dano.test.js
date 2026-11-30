@@ -73,7 +73,8 @@ describe('quebrarConcentracaoPorDano — o que NÃO quebra', () => {
     const arr = [lutador('A', 1, { status_temp: [sustentado('A')] })];
     const r = levarDano(arr, 'A', 2, true);
     expect(r[0].ar, 'o limiar não se gasta').toBe(3);
-    expect(r[0].res, 'nem a resistência, porque não furou').toBe(6);
+    // Desde 30/11/2026 todo golpe que chega à armadura gasta 1 de resistência.
+    expect(r[0].res, 'a armadura foi atacada: 1 de resistência').toBe(5);
     expect(r[0].ef).toBe(10);
     expect(r[0].status_temp).toHaveLength(1);
   });
@@ -84,7 +85,7 @@ describe('quebrarConcentracaoPorDano — o que NÃO quebra', () => {
     // na EF — e aí a concentração quebra (ver "o que quebra").
     const arr = [lutador('A', 1, { status_temp: [sustentado('A')] })];
     const r = levarDano(arr, 'A', 3, true);
-    expect(r[0].res).toBe(6);
+    expect(r[0].res).toBe(5);
     expect(r[0].ef).toBe(10);
     expect(r[0].status_temp, 'a magia continua de pé').toHaveLength(1);
   });

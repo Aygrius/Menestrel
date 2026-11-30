@@ -27,7 +27,8 @@ describe('compatibilidade — a forma antiga continua idêntica', () => {
     // 12 de dano: 10 na EH, sobram 2 contra limiar 5 → 2 <= 5, bloqueado
     // inteiro, nem a resistência cai.
     const r = M.aplicarDanoCascata(12, alvo(), false);
-    expect({ eh: r.eh, ar: r.ar, res: r.res, ef: r.ef }).toEqual({ eh: 0, ar: 5, res: 10, ef: 20 });
+    // Desde 30/11/2026 a armadura atacada perde 1 de resistência.
+    expect({ eh: r.eh, ar: r.ar, res: r.res, ef: r.ef }).toEqual({ eh: 0, ar: 5, res: 9, ef: 20 });
   });
 
   it('booleano true pula a EH, como o crítico sempre fez', () => {
@@ -178,7 +179,7 @@ describe('reducao_dano — a proteção elemental corta ANTES da cascata', () =>
     ] });
     const r = M.aplicarDanoCascata(12, p, false);
     expect({ eh: r.eh, ar: r.ar, res: r.res, ef: r.ef })
-      .toEqual({ eh: 0, ar: 5, res: 10, ef: 20 });
+      .toEqual({ eh: 0, ar: 5, res: 9, ef: 20 });
   });
 
   it('em conjunto: reduz primeiro, cascata depois', () => {

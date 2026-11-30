@@ -389,7 +389,8 @@ describe('a peça com grau', () => {
     const rotineira = { slug: 'x', fabricado: { grau: 'R' } };
     expect(window.defesaDaPeca(absurda, cota)).toBe(3);
     expect(window.absorcaoDaPeca(absurda, cota)).toBe(6);
-    expect(window.resistenciaDaPeca(absurda, cota)).toBe(6);
+    // 30/11/2026: a resistência é sempre metade da absorção (arredonda para cima).
+    expect(window.resistenciaDaPeca(absurda, cota)).toBe(3);
     // Nenhum atributo desce de zero.
     expect(window.defesaDaPeca(rotineira, cota)).toBe(0);
     expect(window.absorcaoDaPeca(rotineira, cota)).toBe(1);

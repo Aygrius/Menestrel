@@ -21,13 +21,14 @@ const eq = (slug, slot) => ({ instanceId: slug, slug, slot, equipado: true });
 describe('durabilidade da armadura', () => {
   it('arma equipada sem absorção não entra', () => {
     const p = pj([eq('arco_elfico', 'mao_d'), eq('colete', 'peito'), eq('calca', 'pernas')]);
-    expect(window.calcResistenciaArmadura(p, CAT)).toBe(12);
+    // 30/11/2026: a resistência é sempre metade da absorção (arredonda para cima).
+    expect(window.calcResistenciaArmadura(p, CAT)).toBe(3);
     expect(window.pecasDeArmadura(p, CAT).map((x) => x.slug)).toEqual(['colete', 'calca']);
   });
 
   it('escudo absorve, então conta', () => {
     const p = pj([eq('escudo_broquel', 'mao_e'), eq('colete', 'peito')]);
-    expect(window.calcResistenciaArmadura(p, CAT)).toBe(16);
+    expect(window.calcResistenciaArmadura(p, CAT)).toBe(4);
     expect(window.pecasDeArmadura(p, CAT).map((x) => x.slug)).toEqual(['escudo_broquel', 'colete']);
   });
 });
@@ -52,8 +53,9 @@ describe('reforma das armaduras', () => {
 
   it('a Sagração soma o mesmo valor na resistência da peça', () => {
     const p = pj([{ ...eq('galea', 'cabeca'), bonus: 3 }]);
-    expect(window.calcResistenciaArmadura(p, CAT2)).toBe(4);
-    expect(window.pecasDeArmadura(p, CAT2)[0]).toMatchObject({ res: 4, res_max: 4, abs: 4, def: 3 });
+    // Absorção 1 + Sagração 3 = 4; a resistência é a metade (30/11/2026).
+    expect(window.calcResistenciaArmadura(p, CAT2)).toBe(2);
+    expect(window.pecasDeArmadura(p, CAT2)[0]).toMatchObject({ res: 2, res_max: 2, abs: 4, def: 3 });
   });
 
   it('a peça que só defende entra na lista (ela quebra), com resistência 0', () => {

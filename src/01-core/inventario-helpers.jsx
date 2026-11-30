@@ -660,9 +660,13 @@ function defesaDaPeca(it, cat) {
    dar resistência para as armaduras também" — "o mesmo valor da sagração").
    Nunca defesa. Arma não tem destino 'absorcao', então a durabilidade da arma
    não muda. */
+/* A RESISTÊNCIA É SEMPRE METADE DA ABSORÇÃO (30/11/2026, usuário: "A
+   resistência será sempre metade da absorção"). A absorção da peça já traz a
+   fabricação e a Sagração (absorcaoDaPeca); a metade arredonda para cima, para
+   a peça de absorção 1 aguentar ao menos um golpe. A coluna `resistencia` do
+   catálogo acompanha (scripts/sql/resistencia-metade-da-absorcao-2026-11-30.sql). */
 function resistenciaDaPeca(it, cat) {
-  const base = Number(cat?.resistencia || 0) + ajusteDeFabrica(it, cat).resistencia;
-  return Math.max(0, destinoBonusItem(cat) === 'absorcao' ? base + bonusDoItem(it) : base);
+  return Math.ceil(absorcaoDaPeca(it, cat) / 2);
 }
 
 /* PEÇA QUEBRADA (30/10/2026, usuário: "Cada peça quebra sozinha, a defesa
@@ -1005,11 +1009,11 @@ function distribuirResistencia(pecas, novoTotal) {
    razão mantém um modelo só no motor e dispensa migration. Se um dia uma
    criatura precisar de durabilidade própria, basta a coluna existir e este
    fallback sair do caminho. */
-const FATOR_RESISTENCIA_CRIATURA = 1;
+const FATOR_RESISTENCIA_CRIATURA = 0.5;   // metade da absorção (30/11/2026)
 function resistenciaDeCriatura(c) {
   if (!c) return 0;
-  if (Number.isFinite(Number(c.resistencia))) return Math.max(0, Number(c.resistencia));
-  return Math.max(0, Number(c.absorcao || 0)) * FATOR_RESISTENCIA_CRIATURA;
+  // Metade da absorção, como as peças (30/11/2026: "A resistência será sempre metade da absorção").
+  return Math.ceil(Math.max(0, Number(c.absorcao || 0)) * FATOR_RESISTENCIA_CRIATURA);
 }
 
 // Mapeia siglas do `ajuste_atributo` pras chaves do objeto `atributos` da ficha.

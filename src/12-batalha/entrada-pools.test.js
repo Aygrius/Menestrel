@@ -77,7 +77,7 @@ describe('AR: o buff acima do máximo atravessa pro combate', () => {
     const [s] = await window.montarSnapshots([{ tipo: 'pj', ref_id: 1, nome: 'Victor' }], null);
     expect(s.ar_max).toBe(32);
     expect(s.ar).toBe(32);
-    expect(s.res_max).toBe(32);
+    expect(s.res_max).toBe(16);   // metade da absorção (30/11/2026)
   });
 });
 

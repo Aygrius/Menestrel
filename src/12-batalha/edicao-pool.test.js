@@ -168,7 +168,7 @@ describe('editor de pool — modal, não faixa inline', () => {
     // armadura, que mora nas peças e não se edita): `(estado === 'ativa' && campo !== 'res')`.
     // 13/09/2026: a barra virou PoolBotao, e o clique vem em `onClick` com a
     // mesma condição: `(estado === 'ativa' && d.pool !== 'res')`.
-    const m = /onClick=\{\(estado === 'ativa' && d\.pool !== 'res'\)/.exec(fonte);
+    const m = /onClick=\{\(estado === 'ativa' && d\.pool !== 'res' && d\.pool !== 'ar'\)/.exec(fonte);
     const i = m ? m.index : -1;
     expect(i, 'o clique que abre o editor precisa existir').toBeGreaterThan(-1);
     return fonte.slice(i, i + 700);

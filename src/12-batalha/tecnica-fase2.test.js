@@ -562,7 +562,8 @@ describe('aplicarGolpeEmAlvo', () => {
     const arr = [lutador('atacante'), lutador('alvo', { res: 2, res_max: 2 })];
     const r = M.aplicarGolpeEmAlvo(arr, 0, 1, 6, false);
     expect(r[1].ef, 'EF intacta').toBe(10);
-    expect(r[1].res, 'e nem custou resistência').toBe(2);
+    // Desde 30/11/2026: a armadura foi atacada, então perde 1 de resistência.
+    expect(r[1].res, 'custou 1 de resistência').toBe(1);
   });
 
   it('dano zero não mexe em nada e devolve o mesmo array', () => {

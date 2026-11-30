@@ -126,7 +126,7 @@ describe('pools do próprio personagem: linhas com barra e número', () => {
   it('uma linha por pool, na ordem EF, EH, RES, KA, com o número à vista', async () => {
     const menu = await cardDe([lutador({ ef: 5, ef_max: 10, eh: 5, eh_max: 5, res: 0, res_max: 4, karma: 3, karma_max: 6 })], 'Yuldrous');
     const linhas = [...menu.querySelectorAll('.batalha-pool-linha')];
-    expect(linhas.map((b) => b.className.match(/\bpool-(ef|eh|res|ka)\b/)[1])).toEqual(['ef', 'eh', 'res', 'ka']);
+    expect(linhas.map((b) => b.className.match(/\bpool-(ef|eh|ar|res|ka)\b/)[1])).toEqual(['ef', 'eh', 'ar', 'res', 'ka']);
     expect(linhas.every((b) => b.closest('.batalha-card-pools-nome'))).toBe(true);
     expect(menu.querySelector('.batalha-pool-linha.pool-ef .batalha-pool-linha-num').textContent).toBe('5/10');
     // Só leitura: o jogador não edita a pool.

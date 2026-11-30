@@ -1964,7 +1964,10 @@ function aplicarDanoCascata(dano, p, mods) {
      decrementado pelo golpe; só cai quando uma peça que absorvia quebra. */
   if (r > 0 && !m.ignoraArmadura && temArmadura && (pecas || p.ar > 0)) {
     const abs = Math.max(0, Number(p.ar) || 0);
-    if (r > abs) desg = desgastarAtor(p);   // passou da absorção: desgasta
+    /* TODO GOLPE DESGASTA (30/11/2026, usuário: "Toda vez que uma armadura for
+       atacada, mesmo que a absorção seja maior que o golpe, a resistência vai
+       cair"). Antes só desgastava o golpe que passava da absorção. */
+    desg = desgastarAtor(p);
     r = Math.max(0, r - abs);
   } else if (r > 0 && !m.ignoraArmadura) {
     /* A ABSORÇÃO DO ELIXIR SEM ARMADURA (14/11/2026, auditoria item 19). A
@@ -4096,6 +4099,8 @@ function restaurarPoolsDoTreino(participantes) {
 const POOLS_DO_CARD = [
   { pool: 'ef',  campo: 'ef',    icone: 'ti-heart',             nome: ['Energia Física', 'Physical Energy'] },
   { pool: 'eh',  campo: 'eh',    icone: 'ti-heart',             nome: ['Energia Heroica', 'Heroic Energy'] },
+  // Armadura = a ABSORÇÃO; Resistência logo abaixo (30/11/2026, usuário: "mostre a barra de resistência abaixo de armadura").
+  { pool: 'ar',  campo: 'ar',    icone: 'ti-shield',            nome: ['Absorção da armadura', 'Armor absorption'] },
   { pool: 'res', campo: 'res',   icone: 'ti-shield',            nome: ['Resistência da armadura', 'Armor durability'] },
   { pool: 'ka',  campo: 'karma', icone: 'ti-sparkles',           nome: ['Karma', 'Karma'] },
 ];
@@ -4107,8 +4112,8 @@ function fracaoDaPool(valor, max) {
 }
 
 /* Nome curto da pool no painel da mesa (23/10/2026): o mesmo da ficha. */
-const NOME_CURTO_POOL = { ef: ['Física', 'Physical'], eh: ['Heroica', 'Heroic'], res: ['Armadura', 'Armor'], ka: ['Karma', 'Karma'] };
-const COR_POOL = { ef: '#A3291A', eh: '#4E9A3E', res: '#8c8d8e', ka: '#3558B0' };
+const NOME_CURTO_POOL = { ef: ['Física', 'Physical'], eh: ['Heroica', 'Heroic'], ar: ['Armadura', 'Armor'], res: ['Resistência', 'Durability'], ka: ['Karma', 'Karma'] };
+const COR_POOL = { ef: '#A3291A', eh: '#4E9A3E', ar: '#8c8d8e', res: '#b08d57', ka: '#3558B0' };
 
 function PoolBotao({ def, valor, max, isEn, onClick, abrirTip, fecharTip, linha }) {
   const nome = isEn ? def.nome[1] : def.nome[0];
@@ -4119,7 +4124,8 @@ function PoolBotao({ def, valor, max, isEn, onClick, abrirTip, fecharTip, linha 
      a pool (Mestre). */
   if (linha) {
     const cores = (typeof window !== 'undefined' && window.FICHA_VIT_COLORS) || {};
-    const cor = cores[def.pool === 'res' ? 'ar' : def.pool] || COR_POOL[def.pool];
+    // A Resistência tem cor própria (bronze), para não se confundir com a Armadura logo acima.
+    const cor = (def.pool === 'res' ? null : cores[def.pool]) || COR_POOL[def.pool];
     const corpo = (
       <>
         <span className="batalha-pool-linha-nome">{(NOME_CURTO_POOL[def.pool] || [nome, nome])[isEn ? 1 : 0]}</span>
@@ -12513,7 +12519,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       (PoolBotao); a resistência só com peça de armadura, e não
                       se edita aqui (mora nas peças). */}
                   <span className="batalha-card-pools-nome">
-                    {POOLS_DO_CARD.filter((d) => (d.pool !== 'res' || (p.res_max || 0) > 0) && (d.pool !== 'ka' || (p.karma_max || 0) > 0)).map((d) => {
+                    {POOLS_DO_CARD.filter((d) => (d.pool !== 'res' || (p.res_max || 0) > 0) && (d.pool !== 'ar' || (p.ar_max || 0) > 0 || (p.ar || 0) > 0) && (d.pool !== 'ka' || (p.karma_max || 0) > 0)).map((d) => {
                       const valor = p[d.campo];
                       const maximo = p[d.campo + '_max'];
                       const sigla = d.pool === 'ka' ? 'KA' : d.pool.toUpperCase();
@@ -12522,7 +12528,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           abrirTip={abrirTip} fecharTip={fecharTip}
                           // Guarda ÍNDICE, nome, sigla e ícone: o editor é modal e
                           // vive fora do card, sem `p` nem `i` no escopo.
-                          onClick={(estado === 'ativa' && d.pool !== 'res') ? () => {
+                          onClick={(estado === 'ativa' && d.pool !== 'res' && d.pool !== 'ar') ? () => {
                             setPoolOpen({ idx: i, pool: d.campo, sigla, icone: d.icone,
                                           nome: p.nome, atual: valor ?? 0, max: maximo ?? 0 });
                             setPoolVal(String(valor ?? 0));
@@ -17357,7 +17363,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                               <span className={'batalha-fighter-nome' + (ehEu ? ' eu' : '')}>{p.nome || ''}</span>
                               <span className="batalha-card-pools-nome">
                                 {/* As energias só do próprio personagem (14/09/2026). */}
-                                {ehEu && POOLS_DO_CARD.filter((d) => (d.pool !== 'res' || (p.res_max || 0) > 0) && (d.pool !== 'ka' || (p.karma_max || 0) > 0)).map((d) => (
+                                {ehEu && POOLS_DO_CARD.filter((d) => (d.pool !== 'res' || (p.res_max || 0) > 0) && (d.pool !== 'ar' || (p.ar_max || 0) > 0 || (p.ar || 0) > 0) && (d.pool !== 'ka' || (p.karma_max || 0) > 0)).map((d) => (
                                   <PoolBotao key={d.pool} def={d} valor={p[d.campo]} max={p[d.campo + '_max']}
                                     isEn={isEn} linha abrirTip={abrirTip} fecharTip={fecharTip} />
                                 ))}

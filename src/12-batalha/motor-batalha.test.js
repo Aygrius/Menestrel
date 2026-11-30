@@ -110,9 +110,10 @@ describe('aplicarDanoCascata', () => {
     expect(r).toMatchObject({ eh: 0, ar: 2, res: 9, ef: 8, sobra: 0 });
   });
 
-  it('golpe ATÉ o limiar não custa nem resistência', () => {
+  // 30/11/2026: "Toda vez que uma armadura for atacada, mesmo que a absorção seja maior que o golpe, a resistência vai cair."
+  it('golpe ATÉ o limiar é segurado inteiro, mas custa 1 de resistência', () => {
     const r = M.aplicarDanoCascata(2, pj({ eh: 0, eh_max: 0, ar: 5 }));
-    expect(r).toMatchObject({ ar: 5, res: 10, ef: 10 });
+    expect(r).toMatchObject({ ar: 5, res: 9, ef: 10 });
   });
 
   it('resistência em 0 = armadura arrebentada: o dano passa inteiro', () => {
@@ -702,10 +703,10 @@ describe('a cascata desconta na peça certa', () => {
     expect(r.ef, '9 − 5 de absorção').toBe(16);
   });
 
-  it('golpe ATÉ o limiar não desgasta peça nenhuma', () => {
+  it('golpe ATÉ o limiar também desgasta a peça (30/11/2026)', () => {
     const r = M.aplicarDanoCascata(5, alvoComPecas([{ slug: 'elmo', res: 3, res_max: 3 }]));
-    expect(r.armadura_pecas[0].res).toBe(3);
-    expect(r.res).toBe(3);
+    expect(r.armadura_pecas[0].res).toBe(2);
+    expect(r.res).toBe(2);
   });
 
   /* Cada peça quebra sozinha (30/10/2026): o golpe que passa da absorção e
@@ -756,9 +757,10 @@ describe('a cascata desconta na peça certa', () => {
     expect(r.defesa_valor).toBe(2);
   });
 
-  it('golpe até o limiar não quebra a peça em 0', () => {
+  // Desde 30/11/2026 todo golpe que chega à armadura a desgasta: a peça em 0 quebra, mesmo segurando o golpe.
+  it('golpe até o limiar quebra a peça que já estava em 0, mas a absorção segura o golpe', () => {
     const r = M.aplicarDanoCascata(5, alvoComPecas([{ slug: 'ombreira', res: 0, res_max: 0, abs: 0, def: 2 }]));
-    expect(r.armadura_pecas[0].quebrada).toBeUndefined();
+    expect(r.armadura_pecas[0].quebrada).toBe(true);
     expect(r.ef).toBe(20);
   });
 
