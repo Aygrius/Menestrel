@@ -22345,21 +22345,19 @@ html, body,
   }
 }
 
-/* ══ O SELO NOVO NA CARGA: O ANEL DE LETRAS GIRA (01/12/2026) ═══════════════
-   "O ícone irá substituir nossa animação de carregamento de página" — e,
-   escolhido, "Anel de letras gira" (usuário). A base (cera, contas e o M,
-   public/marca/selo-base.svg) fica parada; o anel com MENESTREL
-   (selo-anel.svg, fundo transparente) gira por cima, devagar e constante —
-   é ele o sinal de "está carregando". Saíram o arco de ouro e o pulso.
-   Com menos movimento pedido, o selo fica parado e inteiro. */
+/* ══ O SELO DA MARCA NA CARGA (01/12/2026) ═══════════════════════════════════
+   "O ícone irá substituir nossa animação de carregamento de página"; a marca
+   é a imagem do usuário (public/marca/selo.webp, de img/logo.png). Sem anel
+   de letras para girar, o selo respira devagar e a luz de vela pulsa atrás.
+   Saíram o arco de ouro e o anel. Com menos movimento pedido, tudo parado. */
 #root .menestrel-ui .mn-carregando-selo { position: relative; width: 200px; height: 200px; display: block; }
 #root .menestrel-ui .mn-carregando--compacto .mn-carregando-selo { width: 104px; height: 104px; }
-#root .menestrel-ui .mn-carregando-selo::before { content: none; }
-#root .menestrel-ui .mn-carregando-base,
-#root .menestrel-ui .mn-carregando-anel-letras {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+#root .menestrel-ui .mn-carregando-base {
+  position: relative; width: 100%; height: 100%; display: block; user-select: none;
+  filter: drop-shadow(0 14px 22px rgba(0,0,0,.55));
+  animation: mn-selo-respira 2.6s ease-in-out infinite;
 }
-#root .menestrel-ui .mn-carregando-anel-letras { animation: mn-carregando-gira 9s linear infinite; }
+@keyframes mn-selo-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 @media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .mn-carregando-anel-letras { animation: none; }
+  #root .menestrel-ui .mn-carregando-base { animation: none; }
 }

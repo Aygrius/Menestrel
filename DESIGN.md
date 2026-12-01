@@ -456,7 +456,7 @@ A cena da mesa à direita da faixa do topo: pílulas de 32px no véu do console 
 **The Cena Por Extenso Rule.** Hora e clima se escrevem em palavras ao lado do ícone (usuário, 22/10/2026, revertendo a escolha de só ícone de 20/09/2026). A cena se lê de relance, sem passar o mouse.
 
 ### Marca: Selo de Cera
-SVG desenhado (`SeloMenestrel`, 01-core/helpers.jsx; repetido em `public/favicon.svg`): cera de borda irregular em degradê radial #B4472C → #8A2E1C → #5C1B10, anel prensado e um M de capitular com serifas em ouro #E0BE68. Ao lado, "Menestrel" em Cinzel 600. Aparece no login (44px), no topo do menu (28px), na tela de carregamento (64px; 36px compacto) e na aba do navegador. Substituiu o ícone ti-currency-monero (símbolo de criptomoeda) em 22/10/2026.
+A imagem do selo de cera vermelha com o M (`SeloMenestrel`, 01-core/helpers.jsx; arquivos em `public/marca/selo.webp` e `selo-128.png`, da `img/logo.png` do usuário, 01/12/2026). Ao lado, "Menestrel" em Cinzel 600. Aparece no login, no topo do menu, na tela de carregamento (200px, respirando; 104px compacto), na aba do navegador e nos ícones do app. Substituiu o selo SVG de 22/10/2026.
 
 ### Entrada (login e primeira entrada)
 Duas partes: à esquerda a cena (shader, selo, a frase do produto em Cinzel 600 clamp(30–52px) com no máximo 17ch, e "Feito para Tagmar · Mestres e Jogadores" em 16px 500); à direita o painel opaco (couro #17110A, régua forte à esquerda, 36% da largura, mínimo 420px) com o miolo de 380px centralizado na altura. Título do painel em Cinzel 30px; botão do Google branco no padrão da marca dele (50px, raio 8). Idioma PT/EN no rodapé do painel, o ativo em ouro vivo sobre fundo vivo. Até 860px a cena sobe (42vh) e o painel vem embaixo.

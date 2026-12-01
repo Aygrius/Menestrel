@@ -3129,14 +3129,14 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
       )}
       <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
         {linhasExtras}
-        <BestLinha rotulo={lang === 'en' ? 'Category' : 'Categoria'}
-          valor={categoriaTecnica(t) === 'especializada' ? (lang === 'en' ? 'Specialized' : 'Especializada') : (lang === 'en' ? 'Basic' : 'Básica')} />
+        {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
+            armaduras". Altere o texto "Grupos de armas" para "Grupo de armas".
+            Remova "Custo" e "Categoria".' Os dois grupos lado a lado. */}
         <BestLinha rotulo={lang === 'en' ? 'Use' : 'Uso'} valor={t.uso} />
-        {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
-        <BestLinha rotulo={lang === 'en' ? 'Weapon groups' : 'Grupos de armas'} valor={siglasDeArma(t.grupo_armas)} />
-        <BestLinha rotulo={lang === 'en' ? 'Armor' : 'Armaduras'} valor={siglasPorExtenso(t.grupo_armaduras, 'armadura', lang === 'en')} />
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
-        <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={t.custo} />
+        {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
+        <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
+        <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasPorExtenso(t.grupo_armaduras, 'armadura', lang === 'en')} />
       </BestFichaLista>
     </>
   );

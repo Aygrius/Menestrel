@@ -145,12 +145,12 @@ function formatarDataFantasy(d, lang) {
    "Nós vamos criar uma marca para o menestrel, baseado na logo atual, que é a
    letra M com letra medieval no centro (escrito menestrel ao redor circular)
    sob um selo (lacre) feito de cera vermelha [...] Capriche nessa logo."
-   (usuário). O desenho mora em public/marca/*.svg e public/favicon.svg,
-   gerados por scripts/marca/gerar-selo.cjs (as letras são contornos da Goudy
-   Mediaeval). De 96px para cima vai o selo inteiro, com MENESTREL em volta;
-   abaixo, o compacto (só o M), porque as letras do anel viram ruído. */
+   (usuário). No mesmo dia: "Eu adicionei logo.png pois a imagem que você fez
+   não ficou boa, use a que eu adicionei agora." A marca é a imagem do usuário
+   (img/logo.png, fora do git), reduzida para public/marca/selo.webp (512) e
+   selo-128.png (o leve, para os tamanhos pequenos). */
 function SeloMenestrel({ size = 32, className = '', titulo = null }) {
-  const src = size >= 96 ? '/marca/selo.svg' : '/favicon.svg';
+  const src = size > 64 ? '/marca/selo.webp' : '/marca/selo-128.png';
   return (
     <img src={src} width={size} height={size} className={'mn-selo ' + className} draggable={false}
       alt={titulo || ''} aria-hidden={titulo ? undefined : 'true'} />
@@ -233,18 +233,17 @@ function useAlvoPortal(id) {
   return alvo;
 }
 
-/* CARREGANDO — O SELO COM O ANEL QUE GIRA (01/12/2026). "O ícone irá
-   substituir nossa animação de carregamento de página" (usuário), e na
-   escolha: o anel de letras gira. A base (cera, contas e o M) fica parada; o
-   anel com MENESTREL, por cima, gira devagar. Saíram o arco de ouro e o
-   pulso. Parado para quem pede menos movimento. */
+/* CARREGANDO — O SELO DA MARCA (01/12/2026). "O ícone irá substituir nossa
+   animação de carregamento de página" (usuário). A marca do usuário
+   (logo.png) não tem anel de letras para girar: o selo respira devagar, com a
+   luz de vela atrás. Saiu o arco de ouro. Parado para quem pede menos
+   movimento. */
 function Carregando({ lang, oQue, compacto }) {
   const txt = lang === 'en' ? 'Loading' : 'Carregando';
   return (
     <div className={'mn-carregando' + (compacto ? ' mn-carregando--compacto' : '')} role="status" aria-live="polite">
       <div className="mn-carregando-selo" aria-hidden="true">
-        <img className="mn-carregando-base" src="/marca/selo-base.svg" alt="" draggable={false} />
-        <img className="mn-carregando-anel-letras" src="/marca/selo-anel.svg" alt="" draggable={false} />
+        <img className="mn-carregando-base" src="/marca/selo.webp" alt="" draggable={false} />
       </div>
       <div className="mn-carregando-txt">{oQue ? `${txt} ${oQue}` : txt}</div>
     </div>
