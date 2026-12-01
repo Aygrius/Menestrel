@@ -3047,6 +3047,15 @@ function useLivrosDaMagia(key) {
   return livros;
 }
 
+/* ALVO (01/12/2026, usuário: "para dizer até quantos alvos podem ser
+   afetados"): "Até 3 alvos", "1 alvo". Vazio = não informado, a linha some. */
+function textoDosAlvos(n, lang) {
+  const v = Number(n);
+  if (n == null || n === '' || !Number.isFinite(v) || v < 1) return null;
+  if (lang === 'en') return v === 1 ? '1 target' : `Up to ${v} targets`;
+  return v === 1 ? '1 alvo' : `Até ${v} alvos`;
+}
+
 function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescricao = true }) {
   /* `niveisNaDescricao` (26/09/2026, janela de usar da ficha): "coloque os
      níveis junto com descrição, e chama tudo de descrição". Sem o data-aba, o
@@ -3072,6 +3081,7 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Class' : 'Classe'} valor={m.classe} />
         <BestLinha rotulo={lang === 'en' ? 'Evocation' : 'Evocação'} valor={m.evocacao} />
         <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(m.alcance)} />
+        <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(m.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={m.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={m.custo} />
         {/* A linha dos LIVROS saiu (30/11/2026, usuário: "No modal de magias, ainda
@@ -3097,6 +3107,7 @@ function BestHabilidadeFicha({ h, lang, linhasExtras }) {
         <BestLinha rotulo={lang === 'en' ? 'Attribute' : 'Atributo'} valor={atributoPorExtenso(h.ajuste, lang === 'en')} />
         <BestLinha rotulo={lang === 'en' ? 'Advantage' : 'Vantagem'} valor={h.vantagem} />
         <BestLinha rotulo={lang === 'en' ? 'Disadvantage' : 'Desvantagem'} valor={h.desvantagem} />
+        <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(h.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={h.custo} />
       </BestFichaLista>
     </>
@@ -3124,6 +3135,7 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon groups' : 'Grupos de armas'} valor={siglasDeArma(t.grupo_armas)} />
         <BestLinha rotulo={lang === 'en' ? 'Armor' : 'Armaduras'} valor={siglasPorExtenso(t.grupo_armaduras, 'armadura', lang === 'en')} />
+        <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={t.custo} />
       </BestFichaLista>
     </>

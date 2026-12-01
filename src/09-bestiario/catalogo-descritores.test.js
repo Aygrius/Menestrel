@@ -31,10 +31,12 @@ const COLUNAS = {
   criaturas: ['nome','tipo','estagio','energia_fisica','energia_heroica','absorcao','armadura','defesa','velocidade','peso','ataque','dano_l','dano_m','dano_p','dano_25','dano_50','dano_75','dano_100','intelecto','aura','carisma','forca','fisico','agilidade','percepcao','tipo_armadura','descricao','subtipo','plano','coletivo','magia','magia_n','tecnicas_especiais','habilidades','equipamento','montaria','altura','elemento','perfil_auto'],
   magias: ['key','nome','evocacao','alcance','duracao','custo','tipo','classe','descricao','nivel_1','nivel_3','nivel_5','nivel_7','nivel_9','dano',
     // Itens do ritual, coluna própria desde 26/09/2026.
-    'itens_necessarios'],
+    'itens_necessarios',
+    // Alvo (01/12/2026): até quantos alvos — nas três tabelas.
+    'alvos'],
   // tipo no lugar de permissao desde 22/10/2026.
-  tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste'],
-  habilidades: ['key','nome','grupo','ajuste','custo','nivel_inicial','vantagem','desvantagem','restricao','descricao'],
+  tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste','alvos'],
+  habilidades: ['key','nome','grupo','ajuste','custo','nivel_inicial','vantagem','desvantagem','restricao','descricao','alvos'],
   // `base` (26/10/2026): a BASE do item, separada do exemplar.
   /* `porte` (29/10/2026): as CASAS do recipiente — pequeno 3, médio 6,
      grande 9, muito grande 15. Vive ao lado de `armazena`, que é o peso: os

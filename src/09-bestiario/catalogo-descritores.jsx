@@ -88,6 +88,10 @@ const CATALOGO_DESCRITORES = {
       { col: 'custo', tipo: 'numero', rotuloKey: 'campoCusto', obrigatorio: true, min: 1, max: 2 },
       { col: 'tipo',  tipo: 'opcoes', rotuloKey: 'campoTipo',  opcoes: OPCOES_TIPO_TECNICA },
       { col: 'uso',   tipo: 'opcoes', rotuloKey: 'campoUso',   opcoes: ['Único', 'Intermitente', 'Livre'] },
+      /* ALVO (01/12/2026, usuário: "Adicione um campo 'Alvo' nas técnicas,
+         magias, habilidades, para dizer até quantos alvos podem ser afetados").
+         Vazio = não informado. Ver scripts/sql/alvos-2026-12-01.sql. */
+      { col: 'alvos', tipo: 'numero', rotuloKey: 'campoAlvo', min: 1 },
       { col: 'ajuste',          tipo: 'opcoes', rotuloKey: 'campoAjuste',    opcoes: OPCOES_ATRIBUTO },
       /* VÁRIOS grupos (26/09/2026: "no modal de editar técnicas, deve ser
          possível selecionar mais de um grupo de arma"). O banco já guardava
@@ -114,6 +118,7 @@ const CATALOGO_DESCRITORES = {
         opcoes: ['Conhecimento', 'Geral', 'Influência', 'Manobra', 'Profissional', 'Subterfúgio'] },
       { col: 'ajuste', tipo: 'opcoes', rotuloKey: 'campoAjuste', obrigatorio: true, opcoes: OPCOES_ATRIBUTO },
       { col: 'custo',  tipo: 'numero', rotuloKey: 'campoCusto', obrigatorio: true, min: 1, max: 9 },
+      { col: 'alvos',  tipo: 'numero', rotuloKey: 'campoAlvo', min: 1 },   // Alvo (01/12/2026)
       /* nivel_inicial saiu do formulário em 14/09/2026 (pedido do usuário). A
          coluna fica no banco com default 0 — é o valor das 42 habilidades — e o
          criador de personagem continua lendo (h.nivel_inicial ?? 0). */
@@ -145,6 +150,7 @@ const CATALOGO_DESCRITORES = {
       { col: 'classe',   tipo: 'opcoes', rotuloKey: 'campoClasse', obrigatorio: true, opcoes: ['Feitiço', 'Milagre', 'Encanto', 'Transmutação'] },
       { col: 'evocacao', tipo: 'opcoes', rotuloKey: 'campoEvocacao', opcoes: OPCOES_EVOCACAO },
       { col: 'alcance',  tipo: 'opcoes', rotuloKey: 'campoAlcance', opcoes: OPCOES_ALCANCE },
+      { col: 'alvos',    tipo: 'numero', rotuloKey: 'campoAlvo', min: 1 },   // Alvo (01/12/2026)
       { col: 'duracao',  tipo: 'opcoes', rotuloKey: 'campoDuracao', opcoes: OPCOES_DURACAO },
       // custo é texto no banco; as opções são as strings '1'…'4'.
       { col: 'custo',     tipo: 'opcoes', rotuloKey: 'campoCusto', opcoes: ['1', '2', '3', '4'] },
