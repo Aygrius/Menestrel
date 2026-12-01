@@ -852,8 +852,9 @@ function campoDoGrupo(campo, form) {
    primeira (Geral) — nada some. Aba sem campo visível (Combate de uma poção)
    não aparece. */
 const ABAS_CATALOGO = {
-  tecnicas: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description']],
-    mapa: { descricao: 'descricao', efeito: 'descricao' } },
+  /* A técnica sem abas (01/12/2026, usuário: "Não haverá abas, os campos em
+     'Descrição' vão ficar junto com os demais campos, e teremos 6 campos por
+     linha"): a grade de 6 colunas é o [data-tabela="tecnicas"] do index.css. */
   habilidades: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description']],
     mapa: { vantagem: 'descricao', desvantagem: 'descricao', descricao: 'descricao' } },
   magias: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description'], ['niveis', 'Níveis', 'Levels']],
@@ -1277,7 +1278,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
             : `${emUso} personage${emUso === 1 ? 'm carrega' : 'ns carregam'} este item. Excluir o tira ${emUso === 1 ? 'desse inventário' : 'desses inventários'}.`)}
         </div>
       )}
-      <div className="catalogo-form-grid" ref={gradeRef} data-aba-aberta={abasVisiveis.length > 1 ? abaAberta || undefined : undefined}>
+      <div className="catalogo-form-grid" ref={gradeRef} data-tabela={descritor.tabela} data-aba-aberta={abasVisiveis.length > 1 ? abaAberta || undefined : undefined}>
         {/* `largura: 'curta'` (25/09/2026): meia coluna da grade — Estágio,
             Montaria, Peso e Altura cabem na linha de Nome e Subtipo. */}
         {/* `ocultoSe(form)` (30/10/2026): oculto que depende do item — a grade

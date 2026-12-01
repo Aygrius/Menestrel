@@ -959,6 +959,8 @@ function DetalheEntradaModal({
   const NPC_PARAGRAFO_CAMPOS = new Set(['rumores']);
   // Campos ocultos no modal Cidade/Local (redundantes ou irrelevantes para o contexto).
   const CIDADE_EXCLUIR_CAMPOS = new Set(['reino', 'populacao']);
+  // A População volta na cidade (01/12/2026): é da aba Detalhes, com Governante e Religião.
+  const excluiNoLugar = (k) => ehCidadeOuLocal && CIDADE_EXCLUIR_CAMPOS.has(k) && !(entrada.tipo === 'cidade' && k === 'populacao');
   const ehLugar = LUGAR_TIPOS.has(entrada.tipo);
   const ehCidadeOuLocal = entrada.tipo === 'cidade' || entrada.tipo === 'local';
   const resolverValor = (k, v) => {
@@ -978,7 +980,7 @@ function DetalheEntradaModal({
       if (ehLugar && REINO_PARAGRAFO_CAMPOS.has(k)) continue;
       if (entrada.tipo === 'npc' && NPC_PARAGRAFO_CAMPOS.has(k)) continue;
       if (entrada.tipo === 'npc' && NPC_FIXOS_KEYS.has(k)) continue; // renderizado na grade fixa
-      if (ehCidadeOuLocal && CIDADE_EXCLUIR_CAMPOS.has(k)) continue;
+      if (excluiNoLugar(k)) continue;
       if (v != null && v !== '' && v !== false && typeof v !== 'object') pares.push([rotulo(k), resolverValor(k, String(v))]);
     }
   }
@@ -988,7 +990,7 @@ function DetalheEntradaModal({
     if (ehLugar && REINO_PARAGRAFO_CAMPOS.has(k)) continue;
     if (entrada.tipo === 'npc' && NPC_PARAGRAFO_CAMPOS.has(k)) continue;
     if (entrada.tipo === 'npc' && NPC_FIXOS_KEYS.has(k)) continue; // renderizado na grade fixa
-    if (ehCidadeOuLocal && CIDADE_EXCLUIR_CAMPOS.has(k)) continue;
+    if (excluiNoLugar(k)) continue;
     if (v == null || v === '' || v === false || typeof v === 'object') continue;
     pares.push([rotulo(k), resolverValor(k, String(v))]);
   }
@@ -1121,12 +1123,33 @@ function DetalheEntradaModal({
       )}
     </>
   )) : null;
+  /* A CIDADE EM DUAS ABAS (01/12/2026, usuário: "Fundação e História vão ser a
+     mesma aba. População, Governante, Religião, Cultura, Pessoas, Rumores vão
+     ser a mesma aba"): o data-aba faz de cada bloco UMA aba (unidadesDasAbas,
+     bestiario.jsx), com as seções dentro como subtítulos — História e
+     Detalhes, os nomes das abas do formulário dela. */
+  if (entrada.tipo === 'cidade') {
+    return moldura(<DiarioModalNome entrada={entrada} />, (
+      <>
+        <div className="diario-aba-grupo" data-aba={tituloHistoria}>
+          {secaoFundacao}
+          {secaoDescricao(null, tituloHistoria)}
+        </div>
+        <div className="diario-aba-grupo" data-aba={en ? 'Details' : 'Detalhes'}>
+          {secaoCaracteristicas(pares)}
+          {secaoTexto(en ? 'Culture' : 'Cultura', attrs?.cultura ?? entrada.cultura)}
+          {secaoPessoas}
+          {secaoTexto(en ? 'Rumors' : 'Rumores', attrs?.rumores ?? entrada.rumores)}
+        </div>
+        {secaoNota}
+      </>
+    ));
+  }
   return moldura(<DiarioModalNome entrada={entrada} />, (
     <>
       {secaoFundacao}
       {secaoDescricao(null, tituloHistoria)}
       {secaoCaracteristicas(pares)}
-      {entrada.tipo === 'cidade' && secaoTexto(en ? 'Culture' : 'Cultura', attrs?.cultura ?? entrada.cultura)}
       {secaoPessoas}
       {secaoTexto(en ? 'Rumors' : 'Rumores', attrs?.rumores ?? entrada.rumores)}
       {secaoNota}

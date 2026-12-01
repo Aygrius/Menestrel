@@ -27,6 +27,11 @@
 const GRUPOS_ARMAS_SIGLAS = Array.isArray(GRUPOS_ARMAS)
   ? GRUPOS_ARMAS.map((g) => g.sigla) : [];
 const OPCOES_GRUPO_ARMAS = ['Livre', ...GRUPOS_ARMAS_SIGLAS];
+/* Na técnica, o grupo por extenso (01/12/2026, usuário: "No grupo de armas, eu
+   quero o nome por extenso"): a sigla segue no banco ("CM, CL"), a tela mostra
+   "Corte Médio". */
+const OPCOES_GRUPO_ARMAS_EXTENSO = ['Livre', ...(Array.isArray(GRUPOS_ARMAS)
+  ? GRUPOS_ARMAS.map((g) => ({ value: g.sigla, label: g.nome || g.sigla })) : [])];
 // Sigla no banco, palavra na tela (26/09/2026: "'L' vira 'Armaduras leves'").
 const OPCOES_GRUPO_ARMADURAS = ['Livre', { value: 'L', label: 'Armaduras leves' },
   { value: 'M', label: 'Armaduras médias' }, { value: 'P', label: 'Armaduras pesadas' }];
@@ -89,8 +94,10 @@ const CATALOGO_DESCRITORES = {
          "PL, PM, PP" — o dropdown de escolha única mostrava um e, ao salvar,
          apagava os outros. "Livre" (serve com qualquer arma) é exclusivo. */
       /* Armas e armaduras NA MESMA LINHA (26/09/2026) — `largura: 'meia'`. */
-      { col: 'grupo_armas',     tipo: 'multiopcoes', rotuloKey: 'campoArmas', opcoes: OPCOES_GRUPO_ARMAS, exclusiva: 'Livre', largura: 'meia' },
-      { col: 'grupo_armaduras', tipo: 'opcoes', rotuloKey: 'campoArmaduras', opcoes: OPCOES_GRUPO_ARMADURAS, largura: 'meia' },
+      { col: 'grupo_armas',     tipo: 'multiopcoes', rotuloKey: 'campoArmas', opcoes: OPCOES_GRUPO_ARMAS_EXTENSO, exclusiva: 'Livre', largura: 'meia' },
+      /* Vários grupos de armadura também (01/12/2026, usuário: "deve ser possível
+         selecionar mais de um grupo"): "L, M". O motor já lê a lista (gruposDeArma). */
+      { col: 'grupo_armaduras', tipo: 'multiopcoes', rotuloKey: 'campoArmaduras', opcoes: OPCOES_GRUPO_ARMADURAS, exclusiva: 'Livre', largura: 'meia' },
       { col: 'descricao', tipo: 'area',  rotuloKey: 'campoDescricao', linhas: 3 },
       { col: 'efeito',    tipo: 'area',  rotuloKey: 'campoEfeito',    linhas: 3 },
     ],

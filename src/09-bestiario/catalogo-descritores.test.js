@@ -197,11 +197,13 @@ describe('CATALOGO_DESCRITORES', () => {
     for (const [tab, col] of [['tecnicas', 'grupo_armas'], ['itens', 'grupo_armas']]) {
       const campo = MAP[tab].campos.find((c) => c.col === col);
       expect(campo, `${tab}.${col}`).toBeDefined();
-      expect(campo.opcoes, `${tab}.${col}`).toContain('Livre');
-      expect(campo.opcoes, `${tab}.${col}`).toContain('CM');
-      expect(campo.opcoes, `${tab}.${col}`).toContain('PL');
+      // Na técnica a opção é { value: sigla, label: nome por extenso } (01/12/2026).
+      const valores = campo.opcoes.map((o) => (o && typeof o === 'object' ? o.value : o));
+      expect(valores, `${tab}.${col}`).toContain('Livre');
+      expect(valores, `${tab}.${col}`).toContain('CM');
+      expect(valores, `${tab}.${col}`).toContain('PL');
       // Nenhuma opção pode ser um índice numérico em forma de string.
-      for (const o of campo.opcoes) {
+      for (const o of valores) {
         expect(/^\d+$/.test(String(o)), `${tab}.${col} tem opção "${o}"`).toBe(false);
       }
     }

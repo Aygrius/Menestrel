@@ -20898,6 +20898,17 @@ html, body,
   #root .menestrel-ui .mc-sidebar .mc-navitem--lista { gap: 6px; padding-right: 10px; }
   #root .menestrel-ui .mc-sidebar .mc-navitem--lista .mc-navseta { margin-left: 0; font-size: 14px !important; color: var(--tinta-3); }
   #root .menestrel-ui .mc-sidebar .mc-navitem--lista.is-aberto .mc-navseta { transform: rotate(180deg); }
+  /* O SELETOR DE MESA COMO OS OUTROS MENUS (01/12/2026, usuário: "mesmo estilo
+     dos demais menus, sem cor de fundo ao passar o mouse, cor de fonte, etc"):
+     o rótulo 700/15px na tinta-2 que clareia na passagem e a mesma seta. */
+  #root .menestrel-ui .mc-sidebar .mc-ident,
+  #root .menestrel-ui .mc-sidebar .mc-ident:hover,
+  #root .menestrel-ui .mc-sidebar .mc-ident[data-lamina]:hover { background: transparent; }
+  #root .menestrel-ui .mc-sidebar .mc-ident { gap: 6px; padding: 0 10px 0 14px; }
+  #root .menestrel-ui .mc-sidebar .mc-ident:has(.mc-ident-retrato) { padding-left: 4px; gap: 9px; }
+  #root .menestrel-ui .mc-sidebar .mc-ident-nome { font-size: 15px; font-weight: 700; color: var(--tinta-2); transition: color .15s ease; }
+  #root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
+  #root .menestrel-ui .mc-sidebar .mc-ident .mc-navseta { margin-left: 0; font-size: 14px !important; color: var(--tinta-3); }
   #root .menestrel-ui .mc-grupo-menu .mc-menu-item.is-inativo { opacity: .45; cursor: not-allowed; }
 }
 /* Notebook (até 1439px): a busca fica só no ícone (o nome segue no botão e o
@@ -21402,9 +21413,11 @@ html, body,
 #root .menestrel-ui [data-lamina] :is(.is-ativo, .is-on, .is-active, .is-ativa, .is-atual, .active, .is-escolhido) :is(i, .ti, span, small) { color: var(--sobre-vivo) !important; }
 #root .menestrel-ui [data-lamina] .mc-acao:not(.is-ativo):hover { color: var(--tinta); }
 
-/* A faixa do topo no chão do exemplo. */
+/* A faixa do topo no fundo da página, um pouco mais escuro (01/12/2026,
+   usuário: "a cor do fundo será a mesma cor de fundo da página, um pouco mais
+   escura"). Segue a paleta escolhida (--p-pagina). */
 @media (min-width: 769px) {
-  #root .menestrel-ui .mc-sidebar { background: var(--chao-celula-opaco, #17110A); border-bottom-color: var(--regua-forte); }
+  #root .menestrel-ui .mc-sidebar { background: color-mix(in srgb, var(--p-pagina, #19110C) 82%, #000); border-bottom-color: var(--regua-forte); }
 }
 
 /* Os botões: sem a brasa. A ação principal é ouro chapado. */
@@ -22255,3 +22268,28 @@ html, body,
   #root .menestrel-ui .arena-entrar { flex-direction: column-reverse; align-items: stretch; }
   #root .menestrel-ui .arena-entrar .btn-primary { width: 100%; justify-content: center; }
 }
+
+/* O TRILHO DE BAIXO SEM FUNDO (01/12/2026, usuário: "No trilho inferior, vamos
+   remover a cor de fundo do trilho, inserir o ícone da lista suspensa nos
+   menus com opções"): a data/local/clima e a Experiência/Peso ficam soltos no
+   cartão; quem abre lista (local, hora, cada trilha do tempo) leva a seta. */
+#root .menestrel-ui .cdj-root--rodape .cdj-trilho,
+#root .menestrel-ui .fp3-rodape-trilho { background: transparent; }
+#root .menestrel-ui .cdj-trilho .cdj-bar .mc-navseta { margin-left: -2px; font-size: 14px !important; color: var(--tinta-3) !important; }
+#root .menestrel-ui .cdj-trilho .cdj-bar.is-open .mc-navseta { transform: rotate(180deg); }
+
+/* A TÉCNICA EM 6 COLUNAS, SEM ABAS (01/12/2026, usuário: "Não haverá abas, os
+   campos em 'Descrição' vão ficar junto com os demais campos, e teremos 6
+   campos por linha"). Nome, Custo, Tipo, Uso, Ajuste e Armaduras na primeira
+   linha; o Grupo de armas, por extenso e com vários grupos, na linha inteira;
+   Descrição e Efeito embaixo, cada um na linha toda. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > * { grid-column: span 1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"] { grid-column: 1 / -1; order: 1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > .catalogo-campo-full { grid-column: 1 / -1; order: 2; }
+@media (max-width: 760px) {
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Seis colunas pedem a janela mais larga: cada campo com ~170px. */
+#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="tecnicas"]) { max-width: 1140px; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] .diario-field-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

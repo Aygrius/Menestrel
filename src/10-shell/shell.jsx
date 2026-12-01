@@ -4111,6 +4111,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
                       passa a dizer O QUE é o botão, como o do Calendário. */}
                   <i className="ti ti-map-pin" aria-hidden="true" />
                   <span className="cdj-rotulo">{dataAtual.local}</span>
+                  {podeEditar && <i className="ti ti-chevron-down mc-navseta" aria-hidden="true" />}
                 </button>
                 {/* Os lugares do catálogo (26/09/2026), na pele da lista do
                     clima. ESCOLHER JÁ GRAVA (27/09/2026); clicar fora ou Esc
@@ -4191,6 +4192,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
                     <i className={'ti ' + periodo.ic} aria-hidden="true" />
                     {/* O texto ao lado (16/11/2026): a hora por extenso, "Meio-Dia". */}
                     <span className="cdj-rotulo">{horaPorExtenso(luz.hora, en)}</span>
+                    {podeEditar && <i className="ti ti-chevron-down mc-navseta" aria-hidden="true" />}
                   </button>
                   {horaAberta && (
                     <ul className="cdj-hora-lista" role="listbox" aria-label={en ? 'In-game hour' : 'Hora do jogo'}>
@@ -4245,6 +4247,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
                       <i className={'ti ' + degrau.ic} aria-hidden="true" />
                       {/* O texto ao lado (16/11/2026): o degrau, "Fresco". */}
                       <span className="cdj-rotulo">{en ? degrau.en : degrau.pt}</span>
+                      {podeEditar && <i className="ti ti-chevron-down mc-navseta" aria-hidden="true" />}
                     </button>
                     {aberta && (
                       <ul className="cdj-tempo-lista" role="listbox" aria-label={nomeTrilha}>
@@ -5705,7 +5708,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                     : (nomePersonagem || (lang === 'en' ? 'Choose a character' : 'Escolher personagem'))}
                 </span>
               </span>
-              <i className="ti ti-selector mc-ident-seta" aria-hidden="true" />
+              {/* A seta de lista suspensa dos outros menus do topo (01/12/2026). */}
+              <i className={'ti ti-chevron-down mc-navseta mc-ident-seta' + (identAberto ? ' is-aberta' : '')} aria-hidden="true" />
             </button>
             {/* O MENU SEMPRE RECOLHIDO (15/11/2026, usuário: "O menu lateral esquerdo não
                 vai expandir mais, ele ficará sempre retraído"): no computador o menu da
@@ -5719,7 +5723,35 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               const menu = (
               <div className={'mc-ident-menu' + (solto ? ' mc-ident-menu--solto menestrel-ui' : '')} role="menu"
                 style={solto ? { position: 'fixed', top: r.bottom + 8, left: r.left } : undefined}>
-                {profile === 'master' ? (
+                {/* DENTRO DA MESA, SÓ ELA (01/12/2026, usuário: "após entrar em uma
+                    aventura só vamos ver as opções 'pausar, editar, excluir, sair'.
+                    Ao sair, teremos a lista de mesas criadas, e um botão separado
+                    'criar mesa', sem o ícone de +"). */}
+                {profile === 'master' && mesaAtivaId ? (() => {
+                  const mesa = (minhasHistorias || []).find((h) => h.id === mesaAtivaId);
+                  const pedir = (acao) => { setIdentAberto(false); setAcaoMesa((a) => ({ acao, token: (a ? a.token : 0) + 1 })); ir('cena'); };
+                  return (
+                    <>
+                      <button type="button" role="menuitem" className="mc-menu-item"
+                        onClick={() => {
+                          setMinhasHistorias((l) => (l || []).map((h) => (h.id === mesaAtivaId ? { ...h, pausada: !h.pausada } : h)));
+                          pedir('pausar');
+                        }}>
+                        <i className={'ti ' + (mesa && mesa.pausada ? 'ti-player-play' : 'ti-player-pause')} aria-hidden="true" />
+                        <span>{mesa && mesa.pausada ? (lang === 'en' ? 'Resume' : 'Retomar') : (lang === 'en' ? 'Pause' : 'Pausar')}</span>
+                      </button>
+                      <button type="button" role="menuitem" className="mc-menu-item" onClick={() => pedir('editar')}>
+                        <i className="ti ti-pencil" aria-hidden="true" /><span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
+                      </button>
+                      <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--perigo" onClick={() => pedir('excluir')}>
+                        <i className="ti ti-trash" aria-hidden="true" /><span>{lang === 'en' ? 'Delete' : 'Excluir'}</span>
+                      </button>
+                      <button type="button" role="menuitem" className="mc-menu-item" onClick={() => { setIdentAberto(false); setMesaAtivaId(null); ir('historias'); }}>
+                        <i className="ti ti-door-exit" aria-hidden="true" /><span>{lang === 'en' ? 'Leave' : 'Sair'}</span>
+                      </button>
+                    </>
+                  );
+                })() : profile === 'master' ? (
                   <>
                     {(minhasHistorias || []).map((h) => (
                       <button key={h.id} type="button" role="menuitemradio" aria-checked={h.id === mesaAtivaId}
@@ -5729,51 +5761,18 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                         {h.id === mesaAtivaId && <i className="ti ti-check" aria-hidden="true" />}
                       </button>
                     ))}
-                    {/* "Todas as mesas" saiu do menu (23/10/2026, pedido do usuário). */}
-                    {/* CRIAR MESA (15/11/2026, usuário: "No botão 'Escolher mesa' faltou a
-                        opção 'Criar mesa'"). Quem tem o modal é a HistoriasList, montada na
-                        página inicial e na Cena; de outra página, vai para uma delas antes. */}
-                    <button type="button" role="menuitem" className="mc-menu-item"
+                    {/* CRIAR MESA (15/11/2026; separado da lista e sem o +, 01/12/2026).
+                        Quem tem o modal é a HistoriasList, montada na página inicial e
+                        na Cena; de outra página, vai para uma delas antes. */}
+                    {(minhasHistorias || []).length > 0 && <div className="mc-menu-regua" role="separator" />}
+                    <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
                       onClick={() => {
                         setIdentAberto(false);
-                        if (current.id !== 'historias' && current.id !== 'cena') ir(mesaAtivaId ? 'cena' : 'historias');
+                        if (current.id !== 'historias' && current.id !== 'cena') ir('historias');
                         setPedirNovaMesa(true);
                       }}>
-                      <i className="ti ti-plus" aria-hidden="true" /><span>{lang === 'en' ? 'Create table' : 'Criar mesa'}</span>
+                      <span>{lang === 'en' ? 'Create table' : 'Criar mesa'}</span>
                     </button>
-                    {/* ESTA MESA (23/10/2026): Pausar, Editar e Excluir saíram do card
-                        da Cena e moram aqui, junto do nome da mesa. A ação vai para a
-                        Cena (HistoriasList), que é quem as executa (acaoMesa). */}
-                    {mesaAtivaId && (() => {
-                      const mesa = (minhasHistorias || []).find((h) => h.id === mesaAtivaId);
-                      const pedir = (acao) => { setIdentAberto(false); setAcaoMesa((a) => ({ acao, token: (a ? a.token : 0) + 1 })); ir('cena'); };
-                      return (
-                        <>
-                          <div className="mc-menu-regua" role="separator" />
-                          <p className="mc-menu-rotulo">{lang === 'en' ? 'This table' : 'Esta mesa'}</p>
-                          <button type="button" role="menuitem" className="mc-menu-item"
-                            onClick={() => {
-                              setMinhasHistorias((l) => (l || []).map((h) => (h.id === mesaAtivaId ? { ...h, pausada: !h.pausada } : h)));
-                              pedir('pausar');
-                            }}>
-                            <i className={'ti ' + (mesa && mesa.pausada ? 'ti-player-play' : 'ti-player-pause')} aria-hidden="true" />
-                            <span>{mesa && mesa.pausada ? (lang === 'en' ? 'Resume' : 'Retomar') : (lang === 'en' ? 'Pause' : 'Pausar')}</span>
-                          </button>
-                          <button type="button" role="menuitem" className="mc-menu-item" onClick={() => pedir('editar')}>
-                            <i className="ti ti-pencil" aria-hidden="true" /><span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
-                          </button>
-                          <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--perigo" onClick={() => pedir('excluir')}>
-                            <i className="ti ti-trash" aria-hidden="true" /><span>{lang === 'en' ? 'Delete' : 'Excluir'}</span>
-                          </button>
-                          <div className="mc-menu-regua" role="separator" />
-                        </>
-                      );
-                    })()}
-                    {mesaAtivaId && (
-                      <button type="button" role="menuitem" className="mc-menu-item" onClick={() => { setMesaAtivaId(null); ir('historias'); }}>
-                        <i className="ti ti-door-exit" aria-hidden="true" /><span>{lang === 'en' ? 'Leave' : 'Sair'}</span>
-                      </button>
-                    )}
                   </>
                 ) : (
                   <>

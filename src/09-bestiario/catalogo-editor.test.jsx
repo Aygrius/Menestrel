@@ -635,8 +635,11 @@ describe('excluir (criaturas)', () => {
 /* "No modal de editar técnicas, deve ser possível selecionar mais de um grupo
    de arma." (usuário, 26/09/2026). O banco já guardava "PL, PM, PP"; o
    dropdown de escolha única mostrava um e apagava os outros ao salvar. */
+/* Por extenso na tela (01/12/2026, usuário: "No grupo de armas, eu quero o
+   nome por extenso"); no banco, a sigla de sempre. */
+const NOME_GRUPO = { CL: 'Corte Leve', CM: 'Corte Médio', CP: 'Corte Pesado', EM: 'Esmagamento Médio', EP: 'Esmagamento Pesado', PL: 'Perfuração Leve' };
 describe('técnica: vários grupos de armas', () => {
-  const marcado = (sigla) => marcadosMulti('grupo_armas').includes(sigla);
+  const marcado = (nome) => marcadosMulti('grupo_armas').includes(nome);
   const salvarEPegar = async () => {
     fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
     await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
@@ -645,23 +648,36 @@ describe('técnica: vários grupos de armas', () => {
 
   it('abre com os grupos gravados marcados, e salvar não perde nenhum', async () => {
     montar({ linha: { key: 'aparar', nome: 'Aparar', custo: 2, grupo_armas: 'CM, CP, EM, EP' } });
-    expect(marcadosMulti('grupo_armas')).toEqual(['CM', 'CP', 'EM', 'EP']);
+    expect(marcadosMulti('grupo_armas')).toEqual(['CM', 'CP', 'EM', 'EP'].map((s) => NOME_GRUPO[s]));
     expect(await salvarEPegar()).toBe('CM, CP, EM, EP');
   });
 
   it('marcar mais um soma, na ordem da lista', async () => {
     montar({ linha: { key: 'aparar', nome: 'Aparar', custo: 2, grupo_armas: 'CM' } });
-    clicarMulti('grupo_armas', 'CL');
+    clicarMulti('grupo_armas', NOME_GRUPO.CL);
     expect(await salvarEPegar()).toBe('CL, CM');
   });
 
   it('"Livre" é exclusivo: marcá-lo limpa as siglas, e marcar uma sigla o tira', async () => {
     montar({ linha: { key: 'aparar', nome: 'Aparar', custo: 2, grupo_armas: 'CM, CL' } });
     clicarMulti('grupo_armas', 'Livre');
-    expect(marcado('CM')).toBe(false);
-    clicarMulti('grupo_armas', 'PL');
+    expect(marcado(NOME_GRUPO.CM)).toBe(false);
+    clicarMulti('grupo_armas', NOME_GRUPO.PL);
     expect(marcado('Livre')).toBe(false);
     expect(await salvarEPegar()).toBe('PL');
+  });
+});
+
+/* "No campo 'Grupo de Armaduras', deve ser possível selecionar mais de um
+   grupo" (usuário, 01/12/2026). */
+describe('técnica: vários grupos de armadura', () => {
+  it('marca mais de um e grava a lista de siglas', async () => {
+    montar({ linha: { key: 'aparar', nome: 'Aparar', custo: 2, grupo_armaduras: 'L' } });
+    expect(marcadosMulti('grupo_armaduras')).toEqual(['Armaduras leves']);
+    clicarMulti('grupo_armaduras', 'Armaduras médias');
+    fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
+    await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
+    expect(ultimoUpdate.payload.grupo_armaduras).toBe('L, M');
   });
 });
 
