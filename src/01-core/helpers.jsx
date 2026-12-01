@@ -141,34 +141,19 @@ function formatarDataFantasy(d, lang) {
 
    `compacto` é para quem espera dentro de um modal pequeno: selo menor, sem
    filete, altura mínima menor. */
-/* SeloMenestrel — a marca do sistema (22/10/2026). Antes era o ícone Tabler
-   ti-currency-monero, que é o símbolo de uma criptomoeda; o usuário escolheu
-   um monograma em selo de cera. É SVG desenhado (não fonte) para sair igual
-   no login, no menu, na tela de carregamento e na aba do navegador
-   (public/favicon.svg repete o mesmo desenho).
-
-   A borda da cera é irregular de propósito — cera derramada não é círculo. Os
-   ids dos degradês saem de useId: o selo aparece mais de uma vez na página. */
+/* SeloMenestrel — a marca do sistema (22/10/2026; MARCA NOVA em 01/12/2026).
+   "Nós vamos criar uma marca para o menestrel, baseado na logo atual, que é a
+   letra M com letra medieval no centro (escrito menestrel ao redor circular)
+   sob um selo (lacre) feito de cera vermelha [...] Capriche nessa logo."
+   (usuário). O desenho mora em public/marca/*.svg e public/favicon.svg,
+   gerados por scripts/marca/gerar-selo.cjs (as letras são contornos da Goudy
+   Mediaeval). De 96px para cima vai o selo inteiro, com MENESTREL em volta;
+   abaixo, o compacto (só o M), porque as letras do anel viram ruído. */
 function SeloMenestrel({ size = 32, className = '', titulo = null }) {
-  const id = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const src = size >= 96 ? '/marca/selo.svg' : '/favicon.svg';
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} className={'mn-selo ' + className}
-      role={titulo ? 'img' : undefined} aria-label={titulo || undefined} aria-hidden={titulo ? undefined : 'true'}>
-      <defs>
-        <radialGradient id={id + 'c'} cx="38%" cy="32%" r="72%">
-          <stop offset="0" stopColor="#B4472C" />
-          <stop offset="0.55" stopColor="#8A2E1C" />
-          <stop offset="1" stopColor="#5C1B10" />
-        </radialGradient>
-      </defs>
-      <path fill={`url(#${id}c)`} d="M61.4 32.0C61.4 34.8 61.3 37.9 60.2 40.3C59.1 42.7 56.1 44.3 54.6 46.5C53.0 48.8 52.8 52.2 50.9 53.9C49.1 55.6 45.8 55.4 43.3 56.8C40.9 58.1 38.9 61.5 36.3 62.1C33.8 62.6 30.6 61.0 27.9 60.2C25.3 59.5 22.7 58.8 20.3 57.6C17.9 56.5 15.5 55.1 13.6 53.2C11.7 51.4 10.9 48.8 9.1 46.7C7.3 44.6 3.7 43.0 2.8 40.6C2.0 38.1 3.8 34.8 4.0 32.0C4.1 29.2 2.8 26.1 3.7 23.7C4.6 21.3 7.6 19.6 9.3 17.4C11.0 15.3 11.9 12.8 13.6 10.8C15.4 8.8 17.4 6.5 19.8 5.3C22.2 4.1 25.2 4.3 27.9 3.8C30.7 3.3 33.8 1.6 36.3 2.3C38.8 3.0 40.6 6.6 43.0 7.9C45.4 9.2 48.8 8.7 50.9 10.2C52.9 11.7 53.9 14.7 55.4 16.9C57.0 19.2 59.4 21.2 60.4 23.7C61.4 26.2 61.4 29.2 61.4 32.0Z" />
-      {/* O anel prensado: sombra por dentro, brilho por fora. */}
-      <circle cx="32" cy="32" r="21.5" fill="none" stroke="#4A140B" strokeOpacity="0.55" strokeWidth="2.2" />
-      <circle cx="32" cy="32.8" r="21.5" fill="none" stroke="#E9A27E" strokeOpacity="0.22" strokeWidth="1" />
-      {/* O monograma: um M de capitular, com serifas, em ouro. */}
-      <path d="M21.5 41.5V23.5L32 36.5L42.5 23.5V41.5M18.5 41.5h6M39.5 41.5h6M18.5 23.5h3M42.5 23.5h3"
-        fill="none" stroke="#E0BE68" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter" />
-    </svg>
+    <img src={src} width={size} height={size} className={'mn-selo ' + className} draggable={false}
+      alt={titulo || ''} aria-hidden={titulo ? undefined : 'true'} />
   );
 }
 
@@ -248,20 +233,18 @@ function useAlvoPortal(id) {
   return alvo;
 }
 
-/* CARREGANDO — opção A, "Respira" (23/10/2026, escolhida na prévia): o selo
-   novo grande no centro (132px; 72px no compacto), pulsando devagar, e um
-   arco de ouro correndo num trilho em volta. Saíram o anel de runas, os
-   losangos e o filete. Parado para quem pede menos movimento. */
+/* CARREGANDO — O SELO COM O ANEL QUE GIRA (01/12/2026). "O ícone irá
+   substituir nossa animação de carregamento de página" (usuário), e na
+   escolha: o anel de letras gira. A base (cera, contas e o M) fica parada; o
+   anel com MENESTREL, por cima, gira devagar. Saíram o arco de ouro e o
+   pulso. Parado para quem pede menos movimento. */
 function Carregando({ lang, oQue, compacto }) {
   const txt = lang === 'en' ? 'Loading' : 'Carregando';
   return (
     <div className={'mn-carregando' + (compacto ? ' mn-carregando--compacto' : '')} role="status" aria-live="polite">
       <div className="mn-carregando-selo" aria-hidden="true">
-        <svg viewBox="0 0 168 168" className="mn-carregando-svg">
-          <circle cx="84" cy="84" r="80" className="mn-carregando-trilho" />
-          <circle cx="84" cy="84" r="80" className="mn-carregando-arco" />
-        </svg>
-        <SeloMenestrel className="mn-carregando-marca" size={compacto ? 72 : 132} />
+        <img className="mn-carregando-base" src="/marca/selo-base.svg" alt="" draggable={false} />
+        <img className="mn-carregando-anel-letras" src="/marca/selo-anel.svg" alt="" draggable={false} />
       </div>
       <div className="mn-carregando-txt">{oQue ? `${txt} ${oQue}` : txt}</div>
     </div>

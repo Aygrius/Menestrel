@@ -22344,3 +22344,22 @@ html, body,
     left: calc(274px + (100% - 274px - 314px) / 2);
   }
 }
+
+/* ══ O SELO NOVO NA CARGA: O ANEL DE LETRAS GIRA (01/12/2026) ═══════════════
+   "O ícone irá substituir nossa animação de carregamento de página" — e,
+   escolhido, "Anel de letras gira" (usuário). A base (cera, contas e o M,
+   public/marca/selo-base.svg) fica parada; o anel com MENESTREL
+   (selo-anel.svg, fundo transparente) gira por cima, devagar e constante —
+   é ele o sinal de "está carregando". Saíram o arco de ouro e o pulso.
+   Com menos movimento pedido, o selo fica parado e inteiro. */
+#root .menestrel-ui .mn-carregando-selo { position: relative; width: 200px; height: 200px; display: block; }
+#root .menestrel-ui .mn-carregando--compacto .mn-carregando-selo { width: 104px; height: 104px; }
+#root .menestrel-ui .mn-carregando-selo::before { content: none; }
+#root .menestrel-ui .mn-carregando-base,
+#root .menestrel-ui .mn-carregando-anel-letras {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+}
+#root .menestrel-ui .mn-carregando-anel-letras { animation: mn-carregando-gira 9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .mn-carregando-anel-letras { animation: none; }
+}
