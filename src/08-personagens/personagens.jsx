@@ -278,7 +278,7 @@ function temLevelUpPendente(p) {
    ela precisa SABER quem são (onPersonagens) e PODER abrir (pjPedido*). O
    estado continua aqui: quem manda na ficha aberta é esta lista, e a barra só
    pede. */
-function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = false, currentUserId, userProfile = null, mesaAtivaId = null, abrirNovoPersonagemRef, onDentroDeMenu, onFichaAberta, onNomePjAtivo, voltarToken = 0, abaFicha = null, abaToken = 0, onAbaFicha = null, sairToken = 0, pjPedidoId = null, pjPedidoToken = 0, onPersonagens = null,
+function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = false, currentUserId, userProfile = null, mesaAtivaId = null, abrirNovoPersonagemRef, onDentroDeMenu, onFichaAberta, onNomePjAtivo, voltarToken = 0, abaFicha = null, abaToken = 0, onAbaFicha = null, sairToken = 0, sairTratado = null, onSairTratado = null, pjPedidoId = null, pjPedidoToken = 0, onPersonagens = null,
   acaoPjId = null, acaoPj = null, acaoPjToken = 0,
   onCompanheiros = null, compPedidoId = null, compPedidoToken = 0 }) {
   const isMaster = profile === 'master';
@@ -572,10 +572,16 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
   /* TROCAR DE PERSONAGEM pelo seletor do topo da barra lateral (22/10/2026):
      o mesmo gesto do "Sair" da ficha — desativa e volta à lista para escolher.
      Guard da montagem como o voltarToken: o token nasce em 0. */
-  const sairVisto = useRef(sairToken);
+  /* PEDIDO DE FORA DA FICHA (01/12/2026, usuário: "Eu não estou conseguindo
+     'trocar de personagem' com o modo jogador"). Da Mesa ou da Arena esta lista
+     só monta DEPOIS do clique, e nascia com o token novo já "visto". O shell
+     guarda o último pedido atendido (sairTratado): o que está acima dele é
+     pendente, e a montagem o atende. */
+  const sairVisto = useRef(sairTratado != null ? sairTratado : sairToken);
   useEffect(() => {
     if (sairVisto.current === sairToken) return;
     sairVisto.current = sairToken;
+    if (typeof onSairTratado === 'function') onSairTratado(sairToken);
     if (!isMaster && pjAtivoIdLocal != null) voltarParaLista();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sairToken]);

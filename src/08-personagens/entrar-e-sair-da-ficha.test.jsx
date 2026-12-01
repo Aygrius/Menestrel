@@ -206,3 +206,17 @@ describe('sair escolhe outro personagem', () => {
     expect(botao).not.toMatch(/role="tab"/);
   });
 });
+
+/* "Eu não estou conseguindo 'trocar de personagem' com o modo jogador"
+   (usuário, 01/12/2026). Da Mesa ou da Arena a lista monta depois do clique e
+   nascia com o pedido já "visto". O shell guarda o último pedido atendido. */
+describe('trocar de personagem vindo de fora da ficha', () => {
+  const fonteShell = readFileSync(resolve(aqui, '..', '10-shell', 'shell.jsx'), 'utf8');
+  it('a lista parte do último pedido atendido, não do token corrente', () => {
+    expect(fonte).toMatch(/const sairVisto = useRef\(sairTratado != null \? sairTratado : sairToken\)/);
+    expect(fonte).toMatch(/onSairTratado\(sairToken\);\r?\n\s*if \(!isMaster && pjAtivoIdLocal != null\) voltarParaLista\(\)/);
+  });
+  it('o shell passa o atendido e o recebe de volta', () => {
+    expect(fonteShell).toMatch(/sairToken=\{sairToken\} sairTratado=\{sairTratado\} onSairTratado=\{setSairTratado\}/);
+  });
+});

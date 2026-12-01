@@ -5125,6 +5125,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   // mesmo quando a troca de aba é feita lá dentro.
   const [abaFichaAtual, setAbaFichaAtual] = useState(null);
   const [sairToken, setSairToken] = useState(0);     // "Trocar de personagem"
+  const [sairTratado, setSairTratado] = useState(0); // o último pedido que a lista atendeu
   const [identAberto, setIdentAberto] = useState(false);
   // Ação da mesa pedida pelo menu (Pausar/Editar/Excluir, 23/10/2026): a Cena executa.
   const [acaoMesa, setAcaoMesa] = useState(null);
@@ -5780,7 +5781,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                       <i className="ti ti-id" aria-hidden="true" /><span>{lang === 'en' ? 'Open sheet' : 'Abrir ficha'}</span>
                     </button>
                     <button type="button" role="menuitem" className="mc-menu-item"
-                      onClick={() => { setSairToken((n) => n + 1); ir('ficha'); }}>
+                      onClick={() => { setIdentAberto(false); setSairToken((n) => n + 1); ir('ficha'); }}>
                       <i className="ti ti-arrows-exchange" aria-hidden="true" /><span>{lang === 'en' ? 'Switch character' : 'Trocar de personagem'}</span>
                     </button>
                   </>
@@ -6026,7 +6027,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 /* Amigos é página da ficha (02/11/2026) mas não é folha do menu Ficha:
                    o filtro cru passa, senão cairia na primeira folha. */
                 abaFicha={current.id === 'ficha' ? ((secaoFiltro === 'amigos' ? 'amigos' : filtroAtual) || 'ficha') : ABAS_DA_FICHA[current.id]} abaToken={navToken}
-                onAbaFicha={(aba, extra) => { setAbaFichaAtual(aba); if (extra) setFichaTemAnimais(!!extra.temAnimais); }} sairToken={sairToken} />
+                onAbaFicha={(aba, extra) => { setAbaFichaAtual(aba); if (extra) setFichaTemAnimais(!!extra.temAnimais); }} sairToken={sairToken} sairTratado={sairTratado} onSairTratado={setSairTratado} />
             ) : (profile === 'master' && ['cena', 'batalha', 'loja_mesa', 'jogadores'].includes(current.id)) ? (
               /* A MESA ATIVA (22/10/2026): Cena é o card da história; Batalha,
                  Loja e Jogadores abrem direto as páginas que eram botões dentro

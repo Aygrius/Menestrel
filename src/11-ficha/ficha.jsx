@@ -1386,6 +1386,8 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
           : (en ? 'Activities' : 'Atividades')))}>
         <i className={'ti ' + (atual ? atual.icon : 'ti-moon')} aria-hidden="true" />
         <span className="mc-acao-rotulo">{en ? 'Activities' : 'Atividades'}</span>
+        {/* A seta de lista suspensa, padrão do sistema (01/12/2026). */}
+        <i className={'ti ti-chevron-down mc-navseta' + (menu ? ' is-aberta' : '')} aria-hidden="true" />
       </button>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
       {menu && raiz && ReactDOM.createPortal(

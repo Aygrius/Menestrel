@@ -22293,3 +22293,25 @@ html, body,
 /* Seis colunas pedem a janela mais larga: cada campo com ~170px. */
 #root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="tecnicas"]) { max-width: 1140px; }
 #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] .diario-field-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A seta do Atividades (01/12/2026): colada ao rótulo, como a do Configurações. */
+#root .menestrel-ui .mc-acao[data-acao-ficha="atividades"] .mc-navseta { margin-left: 2px; font-size: 14px !important; }
+
+/* O TRILHO DA FICHA SEM FUNDO (01/12/2026, usuário: "O trilho 'Ficha,
+   identificação, atividades, etc' ainda está com fundo mais claro"): como o
+   trilho de baixo, os botões soltos no cartão. */
+#root .menestrel-ui .fp3-heroi-acoes.mc-acoes-ficha { background: transparent; }
+
+/* NO CELULAR, OS TRILHOS SÓ COM O ÍCONE (01/12/2026, usuário: "Quando a tela
+   diminuir (celular) os trilhos devem mostrar apenas o ícone, vamos ganhar
+   navegabilidade"). O nome sai da vista mas fica para o leitor de tela (e no
+   tooltip); botão sem ícone (as abas dos editores) segue com o texto; a seta
+   de lista suspensa fica. */
+@media (max-width: 768px) {
+  #root .menestrel-ui :is(.mc-acao, .fp-status-seletor):has(> .ti:not(.mc-navseta)) > .mc-acao-rotulo {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  #root .menestrel-ui :is(.mc-acao, .fp-status-seletor):has(> .ti:not(.mc-navseta)):has(> .mc-acao-rotulo) {
+    min-width: 40px; padding-inline: 10px !important; gap: 2px; justify-content: center;
+  }
+}
