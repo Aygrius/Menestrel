@@ -35,7 +35,9 @@ const COLUNAS = {
     // Alvo (01/12/2026): até quantos alvos — nas três tabelas.
     'alvos'],
   // tipo no lugar de permissao desde 22/10/2026.
-  tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste','alvos'],
+  tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste','alvos',
+    // Alcance, Duração e Dificuldade (01/12/2026).
+    'alcance','duracao','dificuldade'],
   habilidades: ['key','nome','grupo','ajuste','custo','nivel_inicial','vantagem','desvantagem','restricao','descricao','alvos'],
   // `base` (26/10/2026): a BASE do item, separada do exemplar.
   /* `porte` (29/10/2026): as CASAS do recipiente — pequeno 3, médio 6,

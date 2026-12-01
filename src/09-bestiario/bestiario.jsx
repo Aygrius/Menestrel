@@ -3133,6 +3133,9 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
             armaduras". Altere o texto "Grupos de armas" para "Grupo de armas".
             Remova "Custo" e "Categoria".' Os dois grupos lado a lado. */}
         <BestLinha rotulo={lang === 'en' ? 'Use' : 'Uso'} valor={t.uso} />
+        <BestLinha rotulo={lang === 'en' ? 'Difficulty' : 'Dificuldade'} valor={t.dificuldade} />
+        <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(t.alcance)} />
+        <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={t.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />

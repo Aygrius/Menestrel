@@ -129,6 +129,17 @@ describe('Técnicas: casas e painel, sem leque', () => {
     fireEvent.click(document.querySelector('button[data-casa="esquiva"]'));
     expect(document.querySelector('.inv-leque-bolha')).toBeNull();
   });
+  /* 01/12/2026: "Grupo de armas" e "Grupo de armaduras" no painel; sem Custo e Categoria. */
+  it('o painel mostra os dois grupos e não mostra Custo nem Categoria', () => {
+    render(<window.PaginaTecnicas lang="pt" tecnicas={[{ ...TECS[0], grupo_armas: 'Livre', grupo_armaduras: 'L, M' }]} />);
+    fireEvent.click(document.querySelector('button[data-casa="esquiva"]'));
+    const linhas = Object.fromEntries([...document.querySelectorAll('.mn-janela-linha')]
+      .map((l) => [l.querySelector('dt').textContent, l.querySelector('dd').textContent]));
+    expect(linhas['Grupo de armas']).toBe('Livre');
+    expect(linhas['Grupo de armaduras']).toBe('Armaduras leves, Armaduras médias');
+    expect(linhas['Custo']).toBeUndefined();
+    expect(linhas['Categoria']).toBeUndefined();
+  });
 });
 
 /* O SELO DE PONTOS SAIU (17/11/2026) e VOLTOU AO CARTÃO DA DIREITA (29/11/2026,

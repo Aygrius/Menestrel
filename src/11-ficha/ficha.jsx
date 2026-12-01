@@ -7343,7 +7343,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         nivel: (pjUso.tecnicas || {})[t.key] || 0,
         total: _totTec ? _totTec(t, pjUso.tecnicas || {}, atributosFinais) : null,
         descricao: t.descricao, efeito: t.efeito, uso: t.uso,
-        grupo_armas: t.grupo_armas, custo: t.custo,
+        grupo_armas: t.grupo_armas, grupo_armaduras: t.grupo_armaduras, alvos: t.alvos, custo: t.custo,
+        alcance: t.alcance, duracao: t.duracao, dificuldade: t.dificuldade,
         subir: _ehRoubado('tecnica', t.key) ? null : subirDe('tecnica', t),
         roubado: _ehRoubado('tecnica', t.key) ? _textoRoubo : null,
       }))

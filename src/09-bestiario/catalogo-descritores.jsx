@@ -92,6 +92,11 @@ const CATALOGO_DESCRITORES = {
          magias, habilidades, para dizer até quantos alvos podem ser afetados").
          Vazio = não informado. Ver scripts/sql/alvos-2026-12-01.sql. */
       { col: 'alvos', tipo: 'numero', rotuloKey: 'campoAlvo', min: 1 },
+      /* Alcance, Duração e Dificuldade da técnica (01/12/2026, pedidos do
+         usuário, com as listas dele). Ver scripts/sql/tecnicas-alcance-duracao-dificuldade-2026-12-01.sql. */
+      { col: 'alcance',     tipo: 'opcoes', rotuloKey: 'campoAlcance',     opcoes: ['Pessoal', '5 metros', '10 metros', '20 metros', '50 metros'], largura: 'meia' },
+      { col: 'duracao',     tipo: 'opcoes', rotuloKey: 'campoDuracao',     opcoes: ['1 rodada', '2 rodadas', '3 rodadas', '4 rodadas', '5 rodadas'], largura: 'meia' },
+      { col: 'dificuldade', tipo: 'opcoes', rotuloKey: 'campoDificuldade', opcoes: ['Médio', 'Difícil', 'Muito Difícil', 'Absurdo'] },
       { col: 'ajuste',          tipo: 'opcoes', rotuloKey: 'campoAjuste',    opcoes: OPCOES_ATRIBUTO },
       /* VÁRIOS grupos (26/09/2026: "no modal de editar técnicas, deve ser
          possível selecionar mais de um grupo de arma"). O banco já guardava

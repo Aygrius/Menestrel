@@ -436,6 +436,10 @@ function SeloPontos({ pontos, rotulo, disponiveis = 'Disponíveis' }) {
 function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
   const en = lang === 'en';
   const siglas = window.siglasDeArma || ((v) => v);
+  // "L, M" → "Armaduras leves, Armaduras médias"; "Livre" fica como está.
+  const ARM = { L: ['Armaduras leves', 'Light armor'], M: ['Armaduras médias', 'Medium armor'], P: ['Armaduras pesadas', 'Heavy armor'] };
+  const armadurasPorExtenso = (v) => (v == null || v === '' ? null : String(v).split(',').map((s) => s.trim()).filter(Boolean)
+    .map((s) => { const a = ARM[s.toUpperCase()]; return a ? a[en ? 1 : 0] : s; }).join(', '));
   const casas = (tecnicas || []).map((t) => {
     const especializada = t.tipo === 'Especializada';
     const categoria = especializada ? (en ? 'Specialized' : 'Especializada') : (en ? 'Basic' : 'Básica');
@@ -473,10 +477,17 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
           <dl className="mn-janela-quadro">
             {c.t.total != null && <div className="mn-janela-linha"><dt>Total</dt><dd>{c.t.total}</dd></div>}
             {!!c.t.nivel && <div className="mn-janela-linha"><dt>{en ? 'Level' : 'Nível'}</dt><dd>{c.t.nivel}</dd></div>}
-            {linhaTexto(en ? 'Category' : 'Categoria', c.categoria)}
+            {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
+                armaduras". Altere o texto "Grupos de armas" para "Grupo de
+                armas". Remova "Custo" e "Categoria".' */}
             {linhaTexto(en ? 'Use' : 'Uso', c.t.uso)}
-            {linhaTexto(en ? 'Weapon groups' : 'Grupos de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
-            {linhaTexto(en ? 'Cost' : 'Custo', c.t.custo)}
+            {/* Dificuldade, Alcance e Duração (01/12/2026, pedidos do usuário). */}
+            {linhaTexto(en ? 'Difficulty' : 'Dificuldade', c.t.dificuldade)}
+            {linhaTexto(en ? 'Range' : 'Alcance', c.t.alcance)}
+            {linhaTexto(en ? 'Duration' : 'Duração', c.t.duracao)}
+            {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
+            {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
+            {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', armadurasPorExtenso(c.t.grupo_armaduras))}
           </dl>
         </div>
       )} />
