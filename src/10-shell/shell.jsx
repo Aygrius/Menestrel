@@ -1401,6 +1401,8 @@ function NavTooltip({ tip, onEnter, onLeave, abaixo = false }) {
    - O sino abre o HISTÓRICO num modal (BestDetalheModal), em lista, com a
      fila de aprovação do Mestre no topo. Mais recente primeiro; as últimas
      100 (a tabela no banco não tem teto — ver listar_eventos_mesa).
+   - Cada notificação fica no histórico por 12 horas e some sozinha ao
+     completá-las (01/12/2026 — ver VIDA_NOTIFICACAO_MS).
 */
 const MSG_TIPO_ICON = {
   magia: 'ti-meteor',
@@ -1826,6 +1828,14 @@ function FilaAprovacaoMagia({ lang, historiaId, pedidos, onRespondido }) {
 /* A FILA DE VENDAS (negociação com o Mestre) saiu em 27/09/2026: vender
    agora é publicar na loja da aventura (07-inventario/loja.jsx). */
 
+/* O prazo de uma notificação no histórico do sino: 12 horas desde que foi
+   gravada (01/12/2026). Sem data, fica — não há como contar o prazo. */
+const VIDA_NOTIFICACAO_MS = 12 * 60 * 60 * 1000;
+function dentroDasDozeHoras(row) {
+  const t = row && row.created_at ? new Date(row.created_at).getTime() : NaN;
+  return !Number.isFinite(t) || Date.now() - t < VIDA_NOTIFICACAO_MS;
+}
+
 function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = false, modoNotificacao = 'visivel' }) {
   /* MODO ESCONDIDO (11/11/2026): nenhum card na tela; o evento entra no
      histórico e no contador do menu lateral como sempre. A ref é porque quem
@@ -2027,7 +2037,8 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
       const { data, error } = await supabaseClient.rpc('listar_eventos_mesa', { p_historia_id: historiaId });
       if (cancel || error || !data) return;
       // O modal do sino mostra as últimas 100 (antes a gaveta mostrava 20).
-      const ordenado = [...data].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 100);
+      const ordenado = [...data].filter(dentroDasDozeHoras)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 100);
       ordenado.forEach((row) => vistosRef.current.add(row.id));
       setMensagens(ordenado.map((row) => linhaParaMensagem(row, lang)));
       /* A FILA DO MESTRE (degrau 2, 12/09/2026). Varre o log INTEIRO, não só
@@ -2112,6 +2123,31 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [historiaId, lang]);
+
+  /* SOMEM UMA A UMA AOS 12 HORAS (01/12/2026, usuário: "As mensagens de
+     notificações ficam salvas no máximo por 12 horas, isso quer dizer que à
+     medida que elas alcancem exatamente 12 horas, elas vão sumindo uma por
+     uma"). Um só relógio, marcado para o instante em que a mais antiga
+     completa 12 horas; ela sai, a lista muda e o relógio se arma de novo para
+     a próxima. Só o histórico do sino perde a linha: a fila de pedidos do
+     Mestre (linhasCruas) continua lendo o log inteiro, porque um pedido sem
+     resposta não se resolve por ter envelhecido. */
+  useEffect(() => {
+    if (!mensagens.length) return undefined;
+    const maisVelha = mensagens.reduce((min, m) => {
+      const t = m.criadoEm ? new Date(m.criadoEm).getTime() : NaN;
+      return Number.isFinite(t) && t < min ? t : min;
+    }, Infinity);
+    if (!Number.isFinite(maisVelha)) return undefined;
+    const espera = Math.max(0, maisVelha + VIDA_NOTIFICACAO_MS - Date.now());
+    const t = setTimeout(() => {
+      const viva = (m) => dentroDasDozeHoras({ created_at: m.criadoEm });
+      setMensagens((prev) => prev.filter(viva));
+      // Não lida que venceu sai da conta do contador também.
+      setNaoLidas((n) => Math.min(n, mensagens.filter(viva).length));
+    }, espera);
+    return () => clearTimeout(t);
+  }, [mensagens]);
 
   // Escondeu com cards à vista: saem junto, sem esperar o tempo deles.
   useEffect(() => { if (escondido) setCards([]); }, [escondido]);
@@ -6251,7 +6287,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
         )}
         {/* As estatísticas da batalha (29/11/2026): abrem ao encerrar e pelo
             "Ver estatísticas" da notificação — ver 12-batalha/estatisticas-batalha.jsx. */}
-        {window.EstatisticasBatalhaHost && <window.EstatisticasBatalhaHost lang={lang} />}
+        {window.EstatisticasBatalhaHost && <window.EstatisticasBatalhaHost lang={lang} ehMestre={profile === 'master'} />}
 
         {/* Botão de rolagem de d20 livre — só aparece quando a FichaPersonagem
             está montada (fichaAtiva=true). O dado é vinculado ao PJ ativo, não

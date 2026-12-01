@@ -295,9 +295,6 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
             {erro && <p className="arena-aviso is-erro" role="alert">{erro}</p>}
 
             <div className="arena-rodape">
-              <p className="arena-regra">{isEn
-                ? 'Everyone enters at full strength, with no penalties. You control your character; the others fight on automatic. Nothing leaves the arena: no damage, effect, item or loot.'
-                : 'Todos entram com as forças cheias e sem penalidades. Você controla o seu personagem; os outros lutam no automático. Nada sai da arena: nem dano, nem efeito, nem item ou espólio.'}</p>
               <div className="arena-entrar">
                 {motivo && colegas.length > 0 && <span className="arena-motivo" role="status">{motivo}</span>}
                 <button type="button" className="btn-primary" disabled={!!motivo || criando || colegas.length === 0}

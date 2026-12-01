@@ -12403,8 +12403,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             <div className="ms-body batalha-encerrar-corpo">
             <div className="batalha-encerrar-aviso">
               {batalha.arena
-                ? (isEn ? 'Leaving ends the arena. No damage, effect or item leaves it: every character stays as before the fight.'
-                  : 'Sair encerra a arena. Nenhum dano, efeito ou item sai dela: cada personagem fica como estava antes da luta.')
+                ? (isEn ? 'When you leave, no damage, effect or item will be applied to your character.'
+                  : 'Ao sair, nenhum dano, efeito ou item será aplicado ao seu personagem.')
                 : batalha.treinamento
                 ? (isEn ? 'Training: ending removes this battle and nothing goes to the sheets. Every character stays as before the fight.'
                   : 'Treino: encerrar remove esta batalha e nada vai para as fichas. Cada personagem fica como estava antes da luta.')
@@ -12550,7 +12550,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         );
       })()} />
           <div className="batalha-mesa-centro">
-      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos} treino={!!batalha.treinamento}
+      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos} treino={!!batalha.treinamento && !batalha.arena /* 01/12/2026: "Remova o card 'Modo treino'" na Arena */}
         entradas={participantes.map((p, i) => ({ p, i }))}
         meta={metaTokens}
         visibilidade={visibilidade}

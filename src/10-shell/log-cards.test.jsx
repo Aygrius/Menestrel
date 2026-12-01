@@ -122,6 +122,7 @@ describe('a CentralMensagens: card no centro e sino com o modal', () => {
      antiga sair; cada uma ainda some sozinha. */
   it('até 3 cards juntos; o 4º faz o mais antigo sair; o sino abre a lista', async () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-27T10:10:00Z'));   // as linhas têm menos de 12 horas
     montar();
     await act(async () => { await Promise.resolve(); });
     expect(document.querySelector('.cm-card')).toBeNull();          // o histórico não vira card
@@ -148,6 +149,35 @@ describe('a CentralMensagens: card no centro e sino com o modal', () => {
     expect(lista).toBeTruthy();
     expect([...lista.querySelectorAll('.cm-msg-texto')].map((t) => t.textContent))
       .toEqual(['Fuga.', 'Esquiva.', 'Cura.', 'Golpe!', 'O clima mudou.']);
+  });
+
+  /* 12 horas no histórico (01/12/2026): o que já passou do prazo nem entra, e
+     cada uma some no instante em que completa 12 horas, uma por vez. */
+  it('o histórico guarda 12 horas: some uma a uma ao completá-las', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-27T20:00:00Z'));
+    const rows = [
+      { id: 1, created_at: '2026-09-27T07:00:00Z', tipo: 'sistema', texto: 'Vencida.', meta: {} },
+      { id: 2, created_at: '2026-09-27T09:00:00Z', tipo: 'sistema', texto: 'Primeira.', meta: {} },
+      { id: 3, created_at: '2026-09-27T10:00:00Z', tipo: 'sistema', texto: 'Segunda.', meta: {} },
+    ];
+    globalThis.supabaseClient = {
+      rpc: vi.fn(async () => ({ data: rows, error: null })),
+      channel: () => { const ch = { on: () => ch, subscribe: () => ch }; return ch; },
+      removeChannel: () => {},
+    };
+    render(<div id="root"><W.CentralMensagens lang="pt" historiaId={6} /></div>);
+    await act(async () => { await Promise.resolve(); });
+    fireEvent.click(document.querySelector('.cm-fab'));
+    const textos = () => [...document.querySelectorAll('.cm-log-lista .cm-msg-texto')].map((t) => t.textContent);
+    expect(textos()).toEqual(['Segunda.', 'Primeira.']);
+    act(() => { vi.advanceTimersByTime(60 * 60 * 1000 - 1); });     // 20:59:59.999 — a de 09h ainda tem 12h incompletas
+    expect(textos()).toEqual(['Segunda.', 'Primeira.']);
+    act(() => { vi.advanceTimersByTime(1); });                       // 21h00 — completou
+    expect(textos()).toEqual(['Segunda.']);
+    act(() => { vi.advanceTimersByTime(60 * 60 * 1000); });          // 22h00 — a de 10h também
+    expect(textos()).toEqual([]);
+    vi.useRealTimers();
   });
 
   /* A cortina da batalha (10/11/2026): na tela do jogador, o evento da batalha

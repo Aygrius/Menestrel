@@ -238,7 +238,10 @@ function EstBarras({ titulo, cor, linhas, campo }) {
   );
 }
 
-function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose }) {
+/* A XP SUGERIDA É DO MESTRE (01/12/2026, usuário: "Não mostre 'Experiência
+   sugerida' para o jogador, nunca. Nem fora da arena."). Sem `ehMestre`, a
+   seção não monta — o padrão é escondido. */
+function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose, ehMestre = false }) {
   const en = lang === 'en';
   const [total, setTotal] = React.useState(estat ? estat.xp_total_padrao : 0);
   const Janela = (typeof ModalShell !== 'undefined' ? ModalShell : null) || window.ModalShell;
@@ -306,7 +309,7 @@ function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose }) {
           </div>
         </section>
 
-        <section className="est-xp">
+        {ehMestre && <section className="est-xp">
           <div className="est-xp-cab">
             <h4 className="mn-rotulo">{en ? 'Suggested experience' : 'Experiência sugerida'}</h4>
             <label className="est-xp-total">
@@ -328,7 +331,7 @@ function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose }) {
               ? 'Effort counts damage dealt, healing (worth more), support spells, every action taken and damage endured. 30% of the total is split evenly among those who acted; 70% by share of effort. The default total is the sum of the stages of the fallen enemies.'
               : 'O esforço soma dano causado, cura (vale mais), magias de apoio, cada ação tomada e o dano aguentado. 30% do total vai por igual para quem agiu; 70% pela parte de esforço. O total padrão é a soma dos estágios dos inimigos que caíram.'}
           </p>
-        </section>
+        </section>}
       </div>
     </Janela>,
     document.querySelector('#root .menestrel-ui') || document.body,
@@ -337,7 +340,7 @@ function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose }) {
 
 /* O anfitrião: montado uma vez no shell, abre a janela quando alguém pede
    (o fim da batalha do Mestre, ou "Ver estatísticas" numa notificação). */
-function EstatisticasBatalhaHost({ lang = 'pt' }) {
+function EstatisticasBatalhaHost({ lang = 'pt', ehMestre = false }) {
   const [estat, setEstat] = React.useState(null);
   React.useEffect(() => {
     const abrir = (ev) => { if (ev && ev.detail) setEstat(ev.detail); };
@@ -345,7 +348,7 @@ function EstatisticasBatalhaHost({ lang = 'pt' }) {
     return () => window.removeEventListener('menestrel:estatisticas-batalha', abrir);
   }, []);
   if (!estat) return null;
-  return <EstatisticasBatalhaModal key={estat.gerado_em || 'est'} estat={estat} lang={lang} onClose={() => setEstat(null)} />;
+  return <EstatisticasBatalhaModal key={estat.gerado_em || 'est'} estat={estat} lang={lang} ehMestre={ehMestre} onClose={() => setEstat(null)} />;
 }
 function abrirEstatisticasBatalha(estat) {
   if (estat) window.dispatchEvent(new CustomEvent('menestrel:estatisticas-batalha', { detail: estat }));

@@ -22247,11 +22247,10 @@ html, body,
 #root .menestrel-ui .arena-aviso { margin: 0; padding: 16px 12px; color: var(--tinta-2); font-size: var(--fs-md); }
 #root .menestrel-ui .arena-aviso.is-erro { color: var(--alerta); }
 #root .menestrel-ui .arena-rodape {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 16px 24px;
   margin: auto -28px 0; padding: 18px 28px 20px;
   border-top: 1px solid var(--regua-forte);
 }
-#root .menestrel-ui .arena-regra { margin: 0; max-width: 62ch; color: var(--tinta-2); font-size: var(--fs-sm); line-height: 1.5; text-wrap: pretty; }
 #root .menestrel-ui .arena-entrar { display: flex; align-items: center; gap: 14px; flex: none; }
 #root .menestrel-ui .arena-motivo { color: var(--alerta); font-size: var(--fs-sm); }
 #root .menestrel-ui .arena-entrar .btn-primary { gap: 8px; }
