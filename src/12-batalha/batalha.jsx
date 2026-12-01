@@ -3057,7 +3057,12 @@ function EstadoDropPortal({ anchorRef, onClose, children, aEsquerda = false }) {
     if (!anchorRef || !anchorRef.current) return;
     const rect = anchorRef.current.getBoundingClientRect();
     // Aberto pelo nome (11/11/2026), a tira nasce alinhada ao começo dele.
-    setPos(aEsquerda ? { top: rect.bottom + 6, left: rect.left } : { top: rect.bottom + 6, right: window.innerWidth - rect.right });
+    /* A TIRA DESCE (01/12/2026, usuário: "ao clicar sob a condição do
+       personagem, eu não estou conseguindo ver o trilho todo. Faça o trilho
+       descer, ao invés de ir para à direita"): uma coluna sob o nome, que nunca
+       passa do pé da janela — o que não couber rola dentro dela. */
+    const maxHeight = Math.max(120, window.innerHeight - rect.bottom - 18);
+    setPos(aEsquerda ? { top: rect.bottom + 6, left: rect.left, maxHeight } : { top: rect.bottom + 6, right: window.innerWidth - rect.right, maxHeight });
     const onScroll = () => onClose();
     window.addEventListener('scroll', onScroll, true);
     return () => window.removeEventListener('scroll', onScroll, true);

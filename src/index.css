@@ -16467,12 +16467,15 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .mn-janela-linha dt small {
   display: block; margin-top: 1px; color: var(--tinta-3);
 }
+/* NÚMERO E PALAVRA NO MESMO CORPO (01/12/2026, usuário: "O número em total
+   está maior que o resto dos textos. Se isso for padrão do sistema, mude, eu
+   quero padronizado"). Era 20px/700 para dígito e 16px/600 para palavra; agora
+   toda linha de janela usa 16px/600. Os algarismos seguem tabulares. */
 #root .menestrel-ui .mn-janela-linha dd {
   margin: 0; flex: none; color: var(--tinta);
-  font-size: var(--fs-lg, 20px); font-weight: 700;
+  font-size: var(--fs-md, 16px); font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
 }
-/* Valor que é PALAVRA, não número: sem o corpo de 20px, que é dos dígitos. */
 #root .menestrel-ui .mn-janela-linha.is-texto dd { font-size: var(--fs-md, 16px); font-weight: 600; }
 
 /* ── A ESCOLHA ─────────────────────────────────────────────────────────── */
@@ -22361,16 +22364,19 @@ html, body,
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .mn-carregando-base { animation: none; }
 }
-/* OS DOIS GRUPOS NA MESMA LINHA (01/12/2026, usuário: "No modal 'Editar
-   técnicas' grupo de armas fica inline com grupo de armaduras"): metade da
-   linha cada um, abaixo dos campos curtos. */
+/* OS DOIS GRUPOS DO TAMANHO DOS OUTROS (01/12/2026, usuário: "No modal de
+   editar técnica, eu quero grupo de armas, grupo de armaduras, com o mesmo
+   tamanho dos outros campos"). Antes: armas na linha inteira; depois, os dois
+   em meia linha. Agora cada um é uma casa da grade, na ordem do descritor. */
 #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"],
-#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: span 3; order: 1; }
-@media (max-width: 760px) {
-  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"],
-  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: 1 / -1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: span 1; order: 0; }
+/* A TIRA DE ESTADOS DESCE (01/12/2026, usuário: "Faça o trilho descer, ao
+   invés de ir para à direita"): no card da direita, a fileira passava da borda
+   da tela. Agora é uma coluna sob o nome; a altura vem do JS (até o pé da
+   janela) e o excedente rola por dentro. */
+.batalha-estado-drop-portal,
+#root .menestrel-ui .batalha-estado-drop-portal {
+  flex-direction: column; border-radius: 22px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
-
-/* O EFEITO DA TÉCNICA EM ITÁLICO (01/12/2026, usuário: 'Ao clicar em
-   "Técnicas" no card direito, o campo "efeito" fica em itálico'). */
-#root .menestrel-ui .pc-corpo > .pc-efeito { font-style: italic; }
+.batalha-estado-drop-portal::-webkit-scrollbar { display: none; }
