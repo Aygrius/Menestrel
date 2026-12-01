@@ -3309,6 +3309,9 @@
 #root .menestrel-ui .batalha-nome-estado[aria-expanded="true"] { background: var(--vivo-fundo); }
 #root .menestrel-ui .batalha-nome-estado:focus-visible { outline: 2px solid var(--vivo); outline-offset: 1px; }
 #root .menestrel-ui .batalha-nome-estado-ic { font-size: 16px; flex: none; }
+/* Na Arena o nome não abre o menu de estado (ferramenta de Mestre). */
+#root .menestrel-ui .batalha-nome-estado.is-fixo { cursor: default; }
+#root .menestrel-ui .batalha-nome-estado.is-fixo:hover { background: none; }
 #root .menestrel-ui .batalha-nome-estado.st-ativo .batalha-nome-estado-ic { color: #a4cf85; }
 #root .menestrel-ui .batalha-nome-estado.st-desmaiado .batalha-nome-estado-ic { color: #7a9bb8; }
 #root .menestrel-ui .batalha-nome-estado.st-morto .batalha-nome-estado-ic { color: #D18172; }
@@ -22241,6 +22244,10 @@ html, body,
 #root .menestrel-ui .arena-entrar .btn-primary { gap: 8px; }
 @media (max-width: 760px) {
   #root .menestrel-ui .arena-pagina { padding: 16px 16px 0; gap: 18px; }
+  /* No celular o nome ocupa a linha inteira; as duas contagens, lado a lado embaixo. */
+  #root .menestrel-ui .arena-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .menestrel-ui .arena-passe .mn-celula:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--regua-forte); }
+  #root .menestrel-ui .arena-passe .mn-celula:nth-child(2) { border-left: none; }
   #root .menestrel-ui .arena-linha { grid-template-columns: minmax(0, 1fr) 56px; }
   #root .menestrel-ui .arena-escolha { grid-column: 1 / -1; }
   #root .menestrel-ui .arena-cabeca .arena-col-escolha { display: none; }

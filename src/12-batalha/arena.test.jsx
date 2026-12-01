@@ -103,6 +103,8 @@ describe('a arena na tela de condução', () => {
     expect(batalha).toMatch(/useState\(!!batalha\.arena\)/);
     expect(batalha).toMatch(/if \(batalha\.arena\) \{\s*onHeaderActionsChange\(/);
     expect(batalha).toMatch(/estado === 'ativa' && !batalha\.arena && !ehReforco\(p\)/);
+    // O nome não abre o menu de estado (envenenar, sangrar, remover).
+    expect(batalha).toMatch(/estado === 'ativa' && batalha\.arena \? \(\r?\n\s*<span className=\{'batalha-fighter-nome batalha-nome-estado is-fixo/);
   });
   it('as fichas dos colegas vêm da RPC, em forma', () => {
     expect(batalha).toMatch(/batalha\.arena \? supabaseClient\.rpc\('arena_personagens'/);

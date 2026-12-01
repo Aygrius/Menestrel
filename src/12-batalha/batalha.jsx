@@ -12624,7 +12624,14 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       fim da linha das pools saiu; clicar no nome abre a mesma tira
                       (estados, veneno, sangramento, montaria), e o ícone do
                       estado fica ao lado do nome. Fora da luta, só o nome. */}
-                  {estado === 'ativa' ? (
+                  {/* Na Arena (01/12/2026) o menu de estado é ferramenta de Mestre
+                      (envenenar, sangrar, remover): o nome fica só com o ícone do estado. */}
+                  {estado === 'ativa' && batalha.arena ? (
+                    <span className={'batalha-fighter-nome batalha-nome-estado is-fixo st-' + (p.status || 'ativo')}>
+                      {p.nome}
+                      <i className={'ti batalha-nome-estado-ic ' + iconeStatus(p.status || 'ativo')} aria-hidden="true" />
+                    </span>
+                  ) : estado === 'ativa' ? (
                     <EstadoDrop comoNome
                       p={p}
                       isEn={isEn}
