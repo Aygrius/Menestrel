@@ -22314,3 +22314,33 @@ html, body,
     min-width: 40px; padding-inline: 10px !important; gap: 2px; justify-content: center;
   }
 }
+
+/* ══ A RODADA NO TRILHO, O CAMPO NA ALTURA TODA (01/12/2026) ═══════════════
+   "No campo de batalha, arena, treino, etc, o trilho superior vai aparecer
+   inline com 'rodada 1', e centralizado com ele. Isso quer dizer que o campo
+   de batalha e o card à direita vão ocupar a tela toda verticalmente."
+   (usuário) A rodada entra na vaga do trilho (TabuleiroBatalha, por portal);
+   rodada e trilho numa linha só, flutuando sobre o campo e centrados nele.
+   O corpo deixa de reservar a faixa de 60px: campo, iniciativa e painel vão
+   do topo ao pé da janela. */
+#root .menestrel-ui .batalha-rodada-vaga { display: contents; }
+#root .menestrel-ui .batalha-rodada-vaga:empty { display: none; }
+#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+#root .menestrel-ui .batalha-trilho .batalha-rodada-vaga > .batalha-rodada-flut { position: static; transform: none; }
+@media (min-width: 1101px) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mng-page-body,
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-conduzir { top: 0; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-centro { top: 10px; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col,
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { top: 14px; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: calc(100% - 28px); }
+  /* Centrado no CAMPO (entre a iniciativa e o painel), não na janela. */
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho {
+    top: 14px; left: calc(10px + (100% - 10px - 314px) / 2);
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa .batalha-ini-col) > .batalha-trilho {
+    left: calc(274px + (100% - 274px - 314px) / 2);
+  }
+}

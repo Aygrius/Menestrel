@@ -187,6 +187,7 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
       <div className="fp-page">
         <div className="fp-card batalha-mng-page arena-luta">
           <div className="cartoes-barra batalha-trilho">
+            <span id="batalha-rodada-vaga" className="batalha-rodada-vaga" />
             <div className="best-header-acoes" role="toolbar" aria-label="Arena">
               {acoesTopo}
             </div>

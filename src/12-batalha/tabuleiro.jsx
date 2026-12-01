@@ -1433,6 +1433,13 @@ function TabuleiroBatalha({
      muda por `onSelecionar` — a lista de iniciativa da esquerda também escolhe.
      Clicar na grade ou mover não "fecha" nada: o painel fica. */
   const externo = !!painelEl && typeof onSelecionar === 'function';
+  /* A RODADA NO TRILHO (01/12/2026, usuário: "o trilho superior vai aparecer
+     inline com 'rodada 1', e centralizado com ele. Isso quer dizer que o campo
+     de batalha e o card à direita vão ocupar a tela toda verticalmente"). O
+     trilho de cada tela de luta (Mestre, Arena, Jogador) tem a vaga
+     #batalha-rodada-vaga; com ela na tela, a rodada mora lá. Sem ela, segue
+     flutuando no topo do campo. */
+  const vagaRodada = (typeof useAlvoPortal === 'function' ? useAlvoPortal : window.useAlvoPortal)('batalha-rodada-vaga');
   /* AS FALAS EM BALÃO (30/11/2026, usuário: "As falas dos combatentes devem
      aparecer em um balão no próprio campo de batalha, saindo do seu
      avatar"). A Central de Mensagens (10-shell) avisa por 'menestrel:fala'
@@ -2140,12 +2147,18 @@ function TabuleiroBatalha({
       /* O MODO TREINO AO LADO DA RODADA (30/11/2026, usuário: "o botão 'modo
          treino' fica do lado do botão 'rodada 2'"): as duas cápsulas numa
          faixa centrada no topo do campo. */
-      (rodada != null || treino) && React.createElement('div', { className: 'batalha-topo-flut' },
-        rodada != null && React.createElement('div', { className: 'batalha-rodada-flut', role: 'status' },
-          isEn ? 'Round ' : 'Rodada ', React.createElement('b', null, rodada)),
-        treino && React.createElement('div', { className: 'batalha-rodada-flut batalha-treino-flut', role: 'status' },
-          React.createElement('i', { className: 'ti ti-school', 'aria-hidden': 'true' }),
-          isEn ? 'Training mode' : 'Modo Treino')),
+      (rodada != null || treino) && (() => {
+        const capsulas = [
+          rodada != null && React.createElement('div', { key: 'rodada', className: 'batalha-rodada-flut', role: 'status' },
+            isEn ? 'Round ' : 'Rodada ', React.createElement('b', null, rodada)),
+          treino && React.createElement('div', { key: 'treino', className: 'batalha-rodada-flut batalha-treino-flut', role: 'status' },
+            React.createElement('i', { className: 'ti ti-school', 'aria-hidden': 'true' }),
+            isEn ? 'Training mode' : 'Modo Treino'),
+        ];
+        return vagaRodada
+          ? ReactDOM.createPortal(capsulas, vagaRodada)
+          : React.createElement('div', { className: 'batalha-topo-flut' }, capsulas);
+      })(),
       /* O ZOOM IGUAL À RODADA (30/11/2026, usuário: "o botão de zoom no campo de
          batalha deve ficar igual o botão 'rodada 2', centralizado e dentro do
          campo de batalha"): a mesma cápsula, no pé do CAMPO (não da janela) —

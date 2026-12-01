@@ -332,6 +332,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
           centralizadas, como nas outras páginas. A seta volta à lista. */}
       {abrindo && (
         <div className="cartoes-barra batalha-trilho">
+          {/* A vaga da rodada (01/12/2026): o tabuleiro a preenche — ver TabuleiroBatalha. */}
+          <span id="batalha-rodada-vaga" className="batalha-rodada-vaga" />
           <div className="best-header-acoes" role="toolbar" aria-label={isEn ? 'Battle' : 'Batalha'}>
             {/* Sem Cena e Batalha (11/11/2026, usuário: "Na tela de batalha, não
                 precisamos do botão 'Cena', 'Batalha'"): as páginas da mesa
@@ -17460,6 +17462,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           </span>
         )}
         <div className="cartoes-barra batalha-trilho">
+          <span id="batalha-rodada-vaga" className="batalha-rodada-vaga" />
           <div className="best-header-acoes" role="toolbar" aria-label={isEn ? 'Battle' : 'Batalha'}>
             <button type="button" className="mc-acao" onClick={onVoltar} disabled={rolagemPendente}
               onMouseEnter={(e) => rolagemPendente && abrirTip(e, tb.concluaARolagemPendente)} onMouseLeave={fecharTip}>
