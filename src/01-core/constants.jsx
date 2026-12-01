@@ -726,6 +726,7 @@ const SECOES_DA_MESA = {
     { id: 'ficha',      icone: 'ti-id',             rotulo: R('Ficha', 'Sheet') },
     { id: 'inventario', icone: 'ti-briefcase-2',    rotulo: R('Inventário', 'Inventory') },
     { id: 'loja',       icone: 'ti-building-store', rotulo: R('Loja', 'Shop') },
+    { id: 'arena',      icone: 'ti-trophy',         rotulo: R('Arena', 'Arena') },
   ],
 };
 /* ── AS PARTES DA FICHA (26/10/2026) ───────────────────────────────────────
@@ -856,7 +857,12 @@ const NAV_MESA = {
            pílula da página (10-shell, grupoDoTrilho). */
       /* O `id` é o da seção para o ícone vir de ICONE_NAV; o rótulo sai do
          caso do Jogador em `rotuloDe` ("aventuras" chama-se Mesa para ele). */
-      { id: 'aventuras', secao: 'aventuras' },
+      /* A ARENA (01/12/2026, usuário: "Crie uma nova página chamada 'Arena',
+         dentro de 'Mesa'"). A Mesa virou lista, como a do Mestre: a página da
+         mesa e a Arena (12-batalha/arena.jsx). */
+      { id: 'mesa_jogador', rotulo: R('Mesa', 'Table'), trilho: true, filhos: [
+        { secao: 'aventuras' }, { secao: 'arena' },
+      ] },
       { ...diario(true, false), trilho: true },
       // O Mapa na faixa do topo, fora do Diário (29/11/2026).
       { secao: 'mapa' },

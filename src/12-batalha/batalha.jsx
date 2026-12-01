@@ -134,7 +134,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
       .eq('historia_id', historia.id)
       .order('created_at', { ascending: false });
     if (err) { setError(err.message); setBatalhas([]); }
-    else { setError(null); setBatalhas(data || []); }
+    // A Arena dos jogadores (01/12/2026) não é batalha da mesa.
+    else { setError(null); setBatalhas((data || []).filter((b) => !b.arena)); }
   };
 
   useEffect(() => { carregar(); /* eslint-disable-next-line */ }, []);
@@ -2117,8 +2118,36 @@ function comRouboNaBatalha(pj, dataJogo) {
   return typeof fn === 'function' ? fn(pj, dataJogo) : pj;
 }
 
-async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
-  const pools = personagensPools || {};
+/* EM FORMA, PARA A ARENA (01/12/2026, usuário: "Toda nova arena vai começar
+   com os personagens em sua melhor forma, EF, EH, Karma, etc cheios, sem
+   penalidades por doença, sono e outras situações"). A cópia da ficha que a
+   arena usa: sem vitalidade gravada (as pools entram no máximo), condições no
+   neutro (0), sem os status da ficha (veneno, doença…) e a armadura inteira —
+   nenhuma peça quebrada nem gasta. A ficha de verdade não muda. */
+function pjEmForma(pj) {
+  if (!pj) return pj;
+  const ea = pj.estado_atual || {};
+  const inv = pj.inventario || null;
+  const itens = inv && Array.isArray(inv.itens)
+    ? inv.itens.map((it) => {
+      if (!it || (!it.quebrada && it.res == null)) return it;
+      const { quebrada, res, ...resto } = it;
+      return resto;
+    })
+    : null;
+  return {
+    ...pj,
+    estado_atual: { ...ea, vitalidade: null, condicoes: {}, status: [] },
+    ...(itens ? { inventario: { ...inv, itens } } : {}),
+  };
+}
+
+/* `opcoes` (01/12/2026, a Arena): `pjs` = as fichas já lidas (o jogador não lê
+   a ficha dos colegas pela tabela — vem da RPC arena_personagens); `emForma`
+   = cada personagem entra pela cópia de pjEmForma. */
+async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo, opcoes = {}) {
+  const emForma = !!(opcoes && opcoes.emForma);
+  const pools = emForma ? {} : (personagensPools || {});
   // O vento da mesa na largada (ver useVentoDaBatalha): as viradas seguintes
   // recarimbam com o vento corrente.
   const ventoVbLargada = penalidadeVentoNaBatalha(dataJogo && dataJogo.tempo && dataJogo.tempo.vento);
@@ -2132,14 +2161,16 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo) {
   }))));
   const pjIds  = partsComInstId.filter((p) => p.tipo === 'pj').map((p) => p.ref_id);
   const criIds = partsComInstId.filter((p) => p.tipo === 'criatura').map((p) => p.ref_id);
+  const pjsProntos = opcoes && Array.isArray(opcoes.pjs) ? opcoes.pjs : null;
   const [pjRes, itRes, criRes] = await Promise.all([
-    pjIds.length  ? supabaseClient.from('personagens').select('*').in('id', pjIds) : Promise.resolve({ data: [] }),
+    pjsProntos ? Promise.resolve({ data: pjsProntos.filter((p) => p && pjIds.some((id) => String(id) === String(p.id))) })
+      : pjIds.length  ? supabaseClient.from('personagens').select('*').in('id', pjIds) : Promise.resolve({ data: [] }),
     fetchCatalogoCompleto(),
     criIds.length ? supabaseClient.from('criaturas').select('*').in('id', criIds)  : Promise.resolve({ data: [] }),
   ]);
   const catalogoBySlug = {};
   (itRes.data || []).forEach((it) => { catalogoBySlug[it.slug] = it; });
-  const pjById = {};  (pjRes.data  || []).forEach((p) => { pjById[p.id] = comRouboNaBatalha(p, dataJogo); });
+  const pjById = {};  (pjRes.data  || []).forEach((p) => { pjById[p.id] = comRouboNaBatalha(emForma ? pjEmForma(p) : p, dataJogo); });
   const criById = {}; (criRes.data || []).forEach((c) => { criById[c.id] = c; });
 
   // Animal marcado como montado sobe no cavalo já na largada (14/09/2026).
@@ -10028,7 +10059,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       .then(({ error: e }) => { if (e) console.error('[batalha] gravar obstáculos falhou:', e); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado, obstaculos]);
-  const [semCortina, setSemCortina] = useState(false);
+  /* A Arena (01/12/2026) não tem Mestre para aprovar a vez: nasce sem cortina. */
+  const [semCortina, setSemCortina] = useState(!!batalha.arena);
   /* SÓ A COLUNA AUSENTE DESLIGA (14/11/2026, auditoria item 24). Qualquer erro
      ligava `semCortina` — uma queda de rede no meio da sessão desligava a
      aprovação para sempre naquela tela, e a mesa via os golpes antes do Mestre
@@ -10167,7 +10199,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const pjIds  = participantes.filter((p) => p.tipo === 'pj').map((p) => p.ref_id);
       const criIds = participantes.filter((p) => p.tipo === 'criatura').map((p) => p.ref_id);
       const [pjRes, itRes, magRes, tecRes, habRes, criRes] = await Promise.all([
-        pjIds.length  ? supabaseClient.from('personagens').select('*').in('id', pjIds) : Promise.resolve({ data: [] }),
+        // A Arena (01/12/2026): as fichas dos colegas vêm da RPC (o jogador não as lê pela tabela).
+        batalha.arena ? supabaseClient.rpc('arena_personagens', { p_historia_id: batalha.historia_id })
+          : pjIds.length  ? supabaseClient.from('personagens').select('*').in('id', pjIds) : Promise.resolve({ data: [] }),
         fetchCatalogoCompleto(),
         supabaseClient.from('magias').select('*'),
         supabaseClient.from('tecnicas').select('*'),
@@ -10180,7 +10214,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         magiasByKey: {}, tecnicasByKey: {},
         habilidadesByKey: {}, habilidadesDb: habRes.data || [],
       };
-      (pjRes.data  || []).forEach((p) => { cat.pjById[p.id] = comRouboNaBatalha(p, historia && historia.data_jogo_atual); });
+      (pjRes.data  || []).forEach((p) => { cat.pjById[p.id] = comRouboNaBatalha(batalha.arena ? pjEmForma(p) : p, historia && historia.data_jogo_atual); });
       (itRes.data  || []).forEach((it) => { cat.catalogoBySlug[it.slug] = it; });
       (magRes.data || []).forEach((m) => { cat.magiasByKey[m.key] = m; });
       (tecRes.data || []).forEach((t) => { cat.tecnicasByKey[t.key] = t; });
@@ -10447,6 +10481,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     persistir({ participantes: next }, () => setParticipantes(next));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [participantes, estado, salvando, !!catalogos]);
+  /* arenaDorAuto (01/12/2026): na Arena ninguém responde pelo combatente do
+     automático — ele usa a Resistência à Dor e segue lutando. */
+  useEffect(() => {
+    if (!batalha.arena || estado !== 'ativa' || salvando || !catalogos) return;
+    const idx = participantes.findIndex((x) => x && x.escolha_dor && !x.dor_decisao && x.auto);
+    if (idx < 0) return;
+    const next = participantes.map((q, k) => (k === idx ? usarResistenciaADor(q, catalogos) : q));
+    persistir({ participantes: next }, () => setParticipantes(next));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [participantes, estado, salvando, !!catalogos]);
   // A invocação à espera da aprovação do Mestre: { conjInstId, pend } (30/11/2026).
   const [aprovarInvocacao, setAprovarInvocacao] = useState(null);
   const decidirInvocacao = (aprova) => {
@@ -10481,7 +10525,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
        combatente, tipo enviado, elemental, etc, devem ter a aprovação do mestre").
        O pedido de um personagem (ou do animal dele) espera a janela do Mestre;
        a criatura do próprio Mestre chega direto. */
-    if (invocacaoPedeAprovacao(conj)) { setAprovarInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
+    // Na Arena não há Mestre para aprovar (01/12/2026): a invocação vem direto.
+    if (!batalha.arena && invocacaoPedeAprovacao(conj)) { setAprovarInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
     materializarInvocacao(conj, pend);
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -11727,7 +11772,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
      duas vezes. Espera 1,2 s para o estado assentar. Nada passa com a
      rolagem pendente, a janela de ação aberta ou gravando. */
   const semAcaoNaVez = !!current && estado === 'ativa'
-    && current.tipo === 'criatura' && current.dono_pj == null
+    // Na Arena (01/12/2026) a rede vale para todos: não há tela de jogador.
+    && (batalha.arena || (current.tipo === 'criatura' && current.dono_pj == null))
     && (!temAcaoRestante(current)
     || current.status !== 'ativo' || statusTemEfeito(current, 'sem_acoes'))
     // Atacou e ainda vai se afastar (11/11/2026): o automático anda antes.
@@ -11918,6 +11964,19 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     if (estado === 'encerrada') {
       // Nada sobra na fileira (só tinha Voltar, que a seta do header já cobre).
       onHeaderActionsChange(null);
+      return;
+    }
+    /* A ARENA (01/12/2026) não tem as ferramentas do Mestre — luz, reforços,
+       dado real, restaurar: o jogador só luta e sai. */
+    if (batalha.arena) {
+      onHeaderActionsChange(
+        <button type="button" className="mc-acao" data-acao="sair-arena"
+          disabled={salvando || rolagemPendente}
+          onClick={() => { fecharTip(); encerrarBatalha(); }}>
+          <i className="ti ti-door-exit" aria-hidden="true" />
+          <span className="mc-acao-rotulo">{isEn ? 'Leave the arena' : 'Sair da arena'}</span>
+        </button>
+      );
       return;
     }
     /* Com nome desde 23/10/2026 (trilho da condução): o estado da luz no
@@ -12335,15 +12394,18 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           <div className="modal-backdrop batalha-encerrar-modal"
             onClick={(e) => { if (e.target === e.currentTarget) fecharModal(); }}>
           <div className="ms-modal ms-sm" role="dialog" aria-modal="true"
-            aria-label={tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha')}>
+            aria-label={batalha.arena ? (isEn ? 'Leave the arena' : 'Sair da arena') : (tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha'))}>
             <div className="ms-header">
-              <h3 className="ms-title">{tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha')}</h3>
+              <h3 className="ms-title">{batalha.arena ? (isEn ? 'Leave the arena' : 'Sair da arena') : (tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha'))}</h3>
               <button className="ms-close" onClick={fecharModal} disabled={salvando}
                 aria-label={isEn ? 'Close' : 'Fechar'}>×</button>
             </div>
             <div className="ms-body batalha-encerrar-corpo">
             <div className="batalha-encerrar-aviso">
-              {batalha.treinamento
+              {batalha.arena
+                ? (isEn ? 'Leaving ends the arena. No damage, effect or item leaves it: every character stays as before the fight.'
+                  : 'Sair encerra a arena. Nenhum dano, efeito ou item sai dela: cada personagem fica como estava antes da luta.')
+                : batalha.treinamento
                 ? (isEn ? 'Training: ending removes this battle and nothing goes to the sheets. Every character stays as before the fight.'
                   : 'Treino: encerrar remove esta batalha e nada vai para as fichas. Cada personagem fica como estava antes da luta.')
                 : tb.encerrarArquivaOLog}
@@ -12393,7 +12455,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                 <button className="btn-primary" onClick={() => { fecharTip(); finalizarEncerramento(); }} disabled={salvando}
                   onMouseEnter={(e) => !batalha.treinamento && abrirTip(e, tb.pjsFeridosMantemAs)}
                   onMouseLeave={fecharTip}>
-                  {tb.encerrar}
+                  {batalha.arena ? (isEn ? 'Leave' : 'Sair') : tb.encerrar}
                 </button>
               </div>
             </div>
@@ -12614,7 +12676,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           abrirTip={abrirTip} fecharTip={fecharTip}
                           // Guarda ÍNDICE, nome, sigla e ícone: o editor é modal e
                           // vive fora do card, sem `p` nem `i` no escopo.
-                          onClick={(estado === 'ativa' && d.pool !== 'res' && d.pool !== 'ar') ? () => {
+                          onClick={(estado === 'ativa' && d.pool !== 'res' && d.pool !== 'ar') && !batalha.arena ? () => {
                             setPoolOpen({ idx: i, pool: d.campo, sigla, icone: d.icone,
                                           nome: p.nome, atual: valor ?? 0, max: maximo ?? 0 });
                             setPoolVal(String(valor ?? 0));
@@ -12625,7 +12687,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       );
                     })}
                     <NumerosDoCombatente p={p} tb={tb} isEn={isEn} abrirTip={abrirTip} fecharTip={fecharTip} celulas soBarras
-                      onEditar={estado === 'ativa' ? (campo, nomeLongo) => {
+                      onEditar={estado === 'ativa' && !batalha.arena ? (campo, nomeLongo) => {
                         const atual = Number(p[campo]) || 0;
                         setPoolOpen({ idx: i, pool: campo, sigla: nomeLongo, icone: campo === 'vb' ? 'ti-run' : 'ti-bolt',
                                       nome: p.nome, atual, max: campo === 'pa_rest' ? (p.pa_max || 0) : atual });
@@ -12636,7 +12698,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                     {/* Efeitos temporários como botões redondos, com as rodadas
                         na borda azul (14/09/2026) — clique remove (Mestre). */}
                     <StatusTempChips p={p} tb={tb}
-                      onRemover={(id) => { if (estado === 'ativa') removerStatusTemp(i, id); }}
+                      onRemover={(id) => { if (estado === 'ativa' && !batalha.arena) removerStatusTemp(i, id); }}
                       abrirTip={abrirTip} fecharTip={fecharTip} />
                   </span>
                   {p.ausente && <span className="batalha-aviso">{tb.ausente}</span>}
@@ -12808,7 +12870,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                   {/* MODO AUTOMÁTICO (08/11/2026): só o Mestre liga e desliga, em
                       qualquer combatente. Ligado, a mesa joga a vez dele sozinha
                       (decidirJogadaAutomatica) e rola o dado. */}
-                  {estado === 'ativa' && !ehReforco(p) && (
+                  {estado === 'ativa' && !batalha.arena && !ehReforco(p) && (
                     <div className="batalha-card-botoes batalha-auto-linha">
                       <BotaoAcaoMenu icone="ti-robot" comRotulo
                         extraClasse={'batalha-auto' + (p.auto ? ' is-ligado' : '')}
@@ -13022,7 +13084,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     {/* Resistência à Dor (30/11/2026): a criatura do Mestre que ia desmaiar.
         A escolha do jogador (dor_decisao, gravada pela RPC) é aplicada no efeito acima. */}
     {estado === 'ativa' && (() => {
-      const q = participantes.find((x) => x && x.escolha_dor && x.tipo === 'criatura' && x.dono_pj == null);
+      /* Na Arena (01/12/2026) o dono da luta escolhe pelo personagem dele; quem
+         está no automático usa a técnica sozinho (efeito arenaDorAuto). */
+      const q = participantes.find((x) => x && x.escolha_dor && !x.dor_decisao
+        && (batalha.arena ? !x.auto : (x.tipo === 'criatura' && x.dono_pj == null)));
       if (!q) return null;
       return (
         <EscolhaDorModal p={q} lang={lang} ocupado={salvando} onEscolher={(usa) => {
@@ -17804,6 +17869,8 @@ Object.assign(window, {
   // MotorBatalha é contrato de funções puras. Exposta à parte pro teste de
   // integração snapshot-criatura.test.js, que troca o stub de supabaseClient.
   montarSnapshots,
+  // A Arena (01/12/2026): a cópia da ficha em forma — ver pjEmForma.
+  pjEmForma,
   // tecnicasCompativeisComArma exposta solta (fora de MotorBatalha) pro
   // teste de regressão do "Livre" em tecnica-efeitos.test.js — ela também
   // vive dentro de MotorBatalha, mas o teste chama via window direto.

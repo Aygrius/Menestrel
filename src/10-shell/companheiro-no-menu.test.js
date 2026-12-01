@@ -125,9 +125,11 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
   // Compêndio (15/11/2026): as listas do livro, grupo de trilho depois do Diário.
   it('quatro itens, nenhuma gaveta', () => {
     // Fórum (15/11/2026): as salas de conversa, depois do Compêndio.
-    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'aventuras', 'diario', 'mapa', 'compendio', 'forum']);
+    // Arena (01/12/2026): a Mesa virou lista com a página da mesa e a Arena.
+    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'mesa_jogador', 'diario', 'mapa', 'compendio', 'forum']);
     expect(acha('ficha_ficha').filhos).toBeUndefined();
-    expect(acha('aventuras').filhos).toBeUndefined();
+    expect(acha('mesa_jogador').trilho).toBe(true);
+    expect(acha('mesa_jogador').filhos.map((f) => f.secao)).toEqual(['aventuras', 'arena']);
   });
 
   // 04/11/2026: Conhecimento saiu do trilho; Técnicas entrou como página.

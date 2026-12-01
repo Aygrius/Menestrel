@@ -83,7 +83,7 @@ graph TB
 09-bestiario/conhecido-jogador · painel-modal · bestiario · sugestoes-magias · itens-campanha
 10-shell/shell · galeria-imagens · testes-combate · contas · assinatura
 11-ficha/atalhos-ficha · paginas-ficha · amigos-fab · ficha   →   ../app.jsx (raiz do repo)
-12-batalha/batalha · tabuleiro               →   13-diario/diario
+12-batalha/batalha · tabuleiro · arena       →   13-diario/diario
 data/bridge   →   mount com <QueryClientProvider><App/></QueryClientProvider>
 ```
 
@@ -269,6 +269,18 @@ Desde 29/11/2026 ele guarda os **obstáculos** (`batalhas.obstaculos`,
 do módulo (`definirObstaculos`, chamado a cada render pelas duas telas) faz
 `celulaOcupada` recusar a casa e `alvoNoAlcance` recusar o alvo atrás de
 cobertura (`atrasDeCobertura`); o apoio passa com `{ ignoraCobertura: true }`.
+
+`arena.jsx` (01/12/2026) é a **Arena** do Jogador (Mesa › Arena): o personagem
+ativo luta contra (ou ao lado de) colegas da mesa. É uma batalha de treino
+(`treinamento`) com a marca `batalhas.arena`, criada já ativa pelo próprio
+jogador — `mestre_id` é ele, e ele a conduz pela `ConduzirBatalhaView`, que no
+modo arena esconde as ferramentas do Mestre, nasce sem cortina e passa a vez de
+quem fica sem ação. Os escolhidos entram com `auto`. Todos entram em forma
+(`pjEmForma`: pools cheias, condições neutras, sem status, armadura inteira),
+pelas fichas da RPC `arena_personagens`; as notificações levam
+`meta.arena_dono` e só o dono as lê; a busca "batalha do meu PJ"
+(08-personagens) e a lista do Mestre ignoram a arena.
+(scripts/sql/arena-2026-12-01.sql)
 
 `estatisticas-batalha.jsx` (29/11/2026) é o placar do fim da luta:
 `estatisticasDaBatalha(log, participantes)` é pura e lê só o log (inclui quem

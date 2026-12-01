@@ -101,6 +101,7 @@ import './12-batalha/batalha.jsx'
 import './12-batalha/tabuleiro.jsx'
 import './12-batalha/falas-batalha.jsx'          // o grito a cada 3 rodadas (29/11/2026)
 import './12-batalha/estatisticas-batalha.jsx'   // o placar ao encerrar a batalha (29/11/2026)
+import './12-batalha/arena.jsx'                  // a Arena do jogador: usa ConduzirBatalhaView e montarSnapshots (01/12/2026)
 import './13-diario/diario.jsx'
 import './13-diario/catalogo-mundo.jsx' // Entidades e Grupos editáveis: código + banco (15/11/2026)
 import './13-diario/entidades.jsx'    // a página Entidades da Ambientação (08/11/2026)

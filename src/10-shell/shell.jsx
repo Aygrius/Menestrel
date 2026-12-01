@@ -5030,7 +5030,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const bloqueioJogador = (no) => {
     if (profile !== 'player' || !acessoJogador) return null;
     const en = lang === 'en';
-    if (no.secao === 'aventuras' && !acessoJogador.temMesa) {
+    // A Arena e a lista da Mesa (01/12/2026) fecham junto com a página da mesa.
+    if ((no.secao === 'aventuras' && !acessoJogador.temMesa) || ((no.secao === 'arena' || no.id === 'mesa_jogador') && !acessoJogador.temMesa)) {
       return acessoJogador.temPj
         ? (en ? 'None of your characters is at a table yet. Accept an invitation to join one.' : 'Nenhum personagem seu está numa mesa. Aceite um convite para entrar em uma.')
         : (en ? 'Create a character and join a table to open it.' : 'Crie um personagem e entre numa mesa para abrir.');
@@ -5301,6 +5302,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     lugares: 'ti-crown', cidades: 'ti-building', locais: 'ti-map-pin', npcs: 'ti-user', entidades: 'ti-sun', grupos: 'ti-flag', mapa: 'ti-map', forum: 'ti-messages', memorias: 'ti-feather',
     // A Mesa do Mestre (Cena, Batalha, Loja): o glifo da Mesa do Jogador.
     mesa_mestre: 'ti-map-2',
+    // A Mesa do Jogador virou lista (01/12/2026): a página da mesa e a Arena.
+    mesa_jogador: 'ti-map-2', arena: 'ti-trophy',
     // Compêndio (15/11/2026): as listas do livro — Criaturas, Itens, Magias…
     compendio: 'ti-book',
   };
@@ -6128,6 +6131,13 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             ) : current.id === 'aventuras' ? (
               <AventurasJogador t={t} lang={lang} currentUserId={user.id} reloadToken={aventurasReloadToken}
                 mesaAtivaId={mesaAtivaId} pjAtivoId={pjAtivo ? pjAtivo.id : null} />
+            ) : current.id === 'arena' ? (
+              /* A ARENA (01/12/2026): a luta de mentira do personagem ativo
+                 contra os colegas de mesa (12-batalha/arena.jsx, carregado
+                 depois do shell — por isso pelo window). `key`: outro
+                 personagem ou outra mesa é outra arena. */
+              window.ArenaView ? <window.ArenaView lang={lang} currentUserId={user.id} historiaId={mesaAtivaId} pj={pjAtivo}
+                key={'arena:' + (mesaAtivaId || 0) + ':' + ((pjAtivo && pjAtivo.id) || 0)} /> : null
             ) : current.id === 'guia_personagem' ? (
               <GuiaPersonagem lang={lang} />
             ) : (

@@ -86,7 +86,8 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         .in('estado', ['setup', 'ativa'])
         .order('created_at', { ascending: false });
       if (cancel) return;
-      const batalhaDoJogador = (data || []).find((b) =>
+      // A Arena (01/12/2026) é do dono dela: não puxa os outros jogadores.
+      const batalhaDoJogador = (data || []).find((b) => !b.arena &&
         (b.participantes || []).some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)
       );
       setBatalhaAtiva(batalhaDoJogador || null);
@@ -108,6 +109,7 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         // exemplo) o refetch acontece: não dá pra concluir que é irrelevante,
         // e sumir com a batalha da tela importa mais que a query extra.
         const linha = (payload && (payload.new || payload.old)) || null;
+        if (linha && linha.arena) return;   // a Arena não é a batalha do jogador (01/12/2026)
         const lista = linha && linha.participantes;
         if (Array.isArray(lista)
             && !lista.some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)) return;
@@ -117,7 +119,7 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           .in('estado', ['setup', 'ativa'])
           .order('created_at', { ascending: false });
         if (cancel) return;
-        const b = (data || []).find((b2) =>
+        const b = (data || []).find((b2) => !b2.arena &&
           (b2.participantes || []).some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)
         );
         /* Snapshot ATRASADO não substitui o novo (13/09/2026). Cada evento
