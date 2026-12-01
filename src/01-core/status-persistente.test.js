@@ -189,14 +189,16 @@ describe('o cardápio do Mestre', () => {
      a ordem da lista na tela. Ver 01-core/status-desmaiado-morto.test.js. */
   it('traz os sete tipos que a batalha sabe montar', () => {
     expect(STATUS_MESTRE_TIPOS.map((t) => t.tipo)).toEqual(
-      ['veneno', 'sangramento', 'ferido', 'caido', 'distraido', 'desmaiado', 'morto']
+      // 01/12/2026: sem Sangrando (virou o Ferido), com o Silenciado.
+      ['veneno', 'ferido', 'caido', 'silenciado', 'distraido', 'desmaiado', 'morto']
     );
   });
 
   /* Caído, desmaiado e morto não têm número: não existe "dano por rodada" em
      estar inconsciente. Veneno, sangramento e ferido têm. */
-  it('caído, distraído, desmaiado e morto dispensam um valor', () => {
+  // 01/12/2026: os números são fixos (lista do usuário) — nenhum pede valor.
+  it('nenhum pede valor', () => {
     const semValor = STATUS_MESTRE_TIPOS.filter((t) => t.semValor).map((t) => t.tipo);
-    expect(semValor).toEqual(['caido', 'distraido', 'desmaiado', 'morto']);
+    expect(semValor).toEqual(STATUS_MESTRE_TIPOS.map((t) => t.tipo));
   });
 });

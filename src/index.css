@@ -8535,6 +8535,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 .batalha-estado-drop-portal .batalha-estado-drop-item.caido { color: #e8c26b; }
 .batalha-estado-drop-portal .batalha-estado-drop-item.ferido { color: #d98b5f; }
 .batalha-estado-drop-portal .batalha-estado-drop-item.distraido { color: #b9a6dc; }
+.batalha-estado-drop-portal .batalha-estado-drop-item.silenciado { color: #9fb8ff; }   /* 01/12/2026 */
 
 /* Wrapper relativo do EstadoDrop (botão + portal-anchor) */
 #root .menestrel-ui .estado-drop-wrap { position: relative; margin-left: auto; }

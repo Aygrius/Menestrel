@@ -48,35 +48,35 @@ describe('EF negativa: zz por 4 rodadas, depois acorda', () => {
     return x;
   };
 
-  it('o golpe que leva a EF abaixo de zero desmaia e conta 4 rodadas', () => {
+  it('o golpe que leva a EF abaixo de zero desmaia e conta 5 rodadas (eram 4 até 01/12/2026)', () => {
     const p = M.aplicarDanoCascata(15, pj({ eh: 0 }), {});
     expect(p.ef).toBe(-5);
     expect(p.status).toBe('desmaiado');
     const zz = p.status_temp.find((s) => s.efeito.tipo === 'desmaio_ef');
-    expect(zz.rodadas_rest).toBe(4);
+    expect(zz.rodadas_rest).toBe(5);
   });
 
-  it('segue desmaiado por 3 viradas e acorda na 4ª, com PA para agir', () => {
+  it('segue desmaiado por 4 viradas e acorda na 5ª, com PA para agir', () => {
     const caido = M.aplicarDanoCascata(15, pj({ eh: 0 }), {});
-    expect(virar(caido, 3).status).toBe('desmaiado');
-    const acordado = virar(caido, 4);
+    expect(virar(caido, 4).status).toBe('desmaiado');
+    const acordado = virar(caido, 5);
     expect(acordado.status).toBe('ativo');
     expect(acordado.ef).toBe(-5);
     expect(acordado.pa_rest).toBeGreaterThan(0);
     expect(M.temDesmaioEf(acordado)).toBe(false);
   });
 
-  it('a cura não acorda antes das 4 rodadas', () => {
+  it('a cura não acorda antes das 5 rodadas', () => {
     const caido = M.aplicarDanoCascata(15, pj({ eh: 0 }), {});
     const curado = M.statusPorPools({ ...caido, ef: 8, eh: 10 });
     expect(curado.status).toBe('desmaiado');
   });
 
   it('acordado com EF negativa: novo dano na EF derruba e conta de novo', () => {
-    const acordado = virar(M.aplicarDanoCascata(15, pj({ eh: 0 }), {}), 4);
+    const acordado = virar(M.aplicarDanoCascata(15, pj({ eh: 0 }), {}), 5);
     const outra = M.aplicarDanoCascata(2, acordado, {});
     expect(outra.status).toBe('desmaiado');
-    expect(outra.status_temp.find((s) => s.efeito.tipo === 'desmaio_ef').rodadas_rest).toBe(4);
+    expect(outra.status_temp.find((s) => s.efeito.tipo === 'desmaio_ef').rodadas_rest).toBe(5);
   });
 
   it('o Mestre tirar o zz acorda na hora', () => {

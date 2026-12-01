@@ -981,6 +981,11 @@ function iconeDoStatusCard(st) {
   if (id.startsWith('sangramento:')) return { ti: mapa.sangrando };
   if (id.startsWith('ferido:'))      return { ti: mapa.ferido };
   if (id.startsWith('veneno:'))      return { ti: mapa.envenenado };
+  // As condições de 01/12/2026: cada uma com o rosto dela.
+  if (id.startsWith('distraido:'))   return { ti: mapa.distraido };
+  if (id.startsWith('silenciado:') || tipo === 'silenciado') return { ti: mapa.silenciado };
+  if (id.startsWith('sofrendo:'))    return { ti: mapa.sofrendo };
+  if (id.startsWith('desmaio_ef:') || tipo === 'desmaio_ef') return { ti: mapa.desmaiado };
   if (tipo === 'dano_por_rodada')    return { ti: mapa.envenenado };
   if (tipo === 'sem_acoes')          return { ti: mapa.caido };
   if (mapa[id])                      return { ti: mapa[id] };

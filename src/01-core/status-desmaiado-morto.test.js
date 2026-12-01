@@ -44,8 +44,9 @@ describe('o cardápio do Mestre ganhou os dois', () => {
     expect(tipos()).toContain('morto');
   });
 
-  it('e os quatro de antes continuam', () => {
-    for (const t of ['veneno', 'sangramento', 'ferido', 'caido']) {
+  // 01/12/2026: o Sangrando virou o Ferido e entrou o Silenciado.
+  it('e os de antes continuam', () => {
+    for (const t of ['veneno', 'ferido', 'caido', 'silenciado', 'distraido']) {
       expect(tipos(), `${t} sumiu do cardápio`).toContain(t);
     }
   });
@@ -92,9 +93,10 @@ describe('statusAplicadoPeloMestre reconhece os dois', () => {
     expect(statusAplicadoPeloMestre('desmaiado', null, 1, tb).efeito.tipo).toBe('sem_acoes');
   });
 
+  // O veneno é sempre 2 de dano na EF por rodada desde 01/12/2026.
   it('e o veneno continua sendo o veneno', () => {
     const st = statusAplicadoPeloMestre('veneno', 3, 1, tb);
     expect(tipoDoStatus(st)).toBe('veneno');
-    expect(st.efeito).toEqual({ tipo: 'dano_por_rodada', valor: 3 });
+    expect(st.efeito).toEqual({ tipo: 'dano_por_rodada', valor: 2 });
   });
 });

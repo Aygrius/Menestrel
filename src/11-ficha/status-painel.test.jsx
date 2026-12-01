@@ -141,7 +141,8 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
     expect(opcoes()).toHaveLength(0);
     abrirLista();
     expect(opcoes().map((li) => li.textContent)).toEqual(
-      ['Envenenado', 'Sangrando', 'Ferido', 'Caído', 'Distraído', 'Desmaiado', 'Morto']
+      // 01/12/2026: sem Sangrando (virou o Ferido), com o Silenciado.
+      ['Envenenado', 'Ferido', 'Caído', 'Silenciado', 'Distraído', 'Desmaiado', 'Morto']
     );
   });
 
@@ -158,13 +159,13 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
     montar({ lista: [VENENO] });
     abrirLista();
     expect(opcoes().map((li) => li.getAttribute('data-status')))
-      .toEqual(['sangramento', 'ferido', 'caido', 'distraido', 'desmaiado', 'morto']);
+      .toEqual(['ferido', 'caido', 'silenciado', 'distraido', 'desmaiado', 'morto']);
   });
 
   it('e com todos aplicados o círculo some', () => {
     montar({ lista: [
       VENENO,
-      { id: 'sangramento:b', nome: 'Sangrando' },
+      { id: 'silenciado:b', nome: 'Silenciado' },
       { id: 'ferido:c', nome: 'Ferido' },
       { id: 'caido:d', nome: 'Caído' },
       { id: 'distraido:g', nome: 'Distraído' },
@@ -200,18 +201,18 @@ describe('passo 2 — o modal do prazo', () => {
     aplicar();
     expect(adicionados).toHaveLength(1);
     expect(adicionados[0].st).toMatchObject({
-      nome: 'Envenenado', efeito: { tipo: 'dano_por_rodada', valor: 1 },
+      nome: 'Envenenado', efeito: { tipo: 'dano_por_rodada', valor: 2 },   // −2 de EF (01/12/2026)
     });
     expect(adicionados[0].st.id).toMatch(/^veneno:/);
   });
 
-  it('Ferido sai com o mod_coluna negativo, como na Falha Crítica', () => {
+  it('Ferido sai com 1 de dano na EF por rodada (01/12/2026)', () => {
     const { adicionados } = montar();
     abrirLista();
     escolher('ferido');
     aplicar();
     expect(adicionados[0].st).toMatchObject({
-      nome: 'Ferido', efeito: { tipo: 'mod_coluna', valor: -1 },
+      nome: 'Ferido', efeito: { tipo: 'dano_por_rodada', valor: 1 },
     });
   });
 

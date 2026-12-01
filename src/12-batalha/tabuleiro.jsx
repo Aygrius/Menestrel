@@ -886,20 +886,22 @@ const TOKEN_TINTA = '#E8DDC6';
 function selosDoToken(p) {
   const st = Array.isArray(p && p.status_temp) ? p.status_temp.filter(Boolean) : [];
   const idTxt = (s) => (typeof s.id === 'string' ? s.id : '');
+  /* As condições da lista de 01/12/2026: Ferido (o antigo Sangrando junto) e
+     Envenenado são dano_por_rodada separados pelo prefixo do id; Distraído e
+     Silenciado pelo prefixo também. Ícones iguais aos de ICONE_STATUS. */
   const porRodada = st.filter((s) => s.efeito && s.efeito.tipo === 'dano_por_rodada');
-  const sangra = porRodada.some((s) => idTxt(s).startsWith('sangramento:'));
-  const veneno = porRodada.some((s) => !idTxt(s).startsWith('sangramento:'));
+  const ehFerida = (s) => idTxt(s).startsWith('sangramento:') || idTxt(s).startsWith('ferido:');
+  const ferido = st.some(ehFerida);
+  const veneno = porRodada.some((s) => !ehFerida(s));
   const caido = st.some((s) => s.efeito && s.efeito.tipo === 'sem_acoes');
-  // Ferido (15/09/2026): o mod_coluna que o Mestre aplica pelo menu de estado.
-  const ferido = st.some((s) => idTxt(s).startsWith('ferido:'));
-  // Distraído (29/10/2026): a EH não defende.
-  const distraido = st.some((s) => s.efeito && s.efeito.tipo === 'distraido');
+  const distraido = st.some((s) => idTxt(s).startsWith('distraido:'));
+  const silenciado = st.some((s) => s.efeito && s.efeito.tipo === 'silenciado');
   const selos = [];
-  if (veneno) selos.push({ classe: 'batalha-token-selo-veneno', nome: 'Envenenado', icone: 'ti-flask-2', cor: '#7fd66b' });
-  if (sangra) selos.push({ classe: 'batalha-token-selo-sangrando', nome: 'Sangrando', icone: 'ti-droplet', cor: '#e05a4f' });
-  if (caido) selos.push({ classe: 'batalha-token-selo-caido', nome: 'Caído', icone: 'ti-arrow-down-circle', cor: '#e8c26b' });
-  if (ferido) selos.push({ classe: 'batalha-token-selo-ferido', nome: 'Ferido', icone: 'ti-bandage', cor: '#d98b5f' });
-  if (distraido) selos.push({ classe: 'batalha-token-selo-distraido', nome: 'Distraído', icone: 'ti-mood-empty', cor: '#b9a6dc' });
+  if (veneno) selos.push({ classe: 'batalha-token-selo-veneno', nome: 'Envenenado', icone: 'ti-mood-look-down', cor: '#7fd66b' });
+  if (caido) selos.push({ classe: 'batalha-token-selo-caido', nome: 'Caído', icone: 'ti-mood-look-left', cor: '#e8c26b' });
+  if (ferido) selos.push({ classe: 'batalha-token-selo-ferido', nome: 'Ferido', icone: 'ti-mood-nervous', cor: '#d98b5f' });
+  if (distraido) selos.push({ classe: 'batalha-token-selo-distraido', nome: 'Distraído', icone: 'ti-mood-unamused', cor: '#b9a6dc' });
+  if (silenciado) selos.push({ classe: 'batalha-token-selo-silenciado', nome: 'Silenciado', icone: 'ti-mood-neutral', cor: '#9fb8ff' });
   if (p && p.evocando) selos.push({ classe: 'batalha-token-selo-evocando', nome: 'Evocando', icone: 'ti-sparkles', cor: '#9fb8ff' });
   return selos;
 }

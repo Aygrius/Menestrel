@@ -167,19 +167,17 @@ describe('modsDoGolpe — quem fura o quê', () => {
     expect(M.modsDoGolpe(vazio('z'), alvo).ignoraEh).toBe(true);
   });
 
-  /* Distraído (29/10/2026): "Combatentes distraídos não podem usar a energia
-     heroica para se defender." O status que o Mestre aplica pelo menu de
-     estado fura a EH para qualquer atacante, e o golpe vai à armadura e à EF. */
-  it('distraído no alvo: qualquer golpe pula a EH', () => {
+  /* Distraído MUDOU em 01/12/2026 (lista de condições do usuário): "causa −7
+     em todas as colunas" — e não fura mais a EH. */
+  it('distraído no alvo: −7 colunas, e a EH volta a defender', () => {
     const st = window.statusAplicadoPeloMestre('distraido', 0, 2, {});
     expect(st.id.startsWith('distraido:')).toBe(true);
     expect(st.rodadas_rest).toBe(2);
+    expect(st.efeito).toEqual({ tipo: 'mod_coluna', valor: -7 });
     const alvo = { inst_id: 'b', status_temp: [st], eh: 10, ar: 0, ef: 10, status: 'ativo' };
-    const mods = M.modsDoGolpe(vazio('a'), alvo);
-    expect(mods).toEqual({ ignoraEh: true, ignoraArmadura: false });
-    expect(M.aplicarDanoCascata(4, alvo, mods)).toMatchObject({ eh: 10, ef: 6 });
+    expect(M.modsDoGolpe(vazio('a'), alvo)).toEqual({ ignoraEh: false, ignoraArmadura: false });
+    expect(M.somaEfeitosStatus(alvo, 'mod_coluna')).toBe(-7);
   });
-
   it('ignora_armadura do atacante, também por alvo', () => {
     const atacante = comEfeito({ tipo: 'ignora_armadura', valor: true, alvo_inst_id: 'b' });
     expect(M.modsDoGolpe(atacante, vazio('b')).ignoraArmadura).toBe(true);

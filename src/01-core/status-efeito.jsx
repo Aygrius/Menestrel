@@ -55,13 +55,16 @@
    controle da ficha. `valor` é o número que o efeito carrega (dano por
    rodada, colunas de penalidade); `semValor` marca quem não tem nenhum. Os
    tipos casam com os que statusAplicadoPeloMestre (12-batalha) reconhece. */
+/* AS CONDIÇÕES DA LISTA (01/12/2026, usuário): os números são fixos —
+   Envenenado −2 EF/rodada, Ferido 1 EF/rodada, Distraído −7 colunas, Caído 1
+   rodada, Desmaiado 5 —, então nenhuma pede valor. Sangrando saiu (virou o
+   Ferido) e entrou o Silenciado. Os ícones são os mesmos de ICONE_STATUS. */
 const STATUS_MESTRE_TIPOS = [
-  { tipo: 'veneno',      chaveCopy: 'envenenado', ic: 'ti-flask-2',           emoji: '☠',  rotuloValor: { pt: 'Dano por rodada', en: 'Damage per round' } },
-  { tipo: 'sangramento', chaveCopy: 'sangrando',  ic: 'ti-droplet',           emoji: '🩸', rotuloValor: { pt: 'Dano por rodada', en: 'Damage per round' } },
-  { tipo: 'ferido',      chaveCopy: 'ferido',     ic: 'ti-bandage',           emoji: '🤕', rotuloValor: { pt: 'Colunas de penalidade', en: 'Penalty columns' } },
-  { tipo: 'caido',       chaveCopy: 'caido',      ic: 'ti-arrow-down-circle', emoji: '💫', semValor: true },
-  // 29/10/2026: não usa a Energia Heroica para se defender.
-  { tipo: 'distraido',   chaveCopy: 'distraido',  ic: 'ti-mood-empty',        emoji: '😶', semValor: true },
+  { tipo: 'veneno',      chaveCopy: 'envenenado', ic: 'ti-mood-look-down',  emoji: '☠',  semValor: true },
+  { tipo: 'ferido',      chaveCopy: 'ferido',     ic: 'ti-mood-nervous',    emoji: '😬', semValor: true },
+  { tipo: 'caido',       chaveCopy: 'caido',      ic: 'ti-mood-look-left',  emoji: '💫', semValor: true },
+  { tipo: 'silenciado',  chaveCopy: 'silenciado', ic: 'ti-mood-neutral',    emoji: '😐', semValor: true },
+  { tipo: 'distraido',   chaveCopy: 'distraido',  ic: 'ti-mood-unamused',   emoji: '😒', semValor: true },
   /* DESMAIADO E MORTO À MÃO (20/09/2026): "falta adicionar todos os status
      possíveis na ficha, para o mestre alterar."
 
@@ -74,8 +77,8 @@ const STATUS_MESTRE_TIPOS = [
      Sem valor numérico: não há "dano por rodada" em estar desmaiado. Os
      ícones são os mesmos do mapa da batalha (ICONE_STATUS), para o estado não
      ter dois desenhos. */
-  { tipo: 'desmaiado',   chaveCopy: 'statusDesmaiado', ic: 'ti-zzz',   emoji: '💤', semValor: true },
-  { tipo: 'morto',       chaveCopy: 'statusMorto',     ic: 'ti-skull', emoji: '💀', semValor: true },
+  { tipo: 'desmaiado',   chaveCopy: 'statusDesmaiado', ic: 'ti-mood-sad-2',     emoji: '💤', semValor: true },
+  { tipo: 'morto',       chaveCopy: 'statusMorto',     ic: 'ti-mood-sad-dizzy', emoji: '💀', semValor: true },
 ];
 
 /* A FÁBRICA DE STATUS (statusAplicadoPeloMestre) NÃO mora aqui.

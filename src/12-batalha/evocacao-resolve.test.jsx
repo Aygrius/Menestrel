@@ -223,33 +223,32 @@ describe('a rolagem zerada vence a mescla', () => {
   });
 });
 
-describe('caído, sangrando e evocando', () => {
-  it('caído é sem_acoes; sangrando é dano por rodada com id próprio', () => {
+/* As condições de 01/12/2026: o Sangrando virou o Ferido (1 de dano na EF por
+   rodada) e o Caído é sempre 1 rodada. */
+describe('caído, ferido e evocando', () => {
+  it('caído é sem_acoes por 1 rodada; o sangramento antigo vira Ferido', () => {
     const tb = window.tBat ? window.tBat('pt') : {};
     const caido = M.statusAplicadoPeloMestre('caido', 0, 2, tb);
     expect(caido.efeito).toEqual({ tipo: 'sem_acoes' });
-    expect(caido.rodadas_rest).toBe(2);
+    expect(caido.rodadas_rest).toBe(1);
     const sangra = M.statusAplicadoPeloMestre('sangramento', 3, 4, tb);
-    expect(sangra.id).toMatch(/^sangramento:/);
-    expect(sangra.efeito).toEqual({ tipo: 'dano_por_rodada', valor: 3 });
+    expect(sangra.id).toMatch(/^ferido:/);
+    expect(sangra.efeito).toEqual({ tipo: 'dano_por_rodada', valor: 1 });
   });
 
-  it('sangrando morde na virada como o veneno', () => {
-    const p = { ...HAALIN, status_temp: [M.statusAplicadoPeloMestre('sangramento', 3, 2, {})] };
+  it('ferido e veneno mordem na virada: 1 e 2', () => {
+    const p = { ...HAALIN, status_temp: [M.statusAplicadoPeloMestre('ferido', 0, 2, {}), M.statusAplicadoPeloMestre('veneno', 0, 2, {})] };
     expect(M.processarDanoPorRodada(p).total).toBe(3);
   });
 
-  it('selos do token: veneno, sangrando, caído e evocando separados', () => {
+  it('selos do token: veneno, caído, ferido e evocando separados', () => {
     const p = { ...HAALIN, evocando: PRONTA, status_temp: [
       M.statusAplicadoPeloMestre('veneno', 2, 2, {}),
-      M.statusAplicadoPeloMestre('sangramento', 2, 2, {}),
+      M.statusAplicadoPeloMestre('ferido', 2, 2, {}),
       M.statusAplicadoPeloMestre('caido', 0, 1, {}),
     ] };
-    expect(T.selosDoToken(p).map((s) => s.nome)).toEqual(['Envenenado', 'Sangrando', 'Caído', 'Evocando']);
-    expect(T.selosDoToken({ ...HAALIN, status_temp: [M.statusAplicadoPeloMestre('sangramento', 2, 2, {})] })
-      .map((s) => s.nome)).toEqual(['Sangrando']);
+    expect(T.selosDoToken(p).map((s) => s.nome)).toEqual(['Envenenado', 'Caído', 'Ferido', 'Evocando']);
   });
-
   it('o chip Evocando aparece para todos, com a magia e as rodadas', () => {
     const StatusTempChips = window.StatusTempChips;
     render(<div className="menestrel-ui"><StatusTempChips p={{ ...HAALIN, evocando: { ...PRONTA, rodadas_rest: 3 } }}

@@ -32,16 +32,16 @@ const entrar = (estadoAtual) => {
 const zz = (s) => (s.status_temp || []).filter((st) => st && st.efeito && st.efeito.tipo === 'desmaio_ef');
 
 describe('o PJ que entra caído', () => {
-  it('EF negativa: entra desmaiado E contando as 4 rodadas', async () => {
+  it('EF negativa: entra desmaiado E contando as 5 rodadas (eram 4 até 01/12/2026)', async () => {
     const [s] = await entrar({ vitalidade: { ef: -3 } });
     expect(s.status).toBe('desmaiado');
     expect(zz(s)).toHaveLength(1);
-    expect(zz(s)[0].rodadas_rest).toBe(4);
+    expect(zz(s)[0].rodadas_rest).toBe(5);
   });
-  it('e acorda quando as 4 rodadas acabam', async () => {
+  it('e acorda quando as 5 rodadas acabam', async () => {
     const [s] = await entrar({ vitalidade: { ef: -3 } });
     let p = s;
-    for (let i = 0; i < 4; i++) p = window.MotorBatalha.processarViradaDeRodada(p).participante;
+    for (let i = 0; i < 5; i++) p = window.MotorBatalha.processarViradaDeRodada(p).participante;
     expect(p.status).toBe('ativo');
     expect(p.desmaio_cumprido).toBe(true);
   });

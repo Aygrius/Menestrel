@@ -87,7 +87,8 @@ describe('contador de rodadas do efeito', () => {
     // 30/11/2026: o anel saiu; as rodadas são um número sob o ícone.
     const botao = document.querySelector('.batalha-card-pools-nome .batalha-efeito-botao');
     expect(botao.querySelector('svg')).toBeNull();
-    expect(botao.querySelector('i').className).toContain('ti-droplet');
+    // O antigo Sangrando usa o rosto do Ferido desde 01/12/2026.
+    expect(botao.querySelector('i').className).toContain('ti-mood-nervous');
     expect(botao.querySelector('.batalha-efeito-rodadas').textContent).toBe('3');
     expect(botao.getAttribute('data-pct')).toBe('75');
     expect(botao.getAttribute('aria-label')).toBe('Sangrando');   // só o nome (30/11/2026)
@@ -181,13 +182,14 @@ describe('card', () => {
     expect(fonte).not.toContain('icone="ti-swords" variante="primary"');
   });
 
-  it('modal Sangrando/Envenenado/Caído: sem nome, sem total, campos "Dano" e "Rodadas"', () => {
+  // 01/12/2026: os números são fixos — o modal pede só as Rodadas.
+  it('modal das condições: sem nome, sem total, só o campo "Rodadas"', () => {
     const ini = fonte.indexOf('{venenoOpen && (() => {');
     const trecho = fonte.slice(ini, fonte.indexOf('</ModalShell>', ini));
     expect(trecho).not.toContain('venenoOpen.nome');
     expect(trecho).not.toContain('<p className="batalha-modal-total"');
     expect(trecho).not.toContain('tb.danoRodada');
-    expect(trecho).toContain("isEn ? 'Damage' : 'Dano'");
+    expect(trecho).not.toContain("isEn ? 'Damage' : 'Dano'");
     expect(trecho).toContain('primeiraMaiuscula(tb.rodadas)');
   });
 });
