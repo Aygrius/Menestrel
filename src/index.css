@@ -22361,3 +22361,16 @@ html, body,
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .mn-carregando-base { animation: none; }
 }
+/* OS DOIS GRUPOS NA MESMA LINHA (01/12/2026, usuário: "No modal 'Editar
+   técnicas' grupo de armas fica inline com grupo de armaduras"): metade da
+   linha cada um, abaixo dos campos curtos. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"],
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: span 3; order: 1; }
+@media (max-width: 760px) {
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"],
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: 1 / -1; }
+}
+
+/* O EFEITO DA TÉCNICA EM ITÁLICO (01/12/2026, usuário: 'Ao clicar em
+   "Técnicas" no card direito, o campo "efeito" fica em itálico'). */
+#root .menestrel-ui .pc-corpo > .pc-efeito { font-style: italic; }

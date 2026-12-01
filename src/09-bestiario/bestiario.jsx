@@ -675,9 +675,15 @@ function atributoPorExtenso(v, en) {
   const porNome = (typeof ATRIBUTOS_LABEL !== 'undefined' && ATRIBUTOS_LABEL[String(v).trim().toLowerCase()]) || null;
   return porNome || String(v);
 }
-/* Grupo de armaduras da técnica por extenso (26/09/2026: "'L' vira
-   'Armaduras leves'"). */
-const ARMADURA_EXTENSO = { L: ['Armaduras leves', 'Light armor'], M: ['Armaduras médias', 'Medium armor'], P: ['Armaduras pesadas', 'Heavy armor'] };
+/* A SIGLA DA ARMADURA (01/12/2026, usuário: "A sigla das armaduras, assim como
+   das armas, será AL (armadura leve), AM (armadura média), AP (armadura
+   pesada)"). Só na tela: o banco segue com L/M/P, que é o que o motor lê.
+   "Livre" fica como está. */
+function siglasDeArmadura(v) {
+  if (v == null || v === '') return null;
+  return String(v).split(',').map((s) => s.trim()).filter(Boolean)
+    .map((s) => (/^[LMP]$/i.test(s) ? 'A' + s.toUpperCase() : s)).join(', ');
+}
 
 
 /* Alcance da magia abreviado (26/09/2026: "'5 quilômetros' vira '5 km'"):
@@ -687,20 +693,6 @@ function abreviarAlcance(v) {
   return String(v)
     .replace(/(\d)\s*quil[ôo]metros?\b/gi, '$1 km')
     .replace(/(\d)\s*metros?\b/gi, '$1 m');
-}
-/* "CM,CL" → "Corte Médio, Corte Leve" pelo GRUPOS_ARMAS (game-data); "L,M" →
-   "Leve, Média". "Livre" e valor desconhecido passam como vieram. */
-function siglasPorExtenso(v, tipo, en) {
-  if (v == null || v === '') return null;
-  const nomeArma = (s) => {
-    const g = Array.isArray(typeof GRUPOS_ARMAS !== 'undefined' ? GRUPOS_ARMAS : null)
-      ? GRUPOS_ARMAS.find((x) => x.sigla === s) : null;
-    return g ? ((en && g.nomeEn) || g.nome) : s;
-  };
-  return String(v).split(',').map((p) => p.trim()).filter(Boolean).map((s) => {
-    if (tipo === 'armadura') { const a = ARMADURA_EXTENSO[s.toUpperCase()]; return a ? (en ? a[1] : a[0]) : s; }
-    return nomeArma(s);
-  }).join(', ');
 }
 
 /* ── Eficácia da arma contra cada armadura (26/09/2026) ──
@@ -3139,7 +3131,7 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
-        <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasPorExtenso(t.grupo_armaduras, 'armadura', lang === 'en')} />
+        <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasDeArmadura(t.grupo_armaduras)} />
       </BestFichaLista>
     </>
   );

@@ -154,7 +154,7 @@ describe('janelas do catálogo', () => {
     expect(det.textContent).not.toMatch(/Exclusividade/);
   });
 
-  it('Técnica: grupo de armaduras por extenso; armas em sigla; sem Categoria nem Custo', async () => {
+  it('Técnica: armas e armaduras em sigla; sem Categoria nem Custo', async () => {
     const det = await abrir(window.TecnicasList, 'Carga de Lança');
     semMiniCard(det);
     const mapa = Object.fromEntries(linhas(det));
@@ -163,7 +163,7 @@ describe('janelas do catálogo', () => {
     expect(mapa['Custo']).toBeUndefined();
     // "Pode abreviar as armas 'PL, PM'" (26/09/2026).
     expect(mapa['Grupo de armas']).toBe('CM, CL');
-    expect(mapa['Grupo de armaduras']).toBe('Armaduras leves, Armaduras médias');
+    expect(mapa['Grupo de armaduras']).toBe('AL, AM');   // sigla, como as armas (01/12/2026)
     // A permissão saiu das técnicas (22/10/2026), como das magias.
     expect(det.textContent).not.toMatch(/Exclusividade/);
   });

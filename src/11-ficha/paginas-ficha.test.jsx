@@ -136,9 +136,12 @@ describe('Técnicas: casas e painel, sem leque', () => {
     const linhas = Object.fromEntries([...document.querySelectorAll('.mn-janela-linha')]
       .map((l) => [l.querySelector('dt').textContent, l.querySelector('dd').textContent]));
     expect(linhas['Grupo de armas']).toBe('Livre');
-    expect(linhas['Grupo de armaduras']).toBe('Armaduras leves, Armaduras médias');
+    expect(linhas['Grupo de armaduras']).toBe('AL, AM');   // sigla (01/12/2026)
     expect(linhas['Custo']).toBeUndefined();
     expect(linhas['Categoria']).toBeUndefined();
+    // Só o Total, sem o Nível (01/12/2026).
+    expect(linhas['Total']).toBe('7');
+    expect(linhas['Nível']).toBeUndefined();
   });
 });
 
