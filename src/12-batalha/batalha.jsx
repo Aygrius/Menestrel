@@ -3864,6 +3864,8 @@ const ICONE_STATUS = {
   ferido:     'ti-bandage',
   // 29/10/2026: "Distraído" — não usa a Energia Heroica para se defender.
   distraido:  'ti-mood-empty',
+  // 01/12/2026: "Sofrendo" — o golpe chegou à EF; −5 colunas por 5 rodadas.
+  sofrendo:   'ti-mood-sad',
 };
 const iconeStatus = (k) => ICONE_STATUS[k] || ICONE_STATUS.ativo;
 /* O card de personagem (08-personagens) também desenha status, e tem que usar
@@ -3936,6 +3938,31 @@ function statusAplicadoPeloMestre(tipo, valor, rodadas, tb) {
     efeito: { tipo: 'dano_por_rodada', valor: v } };
 }
 if (typeof window !== 'undefined') window.statusAplicadoPeloMestre = statusAplicadoPeloMestre;
+
+/* ── SOFRENDO (01/12/2026) ─────────────────────────────────────────────
+   "Adicione a condição 'Sofrendo', todo golpe que atinja a energia física
+   causa essa condição. A condição diminui 5 colunas em todas as ações por 5
+   rodadas. As rodadas não se somam, mas a cada novo ataque o tempo volta a ser
+   5 rodadas restantes." (usuário)
+
+   É o mesmo mod_coluna do Ferido — sai de TODAS as ações. Um Sofrendo só por
+   combatente: o golpe novo tira o anterior e põe um cheio (5 rodadas), então
+   nem as colunas nem as rodadas se acumulam. Quem chama decide o que é golpe
+   (aplicarGolpeEmAlvo e o golpe da Falha Crítica em si mesmo); o veneno e o
+   sangramento da virada não são golpe e não renovam. Puro. */
+const SOFRENDO_RODADAS = 5;
+const SOFRENDO_COLUNAS = 5;
+function comSofrendo(p) {
+  if (!p || p.status === 'morto') return p;
+  const resto = (Array.isArray(p.status_temp) ? p.status_temp : [])
+    .filter((s) => !(s && typeof s.id === 'string' && s.id.startsWith('sofrendo:')));
+  return { ...p, status_temp: [...resto, {
+    id: 'sofrendo:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    nome: 'Sofrendo', icone: '😣',
+    rodadas_rest: SOFRENDO_RODADAS, rodadas_total: SOFRENDO_RODADAS,
+    efeito: { tipo: 'mod_coluna', valor: -SOFRENDO_COLUNAS },
+  }] };
+}
 
 /* ── Números do card do combatente (13/09/2026) ────────────────────
    "Remova os ícones de velocidade, defesa, etc, e use os números de
@@ -4282,6 +4309,7 @@ function iconeDoEfeito(s) {
   if (id.startsWith('sangramento:')) return { ti: iconeStatus('sangrando') };
   if (id.startsWith('ferido:')) return { ti: iconeStatus('ferido') };
   if (id.startsWith('distraido:')) return { ti: iconeStatus('distraido') };
+  if (id.startsWith('sofrendo:')) return { ti: iconeStatus('sofrendo') };
   if (tipo === 'dano_por_rodada') return { ti: iconeStatus('envenenado') };
   if (tipo === 'sem_acoes') return { ti: iconeStatus('caido') };
   if (tipo === 'desmaio_ef') return { ti: iconeStatus('desmaiado') };   // o zz de 4 rodadas
@@ -6960,7 +6988,12 @@ function aplicarFalhaCritica(atacante, objDano, q) {
   let dano = 0;
   if (ef.danoTier) {
     dano = danoAutoinfligido(objDano, ef.danoTier);
-    if (dano > 0) p = aplicarDanoCascata(dano, p, true); // pula EH → AR→EF (regra confirmada)
+    if (dano > 0) {
+      const efAntes = Number(p.ef) || 0;
+      p = aplicarDanoCascata(dano, p, true); // pula EH → AR→EF (regra confirmada)
+      // O próprio golpe chegou à EF: Sofrendo (01/12/2026).
+      if ((Number(p.ef) || 0) < efAntes) p = comSofrendo(p);
+    }
   }
   // q0: "e você desmaia" — força o status mesmo que a cascata não derrube
   // (morto tem precedência: a cascata pode ter matado).
@@ -7338,6 +7371,8 @@ function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento,
         }
         // Os Botes: "se acertar a energia física do alvo" — mesma conta do dreno.
         if (naEf > 0) next[alvoIdx] = dispararAoAcertarEf(next[atorIdx], next[alvoIdx]);
+        // Sofrendo (01/12/2026): o golpe que chega à EF põe (ou renova) a condição.
+        if (naEf > 0) next[alvoIdx] = comSofrendo(next[alvoIdx]);
         // O extra na EF (Bola de Fogo, 29/11/2026): passa direto, sem EH nem armadura.
         if (Number(extraEf) > 0 && next[alvoIdx].status !== 'morto') {
           next[alvoIdx] = aplicarDanoDiretoEF(Number(extraEf), next[alvoIdx]);
@@ -18043,7 +18078,7 @@ Object.assign(window, {
     // O tempo da batalha (14/11/2026): 30 s × combatentes por rodada.
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
-    aplicarGolpeEmAlvo,
+    aplicarGolpeEmAlvo, comSofrendo,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.

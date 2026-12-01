@@ -154,7 +154,8 @@ describe('os Botes — o efeito dispara SE o golpe chegar à energia física', (
   it('golpe que a armadura segura NÃO envenena', () => {
     let arr = [comBote(NO_BANCO[1]), lutador({ ar: 10, ar_max: 10, res: 5 })];
     arr = M.aplicarGolpeEmAlvo(arr, 0, 1, 8, false);
-    expect(arr[1].status_temp).toEqual([]);
+    // O bote não foi junto; só o Sofrendo do golpe na EF (01/12/2026).
+    expect(arr[1].status_temp.filter((x) => !String(x.id).startsWith('sofrendo:'))).toEqual([]);
   });
 
   it('o bote é gasto no golpe — acertando ou não — e o bônus de ataque fica até a rodada virar', () => {
@@ -163,6 +164,7 @@ describe('os Botes — o efeito dispara SE o golpe chegar à energia física', (
     expect(M.somaEfeitosStatus(s, 'mod_ataque')).toBe(6);
     let arr = [s, lutador()];
     arr = M.aplicarGolpeEmAlvo(arr, 0, 1, 8, false);
-    expect(arr[1].status_temp).toEqual([]);
+    // O bote não foi junto; só o Sofrendo do golpe na EF (01/12/2026).
+    expect(arr[1].status_temp.filter((x) => !String(x.id).startsWith('sofrendo:'))).toEqual([]);
   });
 });
