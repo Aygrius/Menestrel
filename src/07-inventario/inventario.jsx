@@ -2748,8 +2748,13 @@ function useGridDimensions() {
       const comPainel = !!el.closest('.bau-corpo--painel');
       /* O painel do item + o vão de 20px. Sai do CSS (--bau-painel-w) para
          não haver dois números: a conta aqui e a coluna da grade lá. */
-      const painelW = parseFloat(getComputedStyle(pagina).getPropertyValue('--bau-painel-w')) || 440;
-      const livreW = pagina.clientWidth - 2 - 40 - (comPainel ? painelW + 20 : 0);
+      /* O PAINEL EM 1/4, COMO NAS OUTRAS PÁGINAS (02/12/2026, usuário: "Na
+         página inventário, o card lateral direito terá 1/4 como nas outras
+         páginas"). A grade das páginas de lista: quatro quartos iguais, 12px
+         entre eles e 16px nas pontas; a grade de casas ocupa os três primeiros
+         (com os dois vãos), menos os 4px de recuo de cada lado dela. */
+      const quarto = (pagina.clientWidth - 2 - 32 - 36) / 4;
+      const livreW = comPainel ? 3 * quarto + 24 - 8 : pagina.clientWidth - 2 - 40;
       cols = Math.min(MAX_GRID_COLS, Math.max(3, Math.floor((livreW + vao) / PASSO)));
       const card = el.closest('.fp-card');
       const topoGrade = el.getBoundingClientRect().top - (mcMain ? mcMain.getBoundingClientRect().top : 0);

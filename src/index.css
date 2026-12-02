@@ -22641,3 +22641,28 @@ html, body,
 #root .menestrel-ui .fp-info-tab .fp-info-grid.fp-info-uma > div,
 #root .menestrel-ui .pc-lista-col,
 #root .menestrel-ui .pc-bau--lista > .pc-painel { background: transparent; }
+
+/* A LINHA ESCOLHIDA SÓ MUDA A LETRA (02/12/2026, usuário: "Ao selecionar
+   habilidade, técnica, magia, etc, eu não quero que o fundo mude de cor, apenas
+   a letra."). O ouro fica no nome e no número; o chão continua o da lista. */
+#root .menestrel-ui .pc-linha.is-sel,
+#root .menestrel-ui .pc-linha.is-sel:hover,
+#root .menestrel-ui .pc-lista-col .pc-linha.is-sel { background: none; }
+
+/* ── O INVENTÁRIO NO PADRÃO DAS PÁGINAS DE LISTA (02/12/2026) ──────────────
+   Usuário: "Na página inventário, o card lateral direito terá 1/4 como nas
+   outras páginas, e sem fundo claro." A grade de quatro quartos iguais das
+   páginas de lista (12px entre eles, 16px nas pontas): as casas nos três
+   primeiros, o cartão do item no último, no chão da página. A conta das
+   colunas de casas acompanha (useGridDimensions). */
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel:not(.pc-bau--lista) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 16px;
+}
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel:not(.pc-bau--lista) > :not(.bau-painel) { grid-column: 1 / span 3; min-width: 0; }
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel:not(.pc-bau--lista) > .bau-painel { grid-column: 4; min-width: 0; }
+#root .menestrel-ui .fp-page.is-inventario .bau-painel,
+#root .menestrel-ui .fp-page.is-inventario .bau-painel .ms-modal { background: transparent; }
+
+/* SÓ AS ESTRELAS (02/12/2026, usuário: "Remova o brilho na borda dos itens
+   mágicos, eu quero só as estrelas piscando"): o halo frio do +5 em diante saiu. */
+#root .menestrel-ui .mn-brilho { box-shadow: none; }

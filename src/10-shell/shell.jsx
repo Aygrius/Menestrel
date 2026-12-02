@@ -4843,6 +4843,31 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     try { const v = localStorage.getItem('menestrel.mesaAtivaId'); return v ? Number(v) : null; }
     catch (e) { return null; }
   });
+  /* PERSONAGENS VIRA LISTA SUSPENSA (02/12/2026, usuário: 'O menu "Personagens"
+     será uma lista suspensa para selecionar o personagem, ou seja, não teremos
+     mais a página personagens com os cards'). A lista sai do mesmo cache da
+     PersonagensList (usePersonagensData, a mesma chave do React Query), já
+     filtrada pela mesa ativa — assim ela existe antes de a página montar. */
+  const _usePjsData = (typeof window !== 'undefined' && window.usePersonagensData) || (() => ({ data: null }));
+  const { data: pjsMestreData } = _usePjsData('master', profile === 'master' ? user.id : null);
+  const pjsDoMenu = React.useMemo(() => {
+    if (profile !== 'master' || !pjsMestreData) return [];
+    const todos = pjsMestreData.personagens || [];
+    const daMesa = mesaAtivaId
+      ? todos.filter((p) => (pjsMestreData.historiaIdPorPersonagem || {})[p.id] === mesaAtivaId)
+      : todos;
+    return [...daMesa].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt'));
+  }, [profile, pjsMestreData, mesaAtivaId]);
+  /* Sem a página de cartões: em Personagens sempre há uma ficha aberta. Chegou
+     sem personagem escolhido (recarregou a página, trocou de mesa), abre o
+     primeiro da mesa. Mesa sem personagem fica no aviso de vazio de sempre. */
+  useEffect(() => {
+    if (profile !== 'master' || currentId !== 'personagens_m' || !pjsDoMenu.length) return;
+    if (pjPedido.id && pjsDoMenu.some((p) => p.id === pjPedido.id)) return;
+    abrirFichaDoPj(pjsDoMenu[0].id, 'ficha');
+  },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [profile, currentId, pjsDoMenu, pjPedido.id]);
   /* SEM MESA, SÓ O QUE NÃO DEPENDE DELA (23/10/2026): "Quando não há mesa
      selecionada, não precisa mostrar o menu cena, batalha, personagens, loja,
      jogadores." Fica a Ambientação (o catálogo do mundo abre sem mesa). */
@@ -5514,6 +5539,26 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   };
   const renderNo = (no) => {
     if (!podeMostrarFilho(no)) return null;
+    /* PERSONAGENS, A LISTA DOS PERSONAGENS DA MESA (02/12/2026): o mesmo botão
+       de lista dos destinos do topo; a lista (grupoMenu 'personagens_m') traz
+       os personagens, e escolher um abre a ficha dele. */
+    if (profile === 'master' && no.secao === 'personagens_m' && !no.filhos) {
+      const contem = currentId === 'personagens_m';
+      const aberto = grupoMenu && grupoMenu.id === 'personagens_m';
+      return (
+        <button key="personagens_m" type="button" className={'mc-navitem mc-navitem--lista' + (contem ? ' is-active' : '') + (aberto ? ' is-aberto' : '')}
+          aria-current={contem ? 'page' : undefined}
+          aria-haspopup="menu" aria-expanded={!!aberto}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setGrupoMenu((g) => (g && g.id === 'personagens_m' ? null : { id: 'personagens_m', rect }));
+          }}>
+          <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
+          <span>{rotuloDe(no)}</span>
+          <i className="ti ti-chevron-down mc-navseta" aria-hidden="true" />
+        </button>
+      );
+    }
     if (!no.filhos) return itemNav(no);
     /* GRUPO DE TRILHO (Ambientação e Mesa do Mestre, 04/11/2026): um item só, sem gaveta. O
        clique leva à primeira folha; quem troca de página é o trilho do topo
@@ -5864,7 +5909,32 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           {/* A lista do destino aberto (28/11/2026): o mesmo menu do seletor de
               mesa (.mc-ident-menu--solto), por portal, logo abaixo do botão. As
               páginas vazias para o personagem seguem esmaecidas (17/11/2026). */}
-          {grupoMenu && (() => {
+          {grupoMenu && grupoMenu.id === 'personagens_m' && (() => {
+            const r = grupoMenu.rect;
+            return ReactDOM.createPortal(
+              <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
+                aria-label={lang === 'en' ? 'Characters' : 'Personagens'}
+                style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width) }}>
+                {pjsDoMenu.length === 0 && (
+                  <span className="mc-menu-item is-inativo" role="menuitem" aria-disabled="true">
+                    <span>{lang === 'en' ? 'No characters at this table' : 'Nenhum personagem nesta mesa'}</span>
+                  </span>
+                )}
+                {pjsDoMenu.map((p) => {
+                  const atual = currentId === 'personagens_m' && pjPedido.id === p.id;
+                  return (
+                    <button key={p.id} type="button" role="menuitemradio" aria-checked={atual}
+                      className={'mc-menu-item' + (atual ? ' is-atual' : '')}
+                      onClick={() => { setGrupoMenu(null); setNavAberta(false); abrirFichaDoPj(p.id, 'ficha'); ir('personagens_m', '', true); }}>
+                      <span>{p.nome || (lang === 'en' ? 'Unnamed' : 'Sem nome')}</span>
+                    </button>
+                  );
+                })}
+              </div>,
+              document.getElementById('root') || document.body
+            );
+          })()}
+          {grupoMenu && grupoMenu.id !== 'personagens_m' && (() => {
             const grupo = nav.mesa.find((n) => n.id === grupoMenu.id);
             if (!grupo || !grupo.filhos) return null;
             const r = grupoMenu.rect;

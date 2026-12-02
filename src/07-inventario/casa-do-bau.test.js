@@ -93,8 +93,10 @@ describe('o painel do item recebe o espaço que a grade deixou', () => {
     // único dentro do cartão pode ser mais largo que a grade.
     expect(css).toMatch(/\.fp-page\.is-inventario \.bau-corpo--painel \{ grid-template-columns: max-content minmax\(var\(--bau-painel-w\), 1fr\); \}/);
   });
-  it('a conta das colunas desconta o painel LENDO o token', () => {
-    expect(inv).toMatch(/getPropertyValue\('--bau-painel-w'\)/);
+  /* O painel em 1/4 (02/12/2026): a conta das colunas usa os três quartos da
+     grade de quatro, como nas páginas de lista. */
+  it('a conta das colunas usa os três quartos da grade de quatro', () => {
+    expect(inv).toMatch(/const quarto = \(pagina\.clientWidth - 2 - 32 - 36\) \/ 4;/);
     expect(inv).not.toMatch(/comPainel \? 380 : 0/);
   });
   it('a geometria fecha: 10 casas + o painel cabem no console de 1600px', () => {
