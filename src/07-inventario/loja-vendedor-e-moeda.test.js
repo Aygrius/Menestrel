@@ -131,7 +131,8 @@ describe('a casa do item no painel da loja', () => {
   });
 
   it('e mostra a pintura do item, pelo mesmo componente da grade', () => {
-    expect(loja).toMatch(/<ItemIcone cat=\{sel\.cat\} icon=\{invItemIcon\(sel\.cat\)\} \/>/);
+    // O brilho de diamante entra pela prop (02/12/2026).
+    expect(loja).toMatch(/<ItemIcone cat=\{sel\.cat\} icon=\{invItemIcon\(sel\.cat\)\} brilho=\{[^}]*brilhoDoItem\(sel\.cat/);
     // A pintura preenche a casa, como na grade.
     expect(css).toMatch(/\.loja-painel-ic \.inv-card-arte \{\r?\n\s*width: 100%; height: 100%; object-fit: contain;/);
   });

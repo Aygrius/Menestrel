@@ -22541,3 +22541,58 @@ html, body,
 @media (max-width: 560px) {
   #root .menestrel-ui .cat-itens-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── O BRILHO DE DIAMANTE (02/12/2026) ─────────────────────────────────────
+   Usuário: "um efeito sob uma imagem quando um item é mágico, a intensidade
+   do efeito para itens +1, +3, +5, +7, +9. Um brilho parecido com diamante."
+   Camada por cima da pintura (BrilhoMagico, 07-inventario): a LÂMINA é uma
+   faixa de luz branca com franjas de prisma (azul de um lado, rosa do outro)
+   que atravessa a casa em diagonal e descansa; as FAÍSCAS são estrelas de
+   quatro pontas que acendem girando e apagam. O degrau só mexe em quatro
+   números: força da lâmina, intervalo entre passadas, tamanho das faíscas e
+   o halo frio na borda (que só aparece do +5 em diante). Sem movimento
+   pedido pelo sistema, a lâmina some e as faíscas ficam paradas, acesas. */
+#root .menestrel-ui .mn-brilho {
+  --brilho-faisca: 14%; --brilho-halo: 0;
+  /* Sem z-index: vem antes dos selos (+N, M, barra) no DOM e fica por baixo deles. */
+  position: absolute; inset: 0;
+  overflow: hidden; border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 calc(var(--inv-casa, 72px) * 0.22) rgba(190, 230, 255, var(--brilho-halo));
+}
+#root .menestrel-ui .mn-brilho--3 { --brilho-faisca: 16%; --brilho-halo: 0; }
+#root .menestrel-ui .mn-brilho--5 { --brilho-faisca: 18%; --brilho-halo: 0.16; }
+#root .menestrel-ui .mn-brilho--7 { --brilho-faisca: 20%; --brilho-halo: 0.26; }
+#root .menestrel-ui .mn-brilho--9 { --brilho-faisca: 22%; --brilho-halo: 0.38; }
+/* As casas que recebem a camada: precisam ser o contêiner dela. */
+#root .menestrel-ui .inv-card-ic:has(> .mn-brilho),
+#root .menestrel-ui .loja-painel-ic:has(> .mn-brilho) { position: relative; overflow: hidden; }
+
+/* A lâmina de luz saiu (02/12/2026, usuário: "Eu não quero o flash, apenas
+   as estrelinhas"). Ficam as faíscas e, entre elas, as miúdas. */
+
+#root .menestrel-ui .mn-brilho-faisca {
+  position: absolute; width: var(--brilho-faisca); height: auto; aspect-ratio: 1;
+  fill: #fff;
+  filter: drop-shadow(0 0 1.5px rgba(170, 225, 255, 0.95)) drop-shadow(0 0 4px rgba(220, 190, 255, 0.5));
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  animation: mn-brilho-faisca 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.56s);
+}
+/* A miúda: metade do tamanho, e o ciclo próprio para não piscar junto. */
+#root .menestrel-ui .mn-brilho-faisca--miuda {
+  width: calc(var(--brilho-faisca) * 0.5);
+  filter: drop-shadow(0 0 1px rgba(170, 225, 255, 0.95));
+  animation-duration: 2.2s;
+  animation-delay: calc(var(--i) * 0.47s);
+}
+@keyframes mn-brilho-faisca {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(45deg); }
+  36%  { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(90deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .mn-brilho-faisca { animation: none; opacity: 0.85; transform: translate(-50%, -50%) scale(0.8) rotate(45deg); }
+}

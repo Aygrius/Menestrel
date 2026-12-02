@@ -1116,7 +1116,7 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                           }}
                           onDoubleClick={v.abrir}
                           {...propsTip(abrirTip, fecharTip, v.nome)}>
-                          <span className="inv-card-head"><span className="inv-card-ic"><ItemIcone cat={v.cat} icon={invItemIcon(v.cat)} /></span></span>
+                          <span className="inv-card-head"><span className="inv-card-ic"><ItemIcone cat={v.cat} icon={invItemIcon(v.cat)} brilho={window.brilhoDoItem ? window.brilhoDoItem(v.cat, v.anuncio && v.anuncio.item) : 0} /></span></span>
                           {v.tipo === 'anuncio' && <span className="loja-casa-tag" aria-hidden="true"><i className="ti ti-tag" /></span>}
                         </button>
                       );
@@ -1148,7 +1148,7 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                               ela se ajusta) e o mesmo conteúdo, pelo mesmo
                               ItemIcone. */}
                           <span className={'loja-painel-ic' + (window.itemEhMagico(sel.cat, sel.anuncio && sel.anuncio.item) ? ' is-magico' : '')}>
-                            <ItemIcone cat={sel.cat} icon={invItemIcon(sel.cat)} />
+                            <ItemIcone cat={sel.cat} icon={invItemIcon(sel.cat)} brilho={window.brilhoDoItem ? window.brilhoDoItem(sel.cat, sel.anuncio && sel.anuncio.item) : 0} />
                           </span>
                           <div>
                             <h3 className="loja-painel-nome">{sel.nome}</h3>

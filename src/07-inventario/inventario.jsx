@@ -2644,11 +2644,66 @@ const LINHAS_BAU = 8;
 /* O ÍCONE DO ITEM (23/10/2026): a pintura do equipamento quando o item tem
    uma (window.arteDoItem, 11-ficha), o glifo do Tabler quando não. Usado no
    inventário, na loja e no estoque do Mestre. */
-function ItemIcone({ cat, icon }) {
+function ItemIcone({ cat, icon, brilho = 0 }) {
   const arte = cat && typeof window !== 'undefined' && window.arteDoItem ? window.arteDoItem(cat) : null;
-  return arte
-    ? <img className="inv-card-arte" src={arte} alt="" draggable="false" />
-    : <i className={'ti ' + icon} aria-hidden="true" />;
+  return (
+    <>
+      {arte
+        ? <img className="inv-card-arte" src={arte} alt="" draggable="false" />
+        : <i className={'ti ' + icon} aria-hidden="true" />}
+      {brilho > 0 && <BrilhoMagico nivel={brilho} />}
+    </>
+  );
+}
+
+/* O BRILHO DE DIAMANTE (02/12/2026, usuário: "Adicione no inventário, loja e
+   ficha, um efeito sob uma imagem quando um item é mágico, a intensidade do
+   efeito para itens +1, +3, +5, +7, +9. Um brilho parecido com diamante.").
+   Faíscas de quatro pontas que acendem e apagam (a lâmina de luz da 1ª
+   versão saiu no mesmo dia, a pedido). O degrau
+   (nivelDoBrilhoMagico) decide tudo: +1 é uma faísca e uma passada lenta e
+   tênue; +9 são cinco faíscas, a passada rápida e um halo frio na borda. É
+   uma camada por cima, sem clique (pointer-events: none) e muda para leitor
+   de tela — o "M" da casa já diz que a peça é mágica. */
+const BRILHO_FAISCAS = [
+  { x: 24, y: 26 }, { x: 74, y: 22 }, { x: 62, y: 70 }, { x: 28, y: 72 }, { x: 86, y: 56 },
+];
+/* As MIÚDAS (02/12/2026, usuário: "Eu não quero o flash, apenas as
+   estrelinhas. Mantenha as estrelas atuais e adicione algumas estrelas
+   menores."): a lâmina saiu; entre as faíscas grandes, estrelinhas menores,
+   também em mais número conforme o degrau. */
+const BRILHO_MIUDAS = [
+  { x: 48, y: 44 }, { x: 14, y: 50 }, { x: 44, y: 86 }, { x: 52, y: 12 },
+  { x: 88, y: 84 }, { x: 10, y: 12 },
+];
+const BRILHO_DEGRAUS = { 1: 1, 3: 2, 5: 3, 7: 4, 9: 5 };
+const BRILHO_MIUDAS_POR_DEGRAU = { 1: 2, 3: 3, 5: 4, 7: 5, 9: 6 };
+const BRILHO_ESTRELA = 'M10 0C10.7 6.3 13.7 9.3 20 10C13.7 10.7 10.7 13.7 10 20C9.3 13.7 6.3 10.7 0 10C6.3 9.3 9.3 6.3 10 0Z';
+function BrilhoMagico({ nivel }) {
+  const degrau = BRILHO_DEGRAUS[nivel] ? nivel : 1;
+  const n = BRILHO_DEGRAUS[degrau];
+  const m = BRILHO_MIUDAS_POR_DEGRAU[degrau];
+  return (
+    <span className={'mn-brilho mn-brilho--' + degrau} aria-hidden="true">
+      {BRILHO_FAISCAS.slice(0, n).map((f, i) => (
+        <svg key={'g' + i} className="mn-brilho-faisca" viewBox="0 0 20 20"
+          style={{ left: f.x + '%', top: f.y + '%', '--i': i }}>
+          <path d={BRILHO_ESTRELA} />
+        </svg>
+      ))}
+      {BRILHO_MIUDAS.slice(0, m).map((f, i) => (
+        <svg key={'m' + i} className="mn-brilho-faisca mn-brilho-faisca--miuda" viewBox="0 0 20 20"
+          style={{ left: f.x + '%', top: f.y + '%', '--i': i + 0.5 }}>
+          <path d={BRILHO_ESTRELA} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+// O degrau do brilho de uma peça (0 = sem brilho) — ver nivelDoBrilhoMagico.
+function brilhoDoItem(cat, it) {
+  const f = typeof window !== 'undefined' && window.nivelDoBrilhoMagico;
+  return typeof f === 'function' ? f(cat, it) : 0;
 }
 function useGridDimensions() {
   const [dims, setDims] = React.useState({ cols: 7, rows: 4, totalSlots: 28 });
@@ -3078,7 +3133,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
         {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
         <span className="inv-card-head">
-          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} /></span>
+          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
         </span>
         {/* Container vestido (ex.: cinto) também entra no grid — mesmo pill de "em uso". */}
         {(it.slot || it.vestido || estaAVenda(it)) && (
@@ -3129,7 +3184,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
         {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
         <span className="inv-card-head">
-          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} /></span>
+          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
         </span>
         {/* A faísca é IRMÃ de .inv-card-pills, não filha.
 
@@ -4249,7 +4304,7 @@ function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = nu
             {...propsTip(abrirTip, fecharTip, { title: nome })}>
             {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
             <span className="inv-card-head">
-              <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} /></span>
+              <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
             </span>
             {itemEhMagico(cat, it) && (
               <span className="inv-faisca" role="img" aria-label={en ? 'Magic' : 'Mágico'}>
@@ -6430,7 +6485,7 @@ Object.assign(window, {
   FaixaDaCarga,
   BauTopo, BauCargaRodape, PesoNoRodape,
   InventarioList, EquipadoBoard, VestesBoard, MoedaPills, CampoPreco, MOEDA_COR,
-  CabecalhoInvLoja, InvItemsTable, DetStat, DetalhesItemModal, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
+  CabecalhoInvLoja, InvItemsTable, DetStat, BrilhoMagico, brilhoDoItem, DetalhesItemModal, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
   guardarNoRecipiente, normalizarPilhas, assinaturaDeEstado, estadoDaPilha,
   // Leitura de livro (itens.doc_url) — o bestiário também abre por aqui.
   LeituraDocModal, urlLeituraDoc,

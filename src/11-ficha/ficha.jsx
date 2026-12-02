@@ -3846,6 +3846,8 @@ function ArreioTrilho({ regioes, porCasa, catalogoBySlug, en }) {
               onMouseEnter={(e) => abrirTip(e, balao)} onMouseLeave={fecharTip}
               onFocus={(e) => abrirTip(e, balao)} onBlur={fecharTip}>
               {!arte && <span className="inv-slot-ic"><i className={'ti ' + def.icone} aria-hidden="true" /></span>}
+              {cat && window.BrilhoMagico && window.brilhoDoItem(cat, peca) > 0
+                && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, peca)} />}
             </button>
           </div>
         );
@@ -6247,6 +6249,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             casa, por cima da silhueta esmaecida — e a legenda .fp3-nomr logo
             abaixo já diz a mesma coisa, sem tapar a pintura. Sobra no meta só
             o nome da PEÇA, e só quando ela não tem arte própria. */}
+        {/* O brilho de diamante da peça mágica (02/12/2026) — ver BrilhoMagico. */}
+        {catOk && window.BrilhoMagico && window.brilhoDoItem(cat, it) > 0
+          && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, it)} />}
         <span className="inv-slot-meta">
           {filled && !bg && <span className="inv-slot-item">{nomeLbl}</span>}
         </span>
@@ -6698,6 +6703,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           {!bg && (
             <span className="inv-slot-ic"><i className={'ti ' + (FP_REGION_ICON[regiao] || 'ti-shield-off')} aria-hidden="true" /></span>
           )}
+          {/* O brilho da peça à vista, a mesma da pintura (02/12/2026). */}
+          {cat && window.BrilhoMagico && window.brilhoDoItem(cat, primeiro) > 0
+            && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, primeiro)} />}
           {/* ── O +N TAMBÉM NA REGIÃO DE VÁRIAS CASAS (28/10/2026) ──────────
               "Na ficha dos personagens está aparecendo o '+5' na arma, escudo
               e peito, mas não está aparecendo dos demais itens." (usuário)

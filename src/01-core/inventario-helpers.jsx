@@ -602,6 +602,16 @@ function itemEhMagico(cat, it) {
   return !!(cat && cat.magico) || bonusDoItem(it) > 0;
 }
 
+/* A FORÇA DO BRILHO (02/12/2026, usuário: "um efeito sob uma imagem quando um
+   item é mágico, a intensidade do efeito para itens +1, +3, +5, +7, +9. Um
+   brilho parecido com diamante."). O degrau é o bônus da peça; a peça mágica
+   pelo catálogo, sem bônus, brilha no primeiro degrau. 0 = não brilha. Pura. */
+function nivelDoBrilhoMagico(cat, it) {
+  const b = bonusDoItem(it);
+  if (b > 0) return b;
+  return itemEhMagico(cat, it) ? 1 : 0;
+}
+
 /* ── O GRAU DA PEÇA FABRICADA (31/10/2026) ────────────────────────────────
    Usuário: "Espetacular e Absurdo +2 Defesa, Resistência, Absorção e +6 Dano.
    Muito Difícil +1 [...] e +3 Dano. Difícil o padrão. Médio −1 [...] e −3
@@ -2082,7 +2092,7 @@ Object.assign(window, {
   getSlotsState, novoInstanceId, ehContainer, capacidadeContainer,
   GRUPO_PROPRIEDADE, ehPropriedade, cidadeDaPropriedade, mesmaCidade, acessoAPropriedade,
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
-  BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,
+  BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,
   AJUSTE_POR_GRAU, ajusteDeFabrica, defesaDaPeca, nomeDaPecaFabricada,
   patchDeEstado, mesclarEstado, gravarEstadoAtual,
   LOJA_EDICAO_TTL_MS, lojaEmEdicao,
