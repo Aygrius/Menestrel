@@ -66,7 +66,8 @@ function condicaoInstantanea(chave, valor) {
 /* A lista gravada no banco (jsonb) ou digitada no editor, limpa: chave
    conhecida, valor inteiro diferente de zero, rodadas de 1 em diante; no
    máximo CONDICOES_MAX. Aceita o texto JSON também (linha antiga, cópia). */
-function normalizarCondicoes(bruto) {
+function normalizarCondicoes(bruto, max) {
+  const teto = Math.max(1, Number(max) || CONDICOES_MAX);
   let lista = bruto;
   if (typeof lista === 'string') {
     try { lista = JSON.parse(lista); } catch (e) { lista = null; }
@@ -74,7 +75,7 @@ function normalizarCondicoes(bruto) {
   if (!Array.isArray(lista)) return [];
   const out = [];
   lista.forEach((c) => {
-    if (!c || out.length >= CONDICOES_MAX || !condicaoDef(c.chave)) return;
+    if (!c || out.length >= teto || !condicaoDef(c.chave)) return;
     const v = Math.trunc(Number(c.valor));
     if (!Number.isFinite(v) || v === 0) return;
     const r = Math.trunc(Number(c.rodadas));
@@ -96,6 +97,16 @@ function condicoesDe(obj) {
   return obj.catalogo ? normalizarCondicoes(obj.catalogo.condicoes) : [];
 }
 function temCondicoes(obj) { return condicoesDe(obj).length > 0; }
+
+/* A TÉCNICA (01/12/2026, usuário: "condição 1, valor, condição 2, valor,
+   condição 3, valor" e "rodadas" na linha de cima): até TRÊS condições, e as
+   rodadas são da técnica — valem para todas. */
+const CONDICOES_MAX_TECNICA = 3;
+function condicoesDaTecnica(t) {
+  if (!t) return [];
+  const r = Math.max(1, Math.trunc(Number(t.rodadas)) || 1);
+  return normalizarCondicoes(t.condicoes, CONDICOES_MAX_TECNICA).map((c) => ({ ...c, rodadas: r }));
+}
 
 /* O dano que a magia causa pelas condições: o ti-heart negativo vira a base
    do golpe, que segue pela tabela, pela energia heroica e pela armadura como
@@ -226,17 +237,21 @@ function CondicaoIcone({ c, lang, rodadas = null, valorVisivel = true }) {
 }
 
 /* A lista de uma magia/técnica/item: os ícones com valor e as rodadas. */
-function CondicoesLista({ lista, lang }) {
-  const cs = normalizarCondicoes(lista);
+function CondicoesLista({ lista, lang, max, semRodadas = false }) {
+  const cs = normalizarCondicoes(lista, max);
   if (!cs.length) return null;
   return (
     <span className="mn-condicoes">
       {cs.map((c, i) => (
         <span key={c.chave + i} className="mn-condicoes-item">
           <CondicaoIcone c={c} lang={lang} />
+          {/* Na técnica as rodadas já têm linha própria (01/12/2026): `semRodadas`. */}
+          {!semRodadas && (
           <span className="mn-condicoes-rodadas">
-            {c.rodadas} {lang === 'en' ? (c.rodadas === 1 ? 'round' : 'rounds') : (c.rodadas === 1 ? 'rodada' : 'rodadas')}
+            {/* "1 (3 rodadas)" (01/12/2026, usuário): o valor, e as rodadas entre parênteses. */}
+            ({c.rodadas} {lang === 'en' ? (c.rodadas === 1 ? 'round' : 'rounds') : (c.rodadas === 1 ? 'rodada' : 'rodadas')})
           </span>
+          )}
         </span>
       ))}
     </span>
@@ -245,7 +260,7 @@ function CondicoesLista({ lista, lang }) {
 
 Object.assign(window, {
   CONDICOES, CONDICOES_MAX, CONDICAO_MORTO, condicaoDef, condicaoInstantanea,
-  normalizarCondicoes, condicoesDe, temCondicoes, danoDasCondicoes,
+  normalizarCondicoes, condicoesDe, temCondicoes, danoDasCondicoes, condicoesDaTecnica, CONDICOES_MAX_TECNICA,
   efeitoDaCondicao, statusDaCondicao, condicaoDoStatus, textoCondicao,
   CondicaoIcone, CondicoesLista,
 });

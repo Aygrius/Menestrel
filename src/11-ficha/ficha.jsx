@@ -7352,6 +7352,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         descricao: t.descricao, efeito: t.efeito, uso: t.uso,
         grupo_armas: t.grupo_armas, grupo_armaduras: t.grupo_armaduras, alvos: t.alvos, custo: t.custo,
         alcance: t.alcance, duracao: t.duracao, dificuldade: t.dificuldade, condicoes: t.condicoes,
+        execucao: t.execucao, rodadas: t.rodadas,
         subir: _ehRoubado('tecnica', t.key) ? null : subirDe('tecnica', t),
         roubado: _ehRoubado('tecnica', t.key) ? _textoRoubo : null,
       }))

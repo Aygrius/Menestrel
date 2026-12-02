@@ -150,3 +150,18 @@ describe('magia, técnica e item com condições', () => {
     expect(p.ef).toBe(15);
   });
 });
+
+describe('a técnica: três condições e as rodadas dela (01/12/2026)', () => {
+  /* "condição 1, valor, condição 2, valor, condição 3, valor" e "rodadas" na
+     linha de cima — as rodadas valem para as três. */
+  const T = { key: 'triplo', alcance: 'Pessoal', dificuldade: 'Médio', rodadas: 2, condicoes: [
+    { chave: 'ataque', valor: 2 }, { chave: 'defesa', valor: -1 }, { chave: 'velocidade', valor: 3, rodadas: 9 }] };
+  it('lê as três, todas com as rodadas da técnica', () => {
+    expect(window.condicoesDaTecnica(T)).toEqual([
+      { chave: 'ataque', valor: 2, rodadas: 2 }, { chave: 'defesa', valor: -1, rodadas: 2 }, { chave: 'velocidade', valor: 3, rodadas: 2 }]);
+  });
+  it('a batalha aplica as três', () => {
+    const p = M.aplicarEfeitoTecnica(lutador('A'), T, 0, {});
+    expect(conds(p).map((s) => [s.condicao, s.rodadas_rest])).toEqual([['ataque', 2], ['defesa', 2], ['velocidade', 2]]);
+  });
+});

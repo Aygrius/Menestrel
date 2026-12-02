@@ -3076,7 +3076,8 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
   return (
     <>
       <BestDescricao texto={separarItensNecessarios(m.descricao).texto} lang={lang} />
-      {niveisNaDescricao && niveis}
+      {/* Magia por campos (01/12/2026): os textos dos níveis não aparecem mais. */}
+      {niveisNaDescricao && !m.forma && niveis}
       {/* Lista por extenso (26/09/2026), no lugar da faixa de permissão. */}
       <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
         {linhasExtras}
@@ -3094,8 +3095,9 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Area' : 'Área'} valor={m.forma === 'Direta' && Number(m.area) > 0 ? m.area + (lang === 'en' ? ' m' : ' metros') : null} />
         {/* A invocação (01/12/2026): da mais fraca (nível 1) para a mais forte. */}
         <BestLinha rotulo={lang === 'en' ? 'Creature' : 'Criatura'} largo valor={m.forma === 'Invocação' ? m.criaturas_invocadas : null} />
-        {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
-        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
+        {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas —
+            na mesma linha da Área (usuário: '"condições" fica inline com "área"'). */}
+        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'}
           valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} lang={lang} /> : null} />
         {/* A linha dos LIVROS saiu (30/11/2026, usuário: "No modal de magias, ainda
             há o 'Livro da Trilha dos Exploradores'"): nenhum livro na ficha da magia. */}
@@ -3105,7 +3107,7 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
           <BestLinha rotulo={lang === 'en' ? 'Required items' : 'Itens necessários'} valor={m.itens_necessarios || separarItensNecessarios(m.descricao).itens} largo />
         )}
       </BestFichaLista>
-      {!niveisNaDescricao && niveis}
+      {!niveisNaDescricao && !m.forma && niveis}
     </>
   );
 }
@@ -3145,14 +3147,16 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         <BestLinha rotulo={lang === 'en' ? 'Use' : 'Uso'} valor={t.uso} />
         <BestLinha rotulo={lang === 'en' ? 'Difficulty' : 'Dificuldade'} valor={t.dificuldade} />
         <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(t.alcance)} />
-        {/* Sem a Duração (01/12/2026): as rodadas estão em cada condição. */}
+        {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
+        <BestLinha rotulo={lang === 'en' ? 'Execution' : 'Execução'} valor={t.execucao} />
+        <BestLinha rotulo={lang === 'en' ? 'Rounds' : 'Rodadas'} valor={t.rodadas} />
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
         <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasDeArmadura(t.grupo_armaduras)} />
         {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
         <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
-          valor={window.temCondicoes && window.temCondicoes(t) && window.CondicoesLista ? <window.CondicoesLista lista={t.condicoes} lang={lang} /> : null} />
+          valor={window.temCondicoes && window.temCondicoes(t) && window.CondicoesLista ? <window.CondicoesLista lista={window.condicoesDaTecnica(t)} max={3} semRodadas lang={lang} /> : null} />
       </BestFichaLista>
     </>
   );

@@ -4028,7 +4028,8 @@ function efeitoInstantaneoDaCondicao(p, ef) {
 function aplicarCondicoesNoParticipante(p, condicoes, opcoes) {
   const W = typeof window !== 'undefined' ? window : {};
   const o = opcoes || {};
-  const lista = W.normalizarCondicoes ? W.normalizarCondicoes(condicoes) : [];
+  // Teto 3: a técnica leva até três (01/12/2026); quem chama já limitou a lista dele.
+  const lista = W.normalizarCondicoes ? W.normalizarCondicoes(condicoes, W.CONDICOES_MAX_TECNICA || 3) : [];
   if (!p || !lista.length || p.status === 'morto') return p;
   let out = p;
   lista.forEach((c) => {
@@ -7704,7 +7705,9 @@ function aplicarEfeitoTecnica(participante, tecnica, valorTotal, opcoes) {
   const key = tecnica && tecnica.key;
   // As condições da técnica (01/12/2026): da linha do banco ou da entrada sintética do registro.
   if (temCondicoesB(tecnica)) {
-    return aplicarCondicoesNoParticipante(participante, condicoesDeB(tecnica), { fonteInstId: opcoes && opcoes.fonteInstId });
+    // Até 3, com as rodadas da técnica (01/12/2026).
+    const lista = typeof window.condicoesDaTecnica === 'function' ? window.condicoesDaTecnica(tecnica) : condicoesDeB(tecnica);
+    return aplicarCondicoesNoParticipante(participante, lista, { fonteInstId: opcoes && opcoes.fonteInstId });
   }
   const reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(key) : null;
   if (reg && reg.condicoes) {

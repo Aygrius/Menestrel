@@ -467,8 +467,9 @@ const TECNICA_EFEITO_CONDICOES = {};
 const DIFICULDADE_TECNICA = { 'médio': 'medio', 'medio': 'medio', 'difícil': 'dificil', 'dificil': 'dificil',
   'muito difícil': 'muito_dificil', 'muito dificil': 'muito_dificil', 'absurdo': 'absurdo' };
 function regDeCondicoesDaTecnica(t) {
-  const norm = (typeof window !== 'undefined' && window.normalizarCondicoes) || null;
-  const lista = norm && t ? norm(t.condicoes) : [];
+  // Até 3, com as rodadas da própria técnica (01/12/2026) — condicoesDaTecnica.
+  const daTecnica = (typeof window !== 'undefined' && window.condicoesDaTecnica) || null;
+  const lista = daTecnica && t ? daTecnica(t) : [];
   if (!lista.length) return null;
   const pessoal = /^pessoal$/i.test(String(t.alcance || '').trim());
   const negativa = lista.some((c) => c.valor < 0);

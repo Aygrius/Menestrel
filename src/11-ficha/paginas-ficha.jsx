@@ -484,13 +484,15 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
             {/* Dificuldade, Alcance e Duração (01/12/2026, pedidos do usuário). */}
             {linhaTexto(en ? 'Difficulty' : 'Dificuldade', c.t.dificuldade)}
             {linhaTexto(en ? 'Range' : 'Alcance', c.t.alcance)}
-            {/* Sem a Duração (01/12/2026): as rodadas estão em cada condição. */}
+            {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
+            {linhaTexto(en ? 'Execution' : 'Execução', c.t.execucao)}
+            {linhaTexto(en ? 'Rounds' : 'Rodadas', c.t.rodadas)}
             {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
             {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
             {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}
             {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
             {window.temCondicoes && window.temCondicoes(c.t) && window.CondicoesLista
-              && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={c.t.condicoes} lang={lang} />)}
+              && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={window.condicoesDaTecnica(c.t)} max={3} semRodadas lang={lang} />)}
           </dl>
         </div>
       )} />
@@ -558,7 +560,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
               <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={c.m.condicoes} lang={lang} /></dd></div>
             )}
           </dl>
-          {!!(c.m.niveis || []).length && (
+          {!c.m.forma && !!(c.m.niveis || []).length && (
             <dl className="mn-janela-quadro pc-niveis">
               {c.m.niveis.map((nv) => (
                 <div key={nv.n} className="mn-janela-linha is-texto">

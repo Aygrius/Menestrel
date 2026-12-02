@@ -571,29 +571,33 @@ function CatalogoEfeitos({ label, form, chave, onChange, disabled, t }) {
    se tira uma. Grava a lista (jsonb) limpa por normalizarCondicoes
    (01-core/condicoes.jsx), que descarta a linha vazia. */
 const CONDICAO_VAZIA = { chave: '', valor: -1, rodadas: 1 };
-function CatalogoCondicoes({ label, valor, onChange, disabled, lang }) {
+/* Na técnica (01/12/2026, usuário: "condição 1, valor, condição 2, valor,
+   condição 3, valor ... com larguras iguais"): `max` 3 e `semRodadas` — as
+   rodadas são o campo da técnica. Aí cada condição e cada valor é uma casa da
+   grade de seis colunas (cat-condicoes--casas). */
+function CatalogoCondicoes({ label, valor, onChange, disabled, lang, max: maxCampo, semRodadas = false }) {
   const en = lang === 'en';
   const defs = window.CONDICOES || [];
-  const max = window.CONDICOES_MAX || 2;
-  const bruto = Array.isArray(valor) ? valor : (window.normalizarCondicoes ? window.normalizarCondicoes(valor) : []);
+  const max = Number(maxCampo) || window.CONDICOES_MAX || 2;
+  const bruto = Array.isArray(valor) ? valor : (window.normalizarCondicoes ? window.normalizarCondicoes(valor, max) : []);
   const linhas = Array.from({ length: max }, (_, i) => bruto[i] || CONDICAO_VAZIA);
   const mudar = (i, parte) => onChange(linhas.map((c, k) => (k === i ? { ...c, ...parte } : c)));
   /* O valor nunca para no zero: zero é "sem condição". Quem desce do +1 cai
      no −1, e quem sobe do −1 cai no +1. */
   const semZero = (antes, depois) => (depois !== 0 ? depois : (antes > 0 ? -1 : 1));
   return (
-    <div className="catalogo-campo-full cat-condicoes">
+    <div className={'catalogo-campo-full cat-condicoes' + (semRodadas ? ' cat-condicoes--casas' : '')}>
       {/* As duas lado a lado (01/12/2026, usuário: "A condição 1 e condição 2,
           com valor e rodada, ficarão inline"); o rótulo de cada uma já diz
           qual é, e o título do grupo saiu. */}
       {linhas.map((c, i) => {
-        const outra = linhas[1 - i] && linhas[1 - i].chave;
+        const outras = new Set(linhas.filter((_, k) => k !== i).map((x) => x.chave).filter(Boolean));
         const vazia = !c.chave;
         return (
           <div key={i} className="cat-condicao-linha" data-condicao={c.chave || 'nenhuma'}>
             <SelectPill label={(en ? 'Condition ' : 'Condição ') + (i + 1)} value={c.chave} disabled={disabled}
               onChange={(v) => mudar(i, v ? { chave: v } : CONDICAO_VAZIA)}
-              options={[{ value: '', label: '—' }, ...defs.filter((d) => d.chave !== outra)
+              options={[{ value: '', label: '—' }, ...defs.filter((d) => !outras.has(d.chave))
                 .map((d) => ({ value: d.chave, label: en ? d.en : d.pt }))]} />
             <div className="cat-condicao-num">
               <span className="diario-field-label">{en ? 'Value' : 'Valor'}</span>
@@ -601,12 +605,14 @@ function CatalogoCondicoes({ label, valor, onChange, disabled, lang }) {
                 label={en ? 'Value' : 'Valor'}
                 onChange={(v) => mudar(i, { valor: semZero(Number(c.valor) || 0, v) })} />
             </div>
+            {!semRodadas && (
             <div className="cat-condicao-num">
               <span className="diario-field-label">{en ? 'Rounds' : 'Rodadas'}</span>
               <QuantidadeStepper value={Number(c.rodadas) || 1} min={1} max={99} disabled={disabled || vazia}
                 label={en ? 'Rounds' : 'Rodadas'}
                 onChange={(v) => mudar(i, { rodadas: v })} />
             </div>
+            )}
           </div>
         );
       })}
@@ -617,6 +623,7 @@ function CatalogoCondicoes({ label, valor, onChange, disabled, lang }) {
 function CatalogoCampo({ campo, label, valor, onChange, disabled, nomes, refs, t, equip, efeitos }) {
   if (campo.tipo === 'condicoes') {
     return <CatalogoCondicoes label={label} valor={valor} onChange={onChange} disabled={disabled}
+      max={campo.max} semRodadas={!!campo.semRodadas}
       lang={t && t.campoCondicoes === 'Conditions' ? 'en' : 'pt'} />;
   }
   if (campo.tipo === 'efeitos') {
@@ -1144,7 +1151,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
       const bruto = valorDoCampo(campo);
       // As condições (01/12/2026): a lista limpa, ou null quando não há nenhuma.
       if (campo.tipo === 'condicoes') {
-        const lista = window.normalizarCondicoes ? window.normalizarCondicoes(bruto) : [];
+        const lista = window.normalizarCondicoes ? window.normalizarCondicoes(bruto, campo.max) : [];
         payload[campo.col] = lista.length ? lista : null;
         return;
       }
