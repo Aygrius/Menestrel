@@ -628,7 +628,8 @@ function BestFichaLista({ titulo, colunas = 1, children }) {
   return (
     <div className="best-secao best-secao--lista">
       {titulo && <h4 className="best-secao-titulo">{titulo}</h4>}
-      <ul className={'best-lista' + (colunas === 2 ? ' best-lista--2col' : '')}>{children}</ul>
+      {/* 5 colunas (01/12/2026, magia): a mesma lista de colunas, com cinco por linha na janela. */}
+      <ul className={'best-lista' + (colunas >= 2 ? ' best-lista--2col' : '') + (colunas === 5 ? ' best-lista--5col' : '')}>{children}</ul>
     </div>
   );
 }
@@ -3079,7 +3080,7 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
       {/* Magia por campos (01/12/2026): os textos dos níveis não aparecem mais. */}
       {niveisNaDescricao && !m.forma && niveis}
       {/* Lista por extenso (26/09/2026), no lugar da faixa de permissão. */}
-      <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
+      <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={5}>   {/* 5 por linha na janela (01/12/2026, usuário) */}
         {linhasExtras}
         <BestLinha rotulo={lang === 'en' ? 'Type' : 'Tipo'} valor={m.tipo} />
         <BestLinha rotulo={lang === 'en' ? 'Class' : 'Classe'} valor={m.classe} />

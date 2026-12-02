@@ -22394,8 +22394,9 @@ html, body,
 .mn-condicao.is-negativa { color: var(--cond-negativa); }
 .mn-condicao-valor { font-weight: 600; }
 .mn-condicoes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.mn-condicoes-item { display: inline-flex; align-items: center; gap: 6px; }
-.mn-condicoes-rodadas { color: var(--tinta-3); }
+.mn-condicoes-item { display: inline-flex; align-items: center; gap: 4px; }
+/* As rodadas com a mesma tinta e o mesmo peso do texto ao lado (01/12/2026, usuário: "o (3 rodadas) de condições está diferente de (+4 por nível) de dano"). */
+.mn-condicoes-rodadas { color: inherit; font-weight: inherit; }
 
 /* Os chips da batalha e do card de personagem. */
 #root .menestrel-ui .batalha-status-chip.is-cond-positiva,
@@ -22457,3 +22458,13 @@ html, body,
   #root .menestrel-ui .cat-condicoes.cat-condicoes--casas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* A MAGIA EM CINCO COLUNAS (01/12/2026, usuário: "No modal de magia, teremos 5
+   colunas por linha") — a janela de leitura; o rótulo em cima, o valor embaixo,
+   como nas quatro colunas das outras fichas. */
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col.best-lista--5col { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col.best-lista--5col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col.best-lista--5col { grid-template-columns: minmax(0, 1fr); }
+}
