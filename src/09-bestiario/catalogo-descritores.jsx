@@ -208,9 +208,13 @@ const CATALOGO_DESCRITORES = {
       { col: 'forma', tipo: 'opcoes', rotuloKey: 'campoForma', opcoes: ['Direta', 'Indireta', 'Invocação'] },
       { col: 'elemento', tipo: 'opcoes', rotuloKey: 'campoElemento', opcoes: OPCOES_ELEMENTO_MAGIA,
         ocultoSe: (f) => !f || !f.forma },
-      { col: 'dano_base', tipo: 'numero', rotuloKey: 'campoDanoBase', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
-      { col: 'area', tipo: 'numero', rotuloKey: 'campoArea', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
-      { col: 'multiplicador', tipo: 'numero', rotuloKey: 'campoMultiplicador', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      /* Listas suspensas (02/12/2026, usuário: "Dano base (4, 8, 16, 20, 28, 32,
+         40, 44, 52, 56, 64, 68), Área (1, 2, 5, 10, 15, 20, 50, 100),
+         Multiplicador (2, 4, 6, 8, 10)"). Valor gravado fora da lista aparece
+         marcado, como em todo campo de opções. */
+      { col: 'dano_base', tipo: 'opcoes', rotuloKey: 'campoDanoBase', opcoes: [4, 8, 16, 20, 28, 32, 40, 44, 52, 56, 64, 68].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'area', tipo: 'opcoes', rotuloKey: 'campoArea', opcoes: [1, 2, 5, 10, 15, 20, 50, 100].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'multiplicador', tipo: 'opcoes', rotuloKey: 'campoMultiplicador', opcoes: [2, 4, 6, 8, 10].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'criaturas_invocadas', tipo: 'lista', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true, largura: 'meia',
         ocultoSe: (f) => !f || f.forma !== 'Invocação' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },

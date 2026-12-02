@@ -3057,7 +3057,8 @@ function textoDoDanoDireto(m, lang) {
   const base = Number(m && m.dano_base) || 0;
   if (!base) return null;
   const mult = Number(m.multiplicador) || 0;
-  return mult ? `${base} (+${mult} ${lang === 'en' ? 'per level' : 'por nível'})` : String(base);
+  // "16 (4 por nível)" (02/12/2026, usuário): sem o sinal de mais.
+  return mult ? `${base} (${mult} ${lang === 'en' ? 'per level' : 'por nível'})` : String(base);
 }
 
 function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescricao = true }) {
