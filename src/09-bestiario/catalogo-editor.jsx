@@ -84,8 +84,37 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
     <div className="catalogo-campo-full catalogo-lista catalogo-equipamento"
       data-lista={parte ? 'equipamento-' + parte : 'equipamento'}>
       <label className="diario-field-label">{label}</label>
-      <div className="catalogo-lista-caixa">
-        <div className="catalogo-lista-busca">
+      {/* A GRADE DE ITENS (02/12/2026, usuário: "Onde houver campo para inserir
+          itens, como ritual em magia, armadura em criatura, eu quero 8 campos
+          por linha, sendo 4 campos para os itens e 4 para seletores de
+          quantidade, com tamanho igual"): item e quantidade lado a lado, e a
+          busca na próxima casa livre. Só a mochila conta quantidade; arma e
+          peça vestida mostram o 1 travado, para a grade ficar igual. */}
+      <div className="cat-itens-grade">
+        {visiveis.map(({ e, i }) => {
+          const cat = porSlug && porSlug[e.slug];
+          const nome = cat ? cat.nome : e.slug;
+          const naMochila = e.slot === F.SLOT_MOCHILA;
+          const qtd = Number(e.qtd) || 1;
+          return (
+            <React.Fragment key={e.slug + ':' + e.slot + ':' + i}>
+              <span className={'catalogo-lista-chip cat-itens-nome' + (naMochila ? ' catalogo-lista-chip--mochila' : '')}
+                data-slot={e.slot} data-slug={e.slug}>
+                <span className="catalogo-lista-chip-nome">{nome}</span>
+                <button type="button" className="catalogo-lista-chip-x"
+                  aria-label={`${t.equipRemover} ${nome}`} onClick={() => tirar(i)}>
+                  <i className="ti ti-x" aria-hidden="true" />
+                </button>
+              </span>
+              <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={qtd} min={1} max={naMochila ? Infinity : 1}
+                disabled={!naMochila}
+                onChange={(nv) => mudarQtd(i, nv - qtd)}
+                propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
+                propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />
+            </React.Fragment>
+          );
+        })}
+        <div className="catalogo-lista-busca cat-itens-busca">
           <i className="ti ti-eye busca-ic" aria-hidden="true" />
           <input className="diario-input" type="text" value={busca}
             placeholder={placeholder} aria-label={`${label}: ${placeholder}`}
@@ -116,29 +145,6 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
             </ul>
           )}
         </div>
-        {visiveis.map(({ e, i }) => {
-          const cat = porSlug && porSlug[e.slug];
-          const nome = cat ? cat.nome : e.slug;
-          const naMochila = e.slot === F.SLOT_MOCHILA;
-          const qtd = Number(e.qtd) || 1;
-          return (
-            <span key={e.slug + ':' + e.slot + ':' + i} className={'catalogo-lista-chip' + (naMochila ? ' catalogo-lista-chip--mochila' : '')}
-              data-slot={e.slot} data-slug={e.slug}>
-              <span className="catalogo-lista-chip-nome">{nome}</span>
-              {/* O seletor do sistema, no tamanho do chip (22/10/2026). */}
-              {naMochila && (
-                <QuantidadeStepper className="catalogo-lista-qtd" value={qtd} min={1}
-                  onChange={(nv) => mudarQtd(i, nv - qtd)}
-                  propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
-                  propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />
-              )}
-              <button type="button" className="catalogo-lista-chip-x"
-                aria-label={`${t.equipRemover} ${nome}`} onClick={() => tirar(i)}>
-                <i className="ti ti-x" aria-hidden="true" />
-              </button>
-            </span>
-          );
-        })}
       </div>
     </div>
   );
@@ -189,8 +195,54 @@ function CatalogoLista({ campo, label, valor, onChange, disabled, nomes, t }) {
   }));
 
   return (
-    <div className="catalogo-campo-full catalogo-lista" data-lista={campo.col}>
+    <div className={'catalogo-campo-full catalogo-lista' + (comQtd ? ' catalogo-lista--grade' : '')} data-lista={campo.col}>
       <label className="diario-field-label">{label}</label>
+      {/* Com quantidade (itens do ritual), a grade de 8 casas iguais — item e
+          quantidade lado a lado, a busca na próxima casa (02/12/2026). */}
+      {comQtd && (
+        <div className="cat-itens-grade">
+          {escolhidos.map((nome, i) => {
+            const fora = nomes && nomes.length > 0 && !doCatalogo.has(listaChave(nomeBase(nome)));
+            const p = partesDoItem(nome);
+            return (
+              <React.Fragment key={nome + i}>
+                <span className={'catalogo-lista-chip cat-itens-nome' + (fora ? ' catalogo-lista-chip--fora' : '')}>
+                  {fora && <i className="ti ti-alert-circle catalogo-lista-chip-aviso" role="img" aria-label={t.listaForaCatalogo} />}
+                  <span className="catalogo-lista-chip-nome">{p.qtd != null ? p.nome : nome}</span>
+                  <button type="button" className="catalogo-lista-chip-x" disabled={disabled}
+                    aria-label={`${t.listaRemover} ${nome}`} onClick={() => remover(i)}>
+                    <i className="ti ti-x" aria-hidden="true" />
+                  </button>
+                </span>
+                {p.qtd != null ? (
+                  <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={p.qtd} min={1} disabled={disabled}
+                    onChange={(nv) => mudarQtd(i, nv - p.qtd)}
+                    propsMenos={{ 'aria-label': `Um a menos: ${p.nome}` }}
+                    propsMais={{ 'aria-label': `Um a mais: ${p.nome}` }} />
+                ) : <span className="cat-itens-qtd cat-itens-qtd--texto">—</span>}
+              </React.Fragment>
+            );
+          })}
+          <div className="catalogo-lista-busca cat-itens-busca">
+            <i className="ti ti-eye busca-ic" aria-hidden="true" />
+            <input className="diario-input" type="text" value={busca} disabled={disabled}
+              placeholder={t.listaBuscar} aria-label={`${label}: ${t.listaBuscar}`}
+              onChange={(e) => setBusca(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); if (sugestoes[0]) adicionar(sugestoes[0]); }
+                if (e.key === 'Escape') setBusca('');
+              }} />
+            {sugestoes.length > 0 && (
+              <ul className="select-pill-drop catalogo-lista-drop">
+                {sugestoes.map((n) => (
+                  <li key={n} onMouseDown={(e) => e.preventDefault()} onClick={() => adicionar(n)}>{n}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      {!comQtd && (
       <div className="catalogo-lista-caixa">
         <div className="catalogo-lista-busca">
           <i className="ti ti-eye busca-ic" aria-hidden="true" />
@@ -231,6 +283,7 @@ function CatalogoLista({ campo, label, valor, onChange, disabled, nomes, t }) {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

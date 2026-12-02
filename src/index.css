@@ -22525,3 +22525,19 @@ html, body,
   #root .menestrel-ui .fp3-retrato { height: min(50dvh, 380px); min-height: 200px; }
   #root .menestrel-ui .fp3-retrato .fp2-portrait-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 }
+/* A GRADE DE ITENS (02/12/2026, usuário: "8 campos por linha, sendo 4 campos
+   para os itens e 4 para seletores de quantidade, com tamanho igual"): itens
+   do ritual da magia e equipamento da criatura. Cada par é item e
+   quantidade; a busca entra na próxima casa de item. */
+#root .menestrel-ui .cat-itens-grade { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px 12px; align-items: center; }
+#root .menestrel-ui .cat-itens-grade > .cat-itens-nome { width: 100%; min-width: 0; justify-content: space-between; }
+#root .menestrel-ui .cat-itens-grade > .cat-itens-nome > .catalogo-lista-chip-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#root .menestrel-ui .cat-itens-grade > .cat-itens-qtd { width: 100%; min-width: 0; height: var(--campo-h); justify-content: space-between; }
+#root .menestrel-ui .cat-itens-grade > .cat-itens-qtd--texto { display: flex; align-items: center; justify-content: center; color: var(--tinta-3); }
+#root .menestrel-ui .cat-itens-grade > .cat-itens-busca { min-width: 0; flex: none; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .cat-itens-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #root .menestrel-ui .cat-itens-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

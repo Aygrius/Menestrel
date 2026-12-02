@@ -1304,14 +1304,16 @@ describe('criatura — mochila do Equipamento', () => {
     digitar('nome', 'Bandido');
     await equipar('Corda');
     const chip = () => blocoEquip('itens').querySelector('[data-slug="corda"]');
-    /* A quantidade mora no seletor do sistema (22/10/2026), não no nome. */
-    const qtd = () => chip().querySelector('.fp-pop-stepper-label').textContent;
+    /* A quantidade mora no seletor do sistema (22/10/2026), não no nome — e,
+       desde a grade de itens (02/12/2026), na casa ao lado da etiqueta. */
+    const seletor = () => chip().nextElementSibling;
+    const qtd = () => seletor().querySelector('.fp-pop-stepper-label').textContent;
     expect(chip().querySelector('.catalogo-lista-chip-nome').textContent).toBe('Corda');
     expect(qtd()).toBe('1');
-    fireEvent.click(chip().querySelector('[aria-label^="Um a mais"]'));
-    fireEvent.click(chip().querySelector('[aria-label^="Um a mais"]'));
+    fireEvent.click(seletor().querySelector('[aria-label^="Um a mais"]'));
+    fireEvent.click(seletor().querySelector('[aria-label^="Um a mais"]'));
     expect(qtd()).toBe('3');
-    fireEvent.click(chip().querySelector('[aria-label^="Um a menos"]'));
+    fireEvent.click(seletor().querySelector('[aria-label^="Um a menos"]'));
     const p = await payloadDaCriatura();
     expect(p.equipamento).toEqual([{ slug: 'corda', slot: 'mochila', qtd: 2 }]);
   });
@@ -1417,9 +1419,10 @@ describe('itens: cada grupo com os seus campos', () => {
    dropdown para selecionar quais itens do catálogo." (usuário, 26/09/2026) */
 describe('magia: itens do ritual com quantidade', () => {
   const bloco = () => document.querySelector('[data-lista="itens_necessarios"]');
+  // A quantidade na casa ao lado da etiqueta (grade de itens, 02/12/2026).
   const chips = () => [...bloco().querySelectorAll('.catalogo-lista-chip')].map((c) => [
     c.querySelector('.catalogo-lista-chip-nome').textContent,
-    (c.querySelector('.catalogo-lista-qtd-n') || { textContent: null }).textContent,
+    ((c.nextElementSibling && c.nextElementSibling.querySelector('.fp-pop-stepper-label')) || { textContent: null }).textContent,
   ]);
 
   it('abre com o que está gravado: nome e quantidade separados', () => {
@@ -1555,9 +1558,13 @@ describe('criatura — Armadura, Arma e Pertences, com a busca em cima', () => {
   });
   it('a busca vem antes das escolhidas, no Equipamento e nos Poderes', () => {
     montar({ tabela: 'criaturas', linha: { id: 9, nome: 'Orc', magia: 'Luz', equipamento: [{ slug: 'x', slot: 'arma' }] } });
-    ['equipamento-ataque', 'magia', 'tecnicas_especiais', 'habilidades'].forEach((k) => {
+    ['magia', 'tecnicas_especiais', 'habilidades'].forEach((k) => {
       const caixa = document.querySelector('[data-lista="' + k + '"] .catalogo-lista-caixa');
       expect(caixa.firstElementChild.classList.contains('catalogo-lista-busca'), k).toBe(true);
     });
+    /* No Equipamento a grade de itens (02/12/2026): a busca é a próxima casa
+       livre, depois dos pares item/quantidade. */
+    const grade = document.querySelector('[data-lista="equipamento-ataque"] .cat-itens-grade');
+    expect(grade.lastElementChild.classList.contains('catalogo-lista-busca')).toBe(true);
   });
 });
