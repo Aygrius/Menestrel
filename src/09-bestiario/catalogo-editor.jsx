@@ -918,8 +918,9 @@ const ABAS_CATALOGO = {
   /* A técnica sem abas (01/12/2026, usuário: "Não haverá abas, os campos em
      'Descrição' vão ficar junto com os demais campos, e teremos 6 campos por
      linha"): a grade de 6 colunas é o [data-tabela="tecnicas"] do index.css. */
-  habilidades: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description']],
-    mapa: { vantagem: 'descricao', desvantagem: 'descricao', descricao: 'descricao' } },
+  /* A habilidade sem abas (02/12/2026, usuário: "não teremos mais trilho,
+     descrição fica junto com geral, 7 campos inline e 'descrição' abaixo"):
+     a grade de 7 colunas é o [data-tabela="habilidades"] do index.css. */
   /* A magia sem abas (01/12/2026, usuário: "os 8 campos podem ficar inline.
      Descrição e Níveis ficam com Geral. E não teremos abas"): a grade de 8
      colunas é o [data-tabela="magias"] do index.css. */

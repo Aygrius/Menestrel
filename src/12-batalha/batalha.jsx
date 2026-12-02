@@ -990,11 +990,36 @@ function alvoDaMagiaPorCampos(m) {
   if (formaDaMagia(m) === 'Invocação' || /pessoal/i.test(String(campoDaMagia(m, 'alcance') || ''))) return 'self';
   return condicoesDeB(m).some((c) => c.valor < 0) ? 'inimigo' : 'aliado';
 }
-function danoDiretoNoNivel(m, nivel) {
-  const base = Math.max(0, Number(campoDaMagia(m, 'dano_base')) || 0);
+/* O VALOR BASE TEM SINAL (02/12/2026, usuário: "Dano base" vira "Valor base",
+   "poderá ser positivo ou negativo. Para englobar magia de cura"; "Negativo =
+   dano"). Como nas condições: −16 é dano, +16 é cura. O multiplicador soma
+   no tamanho, a cada nível da lista: −16/4 dá −16, −20, −24…; +8/2 dá 8, 10… */
+function valorDiretoNoNivel(m, nivel) {
+  const base = Math.trunc(Number(campoDaMagia(m, 'dano_base'))) || 0;
   if (!base) return 0;
   const passo = Math.max(0, NIVEIS_DA_MAGIA.indexOf(Number(nivel)));
-  return base + passo * Math.max(0, Number(campoDaMagia(m, 'multiplicador')) || 0);
+  const tamanho = Math.abs(base) + passo * Math.max(0, Number(campoDaMagia(m, 'multiplicador')) || 0);
+  return base < 0 ? -tamanho : tamanho;
+}
+// O dano do golpe: o tamanho do valor negativo (o positivo é cura, não golpe).
+function danoDiretoNoNivel(m, nivel) {
+  return Math.max(0, -valorDiretoNoNivel(m, nivel));
+}
+/* As condições da magia (02/12/2026, usuário: "Remova o campo de 'rodadas' das
+   condições, pois já temos o campo 'duração' que vale para todas"): as rodadas
+   saem da Duração — "N rodadas" é N, Instantânea é 1; duração sem rodadas
+   (Variável…) fica com o que a condição guardou, ou 1. */
+function rodadasDaDuracao(m) {
+  const d = String(campoDaMagia(m, 'duracao') || '').trim().toLowerCase();
+  const n = /(\d+)\s*rodadas?/.exec(d);
+  if (n) return Math.max(1, Number(n[1]));
+  if (/instant/.test(d)) return 1;
+  return null;
+}
+function condicoesDaMagiaB(m) {
+  const r = rodadasDaDuracao(m);
+  const lista = condicoesDeB(m);
+  return r ? lista.map((c) => ({ ...c, rodadas: r })) : lista;
 }
 function condicoesDeB(obj) { return typeof window !== 'undefined' && typeof window.condicoesDe === 'function' ? window.condicoesDe(obj) : []; }
 function danoMagiaNoNivel(magia, nivelEfetivo) {
@@ -7906,12 +7931,15 @@ function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
   if (formaDaMagia(magia) === 'Invocação') {
     const criaturas = criaturasDaInvocacao(magia);
     const pend = criaturas ? pedidoDeInvocacao({ criaturas }, magia, nivel) : null;
-    const comCond = aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), { fonteInstId: opcoes && opcoes.fonteInstId });
+    const comCond = aplicarCondicoesNoParticipante(participante, condicoesDaMagiaB(magia), { fonteInstId: opcoes && opcoes.fonteInstId });
     return pend ? { ...comCond, invocacao_pendente: pend } : comCond;
   }
   // As condições da magia, no lugar do texto (01/12/2026).
   if (magiaPorCampos(magia)) {
-    return aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), {
+    // A cura da magia direta (Valor base positivo, 02/12/2026): na EF do alvo, antes das condições.
+    const cura = formaDaMagia(magia) === 'Direta' ? valorDiretoNoNivel(magia, nivel) : 0;
+    const curado = cura > 0 ? aplicarCuraPool(participante, 'ef', cura) : participante;
+    return aplicarCondicoesNoParticipante(curado, condicoesDaMagiaB(magia), {
       fonteInstId: opcoes && opcoes.fonteInstId, pularDanoEf: !!(opcoes && opcoes.pularDanoEf) });
   }
   const key = magia && magia.key;
@@ -18244,7 +18272,7 @@ Object.assign(window, {
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
     aplicarGolpeEmAlvo, aplicarCondicoesNoParticipante, efeitoInstantaneoDaCondicao, danoMagiaNoNivel,
-    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel, criaturasDaInvocacao, alvoDaMagiaPorCampos,
+    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel, valorDiretoNoNivel, rodadasDaDuracao, condicoesDaMagiaB, criaturasDaInvocacao, alvoDaMagiaPorCampos,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.

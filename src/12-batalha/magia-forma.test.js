@@ -23,7 +23,7 @@ beforeAll(() => { M = window.MotorBatalha; expect(M.alvosNaAreaDoGolpe).toBeType
 
 const BOLA = {
   key: 'bola_de_fogo', nome: 'Bola de Fogo', forma: 'Direta', elemento: 'fogo',
-  dano_base: 12, multiplicador: 6, area: 3, alvos: 1,
+  dano_base: -12, multiplicador: 6, area: 3, alvos: 1, duracao: '2 rodadas',
   nivel_1: 'Causa 99 de dano de água.',   // o texto não manda mais
   condicoes: [{ chave: 'velocidade', valor: -2, rodadas: 2 }],
 };
@@ -93,5 +93,24 @@ describe('magia de invocação (01/12/2026)', () => {
   });
   it('sem criatura escolhida, nada é invocado', () => {
     expect(M.aplicarEfeitoMagia(lutador('A'), { ...APELO, criaturas_invocadas: '' }, 1).invocacao_pendente).toBeUndefined();
+  });
+});
+
+describe('valor base com sinal e rodadas da duração (02/12/2026)', () => {
+  /* "Dano base" vira "Valor base": negativo é dano, positivo é cura. E as
+     condições da magia não têm rodadas próprias: "já temos o campo 'duração'
+     que vale para todas as condições". */
+  it('positivo cura na EF do alvo e não vira golpe', () => {
+    const CURA = { key: 'cura_d', nome: 'Cura D', forma: 'Direta', dano_base: 8, multiplicador: 2 };
+    expect(M.danoMagiaNoNivel(CURA, 3)).toBe(0);
+    expect(M.valorDiretoNoNivel(CURA, 3)).toBe(10);
+    expect(M.aplicarEfeitoMagia(lutador('B', { ef: 5 }), CURA, 3).ef).toBe(15);
+  });
+  it('as condições duram o que a Duração diz', () => {
+    expect(M.rodadasDaDuracao({ duracao: '3 rodadas' })).toBe(3);
+    expect(M.rodadasDaDuracao({ duracao: 'Instantânea' })).toBe(1);
+    expect(M.rodadasDaDuracao({ duracao: 'Variável' })).toBeNull();
+    const p = M.aplicarEfeitoMagia(lutador('B'), { ...BOLA, duracao: '3 rodadas' }, 1);
+    expect(p.status_temp.find((s) => s.condicao === 'velocidade').rodadas_rest).toBe(3);
   });
 });

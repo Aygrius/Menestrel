@@ -22486,3 +22486,17 @@ html, body,
 @media (min-width: 761px) {
   #root .menestrel-ui .mc-content:has(> .hist > .inicio) { overflow-y: hidden; }
 }
+/* A HABILIDADE EM 7 COLUNAS, SEM ABAS (02/12/2026, usuário: "7 campos inline e
+   'descrição' abaixo"): Nome, Grupo, Ajuste, Custo, Alvo, Vantagem e
+   Desvantagem numa linha; a Descrição embaixo, na linha toda. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="habilidades"] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="habilidades"] > * { grid-column: span 1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="habilidades"] > .catalogo-campo-full { grid-column: 1 / -1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="habilidades"] .diario-field-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="habilidades"]) { max-width: 1240px; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="habilidades"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* As duas condições da magia, sem rodadas (02/12/2026): cada uma é condição e
+   valor, nas casas da grade de 8 colunas da magia. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] .cat-condicoes.cat-condicoes--casas { grid-template-columns: repeat(8, minmax(0, 1fr)); }

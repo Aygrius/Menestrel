@@ -3053,8 +3053,14 @@ function textoDosAlvos(n, lang) {
    ele sobe a cada nível — "12 (+6 por nível)". */
 const NOME_ELEMENTO = { fogo: 'Fogo', agua: 'Água', ar: 'Ar', terra: 'Terra', celestial: 'Celestial', infernal: 'Infernal' };
 function textoDoElemento(e) { return e ? (NOME_ELEMENTO[e] || e) : null; }
+/* O Valor base tem sinal (02/12/2026): negativo é dano, positivo é cura. A
+   linha se chama pelo que ele é, e o número vai sem sinal. */
+function rotuloDoValorDireto(m, lang) {
+  const cura = Number(m && m.dano_base) > 0;
+  return lang === 'en' ? (cura ? 'Healing' : 'Damage') : (cura ? 'Cura' : 'Dano');
+}
 function textoDoDanoDireto(m, lang) {
-  const base = Number(m && m.dano_base) || 0;
+  const base = Math.abs(Number(m && m.dano_base) || 0);
   if (!base) return null;
   const mult = Number(m.multiplicador) || 0;
   // "16 (4 por nível)" (02/12/2026, usuário): sem o sinal de mais.
@@ -3093,14 +3099,14 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
         <BestLinha rotulo={lang === 'en' ? 'Form' : 'Forma'} valor={m.forma} />
         <BestLinha rotulo={lang === 'en' ? 'Element' : 'Elemento'} valor={m.forma ? textoDoElemento(m.elemento) : null} />
-        <BestLinha rotulo={lang === 'en' ? 'Damage' : 'Dano'} valor={m.forma === 'Direta' ? textoDoDanoDireto(m, lang) : null} />
+        <BestLinha rotulo={rotuloDoValorDireto(m, lang)} valor={m.forma === 'Direta' ? textoDoDanoDireto(m, lang) : null} />
         <BestLinha rotulo={lang === 'en' ? 'Area' : 'Área'} valor={m.forma === 'Direta' && Number(m.area) > 0 ? m.area + (lang === 'en' ? ' m' : ' metros') : null} />
         {/* A invocação (01/12/2026): da mais fraca (nível 1) para a mais forte. */}
         <BestLinha rotulo={lang === 'en' ? 'Creature' : 'Criatura'} largo valor={m.forma === 'Invocação' ? m.criaturas_invocadas : null} />
         {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas —
             na mesma linha da Área (usuário: '"condições" fica inline com "área"'). */}
         <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'}
-          valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} lang={lang} /> : null} />
+          valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} semRodadas={!!m.forma} lang={lang} /> : null} />
         {/* A linha dos LIVROS saiu (30/11/2026, usuário: "No modal de magias, ainda
             há o 'Livro da Trilha dos Exploradores'"): nenhum livro na ficha da magia. */}
         {/* Tirado do fim da descrição — ver separarItensNecessarios. */}
@@ -4157,7 +4163,7 @@ function useAbrirDoLivro(pedido, query, setQuery, setExpandida, abrirNovo) {
   }, [query]);
 }
 
-Object.assign(window, { textoDoElemento, textoDoDanoDireto,
+Object.assign(window, { textoDoElemento, textoDoDanoDireto, rotuloDoValorDireto,
   PainelLivroCtx, LivroLayout,
   valorPorExtenso, valorEmMoedas,
   BuscaLivro, buscarNoLivro,

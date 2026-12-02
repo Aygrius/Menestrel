@@ -191,7 +191,9 @@ const CATALOGO_DESCRITORES = {
       { col: 'itens_necessarios', tipo: 'lista', rotuloKey: 'campoItensNecessarios', fonte: 'itens', quantidade: true,
         quando: { col: 'evocacao', valor: 'Ritual' } },
       // As condições da magia (01/12/2026) — ver a nota nas técnicas.
-      { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
+      /* Sem rodadas (02/12/2026, usuário: "Remova o campo de 'rodadas' das
+         condições, pois já temos o campo 'duração' que vale para todas"). */
+      { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes', semRodadas: true },
       /* A MAGIA POR CAMPOS (01/12/2026, usuário): "Magia direta é aquela que
          não se pode resistir, são magias de ataque. Magia indireta, é aquelas
          que podem ser resistidas, magias de interpretação." Na terceira linha:
@@ -212,7 +214,10 @@ const CATALOGO_DESCRITORES = {
          40, 44, 52, 56, 64, 68), Área (1, 2, 5, 10, 15, 20, 50, 100),
          Multiplicador (2, 4, 6, 8, 10)"). Valor gravado fora da lista aparece
          marcado, como em todo campo de opções. */
-      { col: 'dano_base', tipo: 'opcoes', rotuloKey: 'campoDanoBase', opcoes: [4, 8, 16, 20, 28, 32, 40, 44, 52, 56, 64, 68].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      /* VALOR BASE (02/12/2026, usuário: "Dano base" vira "Valor base", "poderá
+         ser positivo ou negativo. Para englobar magia de cura"; "Negativo =
+         dano"). A coluna segue dano_base. */
+      { col: 'dano_base', tipo: 'opcoes', rotuloKey: 'campoDanoBase', opcoes: [-68,-64,-56,-52,-44,-40,-32,-28,-20,-16,-8,-4,4,8,16,20,28,32,40,44,52,56,64,68].map((n) => ({ value: n, label: n > 0 ? '+' + n : '−' + Math.abs(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'area', tipo: 'opcoes', rotuloKey: 'campoArea', opcoes: [1, 2, 5, 10, 15, 20, 50, 100].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'multiplicador', tipo: 'opcoes', rotuloKey: 'campoMultiplicador', opcoes: [2, 4, 6, 8, 10].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'criaturas_invocadas', tipo: 'lista', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true, largura: 'meia',
