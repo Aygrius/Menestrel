@@ -56,6 +56,13 @@ const OPCOES_DURACAO = ['Variável', 'Instantânea', ...RODADAS_MAGIA];
 const OPCOES_ELEMENTO_MAGIA = [{ value: 'fogo', label: 'Fogo' }, { value: 'agua', label: 'Água' },
   { value: 'ar', label: 'Ar' }, { value: 'terra', label: 'Terra' },
   { value: 'celestial', label: 'Celestial' }, { value: 'infernal', label: 'Infernal' }];
+// O campo que a magia afeta (02/12/2026): as nove condições, na ordem delas.
+const OPCOES_AFETA_MAGIA = [
+  { value: 'energia_fisica', label: 'Energia física' }, { value: 'energia_heroica', label: 'Energia heroica' },
+  { value: 'karma', label: 'Karma' }, { value: 'velocidade', label: 'Velocidade' },
+  { value: 'ataque', label: 'Coluna de ataque' }, { value: 'defesa', label: 'Coluna de defesa' },
+  { value: 'acao', label: 'Ação' }, { value: 'dano', label: 'Dano' }, { value: 'atencao', label: 'Atenção' },
+];
 
 /* Raças e reinos do GAME_DATA — vantagem/desvantagem das habilidades.
    SEM AS FORMAS (26/10/2026): Vampiro e Lobisomem estão em GAME_DATA.racas
@@ -217,9 +224,18 @@ const CATALOGO_DESCRITORES = {
       /* VALOR BASE (02/12/2026, usuário: "Dano base" vira "Valor base", "poderá
          ser positivo ou negativo. Para englobar magia de cura"; "Negativo =
          dano"). A coluna segue dano_base. */
-      { col: 'dano_base', tipo: 'opcoes', rotuloKey: 'campoDanoBase', opcoes: [-68,-64,-56,-52,-44,-40,-32,-28,-20,-16,-8,-4,4,8,16,20,28,32,40,44,52,56,64,68].map((n) => ({ value: n, label: n > 0 ? '+' + n : '−' + Math.abs(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      /* Valor base, Afeta e Multiplicador também na Indireta (02/12/2026): as
+         Curas são indiretas, e sem o multiplicador a Curas Físicas 3 curava o
+         mesmo que a 1. A Área continua só da Direta. */
+      { col: 'dano_base', tipo: 'opcoes', rotuloKey: 'campoDanoBase', opcoes: [-68,-64,-56,-52,-44,-40,-32,-28,-20,-16,-8,-4,4,8,16,20,28,32,40,44,52,56,64,68].map((n) => ({ value: n, label: n > 0 ? '+' + n : '−' + Math.abs(n) })), ocultoSe: (f) => !f || (f.forma !== 'Direta' && f.forma !== 'Indireta') },
+      /* AFETA (02/12/2026, usuário: "um novo campo em magia, entre 'valor base'
+         e 'área' para dizer qual campo aquela magia vai afetar, energia física,
+         energia heroica, velocidade, etc."). As nove condições; o Valor base
+         (com o Multiplicador por nível) vai para ele. */
+      { col: 'afeta', tipo: 'opcoes', rotuloKey: 'campoAfeta', opcoes: OPCOES_AFETA_MAGIA,
+        ocultoSe: (f) => !f || (f.forma !== 'Direta' && f.forma !== 'Indireta') },
       { col: 'area', tipo: 'opcoes', rotuloKey: 'campoArea', opcoes: [1, 2, 5, 10, 15, 20, 50, 100].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
-      { col: 'multiplicador', tipo: 'opcoes', rotuloKey: 'campoMultiplicador', opcoes: [2, 4, 6, 8, 10].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'multiplicador', tipo: 'opcoes', rotuloKey: 'campoMultiplicador', opcoes: [2, 4, 6, 8, 10].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || (f.forma !== 'Direta' && f.forma !== 'Indireta') },
       { col: 'criaturas_invocadas', tipo: 'lista', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true, largura: 'meia',
         ocultoSe: (f) => !f || f.forma !== 'Invocação' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },

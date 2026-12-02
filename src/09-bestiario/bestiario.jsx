@@ -3055,9 +3055,25 @@ const NOME_ELEMENTO = { fogo: 'Fogo', agua: 'Água', ar: 'Ar', terra: 'Terra', c
 function textoDoElemento(e) { return e ? (NOME_ELEMENTO[e] || e) : null; }
 /* O Valor base tem sinal (02/12/2026): negativo é dano, positivo é cura. A
    linha se chama pelo que ele é, e o número vai sem sinal. */
+/* AFETA (02/12/2026): o Valor base vai para o campo escolhido, na Direta e na
+   Indireta. Sem Afeta gravado, é a energia física — o que o motor fazia antes
+   de o campo existir. Energia e karma: Cura/Dano; os demais: Bônus/Penalidade. */
+const AFETA_ENERGIAS = ['energia_fisica', 'energia_heroica', 'karma'];
+function temValorDaMagia(m) {
+  return !!m && (m.forma === 'Direta' || m.forma === 'Indireta') && Number(m.dano_base) !== 0 && m.dano_base != null;
+}
+function afetaDaMagiaLeitura(m) { return (m && m.afeta) || 'energia_fisica'; }
+function textoDoAfeta(m, lang) {
+  if (!temValorDaMagia(m)) return null;
+  const d = typeof window !== 'undefined' && window.condicaoDef ? window.condicaoDef(afetaDaMagiaLeitura(m)) : null;
+  return d ? (lang === 'en' ? d.en : d.pt) : null;
+}
 function rotuloDoValorDireto(m, lang) {
-  const cura = Number(m && m.dano_base) > 0;
-  return lang === 'en' ? (cura ? 'Healing' : 'Damage') : (cura ? 'Cura' : 'Dano');
+  const pos = Number(m && m.dano_base) > 0;
+  if (AFETA_ENERGIAS.includes(afetaDaMagiaLeitura(m))) {
+    return lang === 'en' ? (pos ? 'Healing' : 'Damage') : (pos ? 'Cura' : 'Dano');
+  }
+  return lang === 'en' ? (pos ? 'Bonus' : 'Penalty') : (pos ? 'Bônus' : 'Penalidade');
 }
 function textoDoDanoDireto(m, lang) {
   const base = Math.abs(Number(m && m.dano_base) || 0);
@@ -3099,7 +3115,8 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
         <BestLinha rotulo={lang === 'en' ? 'Form' : 'Forma'} valor={m.forma} />
         <BestLinha rotulo={lang === 'en' ? 'Element' : 'Elemento'} valor={m.forma ? textoDoElemento(m.elemento) : null} />
-        <BestLinha rotulo={rotuloDoValorDireto(m, lang)} valor={m.forma === 'Direta' ? textoDoDanoDireto(m, lang) : null} />
+        <BestLinha rotulo={rotuloDoValorDireto(m, lang)} valor={temValorDaMagia(m) ? textoDoDanoDireto(m, lang) : null} />
+        <BestLinha rotulo={lang === 'en' ? 'Affects' : 'Afeta'} valor={textoDoAfeta(m, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Area' : 'Área'} valor={m.forma === 'Direta' && Number(m.area) > 0 ? m.area + (lang === 'en' ? ' m' : ' metros') : null} />
         {/* A invocação (01/12/2026): da mais fraca (nível 1) para a mais forte. */}
         <BestLinha rotulo={lang === 'en' ? 'Creature' : 'Criatura'} largo valor={m.forma === 'Invocação' ? m.criaturas_invocadas : null} />
@@ -4163,7 +4180,7 @@ function useAbrirDoLivro(pedido, query, setQuery, setExpandida, abrirNovo) {
   }, [query]);
 }
 
-Object.assign(window, { textoDoElemento, textoDoDanoDireto, rotuloDoValorDireto,
+Object.assign(window, { textoDoElemento, textoDoDanoDireto, rotuloDoValorDireto, temValorDaMagia, textoDoAfeta,
   PainelLivroCtx, LivroLayout,
   valorPorExtenso, valorEmMoedas,
   BuscaLivro, buscarNoLivro,

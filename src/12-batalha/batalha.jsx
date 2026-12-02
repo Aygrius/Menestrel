@@ -988,7 +988,7 @@ function criaturasDaInvocacao(m) {
    lança; com condição negativa, o inimigo; senão, o aliado. */
 function alvoDaMagiaPorCampos(m) {
   if (formaDaMagia(m) === 'Invocação' || /pessoal/i.test(String(campoDaMagia(m, 'alcance') || ''))) return 'self';
-  return condicoesDeB(m).some((c) => c.valor < 0) ? 'inimigo' : 'aliado';
+  return (Number(campoDaMagia(m, 'dano_base')) < 0 || condicoesDeB(m).some((c) => c.valor < 0)) ? 'inimigo' : 'aliado';
 }
 /* O VALOR BASE TEM SINAL (02/12/2026, usuário: "Dano base" vira "Valor base",
    "poderá ser positivo ou negativo. Para englobar magia de cura"; "Negativo =
@@ -1001,8 +1001,29 @@ function valorDiretoNoNivel(m, nivel) {
   const tamanho = Math.abs(base) + passo * Math.max(0, Number(campoDaMagia(m, 'multiplicador')) || 0);
   return base < 0 ? -tamanho : tamanho;
 }
+/* AFETA (02/12/2026, usuário: "um novo campo em magia [...] para dizer qual
+   campo aquela magia vai afetar, energia física, energia heroica, velocidade,
+   etc."). O Valor base vai para uma das nove condições; sem o campo gravado, a
+   energia física — o que o motor fazia antes de ele existir. */
+function afetaDaMagia(m) {
+  const a = campoDaMagia(m, 'afeta');
+  const def = typeof window !== 'undefined' && typeof window.condicaoDef === 'function' ? window.condicaoDef(a) : null;
+  return def ? a : 'energia_fisica';
+}
+/* O EFEITO PRINCIPAL: Valor base (+ Multiplicador por nível) no campo de
+   Afeta, com as rodadas da Duração — o mesmo molde de uma condição. Direta e
+   Indireta; a Invocação não tem. null = a magia não tem valor. */
+function efeitoPrincipalDaMagia(m, nivel) {
+  const forma = formaDaMagia(m);
+  if (forma !== 'Direta' && forma !== 'Indireta') return null;
+  const valor = valorDiretoNoNivel(m, nivel);
+  if (!valor) return null;
+  return { chave: afetaDaMagia(m), valor, rodadas: rodadasDaDuracao(m) || 1 };
+}
 // O dano do golpe: o tamanho do valor negativo (o positivo é cura, não golpe).
+// Só a Direta na energia física é golpe; o resto entra como condição.
 function danoDiretoNoNivel(m, nivel) {
+  if (afetaDaMagia(m) !== 'energia_fisica') return 0;
   return Math.max(0, -valorDiretoNoNivel(m, nivel));
 }
 /* As condições da magia (02/12/2026, usuário: "Remova o campo de 'rodadas' das
@@ -1226,7 +1247,13 @@ function exigeResistencia(magia) {
   // A Forma manda (01/12/2026): a direta não se resiste; a indireta, pela resistência mágica.
   const forma = formaDaMagia(magia);
   if (forma === 'Direta') return null;
-  if (forma === 'Indireta') return 'rm';
+  /* O benefício não se resiste (02/12/2026, usuário aceitou: "a resistência
+     vale só quando o valor é negativo"): a indireta pede resistência mágica
+     só com Valor base ou condição negativos — a cura no aliado entra direto. */
+  if (forma === 'Indireta') {
+    const prejudica = Number(campoDaMagia(magia, 'dano_base')) < 0 || condicoesDeB(magia).some((c) => c.valor < 0);
+    return prejudica ? 'rm' : null;
+  }
   if (forma === 'Invocação') return null;
   const txt = (magia && magia.descricao) || '';
   RE_RESIST_FRASES.lastIndex = 0;
@@ -7936,10 +7963,21 @@ function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
   }
   // As condições da magia, no lugar do texto (01/12/2026).
   if (magiaPorCampos(magia)) {
-    // A cura da magia direta (Valor base positivo, 02/12/2026): na EF do alvo, antes das condições.
-    const cura = formaDaMagia(magia) === 'Direta' ? valorDiretoNoNivel(magia, nivel) : 0;
-    const curado = cura > 0 ? aplicarCuraPool(participante, 'ef', cura) : participante;
-    return aplicarCondicoesNoParticipante(curado, condicoesDaMagiaB(magia), {
+    /* O efeito principal (Valor base no campo de Afeta, 02/12/2026). A Direta
+       na energia física segue como antes: o negativo já foi o golpe, o
+       positivo cura uma vez. Todo o resto entra na frente das condições, com
+       o mesmo motor delas (instantâneo nas energias, Duração nos demais). */
+    const principal = efeitoPrincipalDaMagia(magia, nivel);
+    let curado = participante;
+    let lista = condicoesDaMagiaB(magia);
+    if (principal) {
+      if (formaDaMagia(magia) === 'Direta' && principal.chave === 'energia_fisica') {
+        if (principal.valor > 0) curado = aplicarCuraPool(participante, 'ef', principal.valor);
+      } else {
+        lista = [principal, ...lista];
+      }
+    }
+    return aplicarCondicoesNoParticipante(curado, lista, {
       fonteInstId: opcoes && opcoes.fonteInstId, pularDanoEf: !!(opcoes && opcoes.pularDanoEf) });
   }
   const key = magia && magia.key;
@@ -18272,7 +18310,7 @@ Object.assign(window, {
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
     aplicarGolpeEmAlvo, aplicarCondicoesNoParticipante, efeitoInstantaneoDaCondicao, danoMagiaNoNivel,
-    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel, valorDiretoNoNivel, rodadasDaDuracao, condicoesDaMagiaB, criaturasDaInvocacao, alvoDaMagiaPorCampos,
+    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel, valorDiretoNoNivel, efeitoPrincipalDaMagia, afetaDaMagia, rodadasDaDuracao, condicoesDaMagiaB, criaturasDaInvocacao, alvoDaMagiaPorCampos,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.

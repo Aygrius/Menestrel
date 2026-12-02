@@ -36,8 +36,8 @@ const COLUNAS = {
     'alvos',
     // As condições (01/12/2026): até 2, jsonb.
     'condicoes',
-    // A magia por campos (01/12/2026): forma, elemento, dano base, área e multiplicador.
-    'forma', 'elemento', 'dano_base', 'area', 'multiplicador', 'criaturas_invocadas',
+    // A magia por campos (01/12/2026): forma, elemento, dano base, área e multiplicador. Afeta (02/12/2026).
+    'forma', 'elemento', 'dano_base', 'afeta', 'area', 'multiplicador', 'criaturas_invocadas',
     // Os textos dos níveis saíram do editor, mas seguem no banco.
     'nivel_1', 'nivel_3', 'nivel_5', 'nivel_7', 'nivel_9'],
   // tipo no lugar de permissao desde 22/10/2026.
