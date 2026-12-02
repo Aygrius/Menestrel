@@ -22416,15 +22416,25 @@ html, body,
 
 /* O campo Condições no editor de magia, técnica e item: uma linha por
    condição — o ícone (já na cor do sinal), qual, valor, rodadas, tirar. */
-#root .menestrel-ui .cat-condicoes { display: flex; flex-direction: column; gap: 8px; }
-#root .menestrel-ui .cat-condicao-linha { display: grid; grid-template-columns: 24px minmax(0, 1fr) 128px 128px 36px; align-items: end; gap: 12px; }
+#root .menestrel-ui .cat-condicoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+@media (max-width: 760px) { #root .menestrel-ui .cat-condicoes { grid-template-columns: minmax(0, 1fr); } }
+#root .menestrel-ui .cat-condicao-linha { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px; align-items: end; gap: 12px; }
 #root .menestrel-ui .cat-condicao-num .fp-stepper, #root .menestrel-ui .cat-condicao-num > :last-child { width: 100%; }
-#root .menestrel-ui .cat-condicao-ic { height: 40px; }
-#root .menestrel-ui .cat-condicao-ic { align-self: end; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
-#root .menestrel-ui .cat-condicao-num { display: flex; flex-direction: column; gap: 4px; }
-#root .menestrel-ui .cat-condicao-tirar { align-self: end; margin-bottom: 2px; }
-#root .menestrel-ui .cat-condicao-mais { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+#root .menestrel-ui .cat-condicao-num { display: flex; flex-direction: column; gap: 9px; }
 @media (max-width: 560px) {
-  #root .menestrel-ui .cat-condicao-linha { grid-template-columns: 24px minmax(0, 1fr) auto; }
-  #root .menestrel-ui .cat-condicao-num { grid-column: 2 / 3; }
+  #root .menestrel-ui .cat-condicao-linha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #root .menestrel-ui .cat-condicao-linha > :first-child { grid-column: 1 / -1; }
+}
+
+/* A MAGIA EM 8 COLUNAS, SEM ABAS (01/12/2026, usuário: "os 8 campos podem
+   ficar inline. Descrição e Níveis ficam com Geral. E não teremos abas"):
+   Nome, Tipo, Classe, Evocação, Alcance, Alvo, Duração e Custo numa linha; as
+   Condições, a Descrição e os cinco Níveis embaixo, cada um na linha toda. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] > * { grid-column: span 1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] > .catalogo-campo-full { grid-column: 1 / -1; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] .diario-field-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="magias"]) { max-width: 1240px; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

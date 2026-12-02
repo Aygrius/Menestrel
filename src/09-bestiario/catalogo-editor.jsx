@@ -564,58 +564,52 @@ function CatalogoEfeitos({ label, form, chave, onChange, disabled, t }) {
 
 /* ── CONDIÇÕES (01/12/2026) ────────────────────────────────────────────
    "Vamos incluir em magia, item, técnica, um campo para dizer a condição e
-   valor." (usuário) Até duas linhas: qual condição, o valor com sinal e as
-   rodadas. O ícone à esquerda já sai verde ou roxo pelo sinal — é o mesmo
-   desenho que a batalha e a ficha mostram. Grava a lista (jsonb) limpa por
-   normalizarCondicoes (01-core/condicoes.jsx). */
+   valor." (usuário) SEMPRE AS DUAS LINHAS (01/12/2026, usuário: "eu não
+   quero um botão de '+ condição', sempre teremos os botões para duas
+   condições. Não precisa mostrar o ícone ali"): qual condição, o valor com
+   sinal e as rodadas. Linha sem condição é o "—" do seletor — é assim que
+   se tira uma. Grava a lista (jsonb) limpa por normalizarCondicoes
+   (01-core/condicoes.jsx), que descarta a linha vazia. */
+const CONDICAO_VAZIA = { chave: '', valor: -1, rodadas: 1 };
 function CatalogoCondicoes({ label, valor, onChange, disabled, lang }) {
   const en = lang === 'en';
   const defs = window.CONDICOES || [];
   const max = window.CONDICOES_MAX || 2;
-  const Icone = window.CondicaoIcone;
-  const lista = Array.isArray(valor) ? valor : (window.normalizarCondicoes ? window.normalizarCondicoes(valor) : []);
-  const mudar = (i, parte) => onChange(lista.map((c, k) => (k === i ? { ...c, ...parte } : c)));
-  const tirar = (i) => onChange(lista.filter((_, k) => k !== i));
-  const usadas = new Set(lista.map((c) => c.chave));
-  const livre = defs.find((d) => !usadas.has(d.chave));
+  const bruto = Array.isArray(valor) ? valor : (window.normalizarCondicoes ? window.normalizarCondicoes(valor) : []);
+  const linhas = Array.from({ length: max }, (_, i) => bruto[i] || CONDICAO_VAZIA);
+  const mudar = (i, parte) => onChange(linhas.map((c, k) => (k === i ? { ...c, ...parte } : c)));
   /* O valor nunca para no zero: zero é "sem condição". Quem desce do +1 cai
      no −1, e quem sobe do −1 cai no +1. */
   const semZero = (antes, depois) => (depois !== 0 ? depois : (antes > 0 ? -1 : 1));
   return (
     <div className="catalogo-campo-full cat-condicoes">
-      <label className="diario-field-label">{label}</label>
-      {lista.map((c, i) => (
-        <div key={i} className="cat-condicao-linha" data-condicao={c.chave}>
-          <span className="cat-condicao-ic">{Icone ? <Icone c={c} lang={lang} valorVisivel={false} /> : null}</span>
-          {/* Os rótulos só na primeira linha: a segunda fica sob as mesmas colunas. */}
-          <SelectPill label={i === 0 ? (en ? 'Condition' : 'Condição') : undefined} value={c.chave} disabled={disabled}
-            onChange={(v) => mudar(i, { chave: v })}
-            options={defs.filter((d) => d.chave === c.chave || !usadas.has(d.chave))
-              .map((d) => ({ value: d.chave, label: en ? d.en : d.pt }))} />
-          <div className="cat-condicao-num">
-            {i === 0 && <span className="diario-field-label">{en ? 'Value' : 'Valor'}</span>}
-            <QuantidadeStepper value={Number(c.valor) || 0} min={-99} max={99} disabled={disabled}
-              label={en ? 'Value' : 'Valor'}
-              onChange={(v) => mudar(i, { valor: semZero(Number(c.valor) || 0, v) })} />
+      {/* As duas lado a lado (01/12/2026, usuário: "A condição 1 e condição 2,
+          com valor e rodada, ficarão inline"); o rótulo de cada uma já diz
+          qual é, e o título do grupo saiu. */}
+      {linhas.map((c, i) => {
+        const outra = linhas[1 - i] && linhas[1 - i].chave;
+        const vazia = !c.chave;
+        return (
+          <div key={i} className="cat-condicao-linha" data-condicao={c.chave || 'nenhuma'}>
+            <SelectPill label={(en ? 'Condition ' : 'Condição ') + (i + 1)} value={c.chave} disabled={disabled}
+              onChange={(v) => mudar(i, v ? { chave: v } : CONDICAO_VAZIA)}
+              options={[{ value: '', label: '—' }, ...defs.filter((d) => d.chave !== outra)
+                .map((d) => ({ value: d.chave, label: en ? d.en : d.pt }))]} />
+            <div className="cat-condicao-num">
+              <span className="diario-field-label">{en ? 'Value' : 'Valor'}</span>
+              <QuantidadeStepper value={Number(c.valor) || 0} min={-99} max={99} disabled={disabled || vazia}
+                label={en ? 'Value' : 'Valor'}
+                onChange={(v) => mudar(i, { valor: semZero(Number(c.valor) || 0, v) })} />
+            </div>
+            <div className="cat-condicao-num">
+              <span className="diario-field-label">{en ? 'Rounds' : 'Rodadas'}</span>
+              <QuantidadeStepper value={Number(c.rodadas) || 1} min={1} max={99} disabled={disabled || vazia}
+                label={en ? 'Rounds' : 'Rodadas'}
+                onChange={(v) => mudar(i, { rodadas: v })} />
+            </div>
           </div>
-          <div className="cat-condicao-num">
-            {i === 0 && <span className="diario-field-label">{en ? 'Rounds' : 'Rodadas'}</span>}
-            <QuantidadeStepper value={Number(c.rodadas) || 1} min={1} max={99} disabled={disabled}
-              label={en ? 'Rounds' : 'Rodadas'}
-              onChange={(v) => mudar(i, { rodadas: v })} />
-          </div>
-          <button type="button" className="btn-ghost btn-sm cat-condicao-tirar" disabled={disabled}
-            aria-label={en ? 'Remove condition' : 'Remover condição'} onClick={() => tirar(i)}>
-            <i className="ti ti-x" aria-hidden="true" />
-          </button>
-        </div>
-      ))}
-      {lista.length < max && livre && (
-        <button type="button" className="btn-ghost btn-sm cat-condicao-mais" disabled={disabled}
-          onClick={() => onChange([...lista, { chave: livre.chave, valor: -1, rodadas: 1 }])}>
-          <i className="ti ti-plus" aria-hidden="true" /> {en ? 'Condition' : 'Condição'}
-        </button>
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -919,8 +913,9 @@ const ABAS_CATALOGO = {
      linha"): a grade de 6 colunas é o [data-tabela="tecnicas"] do index.css. */
   habilidades: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description']],
     mapa: { vantagem: 'descricao', desvantagem: 'descricao', descricao: 'descricao' } },
-  magias: { abas: [['geral', 'Geral', 'General'], ['descricao', 'Descrição', 'Description'], ['niveis', 'Níveis', 'Levels']],
-    mapa: { descricao: 'descricao', nivel_1: 'niveis', nivel_3: 'niveis', nivel_5: 'niveis', nivel_7: 'niveis', nivel_9: 'niveis' } },
+  /* A magia sem abas (01/12/2026, usuário: "os 8 campos podem ficar inline.
+     Descrição e Níveis ficam com Geral. E não teremos abas"): a grade de 8
+     colunas é o [data-tabela="magias"] do index.css. */
   /* ATRIBUTOS E DESCRIÇÃO NA GERAL (29/11/2026, usuário: "No modal de
      criar/editar criatura, descrição e atributos fica na aba geral"). Ficam
      três abas; o que não está no mapa cai na primeira. */
