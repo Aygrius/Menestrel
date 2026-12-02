@@ -177,7 +177,10 @@ function InicioNovidades({ lang = 'pt' }) {
     <section className="inicio" aria-labelledby="inicio-titulo" ref={cartao}>
       {/* Só o título (15/11/2026): o convite "Escolha uma mesa no menu lateral…"
           saiu, a pedido do usuário. */}
+      {/* A marca ao lado do título (02/12/2026, usuário: "adicione nossa logo ao lado de 'novidades'"). */}
       <header className="inicio-cabeca">
+        {(typeof SeloMenestrel !== 'undefined' ? SeloMenestrel : window.SeloMenestrel)
+          && React.createElement(typeof SeloMenestrel !== 'undefined' ? SeloMenestrel : window.SeloMenestrel, { size: 40, className: 'inicio-selo' })}
         <h2 id="inicio-titulo" className="inicio-titulo">{en ? 'What is new in Menestrel' : 'Novidades do Menestrel'}</h2>
       </header>
       <ol className="inicio-lista" ref={lista}>

@@ -22474,3 +22474,15 @@ html, body,
 @media (max-width: 900px) {
   #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista--5col > .best-stat--condicoes { grid-column: 1 / -1; }
 }
+/* A PÁGINA DE NOVIDADES SEM ROLAGEM VERTICAL (02/12/2026, usuário: "impeça o
+   uso de barra de rolagem vertical"). A régua de medir (.inicio-medida) tem
+   TODAS as notícias e, mesmo invisível, esticava a página para baixo do
+   cartão — era ela que fazia a barra aparecer. O cartão recorta o que passa
+   dele; a paginação já cuida de mostrar só o que cabe. E a marca ao lado do
+   título, na altura dele. */
+#root .menestrel-ui .mc-content > .hist > .inicio { overflow: hidden; }
+#root .menestrel-ui .inicio-cabeca { display: flex; align-items: center; gap: 14px; }
+#root .menestrel-ui .inicio-selo { flex: none; width: 40px; height: 40px; }
+@media (min-width: 761px) {
+  #root .menestrel-ui .mc-content:has(> .hist > .inicio) { overflow-y: hidden; }
+}
