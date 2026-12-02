@@ -193,12 +193,18 @@ const CATALOGO_DESCRITORES = {
          "não vamos precisar mais dos textos". As colunas nivel_N seguem no
          banco para as magias que ainda não cabem em campos (invocações…).
          Ver scripts/sql/magias-forma-2026-12-01.sql. */
-      { col: 'forma', tipo: 'opcoes', rotuloKey: 'campoForma', opcoes: ['Direta', 'Indireta'] },
+      /* INVOCAÇÃO (01/12/2026, usuário): a terceira forma — Elemento e Criatura:
+         "magia nível 1 invoca a criatura mais fraca, assim por diante". As
+         criaturas do bestiário, gravadas da mais fraca para a mais forte (o
+         salvar ordena pelo estágio: `ordenarPelaFonte`). */
+      { col: 'forma', tipo: 'opcoes', rotuloKey: 'campoForma', opcoes: ['Direta', 'Indireta', 'Invocação'] },
       { col: 'elemento', tipo: 'opcoes', rotuloKey: 'campoElemento', opcoes: OPCOES_ELEMENTO_MAGIA,
         ocultoSe: (f) => !f || !f.forma },
       { col: 'dano_base', tipo: 'numero', rotuloKey: 'campoDanoBase', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'area', tipo: 'numero', rotuloKey: 'campoArea', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'multiplicador', tipo: 'numero', rotuloKey: 'campoMultiplicador', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'criaturas_invocadas', tipo: 'lista', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true, largura: 'meia',
+        ocultoSe: (f) => !f || f.forma !== 'Invocação' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },
     ],
   },

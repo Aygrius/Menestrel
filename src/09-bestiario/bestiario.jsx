@@ -3092,6 +3092,8 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Element' : 'Elemento'} valor={m.forma ? textoDoElemento(m.elemento) : null} />
         <BestLinha rotulo={lang === 'en' ? 'Damage' : 'Dano'} valor={m.forma === 'Direta' ? textoDoDanoDireto(m, lang) : null} />
         <BestLinha rotulo={lang === 'en' ? 'Area' : 'Área'} valor={m.forma === 'Direta' && Number(m.area) > 0 ? m.area + (lang === 'en' ? ' m' : ' metros') : null} />
+        {/* A invocação (01/12/2026): da mais fraca (nível 1) para a mais forte. */}
+        <BestLinha rotulo={lang === 'en' ? 'Creature' : 'Criatura'} largo valor={m.forma === 'Invocação' ? m.criaturas_invocadas : null} />
         {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
         <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
           valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} lang={lang} /> : null} />

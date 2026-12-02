@@ -37,7 +37,7 @@ const COLUNAS = {
     // As condições (01/12/2026): até 2, jsonb.
     'condicoes',
     // A magia por campos (01/12/2026): forma, elemento, dano base, área e multiplicador.
-    'forma', 'elemento', 'dano_base', 'area', 'multiplicador',
+    'forma', 'elemento', 'dano_base', 'area', 'multiplicador', 'criaturas_invocadas',
     // Os textos dos níveis saíram do editor, mas seguem no banco.
     'nivel_1', 'nivel_3', 'nivel_5', 'nivel_7', 'nivel_9'],
   // tipo no lugar de permissao desde 22/10/2026.
@@ -87,7 +87,8 @@ const TIPOS = ['texto', 'area', 'numero', 'opcoes', 'multiopcoes', 'derivado', '
   // condicoes (01/12/2026): até 2 condições — ícone, valor com sinal, rodadas (jsonb).
   'condicoes'];
 // 'itens': os itens do ritual da magia escolhem do catálogo de itens (26/09/2026).
-const FONTES_LISTA = ['tecnicas', 'habilidades', 'magias', 'itens'];
+// 'criaturas' (01/12/2026): as criaturas que a magia de invocação traz.
+const FONTES_LISTA = ['tecnicas', 'habilidades', 'magias', 'itens', 'criaturas'];
 
 describe('CATALOGO_DESCRITORES', () => {
   it('cobre exatamente as 5 tabelas', () => {

@@ -552,6 +552,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
             {c.m.forma && <div className="mn-janela-linha is-texto"><dt>{en ? 'Form' : 'Forma'}</dt><dd>{c.m.forma}</dd></div>}
             {c.m.forma && c.m.elemento && window.textoDoElemento && <div className="mn-janela-linha is-texto"><dt>{en ? 'Element' : 'Elemento'}</dt><dd>{window.textoDoElemento(c.m.elemento)}</dd></div>}
             {c.m.forma === 'Direta' && window.textoDoDanoDireto && window.textoDoDanoDireto(c.m, lang) && <div className="mn-janela-linha is-texto"><dt>{en ? 'Damage' : 'Dano'}</dt><dd>{window.textoDoDanoDireto(c.m, lang)}</dd></div>}
+            {c.m.forma === 'Invocação' && c.m.criaturas_invocadas && <div className="mn-janela-linha is-texto"><dt>{en ? 'Creature' : 'Criatura'}</dt><dd>{c.m.criaturas_invocadas}</dd></div>}
             {c.m.forma === 'Direta' && Number(c.m.area) > 0 && <div className="mn-janela-linha is-texto"><dt>{en ? 'Area' : 'Área'}</dt><dd>{c.m.area + (en ? ' m' : ' metros')}</dd></div>}
             {/* As condições (01/12/2026). */}
             {window.temCondicoes && window.temCondicoes(c.m) && window.CondicoesLista && (

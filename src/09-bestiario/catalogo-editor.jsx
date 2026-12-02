@@ -1000,7 +1000,8 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
     const fontes = [...new Set(descritor.campos.filter((c) => c.tipo === 'lista' || (c.tipo === 'opcoes' && c.fonte)).map((c) => c.fonte))];
     let cancelado = false;
     fontes.forEach((fonte) => {
-      fetchTabelaPaginada(fonte, { colunas: 'nome', ordem: ['nome'] })
+      // O bestiário vem pelo estágio (01/12/2026): é a ordem da invocação, da mais fraca à mais forte.
+      fetchTabelaPaginada(fonte, fonte === 'criaturas' ? { colunas: 'nome, estagio', ordem: ['estagio', 'nome'] } : { colunas: 'nome', ordem: ['nome'] })
         .then(({ data }) => {
           if (cancelado) return;
           setNomesPorFonte((m) => ({ ...m, [fonte]: [...new Set((data || []).map((r) => r.nome).filter(Boolean))] }));
@@ -1186,6 +1187,14 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
       // itens.magico voltou a ser gravado em 30/10/2026 (coluna comum, escolha
       // de quem cria): é `booleano` no descritor e passa pelo ramo Sim/Não
       // logo acima, nunca por aqui.
+      /* As criaturas da invocação (01/12/2026): da mais fraca para a mais forte,
+         na ordem da fonte (o bestiário pelo estágio) — "magia nível 1 invoca a
+         criatura mais fraca, assim por diante". */
+      if (campo.ordenarPelaFonte && Array.isArray(nomesPorFonte[campo.fonte])) {
+        const ordem = nomesPorFonte[campo.fonte];
+        const pos = (n) => { const i = ordem.indexOf(n); return i < 0 ? ordem.length : i; };
+        valor = listaSeparar(valor).sort((a, b) => pos(a) - pos(b)).join(', ');
+      }
       payload[campo.col] = valor;
     });
     payload.atualizado_em = new Date().toISOString();

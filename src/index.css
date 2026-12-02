@@ -22438,3 +22438,5 @@ html, body,
 @media (max-width: 900px) {
   #root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* As criaturas da invocação ocupam o resto da terceira linha (01/12/2026). */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] > [data-campo="criaturas_invocadas"] { grid-column: span 6; }

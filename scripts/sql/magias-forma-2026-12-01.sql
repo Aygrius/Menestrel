@@ -23,3 +23,11 @@ do $$ begin
     alter table public.magias add constraint magias_alvos_1_5_chk check (alvos is null or alvos between 1 and 5) not valid;
   end if;
 end $$;
+
+-- A terceira forma, Invocação (01/12/2026, usuário): Elemento e Criatura — "magia
+-- nível 1 invoca a criatura mais fraca, assim por diante" (Apelo 1 → Enviado
+-- Menor, Apelo 3 → Enviado I…). As criaturas ficam em texto, separadas por
+-- vírgula, da mais fraca para a mais forte (o editor ordena pelo estágio).
+alter table public.magias add column if not exists criaturas_invocadas text;
+alter table public.magias drop constraint if exists magias_forma_chk;
+alter table public.magias add constraint magias_forma_chk check (forma is null or forma in ('Direta', 'Indireta', 'Invocação'));

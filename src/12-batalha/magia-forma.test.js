@@ -74,3 +74,24 @@ describe('magia indireta', () => {
     expect(M.vbEfetivo(p)).toBe(20);
   });
 });
+
+describe('magia de invocação (01/12/2026)', () => {
+  /* "Adicione uma terceira forma de magia, 'invocação' [...] Elemento,
+     Criatura (magia nível 1 invoca a criatura mais fraca, assim por diante).
+     Por exemplo: Apelo 1 invoca Enviado Menor, Apelo 3 evoca Enviado Tipo I." */
+  const APELO = { key: 'apelo_x', nome: 'Apelo', forma: 'Invocação', elemento: 'celestial',
+    criaturas_invocadas: 'Enviado Menor, Enviado I, Enviado II' };
+  it('o nível escolhe a criatura, da mais fraca para a mais forte', () => {
+    expect(M.criaturasDaInvocacao(APELO)).toEqual({ 1: 'Enviado Menor', 3: 'Enviado I', 5: 'Enviado II' });
+    const nivel = (n) => M.aplicarEfeitoMagia(lutador('A'), APELO, n).invocacao_pendente.criatura;
+    expect([1, 3, 5, 9].map(nivel)).toEqual(['Enviado Menor', 'Enviado I', 'Enviado II', 'Enviado II']);
+  });
+  it('não ataca, não se resiste e mira quem lança', () => {
+    expect(M.danoMagiaNoNivel(APELO, 9)).toBe(0);
+    expect(M.exigeResistencia(APELO)).toBeNull();
+    expect(M.alvoDaMagiaPorCampos(APELO)).toBe('self');
+  });
+  it('sem criatura escolhida, nada é invocado', () => {
+    expect(M.aplicarEfeitoMagia(lutador('A'), { ...APELO, criaturas_invocadas: '' }, 1).invocacao_pendente).toBeUndefined();
+  });
+});

@@ -966,7 +966,7 @@ function temCondicoesB(obj) { return typeof window !== 'undefined' && typeof win
    segue pelo texto, como antes (invocações e as que ainda não foram passadas). */
 function formaDaMagia(m) {
   const f = m && (m.forma || (m.catalogo && m.catalogo.forma));
-  return f === 'Direta' || f === 'Indireta' ? f : null;
+  return f === 'Direta' || f === 'Indireta' || f === 'Invocação' ? f : null;
 }
 function campoDaMagia(m, col) {
   if (!m) return null;
@@ -974,6 +974,22 @@ function campoDaMagia(m, col) {
 }
 function magiaPorCampos(m) { return !!formaDaMagia(m) || temCondicoesB(m); }
 const NIVEIS_DA_MAGIA = [1, 3, 5, 7, 9];
+/* A INVOCAÇÃO (01/12/2026, usuário): "magia nível 1 invoca a criatura mais
+   fraca, assim por diante" — a lista (já da mais fraca para a mais forte)
+   vira o mapa nível → criatura de pedidoDeInvocacao: 1, 3, 5, 7, 9. Nível
+   acima do tamanho da lista fica com a mais forte. */
+function criaturasDaInvocacao(m) {
+  const nomes = String(campoDaMagia(m, 'criaturas_invocadas') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 5);
+  const mapa = {};
+  nomes.forEach((n, i) => { mapa[NIVEIS_DA_MAGIA[i]] = n; });
+  return nomes.length ? mapa : null;
+}
+/* Quem a magia por campos mira, sem o registro: a invocação e a Pessoal, quem
+   lança; com condição negativa, o inimigo; senão, o aliado. */
+function alvoDaMagiaPorCampos(m) {
+  if (formaDaMagia(m) === 'Invocação' || /pessoal/i.test(String(campoDaMagia(m, 'alcance') || ''))) return 'self';
+  return condicoesDeB(m).some((c) => c.valor < 0) ? 'inimigo' : 'aliado';
+}
 function danoDiretoNoNivel(m, nivel) {
   const base = Math.max(0, Number(campoDaMagia(m, 'dano_base')) || 0);
   if (!base) return 0;
@@ -985,7 +1001,7 @@ function danoMagiaNoNivel(magia, nivelEfetivo) {
   if (!magia) return 0;
   const forma = formaDaMagia(magia);
   if (forma === 'Direta') return danoDiretoNoNivel(magia, nivelEfetivo);
-  if (forma === 'Indireta') return 0;
+  if (forma === 'Indireta' || forma === 'Invocação') return 0;
   if (temCondicoesB(magia)) return window.danoDasCondicoes(magia);
   const ef = (typeof efeitosNoNivel === 'function')
     ? efeitosNoNivel(magia, nivelEfetivo) : {};
@@ -1186,6 +1202,7 @@ function exigeResistencia(magia) {
   const forma = formaDaMagia(magia);
   if (forma === 'Direta') return null;
   if (forma === 'Indireta') return 'rm';
+  if (forma === 'Invocação') return null;
   const txt = (magia && magia.descricao) || '';
   RE_RESIST_FRASES.lastIndex = 0;
   let m;
@@ -1516,11 +1533,12 @@ function magiasDeApoioDoAtor(ator, catalogos) {
       // tabuleiro não distingue (ver parseAlcance), então a regra mora aqui.
       pessoal: /pessoal/i.test(m.alcance || ''),
       alcance: m.alcance || null,
-      alvo: reg.alvo,
+      // Sem registro (magia por campos, 01/12/2026): alvoDaMagiaPorCampos.
+      alvo: reg ? reg.alvo : alvoDaMagiaPorCampos(m),
       // 'aura' = sai do conjurador e pega todos no raio (apoioNoEscopo, alvosDeAura).
-      area: reg.area || null,
+      area: (reg && reg.area) || null,
       max_alvos: formaDaMagia(m) ? Math.max(1, Math.min(5, Number(m.alvos) || 1)) : tetoDeAlvosMagia(key),
-      parcial: reg.parcial || null,
+      parcial: (reg && reg.parcial) || null,
       descricao: m['nivel_' + nivel] || null,
       // O objeto do catálogo viaja INTEIRO: aplicarEfeitoMagia lê o texto do
       // nível dele, não de campos pré-mastigados aqui.
@@ -7881,6 +7899,13 @@ function textoDoNivelDaMagia(magia, nivel) {
 }
 
 function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
+  // A invocação por campos (01/12/2026): o pedido no conjurador, como o Apelo.
+  if (formaDaMagia(magia) === 'Invocação') {
+    const criaturas = criaturasDaInvocacao(magia);
+    const pend = criaturas ? pedidoDeInvocacao({ criaturas }, magia, nivel) : null;
+    const comCond = aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), { fonteInstId: opcoes && opcoes.fonteInstId });
+    return pend ? { ...comCond, invocacao_pendente: pend } : comCond;
+  }
   // As condições da magia, no lugar do texto (01/12/2026).
   if (magiaPorCampos(magia)) {
     return aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), {
@@ -18216,7 +18241,7 @@ Object.assign(window, {
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
     aplicarGolpeEmAlvo, aplicarCondicoesNoParticipante, efeitoInstantaneoDaCondicao, danoMagiaNoNivel,
-    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel,
+    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel, criaturasDaInvocacao, alvoDaMagiaPorCampos,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.
