@@ -22512,7 +22512,16 @@ html, body,
      só existia na grade larga (.bau-corpo--painel); no celular eles vinham
      colados, um sobre o outro. */
 @media (max-width: 768px) {
-  #root .menestrel-ui .mc-main { margin-top: calc(62px + var(--cdj-h, 0px) + 16px); padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  #root .menestrel-ui .mc-main:has(.pjs) { margin-top: calc(62px + var(--cdj-h, 0px) - 14px); }
+  #root .menestrel-ui .mc-main { margin-top: calc(12px + var(--cdj-h, 0px) + 16px); padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  #root .menestrel-ui .mc-main:has(.pjs) { margin-top: calc(12px + var(--cdj-h, 0px) - 14px); }
   #root .menestrel-ui .bau-corpo.pc-bau--lista:not(.bau-corpo--painel) { display: flex; flex-direction: column; gap: 12px; }
+}
+/* A FOTO NO CELULAR (02/12/2026, usuário: "A imagem do personagem está maior
+   que a tela"). Abaixo da grade 8×4 (1024px), o retrato é uma faixa em cima
+   do equipamento, e a altura dela vinha da PRÓPRIA imagem — uma foto alta
+   passava da tela. Agora a faixa tem altura (até metade da tela, no máximo
+   380px) e a foto a preenche por dentro, recortada (object-fit: cover). */
+@media (max-width: 1023px) {
+  #root .menestrel-ui .fp3-retrato { height: min(50dvh, 380px); min-height: 200px; }
+  #root .menestrel-ui .fp3-retrato .fp2-portrait-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 }
