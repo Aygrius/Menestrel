@@ -3134,12 +3134,9 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
       {/* O EFEITO VOLTOU (26/09/2026: "ao clicar na técnica e mostrar
           sua descrição, mostre também seu efeito"). De 11/09 até aqui
           ficava só na mesa, no painel de ação. */}
-      {t.efeito && (
-        <div className="best-secao best-secao--efeito">
-          <h4 className="best-secao-titulo">{lang === 'en' ? 'Effect' : 'Efeito'}</h4>
-          <TextoDoBanco texto={t.efeito} className="best-desc" />
-        </div>
-      )}
+      {/* O EFEITO SAIU (01/12/2026, usuário: "não precisamos mais da parte de
+          efeito. Pois todos os efeitos vão ser informados nos campos") — as
+          condições e os campos da técnica dizem o que ela faz. */}
       <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
         {linhasExtras}
         {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
@@ -3148,7 +3145,7 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         <BestLinha rotulo={lang === 'en' ? 'Use' : 'Uso'} valor={t.uso} />
         <BestLinha rotulo={lang === 'en' ? 'Difficulty' : 'Dificuldade'} valor={t.dificuldade} />
         <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(t.alcance)} />
-        <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={t.duracao} />
+        {/* Sem a Duração (01/12/2026): as rodadas estão em cada condição. */}
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />

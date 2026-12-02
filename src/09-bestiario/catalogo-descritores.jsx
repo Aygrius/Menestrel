@@ -99,7 +99,7 @@ const CATALOGO_DESCRITORES = {
       /* Alcance, Duração e Dificuldade da técnica (01/12/2026, pedidos do
          usuário, com as listas dele). Ver scripts/sql/tecnicas-alcance-duracao-dificuldade-2026-12-01.sql. */
       { col: 'alcance',     tipo: 'opcoes', rotuloKey: 'campoAlcance',     opcoes: ['Pessoal', '5 metros', '10 metros', '20 metros', '50 metros'], largura: 'meia' },
-      { col: 'duracao',     tipo: 'opcoes', rotuloKey: 'campoDuracao',     opcoes: ['1 rodada', '2 rodadas', '3 rodadas', '4 rodadas', '5 rodadas'], largura: 'meia' },
+      // A Duração saiu da técnica (01/12/2026, usuário: "Remova o campo 'duração' da técnica, pois agora temos a duração dos efeitos"): cada condição tem as rodadas dela. A coluna segue no banco.
       { col: 'dificuldade', tipo: 'opcoes', rotuloKey: 'campoDificuldade', opcoes: ['Médio', 'Difícil', 'Muito Difícil', 'Absurdo'] },
       { col: 'ajuste',          tipo: 'opcoes', rotuloKey: 'campoAjuste',    opcoes: OPCOES_ATRIBUTO },
       /* VÁRIOS grupos (26/09/2026: "no modal de editar técnicas, deve ser
@@ -117,7 +117,7 @@ const CATALOGO_DESCRITORES = {
          scripts/sql/condicoes-2026-12-01.sql. */
       { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
       { col: 'descricao', tipo: 'area',  rotuloKey: 'campoDescricao', linhas: 3 },
-      { col: 'efeito',    tipo: 'area',  rotuloKey: 'campoEfeito',    linhas: 3 },
+      // O Efeito em texto saiu (01/12/2026): os campos dizem o que a técnica faz. A coluna segue no banco.
     ],
   },
 

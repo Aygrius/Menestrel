@@ -473,8 +473,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
           {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
           {c.t.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {c.t.roubado}</p>}
           {c.t.descricao && <p className="mn-janela-frase">{c.t.descricao}</p>}
-          {/* O efeito em itálico (01/12/2026, usuário: 'o campo "efeito" fica em itálico'). */}
-          {c.t.efeito && <p className="mn-janela-frase pc-efeito">{c.t.efeito}</p>}
+          {/* O efeito saiu (01/12/2026): "todos os efeitos vão ser informados nos campos". */}
           <dl className="mn-janela-quadro">
             {c.t.total != null && <div className="mn-janela-linha"><dt>Total</dt><dd>{c.t.total}</dd></div>}
             {/* Sem o Nível (01/12/2026, usuário: 'remova "nível", deixe só total'). */}
@@ -485,7 +484,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
             {/* Dificuldade, Alcance e Duração (01/12/2026, pedidos do usuário). */}
             {linhaTexto(en ? 'Difficulty' : 'Dificuldade', c.t.dificuldade)}
             {linhaTexto(en ? 'Range' : 'Alcance', c.t.alcance)}
-            {linhaTexto(en ? 'Duration' : 'Duração', c.t.duracao)}
+            {/* Sem a Duração (01/12/2026): as rodadas estão em cada condição. */}
             {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
             {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
             {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}

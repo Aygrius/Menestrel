@@ -22440,3 +22440,19 @@ html, body,
 }
 /* As criaturas da invocação ocupam o resto da terceira linha (01/12/2026). */
 #root .menestrel-ui .catalogo-form-grid[data-tabela="magias"] > [data-campo="criaturas_invocadas"] { grid-column: span 6; }
+/* A TÉCNICA EM 10 COLUNAS (01/12/2026, usuário: "Condições deve ficar inline com
+   'grupo de armaduras' ao abrir o modal de técnica"): Nome e Tipo (duas colunas cada) e os
+   outros seis campos na primeira linha — sem Duração; Grupo de armas, Grupo de armaduras e as duas Condições na
+   segunda; Descrição embaixo. Vale por cima da grade de 6 colunas acima. */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > :first-child { grid-column: span 2; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > :nth-child(3) { grid-column: span 2; }   /* o Tipo: "Especializada" inteiro */
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] .cat-condicao-linha { grid-template-columns: minmax(0, 1fr) 104px 104px; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armas"],
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > [data-campo="grupo_armaduras"] { grid-column: span 2; }
+#root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > .cat-condicoes { grid-column: span 6; order: 0; }
+#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="tecnicas"]) { max-width: 1400px; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .menestrel-ui .catalogo-form-grid[data-tabela="tecnicas"] > .cat-condicoes { grid-column: 1 / -1; }
+}

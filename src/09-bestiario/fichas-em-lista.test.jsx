@@ -168,14 +168,12 @@ describe('janelas do catálogo', () => {
     expect(det.textContent).not.toMatch(/Exclusividade/);
   });
 
-  /* "Ao clicar na técnica e mostrar sua descrição, mostre também seu efeito."
-     (usuário, 26/09/2026) */
-  it('Técnica mostra o efeito logo depois da descrição', async () => {
+  /* O efeito em texto saiu (01/12/2026, usuário: "não precisamos mais da
+     parte de efeito. Pois todos os efeitos vão ser informados nos campos"). */
+  it('Técnica não mostra mais o efeito em texto', async () => {
     const det = await abrir(window.TecnicasList, 'Carga de Lança');
-    const efeito = det.querySelector('.best-secao--efeito');
-    expect(efeito.querySelector('.best-secao-titulo').textContent).toBe('Efeito');
-    expect(efeito.textContent).toMatch(/ignora a energia heroica/);
-    expect(det.querySelector('.best-desc').compareDocumentPosition(efeito) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(det.querySelector('.best-secao--efeito')).toBeNull();
+    expect(det.textContent).not.toMatch(/ignora a energia heroica/);
   });
 
   it('Habilidade sem descrição também abre, com o atributo por extenso', async () => {
@@ -259,9 +257,11 @@ describe('a descrição tem título em toda janela', () => {
     expect(titulos(det)[0]).toBe('Descrição');
   });
 
-  it('Técnica: Descrição, depois Efeito', async () => {
+  // O Efeito em texto saiu em 01/12/2026: depois da Descrição vêm as Características.
+  it('Técnica: Descrição, sem Efeito', async () => {
     const det = await abrir(window.TecnicasList, 'Carga de Lança');
-    expect(titulos(det).slice(0, 2)).toEqual(['Descrição', 'Efeito']);
+    expect(titulos(det)[0]).toBe('Descrição');
+    expect(titulos(det)).not.toContain('Efeito');
   });
 
   it('sem descrição, a seção some — não fica um título sozinho', async () => {
