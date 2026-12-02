@@ -122,19 +122,12 @@ describe('o passe do item quando não cabe numa fileira', () => {
    PINTURA: escolher um item trocava o desenho dele por um símbolo genérico.
    Medido depois: as duas em 78, com a pintura preenchendo a casa. */
 describe('a casa do item no painel da loja', () => {
-  it('mede o mesmo token da casa da grade, e não um número à parte', () => {
-    expect(css).toMatch(
-      /#root \.menestrel-ui \.loja-painel-ic \{\r?\n\s*width: var\(--inv-casa, 78px\); height: var\(--inv-casa, 78px\);/);
-    // O glifo cresce na mesma proporção da grade (52% da casa).
-    expect(css).toMatch(/font-size: calc\(var\(--inv-casa, 78px\) \* 0\.52\);/);
-    expect(css).toMatch(/font-size: calc\(var\(--inv-casa\) \* 0\.52\);/);  // a da grade
-  });
-
-  it('e mostra a pintura do item, pelo mesmo componente da grade', () => {
-    // O brilho de diamante entra pela prop (02/12/2026).
-    expect(loja).toMatch(/<ItemIcone cat=\{sel\.cat\} icon=\{invItemIcon\(sel\.cat\)\} brilho=\{[^}]*brilhoDoItem\(sel\.cat/);
-    // A pintura preenche a casa, como na grade.
-    expect(css).toMatch(/\.loja-painel-ic \.inv-card-arte \{\r?\n\s*width: 100%; height: 100%; object-fit: contain;/);
+  /* NO PADRÃO DO CARTÃO DA MAGIA (02/12/2026, usuário: "faça o mesmo padrão de
+     magias [...] Apenas o grupo abaixo do nome"): a casa com a pintura saiu. */
+  it('o cabeçalho é só o nome e o grupo, sem a pintura ao lado', () => {
+    expect(loja).not.toMatch(/<ItemIcone cat=\{sel\.cat\}/);
+    expect(loja).toMatch(/<h3 className="loja-painel-nome">\{sel\.nome\}<\/h3>/);
+    expect(loja).toMatch(/<p className="loja-painel-sub">\{sel\.cat\.grupo\}<\/p>/);
   });
 
   /* O cabeçalho de 38px da proposta do Estoque saiu em 04/11/2026: as

@@ -5557,6 +5557,8 @@ function DetalhesItemModal({
         lang={lang}
         onClose={onClose}
         alvoPainel={alvoPainel}
+        // O grupo abaixo do nome, no cartão ao lado da grade (02/12/2026).
+        sub={alvoPainel ? ((catDoFilho || cat) && (catDoFilho || cat).grupo) || null : null}
         /* SEM a pintura grande (26/10/2026, pedido do usuário: "remova a
            imagem em zoom na visualização de itens em loja/inventário"). Ela
            durou um dia: numa faixa de 190px a pintura de 320px aparecia

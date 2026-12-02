@@ -182,22 +182,38 @@ describe('a magia: o passo da janela', () => {
     expect(modal().textContent).toMatch(/Aguça o olfato/);
   });
 
-  it('o quadro mostra karma, alcance e duração', () => {
+  /* SÓ A DESCRIÇÃO (02/12/2026, usuário: "não precisa de informar karma,
+     alcance, etc, pois já foi informado do lado de fora"). */
+  it('sem o quadro de karma, alcance e duração, nem a frase do nível', () => {
     abrir();
-    const linhas = todos('.mn-janela-linha').map((l) => l.textContent);
-    // Karma começa no nível que a ficha tem (3), porque é dele que ele sai.
-    expect(linhas).toEqual(['Karma3', 'AlcancePessoal', 'Duração1 hora']);
+    expect(todos('.mn-janela-linha')).toHaveLength(0);
+    expect(modal().textContent).toMatch(/Aguça o olfato/);
+    expect(modal().textContent).not.toMatch(/Rastro antigo/);
+    expect(modal().textContent).not.toMatch(/de karma/);
   });
 
-  it('o nível é disco de um dígito, só com os aprendidos, e troca o karma', () => {
+  it('sem a barra da batalha, o nível é disco, só com os aprendidos', () => {
     abrir();
     const discos = todos('.mn-janela-pilula--disco');
     expect(discos.map((d) => d.textContent)).toEqual(['1', '3']);
     expect(discos[1].getAttribute('aria-pressed'), 'começa no nível da ficha').toBe('true');
-    expect(modal().textContent).toMatch(/Rastro antigo — 3 horas/);
-    fireEvent.click(discos[0]);
-    expect(no('.mn-janela-linha').textContent, 'o karma segue o nível').toBe('Karma1');
-    expect(modal().textContent).toMatch(/Rastro — 1 hora/);
+  });
+
+  // "Use o mesmo seletor de nível da batalha" (02/12/2026): NivelMagiaBarra.
+  it('com a barra da batalha carregada, é ela que escolhe o nível', () => {
+    const cb = vi.fn();
+    window.NivelMagiaBarra = ({ niveis, valor, onChange }) => (
+      <div className="nivel-barra">{niveis.map((n) => (
+        <button key={n} type="button" data-nivel={n} aria-checked={n === valor} onClick={() => onChange(n)}>{n}</button>
+      ))}</div>
+    );
+    try {
+      abrir({ onMagia: cb });
+      expect(todos('.mn-janela-pilula--disco')).toHaveLength(0);
+      fireEvent.click(no('.nivel-barra [data-nivel="1"]'));
+      fireEvent.click(rodape('Evocar'));
+      expect(cb).toHaveBeenCalledWith('faro', { nivel: 1, alvo: { id: '7', nome: 'Alvira' } });
+    } finally { delete window.NivelMagiaBarra; }
   });
 
   /* "Magias de alcance pessoal não precisam escolher alvo." (usuário,
@@ -222,7 +238,6 @@ describe('a magia: o passo da janela', () => {
     // Os outros só pelo primeiro nome (30/10/2026); o alvo segue inteiro.
     expect(alvos.map((b) => b.textContent)).toEqual(['Eu', 'Brom']);
     fireEvent.click(alvos[1]);
-    expect(modal().textContent).toMatch(/o Mestre aplica o efeito no alvo/);
     fireEvent.click(rodape('Evocar'));
     expect(cb).toHaveBeenCalledWith('cura', { nivel: 5, alvo: { id: '9', nome: 'Brom Pedraforte' } });
   });
@@ -268,9 +283,8 @@ describe('a magia: o passo da janela', () => {
      aplica efeito quando quem clica é o DONO (podeEditarFoto). O quadro
      mostrava "Karma 5" para o Mestre e o clique não gastava nada — a janela
      prometia o que o código não faz. */
-  it('quem não é o dono vê karma zero e a frase que não promete nada', () => {
+  it('quem não é o dono vê a frase que não promete nada', () => {
     abrir({ magiaPasso: (k, n) => ({ ...passoFalso(k, n), karma: 0, dono: false }) });
-    expect(no('.mn-janela-linha').textContent).toBe('Karma0');
     expect(modal().textContent).toMatch(/Só o dono da ficha gasta karma/);
     expect(modal().textContent).not.toMatch(/aplica o efeito em você/);
   });
@@ -282,6 +296,53 @@ describe('a magia: o passo da janela', () => {
     expect(cb).not.toHaveBeenCalled();
     expect(no('.mn-janela-corpo')).toBeNull();
     expect(todos('.at-linha')).toHaveLength(2);
+  });
+});
+
+/* ── ABERTA PELO USAR DO CARTÃO (02/12/2026) ─────────────────────────────────
+   Usuário: "Remova o botão 'Cancelar' e centralize o botão 'Evocar'"; "O texto
+   'Escolha o alvo.' vira tooltip no botão". */
+describe('a magia aberta direto: só o Evocar, no meio', () => {
+  const abrirDireto = (cb, id = 'cura') => render(
+    <Atalhos lang="pt" habilidades={HABS} magias={MAGS} itens={ITENS} magiaPasso={passoFalso}
+      semBotoes direto={{ tipo: 'magia', id }} onMagia={cb} onFecharDireto={() => {}} />);
+  it('sem Cancelar; o Evocar mora no centro do rodapé', () => {
+    abrirDireto(vi.fn());
+    expect(rodape('Cancelar')).toBeUndefined();
+    expect(rodape('Evocar').closest('.ms-footer-center')).toBeTruthy();
+  });
+  it('"Escolha o alvo." sai da janela e vira o balão do botão; sem alvo não evoca', () => {
+    const cb = vi.fn();
+    abrirDireto(cb);
+    expect(no('.mn-janela-falta')).toBeNull();
+    expect(rodape('Evocar').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(rodape('Evocar'));
+    expect(cb).not.toHaveBeenCalled();
+    fireEvent.click(todos('.mn-janela-escolha:last-of-type .mn-janela-pilula')[1]);
+    fireEvent.click(rodape('Evocar'));
+    expect(cb).toHaveBeenCalledWith('cura', { nivel: 5, alvo: { id: '9', nome: 'Brom Pedraforte' } });
+  });
+  it('a trava de verdade continua escrita', () => {
+    render(<Atalhos lang="pt" magias={MAGS} magiaPasso={(k, n) => ({ ...passoFalso(k, n), bloqueio: 'Sem religião' })}
+      semBotoes direto={{ tipo: 'magia', id: 'cura' }} onMagia={() => {}} onFecharDireto={() => {}} />);
+    expect(no('.mn-janela-falta').textContent).toMatch(/Sem religião/);
+  });
+});
+
+describe('a habilidade aberta direto: só o verbo, no meio', () => {
+  const abrirDireto = (cb) => render(
+    <Atalhos lang="pt" habilidades={HABS} magias={MAGS} itens={ITENS} magiaPasso={passoFalso}
+      semBotoes direto={{ tipo: 'habilidade', id: HABS[0].key }} onHabilidade={cb} onFecharDireto={() => {}} />);
+  it('sem Cancelar, sem quadro; "Escolha a dificuldade." é o balão e trava o verbo', () => {
+    const cb = vi.fn();
+    abrirDireto(cb);
+    expect(rodape('Cancelar')).toBeUndefined();
+    expect(todos('.mn-janela-linha')).toHaveLength(0);
+    expect(no('.mn-janela-falta')).toBeNull();
+    const verbo = no('.ms-footer-center .btn-primary');
+    expect(verbo.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(verbo);
+    expect(cb).not.toHaveBeenCalled();
   });
 });
 

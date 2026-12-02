@@ -18112,6 +18112,8 @@ Object.assign(window, {
   BatalhasHistoriaView, BatalhaJogadorView, BatalhaPreparoJogador, ConduzirBatalhaView,
   // O retrato da criatura no tabuleiro (29/11/2026).
   fotoDoCombatente,
+  // O seletor de nível da magia, também na janela de evocar da ficha (02/12/2026).
+  NivelMagiaBarra,
   // A lista de Configurações do trilho da batalha (30/11/2026).
   MenuConfigBatalha,
   // Dado real (17/11/2026, dado-real.test.jsx).

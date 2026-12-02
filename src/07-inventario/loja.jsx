@@ -1137,19 +1137,10 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                     ) : (
                       <div className="loja-painel-corpo">
                         <div className="loja-painel-cab">
-                          {/* A MESMA CASA DA GRADE (27/10/2026, pedido do
-                              usuário: "o tamanho do slot deve ser igual (ou
-                              próximo) ao slot de loja/inventário"). Media 52px
-                              contra os 78 da casa — dois terços — e, pior,
-                              mostrava o GLIFO onde a grade mostra a pintura:
-                              clicar num item trocava o desenho dele por um
-                              símbolo genérico. Agora é o mesmo tamanho (o
-                              token --inv-casa, que acompanha a grade quando
-                              ela se ajusta) e o mesmo conteúdo, pelo mesmo
-                              ItemIcone. */}
-                          <span className={'loja-painel-ic' + (window.itemEhMagico(sel.cat, sel.anuncio && sel.anuncio.item) ? ' is-magico' : '')}>
-                            <ItemIcone cat={sel.cat} icon={invItemIcon(sel.cat)} brilho={window.brilhoDoItem ? window.brilhoDoItem(sel.cat, sel.anuncio && sel.anuncio.item) : 0} />
-                          </span>
+                          {/* SEM A PINTURA AO LADO DO NOME (02/12/2026, usuário: "No card
+                              direito de visualização dos itens do inventário, loja,
+                              etc, faça o mesmo padrão de magias [...] Apenas o grupo
+                              abaixo do nome."). A casa da 27/10 saiu: nome e grupo. */}
                           <div>
                             <h3 className="loja-painel-nome">{sel.nome}</h3>
                             {sel.cat && sel.cat.grupo && <p className="loja-painel-sub">{sel.cat.grupo}</p>}

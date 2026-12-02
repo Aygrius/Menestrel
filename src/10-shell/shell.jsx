@@ -4019,6 +4019,13 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
   // outras abas, ou Mestre sem histórias), não há nada útil pra mostrar.
   if (soNoRodape && !alvoRodape) return null;
   if (carregando) return null;
+  /* NO PÉ DA MESA, SÓ O MESTRE (02/12/2026, usuário: 'O trilho inferior
+     "experiência, peso, etc" vai aparecer apenas na ficha [...] também não vai
+     aparecer em "mesa, batalha, etc"', e, perguntado, "Sumir só para o
+     Jogador"): é por ali que o Mestre conduz data, lugar, hora e clima. Para o
+     Jogador, o pé da Mesa, da Batalha e da Loja fica vazio (o .pg-rodape vazio
+     some). As máquinas acima seguem montadas. */
+  if (!podeEditar && alvoRodape && alvoRodape.classList && alvoRodape.classList.contains('pg-rodape')) return null;
   /* O BOTÃO ESCONDIDO TAMBÉM CONTA (27/10/2026, pedido do usuário: "acima da
      ficha ainda há um círculo marrom, parece que há um card invisível na tela
      no topo"). Na ficha do Jogador não há mesa (`historiaId` nulo) mas há

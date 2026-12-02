@@ -22610,6 +22610,34 @@ html, body,
 /* Cartão estreito (1180–1400px): "Subir para 5 · 1 ponto" e "Usar" não cabem
    na mesma linha. Em vez de cortar o texto ou vazar a borda, o rodapé quebra:
    o verbo vai para a linha de baixo, à direita, onde o sistema confirma. */
-#root .menestrel-ui .pc-painel-pe { flex-wrap: wrap; row-gap: 10px; }
-#root .menestrel-ui .pc-painel-pe > .ms-footer-right { margin-left: auto; }
+/* CENTRALIZADO (02/12/2026, usuário: "O botão usar deve ficar centralizado"):
+   o Usar no meio do pé do cartão; com o Subir, os dois juntos no meio. */
+#root .menestrel-ui .pc-painel-pe { flex-wrap: wrap; row-gap: 10px; justify-content: center; }
 #root .menestrel-ui .pc-painel-pe > .ms-footer-left:empty { display: none; }
+
+/* ── O CARTÃO DO ITEM NO PADRÃO DO DA MAGIA (02/12/2026) ────────────────────
+   Usuário: "No card direito de visualização dos itens do inventário, loja,
+   etc, faça o mesmo padrão de magias, sem a linha separadora, sem o x, sem a
+   palavra descrição. Apenas o grupo abaixo do nome." O nome no corpo e na
+   tinta do nome da magia (.loja-painel-nome), o grupo embaixo, sem régua
+   entre o cabeçalho e o corpo, e a descrição sem o rótulo. O X saiu no JSX. */
+#root .menestrel-ui .ms-painel > .modal-em-painel .ms-header {
+  border-bottom: 0; padding: 20px 24px 0;
+}
+#root .menestrel-ui .ms-painel > .modal-em-painel .ms-title {
+  font-family: var(--font-title); font-weight: 400; font-size: 19px; letter-spacing: .06em;
+  line-height: 1.15; color: var(--tinta-2);
+}
+#root .menestrel-ui .ms-titulo-bloco { min-width: 0; flex: 1 1 auto; }
+#root .menestrel-ui .ms-painel > .modal-em-painel .ms-body { padding-top: 16px; }
+#root .menestrel-ui .ms-painel > .modal-em-painel .best-secao--descricao > .best-secao-titulo { display: none; }
+
+/* ── SEM O FUNDO MAIS CLARO NAS PÁGINAS DA FICHA (02/12/2026) ──────────────
+   Usuário: "Remova o fundo mais claro em identificação, habilidades, etc."
+   Os cartões de 29/11 (o chão de célula em cada coluna) saem: as colunas da
+   Identificação e do Conhecimento, as três colunas de lista de Habilidades,
+   Técnicas e Magias e o cartão da direita delas ficam no chão da página. O
+   recuo e o canto ficam, para o texto não encostar. */
+#root .menestrel-ui .fp-info-tab .fp-info-grid.fp-info-uma > div,
+#root .menestrel-ui .pc-lista-col,
+#root .menestrel-ui .pc-bau--lista > .pc-painel { background: transparent; }

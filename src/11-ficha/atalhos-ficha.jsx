@@ -238,6 +238,28 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
       ? (en ? `Not enough karma: costs ${karmaTotalMag}, you have ${passoMag.karmaAtual}.`
             : `Karma insuficiente: custa ${karmaTotalMag}, tem ${passoMag.karmaAtual}.`)
     : null;
+  /* A JANELA ABERTA PELO USAR DO CARTÃO (02/12/2026, usuário: "Remova o botão
+     'Cancelar' e centralize o botão 'Evocar'"; "O texto 'Escolha o alvo.' vira
+     tooltip no botão"). Só o verbo, no meio do rodapé; o que falta escolher
+     (nível, alvo) vai no balão dele. As travas de verdade — milagre, ritual,
+     karma — seguem escritas na janela. */
+  /* A habilidade também (02/12/2026, usuário: 'O texto "Escolha a dificuldade."
+     vira tooltip no botão. Remova o botão "Cancelar" e centralize o botão'). */
+  const usoDireto = !!(direto && foco && tipoAberto && (tipoAberto.id === 'magia' || tipoAberto.id === 'habilidade'));
+  const evocarDireto = usoDireto && tipoAberto.id === 'magia';
+  const faltaEscolhaMag = faltaMagia && passoMag && !passoMag.bloqueio && !(passoMag.ritual && !passoMag.ritual.ok)
+    && (!nivel || (!passoMag.semAlvo && !alvo)) ? faltaMagia : null;
+  // O que trava o verbo e o que vai no balão dele, por tipo.
+  const travaDireto = evocarDireto ? !!faltaMagia : (faltaEscolher || !!faltaHabilidade);
+  const dicaDireto = evocarDireto ? faltaEscolhaMag
+    : (faltaEscolher ? (en ? 'Choose the difficulty.' : 'Escolha a dificuldade.') : null);
+  const confirmarDireto = () => {
+    if (travaDireto) return;
+    if (evocarDireto) {
+      escolher('magia', foco.key, { nivel, alvo: alvo || (passoMag && passoMag.semAlvo ? passoMag.alvos[0] : null),
+        ...(passoMag && passoMag.deDano ? { karmaColuna: kColunaMag } : {}) });
+    } else escolher('habilidade', foco.key, { dificuldade });
+  };
 
   let linhas = [];
   if (tipoAberto) {
@@ -307,7 +329,22 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
           size="sm"
           extraClass={'modal-atalho' + (foco ? ' modal-uso' : '')}
           onClose={fechar}
-          {...(foco ? {
+          {...(usoDireto ? {
+            footerCenter: (
+              <>
+                <button type="button" className={'btn-primary btn-md' + (travaDireto ? ' is-desativado' : '')}
+                  aria-disabled={travaDireto ? 'true' : undefined}
+                  onClick={confirmarDireto}
+                  onMouseEnter={dicaDireto ? (e) => abrirTipDif(e, { desc: dicaDireto }) : undefined}
+                  onMouseLeave={dicaDireto ? fecharTipDif : undefined}
+                  onFocus={dicaDireto ? (e) => abrirTipDif(e, { desc: dicaDireto }) : undefined}
+                  onBlur={dicaDireto ? fecharTipDif : undefined}>
+                  {en ? tipoAberto.verboEn : tipoAberto.verbo}
+                </button>
+                <Tooltip tip={tipDif} onEnter={manterTipDif} onLeave={fecharTipDif} />
+              </>
+            ),
+          } : foco ? {
             onCancel: voltar,
             // Aberta direto da página, não há lista atrás: o botão fecha.
             cancelLabel: direto ? (en ? 'Cancel' : 'Cancelar') : (en ? 'Back' : 'Voltar'),
@@ -335,21 +372,12 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
 
             {tipoAberto.id === 'magia' && passoMag ? (
               <>
-                {/* O quadro diz o que a magia CUSTA e por quanto tempo vale.
-                    Karma é número (20px); alcance e duração são palavra. */}
-                <dl className="mn-janela-quadro">
-                  <div className="mn-janela-linha"><dt>{en ? 'Karma' : 'Karma'}</dt><dd>{karmaTotalMag}</dd></div>
-                  {foco.alcance && (
-                    <div className="mn-janela-linha is-texto">
-                      <dt>{en ? 'Range' : 'Alcance'}</dt><dd>{foco.alcance}</dd>
-                    </div>
-                  )}
-                  {foco.duracao && (
-                    <div className="mn-janela-linha is-texto">
-                      <dt>{en ? 'Duration' : 'Duração'}</dt><dd>{foco.duracao}</dd>
-                    </div>
-                  )}
-                </dl>
+                {/* SÓ A DESCRIÇÃO (02/12/2026, usuário: "Ao abrir o card de
+                    magias, não precisa de informar karma, alcance, etc, pois
+                    já foi informado do lado de fora. Deixe só a descrição.").
+                    O quadro de karma, alcance e duração saiu: o cartão da
+                    página já diz. Ficam as escolhas — nível, karma na coluna,
+                    alvo — e o ritual. */}
 
                 {/* O NÍVEL, em discos de um dígito. Só os aprendidos entram —
                     e é o nível que define o karma, por isso ele vem antes do
@@ -359,25 +387,25 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 {!!(foco.niveis || []).length && (
                 <section className="mn-janela-escolha">
                   <h4 className="mn-rotulo">{en ? 'Level' : 'Nível'}</h4>
-                  <div className="mn-janela-pilulas">
-                    {(foco.niveis || []).map((nv) => (
-                      <button key={nv.n} type="button"
-                        className="mn-janela-pilula mn-janela-pilula--disco"
-                        aria-pressed={nivel === nv.n}
-                        onClick={() => { setNivel(nv.n); setAlvo(null); }}>
-                        {nv.n}
-                      </button>
-                    ))}
-                  </div>
-                  {(() => {
-                    const nv = (foco.niveis || []).find((x) => x.n === nivel);
-                    if (!nv) return null;
-                    return (
-                      <p className="mn-janela-detalhe">
-                        {nv.titulo}{nv.titulo && nv.valor ? ' — ' : ''}{nv.valor}
-                      </p>
-                    );
-                  })()}
+                  {/* O MESMO SELETOR DA BATALHA (02/12/2026, usuário: "Use o
+                      mesmo seletor de nível da batalha"): a barra 1·3·5·7·9
+                      que enche na cor do nível (NivelMagiaBarra, 12-batalha).
+                      Sem a frase do nível embaixo: só a descrição. */}
+                  {window.NivelMagiaBarra ? (
+                    <window.NivelMagiaBarra niveis={(foco.niveis || []).map((nv) => nv.n)} valor={nivel}
+                      onChange={(n) => { setNivel(n); setAlvo(null); }} isEn={en} />
+                  ) : (
+                    <div className="mn-janela-pilulas">
+                      {(foco.niveis || []).map((nv) => (
+                        <button key={nv.n} type="button"
+                          className="mn-janela-pilula mn-janela-pilula--disco"
+                          aria-pressed={nivel === nv.n}
+                          onClick={() => { setNivel(nv.n); setAlvo(null); }}>
+                          {nv.n}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </section>
                 )}
 
@@ -443,9 +471,12 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                   </section>
                 )}
 
-                {/* ONDE O EFEITO POUSA. Sem nota, a magia resolve aqui e o
-                    karma sai agora; com nota, ela diz quem resolve — a
-                    batalha, o Mestre ou a mesa. */}
+                {/* ONDE O EFEITO POUSA — só quando muda o que acontece (o
+                    Mestre olhando, a magia de combate, o calendário, a mesa).
+                    As frases do karma saíram (02/12/2026, usuário: "não
+                    precisa de informar karma"), e a "Efeito duradouro; o
+                    Mestre aplica." também. */}
+                {(passoMag.dono === false || passoMag.nota) && (
                 <p className="mn-janela-detalhe">
                   {passoMag.dono === false
                     /* O Mestre na ficha do jogador: o Evocar dele registra, e
@@ -453,27 +484,9 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                     ? (en
                       ? 'Only the sheet owner spends karma and takes the effect; casting from here is just logged at the table.'
                       : 'Só o dono da ficha gasta karma e recebe o efeito; daqui a evocação fica apenas registrada na mesa.')
-                    : passoMag.nota
-                    ? passoMag.nota
-                    /* Magia de dano: o ataque sai na coluna do karma, e a mesa
-                       resolve o dano (07/11/2026). */
-                    : passoMag.deDano
-                    ? (en
-                      ? <>Casting spends <strong>{karmaTotalMag}</strong> karma ({passoMag.karma} level + {kColunaMag} column) and attacks on column <strong>{kColunaMag}</strong>; resolve the damage at the table.</>
-                      : <>Evocar gasta <strong>{karmaTotalMag}</strong> de karma ({passoMag.karma} do nível + {kColunaMag} da coluna) e ataca na coluna <strong>{kColunaMag}</strong>; o dano se resolve na mesa.</>)
-                    /* Magia emprestada por item (06/11/2026): não gasta karma. */
-                    : passoMag.item
-                    ? (en
-                      ? <>The spell comes from <strong>{passoMag.item}</strong>: casting spends no karma.</>
-                      : <>A magia vem de <strong>{passoMag.item}</strong>: evocar não gasta karma.</>)
-                    : (alvo && String(alvo.id) !== passoMag.euId
-                      ? (en
-                        ? <>Casting spends <strong>{passoMag.karma}</strong> karma; the GM applies the effect on the target.</>
-                        : <>Evocar gasta <strong>{passoMag.karma}</strong> de karma; o Mestre aplica o efeito no alvo.</>)
-                      : (en
-                        ? <>Casting spends <strong>{passoMag.karma}</strong> karma and applies the effect to you right away.</>
-                        : <>Evocar gasta <strong>{passoMag.karma}</strong> de karma e aplica o efeito em você na hora.</>))}
+                    : passoMag.nota}
                 </p>
+                )}
               </>
             ) : tipoAberto.id === 'item' ? (
               <>
@@ -505,7 +518,9 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
               </>
             ) : (
             <>
-            <dl className="mn-janela-quadro">
+            {/* Aberta pelo Usar do cartão, sem o quadro (02/12/2026, usuário: "Não
+                precisa ter 'total, atributo, etc' pois já aparece do lado de fora"). */}
+            {!usoDireto && <dl className="mn-janela-quadro">
               <div className="mn-janela-linha"><dt>{en ? 'Total' : 'Total'}</dt><dd>{foco.total}</dd></div>
               {foco.ajuste && (
                 <div className="mn-janela-linha is-texto">
@@ -517,7 +532,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                   <dt>{en ? 'Group' : 'Grupo'}</dt><dd>{foco.grupo}</dd>
                 </div>
               )}
-            </dl>
+            </dl>}
             {!faltaHabilidade && <section className="mn-janela-escolha">
               <h4 className="mn-rotulo">{en ? 'Difficulty' : 'Dificuldade'}</h4>
               <div className="mn-janela-cores" role="radiogroup" aria-label={en ? 'Difficulty' : 'Dificuldade'}>
@@ -541,30 +556,17 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 })}
               </div>
               <Tooltip tip={tipDif} onEnter={manterTipDif} onLeave={fecharTipDif} />
-              {dificuldade && (() => {
-                /* A frase do usuário (30/10/2026): "Faça um teste na coluna -7,
-                   você precisa de um resultado médio ou melhor." O que ela diz
-                   exigir já é o EFETIVO: a armadura da restrição sobe um grau. */
-                const i = ATALHO_DIFICULDADES.findIndex((x) => x.id === dificuldade);
-                const j = Math.min(ATALHO_DIFICULDADES.length - 1, i + (Number(foco.passosArmadura) || 0));
-                const d = ATALHO_DIFICULDADES[j];
-                return (
-                  <p className="mn-janela-detalhe">
-                    {en
-                      ? <>Make a test on column <strong>{foco.total}</strong>; you need a result of <strong>{d.exigeEn.toLowerCase()}</strong>.</>
-                      : <>Faça um teste na coluna <strong>{foco.total}</strong>, você precisa de um resultado <strong>{d.exigePt.toLowerCase()}</strong>.</>}
-                  </p>
-                );
-              })()}
+              {/* A frase "Faça um teste na coluna N, você precisa de um resultado…"
+                  saiu (02/12/2026, pedido do usuário). */}
             </section>}
             </>
             )}
 
             {/* Bloqueado diz por quê, na própria linha. */}
-            {faltaEscolher && (
+            {faltaEscolher && !usoDireto && (
               <p className="mn-janela-falta">{en ? 'Choose the difficulty.' : 'Escolha a dificuldade.'}</p>
             )}
-            {faltaMagia && <p className="mn-janela-falta">{faltaMagia}</p>}
+            {faltaMagia && !(evocarDireto && faltaEscolhaMag) && <p className="mn-janela-falta">{faltaMagia}</p>}
             {faltaHabilidade && <p className="mn-janela-falta">{faltaHabilidade}</p>}
           </div>
         ) : (

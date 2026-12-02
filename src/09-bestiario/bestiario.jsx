@@ -418,7 +418,7 @@ function usePaginasDoCorpo(corpoRef, ligado, chave) {
   return { pagina, total, setPagina };
 }
 
-function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, extraClass, arte = null, alvoPainel: alvoPainelProp = null }) {
+function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, extraClass, arte = null, alvoPainel: alvoPainelProp = null, sub = null }) {
   const en = lang === 'en';
   /* No Livro de Regras, a ficha abre no painel ao lado da lista (23/10/2026).
      Uma janela aberta DE DENTRO do painel (a consulta de uma magia da
@@ -492,7 +492,16 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
           </div>
         )}
         <div className="ms-header">
-          <h3 className="ms-title">{title}</h3>
+          {/* O GRUPO ABAIXO DO NOME (02/12/2026, usuário: "No card direito de
+              visualização dos itens do inventário, loja, etc, faça o mesmo
+              padrão de magias, sem a linha separadora, sem o x, sem a palavra
+              descrição. Apenas o grupo abaixo do nome."). */}
+          {sub ? (
+            <div className="ms-titulo-bloco">
+              <h3 className="ms-title">{title}</h3>
+              <p className="loja-painel-sub">{sub}</p>
+            </div>
+          ) : <h3 className="ms-title">{title}</h3>}
           {/* O TRILHO NA LINHA DO TÍTULO E DO X (29/11/2026, usuário: "No modal de
               criaturas, o trilho ainda não está na mesma linha de nome e botão
               com x"). Como no ModalShell: entre o título e as ações. */}
@@ -530,9 +539,12 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
               <span key={a.chave || a.icone} className="ms-acao-embrulho" {...propsTip(abrirTipAcao, fecharTipAcao, a.dica || a.rotulo)}>{botao}</span>
             ) : botao;
           })}
+          {/* No cartão ao lado da grade, sem o X (02/12/2026): escolher outra casa já troca o cartão. */}
+          {!alvoPainelProp && (
           <button type="button" className="ms-close" onClick={onClose} aria-label={en ? 'Close' : 'Fechar'}>
             <i className="ti ti-x" aria-hidden="true" />
           </button>
+          )}
         </div>
         {topo && <div className="best-topo">{topo}</div>}
         {acoesEmBarra && <BarraDeAcoes acoes={acoes} lang={lang} compacta={!!alvoPainel} />}

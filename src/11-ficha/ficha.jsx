@@ -7568,14 +7568,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       : (typeof karmaDaEvocacaoForaDeCombate === 'function'
         ? karmaDaEvocacaoForaDeCombate(motivo, nivel) : (Number(nivel) || 0));
     const NOTA = {
-      rodadas:    _en ? 'Lasts in rounds, so it is a combat spell: cast it in battle.'
-                      : 'Dura em rodadas, então é magia de combate: evoque na batalha.',
+      // As frases de rodadas e de efeito narrativo saíram da janela (02/12/2026, usuário).
+      rodadas:    null,
       calendario: _en ? 'Lasts on the calendar; the GM applies the effect.'
                       : 'Dura no calendário; o Mestre aplica o efeito.',
-      duradoura:  _en ? 'Lasting effect; the GM applies it.'
-                      : 'Efeito duradouro; o Mestre aplica.',
-      narrativa:  _en ? 'Narrative effect, resolve at the table.'
-                      : 'Efeito narrativo, resolva na mesa.',
+      // "Efeito duradouro; o Mestre aplica." saiu da janela (02/12/2026, usuário).
+      duradoura:  null,
+      narrativa:  null,
     };
     return {
       karma, nota: deDano ? null : ((motivo && NOTA[motivo]) || null), alvos, ritual, bloqueio, dono,
@@ -7944,8 +7943,14 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       {/* No Inventário e na Loja o trilho de baixo é o PESO, não a Experiência
           (31/10/2026, pedido do usuário): a página o desenha por portal
           (#fp-rodape-slot, PesoNoRodape em 07-inventario/inventario.jsx). */}
+      {/* SÓ NA FICHA (02/12/2026, usuário: 'O trilho inferior "experiência, peso,
+          etc" vai aparecer apenas na ficha, não vai aparecer em "identificação,
+          habilidades, etc."'). Nas outras páginas ele continua montado, mas
+          escondido: o peso do Inventário e a data da mesa entram nele por
+          portal, e sem o espaço a faixa da data voltaria a se fixar no alto da
+          tela (CardDataJogoAtual) e o Inventário desenharia o peso por conta. */}
       {fpTab !== 'ficha' && (
-        <div className="fp3-rodape-pagina">{rodapeEl}</div>
+        <div className="fp3-rodape-pagina" hidden style={{ display: 'none' }}>{rodapeEl}</div>
       )}
       </div>{/* /fp-card */}
     </div>

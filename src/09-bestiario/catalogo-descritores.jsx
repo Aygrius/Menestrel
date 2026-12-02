@@ -236,7 +236,8 @@ const CATALOGO_DESCRITORES = {
         ocultoSe: (f) => !f || (f.forma !== 'Direta' && f.forma !== 'Indireta') },
       { col: 'area', tipo: 'opcoes', rotuloKey: 'campoArea', opcoes: [1, 2, 5, 10, 15, 20, 50, 100].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'multiplicador', tipo: 'opcoes', rotuloKey: 'campoMultiplicador', opcoes: [2, 4, 6, 8, 10].map((n) => ({ value: n, label: String(n) })), ocultoSe: (f) => !f || (f.forma !== 'Direta' && f.forma !== 'Indireta') },
-      { col: 'criaturas_invocadas', tipo: 'lista', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true, largura: 'meia',
+      /* Espécie, não lista (02/12/2026): escolhe-se "Enviado" e a coluna recebe as do subtipo pelo estágio. */
+      { col: 'criaturas_invocadas', tipo: 'especie', rotuloKey: 'campoCriaturasInvocadas', fonte: 'criaturas', ordenarPelaFonte: true,
         ocultoSe: (f) => !f || f.forma !== 'Invocação' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },
     ],

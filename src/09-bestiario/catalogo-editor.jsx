@@ -673,6 +673,17 @@ function CatalogoCondicoes({ label, valor, onChange, disabled, lang, max: maxCam
   );
 }
 
+/* A espécie da invocação (02/12/2026): as criaturas dela pelo estágio, no
+   máximo cinco (uma por nível 1, 3, 5, 7, 9), em texto da coluna; e, ao
+   contrário, a espécie de uma lista gravada (a da primeira). Puras. */
+function criaturasDaEspecie(porEspecie, especie) {
+  return especie ? ((porEspecie || {})[especie] || []).slice(0, 5).join(', ') : '';
+}
+function especieDaLista(porEspecie, valor) {
+  const primeira = String(valor || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
+  if (!primeira) return '';
+  return Object.keys(porEspecie || {}).find((s) => porEspecie[s].includes(primeira)) || '';
+}
 function CatalogoCampo({ campo, label, valor, onChange, disabled, nomes, refs, t, equip, efeitos }) {
   if (campo.tipo === 'condicoes') {
     return <CatalogoCondicoes label={label} valor={valor} onChange={onChange} disabled={disabled}
@@ -741,6 +752,25 @@ function CatalogoCampo({ campo, label, valor, onChange, disabled, nomes, refs, t
         <textarea className="diario-textarea" rows={campo.linhas || 3} name={campo.col}
           value={valor} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
       </div>
+    );
+  }
+  /* A ESPÉCIE DA INVOCAÇÃO (02/12/2026) — ver criaturasDaEspecie. Escolhe-se a espécie, e a coluna
+     recebe as criaturas dela pelo estágio — no máximo cinco, uma por nível da
+     lista (1, 3, 5, 7, 9). `nomes` = { espécie: [nomes pelo estágio] }. O valor
+     guardado continua sendo a lista de nomes; a espécie mostrada é a da
+     primeira. */
+  if (campo.tipo === 'especie') {
+    const porEspecie = nomes || {};
+    const lista = String(valor || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const atual = especieDaLista(porEspecie, valor);
+    const opcoes = [{ value: '', label: '—' },
+      ...Object.keys(porEspecie).sort((a, b) => a.localeCompare(b, 'pt')).map((s) => ({ value: s, label: s }))];
+    const foraDaLista = lista.length > 0 && !atual && nomes;
+    return (
+      <SelectPill label={label} value={foraDaLista ? '__fora' : atual}
+        disabled={disabled}
+        options={foraDaLista ? [{ value: '__fora', label: `${lista.join(', ')} (${t.campoForaDaLista})` }, ...opcoes] : opcoes}
+        onChange={(s) => { if (s === '__fora') return; onChange(criaturasDaEspecie(porEspecie, s)); }} />
     );
   }
   if (campo.tipo === 'opcoes') {
@@ -1058,14 +1088,27 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
   React.useEffect(() => {
     if (!descritor) return;
     // `opcoes` com `fonte` (itens.magia, 28/09/2026): dropdown com os nomes da tabela.
-    const fontes = [...new Set(descritor.campos.filter((c) => c.tipo === 'lista' || (c.tipo === 'opcoes' && c.fonte)).map((c) => c.fonte))];
+    const fontes = [...new Set(descritor.campos.filter((c) => c.tipo === 'lista' || c.tipo === 'especie' || (c.tipo === 'opcoes' && c.fonte)).map((c) => c.fonte))];
     let cancelado = false;
     fontes.forEach((fonte) => {
       // O bestiário vem pelo estágio (01/12/2026): é a ordem da invocação, da mais fraca à mais forte.
-      fetchTabelaPaginada(fonte, fonte === 'criaturas' ? { colunas: 'nome, estagio', ordem: ['estagio', 'nome'] } : { colunas: 'nome', ordem: ['nome'] })
+      fetchTabelaPaginada(fonte, fonte === 'criaturas' ? { colunas: 'nome, estagio, subtipo', ordem: ['estagio', 'nome'] } : { colunas: 'nome', ordem: ['nome'] })
         .then(({ data }) => {
           if (cancelado) return;
-          setNomesPorFonte((m) => ({ ...m, [fonte]: [...new Set((data || []).map((r) => r.nome).filter(Boolean))] }));
+          /* AS ESPÉCIES (02/12/2026, usuário: "Ao selecionar uma criatura, vai
+             trazer todas da mesma espécie por nível. No caso de apelo, seleciona
+             apenas 'enviado'"). A espécie é o subtipo do bestiário; as dela já
+             chegam pelo estágio, da mais fraca à mais forte. */
+          const especies = {};
+          if (fonte === 'criaturas') {
+            (data || []).forEach((r) => {
+              const s = String(r.subtipo || '').trim();
+              if (!s || !r.nome) return;
+              (especies[s] = especies[s] || []).push(r.nome);
+            });
+          }
+          setNomesPorFonte((m) => ({ ...m, [fonte]: [...new Set((data || []).map((r) => r.nome).filter(Boolean))],
+            ...(fonte === 'criaturas' ? { 'criaturas:especies': especies } : {}) }));
         });
     });
     /* MAGIA COM O NÍVEL (23/10/2026): "Remova o campo 'nível de magia' pois
@@ -1454,7 +1497,8 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
               ? (v) => setForm((f) => ({ ...f, ...v }))
               : (v) => onChangeCampo(campo, v)}
             disabled={!!(campo.somenteNovo && linha)}
-            nomes={campo.fonte && (campo.tipo === 'lista' || campo.tipo === 'opcoes')
+            nomes={campo.tipo === 'especie' ? nomesPorFonte[campo.fonte + ':especies']
+              : campo.fonte && (campo.tipo === 'lista' || campo.tipo === 'opcoes')
               ? nomesPorFonte[campo.comNivel ? campo.fonte + ':nivel' : campo.fonte] : undefined}
             refs={campo.tipo === 'referencia' ? refsPorFonte[campo.fonte]
               : campo.tipo === 'vinculo' ? { candidatos: candidatosVinculo[campo.col] || [] } : undefined}
@@ -1484,4 +1528,4 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
   );
 }
 
-Object.assign(window, { CatalogoEditor, slugDeNome, chaveLivre, ABAS_CATALOGO });
+Object.assign(window, { CatalogoEditor, slugDeNome, chaveLivre, ABAS_CATALOGO, criaturasDaEspecie, especieDaLista });

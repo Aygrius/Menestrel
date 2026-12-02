@@ -418,7 +418,8 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
             <div className="mn-janela-linha"><dt>Total</dt><dd>{c.h.total}</dd></div>
             <div className="mn-janela-linha"><dt>{en ? 'Level' : 'Nível'}</dt><dd>{c.h.nivel || 0}</dd></div>
             {c.h.ajuste && <div className="mn-janela-linha is-texto"><dt>{en ? 'Attribute' : 'Atributo'}</dt><dd>{c.h.ajuste}</dd></div>}
-            {c.h.grupo && <div className="mn-janela-linha is-texto"><dt>{en ? 'Group' : 'Grupo'}</dt><dd>{c.h.grupo}</dd></div>}
+            {/* Sem o Grupo (02/12/2026, usuário: "Remova 'grupo' do lado direito na
+                visualização, pois já aparece abaixo do nome da habilidade"). */}
           </dl>
           {c.h.bloqueio && <p className="mn-janela-falta">{c.h.bloqueio}</p>}
         </div>
@@ -556,7 +557,8 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     marca: m.nivel != null ? String(m.nivel) : null,
     // O grupo da magia na lista: a classe dela (Evocação, Ilusionismo…), ou a do item que a empresta.
     grupo: m.item ? (en ? 'From items' : 'De itens') : (m.classe || m.colegio || (en ? 'Spells' : 'Magias')),
-  })).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
+  })).map((c) => ({ ...c, sub: c.grupo }))   // o grupo abaixo do nome no cartão (02/12/2026, usuário)
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
     /* As três colunas (29/11/2026, usuário: "Na página magia, teremos as colunas
        Magia Básica, Magia Perdida e Magia Ancestral"): o tipo do catálogo. A
