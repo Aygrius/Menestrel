@@ -46,25 +46,40 @@ describe('a moldura é a do Inventário', () => {
   });
 });
 
-describe('Habilidades: o leque é a dificuldade', () => {
-  it('cinco discos, e escolher um rola com a dificuldade', () => {
-    let rolou = null;
-    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onRolar={(k, x) => { rolou = [k, x]; }} />);
+/* SEM LEQUE (02/12/2026, usuário: "teremos um botão no card de visualização
+   à direita no rodapé. Este botão irá abrir um modal para usar e selecionar o
+   nível, etc. Não teremos mais o leque aqui."). Na tela estreita (jsdom), o
+   mesmo botão no rodapé da janela da casa. */
+const botaoUsar = () => [...document.querySelectorAll('.ms-footer button')].find((b) => b.textContent === 'Usar');
+describe('Habilidades: o botão Usar no rodapé', () => {
+  it('sem leque; Usar chama a janela da habilidade', () => {
+    let usou = null;
+    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onUsar={(k) => { usou = k; }} />);
     fireEvent.click(document.querySelector('button[data-casa="correr"]'));
-    const bolhas = document.querySelectorAll('.inv-leque-bolha .inv-leque-disco');
-    expect(bolhas.length).toBe(5);
-    fireEvent.click(document.querySelector('[data-acao-leque="medio"]'));
-    expect(rolou).toEqual(['correr', { dificuldade: 'medio' }]);
+    expect(document.querySelector('.inv-leque-bolha')).toBeNull();
+    fireEvent.click(botaoUsar());
+    expect(usou).toBe('correr');
   });
 
-  it('a bloqueada fica apagada e o leque não rola', () => {
-    let rolou = false;
-    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onRolar={() => { rolou = true; }} />);
+  it('a bloqueada fica apagada e o Usar não age', () => {
+    let usou = false;
+    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onUsar={() => { usou = true; }} />);
     const casa = document.querySelector('button[data-casa="arrombar"]');
     expect(casa.classList.contains('is-apagada')).toBe(true);
     fireEvent.click(casa);
-    fireEvent.click(document.querySelector('[data-acao-leque="facil"]'));
-    expect(rolou).toBe(false);
+    fireEvent.click(botaoUsar());
+    expect(usou).toBe(false);
+  });
+});
+
+describe('Magias: o botão Usar no rodapé', () => {
+  it('Usar abre a janela de evocar da magia', () => {
+    let ev = null;
+    render(<window.PaginaMagias lang="pt" magias={[{ key: 'luz', nome: 'Luz', nivel: 1 }]} onEvocar={(k) => { ev = k; }} />);
+    fireEvent.click(document.querySelector('button[data-casa="luz"]'));
+    expect(document.querySelector('.inv-leque-bolha')).toBeNull();
+    fireEvent.click(botaoUsar());
+    expect(ev).toBe('luz');
   });
 });
 
@@ -92,7 +107,8 @@ describe('Status: o que está valendo fica aceso', () => {
 describe('o trilho da ficha', () => {
   const ficha = readFileSync(resolve(__dirname, './ficha.jsx'), 'utf8');
   it('Itens saiu: os atalhos não desenham mais botão', () => {
-    expect(ficha).toMatch(/semBotoes direto=\{\{ tipo: 'magia', id: magiaDireta \}\}/);
+    // A janela aberta pelo botão Usar do cartão (02/12/2026): magia ou habilidade.
+    expect(ficha).toMatch(/semBotoes direto=\{atalhoDireto\}/);
   });
   it('as páginas novas têm botão no trilho', () => {
     // Atividades virou lista suspensa (29/11/2026): FichaAtividadesMenu.
@@ -204,8 +220,7 @@ describe('magia de item na página Magias', () => {
     render(<window.PaginaMagias lang="pt" onEvocar={() => {}}
       magias={[{ key: 'piromanipulacao', nome: 'Piromanipulação', nivel: 3, item: 'Anel Narya' }]} />);
     fireEvent.click(document.querySelector('button[data-casa="piromanipulacao"]'));
-    // Tela estreita (jsdom): o painel abre pelo "Detalhes" do leque.
-    fireEvent.click(document.querySelector('[data-acao-leque="__detalhes"]'));
+    // Tela estreita (jsdom): sem leque, o clique abre a janela da casa.
     const ap = document.body.textContent;
     expect(ap).toMatch(/Vem de Anel Narya enquanto ele estiver em uso\. Evocar não gasta karma\./);
   });

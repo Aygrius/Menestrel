@@ -22596,3 +22596,20 @@ html, body,
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .mn-brilho-faisca { animation: none; opacity: 0.85; transform: translate(-50%, -50%) scale(0.8) rotate(45deg); }
 }
+
+/* ── O RODAPÉ DO CARTÃO DA DIREITA (02/12/2026) ────────────────────────────
+   Usuário: "Fora de combate, para usar uma habilidade, magia, etc, teremos um
+   botão no card de visualização à direita no rodapé. [...] Não teremos mais o
+   leque aqui." O rodapé das janelas (.ms-footer: régua em cima, verbo à
+   direita, o secundário à esquerda) no pé do cartão, sempre à vista; quem
+   rola é o corpo. Apagado (habilidade bloqueada), o botão diz o porquê no balão. */
+#root .menestrel-ui .pc-painel { display: flex; flex-direction: column; }
+#root .menestrel-ui .pc-painel > .pc-painel-pe { flex: 0 0 auto; margin-top: auto; }
+#root .menestrel-ui .pc-painel-pe .is-desativado,
+#root .menestrel-ui .ms-footer .is-desativado { opacity: 0.45; cursor: not-allowed; }
+/* Cartão estreito (1180–1400px): "Subir para 5 · 1 ponto" e "Usar" não cabem
+   na mesma linha. Em vez de cortar o texto ou vazar a borda, o rodapé quebra:
+   o verbo vai para a linha de baixo, à direita, onde o sistema confirma. */
+#root .menestrel-ui .pc-painel-pe { flex-wrap: wrap; row-gap: 10px; }
+#root .menestrel-ui .pc-painel-pe > .ms-footer-right { margin-left: auto; }
+#root .menestrel-ui .pc-painel-pe > .ms-footer-left:empty { display: none; }

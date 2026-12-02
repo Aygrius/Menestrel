@@ -4382,10 +4382,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* AS PÁGINAS DE CASAS (02/11/2026, paginas-ficha.jsx). `compAberto`: na
      página Companheiros, a ficha do bicho aberta pelo leque (ou pelo menu
      lateral) no lugar da grade. `statusEscolhido`: o status à espera do
-     prazo. `magiaDireta`: a magia cuja janela de evocar está aberta. */
+     prazo. `atalhoDireto`: { tipo: 'magia' | 'habilidade', id } — a janela de
+     usar aberta pelo botão Usar do cartão (02/12/2026; antes só a magia). */
   const [compAberto, setCompAberto] = useState(false);
   const [statusEscolhido, setStatusEscolhido] = useState(null);
-  const [magiaDireta, setMagiaDireta] = useState(null);
+  const [atalhoDireto, setAtalhoDireto] = useState(null);
   /* TODA PÁGINA DA FICHA COM A ALTURA DA FICHA (02/11/2026, usuário: "É
      muito importante que as páginas tenham um tamanho padronizado"). A
      largura já era uma só (CSS, --fp-largura); a altura não se escreve em
@@ -7849,7 +7850,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
           {subirModalEl}
-          <PaginaHabilidades lang={lang} habilidades={atalhoHabilidades} onRolar={rolarHabilidade}
+          <PaginaHabilidades lang={lang} habilidades={atalhoHabilidades} onUsar={(key) => setAtalhoDireto({ tipo: 'habilidade', id: key })}
             onSubir={podeEditarFoto ? (key) => pedirSubir('habilidade', key) : null} />
         </div>
       ) : fpTab === 'tecnicas' ? (
@@ -7863,7 +7864,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
           {subirModalEl}
-          <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={setMagiaDireta}
+          <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={(key) => setAtalhoDireto({ tipo: 'magia', id: key })}
             onSubir={podeEditarFoto ? (key) => pedirSubir('magia', key) : null} />
         </div>
       ) : fpTab === 'amigos' ? (
@@ -7979,9 +7980,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     {/* Atalhos flutuantes — Habilidade, Magia e Item, na coluna dos dados.
         Portal em #root pelo mesmo motivo dos tooltips: .fp-page.is-full é
         position:fixed e prenderia os botões num contexto de empilhamento. */}
-    {mostrarAtalhos && magiaDireta && ReactDOM.createPortal(
+    {mostrarAtalhos && atalhoDireto && ReactDOM.createPortal(
       <AtalhosFicha
-        semBotoes direto={{ tipo: 'magia', id: magiaDireta }} onFecharDireto={() => setMagiaDireta(null)}
+        semBotoes direto={atalhoDireto} onFecharDireto={() => setAtalhoDireto(null)}
         lang={lang}
         habilidades={atalhoHabilidades}
         magias={atalhoMagias}

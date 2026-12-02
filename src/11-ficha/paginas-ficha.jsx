@@ -73,6 +73,14 @@ function PaginaCasas({
      colunas, com o nome do grupo (grupoDe) abrindo cada bloco; a direita é o
      painel de sempre. O clique, o leque e o painel não mudam. */
   modo = 'casas',
+  /* O RODAPÉ DO CARTÃO (02/12/2026, usuário: "Fora de combate, para usar uma
+     habilidade, magia, etc, teremos um botão no card de visualização à direita
+     no rodapé. Este botão irá abrir um modal para usar e selecionar o nível,
+     etc. Não teremos mais o leque aqui."). `botoesDe(casa)` → [{ chave,
+     rotulo, primario?, desativado?, dica? }]; `onBotao(casa, chave)`. Na tela
+     estreita os mesmos botões vão no rodapé da janela da casa. */
+  botoesDe = null,
+  onBotao = null,
 }) {
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
@@ -145,6 +153,22 @@ function PaginaCasas({
         {c.sub && <p className="loja-painel-sub">{c.sub}</p>}
       </div>
     </div>
+  );
+
+  const botoes = (c) => (c && botoesDe ? (botoesDe(c) || []).filter(Boolean) : []);
+  const apertar = (c, b) => {
+    if (b.desativado) return;
+    setAberta(null);
+    if (onBotao) onBotao(c, b.chave);
+  };
+  const botaoEl = (c, b, classe) => (
+    <button key={b.chave} type="button" className={classe + (b.desativado ? ' is-desativado' : '')}
+      aria-disabled={b.desativado ? 'true' : undefined}
+      onClick={() => apertar(c, b)}
+      onMouseEnter={b.dica ? (e) => abrirTip(e, { desc: b.dica }) : undefined}
+      onMouseLeave={b.dica ? fecharTip : undefined}>
+      {b.rotulo}
+    </button>
   );
 
   const clicar = (c, ancora) => {
@@ -244,7 +268,7 @@ function PaginaCasas({
                         + (leque && leque.id === c.id ? ' inv-card--leque' : '')}
                       aria-label={c.nome + (c.marca != null ? ' — ' + c.marca : '')}
                       aria-current={c.acesa ? 'true' : undefined}
-                      aria-haspopup="menu"
+                      aria-haspopup={acoesDe ? 'menu' : undefined}
                       onClick={(e) => clicar(c, e.currentTarget)}>
                       <span className="pc-casa-nome">{c.nome}</span>
                       {c.acesa && <span className="pc-casa-ponto" aria-hidden="true" />}
@@ -270,7 +294,7 @@ function PaginaCasas({
                     + (leque && leque.id === c.id ? ' inv-card--leque' : '')}
                   aria-label={c.nome + (c.marca != null ? ' — ' + c.marca : '')}
                   aria-current={c.acesa ? 'true' : undefined}
-                  aria-haspopup="menu"
+                  aria-haspopup={acoesDe ? 'menu' : undefined}
                   onClick={(e) => clicar(c, e.currentTarget)}
                   onMouseEnter={(e) => abrirTip(e, { desc: c.nome })}
                   onMouseLeave={fecharTip}>
@@ -299,11 +323,27 @@ function PaginaCasas({
                 {painelDe ? painelDe(selC) : null}
               </div>
             )}
+            {selC && botoes(selC).length > 0 && (
+              <div className="ms-footer pc-painel-pe">
+                <div className="ms-footer-left">
+                  {botoes(selC).filter((b) => !b.primario).map((b) => botaoEl(selC, b, 'btn-ghost btn-md'))}
+                </div>
+                <div className="ms-footer-right">
+                  {botoes(selC).filter((b) => b.primario).map((b) => botaoEl(selC, b, 'btn-primary btn-md'))}
+                </div>
+              </div>
+            )}
           </aside>
         )}
       </div>
       {abertaC && Shell && (
-        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes" onClose={() => setAberta(null)}>
+        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes" onClose={() => setAberta(null)}
+          footerLeft={botoes(abertaC).some((b) => !b.primario)
+            ? botoes(abertaC).filter((b) => !b.primario).map((b) => botaoEl(abertaC, b, 'btn-ghost btn-md')) : null}
+          {...(() => {
+            const p = botoes(abertaC).find((b) => b.primario);
+            return p ? { onConfirm: () => apertar(abertaC, p), confirmLabel: p.rotulo, confirmDisabled: !!p.desativado } : {};
+          })()}>
           {painelDe ? painelDe(abertaC) : null}
         </Shell>
       )}
@@ -317,6 +357,11 @@ function PaginaCasas({
    (usuário). A ficha decide a regra e manda `subir` pronto — rótulo com o
    nível novo e o custo, apagado com o porquê quando não dá. Aqui só vira a
    ação do leque, a mesma nas três páginas. null = quem olha não compra. */
+// O mesmo Subir como botão do rodapé do cartão (02/12/2026).
+function botaoSubir(subir, onSubir) {
+  if (!subir || !onSubir) return null;
+  return { chave: '__subir', rotulo: subir.rotulo, desativado: !!subir.desativado, dica: subir.dica || null };
+}
 function acaoSubir(subir, onSubir) {
   if (!subir || !onSubir) return null;
   return {
@@ -329,9 +374,8 @@ function acaoSubir(subir, onSubir) {
    O leque é a dificuldade: cinco discos de cor, os mesmos da janela antiga
    (ATALHO_DIFICULDADES). Escolher um rola o teste — não há segundo passo.
    Habilidade bloqueada (N sem compra) oferece o disco apagado com o porquê. */
-function PaginaHabilidades({ lang, habilidades, onRolar, onSubir = null, pontos = null }) {
+function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, pontos = null }) {
   const en = lang === 'en';
-  const DIFS = window.ATALHO_DIFICULDADES || [];
   const casas = (habilidades || []).map((h) => ({
     id: h.key, nome: h.nome, sub: h.grupo, busca: h.grupo, h,
     icone: <NomeNaCasa nome={h.nome} />,
@@ -352,16 +396,16 @@ function PaginaHabilidades({ lang, habilidades, onRolar, onSubir = null, pontos 
       painelRotulo={en ? 'Skill' : 'Habilidade'}
       vazioTxt={en ? 'No skills.' : 'Nenhuma habilidade.'}
       escolhaTxt={en ? 'Select a skill to see it here.' : 'Selecione uma habilidade para vê-la aqui.'}
-      acoesDe={(c) => [
-        ...(onRolar ? DIFS.map((d) => ({
-          chave: d.id, rotulo: (en ? 'Roll · ' + d.en : 'Rolar · ' + d.pt), cor: d.cor,
-          desativado: !!c.h.bloqueio, dica: c.h.bloqueio ? { desc: c.h.bloqueio } : null,
-        })) : []),
-        acaoSubir(c.h.subir, onSubir),
-      ].filter(Boolean)}
-      onAcao={(c, chave) => {
+      /* Sem leque (02/12/2026): Usar abre a janela da habilidade, que pede a
+         dificuldade e rola; Subir fica ao lado, no rodapé do cartão. */
+      botoesDe={(c) => [
+        botaoSubir(c.h.subir, onSubir),
+        onUsar && { chave: 'usar', rotulo: en ? 'Use' : 'Usar', primario: true,
+          desativado: !!c.h.bloqueio, dica: c.h.bloqueio || null },
+      ]}
+      onBotao={(c, chave) => {
         if (chave === '__subir') { if (onSubir) onSubir(c.h.key); return; }
-        if (onRolar) onRolar(c.h.key, { dificuldade: chave });
+        if (onUsar) onUsar(c.h.key);
       }}
       painelDe={(c) => (
         <div className="mn-janela-corpo pc-corpo">
@@ -466,8 +510,8 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
       vazioTxt={en ? 'No techniques learned.' : 'Nenhuma técnica aprendida.'}
       escolhaTxt={en ? 'Select a technique to see it here.' : 'Selecione uma técnica para vê-la aqui.'}
       /* O único verbo de técnica fora da batalha é subir (05/11/2026). */
-      acoesDe={(c) => [acaoSubir(c.t.subir, onSubir)].filter(Boolean)}
-      onAcao={(c, chave) => { if (chave === '__subir' && onSubir) onSubir(c.t.key); }}
+      botoesDe={(c) => [botaoSubir(c.t.subir, onSubir)]}
+      onBotao={(c, chave) => { if (chave === '__subir' && onSubir) onSubir(c.t.key); }}
       painelDe={(c) => (
         <div className="mn-janela-corpo pc-corpo">
           {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
@@ -526,11 +570,13 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
       painelRotulo={en ? 'Spell' : 'Magia'}
       vazioTxt={en ? 'No spells learned.' : 'Nenhuma magia aprendida.'}
       escolhaTxt={en ? 'Select a spell to see it here.' : 'Selecione uma magia para vê-la aqui.'}
-      acoesDe={(c) => [
-        onEvocar && { chave: 'evocar', icone: 'ti-sparkles', rotulo: en ? 'Cast' : 'Evocar' },
-        acaoSubir(c.m.subir, onSubir),
-      ].filter(Boolean)}
-      onAcao={(c, chave) => {
+      /* Sem leque (02/12/2026): Usar abre a janela de evocar (nível, alvo e
+         karma); Subir fica ao lado, no rodapé do cartão. */
+      botoesDe={(c) => [
+        botaoSubir(c.m.subir, onSubir),
+        onEvocar && { chave: 'evocar', rotulo: en ? 'Use' : 'Usar', primario: true },
+      ]}
+      onBotao={(c, chave) => {
         if (chave === '__subir') { if (onSubir) onSubir(c.m.key); return; }
         if (onEvocar) onEvocar(c.m.key);
       }}
