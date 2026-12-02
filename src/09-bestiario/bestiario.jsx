@@ -581,12 +581,12 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
    o que aconteceu com a Sagração, que esticava o stepper por 390px. Com
    `controle` o rótulo volta para a esquerda e o seletor fica do tamanho do
    seletor de quantidade da loja, à direita. */
-function BestLinha({ rotulo, valor, soRotulo, largo, controle }) {
+function BestLinha({ rotulo, valor, soRotulo, largo, controle, classe }) {
   const semValor = valor == null || valor === '';
   if (semValor && !soRotulo) return null;
   return (
     <li className={'best-stat best-stat--linha' + (largo ? ' best-stat--largo' : '')
-      + (controle ? ' best-stat--controle' : '')}>
+      + (controle ? ' best-stat--controle' : '') + (classe ? ' ' + classe : '')}>
       <span className="best-stat-lbl">{rotulo}</span>
       {!semValor && <span className="best-stat-val">{valor}</span>}
     </li>
@@ -3140,7 +3140,10 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
       {/* O EFEITO SAIU (01/12/2026, usuário: "não precisamos mais da parte de
           efeito. Pois todos os efeitos vão ser informados nos campos") — as
           condições e os campos da técnica dizem o que ela faz. */}
-      <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
+      {/* Cinco colunas, como a magia (02/12/2026, usuário: "Condições ainda não
+          estão inline com grupo de armaduras em técnicas"): Rodadas, os dois
+          grupos e as Condições (duas casas) na segunda linha. */}
+      <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={5}>
         {linhasExtras}
         {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
             armaduras". Altere o texto "Grupos de armas" para "Grupo de armas".
@@ -3149,14 +3152,14 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         <BestLinha rotulo={lang === 'en' ? 'Difficulty' : 'Dificuldade'} valor={t.dificuldade} />
         <BestLinha rotulo={lang === 'en' ? 'Range' : 'Alcance'} valor={abreviarAlcance(t.alcance)} />
         {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
+        <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Execution' : 'Execução'} valor={t.execucao} />
         <BestLinha rotulo={lang === 'en' ? 'Rounds' : 'Rodadas'} valor={t.rodadas} />
-        <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
         <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasDeArmadura(t.grupo_armaduras)} />
         {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
-        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
+        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} classe="best-stat--condicoes"
           valor={window.temCondicoes && window.temCondicoes(t) && window.CondicoesLista ? <window.CondicoesLista lista={window.condicoesDaTecnica(t)} max={3} semRodadas lang={lang} /> : null} />
       </BestFichaLista>
     </>

@@ -22468,3 +22468,9 @@ html, body,
 @media (max-width: 560px) {
   #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista.best-lista--2col.best-lista--5col { grid-template-columns: minmax(0, 1fr); }
 }
+/* As Condições da técnica ocupam duas casas na lista de cinco colunas
+   (02/12/2026): ficam na linha de Grupo de armaduras. */
+#root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista--5col > .best-stat--condicoes { grid-column: span 2; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .ms-modal.modal-best-detalhe.modal-ficha-unica .best-lista--5col > .best-stat--condicoes { grid-column: 1 / -1; }
+}
