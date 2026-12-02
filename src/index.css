@@ -22420,7 +22420,7 @@ html, body,
 @media (max-width: 760px) { #root .menestrel-ui .cat-condicoes { grid-template-columns: minmax(0, 1fr); } }
 #root .menestrel-ui .cat-condicao-linha { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px; align-items: end; gap: 12px; }
 #root .menestrel-ui .cat-condicao-num .fp-stepper, #root .menestrel-ui .cat-condicao-num > :last-child { width: 100%; }
-#root .menestrel-ui .cat-condicao-num { display: flex; flex-direction: column; gap: 9px; }
+#root .menestrel-ui .cat-condicao-num { display: flex; flex-direction: column; gap: 0; }
 @media (max-width: 560px) {
   #root .menestrel-ui .cat-condicao-linha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   #root .menestrel-ui .cat-condicao-linha > :first-child { grid-column: 1 / -1; }

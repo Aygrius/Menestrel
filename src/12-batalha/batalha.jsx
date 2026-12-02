@@ -957,9 +957,35 @@ function NovaBatalhaRodape({ isEn, treino, onTreino, pagina, onPagina, aliados =
    lê mais o texto — o dano é o ti-heart negativo (danoDasCondicoes), que
    segue pela tabela, pela EH e pela armadura como todo golpe de magia. */
 function temCondicoesB(obj) { return typeof window !== 'undefined' && typeof window.temCondicoes === 'function' && window.temCondicoes(obj); }
+/* A MAGIA POR CAMPOS (01/12/2026, usuário): "Magia direta é aquela que não se
+   pode resistir, são magias de ataque. Magia indireta, é aquelas que podem ser
+   resistidas" — e "não vamos precisar mais dos textos". Com a Forma preenchida
+   (ou condições), o texto dos níveis não é lido: o dano é dano_base +
+   multiplicador a cada nível da lista (1, 3, 5, 7, 9 → +0, +1×, +2×…), o
+   elemento é o do campo e a resistência sai da Forma. Magia sem nada disso
+   segue pelo texto, como antes (invocações e as que ainda não foram passadas). */
+function formaDaMagia(m) {
+  const f = m && (m.forma || (m.catalogo && m.catalogo.forma));
+  return f === 'Direta' || f === 'Indireta' ? f : null;
+}
+function campoDaMagia(m, col) {
+  if (!m) return null;
+  return m[col] != null ? m[col] : (m.catalogo ? m.catalogo[col] : null);
+}
+function magiaPorCampos(m) { return !!formaDaMagia(m) || temCondicoesB(m); }
+const NIVEIS_DA_MAGIA = [1, 3, 5, 7, 9];
+function danoDiretoNoNivel(m, nivel) {
+  const base = Math.max(0, Number(campoDaMagia(m, 'dano_base')) || 0);
+  if (!base) return 0;
+  const passo = Math.max(0, NIVEIS_DA_MAGIA.indexOf(Number(nivel)));
+  return base + passo * Math.max(0, Number(campoDaMagia(m, 'multiplicador')) || 0);
+}
 function condicoesDeB(obj) { return typeof window !== 'undefined' && typeof window.condicoesDe === 'function' ? window.condicoesDe(obj) : []; }
 function danoMagiaNoNivel(magia, nivelEfetivo) {
   if (!magia) return 0;
+  const forma = formaDaMagia(magia);
+  if (forma === 'Direta') return danoDiretoNoNivel(magia, nivelEfetivo);
+  if (forma === 'Indireta') return 0;
   if (temCondicoesB(magia)) return window.danoDasCondicoes(magia);
   const ef = (typeof efeitosNoNivel === 'function')
     ? efeitosNoNivel(magia, nivelEfetivo) : {};
@@ -984,14 +1010,14 @@ function fragmentosPorAlvo(magia, nAlvos) {
   return Array.from({ length: n }, (_, i) => Math.max(1, base + (i < sobra ? 1 : 0)));
 }
 function fragmentosNoNivel(magia, nivelEfetivo) {
-  if (!magia || typeof efeitosNoNivel !== 'function' || temCondicoesB(magia)) return 1;
+  if (!magia || typeof efeitosNoNivel !== 'function' || magiaPorCampos(magia)) return 1;
   return Math.max(1, Number(efeitosNoNivel(magia, nivelEfetivo).fragmentos) || 1);
 }
 
 /* O dano extra que vai DIRETO na EF depois do golpe (Bola de Fogo: "e mais 1
    de dano na energia física"), lido por efeitosNoNivel. 29/11/2026. */
 function danoEfExtraNoNivel(magia, nivelEfetivo) {
-  if (!magia || typeof efeitosNoNivel !== 'function' || temCondicoesB(magia)) return 0;
+  if (!magia || typeof efeitosNoNivel !== 'function' || magiaPorCampos(magia)) return 0;
   return Math.max(0, Number(efeitosNoNivel(magia, nivelEfetivo).dano_ef_extra) || 0);
 }
 
@@ -1156,6 +1182,10 @@ function passouNoTesteDeHabilidade(qualidade, dificuldade) {
 }
 
 function exigeResistencia(magia) {
+  // A Forma manda (01/12/2026): a direta não se resiste; a indireta, pela resistência mágica.
+  const forma = formaDaMagia(magia);
+  if (forma === 'Direta') return null;
+  if (forma === 'Indireta') return 'rm';
   const txt = (magia && magia.descricao) || '';
   RE_RESIST_FRASES.lastIndex = 0;
   let m;
@@ -1403,7 +1433,10 @@ function magiasOfensivasDoAtor(ator, catalogos) {
       fragmentos: fragmentosNoNivel(m, nivel),   // Meteoros: 5 (29/11/2026)
       // Elemento do dano: casa com a proteção elemental do alvo em danoFinal.
       // null = "dano base" (Toque Gélido), que proteção elemental não alcança.
-      elemento: (typeof elementoDoNivel === 'function') ? elementoDoNivel(m, nivel) : null,
+      elemento: formaDaMagia(m) ? (m.elemento || null)
+        : (typeof elementoDoNivel === 'function') ? elementoDoNivel(m, nivel) : null,
+      // A área em metros (1 casa = 1 metro): o golpe alcança quem está ao redor do alvo.
+      area: formaDaMagia(m) === 'Direta' ? Math.max(0, Number(m.area) || 0) : 0,
       descricao: m['nivel_' + nivel] || null, // texto do nível efetivo
       evocacao: m.evocacao || null,
       // Evocação canalizada: a aba Magia precisa saber se a magia demora e se
@@ -1411,7 +1444,7 @@ function magiasOfensivasDoAtor(ator, catalogos) {
       evocacao_rodadas: evocacaoEmRodadas(m).rodadas,
       evocacao_bloqueada: evocacaoEmRodadas(m).bloqueada,
       alcance: m.alcance || null,
-      max_alvos: tetoDeAlvosMagia(key),
+      max_alvos: formaDaMagia(m) ? Math.max(1, Math.min(5, Number(m.alvos) || 1)) : tetoDeAlvosMagia(key),
       bloqueio_milagre: bloqueioMilagreDoAtor(ator, catalogos, m),
       catalogo: m,
       // De onde a magia veio: null = o PJ a aprendeu; objeto = um item a
@@ -1449,8 +1482,8 @@ function magiasDeApoioDoAtor(ator, catalogos) {
        de resistência — caminho que esta aba já tinha. */
     const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(key) : null;
     // Com condições (01/12/2026): é de apoio a que não tem ti-heart negativo.
-    if (temCondicoesB(m)) {
-      if (window.danoDasCondicoes(m) > 0) return;
+    if (magiaPorCampos(m)) {
+      if (danoMagiaNoNivel(m, nivel) > 0) return;
     } else {
       if (!reg) return;
       if (reg.efeitos.some((ef) => ef.tipo === 'dano')) return;
@@ -1486,7 +1519,7 @@ function magiasDeApoioDoAtor(ator, catalogos) {
       alvo: reg.alvo,
       // 'aura' = sai do conjurador e pega todos no raio (apoioNoEscopo, alvosDeAura).
       area: reg.area || null,
-      max_alvos: tetoDeAlvosMagia(key),
+      max_alvos: formaDaMagia(m) ? Math.max(1, Math.min(5, Number(m.alvos) || 1)) : tetoDeAlvosMagia(key),
       parcial: reg.parcial || null,
       descricao: m['nivel_' + nivel] || null,
       // O objeto do catálogo viaja INTEIRO: aplicarEfeitoMagia lê o texto do
@@ -7151,7 +7184,7 @@ function aplicarEfeitoApoio(participante, magiaApoio, atorInstId) {
      registro — é o comportamento de antes desta fase, não um erro. */
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magiaApoio && magiaApoio.key) : null;
   // Magia com condições (01/12/2026) entra por aqui mesmo sem registro.
-  if (reg || temCondicoesB(magiaApoio)) {
+  if (reg || magiaPorCampos(magiaApoio)) {
     // O catálogo inteiro quando magiasDeApoioDoAtor o anexou; senão o próprio
     // objeto, que nos testes antigos já carrega os campos nivel_N.
     const cat = magiaApoio.catalogo || magiaApoio;
@@ -7253,6 +7286,27 @@ function tetoDeAlvos(atacante) {
    principal (que já levou o golpe), e o excedente do teto. O teto é
    reaplicado aqui mesmo já tendo sido aplicado no painel — o payload vem
    de fora, e regra que só existe na UI não é regra. */
+/* ── A ÁREA DA MAGIA DIRETA (01/12/2026, usuário) ────────────────────
+   "Sua área diz ao redor do alvo o dano será aplicado" — a Bola de Fogo bate
+   no alvo e em quem está até `metros` dele (1 casa = 1 metro, a régua de
+   parseAlcance), aliado ou inimigo: o fogo não escolhe. Fica de fora quem
+   lançou, o próprio alvo, quem já levou o golpe como alvo extra, e quem não
+   pode ser atacado ou não tem posição. Devolve índices. Puro. */
+function alvosNaAreaDoGolpe(arr, atorIdx, alvoIdx, metros, jaAtingidos) {
+  const alvo = Array.isArray(arr) ? arr[alvoIdx] : null;
+  const m = Math.max(0, Math.floor(Number(metros) || 0));
+  if (!alvo || !m || !posValida(alvo.pos)) return [];
+  const ja = new Set(Array.isArray(jaAtingidos) ? jaAtingidos : []);
+  const dentro = typeof dentroDoAlcance === 'function' ? dentroDoAlcance : window.dentroDoAlcance;
+  const out = [];
+  arr.forEach((p, i) => {
+    if (i === atorIdx || i === alvoIdx || !p || ja.has(p.inst_id)) return;
+    if (!podeSerAtacado(p) || p.ausente || !posValida(p.pos)) return;
+    if (dentro && dentro(alvo.pos, p.pos, m)) out.push(i);
+  });
+  return out;
+}
+
 function alvosExtrasEfetivos(arr, atacante, alvoIdx, ids) {
   if (!Array.isArray(arr) || !Array.isArray(ids)) return [];
   const teto = Math.max(0, tetoDeAlvos(atacante) - 1);
@@ -7500,7 +7554,7 @@ function fxDoGolpeAnotado(mapa, antes, depois, danoBruto, catalogos) {
    vai junto. Puro. */
 function efeitoDaMagiaNoGolpe(arr, atorIdx, alvoIdx, alvoAntes, magia) {
   if (!magia || !Array.isArray(arr) || !arr[alvoIdx] || !alvoAntes) return arr;
-  const comCond = temCondicoesB(magia);
+  const comCond = magiaPorCampos(magia);
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia.key) : null;
   if (!comCond && (!reg || !reg.efeitos.some((ef) => ef.tipo !== 'dano' && ef.tipo !== 'dreno_eh' && ef.tipo !== 'dreno_ef'))) return arr;
   const depois = arr[alvoIdx];
@@ -7521,7 +7575,9 @@ function efeitoDaMagiaNoGolpe(arr, atorIdx, alvoIdx, alvoAntes, magia) {
     }));
     return out;
   }
-  out[alvoIdx] = aplicarEfeitoMagia(depois, completa, magia.nivel, { fonteInstId: arr[atorIdx] && arr[atorIdx].inst_id, pularDanoEf: true });
+  // A direta já bateu com o dano base: as condições entram inteiras. Sem Forma, o ti-heart negativo FOI o golpe.
+  out[alvoIdx] = aplicarEfeitoMagia(depois, completa, magia.nivel,
+    { fonteInstId: arr[atorIdx] && arr[atorIdx].inst_id, pularDanoEf: formaDaMagia(completa) !== 'Direta' });
   return out;
 }
 
@@ -7826,7 +7882,7 @@ function textoDoNivelDaMagia(magia, nivel) {
 
 function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
   // As condições da magia, no lugar do texto (01/12/2026).
-  if (temCondicoesB(magia)) {
+  if (magiaPorCampos(magia)) {
     return aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), {
       fonteInstId: opcoes && opcoes.fonteInstId, pularDanoEf: !!(opcoes && opcoes.pularDanoEf) });
   }
@@ -8298,7 +8354,7 @@ function textoCuraNatural(magia, nivel, dataJogo, lang) {
    caminho da magia até lá. Usa aplicarDeltaCondicao, a mesma função dos
    itens, para a escala −50..+50 e o clamp serem um só em todo o jogo. */
 function aplicarCondicoesDaMagia(alvoP, magia, nivel) {
-  if (temCondicoesB(magia)) return alvoP;   // as condições já entraram em aplicarEfeitoMagia
+  if (magiaPorCampos(magia)) return alvoP;   // as condições já entraram em aplicarEfeitoMagia
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia && magia.key) : null;
   if (!reg || !alvoP) return alvoP;
   const mexem = reg.efeitos.filter((ef) => ef.tipo === 'mod_condicao');
@@ -8319,7 +8375,7 @@ function aplicarCondicoesDaMagia(alvoP, magia, nivel) {
 }
 
 function aplicarCurasDaMagia(alvoP, magia, nivel) {
-  if (temCondicoesB(magia)) return alvoP;   // a cura é o ti-heart/ti-star positivo, em aplicarEfeitoMagia
+  if (magiaPorCampos(magia)) return alvoP;   // a cura é o ti-heart/ti-star positivo, em aplicarEfeitoMagia
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia && magia.key) : null;
   if (!reg) return alvoP;
   const curas = reg.efeitos.filter((ef) => ef.tipo === 'cura_pool');
@@ -10960,12 +11016,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
+    const drenaGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
       && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
         : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
+    const furaEhGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
       && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
         .some((e) => e.tipo === 'dano' && e.ignora_eh);
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
@@ -11037,6 +11093,17 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
     });
+    // A ÁREA DA MAGIA DIRETA (01/12/2026): quem está ao redor do alvo leva o mesmo golpe — ver alvosNaAreaDoGolpe.
+    if (tipo === 'magia' && magia && Number(magia.area) > 0) {
+      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras).forEach((arIdx) => {
+        nomesAlvosExtras.push(next[arIdx].nome);
+        if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
+        const arAntes = next[arIdx];
+        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+        fxDoGolpeAnotado(fxAlvos, arAntes, next[arIdx], danoPraGolpe, catalogos);
+        next = efeitoDaMagiaNoGolpe(next, atorIdx, arIdx, arAntes, magia);
+      });
+    }
     // O arco gasta a flecha; a arma untada, uma ação do veneno — só com a luta gravada.
     if (tipo === 'arma') {
       const atirador = next[atorIdx];
@@ -16732,12 +16799,12 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
+    const drenaGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
       && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
         : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
+    const furaEhGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
       && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
         .some((e) => e.tipo === 'dano' && e.ignora_eh);
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
@@ -16815,6 +16882,17 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
     });
+    // A ÁREA DA MAGIA DIRETA (01/12/2026): quem está ao redor do alvo leva o mesmo golpe — ver alvosNaAreaDoGolpe.
+    if (tipo === 'magia' && magia && Number(magia.area) > 0) {
+      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras).forEach((arIdx) => {
+        nomesAlvosExtras.push(next[arIdx].nome);
+        if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
+        const arAntes = next[arIdx];
+        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+        fxDoGolpeAnotado(fxAlvos, arAntes, next[arIdx], danoPraGolpe, catalogos);
+        next = efeitoDaMagiaNoGolpe(next, atorIdx, arIdx, arAntes, magia);
+      });
+    }
     // O arco gasta a flecha; a arma untada, uma ação do veneno — só com a luta gravada.
     if (tipo === 'arma') {
       const atirador = next[atorIdx];
@@ -18138,6 +18216,7 @@ Object.assign(window, {
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
     aplicarGolpeEmAlvo, aplicarCondicoesNoParticipante, efeitoInstantaneoDaCondicao, danoMagiaNoNivel,
+    alvosNaAreaDoGolpe, exigeResistencia, danoDiretoNoNivel,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.

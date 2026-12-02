@@ -1011,7 +1011,8 @@ describe('ignora_eh — Garras crava na carne', () => {
     expect(derivacoes.length, 'Mestre e Jogador').toBe(2);
     // + o extra na EF da Bola de Fogo depois dele (29/11/2026).
     const passagens = fonte.match(/aplicarGolpeEmAlvo\([^)]*furaEhGolpe, extraEfGolpe\)/g) || [];
-    expect(passagens.length, 'alvo principal e alvos extras, nos dois').toBe(4);
+    // + a área da magia direta (01/12/2026): principal, extras e área, nos dois.
+    expect(passagens.length, 'alvo principal, alvos extras e área, nos dois').toBe(6);
   });
 });
 

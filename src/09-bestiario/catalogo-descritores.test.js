@@ -35,7 +35,11 @@ const COLUNAS = {
     // Alvo (01/12/2026): até quantos alvos — nas três tabelas.
     'alvos',
     // As condições (01/12/2026): até 2, jsonb.
-    'condicoes'],
+    'condicoes',
+    // A magia por campos (01/12/2026): forma, elemento, dano base, área e multiplicador.
+    'forma', 'elemento', 'dano_base', 'area', 'multiplicador',
+    // Os textos dos níveis saíram do editor, mas seguem no banco.
+    'nivel_1', 'nivel_3', 'nivel_5', 'nivel_7', 'nivel_9'],
   // tipo no lugar de permissao desde 22/10/2026.
   tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste','alvos',
     // Alcance, Duração e Dificuldade (01/12/2026).

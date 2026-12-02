@@ -3048,6 +3048,17 @@ function textoDosAlvos(n, lang) {
   return v === 1 ? '1 alvo' : `Até ${v} alvos`;
 }
 
+/* A magia por campos (01/12/2026): o elemento por extenso e o dano com o que
+   ele sobe a cada nível — "12 (+6 por nível)". */
+const NOME_ELEMENTO = { fogo: 'Fogo', agua: 'Água', ar: 'Ar', terra: 'Terra', celestial: 'Celestial', infernal: 'Infernal' };
+function textoDoElemento(e) { return e ? (NOME_ELEMENTO[e] || e) : null; }
+function textoDoDanoDireto(m, lang) {
+  const base = Number(m && m.dano_base) || 0;
+  if (!base) return null;
+  const mult = Number(m.multiplicador) || 0;
+  return mult ? `${base} (+${mult} ${lang === 'en' ? 'per level' : 'por nível'})` : String(base);
+}
+
 function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescricao = true }) {
   /* `niveisNaDescricao` (26/09/2026, janela de usar da ficha): "coloque os
      níveis junto com descrição, e chama tudo de descrição". Sem o data-aba, o
@@ -3076,6 +3087,11 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(m.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={m.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={m.custo} />
+        {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
+        <BestLinha rotulo={lang === 'en' ? 'Form' : 'Forma'} valor={m.forma} />
+        <BestLinha rotulo={lang === 'en' ? 'Element' : 'Elemento'} valor={m.forma ? textoDoElemento(m.elemento) : null} />
+        <BestLinha rotulo={lang === 'en' ? 'Damage' : 'Dano'} valor={m.forma === 'Direta' ? textoDoDanoDireto(m, lang) : null} />
+        <BestLinha rotulo={lang === 'en' ? 'Area' : 'Área'} valor={m.forma === 'Direta' && Number(m.area) > 0 ? m.area + (lang === 'en' ? ' m' : ' metros') : null} />
         {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
         <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
           valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} lang={lang} /> : null} />
@@ -4133,7 +4149,7 @@ function useAbrirDoLivro(pedido, query, setQuery, setExpandida, abrirNovo) {
   }, [query]);
 }
 
-Object.assign(window, {
+Object.assign(window, { textoDoElemento, textoDoDanoDireto,
   PainelLivroCtx, LivroLayout,
   valorPorExtenso, valorEmMoedas,
   BuscaLivro, buscarNoLivro,

@@ -7327,6 +7327,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
              (MagiaDetalhesModal) — o jogador perdia o lugar e, para trocar de
              magia, reabria o atalho e procurava de novo. */
           descricao: m.descricao, alcance: m.alcance, duracao: m.duracao, condicoes: m.condicoes,
+          forma: m.forma, elemento: m.elemento, dano_base: m.dano_base, multiplicador: m.multiplicador, area: m.area,
           /* Só os níveis que ele JÁ aprendeu, como na janela antiga
              (12/09/2026, usuário): os bloqueados "apareciam com cadeado e só
              ocupavam espaço". A prévia os mostrava desligados; o pedido

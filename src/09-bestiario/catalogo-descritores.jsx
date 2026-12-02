@@ -52,6 +52,10 @@ const OPCOES_EVOCACAO = ['Instantânea', ...RODADAS_MAGIA, 'Ritual'];
 const OPCOES_ALCANCE = ['Pessoal', 'Toque', '2 metros', '5 metros', '10 metros', '15 metros',
   '20 metros', '50 metros', '100 metros', '1 quilômetro'];
 const OPCOES_DURACAO = ['Variável', 'Instantânea', ...RODADAS_MAGIA];
+// Os seis elementos do sistema (os de bonusElemental e de MAGIA_ELEMENTOS_VALIDOS).
+const OPCOES_ELEMENTO_MAGIA = [{ value: 'fogo', label: 'Fogo' }, { value: 'agua', label: 'Água' },
+  { value: 'ar', label: 'Ar' }, { value: 'terra', label: 'Terra' },
+  { value: 'celestial', label: 'Celestial' }, { value: 'infernal', label: 'Infernal' }];
 
 /* Raças e reinos do GAME_DATA — vantagem/desvantagem das habilidades.
    SEM AS FORMAS (26/10/2026): Vampiro e Lobisomem estão em GAME_DATA.racas
@@ -160,7 +164,8 @@ const CATALOGO_DESCRITORES = {
       { col: 'classe',   tipo: 'opcoes', rotuloKey: 'campoClasse', obrigatorio: true, opcoes: ['Feitiço', 'Milagre', 'Encanto', 'Transmutação'] },
       { col: 'evocacao', tipo: 'opcoes', rotuloKey: 'campoEvocacao', opcoes: OPCOES_EVOCACAO },
       { col: 'alcance',  tipo: 'opcoes', rotuloKey: 'campoAlcance', opcoes: OPCOES_ALCANCE },
-      { col: 'alvos',    tipo: 'numero', rotuloKey: 'campoAlvo', min: 1 },   // Alvo (01/12/2026)
+      // Alvo de 1 a 5 (01/12/2026, usuário: "alvo será uma lista de 1 a 5").
+      { col: 'alvos',    tipo: 'opcoes', rotuloKey: 'campoAlvo', opcoes: [1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) })) },
       { col: 'duracao',  tipo: 'opcoes', rotuloKey: 'campoDuracao', opcoes: OPCOES_DURACAO },
       // custo é texto no banco; as opções são as strings '1'…'4'.
       { col: 'custo',     tipo: 'opcoes', rotuloKey: 'campoCusto', opcoes: ['1', '2', '3', '4'] },
@@ -179,12 +184,22 @@ const CATALOGO_DESCRITORES = {
         quando: { col: 'evocacao', valor: 'Ritual' } },
       // As condições da magia (01/12/2026) — ver a nota nas técnicas.
       { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
+      /* A MAGIA POR CAMPOS (01/12/2026, usuário): "Magia direta é aquela que
+         não se pode resistir, são magias de ataque. Magia indireta, é aquelas
+         que podem ser resistidas, magias de interpretação." Na terceira linha:
+         a Forma; com Direta, Elemento, Dano base, Área (metros) e
+         Multiplicador (o dano base sobe tanto a cada nível: 1, 3, 5, 7, 9);
+         com Indireta, só o Elemento. Os textos dos níveis saíram do editor —
+         "não vamos precisar mais dos textos". As colunas nivel_N seguem no
+         banco para as magias que ainda não cabem em campos (invocações…).
+         Ver scripts/sql/magias-forma-2026-12-01.sql. */
+      { col: 'forma', tipo: 'opcoes', rotuloKey: 'campoForma', opcoes: ['Direta', 'Indireta'] },
+      { col: 'elemento', tipo: 'opcoes', rotuloKey: 'campoElemento', opcoes: OPCOES_ELEMENTO_MAGIA,
+        ocultoSe: (f) => !f || !f.forma },
+      { col: 'dano_base', tipo: 'numero', rotuloKey: 'campoDanoBase', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'area', tipo: 'numero', rotuloKey: 'campoArea', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
+      { col: 'multiplicador', tipo: 'numero', rotuloKey: 'campoMultiplicador', min: 0, ocultoSe: (f) => !f || f.forma !== 'Direta' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },
-      { col: 'nivel_1', tipo: 'area', rotuloKey: 'campoNivel1', linhas: 2 },
-      { col: 'nivel_3', tipo: 'area', rotuloKey: 'campoNivel3', linhas: 2 },
-      { col: 'nivel_5', tipo: 'area', rotuloKey: 'campoNivel5', linhas: 2 },
-      { col: 'nivel_7', tipo: 'area', rotuloKey: 'campoNivel7', linhas: 2 },
-      { col: 'nivel_9', tipo: 'area', rotuloKey: 'campoNivel9', linhas: 2 },
     ],
   },
 

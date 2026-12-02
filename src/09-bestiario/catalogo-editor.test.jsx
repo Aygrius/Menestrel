@@ -809,13 +809,16 @@ describe('apagar campo ao editar', () => {
   });
 
   // O caso que originou o pedido: nível de magia é uma coluna de texto.
-  it('nível de magia apagado chega como null', async () => {
+  /* Os textos dos níveis saíram do editor (01/12/2026, usuário: "não vamos
+     precisar mais dos textos"): não aparecem e o salvar não os toca — a
+     coluna segue no banco para as magias que ainda dependem dela. */
+  it('os textos dos níveis não aparecem e o salvar não os toca', async () => {
     montar({ tabela: 'magias', linha: { key: 'bola_de_fogo', nome: 'Bola de Fogo', classe: 'Feitiço', nivel_1: 'Um', nivel_3: 'Três' } });
-    fireEvent.change(document.querySelector('textarea[name="nivel_3"]'), { target: { value: '' } });
+    expect(document.querySelector('textarea[name="nivel_3"]')).toBeNull();
     fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
     await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
-    expect(ultimoUpdate.payload.nivel_3).toBeNull();
-    expect(ultimoUpdate.payload.nivel_1, 'o nível que ficou não é tocado').toBe('Um');
+    expect('nivel_1' in ultimoUpdate.payload).toBe(false);
+    expect('nivel_3' in ultimoUpdate.payload).toBe(false);
   });
 });
 
