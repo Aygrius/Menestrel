@@ -135,7 +135,8 @@ describe('estado dos outros — círculo com ícone, não texto', () => {
     const { container } = montar([lutador(), outro]);
     const menu = await abrirCardDe(container, 'Aliado');
     const ic = menu.querySelector('.batalha-card-pools-nome .batalha-stat-estado i');
-    expect(ic.className).toContain('ti-mood-sad-2');   // o rosto do Desmaiado (01/12/2026)
+    // Desmaiado é a Ação negativa: o ti-sparkles roxo (01/12/2026, "só os ícones").
+    expect(ic.className).toContain('ti-sparkles');
   });
 
   it('no PRÓPRIO card não há pill de estado — o card inteiro já é do jogador', async () => {

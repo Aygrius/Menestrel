@@ -128,6 +128,7 @@ arquivo daqui conhece tela.
 |---|---|
 | `copy.jsx` | i18n PT/EN (`COPY`) de seis domínios de tela. |
 | `constants.jsx` | Calendário fantasy (361 dias), copy do admin e as **árvores de navegação** (`ADMIN_MENU`, `NAV_MESA`, `ADMIN_SECTIONS`, `PARTES_DA_FICHA`). |
+| `condicoes.jsx` | As **nove condições** (01/12/2026): ícone, valor com sinal (verde/roxo) e rodadas. `normalizarCondicoes`, `statusDaCondicao`, `condicaoDoStatus` (o desenho de qualquer status) e `CondicaoIcone`/`CondicoesLista`. Magia, técnica e item guardam até 2 em `condicoes` (jsonb); o motor as aplica em `aplicarCondicoesNoParticipante` (12-batalha). Carrega logo depois de `constants.jsx`. |
 | `entidades.jsx` | Vocabulário das entidades (`ENTIDADE_CLASSES`, `classeDaEntidade`, `feriadosDasEntidades(lista)`). O texto mora no banco (`catalogo_mundo`, ver 13-diario/catalogo-mundo.jsx). Carrega logo depois de `constants.jsx`. |
 | `grupos.jsx` | Vocabulário dos grupos (`GRUPO_TIPOS`, `tipoDoGrupo`). O texto mora no banco (`catalogo_mundo`). |
 | `helpers.jsx` | Hooks React globais, conversão de data fantasy ↔ dia absoluto, tooltip, pilha de modais, `QuantidadeStepper`. |
@@ -138,7 +139,7 @@ arquivo daqui conhece tela.
 | `arte-criatura.jsx` | O rosto pintado de cada **tipo** de criatura (`arteDaCriatura`, nome → `public/criaturas/*.webp`). |
 | `game-data.jsx` | `GAME_DATA` + `calcularFicha` — a função central do sistema. |
 | `magias-efeito.jsx` | O parser de prosa das magias (~2 180 linhas) e o registro de semântica. |
-| `tecnicas-efeito.jsx` | O registro das técnicas e a auditoria texto-do-banco × número-do-código. |
+| `tecnicas-efeito.jsx` | O registro das técnicas e a auditoria texto-do-banco × número-do-código. A técnica com `condicoes` ganha uma entrada sintética (`registrarCondicoesDeTecnicas`, chamada por quem carrega a tabela). |
 | `status-efeito.jsx` | Status que sobrevive à batalha, com vencimento no calendário. |
 | `clima-desgaste.jsx` | Fome, sede, sono e temperatura por hora de relógio; atividades e treino. |
 | `efeito-temporario.jsx` | Bônus de item com prazo, que pode passar do teto e vence sozinho. |

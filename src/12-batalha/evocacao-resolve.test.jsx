@@ -226,28 +226,23 @@ describe('a rolagem zerada vence a mescla', () => {
 /* As condições de 01/12/2026: o Sangrando virou o Ferido (1 de dano na EF por
    rodada) e o Caído é sempre 1 rodada. */
 describe('caído, ferido e evocando', () => {
-  it('caído é sem_acoes por 1 rodada; o sangramento antigo vira Ferido', () => {
-    const tb = window.tBat ? window.tBat('pt') : {};
-    const caido = M.statusAplicadoPeloMestre('caido', 0, 2, tb);
-    expect(caido.efeito).toEqual({ tipo: 'sem_acoes' });
-    expect(caido.rodadas_rest).toBe(1);
-    const sangra = M.statusAplicadoPeloMestre('sangramento', 3, 4, tb);
-    expect(sangra.id).toMatch(/^ferido:/);
-    expect(sangra.efeito).toEqual({ tipo: 'dano_por_rodada', valor: 1 });
+  /* As condições de nome saíram em 01/12/2026 ("Saem todas"): o Mestre só
+     monta as nove condições, e o que não é uma delas não vira status. */
+  it('as condições de nome não existem mais', () => {
+    for (const t of ['caido', 'veneno', 'ferido', 'sangramento', 'silenciado', 'distraido', 'desmaiado', 'morto']) {
+      expect(M.statusAplicadoPeloMestre(t, -2, 2, {}), t).toBeNull();
+    }
   });
 
-  it('ferido e veneno mordem na virada: 1 e 2', () => {
-    const p = { ...HAALIN, status_temp: [M.statusAplicadoPeloMestre('ferido', 0, 2, {}), M.statusAplicadoPeloMestre('veneno', 0, 2, {})] };
+  it('energia física −1 e −2 mordem na virada: 3 de uma vez', () => {
+    const p = { ...HAALIN, eh: 0, status_temp: [
+      M.statusAplicadoPeloMestre('energia_fisica', -1, 2), M.statusAplicadoPeloMestre('energia_fisica', -2, 2)] };
     expect(M.processarDanoPorRodada(p).total).toBe(3);
   });
 
-  it('selos do token: veneno, caído, ferido e evocando separados', () => {
-    const p = { ...HAALIN, evocando: PRONTA, status_temp: [
-      M.statusAplicadoPeloMestre('veneno', 2, 2, {}),
-      M.statusAplicadoPeloMestre('ferido', 2, 2, {}),
-      M.statusAplicadoPeloMestre('caido', 0, 1, {}),
-    ] };
-    expect(T.selosDoToken(p).map((s) => s.nome)).toEqual(['Envenenado', 'Caído', 'Ferido', 'Evocando']);
+  it('selos do token: só o Evocando (as condições moram nos chips)', () => {
+    const p = { ...HAALIN, evocando: PRONTA, status_temp: [M.statusAplicadoPeloMestre('energia_fisica', -2, 2)] };
+    expect(T.selosDoToken(p).map((s) => s.nome)).toEqual(['Evocando']);
   });
   it('o chip Evocando aparece para todos, com a magia e as rodadas', () => {
     const StatusTempChips = window.StatusTempChips;

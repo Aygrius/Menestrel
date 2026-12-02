@@ -489,6 +489,9 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
             {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
             {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
             {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}
+            {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
+            {window.temCondicoes && window.temCondicoes(c.t) && window.CondicoesLista
+              && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={c.t.condicoes} lang={lang} />)}
           </dl>
         </div>
       )} />
@@ -545,6 +548,10 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
           <dl className="mn-janela-quadro">
             {c.m.alcance && <div className="mn-janela-linha is-texto"><dt>{en ? 'Range' : 'Alcance'}</dt><dd>{c.m.alcance}</dd></div>}
             {c.m.duracao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Duration' : 'Duração'}</dt><dd>{c.m.duracao}</dd></div>}
+            {/* As condições (01/12/2026). */}
+            {window.temCondicoes && window.temCondicoes(c.m) && window.CondicoesLista && (
+              <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={c.m.condicoes} lang={lang} /></dd></div>
+            )}
           </dl>
           {!!(c.m.niveis || []).length && (
             <dl className="mn-janela-quadro pc-niveis">
@@ -574,10 +581,15 @@ function PaginaStatus({ lang, lista, dataJogo, podeEditar, onAplicar, onRemover 
   const fmt = window.formatarDataFantasy || ((d) => d);
   const casas = TIPOS.map((t) => {
     const vig = vigentes.find((st) => tipoDe(st) === t.tipo) || null;
+    // A condição valendo sai no ícone dela, verde ou roxo pelo valor (01/12/2026).
+    const IconeC = window.CondicaoIcone;
+    const valorVig = vig && Number(vig.valor);
     return {
-      id: t.tipo, nome: tb[t.chaveCopy] || t.chaveCopy, t, vig,
-      sub: vig ? (en ? 'In effect' : 'Valendo') : null,
-      icone: <i className={'ti ' + t.ic} aria-hidden="true" />,
+      id: t.tipo, nome: t.nome ? (en ? t.nome.en : t.nome.pt) : (tb[t.chaveCopy] || t.chaveCopy), t, vig,
+      sub: vig ? (en ? 'In effect' : 'Valendo') + (valorVig ? ' · ' + (valorVig > 0 ? '+' : '−') + Math.abs(valorVig) : '') : null,
+      icone: vig && valorVig && IconeC
+        ? <IconeC c={{ chave: t.tipo, valor: valorVig }} lang={lang} valorVisivel={false} />
+        : <i className={'ti ' + t.ic} aria-hidden="true" />,
       acesa: !!vig,
     };
   });

@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';   // tipoDoStatus, para a dedupe derivado × manual
 import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';
@@ -272,7 +273,9 @@ describe('o status de batalha, no canto direito do topo', () => {
       { id: 'veneno:abc', nome: 'Envenenado', rodadas_rest: 3, efeito: { tipo: 'dano_por_rodada', valor: 2 } },
       { id: 'ferido:def', nome: 'Ferido', rodadas_rest: 2, efeito: { tipo: 'mod_coluna', valor: -7 } },
     ] } });
-    expect(statusTexto()).toEqual(['Envenenado', 'Ferido']);
+    // Sem nome desde 01/12/2026: o balão diz a condição e o valor.
+    expect(statusTexto()).toEqual(['Energia física −2', 'Coluna de ataque −7']);
+    expect(document.querySelectorAll('.pj-status-chip.is-cond-negativa')).toHaveLength(2);
     // Nenhum é "grave": grave é só o que a vitalidade impõe.
     expect(document.querySelectorAll('.pj-status-chip.is-grave')).toHaveLength(0);
   });
@@ -290,7 +293,7 @@ describe('o status de batalha, no canto direito do topo', () => {
       vitalidade: { ef: -15 },
       status: [{ id: 'sangramento:x', nome: 'Sangrando' }],
     } });
-    expect(statusTexto()).toEqual(['Morto', 'Sangrando']);
+    expect(statusTexto()).toEqual(['Morto', 'Energia física −1']);
   });
 });
 
@@ -408,6 +411,6 @@ describe('derivado e manual não viram dois chips iguais', () => {
       vitalidade: { ef: 0 },
       status: [{ id: 'veneno:abc', nome: 'Envenenado' }],
     } });
-    expect(statusTipos()).toEqual(['Desmaiado', 'Envenenado']);
+    expect(statusTipos()).toEqual(['Desmaiado', 'Energia física −2']);
   });
 });

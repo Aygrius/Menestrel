@@ -562,7 +562,69 @@ function CatalogoEfeitos({ label, form, chave, onChange, disabled, t }) {
   );
 }
 
+/* ── CONDIÇÕES (01/12/2026) ────────────────────────────────────────────
+   "Vamos incluir em magia, item, técnica, um campo para dizer a condição e
+   valor." (usuário) Até duas linhas: qual condição, o valor com sinal e as
+   rodadas. O ícone à esquerda já sai verde ou roxo pelo sinal — é o mesmo
+   desenho que a batalha e a ficha mostram. Grava a lista (jsonb) limpa por
+   normalizarCondicoes (01-core/condicoes.jsx). */
+function CatalogoCondicoes({ label, valor, onChange, disabled, lang }) {
+  const en = lang === 'en';
+  const defs = window.CONDICOES || [];
+  const max = window.CONDICOES_MAX || 2;
+  const Icone = window.CondicaoIcone;
+  const lista = Array.isArray(valor) ? valor : (window.normalizarCondicoes ? window.normalizarCondicoes(valor) : []);
+  const mudar = (i, parte) => onChange(lista.map((c, k) => (k === i ? { ...c, ...parte } : c)));
+  const tirar = (i) => onChange(lista.filter((_, k) => k !== i));
+  const usadas = new Set(lista.map((c) => c.chave));
+  const livre = defs.find((d) => !usadas.has(d.chave));
+  /* O valor nunca para no zero: zero é "sem condição". Quem desce do +1 cai
+     no −1, e quem sobe do −1 cai no +1. */
+  const semZero = (antes, depois) => (depois !== 0 ? depois : (antes > 0 ? -1 : 1));
+  return (
+    <div className="catalogo-campo-full cat-condicoes">
+      <label className="diario-field-label">{label}</label>
+      {lista.map((c, i) => (
+        <div key={i} className="cat-condicao-linha" data-condicao={c.chave}>
+          <span className="cat-condicao-ic">{Icone ? <Icone c={c} lang={lang} valorVisivel={false} /> : null}</span>
+          {/* Os rótulos só na primeira linha: a segunda fica sob as mesmas colunas. */}
+          <SelectPill label={i === 0 ? (en ? 'Condition' : 'Condição') : undefined} value={c.chave} disabled={disabled}
+            onChange={(v) => mudar(i, { chave: v })}
+            options={defs.filter((d) => d.chave === c.chave || !usadas.has(d.chave))
+              .map((d) => ({ value: d.chave, label: en ? d.en : d.pt }))} />
+          <div className="cat-condicao-num">
+            {i === 0 && <span className="diario-field-label">{en ? 'Value' : 'Valor'}</span>}
+            <QuantidadeStepper value={Number(c.valor) || 0} min={-99} max={99} disabled={disabled}
+              label={en ? 'Value' : 'Valor'}
+              onChange={(v) => mudar(i, { valor: semZero(Number(c.valor) || 0, v) })} />
+          </div>
+          <div className="cat-condicao-num">
+            {i === 0 && <span className="diario-field-label">{en ? 'Rounds' : 'Rodadas'}</span>}
+            <QuantidadeStepper value={Number(c.rodadas) || 1} min={1} max={99} disabled={disabled}
+              label={en ? 'Rounds' : 'Rodadas'}
+              onChange={(v) => mudar(i, { rodadas: v })} />
+          </div>
+          <button type="button" className="btn-ghost btn-sm cat-condicao-tirar" disabled={disabled}
+            aria-label={en ? 'Remove condition' : 'Remover condição'} onClick={() => tirar(i)}>
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </div>
+      ))}
+      {lista.length < max && livre && (
+        <button type="button" className="btn-ghost btn-sm cat-condicao-mais" disabled={disabled}
+          onClick={() => onChange([...lista, { chave: livre.chave, valor: -1, rodadas: 1 }])}>
+          <i className="ti ti-plus" aria-hidden="true" /> {en ? 'Condition' : 'Condição'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function CatalogoCampo({ campo, label, valor, onChange, disabled, nomes, refs, t, equip, efeitos }) {
+  if (campo.tipo === 'condicoes') {
+    return <CatalogoCondicoes label={label} valor={valor} onChange={onChange} disabled={disabled}
+      lang={t && t.campoCondicoes === 'Conditions' ? 'en' : 'pt'} />;
+  }
   if (campo.tipo === 'efeitos') {
     return <CatalogoEfeitos label={label} form={efeitos && efeitos.form} chave={efeitos && efeitos.chave}
       onChange={onChange} disabled={disabled} t={t} />;
@@ -885,7 +947,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
 
   const camposVazios = React.useMemo(() => {
     const base = {};
-    (descritor ? descritor.campos : []).forEach((c) => { base[c.col] = (c.tipo === 'equipamento' || c.tipo === 'vinculo') ? [] : ''; });
+    (descritor ? descritor.campos : []).forEach((c) => { base[c.col] = (c.tipo === 'equipamento' || c.tipo === 'vinculo' || c.tipo === 'condicoes') ? [] : ''; });
     return base;
   }, [descritor]);
 
@@ -1084,6 +1146,12 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
          coberta. `semColuna` (RF/RM da criatura) nem existe no banco. */
       if (campo.somenteLeitura || campo.semColuna) return;
       const bruto = valorDoCampo(campo);
+      // As condições (01/12/2026): a lista limpa, ou null quando não há nenhuma.
+      if (campo.tipo === 'condicoes') {
+        const lista = window.normalizarCondicoes ? window.normalizarCondicoes(bruto) : [];
+        payload[campo.col] = lista.length ? lista : null;
+        return;
+      }
       if (campo.tipo === 'equipamento') {
         payload[campo.col] = Array.isArray(bruto) ? bruto : [];
         return;

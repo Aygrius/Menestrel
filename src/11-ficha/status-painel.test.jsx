@@ -29,6 +29,7 @@ import { render, cleanup, screen, act } from '@testing-library/react';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/game-data.jsx';
 import './ficha.jsx';
@@ -140,9 +141,9 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
     montar();
     expect(opcoes()).toHaveLength(0);
     abrirLista();
+    // As nove condições (01/12/2026), na ordem da lista do usuário.
     expect(opcoes().map((li) => li.textContent)).toEqual(
-      // 01/12/2026: sem Sangrando (virou o Ferido), com o Silenciado.
-      ['Envenenado', 'Ferido', 'Caído', 'Silenciado', 'Distraído', 'Desmaiado', 'Morto']
+      ['Velocidade', 'Coluna de ataque', 'Coluna de defesa', 'Energia física', 'Energia heroica', 'Karma', 'Ação', 'Dano', 'Atenção']
     );
   });
 
@@ -156,22 +157,14 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
   /* "Nunca acumular o mesmo mais de uma vez": o que o personagem já tem sai
      da lista, em vez de ser oferecido e substituir em silêncio. */
   it('o status que o personagem já tem não é oferecido', () => {
-    montar({ lista: [VENENO] });
+    montar({ lista: [{ id: 'cond_energia_fisica:a', condicao: 'energia_fisica', valor: -2 }] });
     abrirLista();
     expect(opcoes().map((li) => li.getAttribute('data-status')))
-      .toEqual(['ferido', 'caido', 'silenciado', 'distraido', 'desmaiado', 'morto']);
+      .toEqual(['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao'].filter((t) => t !== 'energia_fisica'));
   });
 
   it('e com todos aplicados o círculo some', () => {
-    montar({ lista: [
-      VENENO,
-      { id: 'silenciado:b', nome: 'Silenciado' },
-      { id: 'ferido:c', nome: 'Ferido' },
-      { id: 'caido:d', nome: 'Caído' },
-      { id: 'distraido:g', nome: 'Distraído' },
-      { id: 'desmaiado:e', nome: 'Desmaiado' },
-      { id: 'morto:f', nome: 'Morto' },
-    ] });
+    montar({ lista: ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao'].map((c, i) => ({ id: 'cond_' + c + ':' + i, condicao: c, valor: -1 })) });
     expect(seletor()).toBeNull();
   });
 
@@ -186,7 +179,7 @@ describe('passo 2 — o modal do prazo', () => {
   it('escolher abre o modal, perguntando os dias', () => {
     montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     expect(document.querySelector('.fp-status-modal')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Por quantos dias/);
     expect(rotulosDoModal()[0]).toBe('Dias');
@@ -197,39 +190,32 @@ describe('passo 2 — o modal do prazo', () => {
   it('o que sai é o objeto da batalha, com o efeito mecânico', () => {
     const { adicionados } = montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     aplicar();
     expect(adicionados).toHaveLength(1);
+    // A condição (01/12/2026): começa no −1, e o efeito é o que o motor lê.
     expect(adicionados[0].st).toMatchObject({
-      nome: 'Envenenado', efeito: { tipo: 'dano_por_rodada', valor: 2 },   // −2 de EF (01/12/2026)
+      condicao: 'energia_fisica', valor: -1, efeito: { tipo: 'cond_energia', pool: 'ef', valor: -1 },
     });
-    expect(adicionados[0].st.id).toMatch(/^veneno:/);
+    expect(adicionados[0].st.id).toMatch(/^cond_energia_fisica:/);
   });
 
-  it('Ferido sai com 1 de dano na EF por rodada (01/12/2026)', () => {
+  /* O valor tem sinal e pula o zero (01/12/2026): do −1, um "+" vai ao +1. */
+  it('o valor tem sinal e pula o zero', () => {
     const { adicionados } = montar();
     abrirLista();
-    escolher('ferido');
+    escolher('ataque');
+    expect(rotulosDoModal()).toEqual(['Dias', 'Valor']);
+    act(() => { document.querySelectorAll('.fp-step-btn')[3].click(); });
     aplicar();
-    expect(adicionados[0].st).toMatchObject({
-      nome: 'Ferido', efeito: { tipo: 'dano_por_rodada', valor: 1 },
-    });
-  });
-
-  it('Caído é sem_acoes e o modal só pergunta o prazo', () => {
-    const { adicionados } = montar();
-    abrirLista();
-    escolher('caido');
-    expect(rotulosDoModal()).toEqual(['Dias']);   // sem campo de valor
-    aplicar();
-    expect(adicionados[0].st.efeito).toEqual({ tipo: 'sem_acoes' });
+    expect(adicionados[0].st).toMatchObject({ condicao: 'ataque', valor: 1, efeito: { tipo: 'mod_ataque', valor: 1 } });
   });
 
   /* Fora do combate a unidade é o dia — a rodada não existe aqui. */
   it('o prazo sai em dias', () => {
     const { adicionados } = montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     aplicar();
     expect(adicionados[0].dias).toBe(1);
   });
@@ -241,7 +227,7 @@ describe('passo 2 — o modal do prazo', () => {
   it('não há mais "sem prazo" no modal', () => {
     montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     expect(document.querySelector('.fp-status-checkbox')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Sem prazo/);
   });
@@ -252,7 +238,7 @@ describe('passo 2 — o modal do prazo', () => {
   it('e o prazo não desce de 1', () => {
     const { adicionados } = montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     act(() => { document.querySelectorAll('.fp-step-btn')[0].click(); });
     aplicar();
     expect(adicionados[0].dias).toBe(1);
@@ -261,7 +247,7 @@ describe('passo 2 — o modal do prazo', () => {
   it('aplicar fecha o modal', () => {
     montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     aplicar();
     expect(document.querySelector('.fp-status-modal')).toBeNull();
   });
@@ -269,7 +255,7 @@ describe('passo 2 — o modal do prazo', () => {
   it('cancelar não aplica nada', () => {
     const { adicionados } = montar();
     abrirLista();
-    escolher('veneno');
+    escolher('energia_fisica');
     act(() => { screen.getByRole('button', { name: 'Cancelar' }).click(); });
     expect(adicionados).toHaveLength(0);
     expect(document.querySelector('.fp-status-modal')).toBeNull();

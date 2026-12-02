@@ -975,6 +975,9 @@ function statusBaseDoPj(efAtual, maxEF, ehAtual, maxEH) {
    jeito que statusAplicadoPeloMestre monta), depois pelo efeito, depois pelo
    emoji que veio junto. Mesma escada de iconeDoEfeito na batalha. */
 function iconeDoStatusCard(st) {
+  // As nove condições (01/12/2026): o ícone dela, verde ou roxo pelo sinal.
+  const cond = typeof window !== 'undefined' && typeof window.condicaoDoStatus === 'function' ? window.condicaoDoStatus(st) : null;
+  if (cond) return { ti: cond.icone, classe: cond.positivo ? 'is-cond-positiva' : 'is-cond-negativa', cond };
   const mapa = (typeof window !== 'undefined' && window.ICONE_STATUS) || {};
   const id = typeof st.id === 'string' ? st.id : '';
   const tipo = st.efeito && st.efeito.tipo;
@@ -1102,12 +1105,15 @@ function PersonagemCard({ p, isMaster, isOwn, onEdit, onDelete, onAtivar, onDesa
      então derivado e manual só podem coincidir, nunca se contradizer. */
   const _tipoDe = (typeof window !== 'undefined' && window.tipoDoStatus) || (() => null);
   const statusPj = [
-    ...(base ? [{ chave: base, nome: _rotuloBase[base] || base, icone: { ti: (window.ICONE_STATUS || {})[base] }, grave: true }] : []),
+    ...(base ? [{ chave: base, nome: _rotuloBase[base] || base, icone: { ti: (window.ICONE_STATUS || {})[base], classe: 'is-cond-negativa' }, grave: true }] : []),
     ...((Array.isArray(p.estado_atual?.status) ? p.estado_atual.status : [])
       .filter((st) => !base || _tipoDe(st) !== base)
       .map((st, i) => ({
         chave: (st && st.id) || 'st' + i,
-        nome: (st && st.nome) || '?',
+        nome: (() => {
+          const ic = iconeDoStatusCard(st || {});
+          return ic.cond && window.textoCondicao ? window.textoCondicao(ic.cond, lang) : ((st && st.nome) || '?');
+        })(),
         icone: iconeDoStatusCard(st || {}),
         rodadas: st && st.rodadas_rest,
         grave: false,
@@ -1251,7 +1257,7 @@ function PersonagemCard({ p, isMaster, isOwn, onEdit, onDelete, onAtivar, onDesa
                   {statusPj.map((st) => (
                     <span
                       key={st.chave}
-                      className={'pj-status-chip' + (st.grave ? ' is-grave' : '')}
+                      className={'pj-status-chip' + (st.grave ? ' is-grave' : '') + (st.icone.classe ? ' ' + st.icone.classe : '')}
                       aria-label={st.nome}
                     >
                       {st.icone.emoji

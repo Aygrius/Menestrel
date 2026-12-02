@@ -36,6 +36,7 @@ import '../01-core/game-data.jsx';
 import '../01-core/forma-raca.jsx';
 import '../01-core/tecnicas-efeito.jsx';
 import '../01-core/magias-efeito.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/efeito-temporario.jsx';
 import '../01-core/fabricacao.jsx';

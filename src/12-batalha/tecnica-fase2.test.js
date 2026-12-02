@@ -169,14 +169,15 @@ describe('modsDoGolpe — quem fura o quê', () => {
 
   /* Distraído MUDOU em 01/12/2026 (lista de condições do usuário): "causa −7
      em todas as colunas" — e não fura mais a EH. */
-  it('distraído no alvo: −7 colunas, e a EH volta a defender', () => {
-    const st = window.statusAplicadoPeloMestre('distraido', 0, 2, {});
-    expect(st.id.startsWith('distraido:')).toBe(true);
+  // A condição Coluna de ataque −7 (01/12/2026): tira colunas e não fura a EH.
+  it('coluna de ataque −7 no alvo: a EH continua defendendo', () => {
+    const st = window.statusAplicadoPeloMestre('ataque', -7, 2);
+    expect(st.id.startsWith('cond_ataque:')).toBe(true);
     expect(st.rodadas_rest).toBe(2);
-    expect(st.efeito).toEqual({ tipo: 'mod_coluna', valor: -7 });
+    expect(st.efeito).toEqual({ tipo: 'mod_ataque', valor: -7 });
     const alvo = { inst_id: 'b', status_temp: [st], eh: 10, ar: 0, ef: 10, status: 'ativo' };
     expect(M.modsDoGolpe(vazio('a'), alvo)).toEqual({ ignoraEh: false, ignoraArmadura: false });
-    expect(M.somaEfeitosStatus(alvo, 'mod_coluna')).toBe(-7);
+    expect(M.somaModAtaque(alvo, 'CM')).toBe(-7);
   });
   it('ignora_armadura do atacante, também por alvo', () => {
     const atacante = comEfeito({ tipo: 'ignora_armadura', valor: true, alvo_inst_id: 'b' });

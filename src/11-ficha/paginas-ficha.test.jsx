@@ -15,6 +15,7 @@ import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/clima-desgaste.jsx';
 import '../10-shell/shell.jsx';
@@ -70,18 +71,20 @@ describe('Habilidades: o leque é a dificuldade', () => {
 describe('Status: o que está valendo fica aceso', () => {
   it('o status vigente ganha o ponto e o leque de remover', () => {
     const removidos = [];
-    render(<window.PaginaStatus lang="pt" lista={[{ id: 'veneno:abc', nome: 'Envenenado' }]}
+    // As condições (01/12/2026): a casa é a da condição, e acende verde ou roxo.
+    render(<window.PaginaStatus lang="pt" lista={[{ id: 'cond_energia_fisica:abc', condicao: 'energia_fisica', valor: -2 }]}
       podeEditar onAplicar={() => {}} onRemover={(id) => removidos.push(id)} />);
-    const casa = document.querySelector('button[data-casa="veneno"]');
+    const casa = document.querySelector('button[data-casa="energia_fisica"]');
+    expect(casa.querySelector('.mn-condicao.is-negativa')).toBeTruthy();
     expect(casa.classList.contains('is-acesa')).toBe(true);
     fireEvent.click(casa);
     fireEvent.click(document.querySelector('[data-acao-leque="remover"]'));
-    expect(removidos).toEqual(['veneno:abc']);
+    expect(removidos).toEqual(['cond_energia_fisica:abc']);
   });
 
   it('o Jogador só olha: sem leque', () => {
     render(<window.PaginaStatus lang="pt" lista={[]} podeEditar={false} />);
-    fireEvent.click(document.querySelector('button[data-casa="veneno"]'));
+    fireEvent.click(document.querySelector('button[data-casa="energia_fisica"]'));
     expect(document.querySelector('.inv-leque-bolha')).toBeNull();
   });
 });

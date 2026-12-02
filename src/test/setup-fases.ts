@@ -51,3 +51,7 @@ g.supabaseClient = new Proxy(
    como no app (main.tsx). Só define funções na carga: não depende da ordem
    dos imports acima. */
 import '../01-core/select-pill.jsx';
+
+/* As nove condições (01/12/2026) — o motor da batalha, a ficha e o card as
+   leem pelo window, como no app (main.tsx carrega cedo). Puro: só define. */
+import '../01-core/condicoes.jsx';

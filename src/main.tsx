@@ -20,6 +20,7 @@ import './components/ui-bridge'   // expõe o kit shadcn no window.UI (depois do
 // ── fases + app.jsx, NA ORDEM EXATA do index.html antigo ──
 import './01-core/copy.jsx'
 import './01-core/constants.jsx'
+import './01-core/condicoes.jsx'      // as nove condições: ícone, valor e rodadas (01/12/2026)
 import './01-core/entidades.jsx'       // deuses, titãs e príncipes; fonte dos feriados deles (08/11/2026)
 import './01-core/grupos.jsx'          // colégios de magia (13/11/2026)
 import './01-core/helpers.jsx'

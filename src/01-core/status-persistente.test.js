@@ -20,6 +20,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
+import './condicoes.jsx';
 import './status-efeito.jsx';
 
 let statusVigentes, statusComVencimento, statusAoEncerrarBatalha;
@@ -187,18 +188,16 @@ describe('o cardápio do Mestre', () => {
   /* Eram quatro até 20/09/2026, quando desmaiado e morto entraram no cardápio
      ("falta adicionar todos os status possíveis na ficha"). A ordem importa: é
      a ordem da lista na tela. Ver 01-core/status-desmaiado-morto.test.js. */
-  it('traz os sete tipos que a batalha sabe montar', () => {
+  /* AS NOVE CONDIÇÕES (01/12/2026, usuário: "não teremos mais nome, apenas os
+     ícones"): o cardápio é o mesmo do menu da batalha, na ordem da lista. */
+  it('traz as nove condições, na ordem da lista do usuário', () => {
     expect(STATUS_MESTRE_TIPOS.map((t) => t.tipo)).toEqual(
-      // 01/12/2026: sem Sangrando (virou o Ferido), com o Silenciado.
-      ['veneno', 'ferido', 'caido', 'silenciado', 'distraido', 'desmaiado', 'morto']
+      ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao']
     );
   });
 
-  /* Caído, desmaiado e morto não têm número: não existe "dano por rodada" em
-     estar inconsciente. Veneno, sangramento e ferido têm. */
-  // 01/12/2026: os números são fixos (lista do usuário) — nenhum pede valor.
-  it('nenhum pede valor', () => {
-    const semValor = STATUS_MESTRE_TIPOS.filter((t) => t.semValor).map((t) => t.tipo);
-    expect(semValor).toEqual(STATUS_MESTRE_TIPOS.map((t) => t.tipo));
+  // Toda condição pede valor, com sinal: o sinal diz verde ou roxo.
+  it('todas pedem valor com sinal', () => {
+    expect(STATUS_MESTRE_TIPOS.every((t) => !t.semValor && t.comSinal)).toBe(true);
   });
 });

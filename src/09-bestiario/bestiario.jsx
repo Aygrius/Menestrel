@@ -3076,6 +3076,9 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(m.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={m.duracao} />
         <BestLinha rotulo={lang === 'en' ? 'Cost' : 'Custo'} valor={m.custo} />
+        {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
+        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
+          valor={window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista ? <window.CondicoesLista lista={m.condicoes} lang={lang} /> : null} />
         {/* A linha dos LIVROS saiu (30/11/2026, usuário: "No modal de magias, ainda
             há o 'Livro da Trilha dos Exploradores'"): nenhum livro na ficha da magia. */}
         {/* Tirado do fim da descrição — ver separarItensNecessarios. */}
@@ -3132,6 +3135,9 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
         <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasDeArmadura(t.grupo_armaduras)} />
+        {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
+        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
+          valor={window.temCondicoes && window.temCondicoes(t) && window.CondicoesLista ? <window.CondicoesLista lista={t.condicoes} lang={lang} /> : null} />
       </BestFichaLista>
     </>
   );
@@ -3627,6 +3633,9 @@ function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, re
             linha, faça a mudança"): Criatura, Alcance, Atributo, Grupo e as
             Mãos do escudo são ditos na frase. Na lista ficam só as linhas da
             peça — Onde está, Quantidade, Elo, Bônus. */}
+        {/* As condições do item (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
+        <BestLinha rotulo={lang === 'en' ? 'Conditions' : 'Condições'} largo
+          valor={window.temCondicoes && window.temCondicoes(it) && window.CondicoesLista ? <window.CondicoesLista lista={it.condicoes} lang={lang} /> : null} />
       </BestFichaLista>
       <BestItemMagia item={it} magias={magias} lang={lang} semCabeca={fora.has('magia')} />
       {depois}

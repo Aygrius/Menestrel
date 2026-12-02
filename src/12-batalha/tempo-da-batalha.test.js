@@ -19,6 +19,7 @@ import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/tecnicas-efeito.jsx';
 import './batalha.jsx';

@@ -41,9 +41,9 @@ const CONTROLES = [
    'onClick={(e) => { if (fecharTip) fecharTip(); onClick(e); }}'],
   ['item do menu de estados',
    'onClick={() => { fecharTip(); onMudar(k); setAberto(false); }}'],
-  // Envenenado, Sangrando e Caído saem do mesmo botão desde 13/09/2026.
-  ['itens Envenenado/Sangrando/Caído do menu de estados',
-   'onClick={() => { fecharTip(); onEnvenenar(tipo); setAberto(false); }}'],
+  // As nove condições saem do mesmo botão desde 01/12/2026.
+  ['as condições do menu de estados',
+   'onClick={() => { fecharTip(); onEnvenenar(d.chave); setAberto(false); }}'],
 ];
 
 describe('controles que somem no clique fecham o tooltip antes', () => {

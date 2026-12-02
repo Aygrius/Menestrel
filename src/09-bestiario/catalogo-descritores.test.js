@@ -33,11 +33,13 @@ const COLUNAS = {
     // Itens do ritual, coluna própria desde 26/09/2026.
     'itens_necessarios',
     // Alvo (01/12/2026): até quantos alvos — nas três tabelas.
-    'alvos'],
+    'alvos',
+    // As condições (01/12/2026): até 2, jsonb.
+    'condicoes'],
   // tipo no lugar de permissao desde 22/10/2026.
   tecnicas: ['key','nome','custo','tipo','uso','grupo_armas','grupo_armaduras','descricao','efeito','ajuste','alvos',
     // Alcance, Duração e Dificuldade (01/12/2026).
-    'alcance','duracao','dificuldade'],
+    'alcance','duracao','dificuldade','condicoes'],
   habilidades: ['key','nome','grupo','ajuste','custo','nivel_inicial','vantagem','desvantagem','restricao','descricao','alvos'],
   // `base` (26/10/2026): a BASE do item, separada do exemplar.
   /* `porte` (29/10/2026): as CASAS do recipiente — pequeno 3, médio 6,
@@ -49,7 +51,9 @@ const COLUNAS = {
     // As peças de um conjunto de armadura e o kit (30/10/2026).
     'conjunto',
     // A pintura do exemplar, que ganha da base (30/10/2026).
-    'arte'],
+    'arte',
+    // As condições do item (01/12/2026).
+    'condicoes'],
 };
 
 // NOT NULL sem default — o descritor tem que marcar obrigatorio.
@@ -75,7 +79,9 @@ const TIPOS = ['texto', 'area', 'numero', 'opcoes', 'multiopcoes', 'derivado', '
   'vinculo',
   // efeitos (26/10/2026): a grade de números com sinal do consumível, que se
   // lê e se escreve nas DUAS colunas de prosa (por isso `semColuna`).
-  'efeitos'];
+  'efeitos',
+  // condicoes (01/12/2026): até 2 condições — ícone, valor com sinal, rodadas (jsonb).
+  'condicoes'];
 // 'itens': os itens do ritual da magia escolhem do catálogo de itens (26/09/2026).
 const FONTES_LISTA = ['tecnicas', 'habilidades', 'magias', 'itens'];
 

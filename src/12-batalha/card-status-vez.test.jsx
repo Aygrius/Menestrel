@@ -87,11 +87,13 @@ describe('contador de rodadas do efeito', () => {
     // 30/11/2026: o anel saiu; as rodadas são um número sob o ícone.
     const botao = document.querySelector('.batalha-card-pools-nome .batalha-efeito-botao');
     expect(botao.querySelector('svg')).toBeNull();
-    // O antigo Sangrando usa o rosto do Ferido desde 01/12/2026.
-    expect(botao.querySelector('i').className).toContain('ti-mood-nervous');
+    // O antigo Sangrando é EF por rodada: o ti-heart roxo (condições de 01/12/2026).
+    expect(botao.querySelector('i').className).toContain('ti-heart');
+    expect(botao.className).toContain('is-cond-negativa');
     expect(botao.querySelector('.batalha-efeito-rodadas').textContent).toBe('3');
     expect(botao.getAttribute('data-pct')).toBe('75');
-    expect(botao.getAttribute('aria-label')).toBe('Sangrando');   // só o nome (30/11/2026)
+    // Sem nome (01/12/2026): o balão diz a condição e o valor.
+    expect(botao.getAttribute('aria-label')).toBe('Energia física −1');
     // O botão de estado continua por último na linha — aqui é o próprio PJ,
     // sem estado; o efeito vem depois das pools.
     expect(document.querySelector('.batalha-status-chip-rod')).toBeNull();

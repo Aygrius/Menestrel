@@ -953,8 +953,14 @@ function NovaBatalhaRodape({ isEn, treino, onTreino, pagina, onPagina, aliados =
    proteção de 16 virava um golpe de 16. Ver spec §7.1.
 
    Fallback: campo `dano` da tabela (que costuma ser o do nível 9). */
+/* AS CONDIÇÕES MANDAM (01/12/2026): a magia que tem `condicoes` no banco não
+   lê mais o texto — o dano é o ti-heart negativo (danoDasCondicoes), que
+   segue pela tabela, pela EH e pela armadura como todo golpe de magia. */
+function temCondicoesB(obj) { return typeof window !== 'undefined' && typeof window.temCondicoes === 'function' && window.temCondicoes(obj); }
+function condicoesDeB(obj) { return typeof window !== 'undefined' && typeof window.condicoesDe === 'function' ? window.condicoesDe(obj) : []; }
 function danoMagiaNoNivel(magia, nivelEfetivo) {
   if (!magia) return 0;
+  if (temCondicoesB(magia)) return window.danoDasCondicoes(magia);
   const ef = (typeof efeitosNoNivel === 'function')
     ? efeitosNoNivel(magia, nivelEfetivo) : {};
   // Meteoros: o dano do texto é de UM fragmento — a conta por alvo é de fragmentosPorAlvo.
@@ -978,14 +984,14 @@ function fragmentosPorAlvo(magia, nAlvos) {
   return Array.from({ length: n }, (_, i) => Math.max(1, base + (i < sobra ? 1 : 0)));
 }
 function fragmentosNoNivel(magia, nivelEfetivo) {
-  if (!magia || typeof efeitosNoNivel !== 'function') return 1;
+  if (!magia || typeof efeitosNoNivel !== 'function' || temCondicoesB(magia)) return 1;
   return Math.max(1, Number(efeitosNoNivel(magia, nivelEfetivo).fragmentos) || 1);
 }
 
 /* O dano extra que vai DIRETO na EF depois do golpe (Bola de Fogo: "e mais 1
    de dano na energia física"), lido por efeitosNoNivel. 29/11/2026. */
 function danoEfExtraNoNivel(magia, nivelEfetivo) {
-  if (!magia || typeof efeitosNoNivel !== 'function') return 0;
+  if (!magia || typeof efeitosNoNivel !== 'function' || temCondicoesB(magia)) return 0;
   return Math.max(0, Number(efeitosNoNivel(magia, nivelEfetivo).dano_ef_extra) || 0);
 }
 
@@ -1442,8 +1448,13 @@ function magiasDeApoioDoAtor(ator, catalogos) {
        vive aqui, inclusive debuff e controle, que são resolvidos por disputa
        de resistência — caminho que esta aba já tinha. */
     const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(key) : null;
-    if (!reg) return;
-    if (reg.efeitos.some((ef) => ef.tipo === 'dano')) return;
+    // Com condições (01/12/2026): é de apoio a que não tem ti-heart negativo.
+    if (temCondicoesB(m)) {
+      if (window.danoDasCondicoes(m) > 0) return;
+    } else {
+      if (!reg) return;
+      if (reg.efeitos.some((ef) => ef.tipo === 'dano')) return;
+    }
     // duracaoNoNivel, não duracaoEmRodadas: 21 magias escrevem a duração no
     // texto do nível e deixam 'Variável' na coluna (ver a função).
     const dur = duracaoNoNivel(m, nivel);
@@ -2519,6 +2530,8 @@ function aplicarBonusComPrazoNoSnapshot(p, cat, quantidade) {
 }
 
 function aplicarEfeitoItemSnapshot(participante, cat, quantidade) {
+  // As condições do item (01/12/2026): em quem o usa.
+  if (temCondicoesB(cat)) participante = aplicarCondicoesNoParticipante(participante, condicoesDeB(cat));
   const comPrazo = typeof ehEfeitoComPrazo === 'function' && ehEfeitoComPrazo(cat);
   const chavesTemp = (typeof EFEITO_TEMP_KEYS !== 'undefined' && EFEITO_TEMP_KEYS) || [];
   const efeitos = efeitosDoItem(cat, quantidade)
@@ -2827,8 +2840,10 @@ function aplicarEfeitoNaoResistido(p, pend, catalogos) {
     const ef = Math.max(0, Number(e.ef) || 0);
     if (!ef) return p;
     if (Number(e.rodadas) > 0) {
-      const st = statusAplicadoPeloMestre('veneno', ef, e.rodadas, {});
-      if (e.nome) st.nome = 'Envenenado (' + e.nome + ')';
+      // O veneno da arma: EF por rodada — desenha como ti-heart roxo (condicaoDoStatus).
+      const st = { id: 'veneno:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        nome: e.nome ? 'Envenenado (' + e.nome + ')' : 'Envenenado',
+        rodadas_rest: Math.max(1, Number(e.rodadas) || 1), efeito: { tipo: 'dano_por_rodada', valor: ef } };
       return { ...p, status_temp: [...(Array.isArray(p.status_temp) ? p.status_temp : []), st] };
     }
     return aplicarDanoDiretoEF(ef, p);
@@ -2842,7 +2857,8 @@ function aplicarEfeitoNaoResistido(p, pend, catalogos) {
   if (e.kind === 'magia') {
     const cat = catalogos && catalogos.magiasByKey ? catalogos.magiasByKey[e.magia_key] : null;
     if (!cat || p.status === 'morto') return p;
-    return aplicarEfeitoMagia(p, { ...cat, key: e.magia_key, nome: cat.nome }, e.nivel, { fonteInstId: e.fonte_inst_id || null });
+    return aplicarEfeitoMagia(p, { ...cat, key: e.magia_key, nome: cat.nome }, e.nivel,
+      { fonteInstId: e.fonte_inst_id || null, pularDanoEf: !!e.do_golpe });
   }
   return p;
 }
@@ -3861,19 +3877,27 @@ function mesmoParticipante(a, b) {
    ti-mood-*. Sangrando deixou de existir — virou o Ferido — e fica aqui só
    como apelido, para status antigo ainda gravado não sair sem ícone.
    "Desistiu" se chama Rendido na tela; a chave segue 'desistiu' no banco. */
+/* SÓ ÍCONES, VERDE OU ROXO (01/12/2026, usuário: "não teremos mais nome,
+   apenas os ícones. Ícones de condição positiva são verdes, negativas são
+   roxos" e "Quando um personagem morre, ele fica com ti-sparkles negativo
+   infinitamente"). Os estados do combatente viram a condição AÇÃO: de pé é
+   o ti-sparkles verde; morto, desmaiado e rendido, o roxo (a cor vem da
+   classe st-*). As chaves das condições antigas ficam como apelidos para
+   status ainda gravado: cada uma cai no ícone da condição que ela era. A
+   evocação deixou o ti-sparkles (agora é a Ação) e virou a ampulheta (filled). */
 const ICONE_STATUS = {
-  ativo:      'ti-mood-happy',         // nenhuma condição (filled pelo tabler-filled.css)
-  sofrendo:   'ti-mood-surprised',     // −3 de EH por rodada
-  envenenado: 'ti-mood-look-down',     // −2 de EF por rodada
-  desmaiado:  'ti-mood-sad-2',         // não age por 5 rodadas
-  ferido:     'ti-mood-nervous',       // 1 de dano na EF por rodada
-  sangrando:  'ti-mood-nervous',       // apelido do Ferido
-  caido:      'ti-mood-look-left',     // não age por 1 rodada
-  silenciado: 'ti-mood-neutral',       // não usa magias
-  morto:      'ti-mood-sad-dizzy',     // EF em −15
-  desistiu:   'ti-mood-tongue',        // Rendido: fora de combate
-  distraido:  'ti-mood-unamused',      // −7 em todas as colunas
-  evocando:   'ti-sparkles',
+  ativo:      'ti-sparkles',
+  desmaiado:  'ti-sparkles',
+  morto:      'ti-sparkles',
+  desistiu:   'ti-sparkles',
+  sofrendo:   'ti-star',
+  envenenado: 'ti-heart',
+  ferido:     'ti-heart',
+  sangrando:  'ti-heart',
+  caido:      'ti-sparkles',
+  silenciado: 'ti-sparkles',
+  distraido:  'ti-sword',
+  evocando:   'ti-hourglass',
 };
 const iconeStatus = (k) => ICONE_STATUS[k] || ICONE_STATUS.ativo;
 /* O card de personagem (08-personagens) também desenha status, e tem que usar
@@ -3899,90 +3923,75 @@ if (typeof window !== 'undefined') { window.ICONE_STATUS = ICONE_STATUS; window.
    uma vez. Como ponto de extensão o window resolve, e sem inverter a
    dependência: a batalha é a dona do vocabulário de status, a ficha é que o
    consome. */
-function statusAplicadoPeloMestre(tipo, valor, rodadas, tb) {
-  const t = tb || {};
-  const sufixo = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+/* AS CONDIÇÕES (01/12/2026): o Mestre aplica as nove do 01-core/condicoes.jsx
+   — chave, valor com sinal e rodadas. As de nome (Envenenado, Caído,
+   Silenciado…) saíram: "Saem todas" (usuário). Tipo desconhecido não vira
+   status nenhum (null). Quem aplica NA BATALHA passa por
+   aplicarCondicoesNoParticipante, que faz a parte instantânea; aqui é só o
+   objeto que fica (a ficha, fora do combate, grava este direto). */
+function statusAplicadoPeloMestre(tipo, valor, rodadas) {
+  const W = typeof window !== 'undefined' ? window : {};
+  if (!W.condicaoDef || !W.condicaoDef(tipo) || !W.statusDaCondicao) return null;
+  const v = Math.trunc(Number(valor)) || 0;
+  if (!v) return null;
   const r = Math.max(1, Number(rodadas) || 1);
-  /* AS CONDIÇÕES DA LISTA (01/12/2026, usuário). Os números são fixos; o
-     Mestre escolhe só as rodadas (Envenenado, Ferido, Silenciado, Distraído).
-       Envenenado  −2 de EF por rodada        Ferido      1 de dano na EF por rodada
-       Caído       não age por 1 rodada       Desmaiado   não age por 5 rodadas
-       Silenciado  não usa magias             Distraído   −7 em todas as colunas
-     Sangrando virou Ferido: o tipo antigo cai no ramo do Ferido. */
-  if (tipo === 'caido') {
-    return { id: 'caido:' + sufixo, nome: t.caido || 'Caído', icone: '💫', rodadas_rest: 1,
-      efeito: { tipo: 'sem_acoes' } };
-  }
-  if (tipo === 'silenciado') {
-    return { id: 'silenciado:' + sufixo, nome: t.silenciado || 'Silenciado', icone: '😐', rodadas_rest: r,
-      efeito: { tipo: 'silenciado' } };
-  }
-  /* DESMAIADO E MORTO (20/09/2026), marcáveis à mão pelo Mestre fora do
-     combate. Precisam de ramo PRÓPRIO por causa do `return` lá embaixo: ele
-     trata qualquer tipo desconhecido como veneno, e sem isto marcar "morto"
-     produziria um status chamado "Envenenado" com dano por rodada — em
-     silêncio, sem erro nenhum.
-
-     Os dois carregam `sem_acoes`, o mesmo efeito do caído: quem está
-     desmaiado ou morto não age, e a batalha já sabe resolver isso. */
-  if (tipo === 'desmaiado' || tipo === 'morto') {
-    const morto = tipo === 'morto';
-    return {
-      id: tipo + ':' + sufixo,
-      nome: (morto ? t.statusMorto : t.statusDesmaiado) || (morto ? 'Morto' : 'Desmaiado'),
-      icone: morto ? '💀' : '💤',
-      rodadas_rest: morto ? r : DESMAIO_EF_RODADAS,   // desmaiado: 5 rodadas (01/12/2026)
-      efeito: { tipo: 'sem_acoes' },
-    };
-  }
-  /* DISTRAÍDO (29/10/2026, pedido do usuário): "Combatentes distraídos não
-     podem usar a energia heroica para se defender." Sem valor numérico, como
-     o caído; quem lê o efeito é modsDoGolpe, que já fazia o golpe pular a EH
-     do alvo derrubado. Age normalmente — só se defende pior. */
-  // Distraído (01/12/2026): −7 em todas as colunas — a regra antiga (a EH não defende) saiu.
-  if (tipo === 'distraido') {
-    return { id: 'distraido:' + sufixo, nome: t.distraido || 'Distraído', icone: '😒', rodadas_rest: r,
-      efeito: { tipo: 'mod_coluna', valor: -DISTRAIDO_COLUNAS } };
-  }
-  if (tipo === 'ferido' || tipo === 'sangramento') {
-    return { id: 'ferido:' + sufixo, nome: t.ferido || 'Ferido', icone: '😬', rodadas_rest: r,
-      efeito: { tipo: 'dano_por_rodada', valor: FERIDO_DANO } };
-  }
-  return { id: 'veneno:' + sufixo, nome: t.envenenado || 'Envenenado', icone: '☠', rodadas_rest: r,
-    efeito: { tipo: 'dano_por_rodada', valor: VENENO_DANO } };
+  return W.statusDaCondicao({ chave: tipo, valor: v, rodadas: r }, r);
 }
-const VENENO_DANO = 2;
-const FERIDO_DANO = 1;
-const DISTRAIDO_COLUNAS = 7;
 if (typeof window !== 'undefined') window.statusAplicadoPeloMestre = statusAplicadoPeloMestre;
 
-/* ── SOFRENDO (01/12/2026) ─────────────────────────────────────────────
-   "Adicione a condição 'Sofrendo', todo golpe que atinja a energia física
-   causa essa condição. A condição diminui 5 colunas em todas as ações por 5
-   rodadas. As rodadas não se somam, mas a cada novo ataque o tempo volta a ser
-   5 rodadas restantes." (usuário)
-
-   O EFEITO MUDOU no mesmo dia (lista de condições do usuário): "Sofrendo
-   causa −3 na energia heroica por rodada" — perguntado, "troca o efeito": o
-   gatilho e as 5 rodadas ficam, as −5 colunas saem. A EH cai na virada, junto
-   do veneno (processarDanoPorRodada).
-
-   Um Sofrendo só por combatente: o golpe novo tira o anterior e põe um cheio
-   (5 rodadas), então nada se acumula. Quem chama decide o que é golpe
-   (aplicarGolpeEmAlvo e o golpe da Falha Crítica em si mesmo); o veneno e o
-   ferimento da virada não são golpe e não renovam. Puro. */
-const SOFRENDO_RODADAS = 5;
-const SOFRENDO_EH = 3;
-function comSofrendo(p) {
-  if (!p || p.status === 'morto') return p;
-  const resto = (Array.isArray(p.status_temp) ? p.status_temp : [])
-    .filter((s) => !(s && typeof s.id === 'string' && s.id.startsWith('sofrendo:')));
-  return { ...p, status_temp: [...resto, {
-    id: 'sofrendo:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    nome: 'Sofrendo', icone: '😮',
-    rodadas_rest: SOFRENDO_RODADAS, rodadas_total: SOFRENDO_RODADAS,
-    efeito: { tipo: 'dano_eh_por_rodada', valor: SOFRENDO_EH },
-  }] };
+/* ── AS CONDIÇÕES NO COMBATENTE (01/12/2026) ───────────────────────────
+   O caminho único da magia, da técnica, do item e do menu do Mestre. Cada
+   condição (normalizarCondicoes) faz duas coisas:
+     • as INSTANTÂNEAS (energias, ação, atenção negativa) agem na hora — e
+       ficam como status pelas rodadas que sobram, agindo de novo a cada
+       virada (processarDanoPorRodada, acoesDaRodadaNova);
+     • as outras ficam como status pelas rodadas todas.
+   Energia física negativa passa primeiro pela energia heroica ("Se o alvo
+   tiver energia heroica, ele consegue usar a energia heroica para se
+   defender"), sem armadura. `pularDanoEf`: o golpe da magia já levou o
+   ti-heart negativo pela tabela (ver danoMagiaNoNivel) — não se cobra duas
+   vezes. A mesma condição com o mesmo sinal não se acumula: a nova
+   substitui. Morto não recebe nada. Puro. */
+function efeitoInstantaneoDaCondicao(p, ef) {
+  if (!p || !ef) return p;
+  const v = Math.trunc(Number(ef.valor)) || 0;
+  if (!v) return p;
+  if (ef.tipo === 'cond_energia') {
+    if (ef.pool === 'ef') {
+      return v < 0 ? aplicarDanoCascata(-v, p, { ignoraArmadura: true }) : aplicarCuraPool(p, 'ef', v);
+    }
+    if (ef.pool === 'eh') {
+      return v < 0 ? statusPorPools({ ...p, eh: Math.max(0, (Number(p.eh) || 0) + v) }) : aplicarCuraPool(p, 'eh', v);
+    }
+    if (ef.pool === 'karma') {
+      const teto = Number(p.karma_max) || 0;
+      return { ...p, karma: Math.max(0, Math.min(Math.max(teto, Number(p.karma) || 0), (Number(p.karma) || 0) + v)) };
+    }
+    return p;
+  }
+  if (ef.tipo === 'mod_pa') {
+    return p.status === 'ativo' ? { ...p, pa_rest: Math.max(0, (Number(p.pa_rest) || 0) + v) } : p;
+  }
+  return p;
+}
+function aplicarCondicoesNoParticipante(p, condicoes, opcoes) {
+  const W = typeof window !== 'undefined' ? window : {};
+  const o = opcoes || {};
+  const lista = W.normalizarCondicoes ? W.normalizarCondicoes(condicoes) : [];
+  if (!p || !lista.length || p.status === 'morto') return p;
+  let out = p;
+  lista.forEach((c) => {
+    const inst = W.condicaoInstantanea(c.chave, c.valor);
+    if (inst && !(o.pularDanoEf && c.chave === 'energia_fisica' && c.valor < 0)) {
+      out = efeitoInstantaneoDaCondicao(out, W.efeitoDaCondicao(c.chave, c.valor));
+    }
+    const rest = inst ? c.rodadas - 1 : c.rodadas;
+    if (rest <= 0 || out.status === 'morto') return;
+    const st = W.statusDaCondicao(c, rest, o.fonteInstId);
+    const mesma = (s) => s && s.condicao === c.chave && Math.sign(Number(s.valor) || 0) === Math.sign(c.valor);
+    out = { ...out, status_temp: [...(Array.isArray(out.status_temp) ? out.status_temp : []).filter((s) => !mesma(s)), st] };
+  });
+  return out;
 }
 
 /* ── Números do card do combatente (13/09/2026) ────────────────────
@@ -4324,7 +4333,15 @@ function fracaoRodadas(rest, total) {
 
 // Ícone do efeito: os aplicados pelo Mestre usam o mesmo desenho do menu de
 // estado; o resto, o emoji do próprio efeito (técnicas, críticos).
+/* SÓ O ÍCONE, VERDE OU ROXO (01/12/2026): o status que é uma das nove
+   condições (ou o efeito antigo que equivale a uma) sai no ícone dela, com a
+   classe do sinal. O resto (transformação, visão no escuro…) segue no próprio. */
+function condicaoDoEfeito(s) {
+  return (typeof window !== 'undefined' && typeof window.condicaoDoStatus === 'function') ? window.condicaoDoStatus(s) : null;
+}
 function iconeDoEfeito(s) {
+  const cond = condicaoDoEfeito(s);
+  if (cond) return { ti: cond.icone, classe: cond.positivo ? 'is-cond-positiva' : 'is-cond-negativa' };
   const id = typeof s.id === 'string' ? s.id : '';
   const tipo = s.efeito && s.efeito.tipo;
   if (id.startsWith('sangramento:')) return { ti: iconeStatus('sangrando') };
@@ -4345,7 +4362,7 @@ function iconeDoEfeito(s) {
 function BotaoEfeito({ icone, fracao, dica, classeExtra, onClick, abrirTip, fecharTip, rodadas = null }) {
   const pct = Math.round(Math.max(0, Math.min(1, fracao)) * 100);
   const classe = 'batalha-status-chip batalha-efeito-botao' + (onClick ? '' : ' somente-leitura')
-    + (classeExtra ? ' ' + classeExtra : '') + (pct === 0 ? ' vazia' : '');
+    + (classeExtra ? ' ' + classeExtra : '') + (icone.classe ? ' ' + icone.classe : '') + (pct === 0 ? ' vazia' : '');
   const conteudo = (
     <>
       {icone.emoji
@@ -4399,7 +4416,9 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
      Clicar remove todas as entradas do grupo. */
   const grupos = [];
   lista.forEach((s) => {
-    const chave = (s && s.nome) || (s && s.id) || '';
+    // A condição agrupa por ícone e sinal (01/12/2026): o nome deixou de existir na tela.
+    const cond = condicaoDoEfeito(s);
+    const chave = cond ? 'cond:' + cond.chave + (cond.positivo ? '+' : '-') : ((s && s.nome) || (s && s.id) || '');
     const g = grupos.find((x) => x.chave === chave);
     if (g) g.itens.push(s); else grupos.push({ chave, itens: [s] });
   });
@@ -4407,7 +4426,10 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
     const s = itens.reduce((a, b) => (b.rodadas_rest == null || (a.rodadas_rest != null && b.rodadas_rest > a.rodadas_rest) ? b : a));
     // Só o nome no balão (30/11/2026, usuário: "Altere o tooltip do status,
     // apenas o nome do status"): as rodadas já estão sob o ícone.
-    const dica = s.nome;
+    const cond = condicaoDoEfeito(s);
+    const dica = cond && typeof window.textoCondicao === 'function'
+      ? window.textoCondicao({ chave: cond.chave, valor: itens.reduce((a, x) => a + ((condicaoDoEfeito(x) || {}).valor || 0), 0) }, t.rodadas === 'rounds' ? 'en' : 'pt')
+      : s.nome;
     return (
       <BotaoEfeito key={chave + '_' + idx}
         icone={iconeDoEfeito(s)} fracao={fracaoRodadas(s.rodadas_rest, s.rodadas_total)} dica={dica}
@@ -4538,6 +4560,7 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           aria-label={p.nome + ' — ' + rotuloEstado}>
           {p.nome}
           <i className={'ti batalha-nome-estado-ic ' + iconeStatus(p.status || 'ativo')} aria-hidden="true" />
+          {p.status === 'morto' && <small className="batalha-estado-infinito" aria-hidden="true">∞</small>}
         </button>
       ) : (
       <button
@@ -4556,16 +4579,20 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           fileira de botões. */}
       {aberto && (
         <EstadoDropPortal anchorRef={btnRef} onClose={() => setAberto(false)} aEsquerda={comoNome}>
-          {Object.keys(STATUS).map((k) => {
+          {/* Os ESTADOS que o Mestre ainda escolhe (01/12/2026): de pé e morto —
+              o ti-sparkles verde e o roxo infinito. Desmaiado e rendido vêm do
+              jogo (EF/EH no chão, o botão Desistir), não do menu. */}
+          {Object.keys(STATUS).filter((k) => k === 'ativo' || k === 'morto').map((k) => {
             const ativo = (p.status || 'ativo') === k;
             const nome = isEn ? STATUS[k].en : STATUS[k].pt;
             return (
-              <button key={k} className={'batalha-estado-drop-item' + (ativo ? ' on' : '')}
+              <button key={k} className={'batalha-estado-drop-item st-' + k + (ativo ? ' on' : '')}
                 onClick={() => { fecharTip(); onMudar(k); setAberto(false); }}
                 aria-label={nome}
                 onMouseEnter={(e) => abrirTip(e, nome)}
                 onMouseLeave={fecharTip}>
                 <i className={'ti ' + iconeStatus(k)} aria-hidden="true" />
+                {k === 'morto' && <small className="batalha-estado-infinito" aria-hidden="true">∞</small>}
               </button>
             );
           })}
@@ -4577,17 +4604,15 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           {/* AS CONDIÇÕES DA LISTA (01/12/2026, usuário): sem Sangrando (virou o
               Ferido) e com o Silenciado. A MONTARIA SAIU no mesmo dia ("remover
               montado"). */}
-          {[['veneno', 'envenenado', tb.envenenado, 'poison'],
-            ['ferido', 'ferido', tb.ferido, 'ferido'],
-            ['caido', 'caido', tb.caido, 'caido'],
-            ['silenciado', 'silenciado', tb.silenciado || (isEn ? 'Silenced' : 'Silenciado'), 'silenciado'],
-            ['distraido', 'distraido', tb.distraido, 'distraido']].map(([tipo, ic, nome, cls]) => (
-            <button key={tipo} className={'batalha-estado-drop-item ' + cls}
-              onClick={() => { fecharTip(); onEnvenenar(tipo); setAberto(false); }}
-              aria-label={nome}
-              onMouseEnter={(e) => abrirTip(e, nome)}
+          {/* AS NOVE CONDIÇÕES (01/12/2026, usuário: "não teremos mais nome,
+              apenas os ícones"). O valor e as rodadas vêm no modal. */}
+          {((typeof window !== 'undefined' && window.CONDICOES) || []).map((d) => (
+            <button key={d.chave} className="batalha-estado-drop-item condicao" data-condicao={d.chave}
+              onClick={() => { fecharTip(); onEnvenenar(d.chave); setAberto(false); }}
+              aria-label={isEn ? d.en : d.pt}
+              onMouseEnter={(e) => abrirTip(e, isEn ? d.en : d.pt)}
               onMouseLeave={fecharTip}>
-              <i className={'ti ' + iconeStatus(ic)} aria-hidden="true" />
+              <i className={'ti ' + d.icone} aria-hidden="true" />
             </button>
           ))}
           {/* TIRAR DO CAMPO (29/11/2026): o último da fileira, só para o Mestre. */}
@@ -6214,13 +6239,30 @@ function processarDanoPorRodada(p) {
   const naEh = lista
     .filter((s) => s.efeito && s.efeito.tipo === 'dano_eh_por_rodada' && (s.efeito.valor || 0) > 0)
     .map((s) => ({ nome: s.nome, valor: s.efeito.valor, eh: true }));
-  if (!eventos.length && !naEh.length) return { participante: p, eventos: [], total: 0 };
-  const total = eventos.reduce((a, e) => a + e.valor, 0);
-  let out = total > 0 ? aplicarDanoDiretoEF(total, p) : p;
-  const perdaEh = naEh.reduce((a, e) => a + e.valor, 0);
-  if (perdaEh > 0) out = { ...out, eh: Math.max(0, (Number(out.eh) || 0) - perdaEh) };
+  /* AS CONDIÇÕES DE ENERGIA (01/12/2026): ti-heart, ti-star e ti-droplet com as
+     rodadas que sobram agem de novo a cada virada — o mesmo efeito da chegada
+     (efeitoInstantaneoDaCondicao): a EF negativa passa pela EH, a positiva
+     cura até o teto. */
+  const condEnergia = lista.filter((s) => s.efeito && s.efeito.tipo === 'cond_energia' && (Number(s.efeito.valor) || 0) !== 0);
+  if (!eventos.length && !naEh.length && !condEnergia.length) return { participante: p, eventos: [], total: 0 };
+  const total0 = eventos.reduce((a, e) => a + e.valor, 0);
+  let out = total0 > 0 ? aplicarDanoDiretoEF(total0, p) : p;
+  const perdaEh0 = naEh.reduce((a, e) => a + e.valor, 0);
+  if (perdaEh0 > 0) out = { ...out, eh: Math.max(0, (Number(out.eh) || 0) - perdaEh0) };
+  const doCond = [];
+  condEnergia.forEach((s) => {
+    if (out.status === 'morto') return;
+    const antes = out;
+    out = efeitoInstantaneoDaCondicao(out, s.efeito);
+    const perdeuEf = Math.max(0, (Number(antes.ef) || 0) - (Number(out.ef) || 0));
+    const perdeuEh = Math.max(0, (Number(antes.eh) || 0) - (Number(out.eh) || 0));
+    if (perdeuEf > 0) doCond.push({ nome: s.nome, valor: perdeuEf });
+    if (perdeuEh > 0) doCond.push({ nome: s.nome, valor: perdeuEh, eh: true });
+  });
   // `total` segue sendo o dano na EF (é o que o log chama de dano); a EH perdida vai à parte.
-  return { participante: out, eventos: [...eventos, ...naEh], total, totalEh: perdaEh };
+  const total = total0 + doCond.filter((e) => !e.eh).reduce((a, e) => a + e.valor, 0);
+  const perdaEh = perdaEh0 + doCond.filter((e) => e.eh).reduce((a, e) => a + e.valor, 0);
+  return { participante: out, eventos: [...eventos, ...naEh, ...doCond], total, totalEh: perdaEh };
 }
 
 // Virada de rodada de UM participante: reset de PA (ativos) → veneno morde
@@ -6319,7 +6361,10 @@ function processarViradaDeRodada(p) {
 // PA, movimento e as cotas por rodada, cheios — o que a virada devolve a quem está ativo.
 function acoesDaRodadaNova(p) {
   const vbEf = vbEfetivo(p);
-  return { ...p, pa_rest: paDaRodada(p.pa_max, vbEf, p.sem_acao_extra),
+  /* A AÇÃO (01/12/2026): "Ação negativa remove pontos de ação" — e a atenção
+     negativa tira um. O mod_pa das condições entra no PA de cada rodada nova,
+     sem passar de zero (zero passa a vez sozinho, temAcaoRestante). */
+  return { ...p, pa_rest: Math.max(0, paDaRodada(p.pa_max, vbEf, p.sem_acao_extra) + somaEfeitosStatus(p, 'mod_pa')),
               // O ponto exclusivo de técnica volta cheio, como o pa_rest.
               // Não acumula entre rodadas: quem não usou, perdeu.
               pa_tecnica_rest: p.pa_tecnica_max || 0,
@@ -7001,10 +7046,7 @@ function aplicarFalhaCritica(atacante, objDano, q) {
   if (ef.danoTier) {
     dano = danoAutoinfligido(objDano, ef.danoTier);
     if (dano > 0) {
-      const efAntes = Number(p.ef) || 0;
       p = aplicarDanoCascata(dano, p, true); // pula EH → AR→EF (regra confirmada)
-      // O próprio golpe chegou à EF: Sofrendo (01/12/2026).
-      if ((Number(p.ef) || 0) < efAntes) p = comSofrendo(p);
     }
   }
   // q0: "e você desmaia" — força o status mesmo que a cascata não derrube
@@ -7108,7 +7150,8 @@ function aplicarEfeitoApoio(participante, magiaApoio, atorInstId) {
      O caminho antigo continua valendo como fallback para magia SEM entrada no
      registro — é o comportamento de antes desta fase, não um erro. */
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magiaApoio && magiaApoio.key) : null;
-  if (reg) {
+  // Magia com condições (01/12/2026) entra por aqui mesmo sem registro.
+  if (reg || temCondicoesB(magiaApoio)) {
     // O catálogo inteiro quando magiasDeApoioDoAtor o anexou; senão o próprio
     // objeto, que nos testes antigos já carrega os campos nivel_N.
     const cat = magiaApoio.catalogo || magiaApoio;
@@ -7383,8 +7426,6 @@ function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento,
         }
         // Os Botes: "se acertar a energia física do alvo" — mesma conta do dreno.
         if (naEf > 0) next[alvoIdx] = dispararAoAcertarEf(next[atorIdx], next[alvoIdx]);
-        // Sofrendo (01/12/2026): o golpe que chega à EF põe (ou renova) a condição.
-        if (naEf > 0) next[alvoIdx] = comSofrendo(next[alvoIdx]);
         // O extra na EF (Bola de Fogo, 29/11/2026): passa direto, sem EH nem armadura.
         if (Number(extraEf) > 0 && next[alvoIdx].status !== 'morto') {
           next[alvoIdx] = aplicarDanoDiretoEF(Number(extraEf), next[alvoIdx]);
@@ -7459,8 +7500,9 @@ function fxDoGolpeAnotado(mapa, antes, depois, danoBruto, catalogos) {
    vai junto. Puro. */
 function efeitoDaMagiaNoGolpe(arr, atorIdx, alvoIdx, alvoAntes, magia) {
   if (!magia || !Array.isArray(arr) || !arr[alvoIdx] || !alvoAntes) return arr;
+  const comCond = temCondicoesB(magia);
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia.key) : null;
-  if (!reg || !reg.efeitos.some((ef) => ef.tipo !== 'dano' && ef.tipo !== 'dreno_eh' && ef.tipo !== 'dreno_ef')) return arr;
+  if (!comCond && (!reg || !reg.efeitos.some((ef) => ef.tipo !== 'dano' && ef.tipo !== 'dreno_eh' && ef.tipo !== 'dreno_ef'))) return arr;
   const depois = arr[alvoIdx];
   const caiu = (k) => (Number(alvoAntes[k]) || 0) > (Number(depois[k]) || 0);
   if (!caiu('ef') && !caiu('eh') && !caiu('res')) return arr;
@@ -7475,11 +7517,11 @@ function efeitoDaMagiaNoGolpe(arr, atorIdx, alvoIdx, alvoAntes, magia) {
   if (resist) {
     out[alvoIdx] = comResistenciaPendente(depois, criarResistenciaPendente(depois, {
       tipo: resist, forca: magia.nivel, nome: completa.nome, autor: arr[atorIdx],
-      efeito: { kind: 'magia', magia_key: magia.key, nivel: magia.nivel, fonte_inst_id: (arr[atorIdx] && arr[atorIdx].inst_id) || null },
+      efeito: { kind: 'magia', magia_key: magia.key, nivel: magia.nivel, fonte_inst_id: (arr[atorIdx] && arr[atorIdx].inst_id) || null, do_golpe: true },
     }));
     return out;
   }
-  out[alvoIdx] = aplicarEfeitoMagia(depois, completa, magia.nivel, { fonteInstId: arr[atorIdx] && arr[atorIdx].inst_id });
+  out[alvoIdx] = aplicarEfeitoMagia(depois, completa, magia.nivel, { fonteInstId: arr[atorIdx] && arr[atorIdx].inst_id, pularDanoEf: true });
   return out;
 }
 
@@ -7586,7 +7628,14 @@ const TIPOS_EFEITO_COM_FONTE = ['usa_defesa_de', 'provocado', 'conduzido'];
 
 function aplicarEfeitoTecnica(participante, tecnica, valorTotal, opcoes) {
   const key = tecnica && tecnica.key;
+  // As condições da técnica (01/12/2026): da linha do banco ou da entrada sintética do registro.
+  if (temCondicoesB(tecnica)) {
+    return aplicarCondicoesNoParticipante(participante, condicoesDeB(tecnica), { fonteInstId: opcoes && opcoes.fonteInstId });
+  }
   const reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(key) : null;
+  if (reg && reg.condicoes) {
+    return aplicarCondicoesNoParticipante(participante, reg.condicoes, { fonteInstId: opcoes && opcoes.fonteInstId });
+  }
   if (!reg) return participante;   // Fase 2 ou narrativa — segue como antes
 
   const id = 'tec_' + key;
@@ -7776,6 +7825,11 @@ function textoDoNivelDaMagia(magia, nivel) {
 }
 
 function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
+  // As condições da magia, no lugar do texto (01/12/2026).
+  if (temCondicoesB(magia)) {
+    return aplicarCondicoesNoParticipante(participante, condicoesDeB(magia), {
+      fonteInstId: opcoes && opcoes.fonteInstId, pularDanoEf: !!(opcoes && opcoes.pularDanoEf) });
+  }
   const key = magia && magia.key;
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(key) : null;
   if (!reg) return participante;   // narrativa ou Fase 2 — segue como antes
@@ -8244,6 +8298,7 @@ function textoCuraNatural(magia, nivel, dataJogo, lang) {
    caminho da magia até lá. Usa aplicarDeltaCondicao, a mesma função dos
    itens, para a escala −50..+50 e o clamp serem um só em todo o jogo. */
 function aplicarCondicoesDaMagia(alvoP, magia, nivel) {
+  if (temCondicoesB(magia)) return alvoP;   // as condições já entraram em aplicarEfeitoMagia
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia && magia.key) : null;
   if (!reg || !alvoP) return alvoP;
   const mexem = reg.efeitos.filter((ef) => ef.tipo === 'mod_condicao');
@@ -8264,6 +8319,7 @@ function aplicarCondicoesDaMagia(alvoP, magia, nivel) {
 }
 
 function aplicarCurasDaMagia(alvoP, magia, nivel) {
+  if (temCondicoesB(magia)) return alvoP;   // a cura é o ti-heart/ti-star positivo, em aplicarEfeitoMagia
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia && magia.key) : null;
   if (!reg) return alvoP;
   const curas = reg.efeitos.filter((ef) => ef.tipo === 'cura_pool');
@@ -10273,6 +10329,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       (itRes.data  || []).forEach((it) => { cat.catalogoBySlug[it.slug] = it; });
       (magRes.data || []).forEach((m) => { cat.magiasByKey[m.key] = m; });
       (tecRes.data || []).forEach((t) => { cat.tecnicasByKey[t.key] = t; });
+      // As técnicas com condições ganham a entrada delas no registro (01/12/2026).
+      if (typeof window.registrarCondicoesDeTecnicas === 'function') window.registrarCondicoesDeTecnicas(tecRes.data || []);
       (habRes.data || []).forEach((h) => { cat.habilidadesByKey[h.key] = h; });
       (criRes.data || []).forEach((c) => { cat.criById[c.id] = c; });
       // Treino (07/11/2026): nada da luta vai à ficha — ver ehTreino.
@@ -10818,16 +10876,17 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   // confirmada). O valor é digitado pelo Mestre; morde a cada Nova Rodada.
   /* O mesmo modal aplica Envenenado, Sangrando e Caído (13/09/2026) — ver
      statusAplicadoPeloMestre. `tipo` vem de venenoOpen. */
-  const aplicarVeneno = (idx, tipo) => {
-    // Os números de cada condição são fixos desde 01/12/2026; só as rodadas vêm do modal.
+  /* AS CONDIÇÕES (01/12/2026): ícone escolhido no menu, valor com sinal e
+     rodadas no modal. O instantâneo (energias, ação) acontece agora —
+     aplicarCondicoesNoParticipante, o mesmo caminho da magia e da técnica. */
+  const aplicarVeneno = (idx, chave) => {
     const rodadas = Math.max(1, parseInt(venenoRodadas || '1', 10) || 1);
-    const novoStatus = statusAplicadoPeloMestre(tipo, null, rodadas, tb);
+    const valor = Math.trunc(Number(venenoVal)) || -1;
     const p = participantes[idx];
-    const atual = Array.isArray(p.status_temp) ? p.status_temp : [];
-    const atualizado = { ...p, status_temp: [...atual, novoStatus] };
+    const atualizado = aplicarCondicoesNoParticipante(p, [{ chave, valor, rodadas }]);
     let next = participantes.map((q, i) => (i === idx ? atualizado : q));
-    // Caído na própria vez fica sem ações: a vez passa agora, como na Falha Crítica.
-    if (tipo === 'caido' && p.atual) {
+    // Ficou sem ação na própria vez: a vez passa agora, como na Falha Crítica.
+    if (p.atual && atualizado.status === 'ativo' && !temAcaoRestante(atualizado) && temAcaoRestante(p)) {
       const prox = proximoAtivo(next, p.ordem);
       if (!prox) { fecharVeneno(); novaRodada(next); return; }
       next = next.map((q) => ({ ...q, atual: mesmoParticipante(q, prox) }));
@@ -10901,12 +10960,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia
+    const drenaGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
       && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
         : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia
+    const furaEhGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
       && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
         .some((e) => e.tipo === 'dano' && e.ignora_eh);
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
@@ -12684,6 +12743,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                     <span className={'batalha-fighter-nome batalha-nome-estado is-fixo st-' + (p.status || 'ativo')}>
                       {p.nome}
                       <i className={'ti batalha-nome-estado-ic ' + iconeStatus(p.status || 'ativo')} aria-hidden="true" />
+                      {p.status === 'morto' && <small className="batalha-estado-infinito" aria-hidden="true">∞</small>}
                     </span>
                   ) : estado === 'ativa' ? (
                     <EstadoDrop comoNome
@@ -13185,46 +13245,35 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     )}
 
     {venenoOpen && (() => {
-      // Envenenado, Sangrando ou Caído (13/09/2026). Caído não tem dano.
-      const tipoSt = venenoOpen.tipo || 'veneno';
-      /* OS NÚMEROS SÃO FIXOS (01/12/2026, lista do usuário): Envenenado −2 EF,
-         Ferido 1 EF, Distraído −7 colunas; o Mestre escolhe só as rodadas.
-         Caído é sempre 1 rodada: nada a escolher. */
-      const distraido = tipoSt === 'distraido';
-      const silenciado = tipoSt === 'silenciado';
-      const caido = tipoSt === 'caido';
-      const ferido = tipoSt === 'ferido' || tipoSt === 'sangramento';
-      const icSt = caido ? 'caido' : distraido ? 'distraido' : silenciado ? 'silenciado' : ferido ? 'ferido' : 'envenenado';
-      const nomeSt = caido ? tb.caido : distraido ? tb.distraido : silenciado ? (tb.silenciado || (isEn ? 'Silenced' : 'Silenciado'))
-        : ferido ? tb.ferido : tb.envenenado;
-      return (
-      <ModalShell
-        title={<><i className={'ti ' + iconeStatus(icSt)} aria-hidden="true" /> {nomeSt}</>}
-        lang={lang}
-        size="sm"
-        onClose={fecharVeneno}
-        onCancel={fecharVeneno}
-        onConfirm={() => aplicarVeneno(venenoOpen.idx, tipoSt)}
-        confirmLabel={tb.aplicar}
-        confirmDisabled={salvando}
-      >
-        {!caido && (
-        <div className="batalha-campos-modal">
-          <div className="batalha-campo-modal">
-            <span>{primeiraMaiuscula(tb.rodadas)}</span>
-            <QuantidadeStepper value={Number(venenoRodadas) || 0} min={1}
-              label={primeiraMaiuscula(tb.rodadas)}
-              onChange={setVenenoRodadas} />
-          </div>
-        </div>
-        )}
-        {/* O nome do combatente e o total ("21 no total (7 × 3)") saíram em
-            14/09/2026, a pedido do usuário. */}
-        <p className="batalha-modal-nota">{distraido ? tb.distraidoNota : caido ? tb.caidoNota
-          : silenciado ? (tb.silenciadoNota || (isEn ? 'Silenced fighters cannot cast spells.' : 'Silenciado não pode usar magias.'))
-          : ferido ? tb.feridoNota : tb.venenoDireto}</p>
-      </ModalShell>
-      );
+      /* A CONDIÇÃO ESCOLHIDA NO MENU (01/12/2026): valor com sinal e rodadas.
+         O ícone do título já sai verde ou roxo pelo sinal. */
+      const defC = window.condicaoDef ? window.condicaoDef(venenoOpen.tipo) : null;
+      if (defC) {
+        const valorC = Math.trunc(Number(venenoVal)) || -1;
+        const IconeC = window.CondicaoIcone;
+        return (
+          <ModalShell
+            title={<>{IconeC ? <IconeC c={{ chave: defC.chave, valor: valorC }} lang={lang} valorVisivel={false} /> : null} {isEn ? defC.en : defC.pt}</>}
+            lang={lang} size="sm"
+            onClose={fecharVeneno} onCancel={fecharVeneno}
+            onConfirm={() => aplicarVeneno(venenoOpen.idx, defC.chave)}
+            confirmLabel={tb.aplicar} confirmDisabled={salvando}>
+            <div className="batalha-campos-modal">
+              <div className="batalha-campo-modal">
+                <span>{isEn ? 'Value' : 'Valor'}</span>
+                <QuantidadeStepper value={valorC} min={-99} max={99} label={isEn ? 'Value' : 'Valor'}
+                  onChange={(v) => setVenenoVal(String(v !== 0 ? v : (valorC > 0 ? -1 : 1)))} />
+              </div>
+              <div className="batalha-campo-modal">
+                <span>{primeiraMaiuscula(tb.rodadas)}</span>
+                <QuantidadeStepper value={Number(venenoRodadas) || 0} min={1}
+                  label={primeiraMaiuscula(tb.rodadas)} onChange={setVenenoRodadas} />
+              </div>
+            </div>
+          </ModalShell>
+        );
+      }
+      return null;
     })()}
 
     {/* Editar EF/EH/AR/KA — modal desde 02/09/2026, a pedido do usuário, no
@@ -16471,6 +16520,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       (itRes.data  || []).forEach((it) => { cat.catalogoBySlug[it.slug] = it; });
       (magRes.data || []).forEach((m) => { cat.magiasByKey[m.key] = m; });
       (tecRes.data || []).forEach((t) => { cat.tecnicasByKey[t.key] = t; });
+      // As técnicas com condições ganham a entrada delas no registro (01/12/2026).
+      if (typeof window.registrarCondicoesDeTecnicas === 'function') window.registrarCondicoesDeTecnicas(tecRes.data || []);
       (habRes.data || []).forEach((h) => { cat.habilidadesByKey[h.key] = h; });
       (criRes.data || []).forEach((c) => { cat.criById[c.id] = c; });
       // Treino (07/11/2026): nada da luta vai à ficha — ver ehTreino.
@@ -16681,12 +16732,12 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia
+    const drenaGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
       && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
         : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia
+    const furaEhGolpe = tipo === 'magia' && magia && !temCondicoesB(magia)
       && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
         .some((e) => e.tipo === 'dano' && e.ignora_eh);
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
@@ -18086,7 +18137,7 @@ Object.assign(window, {
     // O tempo da batalha (14/11/2026): 30 s × combatentes por rodada.
     SEGUNDOS_POR_ACAO, combatentesQueAgem, segundosDaRodada, duracaoDaBatalhaSegundos,
     minutosDaBatalha, prazosDaFichaEmRodadas,
-    aplicarGolpeEmAlvo, comSofrendo,
+    aplicarGolpeEmAlvo, aplicarCondicoesNoParticipante, efeitoInstantaneoDaCondicao, danoMagiaNoNivel,
     fxDoGolpeNoAlvo,
     defesaComEscolta,
     // 14/09/2026: Provocar — o provocado só ataca quem provocou.

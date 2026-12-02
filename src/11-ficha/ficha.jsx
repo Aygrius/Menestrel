@@ -1072,7 +1072,7 @@ function FichaStatusSeletor({ lista, dataJogo, lang, onAdicionar }) {
                 onClick={() => { setAberta(false); setEscolhido(t); }}>
                 <i className={'ti ' + t.ic + ' at-linha-ic'} aria-hidden="true" />
                 <span className="at-linha-texto">
-                  <span className="at-linha-nome">{tb[t.chaveCopy] || t.chaveCopy}</span>
+                  <span className="at-linha-nome">{t.nome ? (en ? t.nome.en : t.nome.pt) : (tb[t.chaveCopy] || t.chaveCopy)}</span>
                 </span>
               </button>
             ))}
@@ -1092,7 +1092,7 @@ function FichaStatusSeletor({ lista, dataJogo, lang, onAdicionar }) {
               onClick={() => { setAberta(false); setEscolhido(t); }}
             >
               <i className={'ti ' + t.ic} aria-hidden="true" />
-              <span>{tb[t.chaveCopy] || t.chaveCopy}</span>
+              <span>{t.nome ? (en ? t.nome.en : t.nome.pt) : (tb[t.chaveCopy] || t.chaveCopy)}</span>
             </li>
           ))}
         </ul>
@@ -1680,13 +1680,15 @@ function FichaStatusPainel({ lista, dataJogo, podeEditar, lang, onRemover }) {
 function StatusPrazoModal({ def, lang, onCancel, onConfirm }) {
   const en = lang === 'en';
   const [dias, setDias] = useState(1);
-  const [valor, setValor] = useState(1);
+  // A condição (01/12/2026) tem sinal: começa no −1, e o zero é pulado.
+  const [valor, setValor] = useState(def.comSinal ? -1 : 1);
   const tb = ((typeof COPY !== 'undefined' ? COPY[lang] : null) || {}).batalha || {};
-  const nome = tb[def.chaveCopy] || def.chaveCopy;
+  const nome = def.nome ? (en ? def.nome.en : def.nome.pt) : (tb[def.chaveCopy] || def.chaveCopy);
+  const IconeC = def.comSinal && typeof window !== 'undefined' ? window.CondicaoIcone : null;
 
   return (
     <ModalShell
-      title={<><i className={'ti ' + def.ic} aria-hidden="true" /> {nome}</>}
+      title={<>{IconeC ? <IconeC c={{ chave: def.tipo, valor }} lang={lang} valorVisivel={false} /> : <i className={'ti ' + def.ic} aria-hidden="true" />} {nome}</>}
       lang={lang}
       size="sm"
       onClose={onCancel}
@@ -1704,7 +1706,9 @@ function StatusPrazoModal({ def, lang, onCancel, onConfirm }) {
             modais que perguntam "quantos" não podem falar com vozes
             diferentes. */}
         <p className="loja-ficha-desc" style={{ margin: 0 }}>
-          {en
+          {def.comSinal
+            ? (en ? 'How many days does the condition last?' : 'Por quantos dias a condição vale?')
+            : en
             ? <>How many days will the character stay <strong>{nome}</strong>?</>
             : <>Por quantos dias o personagem ficará <strong>{nome}</strong>?</>}
         </p>
@@ -1723,7 +1727,8 @@ function StatusPrazoModal({ def, lang, onCancel, onConfirm }) {
             <div className="fp-status-campo">
               <span className="loja-qtd-lbl">{en ? def.rotuloValor.en : def.rotuloValor.pt}</span>
               <QuantidadeStepper
-                value={valor} min={1} onChange={setValor}
+                value={valor} min={def.comSinal ? -99 : 1} max={def.comSinal ? 99 : Infinity}
+                onChange={(v) => setValor(def.comSinal && v === 0 ? (valor > 0 ? -1 : 1) : v)}
                 label={en ? def.rotuloValor.en : def.rotuloValor.pt}
               />
             </div>
@@ -7321,7 +7326,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
              Antes o clique FECHAVA a lista e abria uma segunda janela por cima
              (MagiaDetalhesModal) — o jogador perdia o lugar e, para trocar de
              magia, reabria o atalho e procurava de novo. */
-          descricao: m.descricao, alcance: m.alcance, duracao: m.duracao,
+          descricao: m.descricao, alcance: m.alcance, duracao: m.duracao, condicoes: m.condicoes,
           /* Só os níveis que ele JÁ aprendeu, como na janela antiga
              (12/09/2026, usuário): os bloqueados "apareciam com cadeado e só
              ocupavam espaço". A prévia os mostrava desligados; o pedido
@@ -7344,7 +7349,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         total: _totTec ? _totTec(t, pjUso.tecnicas || {}, atributosFinais) : null,
         descricao: t.descricao, efeito: t.efeito, uso: t.uso,
         grupo_armas: t.grupo_armas, grupo_armaduras: t.grupo_armaduras, alvos: t.alvos, custo: t.custo,
-        alcance: t.alcance, duracao: t.duracao, dificuldade: t.dificuldade,
+        alcance: t.alcance, duracao: t.duracao, dificuldade: t.dificuldade, condicoes: t.condicoes,
         subir: _ehRoubado('tecnica', t.key) ? null : subirDe('tecnica', t),
         roubado: _ehRoubado('tecnica', t.key) ? _textoRoubo : null,
       }))

@@ -21,6 +21,7 @@ import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/game-data.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 // window.ATIVIDADES mora aqui — sem ele a lista de Atividades nasce vazia.
 import '../01-core/clima-desgaste.jsx';

@@ -30,6 +30,7 @@ import '../01-core/magias-efeito.jsx';
 import '../09-bestiario/criatura-formulas.jsx';
 import '../12-batalha/batalha.jsx';
 // A página de casas do inventário do bicho (04/11/2026): a moldura e as regras do inventário.
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/clima-desgaste.jsx';
 import '../10-shell/shell.jsx';

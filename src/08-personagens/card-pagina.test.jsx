@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
+import '../01-core/condicoes.jsx';
 import '../01-core/status-efeito.jsx';
 import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';

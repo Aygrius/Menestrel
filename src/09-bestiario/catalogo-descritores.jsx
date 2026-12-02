@@ -107,6 +107,11 @@ const CATALOGO_DESCRITORES = {
       /* Vários grupos de armadura também (01/12/2026, usuário: "deve ser possível
          selecionar mais de um grupo"): "L, M". O motor já lê a lista (gruposDeArma). */
       { col: 'grupo_armaduras', tipo: 'multiopcoes', rotuloKey: 'campoArmaduras', opcoes: OPCOES_GRUPO_ARMADURAS, exclusiva: 'Livre', largura: 'meia' },
+      /* CONDIÇÕES (01/12/2026, usuário: "Vamos incluir em magia, item, técnica,
+         um campo para dizer a condição e valor"). Até 2: ícone, valor com
+         sinal e rodadas. Ver 01-core/condicoes.jsx e
+         scripts/sql/condicoes-2026-12-01.sql. */
+      { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
       { col: 'descricao', tipo: 'area',  rotuloKey: 'campoDescricao', linhas: 3 },
       { col: 'efeito',    tipo: 'area',  rotuloKey: 'campoEfeito',    linhas: 3 },
     ],
@@ -172,6 +177,8 @@ const CATALOGO_DESCRITORES = {
       // Só em Ritual (22/10/2026): "O campo 'itens necessários' da magia só aparece quando ela é do tipo ritual."
       { col: 'itens_necessarios', tipo: 'lista', rotuloKey: 'campoItensNecessarios', fonte: 'itens', quantidade: true,
         quando: { col: 'evocacao', valor: 'Ritual' } },
+      // As condições da magia (01/12/2026) — ver a nota nas técnicas.
+      { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
       { col: 'descricao', tipo: 'area',   rotuloKey: 'campoDescricao', linhas: 3 },
       { col: 'nivel_1', tipo: 'area', rotuloKey: 'campoNivel1', linhas: 2 },
       { col: 'nivel_3', tipo: 'area', rotuloKey: 'campoNivel3', linhas: 2 },
@@ -566,6 +573,8 @@ const CATALOGO_DESCRITORES = {
          item herda por aqui. scripts/sql/itens-criatura-vinculo-2026-09-14.sql */
       { col: 'criatura_id', grupos: ['Animais'], tipo: 'referencia', rotuloKey: 'campoCriatura', fonte: 'criaturas' },
       { col: 'doc_url', grupos: ['Itens', 'Diario'],   tipo: 'texto', rotuloKey: 'campoDocUrl' },
+      // As condições do item (01/12/2026) — ver a nota nas técnicas.
+      { col: 'condicoes', tipo: 'condicoes', rotuloKey: 'campoCondicoes' },
       // A descrição fica POR ÚLTIMO no editor de itens (26/09/2026).
       { col: 'descricao', tipo: 'area', rotuloKey: 'campoDescricao', linhas: 3 },
     ],

@@ -454,11 +454,48 @@ function resumoAuditoriaTecnicas(r) {
 
 // Lookup tolerante: técnica sem entrada devolve null, e o chamador mantém o
 // comportamento narrativo de antes da Fase 1. Nunca lança.
-function tecnicaEfeitoDe(key) {
-  if (!key || typeof key !== 'string') return null;
-  return TECNICA_EFEITO_MAP[key] || null;
+/* ── AS TÉCNICAS COM CONDIÇÕES (01/12/2026) ─────────────────────────────
+   "Vamos incluir em magia, item, técnica, um campo para dizer a condição e
+   valor." (usuário) A técnica que tem `condicoes` no banco ganha uma entrada
+   SINTÉTICA, por cima do registro acima: o texto deixa de mandar e as
+   condições mandam. Teste no d20 na Dificuldade da técnica; alvo: ela mesma
+   quando o Alcance é Pessoal, o inimigo quando alguma condição é negativa,
+   os aliados quando todas são positivas; até `alvos` atingidos.
+   Quem carrega a tabela `tecnicas` chama registrarCondicoesDeTecnicas
+   (a batalha e a ficha). */
+const TECNICA_EFEITO_CONDICOES = {};
+const DIFICULDADE_TECNICA = { 'médio': 'medio', 'medio': 'medio', 'difícil': 'dificil', 'dificil': 'dificil',
+  'muito difícil': 'muito_dificil', 'muito dificil': 'muito_dificil', 'absurdo': 'absurdo' };
+function regDeCondicoesDaTecnica(t) {
+  const norm = (typeof window !== 'undefined' && window.normalizarCondicoes) || null;
+  const lista = norm && t ? norm(t.condicoes) : [];
+  if (!lista.length) return null;
+  const pessoal = /^pessoal$/i.test(String(t.alcance || '').trim());
+  const negativa = lista.some((c) => c.valor < 0);
+  return {
+    modo: 'teste',
+    dificuldade: DIFICULDADE_TECNICA[String(t.dificuldade || '').trim().toLowerCase()] || 'medio',
+    alvo: pessoal ? 'self' : (negativa ? 'inimigo' : 'aliados'),
+    rodadas: Math.max(...lista.map((c) => c.rodadas)),
+    maxAlvos: Math.max(1, Number(t.alvos) || 1),
+    efeitos: [],
+    condicoes: lista,
+  };
+}
+function registrarCondicoesDeTecnicas(linhas) {
+  (Array.isArray(linhas) ? linhas : []).forEach((t) => {
+    if (!t || !t.key) return;
+    const reg = regDeCondicoesDaTecnica(t);
+    if (reg) TECNICA_EFEITO_CONDICOES[t.key] = reg;
+    else delete TECNICA_EFEITO_CONDICOES[t.key];
+  });
 }
 
-Object.assign(window, { TECNICA_EFEITO_MAP, tecnicaEfeitoDe,
+function tecnicaEfeitoDe(key) {
+  if (!key || typeof key !== 'string') return null;
+  return TECNICA_EFEITO_CONDICOES[key] || TECNICA_EFEITO_MAP[key] || null;
+}
+
+Object.assign(window, { TECNICA_EFEITO_MAP, tecnicaEfeitoDe, registrarCondicoesDeTecnicas, regDeCondicoesDaTecnica,
   TECNICA_FORA_DO_REGISTRO, tecnicaForaDoRegistro,
   auditarTecnicas, resumoAuditoriaTecnicas });

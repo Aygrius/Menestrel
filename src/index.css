@@ -22381,3 +22381,50 @@ html, body,
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 .batalha-estado-drop-portal::-webkit-scrollbar { display: none; }
+
+/* ══ AS CONDIÇÕES: SÓ O ÍCONE, VERDE OU ROXO (01/12/2026) ═══════════════════
+   "Não teremos mais nome, apenas os ícones. Ícones de condição positiva são
+   verdes, negativas são roxos." (usuário) Os dois tons já eram do sistema: o
+   verde do "ativo" do card e o roxo que ficou exclusivo das condições quando
+   o arcano virou azul (26/10/2026). Ver 01-core/condicoes.jsx. */
+:root { --cond-positiva: #A4CF85; --cond-negativa: #B48BD3; }
+.mn-condicao { display: inline-flex; align-items: center; gap: 3px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mn-condicao .ti { font-size: 1.15em; }
+.mn-condicao.is-positiva { color: var(--cond-positiva); }
+.mn-condicao.is-negativa { color: var(--cond-negativa); }
+.mn-condicao-valor { font-weight: 600; }
+.mn-condicoes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.mn-condicoes-item { display: inline-flex; align-items: center; gap: 6px; }
+.mn-condicoes-rodadas { color: var(--tinta-3); }
+
+/* Os chips da batalha e do card de personagem. */
+#root .menestrel-ui .batalha-status-chip.is-cond-positiva,
+#root .menestrel-ui .pj-status-chip.is-cond-positiva { color: var(--cond-positiva); }
+#root .menestrel-ui .batalha-status-chip.is-cond-negativa,
+#root .menestrel-ui .pj-status-chip.is-cond-negativa { color: var(--cond-negativa); }
+/* O estado ao lado do nome: de pé, ti-sparkles verde; fora da luta, roxo — o
+   morto com o ∞ ("ação negativa infinitamente"). */
+#root .menestrel-ui .batalha-nome-estado.st-ativo .batalha-nome-estado-ic { color: var(--cond-positiva); }
+#root .menestrel-ui .batalha-nome-estado.st-desmaiado .batalha-nome-estado-ic,
+#root .menestrel-ui .batalha-nome-estado.st-morto .batalha-nome-estado-ic,
+#root .menestrel-ui .batalha-nome-estado.st-desistiu .batalha-nome-estado-ic { color: var(--cond-negativa); }
+.batalha-estado-infinito,
+#root .menestrel-ui .batalha-estado-infinito { color: var(--cond-negativa); font-size: var(--fs-sm); font-weight: 600; line-height: 1; margin-left: -2px; }
+.batalha-estado-drop-portal .batalha-estado-drop-item.st-ativo { color: var(--cond-positiva); }
+.batalha-estado-drop-portal .batalha-estado-drop-item.st-morto { color: var(--cond-negativa); }
+.batalha-estado-drop-portal .batalha-estado-drop-item.st-morto .batalha-estado-infinito { margin-left: -6px; }
+
+/* O campo Condições no editor de magia, técnica e item: uma linha por
+   condição — o ícone (já na cor do sinal), qual, valor, rodadas, tirar. */
+#root .menestrel-ui .cat-condicoes { display: flex; flex-direction: column; gap: 8px; }
+#root .menestrel-ui .cat-condicao-linha { display: grid; grid-template-columns: 24px minmax(0, 1fr) 128px 128px 36px; align-items: end; gap: 12px; }
+#root .menestrel-ui .cat-condicao-num .fp-stepper, #root .menestrel-ui .cat-condicao-num > :last-child { width: 100%; }
+#root .menestrel-ui .cat-condicao-ic { height: 40px; }
+#root .menestrel-ui .cat-condicao-ic { align-self: end; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+#root .menestrel-ui .cat-condicao-num { display: flex; flex-direction: column; gap: 4px; }
+#root .menestrel-ui .cat-condicao-tirar { align-self: end; margin-bottom: 2px; }
+#root .menestrel-ui .cat-condicao-mais { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  #root .menestrel-ui .cat-condicao-linha { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  #root .menestrel-ui .cat-condicao-num { grid-column: 2 / 3; }
+}

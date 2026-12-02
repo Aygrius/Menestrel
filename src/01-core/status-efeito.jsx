@@ -55,31 +55,15 @@
    controle da ficha. `valor` é o número que o efeito carrega (dano por
    rodada, colunas de penalidade); `semValor` marca quem não tem nenhum. Os
    tipos casam com os que statusAplicadoPeloMestre (12-batalha) reconhece. */
-/* AS CONDIÇÕES DA LISTA (01/12/2026, usuário): os números são fixos —
-   Envenenado −2 EF/rodada, Ferido 1 EF/rodada, Distraído −7 colunas, Caído 1
-   rodada, Desmaiado 5 —, então nenhuma pede valor. Sangrando saiu (virou o
-   Ferido) e entrou o Silenciado. Os ícones são os mesmos de ICONE_STATUS. */
-const STATUS_MESTRE_TIPOS = [
-  { tipo: 'veneno',      chaveCopy: 'envenenado', ic: 'ti-mood-look-down',  emoji: '☠',  semValor: true },
-  { tipo: 'ferido',      chaveCopy: 'ferido',     ic: 'ti-mood-nervous',    emoji: '😬', semValor: true },
-  { tipo: 'caido',       chaveCopy: 'caido',      ic: 'ti-mood-look-left',  emoji: '💫', semValor: true },
-  { tipo: 'silenciado',  chaveCopy: 'silenciado', ic: 'ti-mood-neutral',    emoji: '😐', semValor: true },
-  { tipo: 'distraido',   chaveCopy: 'distraido',  ic: 'ti-mood-unamused',   emoji: '😒', semValor: true },
-  /* DESMAIADO E MORTO À MÃO (20/09/2026): "falta adicionar todos os status
-     possíveis na ficha, para o mestre alterar."
-
-     Os dois também são DERIVADOS da vitalidade (EF no piso é morto; EF ou EH
-     zerada é desmaiado), e ter duas origens para o mesmo estado seria um
-     conflito — se não fosse pelo fato de não existir marca manual de
-     "são/ativo". Derivado e manual nunca se contradizem: só coincidem. Quando
-     coincidem, o card e a ficha mostram UM chip (dedupe por tipo).
-
-     Sem valor numérico: não há "dano por rodada" em estar desmaiado. Os
-     ícones são os mesmos do mapa da batalha (ICONE_STATUS), para o estado não
-     ter dois desenhos. */
-  { tipo: 'desmaiado',   chaveCopy: 'statusDesmaiado', ic: 'ti-mood-sad-2',     emoji: '💤', semValor: true },
-  { tipo: 'morto',       chaveCopy: 'statusMorto',     ic: 'ti-mood-sad-dizzy', emoji: '💀', semValor: true },
-];
+/* AS NOVE CONDIÇÕES (01/12/2026, usuário: "não teremos mais nome, apenas os
+   ícones"). O cardápio da ficha é o mesmo do menu da batalha: os ícones de
+   01-core/condicoes.jsx, com valor (o sinal diz verde ou roxo) e prazo.
+   Envenenado, Ferido, Caído, Silenciado, Distraído, Desmaiado e Morto à mão
+   saíram ("Saem todas"): desmaiado e morto seguem DERIVADOS da EF/EH. */
+const STATUS_MESTRE_TIPOS = ((typeof window !== 'undefined' && window.CONDICOES) || []).map((c) => ({
+  tipo: c.chave, chaveCopy: c.chave, nome: { pt: c.pt, en: c.en }, ic: c.icone,
+  rotuloValor: { pt: 'Valor', en: 'Value' }, comSinal: true,
+}));
 
 /* A FÁBRICA DE STATUS (statusAplicadoPeloMestre) NÃO mora aqui.
 
@@ -184,6 +168,8 @@ function statusVigentes(lista, dataJogo) {
    que statusAplicadoPeloMestre o monta, e é o mesmo prefixo que o tabuleiro lê
    para escolher o selo. */
 function tipoDoStatus(st) {
+  // A condição diz o próprio tipo (01/12/2026): 'cond_energia_fisica:k3f' → 'energia_fisica'.
+  if (st && st.condicao) return st.condicao;
   const id = st && typeof st.id === 'string' ? st.id : '';
   const i = id.indexOf(':');
   return i > 0 ? id.slice(0, i) : (id || null);
