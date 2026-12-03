@@ -45,6 +45,12 @@ const CONDICOES = [
   { chave: 'acao',            icone: 'ti-sparkles',   pt: 'Ação',             en: 'Action' },
   { chave: 'dano',            icone: 'ti-flame',      pt: 'Dano',             en: 'Damage' },
   { chave: 'atencao',         icone: 'ti-mood-empty', pt: 'Atenção',          en: 'Attention' },
+  /* AS RESISTÊNCIAS (03/12/2026, usuário: 'Tem que adicionar "resistência
+     física" e "resistência mágica" em "condição" e "afeta"'): modificam a
+     RF e a RM enquanto durarem — os mod_rf/mod_rm que as técnicas já usam
+     (resistenciaEfetivaRF/RM, 12-batalha). */
+  { chave: 'resistencia_fisica', icone: 'ti-shield-half', pt: 'Resistência física', en: 'Physical resistance' },
+  { chave: 'resistencia_magica', icone: 'ti-wand',        pt: 'Resistência mágica', en: 'Magic resistance' },
 ];
 const CONDICOES_MAX = 2;
 const CONDICAO_VALOR_MAX = 99;
@@ -129,6 +135,8 @@ function efeitoDaCondicao(chave, valor) {
     case 'defesa':     return { tipo: 'mod_defesa', valor: v };
     case 'dano':       return { tipo: 'mod_dano', valor: v };
     case 'acao':       return { tipo: 'mod_pa', valor: v };
+    case 'resistencia_fisica': return { tipo: 'mod_rf', valor: v };
+    case 'resistencia_magica': return { tipo: 'mod_rm', valor: v };
     // Atenção: positiva segura a evocação (o mesmo efeito da técnica
     // Concentração); negativa é um ponto de ação a menos, seja qual for o valor.
     case 'atencao':    return v > 0 ? { tipo: 'mantem_concentracao', valor: v } : { tipo: 'mod_pa', valor: -1 };
@@ -168,6 +176,7 @@ const CONDICAO_DO_EFEITO = {
   mod_dano: 'dano', mod_dano_causado: 'dano', mod_pa: 'acao', sem_acoes: 'acao', desmaio_ef: 'acao',
   mantem_concentracao: 'atencao', mod_eh_temp: 'energia_heroica', mod_ef_temp: 'energia_fisica',
   dano_por_rodada: 'energia_fisica', dano_eh_por_rodada: 'energia_heroica',
+  mod_rf: 'resistencia_fisica', mod_rm: 'resistencia_magica',
 };
 function condicaoDoStatus(st) {
   if (!st) return null;

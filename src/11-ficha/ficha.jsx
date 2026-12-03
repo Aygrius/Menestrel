@@ -7400,6 +7400,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
              (MagiaDetalhesModal) — o jogador perdia o lugar e, para trocar de
              magia, reabria o atalho e procurava de novo. */
           descricao: m.descricao, alcance: m.alcance, duracao: m.duracao, condicoes: m.condicoes,
+          evocacao: m.evocacao,   // "Evocação" nas características (03/12/2026, usuário)
           forma: m.forma, elemento: m.elemento, dano_base: m.dano_base, afeta: m.afeta, multiplicador: m.multiplicador, area: m.area,
           criaturas_invocadas: m.criaturas_invocadas,
           /* Só os níveis que ele JÁ aprendeu, como na janela antiga

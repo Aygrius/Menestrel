@@ -143,7 +143,8 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
     abrirLista();
     // As nove condições (01/12/2026), na ordem da lista do usuário.
     expect(opcoes().map((li) => li.textContent)).toEqual(
-      ['Velocidade', 'Coluna de ataque', 'Coluna de defesa', 'Energia física', 'Energia heroica', 'Karma', 'Ação', 'Dano', 'Atenção']
+      ['Velocidade', 'Coluna de ataque', 'Coluna de defesa', 'Energia física', 'Energia heroica', 'Karma', 'Ação', 'Dano', 'Atenção',
+        'Resistência física', 'Resistência mágica']
     );
   });
 
@@ -160,11 +161,11 @@ describe('passo 1 — o seletor, um círculo no molde do clima', () => {
     montar({ lista: [{ id: 'cond_energia_fisica:a', condicao: 'energia_fisica', valor: -2 }] });
     abrirLista();
     expect(opcoes().map((li) => li.getAttribute('data-status')))
-      .toEqual(['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao'].filter((t) => t !== 'energia_fisica'));
+      .toEqual(['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao', 'resistencia_fisica', 'resistencia_magica'].filter((t) => t !== 'energia_fisica'));
   });
 
   it('e com todos aplicados o círculo some', () => {
-    montar({ lista: ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao'].map((c, i) => ({ id: 'cond_' + c + ':' + i, condicao: c, valor: -1 })) });
+    montar({ lista: ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao', 'resistencia_fisica', 'resistencia_magica'].map((c, i) => ({ id: 'cond_' + c + ':' + i, condicao: c, valor: -1 })) });
     expect(seletor()).toBeNull();
   });
 

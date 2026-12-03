@@ -536,7 +536,11 @@ function tipoDasCriaturas(txt) {
   const tipos = String(txt || '').split(',').map((x) => x.trim().split(/\s+/)[0]).filter(Boolean);
   return [...new Set(tipos)].join(', ');
 }
-function QuadroDaMagia({ m, lang }) {
+/* `nivelSel` (03/12/2026, usuário: "No modal de magia, a descrição do nível só
+   vai aparecer ao selecionar qual nível quer usar"): a janela de evocar passa
+   o nível escolhido, e só a linha dele aparece — nenhuma antes da escolha.
+   Sem a prop (undefined), a lista dos níveis aprendidos, como antes. */
+function QuadroDaMagia({ m, lang, nivelSel }) {
   const en = lang === 'en';
   if (!m) return null;
   return (
@@ -551,6 +555,8 @@ function QuadroDaMagia({ m, lang }) {
             </p>
           )}
           <dl className="mn-janela-quadro pc-quadro-duas">
+            {/* Evocação (03/12/2026, usuário: 'Falta adicionar "Evocação" nas características'). */}
+            {m.evocacao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Casting' : 'Evocação'}</dt><dd>{m.evocacao}</dd></div>}
             {m.alcance && <div className="mn-janela-linha is-texto"><dt>{en ? 'Range' : 'Alcance'}</dt><dd>{m.alcance}</dd></div>}
             {m.duracao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Duration' : 'Duração'}</dt><dd>{m.duracao}</dd></div>}
             {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
@@ -568,9 +574,9 @@ function QuadroDaMagia({ m, lang }) {
               <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={m.condicoes} semRodadas={!!m.forma} lang={lang} /></dd></div>
             )}
           </dl>
-          {!m.forma && !!(m.niveis || []).length && (
+          {!m.forma && !!(m.niveis || []).length && (nivelSel === undefined || nivelSel != null) && (
             <dl className="mn-janela-quadro pc-niveis">
-              {m.niveis.map((nv) => (
+              {m.niveis.filter((nv) => nivelSel === undefined || nv.n === nivelSel).map((nv) => (
                 <div key={nv.n} className="mn-janela-linha is-texto">
                   <dt>{(en ? 'Level ' : 'Nível ') + nv.n}</dt>
                   <dd>{nv.titulo}{nv.titulo && nv.valor ? ' — ' : ''}{nv.valor}</dd>

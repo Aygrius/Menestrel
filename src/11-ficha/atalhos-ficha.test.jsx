@@ -196,7 +196,11 @@ describe('a magia: o passo da janela', () => {
     abrir();
     const discos = todos('.mn-janela-pilula--disco');
     expect(discos.map((d) => d.textContent)).toEqual(['1', '3']);
-    expect(discos[1].getAttribute('aria-pressed'), 'começa no nível da ficha').toBe('true');
+    // Sem nível armado desde 03/12/2026 (usuário: "a descrição do nível só vai
+    // aparecer ao selecionar qual nível quer usar").
+    expect(discos.every((d) => d.getAttribute('aria-pressed') !== 'true'), 'começa sem nível').toBe(true);
+    fireEvent.click(discos[1]);
+    expect(todos('.mn-janela-pilula--disco')[1].getAttribute('aria-pressed')).toBe('true');
   });
 
   // "Use o mesmo seletor de nível da batalha" (02/12/2026): NivelMagiaBarra.
@@ -222,6 +226,8 @@ describe('a magia: o passo da janela', () => {
     const cb = vi.fn();
     abrir({ onMagia: cb });
     expect(modal().textContent).not.toMatch(/Alvo/);
+    expect(rodape('Evocar').disabled, 'sem nível não evoca').toBe(true);
+    fireEvent.click(todos('.mn-janela-pilula--disco')[1]);
     expect(rodape('Evocar').disabled).toBe(false);
     fireEvent.click(rodape('Evocar'));
     expect(cb).toHaveBeenCalledWith('faro', { nivel: 3, alvo: { id: '7', nome: 'Alvira' } });
@@ -232,6 +238,8 @@ describe('a magia: o passo da janela', () => {
     const cb = vi.fn();
     abrir({ onMagia: cb }, 'Curas');
     expect(rodape('Evocar').disabled).toBe(true);
+    expect(modal().textContent).toMatch(/Escolha o nível/);
+    fireEvent.click(todos('.mn-janela-pilula--disco').find((d) => d.textContent === '5'));
     expect(modal().textContent).toMatch(/Escolha o alvo/);
     const alvos = todos('.mn-janela-escolha:last-of-type .mn-janela-pilula');
     // "Eu" primeiro: é o caso comum e o único que a ficha aplica na hora.
@@ -318,6 +326,7 @@ describe('a magia aberta direto: só o Evocar, no meio', () => {
     expect(rodape('Evocar').getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(rodape('Evocar'));
     expect(cb).not.toHaveBeenCalled();
+    fireEvent.click(todos('.mn-janela-pilula--disco').find((d) => d.textContent === '5'));
     fireEvent.click(todos('.mn-janela-escolha:last-of-type .mn-janela-pilula')[1]);
     fireEvent.click(rodape('Evocar'));
     expect(cb).toHaveBeenCalledWith('cura', { nivel: 5, alvo: { id: '9', nome: 'Brom Pedraforte' } });

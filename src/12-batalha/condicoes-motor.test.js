@@ -33,7 +33,11 @@ const conds = (p) => (p.status_temp || []).filter((s) => s.condicao);
 describe('o vocabulário (01-core/condicoes.jsx)', () => {
   it('nove condições, na ordem e com os ícones da lista', () => {
     expect(window.CONDICOES.map((c) => c.icone)).toEqual(
-      ['ti-bolt', 'ti-sword', 'ti-shield', 'ti-heart', 'ti-star', 'ti-droplet', 'ti-sparkles', 'ti-flame', 'ti-mood-empty']);
+      ['ti-bolt', 'ti-sword', 'ti-shield', 'ti-heart', 'ti-star', 'ti-droplet', 'ti-sparkles', 'ti-flame', 'ti-mood-empty',
+        // As resistências (03/12/2026, usuário).
+        'ti-shield-half', 'ti-wand']);
+    expect(window.efeitoDaCondicao('resistencia_fisica', 2)).toEqual({ tipo: 'mod_rf', valor: 2 });
+    expect(window.efeitoDaCondicao('resistencia_magica', -3)).toEqual({ tipo: 'mod_rm', valor: -3 });
   });
   it('a lista limpa: no máximo 2, sem zero, rodadas de 1 em diante', () => {
     expect(window.normalizarCondicoes([

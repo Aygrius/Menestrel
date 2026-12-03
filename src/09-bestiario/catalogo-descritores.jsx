@@ -62,6 +62,8 @@ const OPCOES_AFETA_MAGIA = [
   { value: 'karma', label: 'Karma' }, { value: 'velocidade', label: 'Velocidade' },
   { value: 'ataque', label: 'Coluna de ataque' }, { value: 'defesa', label: 'Coluna de defesa' },
   { value: 'acao', label: 'Ação' }, { value: 'dano', label: 'Dano' }, { value: 'atencao', label: 'Atenção' },
+  // As resistências (03/12/2026, usuário): mod_rf / mod_rm enquanto durar.
+  { value: 'resistencia_fisica', label: 'Resistência física' }, { value: 'resistencia_magica', label: 'Resistência mágica' },
 ];
 
 /* Raças e reinos do GAME_DATA — vantagem/desvantagem das habilidades.

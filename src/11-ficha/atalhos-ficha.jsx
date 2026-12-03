@@ -205,7 +205,10 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
       ? (listas[aberto] || []).find((l) => (aberto === 'item' ? l.id : l.key) === direto.id) || null
       : null;
     setFoco(d);
-    setNivel(d && aberto === 'magia' ? (d.nivel || null) : null);
+    /* SEM NÍVEL ARMADO (03/12/2026, usuário: "a descrição do nível só vai
+       aparecer ao selecionar qual nível quer usar"): a janela abre sem nível;
+       o jogador escolhe, e só então a linha do nível aparece. */
+    setNivel(null);
     if (aberto && !d && buscaRef.current) buscaRef.current.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto, direto]);
@@ -239,10 +242,11 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
      é a que carrega regra de verdade (alvo, nível, karma, milagre bloqueado)
      e não cabe na mesma leva que uma troca de layout. */
   const temPasso = (tipo) => tipo === 'habilidade' || tipo === 'item' || tipo === 'magia';
-  /* Abrir o detalhe de uma linha: a magia já chega com o nível dela armado. */
+  /* Abrir o detalhe de uma linha: sem nível armado desde 03/12/2026 (usuário) —
+     a descrição do nível só aparece depois da escolha. */
   const abrirFoco = (tipo, l) => {
-    setFoco(l); setDificuldade(null); setAlvo(null);
-    setNivel(tipo === 'magia' ? (l.nivel || null) : null);
+    void tipo;
+    setFoco(l); setDificuldade(null); setAlvo(null); setNivel(null);
   };
 
   const indiceAberto = visiveis.findIndex((t) => t.id === aberto);
@@ -451,7 +455,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 {/* O QUADRO DA MAGIA VOLTA (03/12/2026): a janela da página saiu,
                     esta é a única — alcance, duração etc. em duas colunas
                     (QuadroDaMagia, paginas-ficha.jsx). */}
-                {window.QuadroDaMagia && <window.QuadroDaMagia m={foco} lang={lang} />}
+                {window.QuadroDaMagia && <window.QuadroDaMagia m={foco} lang={lang} nivelSel={nivel} />}
                 {/* SÓ A DESCRIÇÃO (02/12/2026, usuário: "Ao abrir o card de
                     magias, não precisa de informar karma, alcance, etc, pois
                     já foi informado do lado de fora. Deixe só a descrição.").

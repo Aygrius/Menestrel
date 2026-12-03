@@ -192,7 +192,9 @@ describe('o cardápio do Mestre', () => {
      ícones"): o cardápio é o mesmo do menu da batalha, na ordem da lista. */
   it('traz as nove condições, na ordem da lista do usuário', () => {
     expect(STATUS_MESTRE_TIPOS.map((t) => t.tipo)).toEqual(
-      ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao']
+      ['velocidade', 'ataque', 'defesa', 'energia_fisica', 'energia_heroica', 'karma', 'acao', 'dano', 'atencao',
+        // As resistências (03/12/2026, usuário).
+        'resistencia_fisica', 'resistencia_magica']
     );
   });
 
