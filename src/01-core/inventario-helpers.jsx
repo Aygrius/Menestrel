@@ -925,7 +925,9 @@ function bloqueioDaHabilidade(hab, nivel, en) {
 function textoDaRestricao(hab, classe, en) {
   const r = restricaoDaHabilidade(hab);
   const partes = [];
-  if (r.exigeCompra) partes.push(en ? 'Only usable once bought.' : 'Só pode ser usada por quem a comprou.');
+  /* Sem "Só pode ser usada por quem a comprou." (03/12/2026, usuário: 'Remova
+     o texto'): quem não comprou vê o porquê no balão do botão
+     (bloqueioDaHabilidade); a regra (exigeCompra) segue valendo. */
   if (r.armaduras.length) {
     const nomes = r.armaduras.map((l) => CLASSE_ARMADURA_NOME[l][en ? 1 : 0]);
     const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + (en ? ' or ' : ' ou ') + nomes[nomes.length - 1] : nomes[0];
@@ -2001,7 +2003,12 @@ function carneDisponivel(itens, slug) {
    carne, e acumula o prato numa pilha igual solta na bolsa (mesma regra do
    preparar animal). Devolve null quando não dá: carne insuficiente ou prato
    que não é receita daquela carne. */
-function prepararCarne(itens, instanceId, resultado, novoId) {
+/* O TESTE DE ALQUIMIA (03/12/2026, usuário: "Preparar uma ração, alimento,
+   etc, precisa de um teste de 'alquimia'"). Com `opts.falhou`, a carne é
+   gasta e o prato não sai — a mesma regra do Fabricar (decisão do usuário em
+   06/10/2026: o custo é da tentativa, não do sucesso). */
+const HABILIDADE_DO_PREPARO = 'alquimia';
+function prepararCarne(itens, instanceId, resultado, novoId, opts = {}) {
   const lista = itens || [];
   const clicado = lista.find((x) => x.instanceId === instanceId);
   /* À venda é intocável (14/11/2026, auditoria item 35): a carne anunciada
@@ -2022,6 +2029,7 @@ function prepararCarne(itens, instanceId, resultado, novoId) {
   const restantes = lista
     .map((x) => (gasto.has(x.instanceId) ? { ...x, quantidade: x.quantidade - gasto.get(x.instanceId) } : x))
     .filter((x) => x.quantidade > 0);
+  if (opts && opts.falhou) return restantes;
 
   const pilha = restantes.find((x) => x.slug === resultado && !x.containerId && !x.slot && !x.equipado && !x.vestido
     && !estaAVenda(x) && !x.animal_id);
@@ -2081,7 +2089,7 @@ Object.assign(window, { protecoesDoItem, protecoesVestidas, condicoesComDelta, d
 Object.assign(window, {
   itemCasaBusca, adicionarAoInventario,
   PORTE_RECIPIENTE, PORTES_RECIPIENTE, porteDoRecipiente, casasDoRecipiente,
-  RECEITAS_CARNE, receitasDaCarne, carneDisponivel, prepararCarne,
+  RECEITAS_CARNE, receitasDaCarne, carneDisponivel, prepararCarne, HABILIDADE_DO_PREPARO,
   estaAVenda, itensLivres,
   ehFlecha, ehArco, ehVenenoDeArma, venenoEfDoItem, armaAceitaVeneno, venenoDaArma, nomeComVeneno,
   envenenarNoInventario, flechasNoInventario, gastarAcaoDoVeneno, FLECHA_DO_VENENO, VENENO_ACOES_ARMA,

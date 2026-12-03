@@ -31,11 +31,30 @@ const GRUPO_TIPOS = {
   trilha:    { pt: 'Trilha',    en: 'Trail',     profPt: 'Rastreadores', profEn: 'Rangers' },
 };
 
-/* "Colégio · Magos" — o tipo e a profissão que ele reúne. */
+/* A PROFISSÃO DO GRUPO (03/12/2026, usuário: 'Adicione um campo em "Grupo"
+   para identificar a profissão do grupo "Guerreiro, Ladino, Mago, etc"'). O
+   campo `profissao` guarda o nome da profissão (as de GAME_DATA.profissoes);
+   sem ele, vale a que o tipo sempre implicou (Colégio → Magos). */
+const GRUPO_PROFISSOES = {
+  Guerreiro:  { pt: 'Guerreiro',  en: 'Warrior' },
+  Ladino:     { pt: 'Ladino',     en: 'Rogue' },
+  Sacerdote:  { pt: 'Sacerdote',  en: 'Priest' },
+  Mago:       { pt: 'Mago',       en: 'Mage' },
+  Rastreador: { pt: 'Rastreador', en: 'Ranger' },
+  Bardo:      { pt: 'Bardo',      en: 'Bard' },
+};
+function profissaoDoGrupo(g, lang) {
+  const p = GRUPO_PROFISSOES[g && g.profissao];
+  if (p) return lang === 'en' ? p.en : p.pt;
+  const t = GRUPO_TIPOS[g && g.tipo];
+  return t ? (lang === 'en' ? t.profEn : t.profPt) : '';
+}
+/* "Colégio · Mago" — o tipo e a profissão do grupo. */
 function tipoDoGrupo(g, lang) {
   const t = GRUPO_TIPOS[g && g.tipo];
-  if (!t) return '';
-  return lang === 'en' ? `${t.en} · ${t.profEn}` : `${t.pt} · ${t.profPt}`;
+  const prof = profissaoDoGrupo(g, lang);
+  if (!t) return prof;
+  return [lang === 'en' ? t.en : t.pt, prof].filter(Boolean).join(' · ');
 }
 
-Object.assign(window, { GRUPO_TIPOS, tipoDoGrupo });
+Object.assign(window, { GRUPO_TIPOS, GRUPO_PROFISSOES, profissaoDoGrupo, tipoDoGrupo });

@@ -150,7 +150,8 @@ const ANUNCIO = { id: 9, slug: 'espada', item_nome: 'Espada Longa', quantidade: 
 const abrirAnuncio = (extra) => render(
   <Anuncio anuncio={ANUNCIO} cat={ESPADA} lang="pt" onClose={noop} onComprar={noop} onRetirar={noop} {...extra} />,
 );
-const acoes = () => [...document.querySelectorAll('.mn-acoes [data-acao]')].map((b) => b.getAttribute('data-acao'));
+// Comprar e Retirar no rodapé desde 03/12/2026 (usuário): Retirar à esquerda, Comprar à direita.
+const acoes = () => [...document.querySelectorAll('.ms-footer [data-acao]')].map((b) => b.getAttribute('data-acao'));
 
 describe('a janela do anúncio na loja', () => {
   it('mostra preço e vendedor em Características', () => {
@@ -188,18 +189,18 @@ describe('a janela do anúncio na loja', () => {
     expect(onComprar).toHaveBeenCalledWith(2);
   });
 
-  it('o dono: só Retirar, também em dois cliques', () => {
+  // 03/12/2026, usuário: 'Ao clicar em "retirar" não precisa clicar novamente'.
+  it('o dono: só Retirar, num clique', () => {
     const onRetirar = vi.fn();
     abrirAnuncio({ podeComprar: false, podeRetirar: true, onRetirar });
     expect(acoes()).toEqual(['retirar']);
-    fireEvent.click(document.querySelector('[data-acao="retirar"]'));
     fireEvent.click(document.querySelector('[data-acao="retirar"]'));
     expect(onRetirar).toHaveBeenCalledTimes(1);
   });
 
   it('o Mestre: Comprar (o item sai do jogo) e Retirar', () => {
     abrirAnuncio({ podeComprar: true, podeRetirar: true, compraDoMestre: true });
-    expect(acoes()).toEqual(['comprar', 'retirar']);
+    expect(acoes()).toEqual(['retirar', 'comprar']);
   });
 
   it('todo motivo das RPCs tem texto', () => {

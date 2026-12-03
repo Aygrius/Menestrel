@@ -114,7 +114,9 @@ describe('a ficha e o atalho', () => {
   });
   it('a janela da magia e o atalho perguntam o karma da coluna', () => {
     expect(ficha).toMatch(/onEvocar\(\{ nivel: nivelSel, alvo, karmaColuna: deDano \? kColuna : 0 \}\)/);
-    expect(atalho).toMatch(/passoMag\.deDano && !!nivel && \(/);
+    // 03/12/2026: o karma é perguntado numa segunda janela, ao clicar em Evocar.
+    expect(atalho).toMatch(/perguntaKarma && passoMag && passoMag\.deDano && _ModalShell/);
+    expect(atalho).toContain('if (passoMag && passoMag.deDano) { setPerguntaKarma(true); return; }');
     expect(atalho).toContain('{ karmaColuna: kColunaMag }');
   });
 });

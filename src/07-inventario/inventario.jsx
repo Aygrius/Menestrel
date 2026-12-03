@@ -837,7 +837,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   const [vinculosHab, setVinculosHab] = useState({});
   useEffect(() => {
     let vivo = true;
-    Promise.resolve(supabaseClient.from('habilidades').select('key,nome,custo,grupo,nivel_inicial,descricao'))
+    Promise.resolve(supabaseClient.from('habilidades').select('key,nome,custo,grupo,nivel_inicial,descricao,ajuste'))
       .then((res) => { if (vivo && res && !res.error && Array.isArray(res.data)) setHabilidadesDb(res.data); })
       .catch(() => {});
     if (typeof fetchTabelaPaginada === 'function') {
@@ -1420,17 +1420,40 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   /* Preparar carne (24/09/2026): 1 carne vira Ração, 2 Refeição, 3 Banquete —
      ver prepararCarne (01-core/inventario-helpers.jsx). A troca vai para o
      log da mesa, como o Usar. */
+  /* COM O TESTE DE ALQUIMIA (03/12/2026, usuário: "Preparar uma ração,
+     alimento, etc, precisa de um teste de 'alquimia'"). O Preparar abre o d20
+     (RolagemD20Overlay, como o Fabricar da ficha) com o total de Alquimia do
+     personagem, na dificuldade da receita do prato (Difícil, a de Ração e
+     Banquete). No "Concluir": sucesso prepara; falha gasta a carne sem prato
+     (prepararCarne com `falhou`, a regra do Fabricar). Fechar antes de o
+     dado parar não gasta nada. */
+  const [preparo, setPreparo] = useState(null);   // { id, instanceId, resultado, total }
+  const ultimoPreparo = React.useRef(null);
   const prepararCarneAcao = (instanceId, resultado) => {
-    const novos = prepararCarne(inv?.itens, instanceId, resultado);
-    if (!novos) return;
-    setInv((cur) => ({ ...cur, itens: prepararCarne(cur.itens, instanceId, resultado) || cur.itens }));
-    const catPrato = catalogoBySlug[resultado];
+    if (!prepararCarne(inv?.itens, instanceId, resultado)) return;
+    const pj = (pjs || []).find((x) => x.id === selectedId) || null;
+    const habsByKey = Object.fromEntries((habilidadesDb || []).map((h) => [h.key, h]));
+    const _atr = window.atributosEfetivosPJ || (() => ({}));
+    const _tot = window.totalHabilidade || (() => 0);
+    const chave = window.HABILIDADE_DO_PREPARO || 'alquimia';
+    const total = pj ? _tot(chave, pj.habilidades || {}, _atr(pj), {}, habsByKey) : 0;
+    ultimoPreparo.current = null;
+    setPreparo({ id: Date.now(), instanceId, resultado, total, nome: (habsByKey[chave] && habsByKey[chave].nome) || 'Alquimia' });
+  };
+  const concluirPreparo = () => {
+    const p = preparo, r = ultimoPreparo.current;
+    setPreparo(null);
+    ultimoPreparo.current = null;
+    if (!p || !r) return;
+    const falhou = !r.sucesso;
+    setInv((cur) => ({ ...cur, itens: prepararCarne(cur.itens, p.instanceId, p.resultado, undefined, { falhou }) || cur.itens }));
+    const catPrato = catalogoBySlug[p.resultado];
     const nomePj = nomeDoPjSelecionado();
     if (catPrato && nomePj) {
-      const texto = lang === 'en'
-        ? `${nomePj} prepared 1× ${catPrato.nome}.`
-        : `${nomePj} preparou 1× ${catPrato.nome}.`;
-      registrarEventoMesa('item', texto, { item: catPrato.nome, quantidade: 1, acao: 'preparar' });
+      const texto = falhou
+        ? (lang === 'en' ? `${nomePj} failed to prepare ${catPrato.nome}; the meat was lost.` : `${nomePj} falhou ao preparar ${catPrato.nome}; a carne foi perdida.`)
+        : (lang === 'en' ? `${nomePj} prepared 1× ${catPrato.nome}.` : `${nomePj} preparou 1× ${catPrato.nome}.`);
+      registrarEventoMesa('item', texto, { item: catPrato.nome, quantidade: falhou ? 0 : 1, acao: 'preparar', sucesso: !falhou });
     }
   };
 
@@ -2219,6 +2242,13 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           />
         );
       })()}
+      {/* O d20 do Preparar (03/12/2026): o teste de Alquimia antes do prato. */}
+      {preparo && window.RolagemD20Overlay && (
+        <window.RolagemD20Overlay key={preparo.id} nome={preparo.nome} total={preparo.total}
+          dificuldade="D" lang={lang}
+          onResultado={(r) => { ultimoPreparo.current = r; }}
+          onClose={concluirPreparo} />
+      )}
     </div>
   );
 }
@@ -2623,6 +2653,15 @@ function medirCasaDoBau(el) {
    ícone cresce. São TETOS, não números fixos — em tela estreita a grade
    continua encolhendo em vez de vazar. */
 const MAX_GRID_COLS = 10;
+/* 14 COLUNAS E 84 CASAS NO INVENTÁRIO E NA LOJA (03/12/2026, usuário: "Na
+   página 'inventário' e 'loja' eu quero 14 colunas (pois fica muito apertado o
+   texto à direita), e centralize a grade de casas no espaço que sobra. E
+   aumente a quantidade de casas para 84"). A página do baú da ficha
+   (.fp-page.is-inventario, Inventário e Loja) vai até 14 colunas, quantas a
+   largura comportar, e tem 84 casas: as fileiras são as que fecham 84 (6 com
+   14 colunas). A Loja solta e o Estoque seguem no teto de 10. */
+const MAX_GRID_COLS_INVENTARIO = 14;
+const CASAS_BAU = 84;
 // offsetExtra: altura extra a descontar dentro do ref antes do grid
 // (ex: toolbar de busca ~48px na loja).
 // Teto de linhas da grade: o preenchimento com slots fantasmas para em
@@ -2755,13 +2794,14 @@ function useGridDimensions() {
          (com os dois vãos), menos os 4px de recuo de cada lado dela. */
       const quarto = (pagina.clientWidth - 2 - 32 - 36) / 4;
       const livreW = comPainel ? 3 * quarto + 24 - 8 : pagina.clientWidth - 2 - 40;
-      cols = Math.min(MAX_GRID_COLS, Math.max(3, Math.floor((livreW + vao) / PASSO)));
+      cols = Math.min(MAX_GRID_COLS_INVENTARIO, Math.max(3, Math.floor((livreW + vao) / PASSO)));
       const card = el.closest('.fp-card');
       const topoGrade = el.getBoundingClientRect().top - (mcMain ? mcMain.getBoundingClientRect().top : 0);
       // abaixo da grade: 20 de respiro, a faixa da carga (~48) e 16 até o pé
       const livreH = containerH - topoGrade - 20 - 48 - 16;
-      rows = Math.min(MAX_GRID_ROWS, Math.max(4, Math.floor((livreH + vao) / PASSO)));
-      void card;
+      /* As fileiras fecham as 84 casas (03/12/2026); a altura livre não manda mais. */
+      rows = Math.max(1, Math.ceil(CASAS_BAU / cols));
+      void card; void livreH;
     }
     /* NO CELULAR (23/10/2026) a página rola, então medir pela altura da tela
        enchia o baú de fileiras vazias (11 com 16 itens). Lá a base é de 4
@@ -3203,13 +3243,10 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
             pastilha de 21px um glifo desenhado sai menor que a letra do corpo
             do texto. A classe `.inv-faisca` fica — ela é a POSIÇÃO (canto
             superior direito, oposto aos selos de estado), não o desenho. */}
-        {itemEhMagico(cat, it) && (
-          <span className="inv-faisca" role="img" aria-label={en ? 'Magic' : 'Mágico'}>
-            <span className="inv-pill-letra" aria-hidden="true">M</span>
-          </span>
-        )}
-        {/* O +N da Sagração, à vista na casa (28/10/2026) — ver seloBonus. */}
-        {seloBonus(it)}
+        {/* SEM O "M" (03/12/2026, usuário: 'Remova o "M" dos itens mágicos'):
+            o brilho da pintura (ItemIcone, brilhoDoItem) já diz que é mágico. */}
+        {/* SEM O +N NA CASA (03/12/2026, usuário: 'Remova o "+5" dos itens no
+            inventário'): a Sagração segue no nome e no painel do item. */}
         <span className="inv-card-pills">
           {/* À venda na loja (02/10/2026): o selo de etiqueta. */}
           {estaAVenda(it) && <span className="inv-pill inv-pill--venda" role="img" aria-label={en ? 'For sale' : 'À venda'}><i className="ti ti-tag" aria-hidden="true" /></span>}
@@ -4221,12 +4258,15 @@ function motivoAprenderLabel(motivo, en, dados) {
    'os números de quantidade no quadriculado devem usar os ícones
    ti-number-N-small'. O Tabler tem de 0 a 100; acima disso não há ícone, e o
    número volta a ser escrito. O leitor de tela lê o número pelo aria-label. */
+/* A QUANTIDADE EM LETRA, NO MEIO DO PÉ (03/12/2026, usuário: 'o número de
+   quantidade também fica centralizado. O número de quantidade precisa ter o
+   mesmo tamanho da fonte de equipado'). Era o glifo ti-number-N-small no
+   canto; agora é o número escrito, na letra do "E" (.inv-pill-letra). */
 function QtdDoCard({ n }) {
   const v = Number(n);
-  const temIcone = Number.isInteger(v) && v >= 0 && v <= 100;
   return (
     <span className="inv-card-qty" data-qtd={v} aria-label={String(v)}>
-      {temIcone ? <i className={'ti ti-number-' + v + '-small'} aria-hidden="true" /> : v}
+      <span className="inv-pill-letra">{v}</span>
     </span>
   );
 }
@@ -4311,11 +4351,7 @@ function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = nu
             <span className="inv-card-head">
               <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
             </span>
-            {itemEhMagico(cat, it) && (
-              <span className="inv-faisca" role="img" aria-label={en ? 'Magic' : 'Mágico'}>
-                <span className="inv-pill-letra" aria-hidden="true">M</span>
-              </span>
-            )}
+            {/* Sem o "M" (03/12/2026): o brilho já diz que é mágico. */}
             <span className="inv-card-pills">
             </span>
           </button>
@@ -5139,30 +5175,32 @@ function DetalhesItemModal({
     const fraseDoPrato = pratoEscolhido && _frase ? _frase(pratoEscolhido, lang, { semNumeros: true }) : null;
     corpoEtapa = (
       <div className="det-etapa det-uso">
-        <div className="det-uso-alvos det-uso-alvos--grade" role="radiogroup" aria-label={en ? 'Dish' : 'Prato'}>
-          {receitasCarne.map((r) => {
+        {/* OS PRATOS NA TABELA DE TÉCNICAS (03/12/2026, usuário: 'Ao clicar em
+            "preparar", as opções "ração, refeição, etc" devem aparecer como a
+            tabela em "técnicas"'): o quadro de linhas do sistema, uma por
+            prato, com a carne que ele gasta no número à esquerda. O que pede
+            mais carne do que há fica apagado, com o porquê no balão. */}
+        {React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+          className: 'is-coluna det-pratos', sel: pratoSel, rotuloLista: en ? 'Dish' : 'Prato',
+          onAbrir: (slug) => setPratoSel(slug),
+          linhas: receitasCarne.map((r) => {
             const prato = catalogoBySlug[r.resultado];
             const falta = carneTotal < r.custo;
             const nome = prato ? prato.nome : r.resultado;
-            const selecionado = pratoSel === r.resultado;
-            return (
-              <button type="button" key={r.resultado} role="radio" aria-checked={selecionado}
-                data-receita={r.resultado}
-                className={'det-opt-card det-opt-card--pilula' + (selecionado ? ' det-opt-card--sel' : '')}
-                disabled={falta || !prato}
-                onClick={() => setPratoSel(r.resultado)}
-                {...propsTip(abrirTip, fecharTip, {
+            return {
+              chave: r.resultado, nome, numero: r.custo + '×', apagada: falta || !prato,
+              attrs: {
+                'data-receita': r.resultado, disabled: falta || !prato, 'aria-pressed': pratoSel === r.resultado,
+                ...propsTip(abrirTip, fecharTip, {
                   title: nome,
                   desc: falta
                     ? (en ? `Needs ${r.custo}× ${cat.nome}; you have ${carneTotal}.` : `Precisa de ${r.custo}× ${cat.nome}; você tem ${carneTotal}.`)
                     : (en ? `Uses ${r.custo}× ${cat.nome}.` : `Gasta ${r.custo}× ${cat.nome}.`),
-                })}>
-                <span className="det-opt-foto det-opt-foto--vazia"><i className={'ti ' + invItemIcon(prato)} aria-hidden="true" /></span>
-                <span className="det-opt-nome">{nome}</span>
-              </button>
-            );
-          })}
-        </div>
+                }),
+              },
+            };
+          }),
+        })}
         {pratoEscolhido && (
           <div className="det-prato" data-prato={recSel.resultado}>
             <h4 className="best-secao-titulo">{pratoEscolhido.nome}</h4>
@@ -5178,13 +5216,16 @@ function DetalhesItemModal({
     rodapeEtapa = {
       esquerda: null,
       centro: null,
-      direita: (
+      /* O VOLTAR AO LADO DO PREPARAR, COMO BOTÃO (03/12/2026, usuário: "O botão
+         de voltar, fica ao lado de preparar como botão"): volta às ações do item. */
+      direita: (<>
+        <button type="button" className="btn-ghost btn-md" data-voltar="preparar" onClick={fecharEtapas}>{en ? 'Back' : 'Voltar'}</button>
         <button type="button" className="btn-primary btn-md" data-confirmar="preparar"
           disabled={!pratoEscolhido || carneTotal < (recSel ? recSel.custo : Infinity)}
           onClick={() => { onPrepararCarne(instance.instanceId, recSel.resultado); onClose(); }}>
           {pratoEscolhido ? (en ? `Prepare ${pratoEscolhido.nome}` : `Preparar ${pratoEscolhido.nome}`) : (en ? 'Prepare' : 'Preparar')}
         </button>
-      ),
+      </>),
     };
   } else if (confirmandoPreparar) {
     /* ABATER (28/09/2026): a carne do tipo da criatura, metade do peso.
@@ -5718,13 +5759,19 @@ function used(usado, cap) { return `${fmtNum(usado)}/${fmtNum(cap)}`; }
    de cidade ou de loja: é o caminho curto que faltava para a recompensa.
 
    A busca olha nome E grupo, porque é assim que se procura o que se quer dar
-   ("poção", "Armas"). A lista mostra no máximo 40 — o catálogo tem mais de
-   mil itens, e uma lista sem fim não ajuda a escolher. */
+   ("poção", "Armas").
+   PÁGINAS, SEM ROLAGEM (03/12/2026, usuário: 'No modal "dar item", não vamos
+   usar barra de rolagem, e vamos incluir um menu de navegação de páginas
+   para mostrar todos os itens'). Era uma lista de no máximo 40 que rolava;
+   agora são todos os achados, DAR_ITEM_POR_PAGINA por folha, e a paginação
+   do sistema (BestPagination) no centro do rodapé. A busca volta à folha 1. */
+const DAR_ITEM_POR_PAGINA = 8;
 function DarItemModal({ catalogo, lang, onDar, onClose }) {
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
   const [slug, setSlug] = useState(null);
   const [qtd, setQtd] = useState(1);
+  const [pagina, setPagina] = useState(1);
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
   const termo = busca.trim().toLowerCase();
   const achados = useMemo(() => {
@@ -5733,8 +5780,12 @@ function DarItemModal({ catalogo, lang, onDar, onClose }) {
       ? todos.filter((c) => (c.nome || '').toLowerCase().includes(termo)
         || (c.grupo || '').toLowerCase().includes(termo))
       : todos;
-    return base.slice(0, 40);
+    return base;
   }, [catalogo, termo]);
+  const totalPaginas = Math.max(1, Math.ceil(achados.length / DAR_ITEM_POR_PAGINA));
+  const folha = Math.min(pagina, totalPaginas);
+  const daFolha = achados.slice((folha - 1) * DAR_ITEM_POR_PAGINA, folha * DAR_ITEM_POR_PAGINA);
+  const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || window.BestPagination || null;
   const escolhido = (catalogo || []).find((c) => c.slug === slug) || null;
 
   /* O RODAPÉ DE JANELA DE VERDADE (16/11/2026, usuário: "Melhore a página de
@@ -5752,38 +5803,45 @@ function DarItemModal({ catalogo, lang, onDar, onClose }) {
       size="md"
       extraClass="modal-detalhes modal-dar-item"
       onClose={onClose}
-      onConfirm={() => escolhido && onDar(escolhido.slug, qtd)}
-      confirmLabel={en ? 'Give' : 'Dar'}
-      confirmDisabled={!escolhido}
+      /* BUSCAR, QUANTIDADE E DAR NA MESMA LINHA, ACIMA DA TABELA (03/12/2026,
+         usuário: 'os botões "buscar", "dar", "seletor de quantidade" ficam na
+         mesma linha, acima da tabela e uma linha separadora abaixo, e os
+         botões de navegação no rodapé'). A régua de ponta a ponta é a do
+         .dar-item-topo; o rodapé da janela leva só a paginação, no centro. */
+      footerCenter={Paginas && totalPaginas > 1
+        ? <Paginas page={folha} safePage={folha} totalPages={totalPaginas} setPage={setPagina} lang={lang} />
+        : null}
     >
       <div className="dar-item-topo">
         <div className="best-search dar-item-busca">
           <i className="ti ti-eye busca-ic" aria-hidden="true" />
           <Input type="search" value={busca} autoFocus
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder={en ? 'Search the catalogue' : 'Buscar no catálogo'} />
+            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
+            placeholder={en ? 'Search' : 'Buscar'} />
         </div>
         <QuantidadeStepper className="dar-item-qtd" value={qtd} min={1} onChange={setQtd}
           label={en ? 'Quantity' : 'Quantidade'} />
+        <button type="button" className="btn-primary btn-md dar-item-dar" data-confirmar="dar"
+          disabled={!escolhido} onClick={() => escolhido && onDar(escolhido.slug, qtd)}>
+          {en ? 'Give' : 'Dar'}
+        </button>
       </div>
 
       {achados.length === 0 ? (
         <p className="dar-item-vazio">{en ? 'Nothing found.' : 'Nada encontrado.'}</p>
       ) : (
-        <ul className="dar-item-lista mn-rolagem">
-          {achados.map((c) => (
-            <li key={c.slug}>
-              <button type="button"
-                className={'dar-item-linha' + (c.slug === slug ? ' is-on' : '')}
-                aria-pressed={c.slug === slug}
-                onClick={() => setSlug(c.slug)}>
-                <i className={'ti ' + invItemIcon(c)} aria-hidden="true" />
-                <span className="dar-item-nome">{c.nome}</span>
-                {c.grupo && <span className="dar-item-grupo">{c.grupo}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        /* A TABELA DA IDENTIFICAÇÃO (03/12/2026, usuário: "a lista de itens
+           terá o mesmo estilo da tabela em 'Identificação'"; e "remova a coluna
+           com o grupo"): o quadro de linhas do sistema (QuadroDeLinhas), uma
+           coluna, o escolhido com a marca de ouro. */
+        <>
+          {React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+            className: 'is-coluna dar-item-lista dar-item-lista--paginas', sel: slug,
+            rotuloLista: en ? 'Items' : 'Itens',
+            linhas: daFolha.map((c) => ({ chave: c.slug, nome: c.nome, attrs: { 'aria-pressed': c.slug === slug } })),
+            onAbrir: (s) => setSlug(s),
+          })}
+        </>
       )}
     </ModalShell>
   );

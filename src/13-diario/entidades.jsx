@@ -144,7 +144,7 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
   // Uma coluna por classe (03/12/2026): Deus, Titã, Príncipe…
-  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, (e) => classeDe(e, lang)).slice((safePage - 1) * POR_PAGINA, safePage * POR_PAGINA);
+  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, (e) => classeDe(e, lang));   // a folha é da grade
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _ent('BestPagination');
 
   return (
@@ -174,7 +174,7 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
         {React.createElement(
           (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
           {
-            grupoDe: (l) => l.grupo,
+            grupoDe: (l) => l.grupo, pagina: page, setPagina: setPage, lang,
             linhas: pagina.map((e) => {
               const sabe = !conhece || conhece(e);
               return { chave: e.slug, nome: e.nome, apagada: !sabe, grupo: classeDe(e, lang),
@@ -185,7 +185,6 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
               if (e1 && (!conhece || conhece(e1))) setAberta(slug);
             },
           })}
-        {Paginas && <Paginas page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} lang={lang} />}
         </>
       )}
 

@@ -331,7 +331,12 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
     || String(a.h.grupo || '').localeCompare(String(b.h.grupo || ''), 'pt')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades"
+      /* UMA JANELA SÓ (03/12/2026, usuário: "adicione o seletor de dificuldade
+         pois não precisamos de dois modais"): o clique na habilidade abre a
+         janela de usar (AtalhosFicha), com a descrição, as aperfeiçoadas, a
+         dificuldade e o Usar no centro — sem Total, Nível e Atributo. */
+      abrirDireto={onUsar ? (c) => onUsar(c.h.key) : null} noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
       buscaRotulo={en ? 'Search skill' : 'Buscar habilidade'}
       painelRotulo={en ? 'Skill' : 'Habilidade'}
       vazioTxt={en ? 'No skills.' : 'Nenhuma habilidade.'}
@@ -507,7 +512,8 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
             {linhaTexto(en ? 'Range' : 'Alcance', c.t.alcance)}
             {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
             {linhaTexto(en ? 'Execution' : 'Execução', c.t.execucao)}
-            {linhaTexto(en ? 'Rounds' : 'Rodadas', c.t.rodadas)}
+            {/* "Duração · 1 rodada" (03/12/2026, usuário), não "Rodadas · 1". */}
+            {linhaTexto(en ? 'Duration' : 'Duração', (window.textoDeRodadas || ((v) => v))(c.t.rodadas, en))}
             {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
             {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
             {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}

@@ -5382,8 +5382,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   if (typeof window !== 'undefined') window.__irParaSecao = (s) => ir(s);
   // Ícones que dizem o que são (a crítica achou balança, alvo e morcego opacos).
   const ICONE_NAV = {
-    cena: 'ti-building-castle', batalha: 'ti-swords', personagens_m: 'ti-users', loja_mesa: 'ti-building-store',
-    jogadores: 'ti-mail', ficha: 'ti-id', inventario: 'ti-briefcase-2', loja: 'ti-building-store',
+    cena: 'ti-building-castle', batalha: 'ti-sword', personagens_m: 'ti-users', loja_mesa: 'ti-building-store',
+    jogadores: 'ti-mail', ficha: 'ti-id', inventario: 'ti-treasure-chest', loja: 'ti-building-store',
     ficha_ficha: 'ti-layout-dashboard', ficha_ident: 'ti-id', ficha_conhec: 'ti-book', ficha_comp: 'ti-paw',
     /* AMIGOS (27/10/2026, pedido do usuário: "o ícone de 'amigos' no menu
        lateral esquerdo está estranho"). Ele não tinha entrada aqui e caía no
@@ -5922,6 +5922,11 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               <span>{lang === 'en' ? 'Map' : 'Mapa'}</span>
             </button>
           )}
+          {/* ATIVIDADES NO TOPO (03/12/2026, usuário: 'O menu "atividades" vai ser
+              apenas um ícone, entre "notificação" e "mapa"'). A ficha põe aqui,
+              por portal, o botão dela (FichaAtividadesMenu, noTopo); fora da
+              ficha a vaga fica vazia e some. */}
+          <div id="mc-atividades-topo" className="mc-atividades-topo" />
           <nav className="mc-nav">
             {/* O rótulo "Personagem"/"Mesa" saiu (23/10/2026): só aparecia com
                 o menu aberto e empurrava os itens para baixo no hover. */}

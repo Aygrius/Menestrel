@@ -60,8 +60,8 @@ describe('a armadura vestida', () => {
 
 describe('a restrição em palavras', () => {
   it('diz a regra, e diz quando a armadura de agora já pesa', () => {
-    expect(W.textoDaRestricao(NADAR, null)).toBe(
-      'Só pode ser usada por quem a comprou. Com armadura média ou pesada, fica um grau mais difícil.');
+    // Sem "Só pode ser usada por quem a comprou." desde 03/12/2026 (usuário).
+    expect(W.textoDaRestricao(NADAR, null)).toBe('Com armadura média ou pesada, fica um grau mais difícil.');
     expect(W.textoDaRestricao(NADAR, 'P')).toMatch(/Você está de armadura pesada: a dificuldade sobe um grau\./);
     expect(W.textoDaRestricao(CORRER, 'P')).toBeNull();
   });

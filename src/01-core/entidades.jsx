@@ -20,16 +20,21 @@
    Markdown). `prefacio.fonte` é a assinatura em itálico no fim do prefácio.
    ============================================================ */
 
+/* TRÊS CLASSES (03/12/2026, usuário: "A classificação das entidades será
+   apenas 'Deus (Sevides, Morrigalti), Titã (Luz, Gênese), Daimon (Planindea,
+   Simônio)'"). Deusa, Príncipe e Princesa saíram; no banco as 26 entidades
+   viraram Deus (scripts/sql/entidades-tres-classes-2026-12-03.sql). Uma cópia
+   antiga com a classe velha ainda se lê como Deus. */
 const ENTIDADE_CLASSES = {
-  deus:     { pt: 'Deus',     en: 'God' },
-  deusa:    { pt: 'Deusa',    en: 'Goddess' },
-  tita:     { pt: 'Titã',     en: 'Titan' },
-  principe: { pt: 'Príncipe', en: 'Prince' },
-  princesa: { pt: 'Princesa', en: 'Princess' },
+  deus:   { pt: 'Deus',   en: 'God' },
+  tita:   { pt: 'Titã',   en: 'Titan' },
+  daimon: { pt: 'Daimon', en: 'Daimon' },
 };
+const ENTIDADE_CLASSES_ANTIGAS = { deusa: 'deus', principe: 'deus', princesa: 'deus' };
 
 function classeDaEntidade(ent, lang) {
-  const c = ENTIDADE_CLASSES[ent && ent.classe];
+  const k = ent && ent.classe;
+  const c = ENTIDADE_CLASSES[k] || ENTIDADE_CLASSES[ENTIDADE_CLASSES_ANTIGAS[k]];
   return c ? (lang === 'en' ? c.en : c.pt) : '';
 }
 

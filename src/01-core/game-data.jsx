@@ -1544,6 +1544,17 @@ function opcoesAprimoramento(habKey, raca, reino) {
 */
 
 // Índice de qualidade -> metadados. dano = multiplicador aplicado ao dano-base.
+/* A DURAÇÃO DA TÉCNICA EM RODADAS, POR EXTENSO (03/12/2026, usuário: 'No modal
+   de técnicas, onde está escrito "Rodadas" deve ser "Duração" e o texto fica
+   "1 rodada"'). O campo do banco segue `rodadas` (número); a janela diz
+   "Duração · 1 rodada", "3 rodadas". Texto que não é número passa como veio. */
+function textoDeRodadas(v, en) {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return String(v);
+  return en ? `${n} round${n === 1 ? '' : 's'}` : `${n} rodada${n === 1 ? '' : 's'}`;
+}
+
 const RESULTADOS_ACAO = [
   { q: 0, codigo: 'FC', pt: 'Falha Crítica', en: 'Critical Failure', cor: '#10b020', dano: 0,    erra: true,  autodano: true,  critico: false },
   { q: 1, codigo: 'R',  pt: 'Rotineiro',     en: 'Routine',          cor: '#f3f3f3', dano: 0,    erra: true,  autodano: false, critico: false },
@@ -2050,7 +2061,7 @@ Object.assign(window, {
   RESULTADOS_ACAO, RESOLUCAO_ROWS, ACAO_COL_MIN, ACAO_COL_MAX,
   resolverAcao, resolverResistencia, resistenciasBase, karmaPelaRegra,
   pontosCaracterizacaoTotal, gastoCaracterizacao, MAX_CARACTERIZACOES, qtdCaracterizacoes,
-  PONTOS_CARACTERIZACAO_BASE, CUSTO_CARACTERIZACAO, GANHO_CARACTERIZACAO, ATRIBUTOS_DESCRICAO, RACAS_DESCRICAO, PROFISSOES_DESCRICAO, DEUSES_DESCRICAO, ATRIBUTOS_DESCRICAO_FICHA,
+  PONTOS_CARACTERIZACAO_BASE, CUSTO_CARACTERIZACAO, GANHO_CARACTERIZACAO, ATRIBUTOS_DESCRICAO, textoDeRodadas, RACAS_DESCRICAO, PROFISSOES_DESCRICAO, DEUSES_DESCRICAO, ATRIBUTOS_DESCRICAO_FICHA,
   ICONE_PROFISSAO, ICONE_TIPO_CRIATURA, iconeProfissao, iconeTipoCriatura,
   ICONE_ESTAGIO_CRIATURA, iconeEstagioCriatura,
   ELEMENTO_PROFISSAO, VANTAGEM_ELEMENTAL, chavesDeElemento, elementoDaProfissao, bonusElemental,

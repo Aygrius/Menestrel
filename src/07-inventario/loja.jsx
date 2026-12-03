@@ -339,13 +339,17 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
       lang={lang}
       onClose={onClose}
       topo={passe.topo} semAbas acoesEmBarra
-      acoes={[{
-        chave: 'comprar', icone: 'ti-shopping-cart', ativo: comprarAberto, principal: true,
-        rotulo: en ? 'Buy' : 'Comprar',
-        onClick: () => setComprarAberto((v) => !v),
-      }]}
-      /* Botões de confirmação no rodapé (27/09/2026). */
-      rodape={comprarAberto ? {
+      acoes={[]}
+      /* COMPRAR NO RODAPÉ (03/12/2026, usuário: 'O botão de "Comprar" fica no
+         rodapé'): à direita, abre a etapa; na etapa, Cancelar e Comprar. */
+      rodape={!comprarAberto ? {
+        esquerda: null,
+        direita: (
+          <button type="button" className="btn-primary btn-md" data-acao="comprar" onClick={() => setComprarAberto(true)}>
+            {en ? 'Buy' : 'Comprar'}
+          </button>
+        ),
+      } : {
         esquerda: (
           <button type="button" className="btn-ghost btn-md" onClick={() => setComprarAberto(false)} disabled={!!comprando}>
             {en ? 'Cancel' : 'Cancelar'}
@@ -356,7 +360,7 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
             {comprando ? <i className="ti ti-loader" aria-hidden="true" /> : (en ? 'Buy' : 'Comprar')}
           </button>
         ),
-      } : null}>
+      }}>
       {comprarAberto ? (
         <div className="det-etapa modal-loja">{formulario}</div>
       ) : (
@@ -389,34 +393,20 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
   const preco = Number(anuncio.preco_latao) || 0;
   const qtd = Number(anuncio.quantidade) || 1;
   const item = cat || { nome: anuncio.item_nome || anuncio.slug, slug: anuncio.slug };
-  const clique = (qual, fazer) => () => {
-    if (ocupado) return;
-    setComprando(false);
-    if (armado === qual) { setArmado(null); fazer(); } else setArmado(qual);
-  };
+  void armado; void setArmado;
+  /* RETIRAR NUM CLIQUE SÓ (03/12/2026, usuário: 'Ao clicar em "retirar" não
+     precisa clicar novamente'). */
+  const retirar = () => { if (ocupado) return; setComprando(false); onRetirar(); };
   const custo = preco * qtdCompra;
   const semMoeda = !compraDoMestre && Number(totalLatao || 0) < custo;
   const naoFecha = !compraDoMestre && !semMoeda && !moedasFechamExato(custo, moedasHeld);
   const dicaComprar = compraDoMestre
     ? (en ? 'Buy as the GM — the seller gets the coins and the item leaves the game.' : 'Comprar como Mestre — o vendedor recebe as moedas e o item sai do jogo.')
     : (en ? 'Buy — the coins go to the seller.' : 'Comprar — as moedas vão para o vendedor.');
+  /* COMPRAR E RETIRAR NO RODAPÉ (03/12/2026, usuário: 'O botão de "Comprar"
+     fica no rodapé'): Comprar à direita (abre a etapa), Retirar à esquerda. */
+  void dicaComprar;
   const acoes = [
-    podeComprar && {
-      chave: 'comprar', icone: 'ti-shopping-cart', ativo: comprando, desativado: !!ocupado, principal: true,
-      rotulo: en ? 'Buy' : 'Comprar',
-      dica: { title: en ? 'Buy' : 'Comprar', desc: dicaComprar },
-      onClick: () => { setArmado(null); setQtdCompra(1); setComprando((v) => !v); },
-    },
-    podeRetirar && {
-      chave: 'retirar', icone: 'ti-arrow-back-up', perigo: true, armado: armado === 'retirar', desativado: !!ocupado,
-      rotulo: en ? 'Withdraw' : 'Retirar',
-      // Na barra, o segundo clique se anuncia no próprio botão.
-      rotuloArmado: en ? 'Click again to withdraw' : 'Clique de novo para retirar',
-      dica: armado === 'retirar'
-        ? (en ? 'Click here again to withdraw' : 'Clique aqui novamente para retirar')
-        : { title: en ? 'Withdraw' : 'Retirar', desc: en ? 'Take it off the shop; the item goes back to the seller.' : 'Tirar da loja; o item volta para o vendedor.' },
-      onClick: clique('retirar', onRetirar),
-    },
   ];
   // O passe (22/10/2026): preço, quantos e quem vende sobem para o topo.
   const _passeDoItem = (typeof passeDoItem !== 'undefined' && passeDoItem) || window.passeDoItem;
@@ -429,7 +419,19 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
       title={item.nome}
       lang={lang} onClose={onClose} acoes={acoes}
       topo={passe.topo} semAbas acoesEmBarra
-      rodape={comprando ? {
+      rodape={!comprando ? ((podeComprar || podeRetirar) ? {
+        esquerda: podeRetirar ? (
+          <button type="button" className="btn-ghost btn-md" data-acao="retirar" onClick={retirar} disabled={!!ocupado}>
+            {en ? 'Withdraw' : 'Retirar'}
+          </button>
+        ) : null,
+        direita: podeComprar ? (
+          <button type="button" className="btn-primary btn-md" data-acao="comprar" disabled={!!ocupado}
+            onClick={() => { setQtdCompra(1); setComprando(true); }}>
+            {en ? 'Buy' : 'Comprar'}
+          </button>
+        ) : null,
+      } : null) : {
         esquerda: (
           <button type="button" className="btn-ghost btn-md" onClick={() => setComprando(false)} disabled={!!ocupado}>
             {en ? 'Cancel' : 'Cancelar'}
@@ -441,7 +443,7 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
             {ocupado ? <i className="ti ti-loader" aria-hidden="true" /> : (en ? 'Buy' : 'Comprar')}
           </button>
         ),
-      } : null}>
+      }}>
       {comprando ? (
         <div className="det-etapa modal-loja">
           <DescricaoNaCompra texto={item.descricao} />
@@ -847,9 +849,9 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     await recarregarPj(selectedId);
     await recarregarLoja(selectedId);
     setCompraAberta(null);
-    const nome = catalogoBySlug[slug]?.nome || slug;
-    setFeedback(en ? `Bought ${qtd} ${nome}.` : `Você comprou ${qtd} ${nome}.`);
-    setTimeout(() => setFeedback(null), 2500);
+    /* SEM O AVISO FLUTUANTE (03/12/2026, usuário: 'Na página "loja" remova a
+       mensagem flutuante após comprar, retirar item'): o item já aparece no
+       inventário e a vitrine se atualiza. */
   };
 
   const nomeDoAnuncio = (a) => (catalogoBySlug[a.slug] && catalogoBySlug[a.slug].nome) || a.item_nome || a.slug;
@@ -863,9 +865,7 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     setAnuncioAberto(null);
     if (!isMestre) await recarregarPj(selectedId);
     await carregarAnuncios();
-    const q = Number(qtd || a.quantidade) > 1 ? (qtd || a.quantidade) + ' ' : '';
-    setFeedback(en ? `Bought ${q}${nomeDoAnuncio(a)}.` : `Você comprou ${q}${nomeDoAnuncio(a)}.`);
-    setTimeout(() => setFeedback(null), 2500);
+    // Sem aviso flutuante (03/12/2026, usuário).
   };
   const retirarAnuncio = async (a) => {
     setAnuncioOcupado(true); setAnuncioErro(null);
@@ -875,8 +875,8 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     setAnuncioAberto(null);
     if (a.vendedor_pj_id === selectedId) await recarregarPj(selectedId);
     await carregarAnuncios();
-    setFeedback(en ? `${nomeDoAnuncio(a)} is back in the inventory.` : `${nomeDoAnuncio(a)} voltou ao inventário.`);
-    setTimeout(() => setFeedback(null), 2500);
+    // Sem aviso flutuante (03/12/2026, usuário).
+    setLojaSel(null);
   };
 
   // ── Render ────────────────────────────────────────────────
@@ -1106,13 +1106,14 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                           className={'inv-card loja-casa' + (sel && sel.chave === v.chave ? ' is-sel' : '') + (v.esgotado ? ' is-esgotado' : '') + (window.itemEhMagico(v.cat, v.anuncio && v.anuncio.item) ? ' is-magico' : '')
                             + (lequeLoja && lequeLoja.chave === v.chave ? ' inv-card--leque' : '')}
                           aria-label={v.nome}
-                          aria-haspopup="menu"
-                          /* O leque, e na tela larga o item também vai ao painel
-                             (30/10/2026, usuário: "Apenas na loja e inventário"). */
-                          onClick={(e) => {
+                          /* SEM LEQUE (03/12/2026, usuário: "Ao clicar em um item da
+                             loja, o botão de comprar fica no rodapé no lado direito,
+                             não tem botão no leque"). Na tela larga o item vai ao
+                             painel, com Comprar no pé; na estreita abre a janela. */
+                          onClick={() => {
                             fecharTip();
                             if (lojaLarga) setLojaSel(v.chave);
-                            setLequeLoja({ chave: v.chave, ancora: e.currentTarget });
+                            else { setAcaoLoja(null); v.abrir(); }
                           }}
                           onDoubleClick={v.abrir}
                           {...propsTip(abrirTip, fecharTip, v.nome)}>
@@ -1161,9 +1162,32 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                         {/* A descrição é quem rola dentro do card (27/10/2026). */}
                         {sel.cat && sel.cat.descricao && <p className="loja-painel-desc mn-rolagem">{sel.cat.descricao}</p>}
                         {sel.semMoeda && <p className="loja-painel-falta">{en ? 'Not enough coin' : 'A bolsa não alcança'}</p>}
-                        {/* O botão Comprar/Gerenciar do pé saiu (30/10/2026, pedido do
-                            usuário: "remova os botões porque agora ele já aparece ao
-                            clicar no item") — Comprar e Retirar moram no leque. */}
+                        {/* O PÉ DO PAINEL (03/12/2026, usuário: "o botão de comprar
+                            fica no rodapé no lado direito"): Comprar à direita (abre
+                            a janela já na etapa de compra); Retirar, do dono ou do
+                            Mestre, à esquerda, num clique. */}
+                        {(() => {
+                          const podeComprarSel = sel.tipo === 'estoque' || (!sel.meu && (isMestre || !!selectedId));
+                          const podeRetirarSel = sel.tipo === 'anuncio' && (sel.meu || !!isMestre);
+                          if (!podeComprarSel && !podeRetirarSel) return null;
+                          return (
+                            <div className="loja-painel-pe">
+                              {podeRetirarSel ? (
+                                <button type="button" className="btn-ghost btn-md" data-acao="retirar"
+                                  disabled={!!anuncioOcupado} onClick={() => retirarAnuncio(sel.anuncio)}>
+                                  {en ? 'Withdraw' : 'Retirar'}
+                                </button>
+                              ) : <span />}
+                              {podeComprarSel && (
+                                <button type="button" className="btn-primary btn-md" data-acao="comprar"
+                                  disabled={!!sel.esgotado}
+                                  onClick={() => { setAcaoLoja('comprar'); sel.abrir(); }}>
+                                  {en ? 'Buy' : 'Comprar'}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
                   </aside>

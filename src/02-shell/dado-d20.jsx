@@ -356,7 +356,12 @@ var D20_DIF_LABEL = {
 function RolagemD20Overlay(props) {
   var nome = props.nome;
   var total = props.total;
-  var dificuldade = props.dificuldade;
+  /* O CÓDIGO DA RECEITA TAMBÉM VALE (03/12/2026): as receitas guardam a
+     dificuldade como o código da tabela de resultados ("D" = Difícil); sem
+     traduzir, a qualidade mínima não era achada e o teste do Fabricar (e do
+     Preparar) nunca dava sucesso. */
+  var DIF_DO_CODIGO = { F: "facil", M: "medio", D: "dificil", MD: "muito_dificil", A: "absurdo" };
+  var dificuldade = DIF_DO_CODIGO[props.dificuldade] || props.dificuldade;
   var livre = !!props.livre;
   var onClose = props.onClose;
   var en = props.lang === "en";

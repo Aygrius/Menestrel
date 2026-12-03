@@ -62,6 +62,44 @@ const ATALHO_DIFICULDADES = [
   { id: 'absurdo',       pt: 'Absurdo',       en: 'Absurd',    exigePt: 'Absurdo',                 exigeEn: 'Absurd',              cor: '#6B6256' },
 ];
 
+/* A DIFICULDADE NA BARRA DO NÍVEL DA MAGIA (03/12/2026, usuário: "O seletor de
+   dificuldade será igual o seletor de nível de magia"). As mesmas peças da
+   NivelMagiaBarra (12-batalha): o trilho que enche até o ponto escolhido, na
+   cor dele; os pontos são as cinco dificuldades, de Fácil a Absurdo, e o
+   nome da escolhida fica embaixo. Sem escolha, nada aceso. */
+function DificuldadeBarra({ valor, onChange, en, abrirTip, fecharTip }) {
+  const idx = ATALHO_DIFICULDADES.findIndex((d) => d.id === valor);
+  const atual = idx >= 0 ? ATALHO_DIFICULDADES[idx] : null;
+  const pct = idx > 0 ? (idx / (ATALHO_DIFICULDADES.length - 1)) * 100 : 0;
+  const rotulo = en ? 'Difficulty' : 'Dificuldade';
+  return (
+    <div className="dif-barra-bloco">
+      <div className="nivel-barra dif-barra" role="radiogroup" aria-label={rotulo}
+        style={{ '--nivel-cor': atual ? atual.cor : 'rgba(var(--tinta-rgb),0.3)' }}>
+        <div className="nivel-barra-pontos">
+          <div className="nivel-barra-trilho" aria-hidden="true">
+            <div className="nivel-barra-cheio" style={{ width: pct + '%' }} />
+          </div>
+          {ATALHO_DIFICULDADES.map((d, i) => {
+            const on = i === idx;
+            const nome = en ? d.en : d.pt;
+            return (
+              <button key={d.id} type="button" role="radio" aria-checked={on} data-dificuldade={d.id}
+                className={'nivel-barra-ponto' + (on ? ' on' : '') + (idx >= 0 && i <= idx ? ' alcancado' : '')}
+                aria-label={nome}
+                onClick={() => { if (fecharTip) fecharTip(); if (!on && onChange) onChange(d.id); }}
+                {...(abrirTip ? propsTip(abrirTip, fecharTip, nome) : {})}>
+                {i + 1}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="dif-barra-nome">{atual ? (en ? atual.en : atual.pt) : ''}</p>
+    </div>
+  );
+}
+
 /* `verbo` é o que o rodapé da janela confirma (28/10/2026): rolar a
    habilidade, usar o item. Fica na tabela do tipo porque é propriedade do
    tipo, não do componente. */
@@ -122,7 +160,12 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
   /* Karma na coluna da magia de dano (07/11/2026): soma ao do nível, e a
      coluna do ataque é ele. Volta a zero quando o nível ou a magia mudam. */
   const [karmaColuna, setKarmaColuna] = React.useState(0);
-  React.useEffect(() => { setKarmaColuna(0); }, [nivel, foco]);
+  /* A PERGUNTA DO KARMA (03/12/2026, usuário: 'No modal de evocar a magia,
+     remova "karma na coluna", e ao clicar em evocar, mostre um novo modal
+     perguntando quanto karma o jogador quer usar'). Na magia de dano o
+     Evocar abre esta segunda janela; o Evocar dela é que evoca. */
+  const [perguntaKarma, setPerguntaKarma] = React.useState(false);
+  React.useEffect(() => { setKarmaColuna(0); setPerguntaKarma(false); }, [nivel, foco]);
   const [tipDif, abrirTipDif, fecharTipDif, manterTipDif] = useTooltip(60);
   const [busca, setBusca] = React.useState('');
   const rootRef = React.useRef(null);
@@ -177,7 +220,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
   const alternar = (id) => { fecharTip(); setAberto((cur) => (cur === id ? null : id)); };
 
   const fechar = () => {
-    setAberto(null); setFoco(null); setDificuldade(null); setNivel(null); setAlvo(null);
+    setAberto(null); setFoco(null); setDificuldade(null); setNivel(null); setAlvo(null); setPerguntaKarma(false);
     if (direto && onFecharDireto) onFecharDireto();
   };
   /* Voltar à lista: limpa o que o passo pediu, não o que a lista mostra.
@@ -224,6 +267,11 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
     ? Math.max(0, passoMag.karmaAtual - (passoMag.karma || 0)) : Infinity;
   const kColunaMag = passoMag && passoMag.deDano ? Math.min(karmaColuna, karmaLivreMag) : 0;
   const karmaTotalMag = passoMag ? (passoMag.karma || 0) + (passoMag.dono === false ? 0 : kColunaMag) : 0;
+  /* O karma que falta, numa frase só (é a última trava da magia). */
+  const faltaKarmaMag = passoMag && passoMag.dono !== false && Number.isFinite(passoMag.karmaAtual) && karmaTotalMag > passoMag.karmaAtual
+    ? (en ? `Not enough karma: costs ${karmaTotalMag}, you have ${passoMag.karmaAtual}.`
+          : `Karma insuficiente: custa ${karmaTotalMag}, tem ${passoMag.karmaAtual}.`)
+    : null;
   const faltaMagia = !passoMag ? null
     : passoMag.bloqueio ? passoMag.bloqueio
     : (passoMag.ritual && !passoMag.ritual.ok)
@@ -234,10 +282,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
     /* SEM KARMA, SEM MAGIA (29/11/2026, usuário: "A Lysandra está usando magia
        mesmo sem karma"). O custo do nível (e da coluna, na de dano) contra o
        karma de agora; a magia do item não cobra. */
-    : (passoMag.dono !== false && Number.isFinite(passoMag.karmaAtual) && karmaTotalMag > passoMag.karmaAtual)
-      ? (en ? `Not enough karma: costs ${karmaTotalMag}, you have ${passoMag.karmaAtual}.`
-            : `Karma insuficiente: custa ${karmaTotalMag}, tem ${passoMag.karmaAtual}.`)
-    : null;
+    : faltaKarmaMag;
   /* A JANELA ABERTA PELO USAR DO CARTÃO (02/12/2026, usuário: "Remova o botão
      'Cancelar' e centralize o botão 'Evocar'"; "O texto 'Escolha o alvo.' vira
      tooltip no botão"). Só o verbo, no meio do rodapé; o que falta escolher
@@ -247,18 +292,33 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
      vira tooltip no botão. Remova o botão "Cancelar" e centralize o botão'). */
   const usoDireto = !!(direto && foco && tipoAberto && (tipoAberto.id === 'magia' || tipoAberto.id === 'habilidade'));
   const evocarDireto = usoDireto && tipoAberto.id === 'magia';
+  /* O KARMA TAMBÉM NO BALÃO (03/12/2026, usuário: 'Em magias, a mensagem
+     "Karma insuficiente: custa 1, tem 0." é um tooltip sob o botão "Evocar"').
+     Com o nível e o alvo, o karma que falta sai do corpo da janela e vai para o
+     balão do verbo; milagre bloqueado e ritual seguem escritos. */
   const faltaEscolhaMag = faltaMagia && passoMag && !passoMag.bloqueio && !(passoMag.ritual && !passoMag.ritual.ok)
-    && (!nivel || (!passoMag.semAlvo && !alvo)) ? faltaMagia : null;
+    && (!nivel || (!passoMag.semAlvo && !alvo) || faltaMagia === faltaKarmaMag) ? faltaMagia : null;
   // O que trava o verbo e o que vai no balão dele, por tipo.
   const travaDireto = evocarDireto ? !!faltaMagia : (faltaEscolher || !!faltaHabilidade);
+  /* A compra também no balão (03/12/2026, usuário: 'No modal de habilidade, a
+     mensagem "É preciso ter comprado esta habilidade para usá-la." vira
+     tooltip no botão'). */
   const dicaDireto = evocarDireto ? faltaEscolhaMag
+    : faltaHabilidade ? faltaHabilidade
     : (faltaEscolher ? (en ? 'Choose the difficulty.' : 'Escolha a dificuldade.') : null);
+  /* Evocar de fato: com o karma da coluna, na de dano. */
+  const evocarMagia = () => escolher('magia', foco.key, {
+    nivel, alvo: alvo || (passoMag && passoMag.semAlvo ? passoMag.alvos[0] : null),
+    ...(passoMag && passoMag.deDano ? { karmaColuna: kColunaMag } : {}) });
+  /* O Evocar da primeira janela: na magia de dano, pergunta o karma antes. */
+  const pedirEvocar = () => {
+    if (passoMag && passoMag.deDano) { setPerguntaKarma(true); return; }
+    evocarMagia();
+  };
   const confirmarDireto = () => {
     if (travaDireto) return;
-    if (evocarDireto) {
-      escolher('magia', foco.key, { nivel, alvo: alvo || (passoMag && passoMag.semAlvo ? passoMag.alvos[0] : null),
-        ...(passoMag && passoMag.deDano ? { karmaColuna: kColunaMag } : {}) });
-    } else escolher('habilidade', foco.key, { dificuldade });
+    if (evocarDireto) pedirEvocar();
+    else escolher('habilidade', foco.key, { dificuldade });
   };
 
   let linhas = [];
@@ -337,10 +397,10 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                evocar —, e o Subir que morava na janela da casa vem para cá, à
                esquerda; o Usar segue no centro ("O botão de 'usar' fica
                centralizado no rodapé", usuário). */
-            footerLeft: evocarDireto && foco.subir && onSubir ? (
+            footerLeft: foco.subir && onSubir ? (
               <button type="button" className={'btn-ghost btn-md' + (foco.subir.desativado ? ' is-desativado' : '')}
                 aria-disabled={foco.subir.desativado ? 'true' : undefined}
-                onClick={() => { if (foco.subir.desativado) return; const k = foco.key; fechar(); onSubir('magia', k); }}
+                onClick={() => { if (foco.subir.desativado) return; const k = foco.key; const t = tipoAberto.id; fechar(); onSubir(t, k); }}
                 onMouseEnter={foco.subir.dica ? (e) => abrirTipDif(e, { desc: foco.subir.dica }) : undefined}
                 onMouseLeave={foco.subir.dica ? fecharTipDif : undefined}>
                 {foco.subir.rotulo}
@@ -367,13 +427,13 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
             /* O `extra` é do TIPO: a habilidade entrega a dificuldade, a magia
                entrega nível e alvo. Um objeto só, com os campos dos dois,
                passaria `nivel: null` para toda rolagem de habilidade. */
-            onConfirm: () => escolher(tipoAberto.id, tipoAberto.id === 'item' ? foco.id : foco.key,
+            onConfirm: () => (tipoAberto.id === 'magia' ? pedirEvocar() : escolher(tipoAberto.id, tipoAberto.id === 'item' ? foco.id : foco.key,
               tipoAberto.id === 'magia'
                 /* Alcance pessoal não pergunta o alvo: o único é ele mesmo, e
                    é ele que segue para a evocação. */
                 ? { nivel, alvo: alvo || (passoMag && passoMag.semAlvo ? passoMag.alvos[0] : null),
                     ...(passoMag && passoMag.deDano ? { karmaColuna: kColunaMag } : {}) }
-                : { dificuldade }),
+                : { dificuldade })),
             confirmLabel: en ? tipoAberto.verboEn : tipoAberto.verbo,
             confirmDisabled: faltaEscolher || !!faltaMagia || !!faltaHabilidade,
           } : {})}
@@ -429,22 +489,8 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 </section>
                 )}
 
-                {/* KARMA NA COLUNA (07/11/2026): só na magia que causa dano.
-                    "O karma define a coluna de ataque da magia, sem limite." */}
-                {passoMag.deDano && !!nivel && (
-                  <section className="mn-janela-escolha">
-                    <h4 className="mn-rotulo">{en ? 'Karma on the column' : 'Karma na coluna'}</h4>
-                    <div className="karma-coluna">
-                      {_QtdStep && <_QtdStep value={kColunaMag} min={0} max={karmaLivreMag}
-                        onChange={setKarmaColuna} label={en ? 'Karma on the column' : 'Karma na coluna'} />}
-                      {Number.isFinite(karmaLivreMag) && karmaLivreMag > 0 && kColunaMag < karmaLivreMag && (
-                        <button type="button" className="karma-coluna-max" onClick={() => setKarmaColuna(karmaLivreMag)}>
-                          {en ? 'All' : 'Tudo'}
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                )}
+                {/* SEM "KARMA NA COLUNA" AQUI (03/12/2026, usuário): o karma é
+                    perguntado na janela seguinte, ao clicar em Evocar. */}
 
                 {/* ALVO: fora quando o alcance é pessoal (28/10/2026, usuário:
                     "magias de alcance pessoal não precisam escolher alvo").
@@ -553,28 +599,27 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 </div>
               )}
             </dl>}
+            {/* As aperfeiçoadas, agora nesta janela (03/12/2026: a da página saiu). */}
+            {Array.isArray(foco.aperfeicoadas) && (
+              <section className="pc-aperf">
+                <h4 className="mn-rotulo">{en ? 'Improved' : 'Aperfeiçoadas'}</h4>
+                {foco.aperfeicoadas.length === 0
+                  ? <p className="mn-janela-detalhe">{en ? 'None yet.' : 'Nenhuma ainda.'}</p>
+                  : (
+                    <dl className="mn-janela-quadro pc-quadro-duas">
+                      {foco.aperfeicoadas.map((a) => (
+                        <div key={a.nome} className="mn-janela-linha is-texto">
+                          <dt>{a.nome}</dt><dd>{a.nativo ? (en ? 'Native' : 'Nativo') : ''}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+              </section>
+            )}
             {!faltaHabilidade && <section className="mn-janela-escolha">
               <h4 className="mn-rotulo">{en ? 'Difficulty' : 'Dificuldade'}</h4>
-              <div className="mn-janela-cores" role="radiogroup" aria-label={en ? 'Difficulty' : 'Dificuldade'}>
-                {ATALHO_DIFICULDADES.map((d) => {
-                  const nome = en ? d.en : d.pt;
-                  const exige = en ? `Needs a result of ${d.exigeEn}` : `Exige resultado ${d.exigePt}`;
-                  return (
-                    <button key={d.id} type="button" className="mn-janela-cor"
-                      role="radio" aria-checked={dificuldade === d.id}
-                      aria-label={`${nome} — ${exige}`}
-                      style={{ '--cor': d.cor }}
-                      onClick={() => { fecharTipDif(); setDificuldade(d.id); }}
-                      /* Só o NOME no balão (30/10/2026, usuário: "Remova os
-                         tooltips que não dizem nada em habilidades"): a
-                         segunda linha (era o "+20") saiu; o que a dificuldade
-                         exige vem no texto abaixo dos discos, ao escolher. */
-                      {...propsTip(abrirTipDif, fecharTipDif, nome)}>
-                      <span className="mn-janela-cor-disco" aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
+              <DificuldadeBarra valor={dificuldade} en={en} abrirTip={abrirTipDif} fecharTip={fecharTipDif}
+                onChange={(id) => setDificuldade(id)} />
               <Tooltip tip={tipDif} onEnter={manterTipDif} onLeave={fecharTipDif} />
               {/* A frase "Faça um teste na coluna N, você precisa de um resultado…"
                   saiu (02/12/2026, pedido do usuário). */}
@@ -587,7 +632,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
               <p className="mn-janela-falta">{en ? 'Choose the difficulty.' : 'Escolha a dificuldade.'}</p>
             )}
             {faltaMagia && !(evocarDireto && faltaEscolhaMag) && <p className="mn-janela-falta">{faltaMagia}</p>}
-            {faltaHabilidade && <p className="mn-janela-falta">{faltaHabilidade}</p>}
+            {faltaHabilidade && !usoDireto && <p className="mn-janela-falta">{faltaHabilidade}</p>}
           </div>
         ) : (
         <>
@@ -639,6 +684,39 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
         /* Na raiz do app, NÃO no body: todo o CSS do sistema é escopado em
            `#root .menestrel-ui`, e no body o modal saía sem pele nenhuma.
            Mesmo alvo que o shell usa para a janela do Livro de Regras. */
+        document.querySelector('#root .menestrel-ui') || document.body,
+      )}
+      {/* A JANELA DO KARMA (03/12/2026): por cima da de evocar. O número é o
+          karma TODO da evocação — o do nível (o mínimo) mais o da coluna —,
+          até o karma que o personagem tem. */}
+      {tipoAberto && foco && perguntaKarma && passoMag && passoMag.deDano && _ModalShell && ReactDOM.createPortal(
+        <_ModalShell
+          title={<><i className="ti ti-sparkles det-title-ic" aria-hidden="true" />{' '}{en ? 'Karma' : 'Karma'}</>}
+          lang={lang}
+          size="sm"
+          extraClass="modal-atalho modal-karma-evocar"
+          onClose={() => setPerguntaKarma(false)}
+          footerCenter={(
+            <button type="button" className="btn-primary btn-md" data-confirmar="karma" onClick={evocarMagia}>
+              {en ? tipoAberto.verboEn : tipoAberto.verbo}
+            </button>
+          )}
+        >
+          <div className="mn-janela-corpo">
+            <p className="mn-janela-frase">{en ? 'How much karma do you want to use?' : 'Quanto karma você quer usar?'}</p>
+            <div className="karma-coluna">
+              {_QtdStep && <_QtdStep value={(passoMag.karma || 0) + kColunaMag} min={passoMag.karma || 0}
+                max={Number.isFinite(karmaLivreMag) ? (passoMag.karma || 0) + karmaLivreMag : undefined}
+                onChange={(v) => setKarmaColuna(Math.max(0, v - (passoMag.karma || 0)))}
+                label={en ? 'Karma' : 'Karma'} />}
+              {Number.isFinite(karmaLivreMag) && karmaLivreMag > 0 && kColunaMag < karmaLivreMag && (
+                <button type="button" className="karma-coluna-max" onClick={() => setKarmaColuna(karmaLivreMag)}>
+                  {en ? 'All' : 'Tudo'}
+                </button>
+              )}
+            </div>
+          </div>
+        </_ModalShell>,
         document.querySelector('#root .menestrel-ui') || document.body,
       )}
       {/* À esquerda (26/09/2026): os botões moram na borda direita da tela. */}

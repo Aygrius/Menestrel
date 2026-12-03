@@ -38,7 +38,7 @@ const CRUINE = {
   feriados: [{ dia: 1, mes: 13, nome: 'Festa do Ciclo Natural da Vida', texto: 'O último dia.' }],
   itens: [{ nome: 'Ampulheta', texto: 'Nunca esvazia.' }],
 };
-const MAIRA = { slug: 'maira', nome: 'Maira', classe: 'deusa', feriados: [
+const MAIRA = { slug: 'maira', nome: 'Maira', classe: 'deus', feriados: [
   { dia: 3, mes: 10, nome: 'Festival de Renascimento de Maira' },
   { datas: [{ dia: 30, mes: 4 }, { dia: 1, mes: 5 }], quando: 'Na virada da Semente', nome: 'Festa da Fartura' },
   { quando: 'no fim do inverno', nome: 'Sem data no calendário' },

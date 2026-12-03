@@ -23094,3 +23094,181 @@ html, body,
      e ambientação, não precisa ter duas colunas"): cada grupo embaixo do outro. */
   #root .menestrel-ui .mn-grupos { grid-template-columns: minmax(0, 1fr); }
 }
+/* ── O VÃO NO PÉ DO CELULAR (03/12/2026) ────────────────────────────────────
+   Usuário: "Agora vejo um espaço abaixo do card, no final da página." No
+   celular o .mc-main já reserva a barra de baixo inteira (84px: a barra e o
+   respiro, ver "o pé da página reserva a barra inteira"), e o .mc-content
+   somava os 80px do pé das listas por cima: ~100px de nada entre o fim do
+   cartão e a barra. No celular o pé é um só, o do .mc-main. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-content { padding-bottom: 0 !important; }
+}
+
+/* A GRADE QUE CABE (03/12/2026): cada filho do .mn-grupos é uma COLUNA
+   (.mn-coluna), com um ou mais blocos de grupo empilhados; o grupo que não
+   cabe segue na coluna seguinte (GradeQueCabe, 01-core/quadro-linhas.jsx). */
+#root .menestrel-ui .mn-grupos--cabe { align-items: start; }
+#root .menestrel-ui .mn-coluna { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* A janela de reino, cidade, local e pessoa com imagem (03/12/2026): o título
+   da seção mora na coluna do texto (.ent-titulo-na-coluna); o rótulo de cima,
+   sobre a imagem, sai também quando a janela tem uma aba só. */
+#root .menestrel-ui .modal-ambientacao .best-secao:has(> .grp-epigrafe--com-imagem) > .best-secao-titulo { display: none; }
+
+/* ── ATIVIDADES NO TOPO (03/12/2026) ─────────────────────────────────────────
+   Usuário: 'O menu "atividades" vai ser apenas um ícone, entre "notificação"
+   e "mapa", e seu ícone será ti-laurel-wreath.' A vaga (.mc-atividades-topo)
+   fica depois do mapa e antes do sino; o botão é o círculo da busca e do mapa
+   (.mc-navbusca--topo), só o ícone. Fora da ficha, a vaga some. */
+#root .menestrel-ui .mc-atividades-topo { display: flex; flex: none; }
+#root .menestrel-ui .mc-atividades-topo:empty { display: none; }
+@media (min-width: 769px) { #root .menestrel-ui .mc-sidebar > .mc-atividades-topo { order: 5; } }
+@media (max-width: 768px) { #root .menestrel-ui .mc-sidebar > .mc-atividades-topo { order: 2; } }
+#root .menestrel-ui .mc-sidebar .mc-atividades-topo .mc-navbusca.mc-navbusca--topo { width: 40px; padding: 0; justify-content: center; }
+
+/* ── A BUSCA ESCOLHIDA, COM A LETRA ESCURA (03/12/2026) ──────────────────────
+   Usuário: 'O botão "Buscar" quando eu clico sob ele, o texto e o "x" ficam
+   brancos.' Ao digitar a pílula é ouro chapado (ver "A busca das páginas"),
+   mas a cor do texto perdia para a do campo do kit (Input) e o "x" era o do
+   navegador, que nenhuma regra pintava. Agora o texto, o cursor e o "x" são
+   da letra sobre o ouro; fora do foco, o "x" segue a cor do texto. */
+#root .menestrel-ui .best-search input:focus { color: var(--sobre-vivo) !important; caret-color: var(--sobre-vivo); }
+#root .menestrel-ui .best-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-left: 6px; cursor: pointer;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* ══ NENHUM CARTÃO MAIS ALTO QUE A JANELA (03/12/2026) ═══════════════════════
+   Usuário: 'Tem algumas páginas que estão com o card maior que a tela, fazendo
+   o uso de barra de rolagem vertical. Como por exemplo "Capítulos".' A altura
+   mínima das molduras era --pg-altura (a da Ficha) ou, sem ela, 100dvh − 34px
+   — conta de antes da barra de cima (60px; 56px no celular). Em 1920×950 o
+   cartão de Capítulos pedia 916px numa área de 856: 60px de rolagem. E uma
+   Ficha medida mais alta que a janela passava a altura dela para todas.
+   Agora o piso desconta a barra e nunca passa da janela: a altura que sobra é
+   100dvh − a barra − os 20px de cima − os 14px de baixo. O conteúdo maior que
+   isso ainda cresce (é piso, não teto). */
+#root .menestrel-ui .mc-content {
+  --pg-cabe: calc(100dvh - var(--barra-h, 0px) - 34px);
+}
+#root .menestrel-ui .fp-page:not(:has(.fp2-columns)) > .fp-card,
+#root .menestrel-ui .mc-content > .pjs,
+#root .menestrel-ui .mc-content > .hist > .pjs,
+#root .menestrel-ui .mc-content > .hist > .inicio {
+  min-height: min(var(--pg-altura, 0px), var(--pg-cabe)) !important;
+}
+#root .menestrel-ui .mc-content > .pjs.diario-pagina,
+#root .menestrel-ui .mc-content > .hist > .pjs.cena-cartoes,
+#root .menestrel-ui .mc-content .pjs.batalha-cartoes-pagina,
+#root .menestrel-ui .mc-content > .pjs.pjs-primeiro {
+  min-height: min(var(--pg-altura, var(--pg-cabe)), var(--pg-cabe)) !important;
+}
+/* O "Buscar" escuro com a busca escolhida (03/12/2026, usuário: "Quando
+   seleciono o botão de buscar, o texto de placeholder deve ficar preto"): a
+   letra sobre o ouro, cheia — e acima das peles de cada trilho (a da
+   Ambientação deixava o placeholder claro). */
+#root .menestrel-ui .best-search:focus-within input::placeholder { color: var(--sobre-vivo) !important; opacity: 1; }
+/* A dificuldade na barra do nível (03/12/2026): o nome da escolhida embaixo, centrado. */
+#root .menestrel-ui .dif-barra-nome { margin: 4px 0 0; min-height: 1.3em; text-align: center; font: 700 var(--fs-sm) var(--font-body); color: var(--tinta-2); }
+/* "Dar item" em páginas (03/12/2026): a lista não rola mais; a folha tem 8
+   linhas de 44px e a janela guarda essa altura, para não pular entre folhas. */
+#root .menestrel-ui .dar-item-lista.dar-item-lista--paginas { max-height: none; overflow: visible; min-height: calc(8 * 44px + 7px); }
+#root .menestrel-ui .modal-dar-item .best-pag { margin: 0; }
+
+/* ── O BAÚ DA FICHA (03/12/2026) ─────────────────────────────────────────────
+   Usuário: "centralize a grade de casas no espaço que sobra [...] Adicione a
+   borda nas casas assim como tem na tabela de 'Magias'". No Inventário e na
+   Loja da ficha (.fp-page.is-inventario) a grade de casas fica no meio do
+   espaço dela, e cada casa (cheia ou vazia) ganha o contorno da tabela de
+   linhas (.mn-linhas): a régua forte. A passagem e a escolhida seguem em ouro.
+   Vence a regra de 16/11 que tirava o filete de toda casa. */
+#root .menestrel-ui .fp-page.is-inventario .bau-corpo .inv-bag-grid--slots,
+#root .menestrel-ui .fp-page.is-inventario .loja-grid--slots { justify-content: center; }
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .inv-slot-ghost, .loja-it):not(:hover):not(:focus-visible):not(.inv-card--escolhido):not(.is-sel) {
+  border-color: var(--regua-forte) !important;
+}
+
+/* ── AS CASAS DO BAÚ, LIMPAS (03/12/2026) ────────────────────────────────────
+   Usuário: 'Na página "inventário", não precisa deixar o item equipado com uma
+   cor diferente. [...] o "e" fica centralizado no meio, o número de quantidade
+   também fica centralizado. O número de quantidade precisa ter o mesmo tamanho
+   da fonte de equipado.'
+   · O equipado tem o chão e a pintura das outras casas (o "E" diz o estado).
+   · O "E" (e a etiqueta de venda) no meio do alto; a quantidade no meio do pé,
+     na letra do "E" (800 13px), sem pastilha. */
+#root .menestrel-ui .inv-bag-grid--slots .inv-card:is(:has(.inv-pill.eq), :has(.inv-pill.vst)):not(:hover):not(:focus-visible):not(.inv-card--escolhido) {
+  background: var(--chao-celula-opaco) !important; box-shadow: none;
+}
+#root .menestrel-ui .inv-bag-grid--slots .inv-card:is(:has(.inv-pill.eq), :has(.inv-pill.vst)) .inv-card-ic { opacity: 1; filter: none; }
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-pills { top: 3px; left: 50%; right: auto; transform: translateX(-50%); justify-content: center; }
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-qty,
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-qty:has(i) {
+  top: auto; bottom: 3px; left: 50%; right: auto; transform: translateX(-50%);
+  min-width: 0; height: auto; padding: 0; background: none; border: 0; box-shadow: none;
+  color: var(--tinta); text-shadow: 0 1px 2px rgba(0,0,0,.85);
+}
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-qty .inv-pill-letra { font: 800 13px var(--font-body); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+/* A janela Dar item (03/12/2026): busca e quantidade à esquerda do rodapé, na
+   linha do Dar; a lista é o quadro de linhas (sem a régua de cima do antigo
+   topo); a paginação logo abaixo dela, no centro. */
+#root .menestrel-ui .modal-dar-item .dar-item-rodape { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+#root .menestrel-ui .modal-dar-item .dar-item-rodape .dar-item-busca { flex: 1 1 auto; max-width: 320px; }
+#root .menestrel-ui .modal-dar-item .ms-footer-left { flex: 1 1 auto; min-width: 0; }
+#root .menestrel-ui .mn-linhas.dar-item-lista.dar-item-lista--paginas { margin: 0; padding: 0; min-height: 0; max-height: none; overflow: hidden; display: grid; }
+#root .menestrel-ui .modal-dar-item .dar-item-paginas { display: flex; justify-content: center; margin-top: 12px; }
+#root .menestrel-ui .modal-dar-item .ms-body { min-height: calc(8 * 46px + 2px + 60px); }
+
+/* ── O BAÚ, SEGUNDA PASSADA (03/12/2026) ─────────────────────────────────────
+   Usuário: 'Na página "inventário" falta colocar a borda nos itens, só foi nas
+   casas. O ícone "E" deve ficar centralizado no meio da imagem, os números
+   estão sem o círculo ao redor.'
+   · O item com pintura não tem largura de borda (a pintura vai até a beira,
+     16/11); o contorno vem como outline por dentro, por cima da pintura, na
+     régua forte — o mesmo traço das casas vazias.
+   · O "E" no centro da casa, por cima da imagem.
+   · A quantidade numa pastilha redonda, a mesma do "E" (o chão escuro e o
+     tamanho de 19px), no meio do pé. */
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .loja-it):has(.inv-card-arte):not(:hover):not(:focus-visible):not(.inv-card--escolhido):not(.is-sel) {
+  outline: 1px solid var(--regua-forte); outline-offset: -1px;
+}
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-pills { top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); justify-content: center; z-index: 2; }
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-qty,
+#root .menestrel-ui .inv-bag-grid--slots .inv-card-qty:has(i) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: rgba(var(--chao-rgb), .72); text-shadow: none; z-index: 2;
+}
+/* A linha de cima da Dar item (03/12/2026): busca larga, quantidade e o Dar,
+   com a régua de ponta a ponta embaixo (a do .dar-item-topo). */
+#root .menestrel-ui .modal-dar-item .dar-item-topo { display: flex; align-items: center; gap: 10px; }
+#root .menestrel-ui .modal-dar-item .dar-item-topo .dar-item-busca { flex: 1 1 auto; min-width: 0; }
+#root .menestrel-ui .modal-dar-item .dar-item-dar { flex: none; height: 40px; }
+#root .menestrel-ui .modal-dar-item .ms-body { min-height: 0; }
+/* O círculo à vista (03/12/2026, usuário: "os números estão sem o círculo ao
+   redor"): a pastilha do "E" e a da quantidade tinham o chão escuro e sumiam
+   contra a casa escura; ganham um aro fino de tinta, os dois iguais. */
+#root .menestrel-ui .inv-bag-grid--slots :is(.inv-card-qty, .inv-pill.eq, .inv-pill.vst) {
+  box-shadow: inset 0 0 0 1px rgba(var(--tinta-rgb), 0.28); background: rgba(var(--chao-rgb), .85);
+}
+/* O contorno do item com pintura numa camada por cima dela (03/12/2026,
+   usuário: "as casas com item continuam sem borda"). O outline ficava por
+   baixo da pintura (que tem camada própria) e sumia; agora é um ::after
+   acima de tudo, na régua forte, com o canto da casa. */
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .loja-it):has(.inv-card-arte) { outline: none !important; }
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .loja-it):has(.inv-card-arte)::after {
+  content: '' !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; background: none !important; opacity: 1 !important; transform: none !important; z-index: 3 !important; pointer-events: none;
+  border: 1px solid var(--regua-forte) !important; border-radius: inherit !important; box-shadow: none !important;
+}
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .loja-it):has(.inv-card-arte):is(:hover, :focus-visible, .inv-card--escolhido, .is-sel)::after { border-color: var(--vivo) !important; }
+/* Os pratos do Preparar na tabela de linhas (03/12/2026): o mesmo quadro de
+   Técnicas, com o respiro antes da descrição do prato. */
+#root .menestrel-ui .mn-linhas.det-pratos { margin: 0 0 14px; }
+#root .menestrel-ui .mn-linhas.det-pratos .mn-linha:disabled { cursor: not-allowed; }
+/* O pé do painel da Loja (03/12/2026): Retirar à esquerda, Comprar à direita,
+   sob a régua, no fim do cartão. */
+#root .menestrel-ui .loja-painel-corpo { display: flex; flex-direction: column; min-height: 100%; }
+#root .menestrel-ui .loja-painel-pe {
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--regua-forte);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}

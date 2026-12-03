@@ -69,24 +69,23 @@ describe('a moldura é a do Inventário', () => {
    nível, etc. Não teremos mais o leque aqui."). Na tela estreita (jsdom), o
    mesmo botão no rodapé da janela da casa. */
 const botaoUsar = () => [...document.querySelectorAll('.ms-footer button')].find((b) => b.textContent === 'Usar');
-describe('Habilidades: o botão Usar no rodapé', () => {
-  it('sem leque; Usar chama a janela da habilidade', () => {
+/* UMA JANELA SÓ (03/12/2026, usuário: "adicione o seletor de dificuldade pois
+   não precisamos de dois modais"): o clique na habilidade abre direto a janela
+   de usar (AtalhosFicha, que tem a dificuldade e o Usar). A bloqueada também
+   abre: é a janela que diz o porquê e trava o Usar. */
+describe('Habilidades: o clique abre a janela de usar', () => {
+  it('sem leque e sem a janela da casa', () => {
     let usou = null;
     render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onUsar={(k) => { usou = k; }} />);
     fireEvent.click(document.querySelector('button[data-casa="correr"]'));
     expect(document.querySelector('.inv-leque-bolha')).toBeNull();
-    fireEvent.click(botaoUsar());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(usou).toBe('correr');
   });
 
-  it('a bloqueada fica apagada e o Usar não age', () => {
-    let usou = false;
-    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onUsar={() => { usou = true; }} />);
-    const casa = document.querySelector('button[data-casa="arrombar"]');
-    expect(casa.classList.contains('is-apagada')).toBe(true);
-    fireEvent.click(casa);
-    fireEvent.click(botaoUsar());
-    expect(usou).toBe(false);
+  it('a bloqueada fica apagada na lista', () => {
+    render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onUsar={() => {}} />);
+    expect(document.querySelector('button[data-casa="arrombar"]').classList.contains('is-apagada')).toBe(true);
   });
 });
 

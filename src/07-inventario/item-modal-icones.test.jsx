@@ -251,9 +251,9 @@ describe('aba Conteúdo: o quadriculado do inventário', () => {
     expect(grade.classList.contains('inv-bag-grid--slots')).toBe(true);
     expect(grade.querySelectorAll('.inv-card')).toHaveLength(2);
     expect(grade.querySelectorAll('.inv-slot-ghost').length).toBeGreaterThan(0);
-    // A quantidade é o ícone ti-number-3-small (26/09/2026); o número fica no aria-label.
+    // A quantidade é o número escrito, na letra do "E" (03/12/2026; antes, o ícone ti-number-3-small).
     const qtd = grade.querySelector('[data-filho="p"] .inv-card-qty');
-    expect(qtd.querySelector('i').className).toBe('ti ti-number-3-small');
+    expect(qtd.querySelector('.inv-pill-letra').textContent).toBe('3');
     expect(qtd.getAttribute('aria-label')).toBe('3');
     fireEvent.click(grade.querySelector('[data-filho="a"]'));
     expect(onAbrirDetalhesFilho).toHaveBeenCalledWith('a');

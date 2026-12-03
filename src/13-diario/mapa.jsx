@@ -2157,7 +2157,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
     <div className={'pjs diario-pagina mp-pagina' + (cheia ? ' mp-cheia' : '')}>
       <div className={'diario-pagina-barra cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
         {Busca && (
-          <Busca ac={ac} placeholder={en ? 'Search place' : 'Buscar lugar'} query={query} setQuery={setQuery}
+          <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={setQuery}
             podeCriar={false} antes={trilhoPaginas} />
         )}
       </div>

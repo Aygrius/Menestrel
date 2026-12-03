@@ -67,7 +67,8 @@ describe('o que vai para o banco', () => {
     const chaves = (t) => W.CAMPOS_MUNDO[t].map((c) => c.chave.split('.')[0]);
     for (const k of ['nome', 'classe', 'titulo', 'prefacio', 'descricao', 'relacoes', 'locais', 'feriados', 'itens']) expect(chaves('entidade')).toContain(k);
     // Os tópicos dos grupos desde 15/11/2026: Epígrafe, História, Localização, Admissão, Organização, Relíquias, Rumores.
-    expect(chaves('grupo')).toEqual(['nome', 'tipo', 'titulo', 'imagem', 'epigrafe', 'epigrafe', 'historia', 'locais', 'admissao', 'organizacao', 'reliquias', 'rumores']);
+    // A Profissão, depois do Tipo (03/12/2026, usuário: 'Adicione um campo em "Grupo" para identificar a profissão').
+    expect(chaves('grupo')).toEqual(['nome', 'tipo', 'profissao', 'titulo', 'imagem', 'epigrafe', 'epigrafe', 'historia', 'locais', 'admissao', 'organizacao', 'reliquias', 'rumores']);
   });
 });
 

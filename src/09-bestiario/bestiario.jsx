@@ -1152,11 +1152,12 @@ function BestBuscaENovo({ ac, placeholder, query, setQuery, podeCriar, onNovo, d
    clique abre. 48 por folha = 8 fileiras de 6, como as 8 da Nova batalha.
    `cartoes`: [{ chave, nome, rotulo, numero, canto, titulo }]. */
 const LIVRO_POR_PAGINA = 48;
-function LivroCartoes({ cartoes, onAbrir, wrapRef }) {
+function LivroCartoes({ cartoes, onAbrir, wrapRef, pagina, setPagina, lang }) {
   /* Uma coluna por grupo (03/12/2026, usuário: "Eu quero 6 colunas, uma para
      cada grupo, não para os itens"): `grupo` de cada cartão. */
   const Quadro = (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo);
-  return <Quadro className="livro-linhas" wrapRef={wrapRef} onAbrir={onAbrir} linhas={cartoes} grupoDe={(c) => c.grupo} />;
+  return <Quadro className="livro-linhas" wrapRef={wrapRef} onAbrir={onAbrir} linhas={cartoes} grupoDe={(c) => c.grupo}
+    pagina={pagina} setPagina={setPagina} lang={lang} />;
 }
 /* O preço do item na casinha: a moeda maior que ele alcança, com a fração
    das menores (2 300 latões = 2,3 ouro). O valor inteiro fica no title. */
@@ -1382,7 +1383,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
   /* Uma coluna por grupo (03/12/2026): criaturas por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null); // a folha é da grade (GradeQueCabe), quantos couberem
 
   // Colunas da linha. Os 7 atributos e a descrição vivem no painel expansível.
   /* COLUNAS (17/09/2026): "eu quero apenas as colunas de 'visibilidade',
@@ -1699,7 +1700,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador, lang, oQue: 'criaturas', oQueEn: 'creature' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida}
+          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
             cartoes={pageSlice.map((row) => {
               /* O olho de QUEM PODE VER na mesa ativa, no canto do nome — onde
                  o cartão de Reinos o põe. */
@@ -1870,7 +1871,6 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                     </React.Fragment>
                   );
                 })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}
     {editando !== undefined && (
@@ -2543,7 +2543,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
   /* Uma coluna por grupo (03/12/2026): magias por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (m) => m.tipo || 'Básica', ['Básica', 'Perdida', 'Ancestral']).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageSlice = _ordenarG(filtered, (m) => m.tipo || 'Básica', ['Básica', 'Perdida', 'Ancestral']); // a folha é da grade (GradeQueCabe), quantos couberem
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2559,7 +2559,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
         <>
           {/* Classe e tipo na primeira linha; Evocação, Alcance e Duração
               (as colunas de 22/10/2026) na segunda. */}
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida}
+          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
             cartoes={pageSlice.map((m) => ({
               chave: m.key, nome: m.nome, icone: ICONE_TIPO_MAGIA[m.tipo] || 'ti-sparkles',
               linha1: _partes(m.classe, m.tipo),
@@ -2591,7 +2591,6 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
                     </React.Fragment>
                   );
                 })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}
     {editando !== undefined && (
@@ -2662,7 +2661,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
   /* Uma coluna por grupo (03/12/2026): habilidades por grupo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (h) => h.grupo, (window.GRUPOS_HABILIDADES_ORDEM || null)).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageSlice = _ordenarG(filtered, (h) => h.grupo, (window.GRUPOS_HABILIDADES_ORDEM || null)); // a folha é da grade (GradeQueCabe), quantos couberem
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2676,7 +2675,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'habilidades', oQueEn: 'skill' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida}
+          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
             cartoes={pageSlice.map((h) => ({
               chave: h.key, nome: h.nome, icone: CHIP_ICON[h.grupo] || 'ti-bolt',
               linha1: _partes(h.grupo),
@@ -2701,7 +2700,6 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
                     </React.Fragment>
                   );
                 })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}
     {editando !== undefined && (
@@ -2891,7 +2889,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
   /* Uma coluna por grupo (03/12/2026): técnicas por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (t) => t.tipo || 'Básica', ['Básica', 'Especializada', 'Especial']).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageSlice = _ordenarG(filtered, (t) => t.tipo || 'Básica', ['Básica', 'Especializada', 'Especial']); // a folha é da grade (GradeQueCabe), quantos couberem
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2906,7 +2904,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'técnicas', oQueEn: 'technique' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida}
+          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
             cartoes={pageSlice.map((t) => ({
               chave: t.key, nome: t.nome, icone: CHIP_ICON[t.uso] || 'ti-swords',
               linha1: _partes(t.tipo), linha2: t.uso || null,
@@ -2927,7 +2925,6 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
                     </React.Fragment>
                   );
                 })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}
     {editando !== undefined && (
@@ -3190,7 +3187,8 @@ function BestTecnicaFicha({ t, lang, linhasExtras }) {
         {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(t.alvos, lang)} />
         <BestLinha rotulo={lang === 'en' ? 'Execution' : 'Execução'} valor={t.execucao} />
-        <BestLinha rotulo={lang === 'en' ? 'Rounds' : 'Rodadas'} valor={t.rodadas} />
+        {/* "Duração · 1 rodada" (03/12/2026, usuário), não "Rodadas · 1". */}
+        <BestLinha rotulo={lang === 'en' ? 'Duration' : 'Duração'} valor={(window.textoDeRodadas || ((v) => v))(t.rodadas, lang === 'en')} />
         {/* Armas em SIGLA (26/09/2026: "pode abreviar as armas 'PL, PM'"). */}
         <BestLinha rotulo={lang === 'en' ? 'Weapon group' : 'Grupo de armas'} valor={siglasDeArma(t.grupo_armas)} />
         <BestLinha rotulo={lang === 'en' ? 'Armor group' : 'Grupo de armaduras'} valor={siglasDeArmadura(t.grupo_armaduras)} />
@@ -3814,7 +3812,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
   /* Uma coluna por grupo (03/12/2026): itens por grupo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (it) => it.grupo, null).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageSlice = _ordenarG(filtered, (it) => it.grupo, null); // a folha é da grade (GradeQueCabe), quantos couberem
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -3831,7 +3829,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
         <>
           {/* O retrato é a pintura do item (arteDoItem, a mesma do
               inventário); sem ela, o ícone do item ou do grupo (CHIP_ICON). */}
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida}
+          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
             cartoes={pageSlice.map((it) => ({
               chave: it.slug, nome: it.nome,
               imagem: (typeof window !== 'undefined' && typeof window.arteDoItem === 'function' && window.arteDoItem(it)) || null,
@@ -3893,7 +3891,6 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
                     </React.Fragment>
                   );
                 })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}
     {editando !== undefined && (

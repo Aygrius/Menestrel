@@ -80,7 +80,9 @@ function moverParaCasa(itens, instanceId, casa) {
    (_menestrel_casas_no_bau, scripts/sql/inventario-80-casas-2026-10-30.sql),
    que recusa a gravação com 'inventario_cheio'; aqui ela recusa antes, na
    tela, sem ida ao servidor. */
-const INV_CASAS_MAX = 80;
+/* 84 desde 03/12/2026 (usuário: "aumente a quantidade de casas para 84"):
+   14 colunas × 6 fileiras. O banco subiu junto (inventario-84-casas-2026-12-03.sql). */
+const INV_CASAS_MAX = 84;
 const INV_CHEIO = 'inventario_cheio';
 
 function casasNoBau(itens) {
@@ -96,7 +98,7 @@ function bauEstourou(antes, depois) {
 
 /* O erro do banco (ou o da tela), em texto de gente. */
 function textoInventarioCheio(en) {
-  return en ? 'Inventory full — it has 80 slots.' : 'Inventário cheio — ele tem 80 casas.';
+  return en ? `Inventory full — it has ${INV_CASAS_MAX} slots.` : `Inventário cheio — ele tem ${INV_CASAS_MAX} casas.`;
 }
 function ehInventarioCheio(erro) {
   const msg = typeof erro === 'string' ? erro : (erro && erro.message) || '';

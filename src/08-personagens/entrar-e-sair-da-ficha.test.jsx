@@ -220,3 +220,15 @@ describe('trocar de personagem vindo de fora da ficha', () => {
     expect(fonteShell).toMatch(/sairToken=\{sairToken\} sairTratado=\{sairTratado\} onSairTratado=\{setSairTratado\}/);
   });
 });
+
+/* "Eu clico em um personagem e abre a ficha de outro" (usuário, 03/12/2026).
+   Do menu, vindo de outra seção, a lista do Mestre montava com o pedido já
+   "visto" e o efeito de "abre o primeiro" abria o primeiro da mesa pelo nome. */
+describe('a ficha do Mestre nasce com o personagem pedido', () => {
+  it('o estado começa no id pedido, não em null', () => {
+    expect(fonte).toContain('const [fichaAbertoId, setFichaAbertoId] = useState(() => (isMaster && pjPedidoId != null ? pjPedidoId : null));');
+  });
+  it('e o "abre o primeiro" só age sem ficha aberta', () => {
+    expect(fonte).toMatch(/if \(!isMaster \|\| fichaAbertoId != null \|\| !personagens/);
+  });
+});

@@ -814,10 +814,9 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
   return (
     <div className={'fp-casas fp-casas--' + tipo}>
       {bars.map((b) => {
-        let pct, rotulo, cor, critica = false, vazia = false;
+        let pct, cor, critica = false, vazia = false;
         if (cond) {
           pct = Math.max(0, Math.min(100, Math.round(Number(b.val) || 0)));
-          rotulo = pct + '%';
           critica = pct >= 75;
           vazia = pct === 0;
           cor = critica ? 'var(--alerta)' : 'var(--magia, #8F6BE8)';
@@ -825,7 +824,6 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
           const lo = b.min ?? 0;
           const neg = lo < 0 && b.val <= 0;
           pct = neg ? 0 : (b.max > 0 ? Math.max(0, Math.min(100, Math.round((b.val / b.max) * 100))) : 0);
-          rotulo = b.max ? `${b.val}/${b.max}` : String(b.val);
           critica = neg;
           cor = COR_ENERGIA[b.key] || 'var(--vivo)';
         }
@@ -850,7 +848,10 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
             {!cond && caindo[b.key] && (
               <span className="fp-casa-gotas" key={caindo[b.key]} aria-hidden="true"><i /><i /><i /></span>
             )}
-            <span className="fp-casa-n" aria-hidden="true">{rotulo}</span>
+            {/* SEM O NÚMERO NO CANTO (03/12/2026, usuário: 'Na página "Ficha",
+                remova a porcentagem no grupo "Condições" e remova os números do
+                grupo "Energias"'). O valor segue no aria-label e no editor da
+                barra; a barrinha do pé e o líquido dizem o quanto. */}
             {pct > 0 && (
               <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pct + '%', background: cor }} /></span>
             )}
@@ -1293,7 +1294,7 @@ function FichaAtividadeSeletor({ atividade, podeEditar, lang, onEscolher, treino
    (BancadaReceitas, paginas-ficha.jsx); o verbo do rodapé é Fabricar, travado
    até haver receita escolhida e possível. Com Fabricar ligada, Parar entra
    antes dele. Quem rola, paga e liga a atividade é a ficha (onFabricar). */
-function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, ativo = false,
+function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, ativo = false, noTopo = false,
   // A bancada: receitas do catálogo, o que ele aprendeu e o que tem.
   receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, habsByKey, onFabricar, resultado }) {
   const en = lang === 'en';
@@ -1376,7 +1377,10 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
        vizinhos de botaoPagina, e herda deles a ordem e o rótulo. */
     <>
       <button ref={btnRef} type="button"
-        className={'mc-acao' + ((ativo || menu) ? ' is-ativo' : '')} data-acao-ficha="atividades"
+        /* No topo é o círculo da busca e do mapa, só o ícone — a coroa de louros
+           (03/12/2026, usuário: 'seu ícone será ti-laurel-wreath'). */
+        className={noTopo ? 'mc-navbusca mc-navbusca--topo mc-ativ-topo' + (menu ? ' is-active' : '')
+          : 'mc-acao' + ((ativo || menu) ? ' is-ativo' : '')} data-acao-ficha="atividades"
         aria-haspopup="menu" aria-expanded={!!menu}
         aria-label={en ? 'Activities' : 'Atividades'}
         data-atividade={atual ? atual.id : ''}
@@ -1384,10 +1388,10 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
         {...(menu ? {} : propsTip(abrirTip, fecharTip, atual
           ? { title: nomeDe(atual), desc: en ? 'Current activity' : 'Atividade atual' }
           : (en ? 'Activities' : 'Atividades')))}>
-        <i className={'ti ' + (atual ? atual.icon : 'ti-moon')} aria-hidden="true" />
-        <span className="mc-acao-rotulo">{en ? 'Activities' : 'Atividades'}</span>
+        <i className={'ti ' + (noTopo ? 'ti-laurel-wreath' : (atual ? atual.icon : 'ti-moon'))} aria-hidden="true" />
+        {!noTopo && <span className="mc-acao-rotulo">{en ? 'Activities' : 'Atividades'}</span>}
         {/* A seta de lista suspensa, padrão do sistema (01/12/2026). */}
-        <i className={'ti ti-chevron-down mc-navseta' + (menu ? ' is-aberta' : '')} aria-hidden="true" />
+        {!noTopo && <i className={'ti ti-chevron-down mc-navseta' + (menu ? ' is-aberta' : '')} aria-hidden="true" />}
       </button>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
       {menu && raiz && ReactDOM.createPortal(
@@ -4437,6 +4441,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [compAberto, setCompAberto] = useState(false);
   const [statusEscolhido, setStatusEscolhido] = useState(null);
   const [atalhoDireto, setAtalhoDireto] = useState(null);
+  // A vaga de Atividades no topo (03/12/2026): o botão vai para lá por portal.
+  const alvoAtividadesTopo = (window.useAlvoPortal || (() => null))('mc-atividades-topo');
   /* TODA PÁGINA DA FICHA COM A ALTURA DA FICHA (02/11/2026, usuário: "É
      muito importante que as páginas tenham um tamanho padronizado"). A
      largura já era uma só (CSS, --fp-largura); a altura não se escreve em
@@ -7018,8 +7024,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* EM LISTA SUSPENSA (29/11/2026): o botão abre a lista das atividades e
      cada uma abre o modal de confirmar (FichaAtividadesMenu). Não há mais
      página de Atividades: as receitas de Fabricar moram no modal dela. */
-  const botaoAtividades = (podeEscolherAtividade || atividadeLigada) ? (
-    <FichaAtividadesMenu
+  const _botaoAtividades = (podeEscolherAtividade || atividadeLigada) ? (
+    <FichaAtividadesMenu noTopo={!!alvoAtividadesTopo}
       atividade={pj.estado_atual && pj.estado_atual.atividade}
       podeEditar={podeEscolherAtividade} lang={lang} atributos={ficha.atributos}
       onEscolher={definirAtividade} treinos={pj.treinos} nomeDoTreino={nomeDoTreinoPj} bancada={bancadaPj}
@@ -7028,6 +7034,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       onFabricar={podeEditarInv && podeEscolherAtividade ? pedirFabricacao : undefined}
       resultado={fabResultado} />
   ) : null;
+  /* No topo, entre o mapa e o sino (03/12/2026): com a vaga na tela, o botão
+     vai para lá e sai da fileira da ficha. */
+  const botaoAtividades = _botaoAtividades && alvoAtividadesTopo ? null : _botaoAtividades;
+  const atividadesNoTopo = _botaoAtividades && alvoAtividadesTopo ? ReactDOM.createPortal(_botaoAtividades, alvoAtividadesTopo) : null;
   /* EVOLUIR NO TRILHO (23/10/2026): "O botão 'evoluir' que hoje existe no
      card dos personagens, vai para o trilho na ficha do personagem." Só
      aparece quando há estágio novo a distribuir (onEvoluir).
@@ -7146,7 +7156,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       {verPaginasDoPj && botaoPagina('habilidades', 'ti-brain', 'Habilidades', 'Skills')}
       {verPaginasDoPj && botaoPagina('tecnicas', 'ti-sword', 'Técnicas', 'Techniques')}
       {verPaginasDoPj && botaoPagina('magias', 'ti-comet', 'Magias', 'Spells')}
-      {botaoPagina('inventario', 'ti-briefcase-2', 'Inventário', 'Inventory')}
+      {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
       {podeEditarFoto && pjAtivoId && botaoPagina('amigos', 'ti-heart-handshake', 'Amigos', 'Friends')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}
@@ -7837,6 +7847,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             : fpTabsEl}
           {ctrlsMestreNaBarra}
           {invNaBarra}
+          {atividadesNoTopo}
         </div>
         {/* O TRILHO DE CIMA DENTRO DO CARTÃO, EM TODA PÁGINA (31/10/2026). Na
             Ficha ele mora na fileira do herói, dentro da moldura; nas outras

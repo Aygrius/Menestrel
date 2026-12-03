@@ -76,6 +76,13 @@ describe('a grade é de 8 linhas por 10 colunas', () => {
     expect(/const MAX_GRID_COLS = (\d+);/.exec(inv)[1]).toBe('10');
     expect(/const MAX_GRID_ROWS = (\d+);/.exec(inv)[1]).toBe('8');
   });
+  // 03/12/2026, usuário: 'Na página inventário e loja eu quero 14 colunas [...] aumente a quantidade de casas para 84'.
+  it('a página do Inventário e da Loja vai até 14 colunas, com 84 casas', () => {
+    expect(/const MAX_GRID_COLS_INVENTARIO = (\d+);/.exec(inv)[1]).toBe('14');
+    expect(/const CASAS_BAU = (\d+);/.exec(inv)[1]).toBe('84');
+    expect(inv).toMatch(/rows = Math\.max\(1, Math\.ceil\(CASAS_BAU \/ cols\)\);/);
+    expect(inv).toMatch(/cols = Math\.min\(MAX_GRID_COLS_INVENTARIO, Math\.max\(3,/);
+  });
   it('são tetos, não números fixos — tela estreita encolhe em vez de vazar', () => {
     expect(inv).toMatch(/Math\.min\(MAX_GRID_COLS, Math\.max\(3,/);
     expect(inv).toMatch(/Math\.min\(MAX_GRID_ROWS, Math\.max\(/);

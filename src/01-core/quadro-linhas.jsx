@@ -84,32 +84,99 @@ function gruposDosItens(itens, grupoDe, semGrupo = '—') {
   });
   return grupos;
 }
-/* A grade com quem desenha a casa: `render(item)` devolve a .mn-linha-casa
-   (a Ambientação desenha a sua, CartaoDiario). */
-function GradeDeGrupos({ itens, grupoDe, render, wrapRef, className = '' }) {
+/* QUANTOS COUBEREM, SEM BARRA DE ROLAGEM (03/12/2026, usuário: 'Em algumas
+   páginas como em "ambientação", porque o tamanho da página está maior e
+   usando barra de rolagem vertical? Nas páginas de compêndio também não
+   precisa de barra de rolagem, pode usar mais de uma coluna'). Com uma coluna
+   por grupo, o grupo grande (as pessoas de um reino, as criaturas de um tipo)
+   virava uma coluna mais alta que a tela. Agora a grade mede a altura que tem
+   até o pé da janela e enche as colunas de cima para baixo: o grupo que não
+   cabe CONTINUA na coluna seguinte, com o título repetido; quando as colunas
+   da folha acabam, começa a folha seguinte. A paginação é desta grade.
+   O título de um grupo vale uma linha na conta. No celular (uma coluna), a
+   folha é de 48 linhas e a página rola. */
+const GRADE_LINHA = 46, GRADE_RESERVA = 96, GRADE_POR_FOLHA_CELULAR = 48;
+function paginasDaGrade(itens, grupoDe, colunas, linhas) {
+  const temGrupo = (itens || []).some((x) => { const g = grupoDe ? grupoDe(x) : null; return g != null && g !== ''; });
+  const folhas = [];
+  let folha = [], coluna = null, usadas = 0, grupoAtual;
+  const novaColuna = () => {
+    if (folha.length >= colunas) { folhas.push(folha); folha = []; }
+    coluna = []; folha.push(coluna); usadas = 0; grupoAtual = undefined;
+  };
+  novaColuna();
+  (itens || []).forEach((x) => {
+    const g = temGrupo ? ((grupoDe && grupoDe(x)) || '—') : null;
+    const abreBloco = g !== grupoAtual || !coluna.length;
+    const custo = 1 + (abreBloco && g ? 1 : 0);
+    if (usadas + custo > linhas && usadas > 0) novaColuna();
+    if (g !== grupoAtual || !coluna.length) {
+      coluna.push({ g, itens: [], k: (g || '') + ':' + folhas.length + ':' + folha.length + ':' + coluna.length });
+      grupoAtual = g; usadas += g ? 1 : 0;
+    }
+    coluna[coluna.length - 1].itens.push(x); usadas += 1;
+  });
+  if (folha.some((c) => c.length)) folhas.push(folha);
+  return folhas.length ? folhas : [[[]]];
+}
+function useGradeQueCabe(ref) {
+  const [medida, setMedida] = React.useState({ colunas: 6, linhas: 12 });
+  React.useLayoutEffect(() => {
+    const medir = () => {
+      const el = ref.current;
+      if (!el || typeof window === 'undefined') return;
+      const cols = (window.getComputedStyle(el).gridTemplateColumns || '').split(' ').filter(Boolean).length || 6;
+      const celular = window.innerWidth <= 768;
+      const rolador = el.closest('.mc-main');
+      const topo = el.getBoundingClientRect().top + (rolador ? rolador.scrollTop : 0);
+      const linhas = celular ? GRADE_POR_FOLHA_CELULAR
+        : Math.max(4, Math.floor((window.innerHeight - topo - GRADE_RESERVA) / GRADE_LINHA));
+      setMedida((m) => (m.colunas === cols && m.linhas === linhas ? m : { colunas: cols, linhas }));
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    return () => window.removeEventListener('resize', medir);
+  }, [ref]);
+  return medida;
+}
+/* A grade em si. `render(item)` desenha a casa (a Ambientação desenha a sua,
+   CartaoDiario); sem ele, as linhas vão para o QuadroDeLinhas com `onAbrir`.
+   `pagina`/`setPagina` vêm de quem lista (a busca volta à folha 1). */
+function GradeQueCabe({ itens = [], grupoDe, render = null, onAbrir, sel = null, wrapRef, className = '',
+  pagina = 1, setPagina = null, lang = 'pt' }) {
+  const proprio = React.useRef(null);
+  const ref = wrapRef || proprio;
+  const { colunas, linhas } = useGradeQueCabe(ref);
+  const folhas = paginasDaGrade(itens, grupoDe, colunas, linhas);
+  const total = folhas.length;
+  const atual = Math.min(Math.max(1, pagina || 1), total);
+  const [paginaLocal, setPaginaLocal] = React.useState(1);
+  const pag = setPagina ? atual : Math.min(paginaLocal, total);
+  const mudar = setPagina || setPaginaLocal;
+  const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || (typeof window !== 'undefined' && window.BestPagination) || null;
   return (
-    <div className={'mn-grupos' + (className ? ' ' + className : '')} ref={wrapRef}>
-      {gruposDosItens(itens, grupoDe).map(({ g, k, itens: doGrupo }) => (
-        <section key={k} className="mn-grupo">
-          {g ? <h3 className="pc-tabela-tit mn-grupo-tit">{g}</h3> : null}
-          <div className="mn-linhas is-coluna" role="list" aria-label={g || undefined}>{doGrupo.map(render)}</div>
-        </section>
-      ))}
-    </div>
+    <>
+      <div className={'mn-grupos mn-grupos--cabe' + (className ? ' ' + className : '')} ref={ref}>
+        {(folhas[pag - 1] || []).map((coluna, ci) => (
+          <div key={ci} className="mn-coluna">
+            {coluna.map(({ g, k, itens: doBloco }) => (
+              <section key={k} className="mn-grupo">
+                {g ? <h3 className="pc-tabela-tit mn-grupo-tit">{g}</h3> : null}
+                {render
+                  ? <div className="mn-linhas is-coluna" role="list" aria-label={g || undefined}>{doBloco.map(render)}</div>
+                  : <QuadroDeLinhas className="is-coluna" rotuloLista={g || undefined} linhas={doBloco} onAbrir={onAbrir} sel={sel} />}
+              </section>
+            ))}
+          </div>
+        ))}
+      </div>
+      {Paginas && total > 1 && <Paginas page={pag} safePage={pag} totalPages={total} setPage={mudar} lang={lang} />}
+    </>
   );
 }
-function QuadroPorGrupo({ linhas = [], grupoDe, onAbrir, sel = null, wrapRef, className = '' }) {
-  return (
-    <div className={'mn-grupos' + (className ? ' ' + className : '')} ref={wrapRef}>
-      {gruposDosItens(linhas, grupoDe).map(({ g, k, itens }) => (
-        <section key={k} className="mn-grupo">
-          {g ? <h3 className="pc-tabela-tit mn-grupo-tit">{g}</h3> : null}
-          <QuadroDeLinhas className="is-coluna" rotuloLista={g || undefined} linhas={itens} onAbrir={onAbrir} sel={sel} />
-        </section>
-      ))}
-    </div>
-  );
-}
+/* Os nomes de antes, para quem já os chama: a mesma grade. */
+function GradeDeGrupos(props) { return <GradeQueCabe {...props} />; }
+function QuadroPorGrupo({ linhas = [], ...resto }) { return <GradeQueCabe itens={linhas} {...resto} />; }
 
 /* A ordem por grupo, para a página fatiar depois: o grupo na ordem dada
    (`ordem`, ex. Básica · Perdida · Ancestral) ou alfabética, e dentro dele a
@@ -121,4 +188,4 @@ function ordenarPorGrupo(lista, grupoDe, ordem = null) {
     .map((o) => o.x);
 }
 
-if (typeof window !== 'undefined') Object.assign(window, { QuadroDeLinhas, QuadroPorGrupo, GradeDeGrupos, gruposDosItens, ordenarPorGrupo });
+if (typeof window !== 'undefined') Object.assign(window, { QuadroDeLinhas, QuadroPorGrupo, GradeDeGrupos, GradeQueCabe, gruposDosItens, ordenarPorGrupo, paginasDaGrade });

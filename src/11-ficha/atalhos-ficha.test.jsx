@@ -322,6 +322,18 @@ describe('a magia aberta direto: só o Evocar, no meio', () => {
     fireEvent.click(rodape('Evocar'));
     expect(cb).toHaveBeenCalledWith('cura', { nivel: 5, alvo: { id: '9', nome: 'Brom Pedraforte' } });
   });
+  /* 03/12/2026, usuário: 'Em magias, a mensagem "Karma insuficiente: custa 1,
+     tem 0." é um tooltip sob o botão "Evocar"'. */
+  it('o karma que falta também sai da janela e trava o Evocar', () => {
+    const cb = vi.fn();
+    render(<Atalhos lang="pt" magias={MAGS} magiaPasso={(k, n) => ({ ...passoFalso(k, n), semAlvo: true, karmaAtual: 0 })}
+      semBotoes direto={{ tipo: 'magia', id: 'cura' }} onMagia={cb} onFecharDireto={() => {}} />);
+    expect(no('.mn-janela-falta')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Karma insuficiente/);
+    expect(rodape('Evocar').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(rodape('Evocar'));
+    expect(cb).not.toHaveBeenCalled();
+  });
   it('a trava de verdade continua escrita', () => {
     render(<Atalhos lang="pt" magias={MAGS} magiaPasso={(k, n) => ({ ...passoFalso(k, n), bloqueio: 'Sem religião' })}
       semBotoes direto={{ tipo: 'magia', id: 'cura' }} onMagia={() => {}} onFecharDireto={() => {}} />);
@@ -374,15 +386,13 @@ describe('habilidade: a janela troca de passo e o rodapé rola', () => {
 
   /* O "+20/−40" saiu (30/10/2026): a rolagem nunca o aplicou. A dificuldade
      é a qualidade mínima do resultado na Tabela de Resolução. */
-  it('são cinco discos de cor, com o nome e o que cada um exige no aria-label', () => {
+  /* A barra do nível da magia (03/12/2026, usuário: "O seletor de dificuldade
+     será igual o seletor de nível de magia"): cinco pontos, de Fácil a Absurdo. */
+  it('são cinco pontos na barra, com o nome de cada dificuldade', () => {
     abrirDetalhe(vi.fn());
-    const discos = todos('.mn-janela-cor');
-    expect(discos).toHaveLength(5);
-    expect(discos.map((d) => d.getAttribute('aria-label'))).toEqual([
-      'Fácil — Exige resultado Fácil ou melhor', 'Médio — Exige resultado Médio ou melhor',
-      'Difícil — Exige resultado Difícil ou melhor', 'Muito difícil — Exige resultado Muito Difícil ou melhor',
-      'Absurdo — Exige resultado Absurdo',
-    ]);
+    const pontos = todos('.dif-barra .nivel-barra-ponto');
+    expect(pontos).toHaveLength(5);
+    expect(pontos.map((d) => d.getAttribute('aria-label'))).toEqual(['Fácil', 'Médio', 'Difícil', 'Muito difícil', 'Absurdo']);
   });
 
   it('sem dificuldade o rodapé não rola, e diz por quê', () => {
@@ -390,7 +400,8 @@ describe('habilidade: a janela troca de passo e o rodapé rola', () => {
     abrirDetalhe(cb);
     expect(rodape('Rolar').disabled).toBe(true);
     expect(modal().textContent).toMatch(/Escolha a dificuldade/);
-    fireEvent.click(todos('.mn-janela-cor')[2]);
+    fireEvent.click(todos('.dif-barra .nivel-barra-ponto')[2]);
+    expect(modal().querySelector('.dif-barra-nome').textContent).toBe('Difícil');
     expect(rodape('Rolar').disabled).toBe(false);
     fireEvent.click(rodape('Rolar'));
     expect(cb).toHaveBeenCalledWith('furtividade', { dificuldade: 'dificil' });

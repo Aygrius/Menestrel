@@ -125,6 +125,9 @@ const CAMPOS_MUNDO = {
     { chave: 'nome', pt: 'Nome', en: 'Name', tipo: 'texto', obrigatorio: true, quarto: true },
     { chave: 'tipo', pt: 'Tipo', en: 'Type', tipo: 'opcoes', quarto: true,
       opcoes: () => Object.entries((typeof GRUPO_TIPOS !== 'undefined' && GRUPO_TIPOS) || _cmw('GRUPO_TIPOS') || {}) },
+    // A profissão do grupo (03/12/2026, usuário): Guerreiro, Ladino, Mago…
+    { chave: 'profissao', pt: 'Profissão', en: 'Profession', tipo: 'opcoes', quarto: true,
+      opcoes: () => Object.entries((typeof GRUPO_PROFISSOES !== 'undefined' && GRUPO_PROFISSOES) || _cmw('GRUPO_PROFISSOES') || {}) },
     { chave: 'titulo', pt: 'Título', en: 'Title', tipo: 'texto', quarto: true },
     { chave: 'imagem', pt: 'Imagem', en: 'Image', tipo: 'imagem', quarto: true },
     /* Os sete tópicos de 15/11/2026, na ordem da janela: Epígrafe, História,

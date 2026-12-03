@@ -740,13 +740,13 @@ const ADMIN_MENU = {
 const SECOES_DA_MESA = {
   master: [
     { id: 'cena',      icone: 'ti-building-castle',         rotulo: R('Cena', 'Scene') },
-    { id: 'batalha',   icone: 'ti-swords',         rotulo: R('Batalha', 'Battle') },
+    { id: 'batalha',   icone: 'ti-sword',          rotulo: R('Batalha', 'Battle') },   // ti-sword (03/12/2026, usuário)
     { id: 'loja_mesa', icone: 'ti-building-store', rotulo: R('Loja', 'Shop') },
     { id: 'jogadores', icone: 'ti-mail',           rotulo: R('Jogadores', 'Players') },
   ],
   player: [
     { id: 'ficha',      icone: 'ti-id',             rotulo: R('Ficha', 'Sheet') },
-    { id: 'inventario', icone: 'ti-briefcase-2',    rotulo: R('Inventário', 'Inventory') },
+    { id: 'inventario', icone: 'ti-treasure-chest', rotulo: R('Inventário', 'Inventory') },   // o baú (03/12/2026, usuário)
     { id: 'loja',       icone: 'ti-building-store', rotulo: R('Loja', 'Shop') },
     { id: 'arena',      icone: 'ti-trophy',         rotulo: R('Arena', 'Arena') },
   ],

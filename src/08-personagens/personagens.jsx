@@ -288,7 +288,13 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
   // Aberto pelo Evoluir: o assistente só com Atributos e Armas (29/11/2026).
   const [evoluindo, setEvoluindo] = useState(false);
   const [convidarPj, setConvidarPj] = useState(null);
-  const [fichaAbertoId, setFichaAbertoId] = useState(null); 
+  /* NASCE COM O PEDIDO (03/12/2026, usuário: "Eu clico em um personagem e abre
+     a ficha de outro"). Vindo de outra seção, o clique no menu pede o PJ e
+     troca de página no mesmo instante: a lista monta já com o token novo, o
+     efeito do pedido (pedidoVisto) o dá por visto, e o efeito "sem ficha
+     aberta, abre o primeiro" abria o primeiro da mesa pelo nome. Começar com
+     o id pedido fecha essa janela. */
+  const [fichaAbertoId, setFichaAbertoId] = useState(() => (isMaster && pjPedidoId != null ? pjPedidoId : null));
   /* BUSCA E + NA LISTA (23/10/2026): "Adicione a barra de pesquisa e botão de
      + na página de personagens." O + do Jogador cria o personagem dele; o do
      Mestre cria e, ao salvar, pergunta a qual jogador da mesa dar a ficha

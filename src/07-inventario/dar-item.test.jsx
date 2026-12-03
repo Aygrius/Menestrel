@@ -27,6 +27,7 @@ import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';
 import '../01-core/select-pill.jsx';
 import '../07-inventario/inventario.jsx';
+import '../09-bestiario/bestiario.jsx';   // a BestPagination da janela Dar item (03/12/2026)
 
 const ESPADA = { slug: 'espada_longa', nome: 'Espada Longa', grupo: 'Armas', ocupa: 1, valor_latao: 8000 };
 const CORDA = { slug: 'corda', nome: 'Corda de Cânhamo', grupo: 'Equipamentos', ocupa: 2, valor_latao: 40 };
@@ -96,7 +97,7 @@ describe('a entrega', () => {
   const escolher = async (nome) => {
     fireEvent.click(await vi.waitFor(() => { const b = botaoDar(); expect(b).toBeTruthy(); return b; }));
     const linha = await vi.waitFor(() => {
-      const l = [...document.querySelectorAll('.dar-item-linha')].find((x) => x.textContent.includes(nome));
+      const l = [...document.querySelectorAll('.dar-item-lista .mn-linha')].find((x) => x.textContent.includes(nome));
       expect(l).toBeTruthy();
       return l;
     });
@@ -145,13 +146,13 @@ describe('a entrega', () => {
     const busca = document.querySelector('.dar-item-busca input');
     fireEvent.change(busca, { target: { value: 'Consumíveis' } });
     await vi.waitFor(() => {
-      const nomes = [...document.querySelectorAll('.dar-item-linha')].map((l) => l.textContent);
+      const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha')].map((l) => l.textContent);
       expect(nomes).toHaveLength(1);
       expect(nomes[0]).toContain('Poção de Cura');
     });
     fireEvent.change(busca, { target: { value: 'cânhamo' } });
     await vi.waitFor(() => {
-      const nomes = [...document.querySelectorAll('.dar-item-linha')].map((l) => l.textContent);
+      const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha')].map((l) => l.textContent);
       expect(nomes).toHaveLength(1);
       expect(nomes[0]).toContain('Corda');
     });
@@ -170,5 +171,23 @@ describe('a entrega', () => {
     }, { timeout: 2000 });
     expect(evento.args.p_texto).toBe('Galadar recebeu 1× Corda de Cânhamo do Mestre.');
     expect(evento.args.p_meta).toMatchObject({ item: 'Corda de Cânhamo', quantidade: 1, acao: 'dar' });
+  });
+});
+
+/* PÁGINAS, SEM ROLAGEM (03/12/2026, usuário: 'No modal "dar item", não vamos
+   usar barra de rolagem, e vamos incluir um menu de navegação de páginas para
+   mostrar todos os itens'). Oito por folha, todos os achados alcançáveis. */
+describe('as páginas da janela Dar item', () => {
+  const CATALOGO = Array.from({ length: 20 }, (_, i) => ({ slug: 'item' + i, nome: 'Item ' + String(i).padStart(2, '0'), grupo: 'Equipamentos' }));
+  it('oito por folha, e a paginação leva aos outros', () => {
+    render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={() => {}} onClose={() => {}} /></div>);
+    const nomes = () => [...document.querySelectorAll('.dar-item-lista .mn-linha-nome')].map((e) => e.textContent);
+    expect(nomes()).toHaveLength(8);
+    expect(document.querySelector('.dar-item-lista').classList.contains('mn-rolagem')).toBe(false);
+    const pag = document.querySelector('.modal-dar-item .best-pag');
+    expect(pag).toBeTruthy();
+    const ultima = [...pag.querySelectorAll('button')].find((b) => b.textContent.trim() === '3');
+    fireEvent.click(ultima);
+    expect(nomes()).toEqual(['Item 16', 'Item 17', 'Item 18', 'Item 19']);
   });
 });

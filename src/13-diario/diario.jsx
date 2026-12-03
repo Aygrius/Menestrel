@@ -839,20 +839,35 @@ function DetalheEntradaModal({
       {conteudo}
     </div>
   );
-  const arte = entrada.imagem_url ? (
-    <div className="diario-det-art"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
-  ) : null;
   /* `titulo` (15/11/2026): em reino, cidade e local a descrição É a História
      ("Fundação · História · Cultura…", usuário) — mesmo texto, outro nome. */
-  const secaoDescricao = (antes, titulo = null) => secao(titulo || (en ? 'Description' : 'Descrição'), (
-    <>
-      {antes}
-      {arte}
-      {entrada.descricao ? paragrafos(entrada.descricao) : (
-        <p className="diario-det-desc diario-det-vazio">{en ? 'No description available.' : 'Nenhuma descrição disponível.'}</p>
-      )}
-    </>
-  ), 'best-secao--descricao');
+  /* A IMAGEM EM METADE DA JANELA (03/12/2026, usuário: "Ao abrir um modal de
+     reino, cidade, etc, a imagem vai ocupar metade da tela, e o texto a outra
+     metade, é padrão"). O desenho da epígrafe das Entidades e dos Grupos
+     (.grp-epigrafe--com-imagem): a pintura parada à esquerda, o texto à
+     direita com o título da aba em cima dele, e só o texto pagina. Sem
+     imagem, o texto ocupa a largura como antes. */
+  const secaoDescricao = (antes, titulo = null) => {
+    const nomeDaAba = titulo || (en ? 'Description' : 'Descrição');
+    const texto = entrada.descricao ? paragrafos(entrada.descricao) : (
+      <p className="diario-det-desc diario-det-vazio">{en ? 'No description available.' : 'Nenhuma descrição disponível.'}</p>
+    );
+    return secao(nomeDaAba, entrada.imagem_url ? (
+      <div className="grp-epigrafe grp-epigrafe--com-imagem">
+        <div className="grp-epigrafe-arte"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
+        <div className="grp-epigrafe-texto">
+          <h4 className="best-secao-titulo ent-titulo-na-coluna">{nomeDaAba}</h4>
+          {antes}
+          {texto}
+        </div>
+      </div>
+    ) : (
+      <>
+        {antes}
+        {texto}
+      </>
+    ), 'best-secao--descricao');
+  };
   const secaoCaracteristicas = (linhas) => (Lista && Linha && linhas.length > 0 ? (
     <Lista titulo={en ? 'Traits' : 'Características'} colunas={2}>
       {linhas.map(([k, v], i) => <Linha key={i} rotulo={k} valor={v} />)}
@@ -2200,7 +2215,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
   const grupoDoCartao = tipoAba === 'criatura' ? (c) => c.tipo || null
     : tipoAba === 'memoria' ? (m) => (m.vinculo_tipo ? rotuloTipoMemoria(m.vinculo_tipo, lang) : (en ? 'Unlinked' : 'Sem vínculo'))
     : (e) => grupoDaEntradaLore(e, lang, tipoAba === 'lugar');
-  const cartoes = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(linhas, grupoDoCartao).slice((paginaCartoes - 1) * POR_PAGINA_CARTOES, paginaCartoes * POR_PAGINA_CARTOES);
+  const cartoes = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(linhas, grupoDoCartao);   // a folha é da grade (GradeQueCabe), quantos couberem
   const naColecao = (e) => importados.has(`${e.tipo}:${String(e.slug || e.id)}`);
   const abrirCriatura = async (c) => {
     const { data } = await supabaseClient.from('criaturas').select('*').eq('id', c.id).maybeSingle();
@@ -2264,8 +2279,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     <div className="best-empty diario-empty-lg">{textoVazio}</div>
   ) : (
     <>
-      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe })}
-      <BestPagination page={page} safePage={paginaCartoes} totalPages={totalCartoes} setPage={setPage} lang={lang} />
+      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
     </>
   );
   const janelas = (
@@ -2341,8 +2355,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
         <div className="best-empty diario-empty-lg">{textoVazio}</div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe })}
-          <BestPagination page={page} safePage={paginaCartoes} totalPages={totalCartoes} setPage={setPage} lang={lang} />
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
         </>
       )}
       {viewingLore && (
@@ -3383,7 +3396,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   const safePage = Math.min(page, totalPages);
   // Uma coluna por grupo (03/12/2026): grupoDaEntradaLore.
   const grupoDaLinha = (e) => (tipoAba === 'criatura' ? (e.tipo_criatura || null) : grupoDaEntradaLore(e, lang));
-  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, grupoDaLinha).slice((safePage - 1) * porPagina, safePage * porPagina);
+  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, grupoDaLinha);   // a folha é da grade (GradeQueCabe), quantos couberem
 
   /* As colunas da tabela viraram as linhas do cartão em 23/10/2026 — ver
      linhasDoCartao. COLUNAS_LORE continua sendo a fonte dos valores. */
@@ -3542,8 +3555,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
         </div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe })}
-          <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe, pagina: page, setPagina: setPage, lang })}
         </>
       )}
 

@@ -100,7 +100,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
-  const pagina = lista.slice((safePage - 1) * POR_PAGINA, safePage * POR_PAGINA);
+  const pagina = lista;   // a folha é da grade (GradeQueCabe), quantos couberem
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _grp('BestPagination');
   /* O monograma do cartão: "Colégio Alquímico" daria seis "C" seguidos; vale
      a primeira letra do nome próprio, depois de "Colégio", "do", "das". */
@@ -138,7 +138,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
           (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
           {
             /* Sem grupo natural (03/12/2026): a página reparte em 6 colunas. */
-            grupoDe: () => null,
+            grupoDe: () => null, pagina: page, setPagina: setPage, lang,
             linhas: pagina.map((g) => {
               const sabe = !conhece || conhece(g);
               return { chave: g.slug, nome: g.nome, apagada: !sabe,
@@ -149,7 +149,6 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
               if (g1 && (!conhece || conhece(g1))) setAberto(slug);
             },
           })}
-        {Paginas && <Paginas page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} lang={lang} />}
         </>
       )}
 
