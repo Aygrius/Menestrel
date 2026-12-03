@@ -198,3 +198,34 @@ update public.personagens p
    set inventario = public._menestrel_guardar_soltos(p.inventario, null)
  where jsonb_typeof(p.inventario->'itens') = 'array'
    and public._menestrel_guardar_soltos(p.inventario, null) is distinct from p.inventario;
+
+-- ============================================================
+-- REVISÃO (mesmo dia, 03/12/2026) — já aplicada
+-- ============================================================
+-- Usuário: "Agora que definimos a casa dos itens equipáveis, os únicos itens
+-- que podem ficar soltos no inventário são os animais e as propriedades" —
+-- e, respondendo: os transportes também. Os RECIPIENTES deixam de ser
+-- exceção: a mochila tirada vai para outro recipiente; baú, arca e tonel vão
+-- para dentro de um transporte ou propriedade. Mudanças:
+--   · _menestrel_item_isento(grupo): Animais, Transportes, Propriedades;
+--   · na busca, transportes e propriedades por ÚLTIMO (antes ficavam fora);
+--   · um recipiente nunca vai para dentro de si mesmo nem do que carrega
+--     (sobe a cadeia de containerId);
+--   · o gatilho usa a mesma isenção.
+-- O texto completo das funções está no banco (pg_get_functiondef); a versão
+-- abaixo é a aplicada.
+
+create or replace function public._menestrel_item_isento(p_grupo text)
+returns boolean
+language sql immutable set search_path = ''
+as $$
+  select coalesce(p_grupo, '') in ('Animais', 'Transportes', 'Propriedades');
+$$;
+
+-- _menestrel_guardar_soltos e _menestrel_inventario_guardar_soltos: as versões
+-- de cima, com (1) `not public._menestrel_item_isento(cat.grupo)` no lugar de
+-- `not (armazena > 0) and grupo not in (...)`; (2) a ordem da busca
+-- `order by longe, no_corpo desc, ord`, onde longe = o recipiente é Transporte
+-- ou Propriedade; (3) o teste de ciclo antes de aceitar o recipiente:
+--   sobe := c->>'containerId'; enquanto houver, se sobe = it->>'instanceId'
+--   o candidato está dentro do item — pula.

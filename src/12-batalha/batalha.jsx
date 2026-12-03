@@ -10852,8 +10852,17 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
        (ou outra tela aberta na batalha) trazia o pedido de novo. Agora a
        trava está nos DADOS: se quem invocou já tem, nesta rodada, um invocado
        desta mesma magia (ou deste mesmo pedido), o pedido é só descartado. */
+    /* DOIS ENVIADOS (03/12/2026, usuário: "ao usar Apelo em combate, aparece
+       dois enviados"). A mesma evocação era resolvida duas vezes (o log da
+       batalha 140 tem as duas linhas "lançou Apelo" a 6 ms uma da outra), e
+       cada resolução gera um pedido com id sorteado. Quando a segunda chegava
+       DEPOIS da virada, a rodada já era outra e a trava (só a mesma rodada)
+       deixava passar. Agora conta a rodada atual e a anterior, enquanto o
+       invocado estiver em campo: um segundo Apelo de verdade nesse intervalo
+       não existe (a evocação leva rodadas e custa karma). */
     const jaVeio = participantes.some((p) => p && p.invocado_por === conj.inst_id
-      && (p.invocacao_id === pend.id || (p.invocacao_magia === pend.magia_key && p.invocacao_rodada === rodada)));
+      && (p.invocacao_id === pend.id || (p.invocacao_magia === pend.magia_key
+        && Number(p.invocacao_rodada) >= Number(rodada) - 1 && p.status !== 'morto' && p.status !== 'removido')));
     if (jaVeio) { concluirInvocacao(conj.inst_id, pend, [], null, true); return undefined; }
     if (pend.escolha) { setEscolhaInvocacao({ conjInstId: conj.inst_id, pend }); return undefined; }
     /* A APROVAÇÃO DO MESTRE (30/11/2026, usuário: "Evocações que chamam outro

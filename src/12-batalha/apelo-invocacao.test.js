@@ -142,3 +142,15 @@ describe('o animal convocado e as criaturas que chegam depois', () => {
     expect(M.idsDeCriaturaQueFaltam(parts, cat)).toEqual([11, 13]);
   });
 });
+
+/* "Ao usar Apelo em combate, aparece dois enviados" (usuário, 03/12/2026). A
+   mesma evocação resolvida duas vezes, a segunda depois da virada: a trava
+   olha a rodada atual e a anterior, enquanto o invocado estiver em campo. */
+describe('um Apelo, um enviado — mesmo depois da virada', () => {
+  it('a trava aceita a rodada anterior e ignora o invocado que já caiu', () => {
+    const { readFileSync } = require('node:fs');
+    const { resolve } = require('node:path');
+    const fonte = readFileSync(resolve(__dirname, 'batalha.jsx'), 'utf8');
+    expect(fonte).toMatch(/Number\(p\.invocacao_rodada\) >= Number\(rodada\) - 1 && p\.status !== 'morto'/);
+  });
+});
