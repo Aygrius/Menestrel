@@ -357,7 +357,9 @@ describe('itens: ícone na tabela e efeitos na janela', () => {
        rótulo e número (28/10/2026) — ver item-modal-icones.test.jsx. */
     /* E desde 30/10/2026, dito na frase das Características ("Este item
        protege 30 de frio, mas causa 1 de má fama.", usuário). */
-    expect(det.querySelector('.best-frase-item').textContent).toMatch(/aumenta 1 de energia física/);
+    // Em Características desde 03/12/2026 (usuário): "Energia Física +1".
+    expect(det.textContent).not.toMatch(/Este item/);
+    expect(det.textContent).toMatch(/Energia Física\s*\+1/);
     expect(det.querySelector('.best-secao--efeito')).toBeNull();
   });
 });

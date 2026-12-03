@@ -174,7 +174,9 @@ describe('usar item: direto no rodapé', () => {
        divisão positivo/negativo à mostra. A poção recupera 10 de EF. */
     /* Desde 30/10/2026 o efeito é dito na frase das Características ("Este
        item protege 30 de frio, mas causa 1 de má fama.", usuário). */
-    expect(document.querySelector('.best-frase-item').textContent).toMatch(/Este item aumenta 10 de energia física\./);
+    // Linha própria em Características desde 03/12/2026 (usuário): "Energia Física +10".
+    expect(document.body.textContent).not.toMatch(/Este item/);
+    expect(document.body.textContent).toMatch(/Energia Física\s*\+10/);
   });
 
   it('Usar no rodapé já vem ativo: um clique usa e fecha', () => {

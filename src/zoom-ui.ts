@@ -39,7 +39,20 @@ let fator = 1
 /** O fator de agora (1 fora dos monitores muito grandes). */
 export function zoomDaUi(): number { return fator }
 
+/* DESLIGADA POR PADRÃO (03/12/2026, usuário: "Na tela maior, o sistema fica
+   piscando, os cards da ficha, etc. Some e depois volta, depois some
+   novamente"). Não se reproduziu sem placa de vídeo (prévias a 2560 × 1440 e
+   3840 × 2050, nenhuma troca de zoom nem mudança no DOM em 4 s) — a suspeita
+   é a placa sofrendo com a página inteira ampliada (camadas e desfoques
+   grandes). Até descobrir, a ampliação só liga com o interruptor:
+     localStorage.setItem('menestrel.zoomUi', '1')   e recarregar
+   Sem ele, o fator é 1 e nada muda. */
+function ligadaPeloUsuario(): boolean {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem('menestrel.zoomUi') === '1' } catch { return false }
+}
+
 function calcular(largura: number, altura: number): number {
+  if (!ligadaPeloUsuario()) return 1
   if (largura < MIN_L || altura < MIN_A) return 1
   const z = Math.min(largura / BASE_L, altura / BASE_A)
   // Degraus de 5%: o redimensionar da janela não fica tremendo a cada pixel.
@@ -62,9 +75,17 @@ function instalar() {
   const telaL = () => (orig.innerWidth && orig.innerWidth.get ? orig.innerWidth.get.call(window) : 0) as number
   const telaA = () => (orig.innerHeight && orig.innerHeight.get ? orig.innerHeight.get.call(window) : 0) as number
 
+  /* SEM PISCAR (03/12/2026, usuário: "Na tela maior, o sistema fica piscando,
+     os cards da ficha, etc. Some e depois volta"). Ampliar faz a barra de
+     rolagem aparecer ou sumir; ela muda a medida da janela em ~17px, e a conta
+     pulava de degrau (1,30 ↔ 1,35) — a ampliação nova mexia na barra de
+     novo, e o ciclo não parava. Agora a ampliação só muda quando a diferença
+     passa de 0,1 (ou liga/desliga), e o redimensionar espera a janela parar. */
   const aplicar = () => {
-    const z = calcular(telaL(), telaA())
-    if (z === fator && document.documentElement.style.getPropertyValue('--uz')) return
+    const novo = calcular(telaL(), telaA())
+    const ligado = !!document.documentElement.style.getPropertyValue('--uz')
+    const z = (ligado && novo !== 1 && fator !== 1 && Math.abs(novo - fator) < 0.1) ? fator : novo
+    if (z === fator && ligado) return
     fator = z
     const raiz = document.documentElement
     if (z === 1) {
@@ -117,7 +138,11 @@ function instalar() {
   }
 
   aplicar()
-  window.addEventListener('resize', aplicar)
+  let espera: ReturnType<typeof setTimeout> | null = null
+  window.addEventListener('resize', () => {
+    if (espera) clearTimeout(espera)
+    espera = setTimeout(() => { espera = null; aplicar() }, 250)
+  })
   w.zoomDaUi = zoomDaUi
 }
 

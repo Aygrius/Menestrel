@@ -510,6 +510,11 @@ function ehVestimenta(cat) {
      `slot_arreio`: peça que tem casa no bicho não tem casa no dono. */
   if (String(cat.slot_arreio || '').trim()) return false;
   if ((cat.grupo || '').toLowerCase().includes('vestiment')) return true;
+  /* A MOCHILA SE EQUIPA (03/12/2026, usuário: "Permita equipar a mochila,
+     assim como podemos equipar algibeira"): a peça da região alforje é
+     vestível qualquer que seja o grupo — a mochila segue em Recipientes
+     (scripts/sql/mochila-equipavel-2026-12-03.sql). */
+  if (String(cat.slot_equip || '').trim() === 'alforje') return true;
   // categoria_equip de joias/acessorios vestíveis (valores reais do banco)
   const ce = (cat.categoria_equip || '').toLowerCase();
   return ce === 'brinco' || ce === 'colar' || ce === 'orelha' || ce === 'pescoco'
@@ -2368,12 +2373,24 @@ function MoedaPills({ moedas, latao, lang, mostrarGratis, mostrarZeros, mudo, ta
 /* A CARGA NO RODAPÉ (23/10/2026): "A barra de carga deve ocupar a página
    toda, e ficar no rodapé igual a experiência na ficha do personagem." O
    rótulo à esquerda, a barra de ponta a ponta e o número à direita. */
+/* A SITUAÇÃO DA CARGA NO BALÃO DA BARRA (03/12/2026, usuário: "o tooltip vai
+   mostrar apenas a situação atual"): a faixa do peso carregado e o que ela tira. */
+function useBalaoDaCarga(peso, en) {
+  const [tip, abrirTip, fecharTip] = usePortalTooltip(60);
+  const abrir = (e) => {
+    const s = typeof window.situacaoDaCarga === 'function' ? window.situacaoDaCarga(peso, en) : null;
+    if (s) abrirTip(e, { title: s.titulo, desc: s.efeito });
+  };
+  return { tip, fecharTip, props: { onMouseEnter: abrir, onMouseLeave: fecharTip, onFocus: abrir, onBlur: fecharTip, tabIndex: 0 } };
+}
 function BauCargaRodape({ carga, lang }) {
   const en = lang === 'en';
   const pct = Math.max(0, Math.min(100, carga.pct || 0));
   const nivel = nivelDaCarga(carga);
+  const balao = useBalaoDaCarga(carga.peso || 0, en);
   return (
-    <div className="bau-carga-rodape">
+    <div className="bau-carga-rodape" {...balao.props}>
+      <PortalTooltip tip={balao.tip} onEnter={() => {}} onLeave={balao.fecharTip} />
       <span className="bau-carga-rot">{en ? 'Load' : 'Carga'}</span>
       <span className="bau-carga-barra" role="meter" aria-label={en ? 'Load' : 'Carga'}
         aria-valuemin={0} aria-valuemax={Math.round(carga.capacidade)} aria-valuenow={Math.round(carga.peso)} data-nivel={nivel}>
@@ -2392,7 +2409,8 @@ function BauCargaRodape({ carga, lang }) {
 function nivelDaCarga(carga) {
   if (!carga) return 'leve';
   if (carga.over) return 'over';
-  return typeof window.faixaDeCarga === 'function' ? window.faixaDeCarga(carga.pct).id : (carga.pct > 75 ? 'pesado' : 'leve');
+  // A faixa pelo PESO carregado (03/12/2026, usuário: "é peso mesmo").
+  return typeof window.faixaDeCarga === 'function' ? window.faixaDeCarga(carga.peso).id : 'leve';
 }
 
 /* A FAIXA DA CARGA (07/11/2026): o nome dela ao lado da barra — Carregado,
@@ -2400,7 +2418,7 @@ function nivelDaCarga(carga) {
    Leve não diz nada: não há o que custar. */
 function FaixaDaCarga({ carga, en }) {
   if (!carga || typeof window.faixaDeCarga !== 'function' || typeof window.textoFaixaDeCarga !== 'function') return null;
-  const t = window.textoFaixaDeCarga(window.faixaDeCarga(carga.pct), en);
+  const t = window.textoFaixaDeCarga(window.faixaDeCarga(carga.peso), en);
   if (!t) return null;
   /* O custo no balão do sistema (PortalTooltip), não no title do navegador. */
   return <FaixaDaCargaComBalao t={t} />;
@@ -2425,13 +2443,15 @@ function PesoNoRodape({ carga, lang }) {
   const en = lang === 'en';
   const pct = Math.max(0, Math.min(100, carga.pct || 0));
   const nivel = nivelDaCarga(carga);
+  const balao = useBalaoDaCarga(carga.peso || 0, en);
   return (
     <>
+      <PortalTooltip tip={balao.tip} onEnter={() => {}} onLeave={balao.fecharTip} />
       <span className="fp3-rodape-rot">
         <i className="ti ti-weight" aria-hidden="true" />
         <span className="fp3-rodape-rot-txt">{en ? 'Weight' : 'Peso'}</span>
       </span>
-      <div className="fp-bars">
+      <div className="fp-bars" {...balao.props}>
         <div className="fp-bar-row">
           <div className="fp-bar-pill" data-nivel={nivel} role="meter" aria-label={en ? 'Weight' : 'Peso'}
             aria-valuemin={0} aria-valuemax={Math.round(carga.capacidade)} aria-valuenow={Math.round(carga.peso)}

@@ -119,26 +119,30 @@ describe('tomDoStatus', () => {
 
 /* "Este item protege 30 de frio, mas causa 1 de má fama." (usuário,
    30/10/2026) — a frase dos efeitos fecha o parágrafo. */
-describe('efeitos e proteções na frase', () => {
+/* SEM A FRASE DOS EFEITOS (03/12/2026, usuário: 'Remova o texto "Este item
+   reduz 20 de fome, mas causa 5 de doença." e mostre isso em
+   características'): cada efeito e proteção é uma célula de numerosDoItem. */
+describe('efeitos e proteções em Características', () => {
   const CAPA = { slug: 'capa', nome: 'Capa', grupo: 'Vestimentas', resistencia: 1, ocupa: 1,
     valor_latao: 20, efeito_positivo: 'Protege 30 de Frio', efeito_negativo: 'Aumenta 1 de Má Fama' };
+  const celulas = (it) => Object.fromEntries(window.numerosDoItem(it, 'pt').map((c) => [c.rotulo, c]));
 
-  it('protege, mas causa — como o usuário escreveu', () => {
-    expect(frase(CAPA).textContent).toMatch(/Este item protege 30 de frio, mas causa 1 de má fama\.$/);
+  it('a frase não diz mais "Este item…"', () => {
+    expect(frase(CAPA).textContent).not.toMatch(/Este item/);
   });
 
-  it('frio e má fama em roxo', () => {
-    const c = frase(CAPA);
-    const tom = (txt) => [...c.querySelectorAll('.st-tom')].find((s) => s.textContent === txt).className;
-    expect(tom('30 de frio')).toMatch(/st-tom--roxo/);
-    expect(tom('1 de má fama')).toMatch(/st-tom--roxo/);
+  it('protege e causa viram linhas, na cor do status', () => {
+    const c = celulas(CAPA);
+    expect(c['Protege frio'].valor).toBe('30');
+    expect(c['Má Fama'].valor).toBe('+1');
+    expect(c['Má Fama'].tom).toBe('roxo');
   });
 
-  it('o que só ajuda não tem "mas"', () => {
+  it('o que baixa a barra leva o sinal de menos', () => {
     // A água do catálogo, com o texto gravado no banco.
-    const t = frase({ slug: 'agua', nome: 'Água', efeito_positivo: 'Reduz 35 de Sede, 1 de Vício e 5 de Calor.' }).textContent;
-    expect(t).toMatch(/Este item reduz 35 de sede, 1 de vício e 5 de calor\./);
-    expect(t).not.toMatch(/mas/);
+    const c = celulas({ slug: 'agua', nome: 'Água', efeito_positivo: 'Reduz 35 de Sede, 1 de Vício e 5 de Calor.' });
+    expect(c['Sede'].valor).toBe('−35');
+    expect(c['Vício'].valor).toBe('−1');
   });
 
   // A proteção Pesado saiu em 30/10/2026: o que sobrar escrito não vira frase.

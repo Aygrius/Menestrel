@@ -720,14 +720,22 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
   const _protFn = (typeof protecoesVestidas === 'function' && protecoesVestidas)
     || (typeof window !== 'undefined' && window.protecoesVestidas) || null;
   let pesadoPct = 0;
+  let pesoCarregado = 0;
   if (catalogoBySlug && _itens && _cargaFn) {
-    try { pesadoPct = Math.max(0, Number(_cargaFn(_itens, catalogoBySlug, atributosBase.forca, atributosBase.fisico).pct) || 0); }
-    catch (_) { pesadoPct = 0; }
+    try {
+      const _c = _cargaFn(_itens, catalogoBySlug, atributosBase.forca, atributosBase.fisico);
+      pesadoPct = Math.max(0, Number(_c.pct) || 0);
+      pesoCarregado = Math.max(0, Number(_c.peso) || 0);
+    } catch (_) { pesadoPct = 0; pesoCarregado = 0; }
   }
   /* A FAIXA DE CARGA (07/11/2026) decide o que o peso tira — ver
      FAIXAS_DE_CARGA. A barra Pesado continua 0..100 (barrasDeCondicao trava);
      a faixa lê o percentual cru, que pode passar de 100 em dado antigo. */
-  const faixaCarga = faixaDeCarga(pesadoPct);
+  /* PELO PESO, NÃO PELA PORCENTAGEM (03/12/2026, usuário: "O carregado não é
+     porcentagem, é peso mesmo. Porque um personagem pode ter 500 mochilas e
+     nunca ficar de fato carregado"). A faixa lê o peso que ele leva; a
+     porcentagem segue só para o limite de 100% (cargaEstourouCom). */
+  const faixaCarga = faixaDeCarga(pesoCarregado);
   const protecoes = (catalogoBySlug && _itens && _protFn) ? _protFn(_itens, catalogoBySlug) : {};
   /* Os bônus com prazo que ainda valem na data da mesa. Sem a fase carregada
      (ou sem estado), é tudo zero e nada muda. */
@@ -926,7 +934,7 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
       // No limite da carga (91%+), sem ação extra (07/11/2026).
       pontosAcaoDobrados: velocidadeComCarga(velocFinal + _temp.vb, faixaCarga) >= 30 && !faixaCarga.semAcaoExtra,
       // A carga e a faixa dela, para quem mostra e para a batalha.
-      carga: { pct: pesadoPct, faixa: faixaCarga.id, semAcaoExtra: !!faixaCarga.semAcaoExtra },
+      carga: { pct: pesadoPct, peso: pesoCarregado, faixa: faixaCarga.id, semAcaoExtra: !!faixaCarga.semAcaoExtra },
     },
   };
 }
@@ -1813,35 +1821,48 @@ function totalHabilidadeComCondicoes(habKey, habilidadesObj, atributos, bonusObj
 
    A Agilidade segue em −2 no limite: as faixas acumulam, e nenhuma alivia o
    que a anterior já cobrava. */
+/* A REGRA NOVA (03/12/2026; as faixas são PESO carregado, não porcentagem —
+   ver calcularFicha. Usuário: "Entre 0 e 25 carregado = Nenhuma
+   penalidade. Entre 26 e 50 carregado = -10 velocidade e -5 defesa. Entre 51
+   e 75 carregado = -13 velocidade e -7 defesa. Acima de 76 = -15 velocidade e
+   -10 defesa"; respondendo: a velocidade em PONTOS, e os extras — Agilidade
+   −2, fome/sede/sono mais rápidos, sem ação extra — saem). As chaves
+   agilidade/consumoPct/semAcaoExtra ficam em zero para quem ainda as lê. */
 const FAIXAS_DE_CARGA = [
-  { id: 'leve',      ate: 50,       vbPct: 0,  defesa: 0, agilidade: 0, consumoPct: 0,  semAcaoExtra: false },
-  { id: 'carregado', ate: 75,       vbPct: 25, defesa: 1, agilidade: 0, consumoPct: 0,  semAcaoExtra: false },
-  { id: 'pesado',    ate: 90,       vbPct: 50, defesa: 2, agilidade: 2, consumoPct: 25, semAcaoExtra: false },
-  { id: 'no_limite', ate: Infinity, vbPct: 75, defesa: 4, agilidade: 2, consumoPct: 50, semAcaoExtra: true },
+  { id: 'leve',      de: 0,  ate: 25,       vb: 0,  defesa: 0,  agilidade: 0, consumoPct: 0, semAcaoExtra: false },
+  { id: 'carregado', de: 26, ate: 50,       vb: 10, defesa: 5,  agilidade: 0, consumoPct: 0, semAcaoExtra: false },
+  { id: 'pesado',    de: 51, ate: 75,       vb: 13, defesa: 7,  agilidade: 0, consumoPct: 0, semAcaoExtra: false },
+  { id: 'no_limite', de: 76, ate: Infinity, vb: 15, defesa: 10, agilidade: 0, consumoPct: 0, semAcaoExtra: false },
 ];
 function faixaDeCarga(pct) {
   const p = Number(pct);
   const v = Number.isFinite(p) ? p : 0;
   return FAIXAS_DE_CARGA.find((f) => v <= f.ate) || FAIXAS_DE_CARGA[FAIXAS_DE_CARGA.length - 1];
 }
+// Em pontos desde 03/12/2026 (usuário): −10, −13, −15.
 function velocidadeComCarga(velocidade, faixa) {
   const v = Number(velocidade) || 0;
-  const pct = (faixa && faixa.vbPct) || 0;
-  return pct ? Math.max(0, Math.floor(v * (100 - pct) / 100)) : v;
+  const menos = (faixa && faixa.vb) || 0;
+  return menos ? Math.max(0, v - menos) : v;
 }
 /* O nome e o efeito da faixa, para a barra de peso dizer o que custa. */
 function textoFaixaDeCarga(faixa, en) {
   if (!faixa || faixa.id === 'leve') return null;
   const nome = { carregado: en ? 'Burdened' : 'Carregado', pesado: en ? 'Heavy' : 'Pesado',
     no_limite: en ? 'At the limit' : 'No limite' }[faixa.id];
-  const partes = [
-    (en ? 'Speed −' : 'Velocidade −') + faixa.vbPct + '%',
-    (en ? 'Defense −' : 'Defesa −') + faixa.defesa,
-    faixa.agilidade ? (en ? 'Agility skills −' : 'Habilidades de Agilidade −') + faixa.agilidade : null,
-    faixa.consumoPct ? (en ? 'hunger, thirst and sleep +' : 'fome, sede e sono +') + faixa.consumoPct + '%' : null,
-    faixa.semAcaoExtra ? (en ? 'no extra action in combat' : 'sem ação extra em combate') : null,
-  ].filter(Boolean);
-  return { nome, efeito: partes.join(' · ') };
+  return { nome, efeito: efeitoDaFaixaDeCarga(faixa, en) };
+}
+function efeitoDaFaixaDeCarga(faixa, en) {
+  if (!faixa || (!faixa.vb && !faixa.defesa)) return en ? 'No penalty' : 'Nenhuma penalidade';
+  return en ? `−${faixa.vb} speed and −${faixa.defesa} defense` : `−${faixa.vb} velocidade e −${faixa.defesa} defesa`;
+}
+/* O BALÃO DA BARRA DE PESO (03/12/2026, usuário: "Mostre isso como tooltip na
+   barra de peso" e, corrigindo, "o tooltip vai mostrar apenas a situação
+   atual"): a faixa em que o PESO carregado está e o que ela tira. */
+function situacaoDaCarga(peso, en) {
+  const f = faixaDeCarga(peso);
+  const faixa = f.ate === Infinity ? (en ? `${f.de} or more` : `${f.de} ou mais`) : `${f.de}–${f.ate}`;
+  return { titulo: (en ? 'Load ' : 'Peso ') + faixa, efeito: efeitoDaFaixaDeCarga(f, en) };
 }
 /* A mudança de `antes` para `depois` FAZ ENTRAR algo (mais unidades de
    algum item)? Mexer no que já se tem (desequipar, tirar da bolsa) e largar
@@ -2059,7 +2080,7 @@ Object.assign(window, {
   calcularFicha, tituloDoPersonagem, pontosHabilidadesTotal, gastoHabilidades,
   qtdHabilidades, limiteQtdHabilidades, nivelHabilidade, totalHabilidade,
   calcBonusHabilidadesRacaReino,
-  FAIXAS_DE_CARGA, faixaDeCarga, velocidadeComCarga, textoFaixaDeCarga, entrouItem, cargaEstourouCom, textoCargaMaxima,
+  FAIXAS_DE_CARGA, faixaDeCarga, velocidadeComCarga, textoFaixaDeCarga, situacaoDaCarga, efeitoDaFaixaDeCarga, entrouItem, cargaEstourouCom, textoCargaMaxima,
   faixaCondicao, proporcaoCondicao, deltasPocosPorCondicoes, degrauCondicao, barrasDeCondicao, CONDICOES_MALEFICIO,
   modificadorGrupoPorCondicoes, totalHabilidadeComCondicoes,
   MAGIAS_BASE_POR_PROFISSAO, pontosMagiasPorEstagio, pontosMagiasTotal, gastoMagias,

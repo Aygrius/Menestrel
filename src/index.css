@@ -23296,3 +23296,22 @@ html, body,
 }
 /* As casas não crescem por degrau aqui: acima de 2200 × 1200 a interface
    inteira é ampliada (src/zoom-ui.ts), e elas crescem junto. */
+
+/* O balão da barra de peso (03/12/2026): a barra recebe o foco do teclado. */
+#root .menestrel-ui :is(.bau-carga-rodape, .fp-bars):focus-visible { outline: 1px solid var(--vivo); outline-offset: 2px; border-radius: 6px; }
+
+/* ══ A LOGO DO CARREGAMENTO NO CENTRO DA TELA (03/12/2026) ═══════════════════
+   Usuário: "Aumente a logo na animação de carregamento e centralize exatamente
+   no centro da tela." O carregamento de página (não o compacto das janelas)
+   sai do fluxo da página: preso à tela inteira, a logo de 280px (era 200) no
+   centro exato — o texto fica logo abaixo, fora da conta do centro. Não
+   segura o clique: a barra de cima segue usável enquanto carrega. A tela de
+   abertura (index.html) cresceu junto. */
+#root .menestrel-ui .mn-carregando:not(.mn-carregando--compacto) {
+  position: fixed; inset: 0; z-index: 90; min-height: 0; padding: 0; gap: 0;
+  display: grid; place-items: center; pointer-events: none;
+}
+#root .menestrel-ui .mn-carregando:not(.mn-carregando--compacto) .mn-carregando-selo { width: 280px; height: 280px; }
+#root .menestrel-ui .mn-carregando:not(.mn-carregando--compacto) .mn-carregando-txt {
+  position: absolute; top: calc(50% + 140px + 18px); left: 0; right: 0; margin: 0; text-align: center;
+}

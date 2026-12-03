@@ -268,7 +268,8 @@ const BASES_ITEM = [
   { slug: 'bau', nome: 'Baú', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'barril', nome: 'Barril', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'jarra', nome: 'Jarra', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
-  { slug: 'mochila', nome: 'Mochila', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
+  // Equipável na região alforje desde 03/12/2026 (usuário), como a algibeira.
+  { slug: 'mochila', nome: 'Mochila', familia: 'Recipiente', grupos: ['Recipientes'], slots: ['alforje'], onde: BASE_ITEM },
   { slug: 'saco', nome: 'Saco', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'bolsa', nome: 'Bolsa', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'cantil', nome: 'Cantil', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },

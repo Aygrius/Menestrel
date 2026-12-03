@@ -22,44 +22,43 @@ import '../07-inventario/inventario.jsx';
 let W;
 beforeAll(() => { W = window; });
 
-describe('as faixas', () => {
-  it('cada porcentagem cai na faixa aprovada', () => {
-    expect([0, 50, 51, 75, 76, 90, 91, 100, 130].map((p) => W.faixaDeCarga(p).id))
+/* A REGRA NOVA (03/12/2026, usuário: "Entre 0 e 25 carregado = Nenhuma
+   penalidade. Entre 26 e 50 = -10 velocidade e -5 defesa. Entre 51 e 75 = -13
+   velocidade e -7 defesa. Acima de 76 = -15 velocidade e -10 defesa";
+   respondendo: velocidade em pontos, e os extras saem). */
+describe('as faixas (peso carregado)', () => {
+  it('cada peso cai na faixa da regra', () => {
+    expect([0, 25, 26, 50, 51, 75, 76, 100, 130].map((p) => W.faixaDeCarga(p).id))
       .toEqual(['leve', 'leve', 'carregado', 'carregado', 'pesado', 'pesado', 'no_limite', 'no_limite', 'no_limite']);
   });
 
-  it('a Velocidade cai em porcentagem, arredondando para baixo', () => {
-    expect(W.velocidadeComCarga(20, W.faixaDeCarga(40))).toBe(20);
-    expect(W.velocidadeComCarga(20, W.faixaDeCarga(60))).toBe(15);
-    expect(W.velocidadeComCarga(21, W.faixaDeCarga(80))).toBe(10);
-    expect(W.velocidadeComCarga(20, W.faixaDeCarga(95))).toBe(5);
+  it('a Velocidade cai em pontos, nunca abaixo de zero', () => {
+    expect(W.velocidadeComCarga(20, W.faixaDeCarga(20))).toBe(20);
+    expect(W.velocidadeComCarga(20, W.faixaDeCarga(40))).toBe(10);
+    expect(W.velocidadeComCarga(20, W.faixaDeCarga(60))).toBe(7);
+    expect(W.velocidadeComCarga(20, W.faixaDeCarga(90))).toBe(5);
+    expect(W.velocidadeComCarga(12, W.faixaDeCarga(90))).toBe(0);
   });
 
-  it('defesa, Agilidade, consumo e ação extra por faixa', () => {
+  it('a defesa por faixa; os extras saíram', () => {
     const f = (p) => W.faixaDeCarga(p);
-    expect([f(60).defesa, f(80).defesa, f(95).defesa]).toEqual([1, 2, 4]);
-    expect([f(60).agilidade, f(80).agilidade, f(95).agilidade]).toEqual([0, 2, 2]);
-    expect([f(60).consumoPct, f(80).consumoPct, f(95).consumoPct]).toEqual([0, 25, 50]);
-    expect([f(80).semAcaoExtra, f(95).semAcaoExtra]).toEqual([false, true]);
+    expect([f(20).defesa, f(40).defesa, f(60).defesa, f(90).defesa]).toEqual([0, 5, 7, 10]);
+    expect([f(90).agilidade, f(90).consumoPct, f(90).semAcaoExtra]).toEqual([0, 0, false]);
   });
 
-  it('a barra diz o nome e o custo; Leve não diz nada', () => {
-    expect(W.textoFaixaDeCarga(W.faixaDeCarga(10), false)).toBeNull();
-    const t = W.textoFaixaDeCarga(W.faixaDeCarga(95), false);
-    expect(t.nome).toBe('No limite');
-    expect(t.efeito).toMatch(/Velocidade −75%.*Defesa −4.*Agilidade −2.*\+50%.*sem ação extra/);
+  // "O tooltip vai mostrar apenas a situação atual" (03/12/2026, usuário).
+  it('o balão da barra diz só a situação de agora, pelo peso', () => {
+    expect(W.situacaoDaCarga(10, false)).toEqual({ titulo: 'Peso 0–25', efeito: 'Nenhuma penalidade' });
+    expect(W.situacaoDaCarga(60, false)).toEqual({ titulo: 'Peso 51–75', efeito: '−13 velocidade e −7 defesa' });
+    expect(W.situacaoDaCarga(90, false)).toEqual({ titulo: 'Peso 76 ou mais', efeito: '−15 velocidade e −10 defesa' });
   });
 });
 
 describe('as habilidades de Agilidade', () => {
-  const HABS = { furt: { key: 'furt', ajuste: 'agilidade', grupo: 'Subterfúgio' },
-    lab: { key: 'lab', ajuste: 'intelecto', grupo: 'Conhecimento' } };
-  const tot = (key, pesado) => W.totalHabilidadeComCondicoes(key, { furt: 3, lab: 3 }, { agilidade: 2, intelecto: 2 },
-    {}, HABS, { pesado });
-  it('−2 de 76% em diante, só nas de Agilidade', () => {
-    expect(tot('furt', 70)).toBe(5);
-    expect(tot('furt', 80)).toBe(3);
-    expect(tot('lab', 95)).toBe(5);
+  const HABS = { furt: { key: 'furt', ajuste: 'agilidade', grupo: 'Subterfúgio' } };
+  const tot = (pesado) => W.totalHabilidadeComCondicoes('furt', { furt: 3 }, { agilidade: 2 }, {}, HABS, { pesado });
+  it('a carga não tira mais das habilidades de Agilidade', () => {
+    expect(tot(95)).toBe(tot(10));
   });
 });
 

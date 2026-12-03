@@ -3486,9 +3486,10 @@ function fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNume
         {c.montaria === true ? (en ? ', which can be ridden.' : ', que pode ser montada.') : '.'}</React.Fragment>);
     }
   }
-  // "Este item protege 30 de frio, mas causa 1 de má fama." (usuário, 30/10/2026)
-  const efeitos = fraseDosEfeitos(it, en, num);
-  if (efeitos) frases.push(<React.Fragment key="efeitos">{efeitos}</React.Fragment>);
+  /* SEM A FRASE DOS EFEITOS (03/12/2026, usuário: 'Remova o texto "Este item
+     reduz 20 de fome, mas causa 5 de doença." e mostre isso em
+     características'): cada efeito e cada proteção é uma linha em
+     numerosDoItem (efeitosEmCelulas). fraseDosEfeitos fica para quem a chama. */
   if (!frases.length) return null;
   return <p className="best-frase-item">{frases.flatMap((f, i) => (i === 0 ? [f] : [' ', f]))}</p>;
 }
@@ -3555,6 +3556,9 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (!sai('alcance') && Number.isFinite(metros) && metros > 0) {
     c.push({ chave: 'alcance', rotulo: en ? 'Range' : 'Alcance', valor: <>{num(metros)}<small> m</small></> });
   }
+  /* OS EFEITOS E AS PROTEÇÕES (03/12/2026, usuário): eram a frase "Este item
+     reduz 20 de fome, mas causa 5 de doença.". Um por linha, com o sinal. */
+  if (!sai('efeitos')) c.push(...efeitosEmCelulas(it, en, num));
   /* O AJUSTE E O GRUPO DA ARMA (03/12/2026, usuário): eram a frase "Seu ataque
      é ajustado pelo atributo… e seu grupo é o de…". */
   const _atr = atributoPorExtenso(it.ajuste_atributo, en);
@@ -3581,6 +3585,27 @@ function ItemNumeros({ celulas }) {
       ))}
     </dl>
   );
+}
+
+/* Os efeitos do item em células (03/12/2026): "Fome −20", "Doença +5",
+   "Protege Frio · 30". O sinal é o do número na barra — a condição que sobe
+   (+) atrapalha, a energia que sobe ajuda —, na cor do status. */
+function efeitosEmCelulas(it, en, num) {
+  const emNumeros = typeof window !== 'undefined' ? window.efeitosEmNumeros : null;
+  const emTetos = typeof window !== 'undefined' ? window.protecoesEmNumeros : null;
+  if (!emNumeros) return [];
+  const nome = (rot) => (stSemAcento(rot) === 'desonra' ? (en ? 'Ill repute' : 'Má fama') : String(rot));
+  const out = [];
+  Object.entries(emNumeros(it) || {}).forEach(([rot, n]) => {
+    const v = Number(n);
+    if (!v) return;
+    out.push({ chave: 'efeito-' + stSemAcento(rot), rotulo: nome(rot), valor: (v > 0 ? '+' : '−') + num(Math.abs(v)), tom: tomDoStatus(rot) || 'forte' });
+  });
+  Object.entries((emTetos && emTetos(it)) || {}).forEach(([rot, n]) => {
+    if (!(Number(n) > 0)) return;
+    out.push({ chave: 'protege-' + stSemAcento(rot), rotulo: (en ? 'Protects ' : 'Protege ') + nome(rot).toLocaleLowerCase(en ? 'en-US' : 'pt-BR'), valor: num(n), tom: tomDoStatus(rot) || 'forte' });
+  });
+  return out;
 }
 
 function fraseDosEfeitos(it, en, num) {
