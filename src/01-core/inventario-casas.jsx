@@ -105,7 +105,24 @@ function ehInventarioCheio(erro) {
   return msg.includes(INV_CHEIO);
 }
 
+/* NENHUM ITEM SOLTO (03/12/2026, usuário: "nenhum item pode ficar solto no
+   inventário. Ou ele fica em algum item de armazenamento, ou ele fica
+   equipado"). O gatilho do banco (scripts/sql/nenhum-item-solto-2026-12-03.sql)
+   guarda sozinho o que chega solto no primeiro recipiente compatível com
+   espaço; sem nenhum, recusa com 'sem_recipiente' e o nome do item na dica. */
+const SEM_RECIPIENTE = 'sem_recipiente';
+function textoSemRecipiente(en, nome) {
+  return en
+    ? `No container has room for ${nome || 'this item'}. Free some space in a backpack or pouch, or equip it.`
+    : `Nenhum recipiente tem espaço para ${nome || 'este item'}. Libere espaço numa mochila ou algibeira, ou equipe o item.`;
+}
+function ehSemRecipiente(erro) {
+  const msg = typeof erro === 'string' ? erro : (erro && erro.message) || '';
+  return msg.includes(SEM_RECIPIENTE);
+}
+
 Object.assign(window, {
+  SEM_RECIPIENTE, textoSemRecipiente, ehSemRecipiente,
   posicionarCasas, moverParaCasa,
   INV_CASAS_MAX, INV_CHEIO, casasNoBau, bauEstourou, textoInventarioCheio, ehInventarioCheio,
 });

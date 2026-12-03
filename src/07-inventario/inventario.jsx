@@ -458,10 +458,15 @@ const VESTE_SLOTS = {
   pulso:   { max: 2,  gastaSlot: false }, // Pulso (pulseiras, luvas)
   mao:     { max: 2,  gastaSlot: true  }, // Mãos (arma, escudo)
   perna:   { max: 2,  gastaSlot: true  }, // Perna (grevas)
-  cintura: { max: 2,  gastaSlot: true  }, // Cintura (cinta, calça)
+  // 4 desde 03/12/2026 (usuário: "Aumente a quantidade de item na cintura para 4"):
+  // cinto e calça, e o cantil, o odre, o frasco presos nela.
+  cintura: { max: 4,  gastaSlot: true  }, // Cintura (cinta, calça, cantil)
   canela:  { max: 2,  gastaSlot: true  }, // Canela (caneleiras)
   pe:      { max: 1,  gastaSlot: true  }, // Pé (bota OU sandália/sapato — 1 casa, 30/10/2026)
-  alforje: { max: 3,  gastaSlot: false }, // Alforje (estojo, aljava, bainha, algibeira)
+  /* 5 desde 03/12/2026 (usuário: "Permita ter até 5 mochilas, algibeiras, etc
+     equipadas"; e "Recipientes líquidos podem ser equipados na cintura" — o
+     cantil, o odre, o frasco… penduram aqui também). */
+  alforje: { max: 5,  gastaSlot: false }, // Alforje (estojo, aljava, bainha, algibeira, mochila, cantil)
 };
 
 // O slot da peça vem do catálogo (cat.slot_equip). Instâncias antigas e campos
@@ -515,6 +520,10 @@ function ehVestimenta(cat) {
      vestível qualquer que seja o grupo — a mochila segue em Recipientes
      (scripts/sql/mochila-equipavel-2026-12-03.sql). */
   if (String(cat.slot_equip || '').trim() === 'alforje') return true;
+  /* O RECIPIENTE DE LÍQUIDO NA CINTURA (03/12/2026, usuário: "Os itens de
+     armazenar líquido ficaram junto com mochilas, eu quero que fique junto na
+     cintura"): quem armazena e tem região cintura também se veste. */
+  if (String(cat.slot_equip || '').trim() === 'cintura' && Number(cat.armazena) > 0) return true;
   // categoria_equip de joias/acessorios vestíveis (valores reais do banco)
   const ce = (cat.categoria_equip || '').toLowerCase();
   return ce === 'brinco' || ce === 'colar' || ce === 'orelha' || ce === 'pescoco'
@@ -1248,7 +1257,9 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     if (!st.cfg) return { ok: false, motivo: 'sem slot definido' };
     if (st.livre < 1) return { ok: false, motivo: `cheio (${st.usado}/${st.max})` };
     // Slots compartilhados (cabeca/pes): não pode haver armadura equipada lá.
-    if (st.gastaSlot) {
+    /* O recipiente pendurado não disputa a casa com a armadura (03/12/2026): o
+       cantil vai preso ao cinto, por cima da calça de armadura. */
+    if (st.gastaSlot && !ehContainer(cat)) {
       const slots = getSlotsState(inv.itens, catalogoBySlug, racaPj);
       if (slots[slotEquip]) return { ok: false, motivo: `slot ${slotEquip} ocupado por equipamento` };
     }
@@ -4771,7 +4782,7 @@ function DetalhesItemModal({
     vesteInfo = st;
     if (!st.cfg) bloqueioVestir = en ? 'No slot defined for this item.' : 'Sem slot definido para este item.';
     else if (st.livre < 1) bloqueioVestir = en ? `Slot full (${st.usado}/${st.max}).` : `Slot cheio (${st.usado}/${st.max}).`;
-    else if (st.gastaSlot && slotsState && slotsState[slotInferido]) bloqueioVestir = en ? `${slotLabels[slotInferido] || slotInferido} occupied by gear.` : `${slotLabels[slotInferido] || slotInferido} ocupado por equipamento.`;
+    else if (st.gastaSlot && !ehContainer(cat) && slotsState && slotsState[slotInferido]) bloqueioVestir = en ? `${slotLabels[slotInferido] || slotInferido} occupied by gear.` : `${slotLabels[slotInferido] || slotInferido} ocupado por equipamento.`;
     else podeVestir = true;
   }
 
@@ -5573,10 +5584,11 @@ function DetalhesItemModal({
        opção no leque do item para retirar da bolsa"). O mesmo caminho do
        Armazenar com destino nenhum (solicitarMover): uma unidade sai direto;
        uma pilha pede a quantidade na janela padrão ("Retirar …"). */
-    const retirarDaBolsaNoLeque = onMoverParaContainer && instance.containerId && !aVenda
-      ? [{ chave: 'retirar-da-bolsa', icone: 'ti-upload', rotulo: en ? 'Take out' : 'Retirar',
-        onEscolher: () => onMoverParaContainer(instance.instanceId, null) }]
-      : [];
+    /* SEM "RETIRAR" DA BOLSA (03/12/2026, usuário: "nenhum item pode ficar
+       solto no inventário"): tirar da bolsa deixava o item solto, e o banco o
+       guardaria de volta na hora. Para trocar de recipiente, Armazenar. */
+    const retirarDaBolsaNoLeque = [];
+    void onMoverParaContainer;
     /* "Detalhes" só sem painel (31/10/2026, usuário: "não precisa mostrar o
        botão 'detalhes' no leque, pois a descrição abre ao selecionar o item").
        Na tela larga o clique já põe o item no painel; na estreita não há painel,
@@ -5939,7 +5951,9 @@ function motivoTransferenciaLabel(motivo, en) {
     sem_pacto:          en ? 'You have not sealed a friendship pact with this character.' : 'Vocês ainda não selaram um pacto de amizade.',
     item_a_venda:       en ? 'This item is for sale in the shop. Withdraw it first.'    : 'Este item está à venda na loja. Retire o anúncio antes.',
     // O banco recusa o 81º item de quem RECEBE (30/10/2026).
-    inventario_cheio:   en ? 'The recipient’s inventory is full (80 slots).'           : 'O inventário de quem recebe está cheio (80 casas).',
+    inventario_cheio:   en ? 'The recipient’s inventory is full (84 slots).'           : 'O inventário de quem recebe está cheio (84 casas).',
+    // Nenhum item solto (03/12/2026): quem recebe não tem recipiente com espaço.
+    sem_recipiente:     en ? 'The recipient has no container with room for it.'        : 'Quem recebe não tem recipiente com espaço para o item.',
     // Peso (08/11/2026): o banco recusa quem passaria de 100% da carga.
     carga_maxima:       en ? 'The recipient cannot carry any more weight.'              : 'Quem recebe não aguenta mais peso.',
     instancia_nao_encontrada: en ? 'Item not found in the inventory.'                  : 'Item não encontrado no inventário.',

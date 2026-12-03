@@ -85,10 +85,12 @@ describe('getSlotsState — vocabulário novo, aliases e saque rápido', () => {
     }
   });
 
-  it('REGIOES_EQUIP tem as 17 regiões e 44 casas (o Pé caiu para 1 em 30/10/2026)', () => {
+  // 48 desde 03/12/2026: o alforje foi de 3 para 5 ("até 5 mochilas, algibeiras, etc
+  // equipadas") e a cintura de 2 para 4 ("Aumente a quantidade de item na cintura para 4").
+  it('REGIOES_EQUIP tem as 17 regiões e 48 casas (o Pé caiu para 1 em 30/10/2026)', () => {
     expect(Object.keys(G.REGIOES_EQUIP)).toHaveLength(17);
     const total = Object.values(G.REGIOES_EQUIP).reduce((s, n) => s + n, 0);
-    expect(total).toBe(44);
+    expect(total).toBe(48);
   });
 });
 

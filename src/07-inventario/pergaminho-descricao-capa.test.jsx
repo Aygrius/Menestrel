@@ -148,16 +148,20 @@ describe('vestir: slots gravados no catálogo', () => {
     expect(abrirCintura('algibeira', [vestidoEm('alforge', 'a1', 'alforje'), vestidoEm('aljava', 'j1', 'alforje')]).disabled).toBe(false);
   });
 
-  it('com as 3 casas do alforje ocupadas, bloqueia', () => {
+  // 5 casas desde 03/12/2026 (usuário: "até 5 mochilas, algibeiras, etc equipadas").
+  it('com as 5 casas do alforje ocupadas, bloqueia', () => {
     const b = abrirCintura('estojo', [
       vestidoEm('alforge', 'a1', 'alforje'), vestidoEm('aljava', 'j1', 'alforje'), vestidoEm('algibeira', 'g1', 'alforje'),
+      vestidoEm('alforge', 'a2', 'alforje'), vestidoEm('aljava', 'j2', 'alforje'),
     ]);
     expect(b.disabled).toBe(true);
   });
 
-  it('com as 2 casas da cintura ocupadas, bloqueia', () => {
+  // 4 casas desde 03/12/2026 (usuário: "Aumente a quantidade de item na cintura para 4").
+  it('com as 4 casas da cintura ocupadas, bloqueia', () => {
     const b = abrirCintura('cinto_suporte', [
       vestidoEm('cinto_suporte', 'c1', 'cintura'), vestidoEm('calca_seda', 'q1', 'cintura'),
+      vestidoEm('cinto_suporte', 'c2', 'cintura'), vestidoEm('calca_seda', 'q2', 'cintura'),
     ]);
     expect(b.disabled).toBe(true);
   });

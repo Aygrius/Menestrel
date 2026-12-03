@@ -157,8 +157,11 @@ const SLOT_LABELS = {
    bota de armadura e sandália não se calçam juntas. */
 const REGIOES_EQUIP = {
   cabeca: 1, orelha: 4, rosto: 2, pescoco: 3, ombro: 2, costas: 2, dorso: 1,
-  peito: 3, braco: 2, dedo: 10, pulso: 2, mao: 2, perna: 2, cintura: 2,
-  canela: 2, pe: 1, alforje: 3,
+  // Cintura em 4 desde 03/12/2026 (usuário): cinto, calça e os recipientes de líquido.
+  peito: 3, braco: 2, dedo: 10, pulso: 2, mao: 2, perna: 2, cintura: 4,
+  // Alforje (o que pendura na cintura) em 5 desde 03/12/2026 (usuário: "Permita
+  // ter até 5 mochilas, algibeiras, etc equipadas").
+  canela: 2, pe: 1, alforje: 5,
 };
 
 // Slot antigo (gravado em instâncias/catálogo até 26/10/2026) → região nova.

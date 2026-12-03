@@ -186,6 +186,12 @@ describe('a janela do anúncio na loja', () => {
     fireEvent.click(document.querySelector('.modal-loja .fp-pop-stepper [aria-label="+"]'));
     expect(document.body.textContent).toMatch(/Total \(2\)/);
     fireEvent.click(document.querySelector('.ms-footer [data-comprar]'));
+    // Compra paga pergunta antes (03/12/2026, usuário: "mostre um modal extra
+    // perguntando se o jogador tem certeza da compra").
+    expect(onComprar).not.toHaveBeenCalled();
+    expect(document.querySelector('.modal-confirmar-compra').textContent).toMatch(/Tem certeza/);
+    const sim = [...document.querySelectorAll('.modal-confirmar-compra .ms-footer button')].find((b) => b.textContent.trim() === 'Comprar');
+    fireEvent.click(sim);
     expect(onComprar).toHaveBeenCalledWith(2);
   });
 

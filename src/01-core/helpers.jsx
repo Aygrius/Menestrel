@@ -240,7 +240,7 @@ function useAlvoPortal(id) {
    movimento. */
 function Carregando({ lang, oQue, compacto }) {
   const txt = lang === 'en' ? 'Loading' : 'Carregando';
-  return (
+  const corpo = (
     <div className={'mn-carregando' + (compacto ? ' mn-carregando--compacto' : '')} role="status" aria-live="polite">
       <div className="mn-carregando-selo" aria-hidden="true">
         <img className="mn-carregando-base" src="/marca/selo.webp" alt="" draggable={false} />
@@ -248,6 +248,21 @@ function Carregando({ lang, oQue, compacto }) {
       <div className="mn-carregando-txt">{oQue ? `${txt} ${oQue}` : txt}</div>
     </div>
   );
+  /* NO CENTRO DA TELA DE VERDADE (03/12/2026, usuário: "Aumente a logo na
+     animação de carregamento e centralize exatamente no centro da tela", pela
+     segunda vez). O position: fixed dentro da página fica preso a qualquer
+     ancestral com zoom ou transform (o cartão da Ficha tem os dois em algumas
+     telas) e o "centro" virava o do cartão. O carregamento de página sai por
+     portal na raiz do app; o compacto (dentro de janelas) fica onde está. */
+  /* O destino é escolhido DEPOIS de montar (antes de pintar): no primeiro
+     render a raiz do app pode ainda não estar no documento, e o portal caía no
+     body, fora dos estilos — abaixo da tela. */
+  const [raiz, setRaiz] = React.useState(null);
+  React.useLayoutEffect(() => {
+    if (compacto || typeof document === 'undefined') return;
+    setRaiz(document.querySelector('#root .menestrel-ui') || null);
+  }, [compacto]);
+  return raiz && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(corpo, raiz) : corpo;
 }
 
 // ── useTweaks ───────────────────────────────────────────────────────────────

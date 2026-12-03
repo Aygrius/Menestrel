@@ -56,11 +56,12 @@ describe('o teto de vestir acompanha as casas do corpo (REGIOES_EQUIP)', () => {
     expect(G.vesteSlotState('dedo', dez, {}).livre).toBe(0);
   });
 
-  it('o alforje existe e tem três casas', () => {
+  // Cinco desde 03/12/2026 (usuário: "Permita ter até 5 mochilas, algibeiras, etc equipadas").
+  it('o alforje existe e tem cinco casas', () => {
     const est = G.vesteSlotState('alforje', [
       { vestido: true, vesteSlot: 'alforje', quantidade: 1 },
     ], {});
-    expect(est.max).toBe(3);
-    expect(est.livre).toBe(2);
+    expect(est.max).toBe(5);
+    expect(est.livre).toBe(4);
   });
 });

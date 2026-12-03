@@ -94,7 +94,8 @@ function motivoCompraLabel(motivo, info, lang) {
       pj_nao_encontrado: 'Character not found',
       quantidade_invalida: 'Invalid quantity',
       // O banco recusa o 81º item (30/10/2026, trigger personagens_inventario_80).
-      inventario_cheio: 'Inventory full — it has 80 slots',
+      inventario_cheio: 'Inventory full — it has 84 slots',
+      sem_recipiente: 'No container has room for this item — free some space or equip it',
       carga_maxima: 'Maximum load: drop something first',
     };
     return m[motivo] || motivo;
@@ -113,7 +114,9 @@ function motivoCompraLabel(motivo, info, lang) {
     tipo_incompativel: 'O recipiente não aceita esse tipo de item',
     pj_nao_encontrado: 'Personagem não encontrado',
     quantidade_invalida: 'Quantidade inválida',
-    inventario_cheio: 'Inventário cheio — ele tem 80 casas',
+    inventario_cheio: 'Inventário cheio — ele tem 84 casas',
+    // Nenhum item solto (03/12/2026): o gatilho do banco recusa o que não coube.
+    sem_recipiente: 'Nenhum recipiente tem espaço para este item — libere espaço ou equipe',
     carga_maxima: 'Carga máxima: largue algo antes',
   };
   return m[motivo] || motivo;
@@ -147,6 +150,30 @@ function LinhaDaCompra({ rotulo, nota, topo, tem, children }) {
       </span>
       <div className="loja-compra-valor">{children}</div>
     </div>
+  );
+}
+
+/* "TEM CERTEZA?" ANTES DE PAGAR (03/12/2026, usuário: "quando não for
+   gratuito, mostre um modal extra perguntando se o jogador tem certeza da
+   compra"). Uma janela por cima da de compra: o que, quantos e quanto. */
+function ConfirmarCompra({ nome, qtd, custo, lang, ocupado, onSim, onNao }) {
+  const en = lang === 'en';
+  const Shell = (typeof ModalShell !== 'undefined' && ModalShell) || window.ModalShell;
+  if (!Shell) return null;
+  return (
+    <Shell title={en ? 'Confirm purchase' : 'Confirmar compra'} lang={lang} size="sm"
+      extraClass="modal-confirmar-compra" onClose={onNao}
+      onCancel={onNao} cancelLabel={en ? 'Cancel' : 'Cancelar'}
+      onConfirm={onSim} confirmLabel={en ? 'Buy' : 'Comprar'} confirmDisabled={!!ocupado}>
+      <div className="mn-janela-corpo">
+        <p className="mn-janela-frase">
+          {en ? 'Are you sure you want to buy ' : 'Tem certeza de que quer comprar '}
+          <strong>{qtd > 1 ? qtd + '× ' : ''}{nome}</strong>
+          {en ? ' for ' : ' por '}
+          <MoedaPills latao={custo} lang={lang} tamanho="sm" />?
+        </p>
+      </div>
+    </Shell>
   );
 }
 
@@ -212,14 +239,21 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
   if (semEstoque) motivos.push(en ? `Only ${stockNum} left` : `Só ${stockNum} restante(s)`);
   if (naoFecha) motivos.push(en ? 'Your coins can’t make the exact price (no change)' : 'Suas moedas não fecham o valor exato (sem troco)');
 
+  /* Compra paga passa pela confirmação (03/12/2026); a gratuita vai direto. */
+  const [confirmando, setConfirmando] = useState(false);
+  const pedirCompra = () => {
+    if (desabilitado) return;
+    if (custoTotal > 0) setConfirmando(true);
+    else onConfirm(qtd, exigeRecip ? recipienteId : null);
+  };
   // Escape já é responsabilidade do ModalShell. Mantemos só o atalho Enter=confirmar aqui.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Enter' && comprarAberto && !desabilitado) onConfirm(qtd, exigeRecip ? recipienteId : null);
+      if (e.key === 'Enter' && comprarAberto && !desabilitado && !confirmando) pedirCompra();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [qtd, recipienteId, desabilitado, exigeRecip, onConfirm, comprarAberto]);
+  }, [qtd, recipienteId, desabilitado, exigeRecip, onConfirm, comprarAberto, confirmando]);
 
   // dec/inc saíram com a barra: quem move o número agora é o QuantidadeStepper.
 
@@ -342,13 +376,16 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
       acoes={[]}
       /* COMPRAR NO RODAPÉ (03/12/2026, usuário: 'O botão de "Comprar" fica no
          rodapé'): à direita, abre a etapa; na etapa, Cancelar e Comprar. */
+      /* Comprar no meio do rodapé (03/12/2026, usuário: "o botão de comprar
+         deve ficar centralizado"). */
       rodape={!comprarAberto ? {
         esquerda: null,
-        direita: (
+        centro: (
           <button type="button" className="btn-primary btn-md" data-acao="comprar" onClick={() => setComprarAberto(true)}>
             {en ? 'Buy' : 'Comprar'}
           </button>
         ),
+        direita: null,
       } : {
         esquerda: (
           <button type="button" className="btn-ghost btn-md" onClick={() => setComprarAberto(false)} disabled={!!comprando}>
@@ -356,7 +393,7 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
           </button>
         ),
         direita: (
-          <button type="button" className="btn-primary btn-md" data-comprar onClick={() => onConfirm(qtd, exigeRecip ? recipienteId : null)} disabled={desabilitado}>
+          <button type="button" className="btn-primary btn-md" data-comprar onClick={pedirCompra} disabled={desabilitado}>
             {comprando ? <i className="ti ti-loader" aria-hidden="true" /> : (en ? 'Buy' : 'Comprar')}
           </button>
         ),
@@ -365,6 +402,11 @@ function CompraLojaModal({ entry, cat, catBySlug, lang, totalLatao, moedasHeld, 
         <div className="det-etapa modal-loja">{formulario}</div>
       ) : (
         <Ficha it={cat} lang={lang} omitir={passe.omitir} />
+      )}
+      {confirmando && (
+        <ConfirmarCompra nome={cat.nome} qtd={qtd} custo={custoTotal} lang={lang} ocupado={!!comprando}
+          onNao={() => setConfirmando(false)}
+          onSim={() => { setConfirmando(false); onConfirm(qtd, exigeRecip ? recipienteId : null); }} />
       )}
     </Janela>
   );
@@ -398,6 +440,8 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
      precisa clicar novamente'). */
   const retirar = () => { if (ocupado) return; setComprando(false); onRetirar(); };
   const custo = preco * qtdCompra;
+  // "Tem certeza?" antes de pagar (03/12/2026, usuário): ver ConfirmarCompra.
+  const [confirmaAnuncio, setConfirmaAnuncio] = useState(false);
   const semMoeda = !compraDoMestre && Number(totalLatao || 0) < custo;
   const naoFecha = !compraDoMestre && !semMoeda && !moedasFechamExato(custo, moedasHeld);
   const dicaComprar = compraDoMestre
@@ -425,7 +469,8 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
             {en ? 'Withdraw' : 'Retirar'}
           </button>
         ) : null,
-        direita: podeComprar ? (
+        // Comprar no meio do rodapé (03/12/2026, usuário: "deve ficar centralizado").
+        centro: podeComprar ? (
           <button type="button" className="btn-primary btn-md" data-acao="comprar" disabled={!!ocupado}
             onClick={() => { setQtdCompra(1); setComprando(true); }}>
             {en ? 'Buy' : 'Comprar'}
@@ -439,7 +484,7 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
         ),
         direita: (
           <button type="button" className="btn-primary btn-md" data-comprar disabled={!!ocupado || semMoeda || naoFecha}
-            onClick={() => onComprar(qtdCompra)}>
+            onClick={() => (custo > 0 ? setConfirmaAnuncio(true) : onComprar(qtdCompra))}>
             {ocupado ? <i className="ti ti-loader" aria-hidden="true" /> : (en ? 'Buy' : 'Comprar')}
           </button>
         ),
@@ -484,6 +529,11 @@ function AnuncioLojaModal({ anuncio, cat, lang, podeComprar, podeRetirar, compra
       <Ficha it={item} lang={lang} omitir={passe.omitir} />
       </>
       )}
+      {confirmaAnuncio && (
+        <ConfirmarCompra nome={item.nome} qtd={qtdCompra} custo={custo} lang={lang} ocupado={!!ocupado}
+          onNao={() => setConfirmaAnuncio(false)}
+          onSim={() => { setConfirmaAnuncio(false); onComprar(qtdCompra); }} />
+      )}
     </Janela>
   );
 }
@@ -493,7 +543,8 @@ function motivoAnuncioLabel(motivo, lang) {
   const en = lang === 'en';
   const m = {
     item_indisponivel:          en ? 'The seller no longer has this item.'                     : 'O vendedor não tem mais este item.',
-    inventario_cheio:           en ? 'Inventory full — it has 80 slots.'                       : 'Inventário cheio — ele tem 80 casas.',
+    inventario_cheio:           en ? 'Inventory full — it has 84 slots.'                       : 'Inventário cheio — ele tem 84 casas.',
+    sem_recipiente:             en ? 'No container has room for this item.'                    : 'Nenhum recipiente tem espaço para este item.',
     anuncio_encerrado:          en ? 'Someone got there first — this item is no longer for sale.' : 'Alguém chegou antes — este item não está mais à venda.',
     anuncio_nao_encontrado:     en ? 'Listing not found.'                                     : 'Anúncio não encontrado.',
     sem_permissao:              en ? 'You cannot do this with this listing.'                   : 'Você não pode fazer isso com este anúncio.',
@@ -1148,7 +1199,8 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                           </div>
                         </div>
                         <dl className="loja-painel-dados">
-                          <div><dt>{en ? 'Price' : 'Preço'}</dt><dd><PrecoMoedas latao={sel.preco} lang={lang} mudo={sel.esgotado} />{sel.tipo === 'anuncio' && sel.qtd > 1 && <span className="loja-cartao-cada">{en ? 'each' : 'cada'}</span>}</dd></div>
+                          {/* Sem preço no gratuito (03/12/2026, usuário: "quando o item for gratuito, não mostre o preço"). */}
+                          {Number(sel.preco) > 0 && <div><dt>{en ? 'Price' : 'Preço'}</dt><dd><PrecoMoedas latao={sel.preco} lang={lang} mudo={sel.esgotado} />{sel.tipo === 'anuncio' && sel.qtd > 1 && <span className="loja-cartao-cada">{en ? 'each' : 'cada'}</span>}</dd></div>}
                           {sel.tipo === 'estoque'
                             ? <div><dt>{en ? 'Stock' : 'Estoque'}</dt><dd>{sel.esgotado ? (en ? 'Sold out' : 'Esgotado') : sel.stockNull ? (en ? 'Unlimited' : 'Ilimitado') : sel.stockNum}</dd></div>
                             /* SÓ O NOME DO PERSONAGEM (27/10/2026, pedido do
