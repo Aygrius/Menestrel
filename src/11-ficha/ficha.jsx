@@ -3225,6 +3225,72 @@ function HabilidadeDetalhesModal({ habilidade, total, nivel, lang, onClose, onUs
 /* O título de uma SEÇÃO da Identificação (04/11/2026): o mesmo traço do
    ColTitleNav, sem a seta — "não quero mais abas internas, quero que todos os
    campos apareçam sem precisar navegar" (usuário). */
+/* AS HABILIDADES APERFEIÇOADAS DE UMA HABILIDADE (03/12/2026, usuário:
+   '"habilidades aperfeiçoadas" fica no card ao clicar na habilidade'). O que
+   as quatro habilidades de aprimoramento renderam (pj.aprimoramentos: idioma,
+   religiao, arte, sabedoria — as mesmas chaves das habilidades). Os idiomas
+   de nascença entram marcados `nativo`. Outra habilidade devolve null. */
+function aperfeicoadasDaHabilidade(pj, habKey) {
+  if (!pj || !['idioma', 'religiao', 'arte', 'sabedoria'].includes(habKey)) return null;
+  if (habKey !== 'idioma') return (pj.aprimoramentos?.[habKey] || []).filter(Boolean).map((nome) => ({ nome }));
+  const fn = (typeof idiomasIniciais !== 'undefined' ? idiomasIniciais : null) || window.idiomasIniciais || null;
+  const nativos = fn ? (fn(pj.raca, pj.reino) || []) : [];
+  const aprim = (pj.aprimoramentos?.idioma || []).filter(Boolean);
+  return [...nativos, ...aprim.filter((id) => !nativos.includes(id))]
+    .map((nome) => ({ nome, nativo: nativos.includes(nome) }));
+}
+/* AS CÉLULAS DA IDENTIFICAÇÃO (03/12/2026, usuário: "Quero esse mesmo padrão
+   [a tabela da Nova batalha] substituindo os cards de [...] identificação [...]
+   Teremos 6 colunas na página"). Cada dado é uma casa do quadro de linhas
+   (.mn-linhas, 01-core/quadro-linhas.jsx): o rótulo miúdo antes do valor, como
+   o "EST. 3" antes do nome do combatente. `celulas`: [{ chave, rotulo, valor }]. */
+/* Clicar numa célula abre a janela que a explica (03/12/2026, usuário: "Ao
+   clicar em uma caracterização / grupo de armas / derivadas / atributos /
+   identificação, abrir um modal explicando"). A célula é um div com papel de
+   botão — e não <button> — porque a da sub-raça carrega o seletor do Mestre. */
+const CelulasInfo = ({ celulas, vazio, onAbrir = null }) => (celulas.length === 0
+  ? <div className="fp-col-empty">{vazio}</div>
+  : (
+    <div className="mn-linhas is-coluna fp-celulas" role="list">
+      {celulas.map((c) => {
+        const abre = !!(onAbrir && c.explica);
+        return (
+          <div className="mn-linha-casa" role="listitem" key={c.chave}>
+            <div className={'mn-linha fp-celula' + (abre ? ' is-clicavel' : '')} data-campo={c.chave}
+              {...(abre ? {
+                role: 'button', tabIndex: 0, onClick: () => onAbrir(c),
+                onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onAbrir(c); } },
+              } : {})}>
+              <span className="mn-linha-rot">{c.rotulo}</span>
+              <span className="mn-linha-nome">{c.valor ?? '—'}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ));
+/* A janela da célula: o nome no título, as frases e, se houver, o quadro de
+   números. Do tamanho padrão das janelas de item (.modal-item-padrao). */
+function JanelaDaCelula({ explica, lang, onClose }) {
+  const Shell = (typeof ModalShell !== 'undefined' && ModalShell) || window.ModalShell || null;
+  if (!explica || !Shell) return null;
+  return ReactDOM.createPortal(
+    <div className="menestrel-ui">
+      <Shell title={explica.titulo} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao" onClose={onClose}>
+        <div className="mn-janela-corpo">
+          {(explica.frases || []).filter(Boolean).map((f, i) => <p key={i} className="mn-janela-frase">{f}</p>)}
+          {!!(explica.linhas || []).filter((l) => l && l[1] != null && l[1] !== '').length && (
+            <dl className="mn-janela-quadro pc-quadro-duas">
+              {explica.linhas.filter((l) => l && l[1] != null && l[1] !== '').map(([dt, dd]) => (
+                <div key={dt} className="mn-janela-linha is-texto"><dt>{dt}</dt><dd>{dd}</dd></div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </Shell>
+    </div>,
+    document.getElementById('root') || document.body);
+}
 const SecaoInfo = ({ titulo, children }) => (
   <section className="fp-info-secao">
     <div className="fp-col-title-nav">
@@ -3254,14 +3320,28 @@ function FichaInfoView({
 }) {
   const [tip, , fecharTip, manterTip] = useTooltip(60);
   const _d = derivadas || {};
+  const [explica, setExplica] = useState(null);   // a célula aberta na janela
+  const abrirCelula = (c) => {
+    const titulo = c.rotulo + (typeof c.valor === 'string' || typeof c.valor === 'number' ? ': ' + c.valor : '');
+    setExplica({ titulo, ...c.explica });
+    /* O reino: o resumo da Ambientação (o do mundo; "Dantsen" mora como
+       "Dantsem" no banco). Sem resumo, fica a frase de sempre. */
+    if (c.explica && c.explica.reino && typeof supabaseClient !== 'undefined' && supabaseClient.from) {
+      const nome = c.explica.reino === 'Dantsen' ? 'Dantsem' : c.explica.reino;
+      Promise.resolve(supabaseClient.from('reinos').select('resumo, descricao').eq('nome', nome).is('historia_id', null).limit(1))
+        .then(({ data }) => {
+          const r = data && data[0];
+          const texto = r && (r.resumo || String(r.descricao || '').split(/\r?\n+/)[0]);
+          if (texto) setExplica((e) => (e && e.titulo === titulo ? { ...e, frases: [texto] } : e));
+        }).catch(() => {});
+    }
+  };
+  const _gd = (typeof GAME_DATA !== 'undefined' ? GAME_DATA : window.GAME_DATA) || {};
+  const _rotAtr = { intelecto: en ? 'Intellect' : 'Intelecto', aura: 'Aura', carisma: en ? 'Charisma' : 'Carisma', forca: en ? 'Strength' : 'Força',
+    fisico: en ? 'Body' : 'Físico', agilidade: en ? 'Agility' : 'Agilidade', percepcao: en ? 'Perception' : 'Percepção' };
+  const _sinal = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
+  const ajustesDe = (mods) => Object.entries(mods || {}).filter(([, v]) => v).map(([k, v]) => _rotAtr[k] + ' ' + _sinal(v)).join(', ');
 
-  // ── helpers visuais ──────────────────────────────────────────────
-  const Row = ({ label, value }) => (
-    <div className="fp-row">
-      <span className="fp-row-label">{label}</span>
-      <span className="fp-row-value">{value ?? '—'}</span>
-    </div>
-  );
 
   // ── Col 1 — Identidade / Atributos / Caracterizações ──────────────
   const caract = pj.caracterizacao || {};
@@ -3286,149 +3366,139 @@ function FichaInfoView({
        3  Habilidades Aperfeiçoadas · Derivadas · Grupo de Armas
      As seções existem SEMPRE, mesmo vazias (dizem "Nenhuma…"): a ficha tem
      o mesmo mapa para todo personagem. */
+  /* Idade junto do nascimento (03/12/2026, usuário: "idade fica junto de
+     nascimento"); a data em números (usuário, mesmo dia: "Data de nascimento
+     não será por extenso, será 01/10/1419"). Raça e sub-raça, profissão e
+     especialidade voltaram a ser células separadas ("separe raça de sub-raça,
+     separe profissão de especialidade"). */
+  const nascimento = (() => {
+    // Idade calculada: ano atual do jogo − ano de nascimento.
+    // Requer pj.data_nasc.ano e historiaPj.data_jogo_atual.ano.
+    const dn = pj.data_nasc;
+    const dj = historiaPj?.data_jogo_atual;
+    if (dn?.ano != null && dj?.ano != null) {
+      const idade = Number(dj.ano) - Number(dn.ano);
+      const dois = (n) => String(Number(n) || 0).padStart(2, '0');
+      /* Só a data (03/12/2026, usuário: 'remova "80 anos" deixe apenas a data
+         de nascimento'); a idade fica na janela da célula. */
+      return { rotulo: en ? 'Birth' : 'Nascimento', valor: `${dois(dn.dia)}/${dois(dn.mes)}/${dn.ano}`,
+        explica: { frases: [en ? 'The date on the Tagmar calendar. The age comes from the current year of the table.'
+          : 'A data no calendário de Tagmar. A idade sai do ano atual da mesa.'],
+          linhas: [[en ? 'Age' : 'Idade', `${idade} ${en ? 'years' : 'anos'}`]] } };
+    }
+    // Fallback: campo legado pj.idade (personagens criados antes da migração)
+    if (pj.idade != null) return { rotulo: en ? 'Age' : 'Idade', valor: pj.idade,
+      explica: { frases: [en ? 'The age written when the character was created.' : 'A idade escrita na criação do personagem.'] } };
+    return null;
+  })();
+  /* Sub-raça: o Jogador só vê quando existe; o Mestre vê sempre, porque é ali
+     que ele transforma o personagem. */
+  const mostraSubraca = !!(onEscolherSubraca || (subracaInfo && subracaInfo.atual));
+  const celulasIdent = [
+    // Nome e sobrenome numa linha só (28/11/2026).
+    // O Nome não abre janela (03/12/2026, usuário: "Nome não é clicável").
+    { chave: 'nome', rotulo: en ? 'Name' : 'Nome', valor: [pj.nome, pj.sobrenome].filter(Boolean).join(' ') || null },
+    titulo ? { chave: 'titulo', rotulo: en ? 'Title' : 'Título', valor: titulo,
+      /* O texto do usuário (03/12/2026), com a especialização e o título do personagem. */
+      explica: { frases: [en
+        ? `You are not a simple peasant, nor an uneducated person. By belonging to ${pj.especializacao || 'your order'}, you bear the title of ${titulo}. This grants you a certain standing in society.`
+        : `Você não é um simples camponês, ou uma pessoa sem instrução. Por pertencer ao(à) ${pj.especializacao || 'sua ordem'}, você ostenta o título de ${titulo}. Isso lhe confere uma certa posição na sociedade.`] } } : null,
+    { chave: 'raca', rotulo: en ? 'Race' : 'Raça', valor: pj.raca,
+      /* O texto de cada raça (RACAS_DESCRICAO, 01-core/game-data.jsx — do usuário,
+         03/12/2026) e, embaixo, os ajustes de atributo e a altura média. */
+      explica: { frases: ((window.RACAS_DESCRICAO || {})[pj.raca])
+        || [en ? 'The race adjusts the attributes and sets the average height.' : 'A raça ajusta os atributos e dá a altura média.'],
+        // Sem os ajustes (03/12/2026, usuário: "não precisa mostrar os ajustes").
+        linhas: [[en ? 'Average height' : 'Altura média', _gd.racas?.[pj.raca]?.altura != null ? String(_gd.racas[pj.raca].altura).replace('.', ',') + ' m' : null]] } },
+    mostraSubraca ? { chave: 'subraca', rotulo: en ? 'Sub-race' : 'Sub-raça',
+      explica: { frases: [en
+        ? 'A transformation that replaces the race adjustments while it lasts; the points bought stay. Vampire is permanent, by the Master. Werewolf comes from the Lycanthropy spell or from the Master.'
+        : 'Transformação que substitui os ajustes da raça enquanto vale; os pontos comprados ficam. Vampiro é permanente, por vontade do Mestre. Lobisomem vem da magia Licantropia Lupina ou do Mestre.'],
+        linhas: subracaInfo && subracaInfo.atual && _gd.subracas?.[subracaInfo.atual]
+          ? [[en ? 'Adjustments' : 'Ajustes', ajustesDe(_gd.subracas[subracaInfo.atual].mods)]] : [] },
+      valor: (
+      <span className="fp-celula-sub" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      <FichaSubracaValor
+        atual={subracaInfo && subracaInfo.atual}
+        venceEm={subracaInfo && subracaInfo.venceEm}
+        podeEditar={!!onEscolherSubraca}
+        lang={lang || (en ? 'en' : 'pt')}
+        onEscolher={onEscolherSubraca}
+      />
+      </span>
+    ) } : null,
+    { chave: 'genero', rotulo: en ? 'Gender' : 'Gênero', valor: pj.genero,
+      explica: { frases: [en ? 'The gender chosen at creation.' : 'O gênero escolhido na criação.'] } },
+    pesoPersonagem != null ? { chave: 'peso', rotulo: en ? 'Weight' : 'Peso', valor: `${pesoPersonagem} kg`,
+      explica: { frases: [en ? 'The body weight. It weighs on the load the character carries.' : 'O peso do corpo. Ele entra na carga que o personagem carrega.'] } } : null,
+    alturaPersonagem != null ? { chave: 'altura', rotulo: en ? 'Height' : 'Altura', valor: `${Math.round(alturaPersonagem * 100)} cm`,
+      explica: { frases: [en ? 'The height comes from the race (or the sub-race) and enters the speed: height × 11.' : 'A altura vem da raça (ou da sub-raça) e entra na velocidade: altura × 11.'] } } : null,
+    nascimento ? { chave: 'nascimento', ...nascimento } : null,
+    // Sem o ícone da profissão desde 02/10/2026 (pedido do usuário).
+    { chave: 'profissao', rotulo: en ? 'Profession' : 'Profissão', valor: pj.profissao,
+      // O texto da profissão (PROFISSOES_DESCRICAO), sem os números (03/12/2026).
+      explica: { frases: (window.PROFISSOES_DESCRICAO || {})[pj.profissao]
+        || [en ? 'The profession of the character.' : 'A profissão do personagem.'] } },
+    // Sem Especialidade (03/12/2026, usuário: "Remova o campo especialidade, pois o título já diz").
+    { chave: 'reino', rotulo: en ? 'Kingdom' : 'Reino', valor: pj.reino,
+      /* "Fale um pouco sobre o reino" (03/12/2026, usuário): o resumo do reino
+         na Ambientação (tabela reinos, a do mundo), buscado ao abrir. */
+      explica: { frases: [en ? 'The kingdom of origin.' : 'O reino de origem.'], reino: pj.reino } },
+    { chave: 'deus', rotulo: en ? 'God' : 'Deus', valor: pj.deus,
+      explica: { frases: (window.DEUSES_DESCRICAO || {})[pj.deus]
+        || [en ? 'The deity the character worships.' : 'A divindade que o personagem cultua.'] } },
+  ].filter(Boolean);
   const secIdentificacao = (
-    <SecaoInfo titulo={en ? 'Identification' : 'Identificação'}>
-        <>
-          {/* Nome e sobrenome numa linha só (28/11/2026, usuário: 'nome vai mostrar
-              "nome + sobrenome" juntos'). */}
-          <Row label={en ? 'Name'           : 'Nome'}           value={[pj.nome, pj.sobrenome].filter(Boolean).join(' ') || null} />
-          <Row label={en ? 'Title'          : 'Título'}         value={titulo || null} />
-          <Row label={en ? 'Race'           : 'Raça'}           value={pj.raca} />
-          {/* Sub-raça: o Jogador só vê quando existe; o Mestre vê sempre,
-              porque a linha é onde ele transforma o personagem. */}
-          {(onEscolherSubraca || (subracaInfo && subracaInfo.atual)) && (
-            <div className="fp-row">
-              <span className="fp-row-label">{en ? 'Sub-race' : 'Sub-raça'}</span>
-              <FichaSubracaValor
-                atual={subracaInfo && subracaInfo.atual}
-                venceEm={subracaInfo && subracaInfo.venceEm}
-                podeEditar={!!onEscolherSubraca}
-                lang={lang || (en ? 'en' : 'pt')}
-                onEscolher={onEscolherSubraca}
-              />
-            </div>
-          )}
-          <Row label={en ? 'Gender'         : 'Gênero'}         value={pj.genero} />
-          {pesoPersonagem != null && (
-            <Row label={en ? 'Weight' : 'Peso'} value={`${pesoPersonagem} kg`} />
-          )}
-          {alturaPersonagem != null && (
-            <Row label={en ? 'Height' : 'Altura'} value={`${Math.round(alturaPersonagem * 100)} cm`} />
-          )}
-          {(() => {
-            // Idade calculada: ano atual do jogo − ano de nascimento.
-            // Requer pj.data_nasc.ano e historiaPj.data_jogo_atual.ano.
-            const dn = pj.data_nasc;
-            const dj = historiaPj?.data_jogo_atual;
-            if (dn?.ano != null && dj?.ano != null) {
-              const idade = Number(dj.ano) - Number(dn.ano);
-              const meses = typeof FANTASY_MONTHS !== 'undefined' ? FANTASY_MONTHS : null;
-              const nomeMes = meses ? (meses[dn.mes - 1]?.nome || '').replace(/^Mês /, '') : `Mês ${dn.mes}`;
-              return (
-                <>
-                  <Row label={en ? 'Date of Birth' : 'Nascimento'} value={`${dn.dia} ${nomeMes} de ${dn.ano}`} />
-                  <Row label={en ? 'Age' : 'Idade'} value={`${idade} ${en ? 'years' : 'anos'}`} />
-                </>
-              );
-            }
-            // Fallback: campo legado pj.idade (personagens criados antes da migração)
-            if (pj.idade != null) return <Row label={en ? 'Age' : 'Idade'} value={pj.idade} />;
-            return null;
-          })()}
-          {/* Sem o ícone da profissão desde 02/10/2026 (pedido do usuário). */}
-          <Row label={en ? 'Profession' : 'Profissão'} value={pj.profissao} />
-          <Row label={en ? 'Group'          :  'Grupo'}         value={pj.especializacao} />
-          <Row label={en ? 'Kingdom'        : 'Reino'}          value={pj.reino} />
-          <Row label={en ? 'God'            : 'Deus'}           value={pj.deus} />
-        </>
+    /* "Informações" (03/12/2026, usuário: "mude essa coluna para informações"). */
+    <SecaoInfo titulo={en ? 'Information' : 'Informações'}>
+      <CelulasInfo celulas={celulasIdent} onAbrir={abrirCelula} />
     </SecaoInfo>
   );
 
+  /* A JANELA DA CARACTERIZAÇÃO (03/12/2026): o que os dados dizem dela — o
+     par a que pertence, o lado oposto e o custo na criação (CUSTO/GANHO,
+     game-data). A histórica vem do reino e não custa pontos. */
+  const explicaCaract = (t) => {
+    const nome = String(t.nome || '');
+    if (t.grupo === 'historica') return { frases: [en
+      ? `Historical trait, tied to the kingdom${pj.reino ? ' ' + pj.reino : ''}. Chosen at creation without costing points.`
+      : `Caracterização histórica, ligada ao reino${pj.reino ? ' ' + pj.reino : ''}. Escolhida na criação sem custar pontos.`] };
+    const par = (_gd.caracterizacoes?.[t.grupo] || []).find((c) => [c.opcaoConcede, c.opcaoCusta]
+      .some((o) => o && (o.key === nome || o.nome.toLowerCase() === nome.toLowerCase())));
+    if (!par) return { frases: [en ? 'A trait chosen at creation.' : 'Uma caracterização escolhida na criação.'] };
+    const custa = par.opcaoCusta.key === nome || par.opcaoCusta.nome.toLowerCase() === nome.toLowerCase();
+    const outra = custa ? par.opcaoConcede : par.opcaoCusta;
+    const pts = custa ? (window.CUSTO_CARACTERIZACAO ?? 2) : (window.GANHO_CARACTERIZACAO ?? 2);
+    return {
+      frases: [en
+        ? `${GRUPO_LABEL[t.grupo]} trait: ${par.nome}. ${custa ? 'An advantage: it cost' : 'A disadvantage: it gave'} ${pts} points at creation. The opposite side is ${outra.nome}.`
+        : `Caracterização ${String(GRUPO_LABEL[t.grupo] || '').toLowerCase()}: ${par.nome}. ${custa ? 'Uma vantagem: custou' : 'Uma desvantagem: concedeu'} ${pts} pontos na criação. O lado oposto é ${outra.nome}.`],
+    };
+  };
   const secCaract = (
     <SecaoInfo titulo={en ? 'Traits' : 'Caracterizações'}>
-      {tractosFlat.length === 0 ? (
-        <div className="fp-col-empty">{en ? 'No traits.' : 'Nenhuma caracterização.'}</div>
-      ) : tractosFlat.map((t, i) => {
-        const nome = t.nome ? t.nome.charAt(0).toUpperCase() + t.nome.slice(1) : t.nome;
-        return <Row key={i} label={GRUPO_LABEL[t.grupo] || t.grupo} value={nome} />;
-      })}
+      <CelulasInfo vazio={en ? 'No traits.' : 'Nenhuma caracterização.'} onAbrir={abrirCelula}
+        celulas={tractosFlat.map((t, i) => ({ chave: 'c' + i, rotulo: GRUPO_LABEL[t.grupo] || t.grupo,
+          valor: t.nome ? t.nome.charAt(0).toUpperCase() + t.nome.slice(1) : t.nome,
+          explica: explicaCaract(t) }))} />
     </SecaoInfo>
   );
 
-  /* ── ARMAS (30/10/2026, usuário: "a nova coluna se chamará armas, e terá
-     as armas equipadas do personagem e seu dano máximo"). Uma linha por arma
-     equipada nas mãos, com o dano máximo que a BATALHA usa (o dano100 de
-     ataquesDoAtor, 12-batalha): o dano do catálogo + Força + Sagração. A de
-     duas mãos aparece uma vez só. */
-  const armasEquipadas = (() => {
-    const itens = (pj.inventario && Array.isArray(pj.inventario.itens)) ? pj.inventario.itens : [];
-    const forca = Number(atributosFinais?.forca) || 0;
-    const _bonus = (typeof bonusDoItem === 'function' ? bonusDoItem : window.bonusDoItem) || (() => 0);
-    const _veneno = (typeof nomeComVeneno === 'function' ? nomeComVeneno : window.nomeComVeneno) || ((n) => n);
-    const _gerar = (typeof gerarAtaques === 'function' ? gerarAtaques : window.gerarAtaques);
-    const _ga = (typeof bonusGrupoArma === 'function' ? bonusGrupoArma : window.bonusGrupoArma) || (() => 0);
-    const lmpPorInstancia = {};
-    if (typeof _gerar === 'function') {
-      try {
-        for (const a of (_gerar(pj, catalogoBySlug, {}, atributosFinais) || [])) {
-          if (a && a.origem === 'arma' && a.instanceId != null && !lmpPorInstancia[a.instanceId]) lmpPorInstancia[a.instanceId] = a;
-        }
-      } catch (e) { /* sem L/M/P, a linha segue só com o dano */ }
-    }
-    return itens
-      .filter((it) => it && it.equipado && (it.slot === 'mao_d' || it.slot === 'mao_e'))
-      .map((it) => ({ it, cat: catalogoBySlug && catalogoBySlug[it.slug] }))
-      .filter(({ cat }) => cat && cat.dano != null)
-      .sort((a, b) => (a.it.slot === 'mao_d' ? -1 : 1) - (b.it.slot === 'mao_d' ? -1 : 1))
-      .map(({ it, cat }) => {
-        const bonus = _bonus(it);
-        /* L/M/P (07/11/2026, usuário: "mostre junto com o dano da arma, o
-           L/M/P dela"): as colunas que a BATALHA usa — as de gerarAtaques
-           (catálogo + ajuste × 2 + fabricação) + o nível no grupo da arma,
-           o mesmo bonus_ga que colunaAtaque soma. */
-        const atq = lmpPorInstancia[it.instanceId];
-        const ga = _ga(cat.grupo_armas, pj.grupos_armas || {}) || 0;
-        const col = (k) => (atq && atq[k] != null ? Number(atq[k]) + ga : null);
-        return {
-          id: it.instanceId,
-          nome: _veneno(cat.nome || it.slug, it) + (bonus > 0 ? ` +${bonus}` : ''),
-          dano: (Number(cat.dano) || 0) + forca + bonus,
-          l: col('dano_l'), m: col('dano_m'), p: col('dano_p'),
-        };
-      });
-  })();
+  /* A COLUNA ARMAS SAIU (03/12/2026, usuário: 'remova a coluna "armas", e
+     distribua igualmente as colunas'). As armas equipadas e o dano seguem no
+     Inventário e na batalha. */
   const secAtributos = (
     <SecaoInfo titulo={en ? 'Attributes' : 'Atributos'}>
-        <>
-          <Row label={en ? 'Intellect'  : 'Intelecto'}  value={atributosFinais?.intelecto  ?? '—'} />
-          <Row label="Aura"                              value={atributosFinais?.aura        ?? '—'} />
-          <Row label={en ? 'Charisma'   : 'Carisma'}    value={atributosFinais?.carisma     ?? '—'} />
-          <Row label={en ? 'Strength'   : 'Força'}      value={atributosFinais?.forca       ?? '—'} />
-          <Row label={en ? 'Body'       : 'Físico'}     value={atributosFinais?.fisico      ?? '—'} />
-          <Row label={en ? 'Perception' : 'Percepção'}  value={atributosFinais?.percepcao   ?? '—'} />
-          <Row label={en ? 'Agility'    : 'Agilidade'}  value={atributosFinais?.agilidade   ?? '—'} />
-        </>
+      <CelulasInfo celulas={[
+        ['intelecto', en ? 'Intellect' : 'Intelecto'], ['aura', 'Aura'], ['carisma', en ? 'Charisma' : 'Carisma'],
+        ['forca', en ? 'Strength' : 'Força'], ['fisico', en ? 'Body' : 'Físico'],
+        ['percepcao', en ? 'Perception' : 'Percepção'], ['agilidade', en ? 'Agility' : 'Agilidade'],
+      ].map(([k, rotulo]) => ({ chave: k, rotulo, valor: atributosFinais?.[k] ?? '—',
+        // O texto da Ficha (03/12/2026), sem o ajuste da raça.
+        explica: { frases: (window.ATRIBUTOS_DESCRICAO_FICHA || {})[k] || [(window.ATRIBUTOS_DESCRICAO || {})[k]] } }))}
+        onAbrir={abrirCelula} />
     </SecaoInfo>
   );
-  const secArmas = (
-    <SecaoInfo titulo={en ? 'Weapons' : 'Armas'}>
-      {armasEquipadas.length === 0 ? (
-        <div className="fp-col-empty">{en ? 'No weapon equipped.' : 'Nenhuma arma equipada.'}</div>
-      ) : armasEquipadas.map((a) => (
-        <Row key={a.id} label={a.nome} value={
-          <span className="fp-arma-vals">
-            {a.l != null && (<>
-              <span><i>L</i>{a.l}</span>
-              <span><i>M</i>{a.m}</span>
-              <span><i>P</i>{a.p}</span>
-            </>)}
-            <span><i>{en ? 'Dmg' : 'Dano'}</i>{a.dano}</span>
-          </span>
-        } />
-      ))}
-    </SecaoInfo>
-  );
-
   // ── Col 2 — Derivadas / Grupos de Armas / Idiomas ─────────────────
   const _gaByS = (typeof GRUPOS_ARMAS_BY_SIGLA !== 'undefined' ? GRUPOS_ARMAS_BY_SIGLA : null)
     || window.GRUPOS_ARMAS_BY_SIGLA || {};
@@ -3437,70 +3507,44 @@ function FichaInfoView({
     .filter(([, v]) => Number(v) > 0)
     .sort((a, b) => Number(b[1]) - Number(a[1]));
 
-  const _idiomasIniciais_fn = (typeof idiomasIniciais !== 'undefined' ? idiomasIniciais : null)
-    || window.idiomasIniciais || null;
-  const idiomasNativos = _idiomasIniciais_fn
-    ? (_idiomasIniciais_fn(pj.raca, pj.reino) || [])
-    : [];
-  const idiomasAprim = (pj.aprimoramentos?.idioma || []).filter(Boolean);
-  const idiomasTodos = [
-    ...idiomasNativos,
-    ...idiomasAprim.filter((id) => !idiomasNativos.includes(id)),
-  ];
-
-  /* HABILIDADES APERFEIÇOADAS: o que as quatro habilidades de aprimoramento
-     renderam (pj.aprimoramentos: idioma, religiao, arte, sabedoria) — a antiga
-     página Idiomas era só a primeira delas. Os idiomas de nascença entram
-     marcados "Nativo". */
-  const APRIM_LABEL = {
-    idioma: en ? 'Language' : 'Idioma', religiao: en ? 'Religion' : 'Religião',
-    arte: en ? 'Art' : 'Arte', sabedoria: en ? 'Wisdom' : 'Sabedoria',
-  };
-  const aperfeicoadas = [
-    ...idiomasTodos.map((nome) => ({ tipo: 'idioma', nome, nativo: idiomasNativos.includes(nome) })),
-    ...['religiao', 'arte', 'sabedoria'].flatMap((k) =>
-      (pj.aprimoramentos?.[k] || []).filter(Boolean).map((nome) => ({ tipo: k, nome }))),
-  ];
-
-  const secAperf = (
-    <SecaoInfo titulo={en ? 'Improved Skills' : 'Habilidades Aperfeiçoadas'}>
-      {aperfeicoadas.length === 0 ? (
-        <div className="fp-col-empty">{en ? 'None yet.' : 'Nenhuma ainda.'}</div>
-      ) : aperfeicoadas.map((a) => (
-        <div key={a.tipo + ':' + a.nome} className="fp-row">
-          <span className="fp-row-label">{APRIM_LABEL[a.tipo]}</span>
-          <span className="fp-row-value">
-            {a.nome}
-            {a.nativo && <span className="fp-idioma-tag">{en ? 'Native' : 'Nativo'}</span>}
-          </span>
-        </div>
-      ))}
-    </SecaoInfo>
-  );
+  /* As HABILIDADES APERFEIÇOADAS saíram daqui (03/12/2026, usuário:
+     '"habilidades aperfeiçoadas" fica no card ao clicar na habilidade'): moram
+     na janela da habilidade (aperfeicoadasDaHabilidade, PaginaHabilidades). */
 
   const secDerivadas = (
     <SecaoInfo titulo={en ? 'Stats' : 'Derivadas'}>
-      <Row label={en ? 'Defense'             : 'Defesa'}              value={_d.defesa             ?? _d.de ?? '—'} />
-      {/* Absorção total da armadura (08/11/2026, pedido do usuário): peças no
-          corpo + bônus de conjunto + bônus com prazo — o mesmo número da
-          barra AR (calcularFicha, derivadas.armadura). */}
-      <Row label={en ? 'Absorption'          : 'Absorção'}            value={_d.armadura ?? _d.absorcao ?? '—'} />
-      <Row label={en ? 'Speed'               : 'Velocidade'}          value={velocidade             ?? '—'} />
-      <Row label={en ? 'Physical Resistance' : 'Resistência Física'}  value={_d.rf ?? _d.resistenciaFisica  ?? '—'} />
-      <Row label={en ? 'Magic Resistance'    : 'Resistência Mágica'}  value={_d.rm ?? _d.resistenciaMagica  ?? '—'} />
-      <Row label={en ? 'Stage'               : 'Estágio'}             value={estagioNum} />
-      <Row label={en ? 'Experience'          : 'Experiência'}         value={xpTotal} />
+      {/* Absorção total da armadura (08/11/2026): peças no corpo + bônus de
+          conjunto + bônus com prazo — o mesmo número da barra AR. */}
+      <CelulasInfo celulas={[
+        /* As contas de calcularFicha (01-core/game-data.jsx), em palavras. */
+        { chave: 'defesa', rotulo: en ? 'Defense' : 'Defesa', valor: _d.defesa ?? _d.de ?? '—',
+          explica: { frases: [en ? 'The letter is the worn chestpiece\'s (L without one). The number adds the defense of the worn pieces and Agility. A load above 50% takes defense away.'
+            : 'A letra é a do peitoral vestido (L sem peitoral). O número soma as defesas das peças vestidas e a Agilidade. Carga acima de 50% tira defesa.'] } },
+        { chave: 'absorcao', rotulo: en ? 'Absorption' : 'Absorção', valor: _d.armadura ?? _d.absorcao ?? '—',
+          explica: { frases: [en ? 'The absorption of the worn pieces, with the set bonus and the timed bonuses. It is the AR bar of the sheet.'
+            : 'A absorção das peças vestidas, com o bônus de conjunto e os bônus com prazo. É a barra AR da ficha.'] } },
+        { chave: 'velocidade', rotulo: en ? 'Speed' : 'Velocidade', valor: velocidade ?? '—',
+          explica: { frases: [en ? 'Height × 11 plus Agility, with the adjustments of the pieces; the load lowers it. At 30 or more, one extra action per round.'
+            : 'Altura × 11 mais a Agilidade, com os ajustes das peças; a carga a reduz. Com 30 ou mais, uma ação a mais por rodada.'] } },
+        { chave: 'rf', rotulo: en ? 'Physical Res.' : 'Resist. Física', valor: _d.rf ?? _d.resistenciaFisica ?? '—',
+          explica: { frases: [en ? 'Physical resistance: stage + Body, never below 0.' : 'Resistência física: estágio + Físico, nunca abaixo de 0.'] } },
+        { chave: 'rm', rotulo: en ? 'Magic Res.' : 'Resist. Mágica', valor: _d.rm ?? _d.resistenciaMagica ?? '—',
+          explica: { frases: [en ? 'Magic resistance: stage + Aura, never below 0. It also sets the karma: (MR + 1) × (Aura + 1).' : 'Resistência mágica: estágio + Aura, nunca abaixo de 0. Ela também dá o karma: (RM + 1) × (Aura + 1).'] } },
+        { chave: 'estagio', rotulo: en ? 'Stage' : 'Estágio', valor: estagioNum,
+          explica: { frases: [en ? 'The stage comes from the accumulated experience. Each new stage brings points to distribute.' : 'O estágio sai da experiência acumulada. Cada estágio novo traz pontos para distribuir.'] } },
+        { chave: 'xp', rotulo: en ? 'Experience' : 'Experiência', valor: xpTotal,
+          explica: { frases: [en ? 'The accumulated experience. It sets the stage.' : 'A experiência acumulada. É ela que define o estágio.'] } },
+      ]} onAbrir={abrirCelula} />
     </SecaoInfo>
   );
 
   const secGrupoArmas = (
     <SecaoInfo titulo={en ? 'Weapon Groups' : 'Grupo de Armas'}>
-      {gaEntries.length === 0 ? (
-        <div className="fp-col-empty">{en ? 'No weapon groups.' : 'Nenhum grupo de armas.'}</div>
-      ) : gaEntries.map(([sigla, val]) => {
-        const nomeGrupo = _gaByS[sigla]?.nome || sigla;
-        return <Row key={sigla} label={nomeGrupo} value={String(val)} />;
-      })}
+      <CelulasInfo vazio={en ? 'No weapon groups.' : 'Nenhum grupo de armas.'}
+        onAbrir={abrirCelula}
+        celulas={gaEntries.map(([sigla, val]) => ({ chave: sigla, rotulo: _gaByS[sigla]?.nome || sigla, valor: String(val),
+          explica: { frases: [_gaByS[sigla]?.exemplos, en ? 'The level in the group adds to the attack columns (L/M/P) of the group\'s weapons.' : 'O nível no grupo soma nas colunas de ataque (L/M/P) das armas do grupo.'],
+            linhas: [[en ? 'Cost per level' : 'Custo por nível', _gaByS[sigla]?.custo != null ? String(_gaByS[sigla].custo) : null]] } }))} />
     </SecaoInfo>
   );
 
@@ -3516,12 +3560,18 @@ function FichaInfoView({
          4  Habilidades Aperfeiçoadas · Grupo de Armas
        29/11/2026, usuário: "o grupo armas fica com o grupo identificação, o
        grupo atributos fica com o grupo derivadas". */
-    <div className="fp-info-grid fp-info-grid--4 fp-info-grid--3 fp-info-uma fp-info-tudo">
-      <div className="fp-col-pad-l">{secIdentificacao}{secArmas}</div>
-      <div>{secCaract}</div>
-      <div>{secAtributos}{secDerivadas}</div>
-      <div className="fp-col-pad-r">{secAperf}{secGrupoArmas}</div>
+    /* UMA COLUNA POR SEÇÃO (03/12/2026, usuário: "Eu quero 6 colunas, uma para
+       cada grupo, não para os itens"; depois, sem Armas: "distribua igualmente
+       as colunas" — cinco, da mesma largura). Cada seção é uma coluna com o
+       título e o quadro de linhas da Nova batalha (CelulasInfo) embaixo. */
+    <div className="fp-info-tabela fp-info-uma fp-info-tudo">
+      {secIdentificacao}
+      {secAtributos}
+      {secDerivadas}
+      {secGrupoArmas}
+      {secCaract}
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+      <JanelaDaCelula explica={explica} lang={lang || (en ? 'en' : 'pt')} onClose={() => setExplica(null)} />
     </div>
   );
 }
@@ -7316,6 +7366,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         ajuste: (window.atributoPorExtenso ? window.atributoPorExtenso(h.ajuste, lang === 'en') : h.ajuste),
         total: (_totHabCond || _totHab)(h.key, pjUso.habilidades || {}, atributosFinais, bonusHabilidades, habsByKey, _condComCarga, ficha.protecoes),
         nivel: Number((pjUso.habilidades || {})[h.key]) || 0,
+        aperfeicoadas: aperfeicoadasDaHabilidade(pj, h.key),
         // Roubada (Ritual de Sangue): não se compra, e a casa diz de onde veio.
         subir: _ehRoubado('habilidade', h.key) ? null : subirDe('habilidade', h),
         roubado: _ehRoubado('habilidade', h.key) ? _textoRoubo : null,
@@ -7991,6 +8042,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     {mostrarAtalhos && atalhoDireto && ReactDOM.createPortal(
       <AtalhosFicha
         semBotoes direto={atalhoDireto} onFecharDireto={() => setAtalhoDireto(null)}
+        onSubir={podeEditarFoto ? (tipo, key) => pedirSubir(tipo, key) : null}
         lang={lang}
         habilidades={atalhoHabilidades}
         magias={atalhoMagias}
@@ -8478,6 +8530,7 @@ window.FichaPersonagem = FichaPersonagem;
 // (ficha-info-nav.test.jsx) conseguir montá-lo isolado, sem depender do fetch
 // de FichaPersonagem.
 window.FichaInfoView = FichaInfoView;
+window.aperfeicoadasDaHabilidade = aperfeicoadasDaHabilidade;
 // Aba Animais à parte pelo mesmo motivo (ficha-animais.test.jsx).
 window.FichaAnimaisView = FichaAnimaisView;
 // O rodapé do companheiro (04/11/2026), pelo mesmo motivo.

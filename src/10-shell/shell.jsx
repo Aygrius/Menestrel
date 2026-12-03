@@ -2933,7 +2933,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
             {podeEditar && onDefinirDataAtual && (
               (dataAtual && dataAtual.dia === diaFoco && dataAtual.mes === mesFoco && (dataAtual.ano ?? 0) === anoFoco) ? (
                 <span className="cal-data-atual-tag">
-                  <i className="ti ti-map-pin-filled" aria-hidden="true" />
+                  <i className="ti ti-map-pin" aria-hidden="true" />
                   {en ? 'Current date' : 'Data atual'}
                 </span>
               ) : (

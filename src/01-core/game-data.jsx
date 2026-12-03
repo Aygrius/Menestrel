@@ -274,6 +274,189 @@ const GRUPOS_HABILIDADES_ORDEM = [
 ];
 
 const ATRIBUTOS_KEYS = ['intelecto', 'aura', 'carisma', 'forca', 'fisico', 'agilidade', 'percepcao'];
+/* O QUE CADA RAÇA É (03/12/2026, texto do usuário): a janela da Raça na
+   Identificação da Ficha. Um parágrafo por item. */
+const RACAS_ELFO_DESCRICAO = [
+    "Os elfos são seres das florestas que vivem em cidades construídas em meio a jardins e bosques, ou nas copas das árvores. Eles costumam ser um pouco mais baixos que os humanos e possuem orelhas pontudas.",
+    "São curiosos e não é raro um deles deixar a floresta para conhecer o mundo. É importante notar que todos eles compartilham uma boa índole e um respeito à natureza que chega às raias da reverência.",
+    "O idioma do seu povo é o Élfico, e sua expectativa de vida é de 800 anos, porém o ciclo de vida dos elfos se processa de maneira diferente, atingindo sua maturidade física aos 25. São naturalmente mais inteligentes e mais conectados com a magia.",
+  ];
+const RACAS_DESCRICAO = {
+  "Humano": [
+    "Os humanos são a raça mais numerosa do mundo. Eles podem viver em qualquer ambiente e se reproduzem com muito mais rapidez que as outras raças. Eles são um modelo de comparação, e por isso não recebem qualquer ajuste de atributo.",
+    "Devido à melhor compreensão da natureza e da disponibilidade da magia, possuem uma expectativa de vida de cerca de 80 anos.",
+  ],
+  "Pequenino": [
+    "Os pequeninos são uma raça de baixa estatura. Possuem os pés desproporcionalmente grandes e peludos, e orelhas pontudas. São ágeis, carismáticos e muito atentos.",
+    "Eles são um povo amante da paz, que geralmente prefere viver em seus povoados e são, como raça, bastante tímidos. Suas comunidades são difíceis de se localizar devido à excelente camuflagem; se alguém, no entanto, é aceito, o povo pequeno se revela hospitaleiro e alegre.",
+    "O idioma do seu povo é o Lanta, e possuem um período de vida similar ao dos humanos, isto é, cerca de 80 anos.",
+  ],
+  "Anão": [
+    "Os anões são uma raça de baixa estatura, fisicamente semelhantes a seres humanos excepcionalmente baixos e atarracados. Sua aparência engana, pois apesar de sua baixa estatura, costumam ser mais fortes e mais resistentes que os humanos.",
+    "Costumam viver em cidades construídas sob a terra, geralmente no interior de montanhas. Devido a essa vida na escuridão, essa raça desenvolveu a capacidade de ver perfeitamente em ambientes com pouquíssima luz.",
+    "O idioma do seu povo é o Khuzdul, e apesar do tempo de vida longo, girando em torno dos 450 anos, os anões são pouco numerosos, sendo as mulheres de sua raça mais raras ainda.",
+  ],
+  "Meio-Orc": [
+    "Os meio-orcs são fruto da união entre humanos e orcs, herdando traços marcantes de ambos. Possuem compleição física imponente, músculos densos e traços rudes, como presas salientes, pele espessa em tons esverdeados ou acinzentados e voz grave.",
+    "São a raça menos carismática entre as conhecidas, mas também a mais forte fisicamente, destacando-se por sua resistência, vigor e capacidade de suportar dores e fadigas extremas.",
+    "Sua aptidão intelectual é baixa, porém sua força bruta e instinto de sobrevivência compensam amplamente tais limitações.",
+    "Geralmente vivem como nômades, pois são rejeitados tanto pelas comunidades humanas quanto pelos clãs orcs, não sendo plenamente aceitos por nenhuma de suas raças de origem. O idioma de seu povo é o Kurng, e costumam viver aproximadamente 80 anos.",
+  ],
+  // Os três elfos: o texto dos elfos e, depois, o de cada um (03/12/2026, usuário).
+  'Elfo-Florestal': [...RACAS_ELFO_DESCRICAO, ...["Este é o tipo mais comum de elfo, e costuma ter a pele alva e cabelos castanhos. Eles são separatistas e não gostam de contato com raças que não sejam das florestas. São xenófobos e têm grande antipatia por anões, assim como os anões têm antipatia por eles. Os elfos florestais têm certa reverência frente aos elfos dourados, considerando-os nobres e respeitados, sendo suas opiniões sempre bem-vistas e seus conselhos importantes."]],
+  'Elfo-Dourado': [...RACAS_ELFO_DESCRICAO, ...["Estes belos e altivos elfos possuem pele dourada e cabelos brancos, dourados ou ruivos. Sua capacidade física é baixa, mas sua capacidade intelectual e mágica mais do que compensam isso. Os poucos que existem vivem associados a outras raças, geralmente junto a tribos de elfos florestais, ocupando lugares de destaque."]],
+  'Elfo-Sombrio': [...RACAS_ELFO_DESCRICAO, ...["Apesar da semelhança em sua origem com os demais elfos, os elfos sombrios são raros e vistos como criaturas menos carismáticas e menos robustas. Sua pele tende a tons acinzentados ou azulados, e seus cabelos variam entre o negro profundo e o prateado opaco, refletindo a vida longe da luz direta do sol. Sua capacidade física é moderada, mas sua astúcia e afinidade com magia perdidas e ancestrais compensam tal limitação.","Sofrem forte preconceito por parte de outras raças, que os consideram traiçoeiros ou amaldiçoados, o que os leva a evitar grandes centros urbanos. Vivem em grandes florestas fechadas, onde a copa das árvores quase não permite a passagem da luz, formando comunidades isoladas e desconfiadas de estrangeiros. Sua cultura valoriza a discrição, a sobrevivência e o conhecimento secreto, transmitido oralmente entre os mais velhos."]],
+  'Meio-Elfo': ["Os meio-elfos são o produto da união de elfos e humanos. Eles parecem somar as qualidades de ambos os seus genitores: possuem tanto a personalidade fascinante dos elfos quanto a força e a resistência física dos humanos. Esta raça vive aproximadamente 450 anos, e seu envelhecimento se dá como o dos elfos. Meio-elfos não formam comunidades ou cidades próprias; em vez disso, eles vivem entre os humanos ou elfos, sendo muito bem aceitos por estes."],
+};
+/* O QUE CADA PROFISSÃO, CADA DEUS E CADA ATRIBUTO É (03/12/2026, texto do
+   usuário): as janelas da Identificação da Ficha. Um parágrafo por item. O
+   texto dos atributos é o da Ficha; o criador de personagem segue com o
+   ATRIBUTOS_DESCRICAO de baixo. */
+const PROFISSOES_DESCRICAO = {
+  "Guerreiro": [
+    "Para o guerreiro, a característica principal é a força. É através desta que ele intimida e luta contra seus adversários. Também importantes são o físico e a agilidade: o primeiro, para garantir a sobrevivência às feridas dos combates; e a segunda, para tentar evitar e desferir golpes com maior precisão.",
+    "Os guerreiros são a profissão mais combativa, sendo capazes de usar mais técnicas de combate que qualquer outra profissão.",
+    "Os guerreiros podem se especializar em quatro tipos de academias, a academia de soldados, academia de arqueiros, academia de cavaleiros e academia de gladiadores.",
+  ],
+  "Ladino": [
+    "Ladinos são aventureiros que se desenvolveram como os melhores no uso de habilidades, o que combinado com seu considerável poder de combate os fazem úteis em praticamente qualquer situação.",
+    "De uma maneira geral os atributos principais dos Ladinos são agilidade e percepção, seguidos por carisma, necessário para sua interação social.",
+    "Estes heróis (ou anti-heróis) podem pertencer a três guildas, representando três posicionamentos diferentes perante a sociedade: os Ladrões, os Piratas e os Assassinos.",
+  ],
+  "Sacerdote": [
+    "Os sacerdotes são parecidos com os clérigos medievais. Treinados na fé e nas armas, eles levam a palavra de seus deuses a todos e lutam por sua causa quando necessário.",
+    "Devido a sua grande devoção e fé, são capazes de realizar magias através de seus deuses, chamados milagres. Os milagres do sacerdote são o único tipo de magia que todas as culturas aceitam, pois, mesmo os mais supersticiosos são obrigados a reconhecer o poder dos deuses.",
+    "Os milagres devem ser usados com reverência, pois são uma dádiva especial dos deuses. O uso destes poderes é importante para a propagação da fé.",
+    "A característica principal para o sacerdote é a aura. Somente por meio dela ele é capaz de solicitar poderes ao seu deus e ser o meio de ação deste. O carisma também é muito importante, pois ele determina a força da vontade e da convicção em servir aos desígnios do deus, ou seja, caracteriza sua fé.",
+  ],
+  "Mago": [
+    "Os magos são indivíduos voltados para o estudo de escrituras místicas. Eles se consagram integralmente ao aprendizado de formas arcanas de conhecimento. Isso os afasta de outras atividades, prejudicando-os de certa forma. Por exemplo, eles possuem menos capacidade de uso das técnicas de combate que personagens de outras profissões.",
+    "Outra dificuldade em combate é o problema trazido pelas armaduras: elas impedem a manipulação do karma, em certos casos, impossibilitando a execução de seus feitiços.",
+    "Contudo, eles possuem um vasto arsenal de magias que pode torná-los poderosíssimos. A maior dificuldade de um mago é resistir à sua fase de iniciante, na qual ele é consideravelmente fraco.",
+    "A aura é a característica mais importante para o mago, pois, além de ser sua fonte de poder mágico, é através dela que ele manipula a realidade ao seu redor. Um bom intelecto lhe facilita a compreensão dos textos mágicos e ajuda a memorizar os rituais e encantamentos necessários.",
+  ],
+  "Rastreador": [
+    "Estes são guerreiros que se especializaram em viver e lutar nas florestas; eles são, de certa forma, ligados às matas e desta comunhão ganham um presente único: magias ligadas ao meio em que vivem.",
+    "Infelizmente sua ligação com as matas tem um preço: o porte de grandes quantidades de metal tira seu poder de usar magia. Assim, os rastreadores só podem fazer feitiços se estiverem sem armadura de metal. Além disso, como seu poder provém das florestas, a devastação destas pode causar sérios problemas, o que os torna muito preocupados em preservar a natureza.",
+    "Suas principais características são a força, para se firmar como guerreiro, e a aura, para servir de meio aos poderes da natureza.",
+  ],
+  "Bardo": [
+    "Com espírito livre e fala amistosa, os bardos se tornaram os principais veículos de informação no Mundo Conhecido. Tendo na arte o seu maior poder, eles conseguem cativar pessoas facilmente, sendo muito bem recebidos na maior parte dos reinos, por isso, todos eles precisam ter conhecimento de pelo menos uma expressão artística. A mais comum delas é a música. Esse também é o principal motivo pelos quais bardos são raros: o ensino da arte geralmente só é concedido às classes mais abastadas, como os grandes comerciantes e a nobreza.",
+    "Seu contato constante com as pessoas faz com que o carisma seja o principal atributo dos bardos: é com ele que se conquista a confiança, convence e entretém as pessoas e que possibilita a ampliação do seu conhecimento estético. A aura é seu segundo atributo mais importante, porque é ela quem permite uma intimidade maior com a arte, que lhe concede seus poderes.",
+  ],
+};
+const DEUSES_DESCRICAO = {
+  "Blator": [
+    "Blator é o criador dos anões, é também aquele que, todos se inclinam e prestam reverência ao pisar em um campo de batalha.",
+    "Para seus fiéis, a guerra surge como uma forma de renascimento e renovação, e a paz deve ser conquistada e mantida pela força. Seus propósitos não são meramente expansionistas, ao contrário do que possa parecer.",
+    "As constantes guerras que acontecem no mundo concedem à Blator mais poder e influência dentro do panteão, uma vez que os que agem sob seus preceitos estão dando-lhe o poder de determinar o rumo de diversos aspectos da vida.",
+    "A religião tem como foco a força interior que existe em cada um de nós, buscando ela para alcançar a tão desejada conquista, mas também é para a busca das superações internas e a vitória contra o medo interior. A adoração pelos seus fiéis estende-se aos seus dois filhos, Crizagom e Crezir, de maneira semelhante.",
+  ],
+  "Cambu": [
+    "Cambu, em sua busca pelo diálogo e pela troca, é visto como um dos que pode ser a porta para a riqueza. Venerado por aqueles que buscam as atividades comerciais como um meio de sobrevivência, acabou sendo cultuado pelos comerciantes. Mas, mais do que riquezas, Cambu busca o entendimento e o diálogo entre os mortais, sendo também um dos veículos das bênçãos e maldições dos deuses. Arqueiro formidável durante a guerra contra os titãs, foi responsável pela morte de muitos inimigos poderosos.",
+    "Mais do que transações financeiras e acordos comerciais, seu culto busca o entendimento entre os mortais, porém, os interesses e objetivos dos mortais que o seguem vêm se tornando cada vez mais ligados ao comércio.",
+    "Muitas tradições vêm sofrendo mudanças pelas novas gerações de fiéis, mais interessados pelo progresso e produtividade das relações comerciais do que em preservar antigas cerimônias; mas existem os fiéis mais velhos e de regiões mais remotas que ainda mantêm as velhas tradições dos cultos.",
+  ],
+  "Crezir": [
+    "Crezir é o terceiro elo da tríade dos Deuses da Guerra, composta também por Blator e Crizagom. Mas, diferente de seu pai e irmão, para ela, a vitória deve ser conquistada sob qualquer condição. A destruição deve cair sobre tudo o que é imperfeito e caótico para que a perfeição e a ordem, se estabeleçam.",
+    "Sua doutrina consiste no uso do próprio caos para suprimi-lo. Mas tal como o fogo, que tende a perder o controle, assim são os efeitos incontroláveis de seus fiéis. Mesmo assim, não há tristeza ou arrependimento na batalha, a vitória sobre o caos, sempre será motivo de regozijo.",
+    "Ela é vista como uma deusa do impulso pela vida, representa a força, o instinto de sobrevivência diante da morte e do perigo.",
+    "Deste modo, ela apresenta um caráter igualmente selvagem, ela é vida diante da morte. Muitos são os casos de superação diante do perigo de morte. Ela é este empuxo irracional que supera o obstáculo, quebra barreiras e vence batalhas. Desta forma, ela não pode ser quantificada nem racionalizada, mas direcionada para um fim.",
+  ],
+  "Crizagom": [
+    "Crizagom é a representação máxima da honra e da justiça. Ele é o regente da balança, é aquele que vive no coração dos que cultivam os sentimentos mais nobres da alma e que fazem da manutenção desses princípios a sua batalha.",
+    "Em termos morais, representa tudo o que há de mais nobre e por isso muitas vezes é considerado o deus da nobreza, mas ele não é o daqueles que nasceram com sangue azul, e sim de todos aqueles que carregam a nobreza dos sentimentos puros e justos dentro de si e os demonstram através de seus atos. Seus devotos estão entre os detentores dos princípios mais elevados em todo o mundo conhecido, seus cavaleiros, sacerdotes e paladinos são a mais pura representação de seu nome.",
+    "Dentre os preceitos do seu culto, destaca-se o compromisso com a verdade, a honra e a justiça; pois alguém que nunca diga inverdades e jamais cometa um ato desonroso, dificilmente irá trair os ideais da fé. Seus paladinos são sua representação máxima em Tagmar, sendo o exemplo a ser seguido pelos outros devotos.",
+  ],
+  "Cruine": [
+    "Cabe a Cruine a tarefa de zelar pelas almas que atravessam os Portões do Além, recompensando ou punindo as almas conforme seus atos em vida, ou guiando as que retornarão ao ciclo da reencarnação. Esta divindade é reverenciada pelos povos de Tagmar como imparcial — e é justamente essa imparcialidade que a torna um juiz ideal.",
+    "Sua neutralidade, porém, cessa diante dos mortos-vivos e demônios, por deturparem o ciclo natural, sentimentos que ele exige também de seus sacerdotes. Para Cruine, a corrupção da morte é uma afronta direta à ordem cósmica.",
+    "Sua doutrina principal instrui os povos no entendimento do ciclo da vida e na aceitação das almas perante o seu julgamento, auxiliando-as a compreender os verdadeiros motivos que levarão aos seus respectivos fins, causando a aceitação da morte com a esperança de reencarnação futura.",
+    "Seus sacerdotes também cuidam dos ritos fúnebres de todos os povos, sem distinção. Por isso, há sempre um templo de Cruine próximo a um cemitério, que geralmente é administrado por esses sacerdotes.",
+    "No geral, as sacerdotisas são conhecidas por serem hábeis parteiras, uma vez que o nascimento e a reencarnação é considerado parte do ciclo natural da vida.",
+  ],
+  "Ganis": [
+    "Ganis é a regente de todo reino das águas, portanto seu reino rivaliza em esplendor e extensão com o próprio mundo. Ela controla o leito dos rios, o movimento das marés, o refluir das ondas e até a tão temida fúria do oceano. Todos aqueles ligados às águas, principalmente aqueles que arriscam suas vidas diariamente cortando as traiçoeiras ondas do mar, tem fanático temor e veneração por ela, fazendo inúmeros sacrifícios em sua honra e nunca deixando de agradecer as bênçãos recebidas.",
+    "Seus sacerdotes vêem a água como o elemento mais importante do universo, por isso, seus cultos ensinam a respeitar o mar, rios e lagos, não desviá-los sem motivo ou sujá-los por ganância.",
+    "Os habitantes de Tagmar sabem a importância do reino da água para a vida, por isso, todos conservam certo respeito por Ganis. Os navegadores que querem seguir carreira, fazem oferendas a ela para que a mesma não lance uma tempestade em seu turno no mar. Além disso, quase todos os habitantes de cidades portuárias, costeiras, ou que moram perto de rios ou lagos importantes também a veneram.",
+    "Seu culto está voltado ao respeito ao mar e a preservação dos seres marinhos. A água é princípio de vida, e para seus devotos, ela é a mãe de toda forma de vida existente. Até mesmo daqueles que dizem ser filhos de outros deuses.",
+  ],
+  "Lena": [
+    "A influência de Lena permeia todas as nações e povos de Tagmar, independentemente do deus predominante em cada região — e, não raro, é ela própria a deidade principal. Seu propósito é claro para todos: trazer felicidade através da busca incessante pela perfeição, e, portanto, pela beleza.",
+    "Segundo seus ensinamentos, a perfeição só pode ser alcançada em atividades que proporcionem prazer mútuo. Por isso, um trabalho bem-feito e admirável, ou uma relação sexual vivida com carinho e paixão, são atos sagrados em sua doutrina.",
+    "Lena não faz distinção entre classe social, gênero ou raça: para ela, todos os seres possuem o direito inalienável de dar e receber prazer.",
+    "De temperamento sereno, ela compreende que a perfeição é uma meta árdua, e que cada seguidor trilha um caminho único para alcançá-la. Às vezes, essa jornada se expressa através do amor e da paz; em outras, manifesta-se com intensidade, energia e até uma pitada de perversão. Essas variações refletem seu próprio caráter, que herdou um espírito indomável de seus pais, Selimom e Crezir.",
+    "Seus detratores a acusam de ser uma corruptora de almas puras, uma tentadora cuja doutrina ameaça a ordem natural do mundo. Entre esses críticos estão os que defendem o trabalho forçado como um fardo imposto aos mais fracos para sustentar a ganância dos poderosos, ou os que distorcem o ato sexual como instrumento de violência e controle.",
+    "Para seus seguidores, essas acusações não passam de reflexos da ignorância e do medo. Eles sabem que a verdadeira perfeição não nasce da opressão ou da culpa, mas da livre expressão do belo, do prazer e do trabalho que dignifica.",
+  ],
+  "Maira": [
+    "Conhecida por diversos povos como a Grande Mãe, ela é conhecida como a Deusa da Natureza, e reina absoluta sobre as florestas e todos os seres que nela habitam. É a senhora dos animais, dos vegetais e dos minerais. Dentro das florestas, ela é a provedora suprema, a mediadora de todas as forças da natureza. Sem dúvida é uma das mais cultuadas divindades de todo o mundo conhecido e sua influência no panteão é imensa, sendo respeitada por todos os outros deuses. Costuma-se dizer que as florestas são seu reino, as montanhas seus castelos e os animais são seus súditos.",
+    "Maira vive paralelamente em toda a extensão de sua criação. Para isso, utiliza-se de um poder único, uma espécie de comunhão natural com tudo que criou. Ela vive desde o germinar de uma semente até o frutificar da árvore; desde a fecundação da mais simples vida animal até o seu envelhecimento e consequentemente, sua morte; desde a mineralização das cristais e rochas até o seu desgaste natural.",
+  ],
+  "Palier": [
+    "Palier é conhecido como o Deus da Sabedoria, da Magia e dos Elfos. Seu domínio é vasto, assim como sua sabedoria e poder. Contudo, tamanha erudição o torna, aos olhos dos mortais, uma divindade distante, de postura austera e arrogante. Sua maneira fria e sua fala verborrágica transmite uma impressão de prepotência, embora essa percepção seja, em parte, enganosa. É paciente e tolerante — atributos nascidos da consciência de que seus filhos são criaturas limitadas, incapazes de abarcar as profundezas do saber divino.",
+    "É criterioso ao escolher seus seguidores, atraindo apenas aqueles cuja sede de conhecimento seja insaciável. Entre os elfos, sua maior criação, ele é venerado com fervor absoluto, sendo considerado um deus incomparável, muito acima das demais divindades. Mas sua influência não se limita às raças élficas ou às castas eruditas: nas camadas mais humildes da sociedade, é igualmente reverenciado como uma força que jamais deve ser negligenciada.",
+    "É conhecido por muitos títulos, mas entre os seus fiéis, dois ecoam com especial reverência: “Grande Saber” e “Mago Divino”. Pela força de seu culto e pela influência que exerce sobre o mundo, ele ocupa uma posição central entre os deuses do panteão de Tagmar.",
+    "Sua religião tem um misto de práticas místicas e culto através de louvores. A magia encontra-se em todas as coisas vivas ou não, é uma energia que os liga e molda, o que os faz ser parte de um grande todo. Os seus sacerdotes pregam a paz e a harmonia entre todas as coisas, vivas ou não. Portanto, o culto a Palier é ao mesmo tempo um culto a magia e o saber.",
+  ],
+  "Parom": [
+    "Parom é o filho das divindades mais poderosas do panteão: Maira, a Deusa da Natureza; e Palier, o Deus da Magia. Seu peso dentro do panteão é grande, não somente pela sua descendência, mas também por seus trabalhos realizados a serviço de todos.",
+    "Seu dom é transformar a matéria bruta do reino de sua mãe através da capacidade mística oferecida por seu pai, em objetos de fino trato e grande valor.",
+    "Dentre seus fiéis mais aplicados, estão os anões, que seguiram e aprimoraram suas técnicas de trabalho com os metais, transformando-se em grandes artífices.",
+    "Sua religião prega a paciência, a transformação e o trabalho.",
+    "Neste mundo onde as coisas são tão momentâneas, seus fiéis levam a palavra de carinho e longevidade, mostrando que a carne é somente uma morada provisória e que todos, apesar de diferentes, são moldados pelo mesmo amor e compaixão dos deuses.",
+    "A verdadeira forma que terão é pelo amor aos seus pais celestiais e aos seus irmãos em vida, cabendo a todos a procura da felicidade e da mudança interior em favor do bem.",
+  ],
+  "Plandis": [
+    "Plandis é o Deus da Loucura e do Futuro, filho da união de Selimom e Crezir. E verdade seja dita: enquanto os demais deuses são regidos por uma ordem, Plandis simboliza o caos criador, a liberdade, onde os demais não são capazes de chegar ou alcançar. Suas ações parecem não ser lógicas, nem mesmo coerência. Mas sua mente é capaz de ver padrões aleatórios e, através do caos do destino dos seres, visualizar o futuro, e é esta incrível capacidade que o leva para um mundo somente dele, entre realidades e fantasias.",
+    "Sua religião é tão complexa quanto os seus atos. Não existe uma regra a não ser a da bondade e a da presteza ao próximo, já que ele é um deus que vive para seus fiéis. Os sacerdotes desta ordem religiosa vivem a vagar em número de três ou quatro ajudando as pessoas e levando sua palavra aos povos. Vagam aleatoriamente, pelo mundo, pernoitando em qualquer lugar, mesmo ao relento. Às vezes, passam algum tempo em templos da ordem ajudando outros sacerdotes nos seus afazeres. Os sacerdotes sofrem a influência das Planindeas à medida que avançam em seu poder de predizer o futuro e de ser a voz de Plandis no mundo. Tem um grande número de devotos e seguidores entre os bardos, quase tão grande quanto os de Lena.",
+    "Os sacerdotes possuem roupas simples e trazem sempre com eles uma pequena bolsa com pólens coletados da Floresta de Laudis em sua viagem de contemplação.",
+  ],
+  "Selimon": [
+    "Em um mundo onde os Deuses da Guerra são largamente venerados, existem também aqueles que são partidários da paz, e para aqueles que sonham com uma vida tranquila, longe das armas e dos combates, Selimom é o seu senhor soberano. Selimom é conhecido como o Deus do Amor, da Paz e da Firmeza de Espírito. Seu culto é voltado para a espiritualização de todas as criaturas, pregando um mundo melhor, onde todos são iguais e convivem em plena harmonia. Apesar de parecer utópico o que propõe, essa idealização de um mundo melhor é o sonho de boa parte das pessoas que povoam o mundo, principalmente aqueles de classes mais baixas que levam vidas simples no campo, vivendo da terra e do amor de seus familiares.",
+    "Seus sacerdotes costumam, invariavelmente, respeitar seus desígnios, pois o mesmo costuma ser muito intransigente quanto à questão moral de seus ensinamentos. Selimom não permite que seus sacerdotes utilizem seu nome para atividades de caráter duvidoso e ações que divirjam de sua doutrina. Mesmo nestes tempos difíceis, seus desígnios de paz e compaixão para com os irmãos ainda são seguidos.",
+  ],
+  "Sevides": [
+    "Durante o início dos tempos, os deuses, pouco a pouco, manifestaram-se, buscando sua criação e trazendo ordem ao universo. No mundo já dividido em água, terra e céu, a vida não existia, e o silêncio imperava. Desse silêncio, três figuras surgiram e, ao tocarem a água, ela borbulhou e a vida começou a surgir em pequenas formas e, em pouco tempo, em formas maiores. Quando tocaram a terra, houve um tremor e uma onda de calor e a fertilidade se espalhou. Pequenas plantas surgiram e, com o tempo, outras maiores vieram. Por muitos séculos foi assim, as três figuras fizeram do mundo a sua obra. Criaram animais de tamanhos e formas diferentes. Mas o mundo ainda estava incompleto, apesar de cheio de vida e beleza, havia um vazio, um silêncio. Dentre as três figuras, o mais velho era um ser de luz e fogo. Ele portava um cajado feito de madeira, e a cada toque no chão toda a vida a sua volta pulsava e crescia.",
+    "A doutrina de Sevides está mais voltada para a natureza, para o equilíbrio das espécies de plantas e animais. Seus templos estão localizados em áreas agrárias e caminhos para campos de cultivo, ou em áreas de pastoreio, havendo poucos templos em cidades ou grandes vilarejos comerciais. Em vilarejos, é comum que os seus sacerdotes sejam procurados para realização de casamentos, pois a benção deles aumenta as chances de o casal ter filhos. As vestes cerimoniais dos sacerdotes são simples e grande parte delas feitas em algodão cru. Além disso, os sacerdotes usam mantos grossos com um grande cordão feito de linho trançado e de coloração cinza. O cordão, que é usado amarrado na cintura, tem, em sua extremidade, nós que simbolizam as graças conseguidas dentro da ordem e sua importância nela. Costumam usar chinelos feitos de couro curtido, um cajado de madeira e uma pequena bolsa de sementes presa ao cordão da ordem. Assim como o cordão, o cajado tem grande importância simbólica para os membros da ordem que tratam a todos como membros de seu “rebanho”.",
+  ],
+};
+const ATRIBUTOS_DESCRICAO_FICHA = {
+  "intelecto": [
+    "Capacidade de raciocínio e memória. O intelecto é importante para o estudo de magia e habilidades como Engenharia, Medicina etc.",
+  ],
+  "aura": [
+    "Todos os seres são envolvidos por um tipo de energia que os conecta com outros planos de existência. Esta energia é chamada aura, e é ela que rege o acúmulo do karma ou a resistência aos efeitos de certas magias.",
+  ],
+  "carisma": [
+    "Corresponde à voz de comando, à força de vontade, e à autoestima. Define a força da personalidade do personagem. Desta característica dependem habilidades como Persuadir e Liderar.",
+  ],
+  "forca": [
+    "Capacidade de levantar pesos, de utilizar os músculos em combate, causar mais dano etc. A força é muito importante em combate, pois além de aumentar o dano, permite o uso de armas mais pesadas, e no uso de habilidades como Esforçar e Escalar.",
+  ],
+  "fisico": [
+    "É a resistência ao esforço e à dor; saúde e vigor. Ajuda a resistir à fadiga do combate e, em caso de ferimentos, a sobreviver aos golpes recebidos.",
+  ],
+  "agilidade": [
+    "São os reflexos, a rapidez e a coordenação. Esta característica é especialmente importante para o grupo de habilidades de subterfúgio e para de manobras, além de tornar o personagem mais difícil de ser acertado em combate.",
+  ],
+  "percepcao": [
+    "Capacidade do indivíduo de perceber o ambiente em que está. Inclui a atenção e a capacidade de concentração. É de extrema importância para rastreadores e no uso de habilidades como Navegar e Sentidos.",
+  ],
+};
+/* O QUE CADA ATRIBUTO É (vindo do passo Atributos do criador, 08-personagens,
+   em 03/12/2026): o criador e a janela da célula na Identificação da Ficha
+   leem o mesmo texto. */
+const ATRIBUTOS_DESCRICAO = {
+  intelecto:  'O atributo intelecto representa sua capacidade de raciocínio, aprendizado e memória. É um atributo fundamental para o estudo de magias, conhecimentos em geral e habilidades complexas.',
+  aura:       'Todos os seres são envolvidos por uma energia espiritual que os conecta a outros planos de existência. O atributo aura permite a concentração do karma (energia mágica) em seu corpo e fortalece sua resistência contra determinados efeitos mágicos.',
+  carisma:    'O atributo carisma reflete na força de sua personalidade, autoconfiança, liderança e sua capacidade de influenciar os outros. Este atributo é essencial para habilidades de persuasão, negociação e liderança.',
+  forca:      'O atributo força determina seu poder físico, incluindo sua capacidade de erguer pesos, realizar esforços intensos e causar dano em combate. Também influencia o uso eficiente de armas mais pesadas.',
+  fisico:     'O atributo físico mede a resistência de seu corpo ao esforço, à dor e aos ferimentos. Influencia na saúde, vigor e na sua capacidade de suportar a fadiga do combate, além de melhorar as chances de sobreviver a ferimentos graves.',
+  agilidade:  'O atributo agilidade representa os reflexos, a velocidade e a coordenação motora. É especialmente importante para manobras, ações de subterfúgio e esquivas, tornando você um alvo mais difícil de atingir em combate.',
+  percepcao:  'O atributo percepção define a capacidade de observar, interpretar e compreender o ambiente ao redor. Engloba atenção, concentração e percepção de detalhes, sendo um atributo indispensável para rastreadores, exploradores e sentinelas.',
+};
+
 const ATRIBUTOS_LABEL = {
   intelecto: 'Intelecto', aura: 'Aura', carisma: 'Carisma',
   forca: 'Força', fisico: 'Físico', agilidade: 'Agilidade', percepcao: 'Percepção',
@@ -1867,7 +2050,7 @@ Object.assign(window, {
   RESULTADOS_ACAO, RESOLUCAO_ROWS, ACAO_COL_MIN, ACAO_COL_MAX,
   resolverAcao, resolverResistencia, resistenciasBase, karmaPelaRegra,
   pontosCaracterizacaoTotal, gastoCaracterizacao, MAX_CARACTERIZACOES, qtdCaracterizacoes,
-  PONTOS_CARACTERIZACAO_BASE, CUSTO_CARACTERIZACAO, GANHO_CARACTERIZACAO,
+  PONTOS_CARACTERIZACAO_BASE, CUSTO_CARACTERIZACAO, GANHO_CARACTERIZACAO, ATRIBUTOS_DESCRICAO, RACAS_DESCRICAO, PROFISSOES_DESCRICAO, DEUSES_DESCRICAO, ATRIBUTOS_DESCRICAO_FICHA,
   ICONE_PROFISSAO, ICONE_TIPO_CRIATURA, iconeProfissao, iconeTipoCriatura,
   ICONE_ESTAGIO_CRIATURA, iconeEstagioCriatura,
   ELEMENTO_PROFISSAO, VANTAGEM_ELEMENTAL, chavesDeElemento, elementoDaProfissao, bonusElemental,

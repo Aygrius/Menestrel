@@ -76,9 +76,9 @@ describe('a página', () => {
 
   it('mostra o cartão e abre a ficha com uma aba por tópico', () => {
     const { container, getByText } = montar();
-    const cartao = [...container.querySelectorAll('.diario-cartao')].find((c) => /Cruine/.test(c.textContent));
+    const cartao = [...container.querySelectorAll('.mn-linha')].find((c) => /Cruine/.test(c.textContent));
     expect(cartao).toBeTruthy();
-    expect(cartao.textContent).toMatch(/Deus/);
+    // A linha é só o nome (03/12/2026): a classe (Deus) fica na janela.
     fireEvent.click(cartao);
     const abas = [...document.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim());
     // Prefácio · História · Política (15/11/2026); Locais, Itens e Feriados moram na História.
@@ -92,7 +92,7 @@ describe('a página', () => {
   it('a busca filtra pelo nome', () => {
     const { container } = montar();
     fireEvent.change(container.querySelector('input'), { target: { value: 'zzz' } });
-    expect(container.querySelector('.diario-cartao')).toBeNull();
+    expect(container.querySelector('.mn-linha')).toBeNull();
   });
 });
 
@@ -110,7 +110,7 @@ describe('o menu', () => {
 describe('a religião', () => {
   it('com texto, ganha a aba e o texto', () => {
     const { container } = render(<div className="menestrel-ui"><window.EntidadesView lang="pt" entidades={[{ ...CRUINE, religiao: 'Os fiéis guardam a ampulheta.' }]} /></div>);
-    fireEvent.click(container.querySelector('.diario-cartao'));
+    fireEvent.click(container.querySelector('.mn-linha'));
     const abas = [...document.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim());
     expect(abas).toEqual(['Prefácio', 'História', 'Relíquias', 'Política', 'Religião']);
     fireEvent.click([...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'Religião'));

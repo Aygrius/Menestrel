@@ -326,7 +326,8 @@ describe('e a coluna da direita tem o andaime do personagem', () => {
     expect(CSS).toMatch(
       /\.fp-info-uma \.fp-row,\s*\n[^{]*\.fp-animal-info-uma \.fp-row\s*\{[^}]*padding-right:\s*0/);
     // E as duas classes têm dono: a do personagem e a do bicho.
-    expect(FONTE).toMatch(/fp-info-grid--3 fp-info-uma/);
+    // A do personagem virou tabela em faixas (03/12/2026); a classe da fila segue nela.
+    expect(FONTE).toMatch(/fp-info-tabela fp-info-uma/);
     expect(FONTE).toMatch(/fp-montaria fp-animal-info-uma/);
   });
 });

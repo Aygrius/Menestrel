@@ -15,6 +15,7 @@ import { queryClient } from './data/queryClient'
 import './bootstrap-globals'      // 1º: popula os globais antes das fases
 import './index.css'              // Tailwind v4 + tokens + re-skins "Grimório" (ESSENCIAL)
 import './tabler-filled.css'      // ícones Tabler PREENCHIDOS onde houver (27/09/2026)
+import './tabler-filled-menestrel.css' // e os que o Tabler não tem preenchido, desenhados aqui (02/12/2026)
 import './components/ui-bridge'   // expõe o kit shadcn no window.UI (depois do bootstrap)
 
 // ── fases + app.jsx, NA ORDEM EXATA do index.html antigo ──
@@ -45,6 +46,7 @@ import './01-core/animal-experiencia.jsx'
 import './01-core/forma-raca.jsx'
 import './01-core/nomes-criatura.jsx'    // o nome próprio da criatura na batalha (14/11/2026)
 import './01-core/select-pill.jsx'       // o dropdown único do sistema (25/09/2026)
+import './01-core/quadro-linhas.jsx'     // a tabela de linhas da Nova batalha, em toda página (03/12/2026)
 import './01-core/abas-formulario.jsx'   // as abas dos editores longos (17/11/2026)
 import './01-core/supabase.jsx'
 import './01-core/dado-quantico.jsx'     // os dados saem do gerador quântico da ANU (29/11/2026)

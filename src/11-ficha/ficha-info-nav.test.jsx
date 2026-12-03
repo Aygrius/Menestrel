@@ -15,7 +15,7 @@
    é quem ainda usa a seta.
    ============================================================ */
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import '../01-core/copy.jsx';
@@ -23,6 +23,7 @@ import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
+import '../10-shell/shell.jsx';   // o ModalShell da janela da célula (03/12/2026)
 import './ficha.jsx';
 
 let FichaInfoView;
@@ -60,21 +61,43 @@ function montar(over) {
   return render(<FichaInfoView {...props(over)} />);
 }
 
-const colunas = () => [...document.querySelectorAll('.fp-info-grid > div')]
-  .map((col) => [...col.querySelectorAll('.fp-col-title-main')].map((t) => t.textContent));
+const titulos = () => [...document.querySelectorAll('.fp-info-tabela .fp-col-title-main')].map((t) => t.textContent);
+const celula = (sec, campo) => secao(sec).querySelector(`.fp-celula[data-campo="${campo}"]`);
 const secao = (titulo) => [...document.querySelectorAll('.fp-col-title-main')]
   .find((e) => e.textContent === titulo).closest('.fp-info-secao');
 
 describe('FichaInfoView — Identificação sem páginas internas', () => {
-  // Quatro colunas desde 28/11/2026 ('Essa página terá 4 colunas, redistribua as informações').
-  it('as quatro colunas, com as seções na ordem pedida', () => {
+  /* Uma faixa por seção, cada uma uma tabela de 6 colunas (03/12/2026, usuário:
+     "Quero esse mesmo padrão [a tabela da Nova batalha] substituindo os cards
+     de [...] identificação [...] Teremos 6 colunas na página"). As
+     Aperfeiçoadas saíram para a janela da habilidade. */
+  it('uma faixa por seção, sem as Aperfeiçoadas', () => {
     montar();
-    expect(colunas()).toEqual([
-      ['Identificação', 'Armas'],
-      ['Caracterizações'],
-      ['Atributos', 'Derivadas'],
-      ['Habilidades Aperfeiçoadas', 'Grupo de Armas'],
-    ]);
+    // Sem Armas (03/12/2026, usuário: 'remova a coluna "armas"').
+    // "Informações" desde 03/12/2026 ("mude essa coluna para informações").
+    expect(titulos()).toEqual(['Informações', 'Atributos', 'Derivadas', 'Grupo de Armas', 'Caracterizações']);
+    expect(document.querySelectorAll('.fp-info-tabela .mn-linhas').length).toBeGreaterThan(0);
+  });
+
+  /* 03/12/2026, usuário: "separe raça de sub-raça, separe profissão de
+     especialidade. Data de nascimento não será por extenso, será 01/10/1419". */
+  /* 03/12/2026: 'remova "80 anos" deixe apenas a data de nascimento' — a idade
+     vai para a janela da célula. */
+  it('raça e sub-raça, profissão e especialidade em células; nascimento só a data', () => {
+    montar({
+      pj: { ...props().pj, raca: 'Elfo', especializacao: 'Clérigo', data_nasc: { dia: 3, mes: 2, ano: 1180 } },
+      historiaPj: { data_jogo_atual: { ano: 1200 } },
+      subracaInfo: { atual: 'lobisomem', venceEm: null }, onEscolherSubraca: () => {},
+    });
+    expect(celula('Informações', 'raca').querySelector('.mn-linha-nome').textContent).toBe('Elfo');
+    expect(celula('Informações', 'subraca')).toBeTruthy();
+    expect(celula('Informações', 'profissao').querySelector('.mn-linha-nome').textContent).toBe('Sacerdote');
+    // Sem Especialidade: o título já diz (03/12/2026).
+    expect(celula('Informações', 'especialidade')).toBeNull();
+    expect(celula('Informações', 'nascimento').querySelector('.mn-linha-nome').textContent).toBe('03/02/1180');
+    fireEvent.click(celula('Informações', 'nascimento'));
+    expect(document.querySelector('.modal-item-padrao').textContent).toMatch(/20 anos/);
+    expect(celula('Informações', 'idade')).toBeNull();
   });
 
   it('não há seta nem traços de página: nada para navegar', () => {
@@ -86,71 +109,63 @@ describe('FichaInfoView — Identificação sem páginas internas', () => {
   it('todos os campos aparecem de uma vez', () => {
     montar({ pj: { ...props().pj, grupos_armas: { CmL: 2 } } });
     const txt = document.body.textContent;
-    expect(secao('Identificação').textContent).toContain('Yuldrous');
+    expect(secao('Informações').textContent).toContain('Yuldrous');
     expect(secao('Atributos').textContent).toContain('Intelecto');
     expect(secao('Derivadas').textContent).toContain('Velocidade');
     expect(secao('Grupo de Armas').textContent).toMatch(/2/);
     expect(txt).toContain('Nenhuma caracterização.');
-    expect(txt).toContain('Nenhuma arma equipada.');
+  });
+
+  /* 03/12/2026, usuário: "Nome não é clicável"; o Título e a Raça com o texto dele. */
+  it('o nome não abre janela; título e raça abrem com o texto', () => {
+    montar({ pj: { ...props().pj, raca: 'Anão', especializacao: 'Colégio Ilusionista' }, titulo: 'Ilusionista' });
+    expect(celula('Informações', 'nome').getAttribute('role')).toBeNull();
+    fireEvent.click(celula('Informações', 'titulo'));
+    expect(document.querySelector('.modal-item-padrao').textContent)
+      .toContain('Por pertencer ao(à) Colégio Ilusionista, você ostenta o título de Ilusionista.');
+    cleanup();
+    montar({ pj: { ...props().pj, raca: 'Anão' } });
+    fireEvent.click(celula('Informações', 'raca'));
+    const txt = document.querySelector('.modal-item-padrao').textContent;
+    expect(txt).toContain('O idioma do seu povo é o Khuzdul');
+    // Sem os ajustes de atributo (03/12/2026, usuário: "não precisa mostrar os ajustes").
+    expect(txt).not.toMatch(/Força \+2/);
+  });
+
+  /* Clicar numa célula abre a janela que a explica (03/12/2026). */
+  it.each([['Atributos', 'forca', /Capacidade de levantar pesos/], ['Derivadas', 'rf', /estágio \+ Físico/],
+    ['Grupo de Armas', 'CmL', /nível no grupo/]])('%s: a janela explica', (sec, campo, texto) => {
+    montar({ pj: { ...props().pj, grupos_armas: { CmL: 2 } } });
+    fireEvent.click(celula(sec, campo));
+    expect(document.querySelector('.modal-item-padrao').textContent).toMatch(texto);
   });
 
   // 08/11/2026: "Adicione absorção total da armadura em 'derivadas'."
   it('Derivadas mostra a absorção total da armadura', () => {
     montar({ derivadas: { armadura: 14 } });
-    const linha = [...secao('Derivadas').querySelectorAll('.fp-row')].find((r) => /Absorção/.test(r.textContent));
-    expect(linha.querySelector('.fp-row-value').textContent).toBe('14');
+    expect(celula('Derivadas', 'absorcao').querySelector('.mn-linha-nome').textContent).toBe('14');
   });
 
-  it('Habilidades Aperfeiçoadas junta idiomas, religião, arte e sabedoria', () => {
-    montar({ pj: { ...props().pj, reino: 'Portis', aprimoramentos: { religiao: ['Blator'], arte: ['Música'] } } });
-    const txt = secao('Habilidades Aperfeiçoadas').textContent;
-    expect(txt).toContain('Khuzdul');
-    expect(txt).toContain('Nativo');
-    expect(txt).toContain('Blator');
-    expect(txt).toContain('Música');
+  // A Identificação não tem mais as Aperfeiçoadas; o cálculo mora em aperfeicoadasDaHabilidade.
+  it('as Aperfeiçoadas de cada habilidade: idiomas (com o Nativo), religião, arte', () => {
+    const pj = { ...props().pj, reino: 'Portis', aprimoramentos: { religiao: ['Blator'], arte: ['Música'] } };
+    const idiomas = window.aperfeicoadasDaHabilidade(pj, 'idioma');
+    expect(idiomas.some((a) => a.nome === 'Khuzdul' && a.nativo)).toBe(true);
+    expect(window.aperfeicoadasDaHabilidade(pj, 'religiao')).toEqual([{ nome: 'Blator' }]);
+    expect(window.aperfeicoadasDaHabilidade(pj, 'arte')).toEqual([{ nome: 'Música' }]);
+    expect(window.aperfeicoadasDaHabilidade(pj, 'correr')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Aperfeiçoadas/);
   });
 });
 
-/* ARMAS (30/10/2026, usuário: "terá as armas equipadas do personagem e seu
-   dano máximo"). O dano máximo é o da batalha: catálogo + Força + Sagração. */
-describe('a seção Armas', () => {
-  const CAT = {
-    marreta: { slug: 'marreta', nome: 'Marreta', grupo: 'Armas', dano: 30 },
-    escudo: { slug: 'escudo', nome: 'Escudo', grupo: 'Armaduras' },
-    adaga: { slug: 'adaga', nome: 'Adaga', grupo: 'Armas', dano: 12 },
-  };
-  const comArmas = (itens) => ({
-    catalogoBySlug: CAT,
-    pj: { ...props().pj, inventario: { itens } },
-  });
-
-  it('lista as armas das mãos com o dano máximo (catálogo + Força + Sagração)', () => {
-    montar(comArmas([
-      { instanceId: 'm', slug: 'marreta', equipado: true, slot: 'mao_d', bonus: 5 },
-      { instanceId: 'e', slug: 'escudo', equipado: true, slot: 'mao_e' },
-      { instanceId: 'a', slug: 'adaga', equipado: false, slot: null },
-    ]));
-    const texto = secao('Armas').textContent;
-    // Força 2: 30 + 2 + 5. Sem ajuste nem grupo, L/M/P = o do catálogo (0).
-    expect(texto).toMatch(/Marreta \+5\s*L0M0P0Dano37/);
-    expect(texto).not.toMatch(/Escudo/);    // sem dano, não é arma
-    expect(texto).not.toMatch(/Adaga/);     // na mochila, não conta
-  });
-
-  /* L/M/P junto do dano (07/11/2026): a coluna da batalha — catálogo + ajuste
-     × 2 + o nível no grupo da arma (o bonus_ga de colunaAtaque). */
-  it('mostra o L/M/P da arma: catálogo + ajuste × 2 + grupo de armas', () => {
-    const cat = { ...CAT, espada: { slug: 'espada', nome: 'Espada', grupo: 'Armas', dano: 20,
-      dano_l: 5, dano_m: 3, dano_p: 1, ajuste_atributo: 'FOR', grupo_armas: 'CmM' } };
-    montar({ catalogoBySlug: cat, pj: { ...props().pj, grupos_armas: { CmM: 3 },
-      inventario: { itens: [{ instanceId: 's', slug: 'espada', equipado: true, slot: 'mao_d' }] } } });
-    // Força 2 → +4 de ajuste; grupo +3: L 5+4+3, M 3+4+3, P 1+4+3; dano 20 + 2.
-    expect(secao('Armas').textContent).toMatch(/EspadaL12M10P8Dano22/);
-  });
-
-  it('sem arma nas mãos, diz que não há', () => {
-    montar(comArmas([]));
-    expect(secao('Armas').textContent).toMatch(/Nenhuma arma equipada\./);
+/* A COLUNA ARMAS SAIU DA IDENTIFICAÇÃO (03/12/2026, usuário: 'remova a coluna
+   "armas", e distribua igualmente as colunas'). */
+describe('sem a coluna Armas', () => {
+  it('nem o título, nem a arma equipada', () => {
+    montar({ catalogoBySlug: { marreta: { slug: 'marreta', nome: 'Marreta', grupo: 'Armas', dano: 30 } },
+      pj: { ...props().pj, inventario: { itens: [{ instanceId: 'm', slug: 'marreta', equipado: true, slot: 'mao_d' }] } } });
+    expect(titulos()).not.toContain('Armas');
+    expect(document.body.textContent).not.toMatch(/Marreta/);
   });
 });
 

@@ -1143,57 +1143,29 @@ function BestBuscaENovo({ ac, placeholder, query, setQuery, podeCriar, onNovo, d
   );
 }
 
-/* OS CARTÕES DO COMPÊNDIO (15/11/2026, usuário: "há uma lista com
-   visualização, ou seja, não está igual ambientação"). A tabela com a ficha
-   num painel ao lado deu lugar à grade da Ambientação (GerenciarLoreView,
-   13-diario): as MESMAS peças do cartão baixo de Personagens — retrato, nome,
-   duas linhas —, e o clique abre a janela da entrada, a mesma que o Ctrl+K
-   abre. Sem pintura, o retrato leva o ícone do tipo, como na paleta.
-   `cartoes`: [{ chave, nome, imagem, icone, linha1: [], linha2, canto }]. */
-const LIVRO_POR_PAGINA = 18;
+/* A TABELA NO LUGAR DOS CARTÕES (03/12/2026, usuário: "Quero esse mesmo
+   padrão [a tabela da Nova batalha] substituindo os cards de compêndio [...]
+   Teremos 6 colunas na página"). Cada entrada vira uma linha do QuadroDeLinhas
+   (01-core): a casinha do número de cada tipo (Est. da criatura, Custo da
+   magia/técnica/habilidade, o preço do item na moeda maior) e o nome; o olho
+   de quem pode ver fica no canto. Sem pintura: ela está na janela que o
+   clique abre. 48 por folha = 8 fileiras de 6, como as 8 da Nova batalha.
+   `cartoes`: [{ chave, nome, rotulo, numero, canto, titulo }]. */
+const LIVRO_POR_PAGINA = 48;
 function LivroCartoes({ cartoes, onAbrir, wrapRef }) {
-  return (
-    <div className="pjs-grid diario-cartoes livro-cartoes" ref={wrapRef}>
-      {cartoes.map((c) => (
-        <div className="pj-card-wrap" key={c.chave}>
-          <article className="pj-card is-clickable diario-cartao" role="button" tabIndex={0}
-            onClick={() => onAbrir(c.chave)}
-            onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAbrir(c.chave); } }}>
-            <div className="pj-card-body">
-              <div className={'pj-card-portrait' + (c.imagem ? '' : ' is-empty')}>
-                {c.imagem
-                  ? <img src={c.imagem} alt="" className="pj-card-portrait-img" loading="lazy" />
-                  : c.icone
-                    ? <i className={'ti ' + c.icone + ' pj-card-portrait-mono livro-cartao-ic'} aria-hidden="true" />
-                    : <span className="pj-card-portrait-mono" aria-hidden="true">{String(c.nome || '?').trim().charAt(0).toUpperCase()}</span>}
-              </div>
-              <div className="pj-card-info">
-                <header className="pj-card-head">
-                  <div className="pj-name-linha">
-                    <div className="pj-name diario-cartao-nome">{c.nome}</div>
-                    {c.canto}
-                  </div>
-                </header>
-                <div className="pj-meta-linhas">
-                  {c.linha1 && c.linha1.length > 0 && (
-                    <div className="pj-meta pj-meta--quem diario-cartao-meta">
-                      {c.linha1.map((parte, i) => (
-                        <React.Fragment key={i}>
-                          {i > 0 && <span className="sep" aria-hidden="true">·</span>}
-                          <span>{parte}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  )}
-                  {c.linha2 && <div className="pj-meta pj-meta--estagio diario-cartao-meta">{c.linha2}</div>}
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      ))}
-    </div>
-  );
+  /* Uma coluna por grupo (03/12/2026, usuário: "Eu quero 6 colunas, uma para
+     cada grupo, não para os itens"): `grupo` de cada cartão. */
+  const Quadro = (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo);
+  return <Quadro className="livro-linhas" wrapRef={wrapRef} onAbrir={onAbrir} linhas={cartoes} grupoDe={(c) => c.grupo} />;
+}
+/* O preço do item na casinha: a moeda maior que ele alcança, com a fração
+   das menores (2 300 latões = 2,3 ouro). O valor inteiro fica no title. */
+function precoNaCasinha(latoes, en) {
+  const v = Math.max(0, Math.round(Number(latoes) || 0));
+  if (!v) return null;
+  const [div, rot] = v >= 1000 ? [1000, en ? 'Gold' : 'Ouro'] : v >= 100 ? [100, en ? 'Silver' : 'Prata']
+    : v >= 10 ? [10, en ? 'Copper' : 'Cobre'] : [1, en ? 'Brass' : 'Latão'];
+  return { rotulo: rot, numero: (v / div).toLocaleString(en ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }) };
 }
 const _partes = (...xs) => xs.filter((x) => x != null && String(x).trim() !== '' && x !== '—');
 /* O OLHO e o LÁPIS de cada linha (BestBotaoPermissao, BestBotaoEditar)
@@ -1407,7 +1379,10 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
   if (filtro) filtered = filtered.filter((c) => String(c.tipo || '').split(',').map((p) => p.trim()).includes(filtro));
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  /* Uma coluna por grupo (03/12/2026): criaturas por tipo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // Colunas da linha. Os 7 atributos e a descrição vivem no painel expansível.
   /* COLUNAS (17/09/2026): "eu quero apenas as colunas de 'visibilidade',
@@ -1736,6 +1711,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                 imagem: (typeof window !== 'undefined' && typeof window.arteDaCriatura === 'function' && window.arteDaCriatura(row)) || null,
                 linha1: _partes(row.tipo, row.subtipo),
                 linha2: row.estagio != null && row.estagio !== '' ? (lang === 'en' ? 'Stage ' : 'Estágio ') + row.estagio : null,
+                rotulo: lang === 'en' ? 'St.' : 'Est.', numero: row.estagio != null && row.estagio !== '' ? row.estagio : null, grupo: row.tipo,
                 canto: vis ? (
                   <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + vis.modo}
                     role="img" aria-label={vis.rotulo}
@@ -2564,7 +2540,10 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
   if (classeMenu) filtered = filtered.filter((m) => m.classe === classeMenu);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  /* Uma coluna por grupo (03/12/2026): magias por tipo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (m) => m.tipo || 'Básica', ['Básica', 'Perdida', 'Ancestral']).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2585,6 +2564,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
               chave: m.key, nome: m.nome, icone: ICONE_TIPO_MAGIA[m.tipo] || 'ti-sparkles',
               linha1: _partes(m.classe, m.tipo),
               linha2: _partes(m.evocacao, abreviarAlcance(m.alcance), m.duracao).join(' · ') || null,
+              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: m.custo != null ? m.custo : null, grupo: m.tipo || 'Básica',
             }))} />
                 {pageSlice.map((m) => {
                   const isOpen = expandida === m.key;
@@ -2679,7 +2659,10 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
   if (filtro) filtered = filtered.filter((h) => h.grupo === filtro);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  /* Uma coluna por grupo (03/12/2026): habilidades por grupo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (h) => h.grupo, (window.GRUPOS_HABILIDADES_ORDEM || null)).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2697,6 +2680,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
             cartoes={pageSlice.map((h) => ({
               chave: h.key, nome: h.nome, icone: CHIP_ICON[h.grupo] || 'ti-bolt',
               linha1: _partes(h.grupo),
+              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: h.custo != null ? h.custo : null, grupo: h.grupo,
             }))} />
                 {pageSlice.map((h) => {
                   const isOpen = expandida === h.key;
@@ -2904,7 +2888,10 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
   if (fMenu.tipo) filtered = filtered.filter((t) => categoriaTecnica(t) === fMenu.tipo);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  /* Uma coluna por grupo (03/12/2026): técnicas por tipo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (t) => t.tipo || 'Básica', ['Básica', 'Especializada', 'Especial']).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2923,6 +2910,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
             cartoes={pageSlice.map((t) => ({
               chave: t.key, nome: t.nome, icone: CHIP_ICON[t.uso] || 'ti-swords',
               linha1: _partes(t.tipo), linha2: t.uso || null,
+              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: t.custo != null ? t.custo : null, grupo: t.tipo || 'Básica',
             }))} />
                 {pageSlice.map((t) => {
                   const isOpen = expandida === t.key;
@@ -3823,7 +3811,10 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
   if (filtro) filtered = filtered.filter((it) => it.grupo === filtro);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  /* Uma coluna por grupo (03/12/2026): itens por grupo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (it) => it.grupo, null).slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -3846,6 +3837,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
               imagem: (typeof window !== 'undefined' && typeof window.arteDoItem === 'function' && window.arteDoItem(it)) || null,
               icone: it.icone || CHIP_ICON[it.grupo] || 'ti-box',
               linha1: _partes(it.grupo, it.tipo_item || it.tipo),
+              ...(precoNaCasinha(it.valor_latao, lang === 'en') || {}), grupo: it.grupo,
             }))} />
                 {pageSlice.map((it) => {
                   const isOpen = expandida === it.slug;

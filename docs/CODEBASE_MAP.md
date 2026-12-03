@@ -38,7 +38,7 @@ dentro de um `onClick`, em silêncio.
 ```mermaid
 graph TB
     boot["bootstrap-globals<br/>(React, ReactDOM, THREE, supabase)"]
-    css["index.css + tabler-filled.css"]
+    css["index.css + tabler-filled.css<br/>+ tabler-filled-menestrel.css"]
     ui["components/ui-bridge → window.UI (shadcn)"]
 
     subgraph core["01-core — vocabulário e regras puras"]
@@ -73,7 +73,7 @@ graph TB
 01-core/copy · constants · helpers · inventario-helpers
 01-core/bases-item · fabricacao · forca-minima · efeito-temporario · grupo-afetado
 01-core/animal-condicao · animal-experiencia · forma-raca   ← registra Vampiro/Lobisomem
-01-core/select-pill · abas-formulario · supabase · clima-desgaste · game-data
+01-core/select-pill · quadro-linhas · abas-formulario · supabase · clima-desgaste · game-data
 01-core/tecnicas-efeito · magias-efeito · status-efeito
 09-bestiario/ataques-criatura · criatura-formulas · catalogo-descritores · catalogo-editor
 02-shell/shaders · dado-3d · dado-d20 · dado-d10 · tweaks-panel
@@ -113,6 +113,8 @@ e `inventario-casas` entram por `import` ES de dentro de `inventario-helpers`, e
 | `src/components/` | Kit shadcn + a ponte `window.UI`. |
 | `src/index.css` | 15 000 linhas, 1 MB: tokens, design system e o diário datado da UI. |
 | `scripts/sql/` | As migrações, uma por pedido, com conferência no rodapé. |
+| `src/tabler-filled.css` · `src/tabler-filled-menestrel.css` | Ícones Tabler preenchidos: o primeiro, gerado do pacote oficial; o segundo (02/12/2026), os que o Tabler não tem preenchidos, numa fonte própria (`public/fonts/menestrel-filled`). |
+| `scripts/icones-filled/` | O gerador desses preenchidos (contorno → preenchido → fonte); passo a passo em `LEIAME.md`. |
 | `docs/superpowers/` | Specs e planos das features grandes. |
 
 ---
@@ -151,6 +153,7 @@ arquivo daqui conhece tela.
 | `forca-minima.jsx` | Quem limita a arma é a Força, não a linhagem. |
 | `grupo-afetado.jsx` | Qual recorte de PJs o relógio e o seletor de local alcançam. |
 | `select-pill.jsx` | O dropdown único do sistema (lista por portal). |
+| `quadro-linhas.jsx` | A tabela de linhas da Nova batalha em toda página (03/12/2026): `QuadroDeLinhas` (casinha do número + nome), `QuadroPorGrupo`/`GradeDeGrupos` (6 colunas, uma por grupo) e `ordenarPorGrupo`. Compêndio, Ambientação e as páginas da Ficha a usam; o clique abre a janela, sem cartão lateral. |
 | `abas-formulario.jsx` | As abas dos editores longos (`AbasDoFormulario`, `useAbaDoFormulario`): Compêndio, Entidades/Grupos, Lugares/Pessoas. |
 | `supabase.jsx` + `sessao-retry.js` | O cliente, com renovação de JWT e um retry. |
 

@@ -15,7 +15,7 @@ import './historias.jsx';
 afterEach(cleanup);
 beforeAll(() => {
   // A janela busca os reinos da mesa ao abrir: um banco mudo basta aqui.
-  const q = { select: () => q, eq: () => q, in: () => q, order: () => q, maybeSingle: () => Promise.resolve({ data: null, error: null }),
+  const q = { select: () => q, eq: () => q, is: () => q, in: () => q, order: () => q, maybeSingle: () => Promise.resolve({ data: null, error: null }),
     then: (ok) => Promise.resolve({ data: [], error: null }).then(ok) };
   window.supabaseClient = { rpc: async () => ({ data: [], error: null }), from: () => q };
 });

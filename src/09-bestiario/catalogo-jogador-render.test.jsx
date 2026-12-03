@@ -110,14 +110,14 @@ const montar = async (Componente, props) => {
   // A lista busca os dados num useEffect; espera a primeira linha aparecer
   // ou a mensagem de vazio, o que vier.
   await vi.waitFor(() => {
-    const temLinha = document.querySelector('.diario-cartao');
+    const temLinha = document.querySelector('.mn-linha');
     const temVazio = document.querySelector('.best-empty');
     expect(temLinha || temVazio).toBeTruthy();
   });
   return r;
 };
 
-const nomesNaTela = () => Array.from(document.querySelectorAll('.diario-cartao-nome'))
+const nomesNaTela = () => Array.from(document.querySelectorAll('.mn-linha-nome'))
   .map((el) => (el.textContent || '').replace('›', '').trim());
 
 describe('MagiasList em modo jogador', () => {

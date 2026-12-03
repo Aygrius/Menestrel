@@ -93,7 +93,7 @@ const FORMAS = {
     /* Altura 1,77m · INT 0 · AUR −1 · CAR +1 · FOR −1 · FIS −2 · PER +1 · AGI +2 */
     mods: { intelecto: 0, aura: -1, carisma: 1, forca: -1, fisico: -2, percepcao: 1, agilidade: 2 },
     altura: 1.77,
-    icone: 'ti-droplet-filled',
+    icone: 'ti-droplet',
     /* "Vampiros são imunes a frio, calor, doença, sede e sono." As chaves são
        as de estado_atual.condicoes (ver CONDICOES_MALEFICIO, 01-core): doença é
        `vitalidade`, sede é `hidratacao`, sono é `animo`, e frio/calor são os

@@ -31,19 +31,19 @@ import '../13-diario/diario.jsx';
 
 const TABELAS = {
   magias: [
-    { key: 'bola', nome: 'Bola de Fogo', tipo: 'Básica', classe: 'Feitiço', evocacao: 'Instantânea', alcance: '30m',
+    { key: 'bola', nome: 'Bola de Fogo', custo: 2, tipo: 'Básica', classe: 'Feitiço', evocacao: 'Instantânea', alcance: '30m',
       duracao: null, custo: 2, permissao: 'Mago', descricao: 'Uma esfera de fogo.', nivel_1: 'Um alvo.' },
     // Ritual: só nele aparecem os itens necessários (22/10/2026).
     { key: 'aprisionar', nome: 'Aprisionar', tipo: 'Perdida', evocacao: 'Ritual', custo: 3,
       descricao: 'Prende o alvo num círculo.\nItens necessários: Vela (7), Hidromel (1), Sangue Demoníaco (1).' },
   ],
-  tecnicas: [{ key: 'lanca', nome: 'Carga de Lança', uso: 'Único', grupo_armas: 'CM,CL', grupo_armaduras: 'L,M',
+  tecnicas: [{ key: 'lanca', nome: 'Carga de Lança', custo: 3, uso: 'Único', grupo_armas: 'CM,CL', grupo_armaduras: 'L,M',
     custo: 3, tipo: 'Especializada', descricao: 'Investida montada.',
     efeito: 'Um teste de Carga (Difícil) ignora a energia heroica de 1 alvo por 1 rodada.' }],
-  habilidades: [{ key: 'alq', nome: 'Alquimia', grupo: 'Conhecimento', ajuste: 'intelecto', vantagem: 'Poções',
+  habilidades: [{ key: 'alq', nome: 'Alquimia', custo: 1, grupo: 'Conhecimento', ajuste: 'intelecto', vantagem: 'Poções',
     desvantagem: null, custo: 2, descricao: null }],
   itens: [
-    { slug: 'estalagem', nome: 'Diária em Estalagem Popular', grupo: 'Serviços', icone: 'ti-home',
+    { slug: 'estalagem', nome: 'Diária em Estalagem Popular', valor_latao: 30, grupo: 'Serviços', icone: 'ti-home',
       descricao: null, efeito_positivo: 'Aumenta 1 de Energia Física.' },
     { slug: 'adaga', nome: 'Adaga', grupo: 'Armas', dano: 4, ajuste_atributo: 'FOR', valor_latao: 50, descricao: 'Lâmina curta.',
     ocupa: 1, categoria_equip: 'arma', grupo_armas: 'CL' },
@@ -82,7 +82,7 @@ afterEach(() => { cleanup(); });
 const abrir = async (Lista, nome) => {
   render(<div className="menestrel-ui"><Lista ac={{}} lang="pt" /></div>);
   const linha = await vi.waitFor(() => {
-    const tr = [...document.querySelectorAll('.diario-cartao')].find((t) => t.textContent.includes(nome));
+    const tr = [...document.querySelectorAll('.mn-linha')].find((t) => t.textContent.includes(nome));
     expect(tr).toBeTruthy();
     return tr;
   });
@@ -335,14 +335,18 @@ describe('abreviações', () => {
    serviço" — o texto dessas diárias mora no efeito positivo, que a janela
    nunca mostrava. */
 describe('itens: ícone na tabela e efeitos na janela', () => {
-  it('o nome leva o ícone do item', async () => {
+  /* A linha da tabela (03/12/2026, usuário: "Quero esse mesmo padrão [da
+     Nova batalha] substituindo os cards"): sem pintura nem ícone; a casinha
+     antes do nome leva o preço na moeda maior. */
+  it('a linha leva o preço do item na casinha, sem ícone', async () => {
     render(<div className="menestrel-ui"><window.ItensList ac={{}} lang="pt" /></div>);
     const tr = await vi.waitFor(() => {
-      const t = [...document.querySelectorAll('.diario-cartao')].find((x) => x.textContent.includes('Diária em Estalagem'));
+      const t = [...document.querySelectorAll('.mn-linha')].find((x) => x.textContent.includes('Diária em Estalagem'));
       expect(t).toBeTruthy();
       return t;
     });
-    expect(tr.querySelector('.pj-card-portrait i.ti').className).toContain('ti-home');
+    expect(tr.querySelector('i.ti')).toBeNull();
+    expect(tr.querySelector('.part-estagio-rot')).toBeTruthy();
   });
 
   it('o serviço sem descrição mostra o efeito positivo', async () => {
@@ -384,22 +388,22 @@ describe('arma: eficácia contra cada armadura', () => {
   });
 });
 
-/* "Adicione o ícone da criatura. Faça isso para os outros menus também" e
-   "nos itens que possuem resistência, adicione a informação" (usuário,
-   26/09/2026). */
-describe('ícone ao lado do nome, em cada tabela', () => {
-  const iconeDe = async (Lista, nome) => {
+/* O ÍCONE AO LADO DO NOME SAIU (03/12/2026): a linha da tabela é só a
+   casinha do número e o nome — o custo, na magia, na técnica e na habilidade. */
+describe('a casinha do número, em cada tabela', () => {
+  const casinhaDe = async (Lista, nome) => {
     render(<div className="menestrel-ui"><Lista ac={{}} lang="pt" /></div>);
     const tr = await vi.waitFor(() => {
-      const t = [...document.querySelectorAll('.diario-cartao')].find((x) => x.textContent.includes(nome));
+      const t = [...document.querySelectorAll('.mn-linha')].find((x) => x.textContent.includes(nome));
       expect(t).toBeTruthy();
       return t;
     });
-    return tr.querySelector('.pj-card-portrait i.ti').className;
+    expect(tr.querySelector('i.ti')).toBeNull();
+    return tr.querySelector('.mn-linha-num');
   };
-  it('magia pelo tipo', async () => { expect(await iconeDe(window.MagiasList, 'Bola de Fogo')).toContain('ti-wand'); });
-  it('técnica pelo uso', async () => { expect(await iconeDe(window.TecnicasList, 'Carga de Lança')).toContain('ti-diamond'); }); // uso Único
-  it('habilidade pelo grupo', async () => { expect(await iconeDe(window.HabilidadesList, 'Alquimia')).toContain('ti-book'); });
+  it('magia', async () => { expect(await casinhaDe(window.MagiasList, 'Bola de Fogo')).toBeTruthy(); });
+  it('técnica', async () => { expect(await casinhaDe(window.TecnicasList, 'Carga de Lança')).toBeTruthy(); });
+  it('habilidade', async () => { expect(await casinhaDe(window.HabilidadesList, 'Alquimia')).toBeTruthy(); });
 });
 
 describe('item com resistência', () => {

@@ -96,7 +96,7 @@ const ATALHOS_TIPOS = [
    abrem a janela já no detalhe — `direto` = { tipo, id } —, sem os botões
    (`semBotoes`) e sem a lista: o Voltar do rodapé fecha, e `onFecharDireto`
    avisa quem abriu. */
-function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabilidade, onMagia, onItem, magiaPasso, naBarra = false, semBotoes = false, direto = null, onFecharDireto }) {
+function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabilidade, onMagia, onItem, magiaPasso, naBarra = false, semBotoes = false, direto = null, onFecharDireto, onSubir = null }) {
   const _ModalShell = (typeof window !== 'undefined' && window.ModalShell) || null;
   const _QtdStep = (typeof window !== 'undefined' && window.QuantidadeStepper) || null;
   const en = lang === 'en';
@@ -327,9 +327,25 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
           title={<><i className={'ti ' + tipoAberto.icone + ' det-title-ic'} aria-hidden="true" />{' '}{foco ? foco.nome : (en ? tipoAberto.en : tipoAberto.pt)}</>}
           lang={lang}
           size="sm"
-          extraClass={'modal-atalho' + (foco ? ' modal-uso' : '')}
+          /* O tamanho padrão das janelas de item (03/12/2026, usuário: "Ao clicar
+             em algum item, seja magia, habilidade, técnicas, o modal que abrir
+             terá um tamanho padronizado"): .modal-item-padrao. */
+          extraClass={'modal-atalho' + (foco ? ' modal-uso modal-item-padrao' : '')}
           onClose={fechar}
           {...(usoDireto ? {
+            /* SUBIR AO LADO (03/12/2026): a janela da magia virou uma só — a de
+               evocar —, e o Subir que morava na janela da casa vem para cá, à
+               esquerda; o Usar segue no centro ("O botão de 'usar' fica
+               centralizado no rodapé", usuário). */
+            footerLeft: evocarDireto && foco.subir && onSubir ? (
+              <button type="button" className={'btn-ghost btn-md' + (foco.subir.desativado ? ' is-desativado' : '')}
+                aria-disabled={foco.subir.desativado ? 'true' : undefined}
+                onClick={() => { if (foco.subir.desativado) return; const k = foco.key; fechar(); onSubir('magia', k); }}
+                onMouseEnter={foco.subir.dica ? (e) => abrirTipDif(e, { desc: foco.subir.dica }) : undefined}
+                onMouseLeave={foco.subir.dica ? fecharTipDif : undefined}>
+                {foco.subir.rotulo}
+              </button>
+            ) : null,
             footerCenter: (
               <>
                 <button type="button" className={'btn-primary btn-md' + (travaDireto ? ' is-desativado' : '')}
@@ -372,6 +388,10 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
 
             {tipoAberto.id === 'magia' && passoMag ? (
               <>
+                {/* O QUADRO DA MAGIA VOLTA (03/12/2026): a janela da página saiu,
+                    esta é a única — alcance, duração etc. em duas colunas
+                    (QuadroDaMagia, paginas-ficha.jsx). */}
+                {window.QuadroDaMagia && <window.QuadroDaMagia m={foco} lang={lang} />}
                 {/* SÓ A DESCRIÇÃO (02/12/2026, usuário: "Ao abrir o card de
                     magias, não precisa de informar karma, alcance, etc, pois
                     já foi informado do lado de fora. Deixe só a descrição.").

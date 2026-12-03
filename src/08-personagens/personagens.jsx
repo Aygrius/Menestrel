@@ -2324,15 +2324,9 @@ function WizSaldo({ lang, disponiveis, gastos, restantes, extra }) {
 }
 
 // ---- Step 2: Atributos ----
-const ATRIBUTOS_DESCRICAO = {
-  intelecto:  'O atributo intelecto representa sua capacidade de raciocínio, aprendizado e memória. É um atributo fundamental para o estudo de magias, conhecimentos em geral e habilidades complexas.',
-  aura:       'Todos os seres são envolvidos por uma energia espiritual que os conecta a outros planos de existência. O atributo aura permite a concentração do karma (energia mágica) em seu corpo e fortalece sua resistência contra determinados efeitos mágicos.',
-  carisma:    'O atributo carisma reflete na força de sua personalidade, autoconfiança, liderança e sua capacidade de influenciar os outros. Este atributo é essencial para habilidades de persuasão, negociação e liderança.',
-  forca:      'O atributo força determina seu poder físico, incluindo sua capacidade de erguer pesos, realizar esforços intensos e causar dano em combate. Também influencia o uso eficiente de armas mais pesadas.',
-  fisico:     'O atributo físico mede a resistência de seu corpo ao esforço, à dor e aos ferimentos. Influencia na saúde, vigor e na sua capacidade de suportar a fadiga do combate, além de melhorar as chances de sobreviver a ferimentos graves.',
-  agilidade:  'O atributo agilidade representa os reflexos, a velocidade e a coordenação motora. É especialmente importante para manobras, ações de subterfúgio e esquivas, tornando você um alvo mais difícil de atingir em combate.',
-  percepcao:  'O atributo percepção define a capacidade de observar, interpretar e compreender o ambiente ao redor. Engloba atenção, concentração e percepção de detalhes, sendo um atributo indispensável para rastreadores, exploradores e sentinelas.',
-};
+/* O texto de cada atributo mora em 01-core/game-data.jsx desde 03/12/2026:
+   a Identificação da Ficha o mostra na janela da célula. */
+const ATRIBUTOS_DESCRICAO = (typeof window !== 'undefined' && window.ATRIBUTOS_DESCRICAO) || {};
 
 /* ---- Modal de explicação, compartilhado pelos passos do wizard ----
    Substitui o acordeão inline que cada passo mantinha (08/09/2026): com a

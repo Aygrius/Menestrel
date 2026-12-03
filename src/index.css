@@ -22717,3 +22717,365 @@ html, body,
 #root .menestrel-ui .mc-acao:hover > i,
 #root .menestrel-ui .best-botao-novo:hover > i { transform: none; }
 #root .menestrel-ui .fj-card:hover { transform: none; }
+
+/* ── A BUSCA DO COMPÊNDIO E DA AMBIENTAÇÃO DO TAMANHO DOS BOTÕES DA FICHA (02/12/2026)
+   Usuário: 'O botão "buscar" em compêndio, ambientação, está muito grande
+   (deve ser do tamanho de ficha, identificação, etc) e com fundo claro.' Sem o
+   +, a pílula (52px, chão próprio) embrulhava só o campo. Agora o campo é a
+   peça do trilho (.mc-acao): 34px, sem fundo nem contorno, ícone em ouro,
+   15px/700. Hover e foco seguem a busca das páginas (29/11): a passagem
+   clareia o texto e, ao digitar, ouro chapado; aberto, o campo alarga. */
+/* A altura vem do --campo-h (o bloco de campos do fim do arquivo vence por especificidade). */
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra { --campo-h: 34px; }
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-header-acoes {
+  padding: 0; min-height: 0; background: none; border: 0; box-shadow: none;
+}
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input {
+  width: 132px; padding: 0 12px 0 35px;
+  transition: background-color .15s ease, width .15s ease;
+}
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input::placeholder { color: var(--tinta-2); }
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:focus,
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:not(:placeholder-shown) { width: 200px; }
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search > .busca-ic { left: 10px; font-size: 17px; color: var(--vivo); }
+
+/* ── O TRILHO DA BATALHA SÓ COM ÍCONES (03/12/2026) ──────────────────────────
+   Usuário: "Dentro do campo de batalha, o trilho superior terá apenas ícones,
+   e o campo de rodadas, terá apenas o número da rodada." O rótulo sai da vista
+   mas fica para o leitor de tela; o nome aparece no balão/title ao passar o
+   mouse. Cada botão vira um quadrado do tamanho da altura do trilho. */
+#root .menestrel-ui .batalha-trilho .mc-acao-rotulo {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+#root .menestrel-ui .batalha-trilho .mc-acao { min-width: 34px; padding: 0 8px; justify-content: center; }
+#root .menestrel-ui .batalha-rodada-flut:not(.batalha-treino-flut) { min-width: 44px; padding: 0 12px; justify-content: center; }
+
+/* ── OS DOIS TRILHOS DA NOVA BATALHA (03/12/2026) ────────────────────────────
+   Usuário: "o trilho não terá borda ou fundo claro, será padrão do sistema o
+   trilho novo. Adicione algo entre os dois trilhos para diferenciar que são
+   dois diferentes." Batalha | Treino e Aliados | Inimigos são o .trilho-solto
+   do sistema; entre eles, uma régua vertical (a régua forte, de ponta a ponta
+   da altura do trilho). No celular empilham, e a régua deita. */
+#root .menestrel-ui .nb-trilhos { display: flex; align-items: center; justify-content: center; gap: 16px; align-self: center; }
+#root .menestrel-ui .nb-trilhos-regua { flex: none; width: 1px; height: 32px; background: var(--regua-forte); }
+#root .menestrel-ui .nb-trilho-n { font: 700 13px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta-3); }
+#root .menestrel-ui .nb-trilho-n.is-vivo { color: var(--tinta); }
+#root .menestrel-ui .nb-trilhos .mc-acao.is-ativo .nb-trilho-n { color: var(--vivo); }
+@media (max-width: 640px) {
+  #root .menestrel-ui .nb-trilhos { flex-direction: column; gap: 10px; }
+  #root .menestrel-ui .nb-trilhos-regua { width: 48px; height: 1px; }
+}
+
+/* ══ A TABELA DE LINHAS EM TODA PÁGINA (03/12/2026) ══════════════════════════
+   Usuário: "A tabela usada em 'nova batalha, novo treino, etc' [...] ficou
+   muito boa. Quero esse mesmo padrão substituindo os cards de compêndio,
+   ambientação, identificação, habilidades, etc. [...] Teremos 6 colunas na
+   página." O quadro da Nova batalha (.part-section-grid--cartoes): chão de
+   célula, régua forte em volta, réguas finas entre as linhas, 56px de linha,
+   a barra de ouro à esquerda na escolhida. Em 6 colunas, as réguas entre as
+   casas são sombras para fora: as da última coluna e da última fileira caem
+   fora do quadro e o overflow as corta. (01-core/quadro-linhas.jsx) */
+#root .menestrel-ui .mn-linhas {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0;
+  border: 1px solid var(--regua-forte); border-radius: var(--pg-cartao-raio, 10px); overflow: hidden;
+  background: var(--pg-cartao-fundo, var(--chao-celula));
+}
+#root .menestrel-ui .mn-linha-casa {
+  min-width: 0; box-shadow: 1px 0 0 rgba(var(--tinta-rgb), 0.09), 0 1px 0 rgba(var(--tinta-rgb), 0.09);
+}
+#root .menestrel-ui .mn-linha {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 56px; min-height: 56px; padding: 0 16px 0 18px; margin: 0;
+  border: 0; border-radius: 0; background: transparent; text-align: left;
+  font-family: var(--font-body); color: var(--tinta-2);
+  transition: background-color .15s ease;
+}
+#root .menestrel-ui .mn-linha.is-clicavel { cursor: pointer; }
+#root .menestrel-ui .mn-linha::before {
+  content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0;
+  background: var(--vivo); opacity: 0; transition: opacity .15s ease;
+}
+#root .menestrel-ui .mn-linha.is-sel::before { opacity: 1; }
+#root .menestrel-ui .mn-linha.is-sel { background: var(--ouro-vivo-fundo, rgba(201,164,78,0.10)); }
+#root .menestrel-ui .mn-linha.is-clicavel:hover { background: rgba(var(--bronze-rgb), 0.12); }
+#root .menestrel-ui .mn-linha.is-sel:hover { background: var(--ouro-vivo-fundo, rgba(201,164,78,0.14)); }
+#root .menestrel-ui .mn-linha:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+#root .menestrel-ui .mn-linha-nome {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--fs-base, 16px); font-weight: 500; color: var(--tinta-2);
+}
+#root .menestrel-ui .mn-linha.is-sel .mn-linha-nome,
+#root .menestrel-ui .mn-linha.is-sel .part-estagio-n { color: var(--tinta); font-weight: 600; }
+#root .menestrel-ui .mn-linha.is-apagada .mn-linha-nome { color: var(--tinta-3); font-style: italic; }
+#root .menestrel-ui .mn-linha > :last-child:not(.mn-linha-nome) { flex: none; }
+@media (max-width: 1100px) { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: minmax(0, 1fr); } }
+/* O texto a mais da linha (o "não conhece" da Entidade), só para o leitor de tela. */
+#root .menestrel-ui .mn-linha-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+#root .menestrel-ui .mn-linha[aria-disabled="true"] { cursor: default; }
+#root .menestrel-ui .mn-linha[aria-disabled="true"]:hover { background: transparent; }
+
+/* ══ A FICHA EM TABELAS DE LINHAS (03/12/2026) ═══════════════════════════════
+   Usuário: "Quero esse mesmo padrão [a tabela da Nova batalha] substituindo
+   os cards de compêndio, ambientação, identificação, habilidades, etc. [...]
+   Teremos 6 colunas na página." A Identificação e as páginas de Habilidades,
+   Técnicas e Magias são faixas: o título de cartão da Ficha (o mesmo dos
+   lados da Nova batalha) e, embaixo, o .mn-linhas de 6 colunas. Sem o cartão
+   lateral: o clique abre a janela (PaginaCasas, paginas-ficha.jsx). */
+#root .menestrel-ui .pc-tabela-tit,
+#root .menestrel-ui .fp-info-tabela .fp-col-title-main {
+  display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 0 12px;
+  font-family: var(--font-title); font-weight: 400; font-size: 19px; letter-spacing: .06em;
+  line-height: 1; text-transform: none; color: var(--tinta-2);
+}
+#root .menestrel-ui .pc-tabela-tit::before,
+#root .menestrel-ui .pc-tabela-tit::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--regua-forte)); }
+#root .menestrel-ui .pc-tabela-tit::after { background: linear-gradient(90deg, var(--regua-forte), transparent); }
+
+/* As páginas da Ficha: os grupos empilhados, a página rola. */
+#root .menestrel-ui .bau-corpo.pc-bau--lista,
+#root .menestrel-ui .fp-page .fp-invtab .bau-corpo.pc-bau--lista { display: block; overflow-y: auto; }
+#root .menestrel-ui .pc-tabela { display: flex; flex-direction: column; gap: 24px; padding-bottom: 8px; }
+#root .menestrel-ui .pc-tabela-grupo { min-width: 0; }
+#root .menestrel-ui .pc-tabela .pc-lista-vazia { margin: 0; text-align: center; color: var(--tinta-3); }
+/* Habilidade bloqueada (falta comprar): o nome um tom abaixo; ainda abre, e a janela diz o porquê. */
+#root .menestrel-ui .mn-linha.is-bloqueada .mn-linha-nome { color: var(--tinta-3); font-style: normal; }
+/* O saldo de pontos, que morava no topo do cartão lateral, fica acima das tabelas, à direita. */
+#root .menestrel-ui .pc-modo-lista > .pc-painel-topo--solto { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+#root .menestrel-ui .pc-modo-lista > .pc-painel-topo--solto .pc-pontos { min-width: 240px; }
+#root .menestrel-ui .pc-aperf { margin-top: 16px; }
+#root .menestrel-ui .pc-aperf .mn-rotulo { margin: 0 0 6px; }
+
+/* A Identificação: uma faixa por seção, de ponta a ponta. */
+#root .menestrel-ui .fp-info-tabela {
+  display: flex; flex-direction: column; gap: 22px; padding: 4px calc(16px * var(--fp-z, 1)) 16px; overflow-y: auto;
+}
+#root .menestrel-ui .fp-info-tabela .fp-info-secao { min-width: 0; }
+#root .menestrel-ui .fp-info-tabela .fp-col-title-nav { margin: 0; padding: 0; border: 0; }
+#root .menestrel-ui .fp-info-tabela .fp-col-title-top { display: block; }
+#root .menestrel-ui .fp-info-tabela .fp-col-title-main::before,
+#root .menestrel-ui .fp-info-tabela .fp-col-title-main::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--regua-forte)); }
+#root .menestrel-ui .fp-info-tabela .fp-col-title-main::after { background: linear-gradient(90deg, var(--regua-forte), transparent); }
+#root .menestrel-ui .fp-info-tabela .fp-col-empty { text-align: center; color: var(--tinta-3); }
+/* A célula: o rótulo miúdo antes do valor, como o "EST." antes do nome. */
+#root .menestrel-ui .mn-linha-rot {
+  flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase; color: var(--tinta-3);
+}
+#root .menestrel-ui .fp-celula .mn-linha-nome { font-weight: 600; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
+#root .menestrel-ui .fp-celula .fp-arma-vals { display: inline-flex; gap: 8px; }
+
+/* ── SEIS COLUNAS, UMA POR GRUPO (03/12/2026) ─────────────────────────────────
+   Usuário, corrigindo: "Eu quero 6 colunas, uma para cada grupo, não para os
+   itens. Ou seja, em habilidades, é uma coluna para profissional, uma para
+   subterfúgio, etc." A página é a grade de 6; cada grupo é uma coluna com o
+   título e o quadro da Nova batalha embaixo, os itens um sob o outro
+   (.mn-linhas.is-coluna, uma coluna só em qualquer largura). */
+#root .menestrel-ui .mn-linhas.is-coluna { grid-template-columns: minmax(0, 1fr); }
+#root .menestrel-ui .pc-tabela,
+#root .menestrel-ui .fp-info-tabela {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 12px; align-items: start;
+}
+@media (max-width: 1280px) {
+  #root .menestrel-ui .pc-tabela,
+  #root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #root .menestrel-ui .pc-tabela,
+  #root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #root .menestrel-ui .pc-tabela,
+  #root .menestrel-ui .fp-info-tabela { grid-template-columns: minmax(0, 1fr); }
+}
+/* Numa coluna estreita a linha fica mais baixa, e o título do grupo menor. */
+#root .menestrel-ui .mn-linhas.is-coluna .mn-linha { height: 46px; min-height: 46px; padding: 0 12px 0 14px; }
+#root .menestrel-ui .pc-tabela .pc-tabela-tit,
+#root .menestrel-ui .fp-info-tabela .fp-col-title-main { font-size: 17px; margin-bottom: 10px; }
+#root .menestrel-ui .fp-info-tabela .fp-celula .mn-linha-rot { max-width: 50%; }
+#root .menestrel-ui .fp-info-tabela .fp-celula .mn-linha-nome { text-align: right; }
+/* A Identificação em colunas estreitas: as seções alinham pelo topo, e o valor
+   longo ("Sacerdote · Clérigo", a data de nascimento) quebra a linha em vez de
+   sumir em reticências; o rótulo fica inteiro. */
+#root .menestrel-ui .fp-info-tabela > .fp-info-secao { margin: 0 !important; padding: 0 !important; }
+#root .menestrel-ui .fp-info-tabela .mn-linhas.is-coluna .mn-linha.fp-celula { height: auto; min-height: 46px; padding-top: 8px; padding-bottom: 8px; align-items: center; }
+#root .menestrel-ui .fp-info-tabela .fp-celula .mn-linha-rot { max-width: none; overflow: visible; }
+#root .menestrel-ui .fp-info-tabela .fp-celula .mn-linha-nome { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
+/* A grade de grupos do Compêndio e da Ambientação (QuadroPorGrupo): a mesma
+   das páginas da Ficha — 6 colunas, uma por grupo. */
+#root .menestrel-ui .mn-grupos {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 12px; align-items: start;
+}
+#root .menestrel-ui .mn-grupo { min-width: 0; }
+#root .menestrel-ui .mn-grupos .mn-grupo-tit { font-size: 17px; margin-bottom: 10px; }
+@media (max-width: 1280px) { #root .menestrel-ui .mn-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px)  { #root .menestrel-ui .mn-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px)  { #root .menestrel-ui .mn-grupos { grid-template-columns: minmax(0, 1fr); } }
+/* DUAS COLUNAS POR TIPO (03/12/2026, usuário: 'As páginas "magias e técnicas",
+   teremos duas colunas para cada tipo "básica, etc"'): Básica, Perdida e
+   Ancestral (ou Básica, Especializada e Especial) ocupam duas das 6 colunas
+   cada, e os itens se repartem nas duas. */
+#root .menestrel-ui .pc-tabela-grupo--2 { grid-column: span 2; }
+#root .menestrel-ui .mn-linhas.is-colunas-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#root .menestrel-ui .mn-linhas.is-colunas-2 .mn-linha { height: 46px; min-height: 46px; padding: 0 12px 0 14px; }
+@media (max-width: 1280px) {
+  #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #root .menestrel-ui .pc-tabela-grupo--2 { grid-column: auto; }
+  #root .menestrel-ui .mn-linhas.is-colunas-2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* A Identificação sem Armas (03/12/2026, usuário: 'remova a coluna "armas", e
+   distribua igualmente as colunas'): cinco colunas da mesma largura. */
+#root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1280px) { #root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px)  { #root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px)  { #root .menestrel-ui .fp-info-tabela { grid-template-columns: minmax(0, 1fr); } }
+/* Os pontos no trilho (03/12/2026): peça de leitura, número e total do mesmo
+   tamanho e peso, o total um tom abaixo; brasa quando passou do total. */
+#root .menestrel-ui .pc-pontos--trilho { gap: 8px; }
+#root .menestrel-ui .pc-pontos--trilho .pc-pontos-num { font: 700 15px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta); }
+#root .menestrel-ui .pc-pontos--trilho .pc-pontos-num i { font-style: normal; color: var(--tinta-3); }
+#root .menestrel-ui .pc-pontos--trilho.is-excedido .pc-pontos-num { color: var(--alerta); }
+
+/* ══ A JANELA ÚNICA DA MAGIA (03/12/2026) ══════════════════════════════════
+   Usuário: "Ao abrir o modal de uma magia, as informações 'alcance, duração,
+   etc' vão ser mostradas em duas colunas [...] O botão de 'usar' fica
+   centralizado no rodapé. Não precisamos de dois modais, o seletor de nível
+   fica no mesmo modal." A janela de evocar (AtalhosFicha) é a única; o quadro
+   da magia (QuadroDaMagia) entra nela em duas colunas, e o Subir fica à
+   esquerda sem tirar o Usar do centro. */
+#root .menestrel-ui .mn-janela-quadro.pc-quadro-duas,
+.menestrel-ui .mn-janela-quadro.pc-quadro-duas {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px;
+}
+@media (max-width: 480px) {
+  #root .menestrel-ui .mn-janela-quadro.pc-quadro-duas,
+  .menestrel-ui .mn-janela-quadro.pc-quadro-duas { grid-template-columns: minmax(0, 1fr); }
+}
+#root .menestrel-ui .modal-atalho.modal-uso .ms-footer-left,
+#root .menestrel-ui .modal-atalho.modal-uso .ms-footer-right { flex: 1 1 0; display: flex; }
+#root .menestrel-ui .modal-atalho.modal-uso .ms-footer-right { justify-content: flex-end; }
+#root .menestrel-ui .modal-atalho.modal-uso .ms-footer-center { flex: 0 0 auto; justify-content: center; }
+
+/* O ÚLTIMO ITEM OCUPA A LINHA (03/12/2026, usuário: 'Na página de "Magias,
+   Técnicas, Habilidades" quando só existir um item, ou o último item, ele vai
+   ocupar a coluna toda horizontalmente'): no quadro de duas colunas, o item
+   que sobra sozinho na última fileira vai de ponta a ponta. */
+#root .menestrel-ui .mn-linhas.is-colunas-2 > .mn-linha-casa:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ══ A JANELA DE ITEM, DE UM TAMANHO SÓ (03/12/2026) ═══════════════════════
+   Usuário: "Ao clicar em alguma item, seja magia, habilidade, técnicas, o
+   modal que abrir terá um tamanho padronizado." A janela da casa (Técnicas,
+   Habilidades sem Usar), a de evocar/usar (AtalhosFicha) e a da célula da
+   Identificação têm a mesma largura e a mesma altura; o corpo rola. */
+#root .menestrel-ui .ms-modal.modal-item-padrao,
+#root .menestrel-ui.ms-modal.modal-item-padrao {
+  width: min(680px, calc(100vw - 32px)) !important; max-width: none !important;
+  height: min(600px, calc(100dvh - 48px)); max-height: none;
+  display: flex; flex-direction: column;
+}
+#root .menestrel-ui .ms-modal.modal-item-padrao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+/* A célula que abre a janela (Identificação): o toque e o foco da linha. */
+#root .menestrel-ui .fp-celula.is-clicavel { cursor: pointer; }
+#root .menestrel-ui .fp-celula.is-clicavel:hover { background: rgba(var(--bronze-rgb), 0.12); }
+#root .menestrel-ui .fp-celula.is-clicavel:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+/* A sub-raça com a letra das outras células (03/12/2026, usuário: "Em
+   sub-raça, o texto está menor"): o seletor herda o corpo do valor. */
+#root .menestrel-ui .fp-celula .fp-celula-sub,
+#root .menestrel-ui .fp-celula .fp-celula-sub .fp-row-value,
+#root .menestrel-ui .fp-celula .fp-celula-sub button,
+#root .menestrel-ui .fp-celula .fp-celula-sub em { font: inherit; color: inherit; letter-spacing: inherit; }
+
+/* ══ A BARRA DE CIMA TAMBÉM NO CELULAR (03/12/2026) ═════════════════════════
+   Usuário: "No modo celular, o menu do topo desaparece, e no seu lugar fica um
+   espaço em branco" — escolha: a barra compacta. Desde 30/10 o celular não
+   tinha faixa no alto: a .mc-sidebar era só a folha que o "Mais" abria. Agora
+   ela é a faixa fixa de 56px, como no computador, com o que cabe na largura
+   de um telefone: o seletor da mesa (ou do personagem), a busca e o mapa em
+   ícone, o sino e a conta. Os destinos seguem na barra de baixo; o "Mais"
+   abre a lista inteira (.mc-nav) num painel logo abaixo da faixa — o mesmo
+   menu da folha, sem a folha. Também resolve o seletor da mesa "diferente de
+   ambientação, compêndio": ele saiu da lista e mora na faixa. */
+@media (max-width: 768px) {
+  #root .menestrel-ui.mc-root { --barra-h: 56px; padding-top: var(--barra-h); box-sizing: border-box; }
+  #root .menestrel-ui.mc-root:has(.batalha-mesa),
+  #root .menestrel-ui.mc-root:has(.mp-pagina.mp-cheia) { padding-top: 0; }
+
+  #root .menestrel-ui .mc-sidebar {
+    top: 0; bottom: auto; left: 0; right: 0; width: auto; height: var(--barra-h); z-index: 95;
+    transform: none; transition: none; overflow: visible;
+    display: flex; flex-direction: row; align-items: center; gap: 2px; padding: 0 8px 0 10px; margin: 0;
+    background: var(--pg-fundo); border-right: 0; border-bottom: 1px solid var(--regua-forte); box-shadow: none;
+  }
+  #root .menestrel-ui .mc-sidebar > .mc-marca { display: none; }
+  #root .menestrel-ui .mc-sidebar > .mc-ident-wrap { order: 1; flex: 1 1 auto; min-width: 0; margin: 0 4px 0 0; }
+  #root .menestrel-ui .mc-sidebar > .mc-navbusca { order: 2; }
+  #root .menestrel-ui .mc-sidebar > .mc-sino-lateral { order: 3; }
+  #root .menestrel-ui .mc-sidebar > .mc-user-wrap { order: 4; }
+  #root .menestrel-ui .mc-sidebar > .mc-nav { order: 5; }
+  #root .menestrel-ui .mc-sidebar > .mc-mais-topo { display: none; }
+
+  /* O seletor: o brasão (ou o retrato), o nome e a seta, sem a pílula. */
+  #root .menestrel-ui .mc-sidebar .mc-ident {
+    width: 100%; max-width: 100%; height: 44px; min-height: 44px; padding: 0 8px 0 4px; gap: 8px;
+    border-radius: 999px; border-color: transparent; background: transparent;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-retrato,
+  #root .menestrel-ui .mc-sidebar .mc-ident .mc-ident-brasao { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; }
+  #root .menestrel-ui .mc-sidebar .mc-ident-nome {
+    display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--tinta-2);
+  }
+
+  /* Busca e mapa: só o ícone, no círculo. */
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo {
+    width: 40px; height: 40px; margin: 0; padding: 0; flex: none; justify-content: center; border-radius: 999px;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-navbusca.mc-navbusca--topo > :is(span, kbd) { display: none; }
+
+  /* O sino e a conta: só o ícone e o retrato. */
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral { flex: none; }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav { width: 40px; padding: 0; justify-content: center; gap: 0; position: relative; }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  #root .menestrel-ui .mc-sidebar .mc-user-wrap { flex: none; margin: 0; padding: 0; border-top: 0; }
+  #root .menestrel-ui .mc-sidebar .mc-user {
+    width: 40px; height: 40px; min-height: 40px; padding: 0; margin: 0; gap: 0;
+    justify-content: center; border-top: 0; border-radius: 50%;
+  }
+  #root .menestrel-ui .mc-sidebar :is(.mc-user-txt, .mc-user .ti-dots-vertical) { display: none; }
+
+  /* A lista de destinos: fechada, some; o "Mais" a abre num painel sob a faixa. */
+  #root .menestrel-ui .mc-sidebar > .mc-nav { display: none; }
+  #root .menestrel-ui .mc-sidebar.is-aberta > .mc-nav {
+    display: flex; flex-direction: column; gap: 2px;
+    position: fixed; top: var(--barra-h); left: 0; bottom: calc(65px + env(safe-area-inset-bottom)); width: min(320px, 86vw);
+    padding: 12px 10px; overflow-y: auto; box-sizing: border-box;
+    background: var(--chao-celula-opaco); border-right: 1px solid var(--regua-forte);
+    box-shadow: 12px 0 40px rgba(0,0,0,0.5);
+  }
+
+  /* A faixa da cena (data, lugar, clima) e a página descem a altura da barra. */
+  .menestrel-ui.cdj-root { top: calc(var(--barra-h, 56px) + 12px); }
+}
+@media (max-width: 768px) {
+  /* O painel do "Mais" mede da tela, não da faixa: sem o backdrop-filter (que
+     prende o fixed na faixa) e sem a margem automática do computador. */
+  #root .menestrel-ui .mc-sidebar { backdrop-filter: none; -webkit-backdrop-filter: none; filter: none; }
+  #root .menestrel-ui .mc-sidebar.is-aberta > .mc-nav { right: auto; margin: 0; transform: none; }
+}
+@media (max-width: 768px) {
+  /* A lâmina põe `position: relative` em todo [data-lamina] com especificidade
+     de id (:not(#…)); o painel do "Mais" precisa ser fixo na tela. */
+  #root .menestrel-ui .mc-sidebar.is-aberta > .mc-nav { position: fixed !important; }
+}

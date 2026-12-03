@@ -75,7 +75,7 @@ describe('a fiação do treino', () => {
     expect(usos).toHaveLength(3);
   });
   it('Batalha ou Treino é um rádio no topo da montagem, não um interruptor no trilho', () => {
-    expect(fonte).toMatch(/className="nova-batalha-modo" role="radiogroup"/);
+    expect(fonte).toMatch(/className="trilho-solto livro-trilho nb-trilho-modo" role="radiogroup"/);
     expect(fonte).toMatch(/treino=\{treino\}\r?\n\s*onTreino=\{setTreino\}/);
     expect(fonte).not.toMatch(/batalha-treino-toggle/);
   });

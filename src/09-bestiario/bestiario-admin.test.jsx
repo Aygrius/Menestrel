@@ -108,7 +108,7 @@ describe('TecnicasList — botão "Novo" e lápis de edição', () => {
     await vi.waitFor(() => expect(novosPedidos.tecnicas && novosPedidos.tecnicas.ativo).toBe(true));
     // O lápis mora no cabeçalho da janela desde 26/09/2026, não na linha.
     expect(document.querySelector('tbody [aria-label="Editar"]')).toBeNull();
-    fireEvent.click(document.querySelector('.diario-cartao'));
+    fireEvent.click(document.querySelector('.mn-linha'));
     await vi.waitFor(() => expect(document.querySelector('.modal-best-detalhe .ms-acao[aria-label="Editar"]')).toBeTruthy());
   });
 
@@ -117,7 +117,7 @@ describe('TecnicasList — botão "Novo" e lápis de edição', () => {
     montar();
     await esperarLista();
     expect(document.querySelector('[aria-label="Novo"]')).toBeNull();
-    fireEvent.click(document.querySelector('.diario-cartao'));
+    fireEvent.click(document.querySelector('.mn-linha'));
     await vi.waitFor(() => expect(document.querySelector('.modal-best-detalhe')).toBeTruthy());
     expect(document.querySelector('.modal-best-detalhe [aria-label="Editar"]')).toBeNull();
   });
@@ -197,11 +197,11 @@ describe('CriaturasList — a linha expandida mostra os calculados', () => {
   const expandir = async () => {
     render(<CriaturasList ac={window.ADMIN_COPY.pt} lang="pt" />);
     const td = await vi.waitFor(() => {
-      const x = [...document.querySelectorAll('.diario-cartao-nome')].find((c) => /Ogro/.test(c.textContent));
+      const x = [...document.querySelectorAll('.mn-linha-nome')].find((c) => /Ogro/.test(c.textContent));
       expect(x).toBeTruthy();
       return x;
     });
-    fireEvent.click(td.closest('.diario-cartao'));
+    fireEvent.click(td.closest('.mn-linha'));
   };
   /* A linha expandida virou OITO SEÇÕES com subtítulo em 17/09/2026 ("use
      cards depois de cada subtítulo"), e os rótulos voltaram a ser palavras —
@@ -284,11 +284,11 @@ describe('HabilidadesList — o detalhe mostra só a descrição', () => {
   it('abre a descrição sem o bloco de Restrição', async () => {
     render(<HabilidadesList ac={window.ADMIN_COPY.pt} lang="pt" />);
     const linha = await vi.waitFor(() => {
-      const td = [...document.querySelectorAll('.diario-cartao-nome')].find((x) => /Escapar/.test(x.textContent));
+      const td = [...document.querySelectorAll('.mn-linha-nome')].find((x) => /Escapar/.test(x.textContent));
       expect(td).toBeTruthy();
       return td;
     });
-    fireEvent.click(linha.closest('.diario-cartao'));
+    fireEvent.click(linha.closest('.mn-linha'));
     expect(document.body.textContent).toMatch(/Permite escapar de amarras/);
     expect(document.body.textContent).not.toMatch(/Restrição/);
     expect(document.body.textContent).not.toMatch(/M, P/);

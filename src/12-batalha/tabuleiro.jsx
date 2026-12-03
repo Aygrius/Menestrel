@@ -2151,8 +2151,11 @@ function TabuleiroBatalha({
          faixa centrada no topo do campo. */
       (rodada != null || treino) && (() => {
         const capsulas = [
-          rodada != null && React.createElement('div', { key: 'rodada', className: 'batalha-rodada-flut', role: 'status' },
-            isEn ? 'Round ' : 'Rodada ', React.createElement('b', null, rodada)),
+          /* Só o número (03/12/2026, usuário: "o campo de rodadas terá apenas o
+             número da rodada"); a palavra fica para o leitor de tela. */
+          rodada != null && React.createElement('div', { key: 'rodada', className: 'batalha-rodada-flut', role: 'status',
+            'aria-label': (isEn ? 'Round ' : 'Rodada ') + rodada },
+            React.createElement('b', null, rodada)),
           treino && React.createElement('div', { key: 'treino', className: 'batalha-rodada-flut batalha-treino-flut', role: 'status' },
             React.createElement('i', { className: 'ti ti-school', 'aria-hidden': 'true' }),
             isEn ? 'Training mode' : 'Modo Treino'),

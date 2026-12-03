@@ -73,17 +73,16 @@ const montar = async (tipoFixo) => {
     </div>
   );
   await vi.waitFor(() => {
-    expect(document.querySelector('.diario-cartao') || document.querySelector('.best-empty')).toBeTruthy();
+    expect(document.querySelector('.mn-linha') || document.querySelector('.best-empty')).toBeTruthy();
   });
 };
 
 /* 23/10/2026: as páginas do Diário do Jogador viraram CARTÕES, como as do
    Mestre e Personagens — o trilho com a busca e o + acima, um cartão por
    entrada. A origem ("Pessoal") virou o sinal no canto do nome. */
-const cartoes = () => Array.from(document.querySelectorAll('.diario-cartao')).map((c) => ({
-  nome: (c.querySelector('.diario-cartao-nome').textContent || '').trim(),
+const cartoes = () => Array.from(document.querySelectorAll('.mn-linha')).map((c) => ({
+  nome: (c.querySelector('.mn-linha-nome').textContent || '').trim(),
   canto: c.querySelector('.pj-card-status')?.getAttribute('aria-label') || null,
-  meta: Array.from(c.querySelectorAll('.pj-meta')).map((m) => (m.textContent || '').trim()),
 }));
 
 describe('NPCs: uma lista só', () => {
@@ -135,13 +134,17 @@ describe('Lugares mistura Reino e Cidade e as duas origens', () => {
     expect(form).toBeTruthy();
     expect([...form.querySelectorAll('.diario-lugar-tipo input')].map((i) => i.value))
       .toEqual(['reino', 'cidade']);
+    // Nova ambientação numa página só (02/12/2026): sem as abas, nada escondido.
+    expect(form.querySelector('.form-abas')).toBeNull();
+    expect(form.querySelector('.fora-da-aba')).toBeNull();
   });
 });
 
 describe('Memórias: o título e o começo do texto', () => {
   it('sem sinal de origem — memória é sempre do jogador', async () => {
     await montar('memoria');
-    expect(cartoes()).toEqual([{ nome: 'A noite em Verrogar', canto: null, meta: ['Chovia.'] }]);
+    // Só o título na linha (03/12/2026): o texto fica na janela.
+    expect(cartoes()).toEqual([{ nome: 'A noite em Verrogar', canto: null }]);
   });
 });
 
@@ -152,7 +155,8 @@ describe('as mesmas peças de Personagens', () => {
     expect(document.querySelector('.best-chips')).toBeNull();
     expect(document.querySelector('.best-count')).toBeNull();
     expect(document.body.textContent).not.toMatch(/\d+ de \d+/);
-    expect(document.querySelector('.pjs-grid .pj-card-wrap .pj-card')).toBeTruthy();
+    // A tabela de linhas da Nova batalha (03/12/2026).
+    expect(document.querySelector('.mn-linhas .mn-linha-casa .mn-linha')).toBeTruthy();
   });
 
   it('sem o + no trilho; o pedido do menu abre a nova pessoa', async () => {
@@ -171,7 +175,7 @@ describe('as mesmas peças de Personagens', () => {
 
   it('as ações moram na janela da entrada: a própria compartilha, edita e exclui', async () => {
     await montar('npc');
-    fireEvent.click(document.querySelector('.diario-cartao'));
+    fireEvent.click(document.querySelector('.mn-linha'));
     const rotulos = [...document.querySelectorAll('[role="dialog"] button[aria-label]')].map((b) => b.getAttribute('aria-label'));
     // Desde 17/11/2026 o compartilhar vale só para amigos (pacto selado).
     expect(rotulos).toEqual(expect.arrayContaining(['Compartilhar com amigos', 'Editar', 'Excluir']));
@@ -181,7 +185,7 @@ describe('as mesmas peças de Personagens', () => {
      personagem conhece algo deles; o vínculo vai para a RPC. */
   it('a memória escolhe o tipo e vincula a algo conhecido', async () => {
     await montar('memoria');
-    fireEvent.click(document.querySelector('.diario-cartao'));
+    fireEvent.click(document.querySelector('.mn-linha'));
     const pills = () => [...document.querySelectorAll('[role="dialog"] .select-pill-btn')];
     fireEvent.click(pills()[0]);
     const tipos = [...document.querySelectorAll('.select-pill-drop [role="option"]')].map((o) => o.textContent.trim());
@@ -211,7 +215,7 @@ describe('a aba Diário da ficha (Mestre)', () => {
       </div>
     );
     await vi.waitFor(() => {
-      expect(document.querySelector('.diario-cartao') || document.querySelector('.best-empty')).toBeTruthy();
+      expect(document.querySelector('.mn-linha') || document.querySelector('.best-empty')).toBeTruthy();
     });
     expect(document.querySelector('table')).toBeNull();
     expect(cartoes().map((c) => c.nome)).toEqual(['A noite em Verrogar']);

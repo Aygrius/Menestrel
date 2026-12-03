@@ -1309,6 +1309,21 @@ function attrLore(e, k) {
   const v = a[k] != null && a[k] !== '' ? a[k] : e[k];
   return v == null || v === '' ? '—' : String(v);
 }
+/* O GRUPO DA ENTRADA, A COLUNA DELA (03/12/2026, usuário: "Eu quero 6 colunas,
+   uma para cada grupo, não para os itens" — e, para a Ambientação, o campo
+   natural de cada página). Pessoas, Cidades e Locais pelo reino; a criatura
+   pelo tipo; o reino não tem grupo (a página reparte em 6 colunas), a não ser
+   em Lugares do Jogador, onde reinos e cidades dividem a página. */
+function grupoDaEntradaLore(e, lang, misto = false) {
+  const en = lang === 'en';
+  if (!e) return null;
+  const reino = e['_col_reino'];
+  const temReino = reino != null && reino !== '' && reino !== '—';
+  if (e.tipo === 'reino') return misto ? (en ? 'Kingdoms' : 'Reinos') : null;
+  if (e.tipo === 'npc' || e.tipo === 'cidade' || e.tipo === 'local') return temReino ? String(reino) : (en ? 'No kingdom' : 'Sem reino');
+  if (e.tipo === 'criatura') return e.tipo_criatura || e.raca || null;
+  return null;
+}
 function linhasDoCartaoLore(e, lang) {
   const en = lang === 'en';
   const col = (k) => e['_col_' + k];
@@ -1333,50 +1348,32 @@ function linhasDoCartaoLore(e, lang) {
   if (e.tipo === 'criatura') return [so(e.tipo_criatura || e.raca), e.estagio != null ? (en ? `Stage ${e.estagio}` : `Estágio ${e.estagio}`) : null];
   return [[], null];
 }
-/* As MESMAS peças do cartão baixo de Personagens (.pj-card-wrap / .pj-card /
-   .pj-card-portrait / .pj-name / .pj-meta). `canto` é o sinal no canto do
-   nome ({ icone, rotulo }), onde o cartão de Personagens põe os status. */
-function CartaoDiario({ imagem, nome, linha1 = [], linha2 = null, canto = null, onAbrir, abrirTip, fecharTip }) {
+/* A LINHA NO LUGAR DO CARTÃO (03/12/2026, usuário: "Quero esse mesmo padrão
+   [a tabela da Nova batalha] substituindo os cards de compêndio, ambientação
+   [...] Teremos 6 colunas na página"). Uma casa do QuadroDeLinhas (01-core,
+   .mn-linhas / .mn-linha): a casinha do número (Est. da criatura) e o nome,
+   com o sinal de `canto` ({ icone, rotulo }) na ponta. Sem pintura nem as
+   duas linhas de baixo: estão na janela que o clique abre. */
+function CartaoDiario({ nome, rotulo = null, numero = null, canto = null, cantoEl = null, apagada = false, onAbrir, abrirTip, fecharTip }) {
   return (
-    <div className="pj-card-wrap">
-      <article className="pj-card is-clickable diario-cartao" role="button" tabIndex={0}
-        onClick={onAbrir}
-        onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAbrir(); } }}>
-        <div className="pj-card-body">
-          <div className={'pj-card-portrait' + (imagem ? '' : ' is-empty')}>
-            {imagem
-              ? <img src={imagem} alt="" className="pj-card-portrait-img" />
-              : <span className="pj-card-portrait-mono" aria-hidden="true">{String(nome || '?').trim().charAt(0).toUpperCase()}</span>}
-          </div>
-          <div className="pj-card-info">
-            <header className="pj-card-head">
-              <div className="pj-name-linha">
-                <div className="pj-name diario-cartao-nome">{nome}</div>
-                {canto && (
-                  <span className="pj-card-status diario-vis-ic" role="img" aria-label={canto.rotulo}
-                    onMouseEnter={abrirTip ? (ev) => abrirTip(ev, { desc: canto.rotulo }) : undefined}
-                    onMouseLeave={fecharTip}>
-                    <i className={'ti ' + canto.icone} aria-hidden="true" />
-                  </span>
-                )}
-              </div>
-            </header>
-            <div className="pj-meta-linhas">
-              {linha1.length > 0 && (
-                <div className="pj-meta pj-meta--quem diario-cartao-meta">
-                  {linha1.map((parte, i) => (
-                    <React.Fragment key={i}>
-                      {i > 0 && <span className="sep" aria-hidden="true">·</span>}
-                      <span>{parte}</span>
-                    </React.Fragment>
-                  ))}
-                </div>
-              )}
-              {linha2 && <div className="pj-meta pj-meta--estagio diario-cartao-meta">{linha2}</div>}
-            </div>
-          </div>
-        </div>
-      </article>
+    <div className="mn-linha-casa" role="listitem">
+      <button type="button" className={'mn-linha is-clicavel diario-linha' + (apagada ? ' is-apagada' : '')} onClick={onAbrir}>
+        {numero != null && numero !== '' && (
+          <span className="part-estagio mn-linha-num">
+            {rotulo && <span className="part-estagio-rot">{rotulo}</span>}
+            <span className="part-estagio-n">{numero}</span>
+          </span>
+        )}
+        <span className="mn-linha-nome diario-cartao-nome">{nome}</span>
+        {cantoEl}
+        {canto && (
+          <span className="pj-card-status diario-vis-ic" role="img" aria-label={canto.rotulo}
+            onMouseEnter={abrirTip ? (ev) => abrirTip(ev, { desc: canto.rotulo }) : undefined}
+            onMouseLeave={fecharTip}>
+            <i className={'ti ' + canto.icone} aria-hidden="true" />
+          </span>
+        )}
+      </button>
     </div>
   );
 }
@@ -2195,10 +2192,15 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
      compartilhar, editar, excluir) foram para o alto da janela da entrada;
      a lixeira da memória, para o rodapé da janela dela. */
   // 18 desde 04/11/2026: seis fileiras de três, como a Ambientação do Mestre.
-  const POR_PAGINA_CARTOES = 18;
+  const POR_PAGINA_CARTOES = 48;
   const totalCartoes = Math.max(1, Math.ceil(linhas.length / POR_PAGINA_CARTOES));
   const paginaCartoes = Math.min(page, totalCartoes);
-  const cartoes = linhas.slice((paginaCartoes - 1) * POR_PAGINA_CARTOES, paginaCartoes * POR_PAGINA_CARTOES);
+  /* Uma coluna por grupo (03/12/2026): a criatura pelo tipo, a memória pelo
+     vínculo, o lore pelo reino (grupoDaEntradaLore). */
+  const grupoDoCartao = tipoAba === 'criatura' ? (c) => c.tipo || null
+    : tipoAba === 'memoria' ? (m) => (m.vinculo_tipo ? rotuloTipoMemoria(m.vinculo_tipo, lang) : (en ? 'Unlinked' : 'Sem vínculo'))
+    : (e) => grupoDaEntradaLore(e, lang, tipoAba === 'lugar');
+  const cartoes = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(linhas, grupoDoCartao).slice((paginaCartoes - 1) * POR_PAGINA_CARTOES, paginaCartoes * POR_PAGINA_CARTOES);
   const naColecao = (e) => importados.has(`${e.tipo}:${String(e.slug || e.id)}`);
   const abrirCriatura = async (c) => {
     const { data } = await supabaseClient.from('criaturas').select('*').eq('id', c.id).maybeSingle();
@@ -2206,15 +2208,14 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
   };
   const cartaoDe = tipoAba === 'criatura'
     ? (c) => (
-      <CartaoDiario key={c.id} imagem={c.imagem_url || null} nome={c.nome}
-        linha1={[c.tipo, c.subtipo].filter(Boolean)} linha2={c.estagio != null ? (en ? `Stage ${c.estagio}` : `Estágio ${c.estagio}`) : null}
+      <CartaoDiario key={c.id} nome={c.nome}
+        rotulo={en ? 'St.' : 'Est.'} numero={c.estagio}
         onAbrir={() => abrirCriatura(c)} />
     )
     : tipoAba === 'memoria'
     ? (m) => (
       <CartaoDiario key={m.id} nome={m.titulo || (en ? '(untitled)' : '(sem título)')}
-        linha1={[...(m.vinculo_nome ? [rotuloTipoMemoria(m.vinculo_tipo, lang) + ' · ' + m.vinculo_nome] : []), ...(memoriaDeAmigo(m) && m.autor_nome ? [(en ? 'By ' : 'De ') + m.autor_nome] : [])]}
-        linha2={resumoDeTexto(m.comentario, 140)} abrirTip={abrirTip} fecharTip={fecharTip}
+        abrirTip={abrirTip} fecharTip={fecharTip}
         canto={memoriaDeAmigo(m)
           ? { icone: 'ti-heart-handshake', rotulo: en ? 'Shared by a friend' : 'Compartilhada por um amigo' }
           : (m.compartilhado ? { icone: 'ti-users', rotulo: en ? 'Shared with friends' : 'Compartilhada com amigos' } : null)}
@@ -2222,15 +2223,14 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     )
     : (e) => {
       const meu = souDono && e.origem === 'pessoal';
-      const [l1, l2] = linhasDoCartaoLore(e, lang);
       const canto = meu
         ? (e.compartilhado
           ? { icone: 'ti-users', rotulo: en ? 'Written by you · shared with friends' : 'Escrito por você · compartilhado com amigos' }
           : { icone: 'ti-feather', rotulo: en ? 'Written by you' : 'Escrito por você' })
         : (souDono && naColecao(e) ? { icone: 'ti-bookmark', rotulo: en ? 'In your journal' : 'No seu diário' } : null);
       return (
-        <CartaoDiario key={`${e.tipo}:${String(e.slug || e.id)}`} imagem={e.imagem_url || e.imagem || null}
-          nome={e.nome} linha1={l1} linha2={l2} canto={canto} abrirTip={abrirTip} fecharTip={fecharTip}
+        <CartaoDiario key={`${e.tipo}:${String(e.slug || e.id)}`}
+          nome={e.nome} rotulo={e.tipo === 'criatura' ? (en ? 'St.' : 'Est.') : null} numero={e.tipo === 'criatura' ? e.estagio : null} canto={canto} abrirTip={abrirTip} fecharTip={fecharTip}
           onAbrir={() => { setLixeiraArmada(false); setViewingLore(e); }} />
       );
     };
@@ -2264,7 +2264,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     <div className="best-empty diario-empty-lg">{textoVazio}</div>
   ) : (
     <>
-      <div className="pjs-grid diario-cartoes">{cartoes.map(cartaoDe)}</div>
+      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe })}
       <BestPagination page={page} safePage={paginaCartoes} totalPages={totalCartoes} setPage={setPage} lang={lang} />
     </>
   );
@@ -2341,7 +2341,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
         <div className="best-empty diario-empty-lg">{textoVazio}</div>
       ) : (
         <>
-          <div className="pjs-grid diario-cartoes">{cartoes.map(cartaoDe)}</div>
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe })}
           <BestPagination page={page} safePage={paginaCartoes} totalPages={totalCartoes} setPage={setPage} lang={lang} />
         </>
       )}
@@ -2541,6 +2541,10 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
   const escolheTipoLugar = typeof onTipoChange === 'function'
     && LUGAR_TIPOS.has(tipo)
     && !(entrada && entrada.id);
+  /* NOVA AMBIENTAÇÃO NUMA PÁGINA SÓ (02/12/2026, usuário: "Em nova ambientação,
+     remova o trilho e deixe os campos todos em uma única página"): entrada
+     nova, sem as abas e com os três painéis à vista. Editar segue com abas. */
+  const umaPagina = !(entrada && entrada.id);
 
   /* AS ABAS (17/11/2026, usuário: "Crie abas para preenchimento organizado de
      todas as páginas de compêndio e ambientação"): Geral (tipo, nome e o que
@@ -2551,12 +2555,12 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
   const nomeVazio = !String(v.nome || '').trim();
   return (
     <>
-      {Abas && <Abas ativa={aba} onTrocar={setAba} rotulo={en ? 'Sections' : 'Seções'} abas={[
+      {Abas && !umaPagina && <Abas ativa={aba} onTrocar={setAba} rotulo={en ? 'Sections' : 'Seções'} abas={[
         { id: 'geral', rotulo: en ? 'General' : 'Geral', alerta: nomeVazio },
         { id: 'historia', rotulo: LUGAR_TIPOS.has(tipo) ? (en ? 'History' : 'História') : (en ? 'Description' : 'Descrição') },
         { id: 'detalhes', rotulo: en ? 'Details' : 'Detalhes' },
       ]} />}
-      <div className={'form-aba-painel' + (aba !== 'geral' ? ' fora-da-aba' : '')} data-aba="geral">
+      <div className={'form-aba-painel' + (!umaPagina && aba !== 'geral' ? ' fora-da-aba' : '')} data-aba="geral">
       {escolheTipoLugar && (
         <>
           <label className="diario-field-label">{tl.tipoDeLugar}</label>
@@ -2683,7 +2687,7 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
       )}
 
       </div>
-      <div className={'form-aba-painel' + (aba !== 'historia' ? ' fora-da-aba' : '')} data-aba="historia">
+      <div className={'form-aba-painel' + (!umaPagina && aba !== 'historia' ? ' fora-da-aba' : '')} data-aba="historia">
       {/* FUNDAÇÃO E HISTÓRIA (15/11/2026): os dois primeiros tópicos de reino,
           cidade e local. A História é a descrição, com outro nome. */}
       {LUGAR_TIPOS.has(tipo) && (
@@ -2696,7 +2700,7 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
       <textarea className="diario-textarea" rows={5} value={v.descricao} onChange={(e) => set({ descricao: e.target.value })} />
 
       </div>
-      <div className={'form-aba-painel' + (aba !== 'detalhes' ? ' fora-da-aba' : '')} data-aba="detalhes">
+      <div className={'form-aba-painel' + (!umaPagina && aba !== 'detalhes' ? ' fora-da-aba' : '')} data-aba="detalhes">
       {/* Sem campo de Imagem desde 26/09/2026 — saiu do reino ("remova o
           input 'imagem', 'ícone'"), do conhecido ("remover input de imagem") e
           da cidade ("remover input de url de imagem"). O que já estiver gravado
@@ -3009,7 +3013,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   //   por página"): cinco fileiras de TRÊS, no cartão de página de 821px.
   // 15 → 18 em 04/11/2026 (usuário: "Nas páginas reinos, cidades, etc, eu
   //   quero que tenha 18 cards"): seis fileiras de três.
-  const PAGE_SIZE_FALLBACK = 18;
+  const PAGE_SIZE_FALLBACK = 48;
   const [tipoAba, setTipoAba] = useState(tipoFixo || 'npc'); // npc | lugar | criatura (disponibilizar)
   // A seção desta página para o "Nova ambientação" do menu (02/12/2026).
   const secaoNovoLore = { lugar: 'lugares', reino: 'lugares', cidade: 'cidades', local: 'locais', npc: 'npcs' }[tipoFixo] || null;
@@ -3377,7 +3381,9 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   const porPagina = PAGE_SIZE_FALLBACK;
   const totalPages = Math.max(1, Math.ceil(lista.length / porPagina));
   const safePage = Math.min(page, totalPages);
-  const pagina = lista.slice((safePage - 1) * porPagina, safePage * porPagina);
+  // Uma coluna por grupo (03/12/2026): grupoDaEntradaLore.
+  const grupoDaLinha = (e) => (tipoAba === 'criatura' ? (e.tipo_criatura || null) : grupoDaEntradaLore(e, lang));
+  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, grupoDaLinha).slice((safePage - 1) * porPagina, safePage * porPagina);
 
   /* As colunas da tabela viraram as linhas do cartão em 23/10/2026 — ver
      linhasDoCartao. COLUNAS_LORE continua sendo a fonte dos valores. */
@@ -3413,62 +3419,24 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
     // Sem aventura, só o ADMIN edita — e edita o mundo (26/09/2026).
     const editavel = tipoAba !== 'criatura' && (!semMesa || ehAdmin);
     const excluivel = editavel && !e._global;
-    const imagem = e.imagem_url || e.imagem || null;
-    const [linha1, linha2] = linhasDoCartao(e);
     const abrir = () => setExpandida(aberta ? null : chave);
     return (
       <React.Fragment key={chave}>
-        {/* O CARTÃO (23/10/2026): as MESMAS peças do cartão baixo de
-            Personagens (.pj-card-wrap / .pj-card / .pj-card-portrait /
-            .pj-name / .pj-meta), dentro de um .pjs-grid — "os cards que eu
-            pedi para criar estão muito diferentes dos cards de personagens"
-            (usuário): a primeira versão tinha classes próprias e divergiu.
-            Retrato, nome com o olho de quem vê no canto e as duas linhas que
-            eram as colunas (ver linhasDoCartao). Clicar abre a mesma ficha. */}
-        <div className="pj-card-wrap">
-          <article className="pj-card is-clickable diario-cartao" role="button" tabIndex={0}
-            onClick={abrir}
-            onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } }}>
-            <div className="pj-card-body">
-              <div className={'pj-card-portrait' + (imagem ? '' : ' is-empty')}>
-                {imagem
-                  ? <img src={imagem} alt="" className="pj-card-portrait-img" />
-                  : <span className="pj-card-portrait-mono" aria-hidden="true">{String(e.nome || '?').trim().charAt(0).toUpperCase()}</span>}
-              </div>
-              <div className="pj-card-info">
-                <header className="pj-card-head">
-                  <div className="pj-name-linha">
-                    <div className="pj-name diario-cartao-nome">{e.nome}</div>
-                    {/* Quem pode ver, no canto — onde o cartão de Personagens
-                        põe os status: olho = todos, riscado = ninguém, com
-                        exclamação = alguns. O texto vai no tooltip. */}
-                    {!semMesa && (
-                      <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + e._visModo}
-                        role="img" aria-label={e._visibilidade}
-                        onMouseEnter={(ev) => abrirTip(ev, { desc: e._visibilidade })}
-                        onMouseLeave={fecharTip}>
-                        <i className={'ti ' + ({ todos: 'ti-eye', ninguem: 'ti-eye-off' }[e._visModo] || 'ti-eye-exclamation')} aria-hidden="true" />
-                      </span>
-                    )}
-                  </div>
-                </header>
-                <div className="pj-meta-linhas">
-                  {linha1.length > 0 && (
-                    <div className="pj-meta pj-meta--quem diario-cartao-meta">
-                      {linha1.map((parte, i) => (
-                        <React.Fragment key={i}>
-                          {i > 0 && <span className="sep" aria-hidden="true">·</span>}
-                          <span>{parte}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  )}
-                  {linha2 && <div className="pj-meta pj-meta--estagio diario-cartao-meta">{linha2}</div>}
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
+        {/* A LINHA (03/12/2026): a casa do QuadroDeLinhas no lugar do cartão
+            (ver CartaoDiario). Quem pode ver fica na ponta: olho = todos,
+            riscado = ninguém, com exclamação = alguns; o texto no tooltip. */}
+        <CartaoDiario nome={e.nome}
+          rotulo={tipoAba === 'criatura' ? (en ? 'St.' : 'Est.') : null}
+          numero={tipoAba === 'criatura' ? e.estagio : null}
+          onAbrir={abrir}
+          cantoEl={!semMesa ? (
+            <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + e._visModo}
+              role="img" aria-label={e._visibilidade}
+              onMouseEnter={(ev) => abrirTip(ev, { desc: e._visibilidade })}
+              onMouseLeave={fecharTip}>
+              <i className={'ti ' + ({ todos: 'ti-eye', ninguem: 'ti-eye-off' }[e._visModo] || 'ti-eye-exclamation')} aria-hidden="true" />
+            </span>
+          ) : null} />
         {/* Janela, não linha expandida, desde 26/09/2026 ("ao clicar no item
             da tabela, vai abrir um modal ao invés de expandir"). É a MESMA
             ficha do modal do Jogador — DetalheMoldura cuida do portal. */}
@@ -3574,9 +3542,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
         </div>
       ) : (
         <>
-          <div className="pjs-grid diario-cartoes" ref={wrapRef}>
-            {pagina.map(linhaDe)}
-          </div>
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe })}
           <BestPagination page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={setExpandida} lang={lang} />
         </>
       )}

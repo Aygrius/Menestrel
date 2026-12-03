@@ -5,6 +5,7 @@
    duração." O alcance sai abreviado como na janela da magia ("20 metros" →
    "20 m").
 
+   03/12/2026: os cartões viraram a linha da Nova batalha (custo + nome).
    15/11/2026: o Compêndio ficou igual à Ambientação (cartões, sem tabela).
    Os três valores moram na segunda linha do cartão, nesta ordem, e o que
    está vazio simplesmente não aparece. A primeira linha é classe e tipo.
@@ -25,7 +26,7 @@ import './catalogo-editor.jsx';
 import './bestiario.jsx';
 
 const MAGIAS = [
-  { id: 1, key: 'bola', nome: 'Bola de Fogo', tipo: 'Básica', evocacao: '10 rodadas', alcance: '20 metros', duracao: 'Instantânea' },
+  { id: 1, key: 'bola', nome: 'Bola de Fogo', custo: 2, tipo: 'Básica', evocacao: '10 rodadas', alcance: '20 metros', duracao: 'Instantânea' },
   { id: 2, key: 'cura', nome: 'Cura', tipo: 'Básica', evocacao: '2 rodadas', alcance: 'Toque', duracao: '1 hora' },
   { id: 3, key: 'voo', nome: 'Vôo', tipo: 'Perdida', evocacao: 'Ritual', alcance: null, duracao: '' },
 ];
@@ -49,11 +50,10 @@ afterEach(cleanup);
 
 const montar = async () => {
   render(<div className="menestrel-ui"><window.MagiasList ac={{}} lang="pt" /></div>);
-  await vi.waitFor(() => expect(document.querySelector('.diario-cartao')).toBeTruthy());
+  await vi.waitFor(() => expect(document.querySelector('.mn-linha')).toBeTruthy());
 };
-const cartao = (nome) => [...document.querySelectorAll('.diario-cartao')]
-  .find((c) => c.querySelector('.diario-cartao-nome').textContent.trim() === nome);
-const linhas = (nome) => [...cartao(nome).querySelectorAll('.diario-cartao-meta')].map((el) => el.textContent.trim());
+const cartao = (nome) => [...document.querySelectorAll('.mn-linha')]
+  .find((c) => c.querySelector('.mn-linha-nome').textContent.trim() === nome);
 
 describe('cartão de magia', () => {
   it('sem tabela', async () => {
@@ -61,14 +61,12 @@ describe('cartão de magia', () => {
     expect(document.querySelector('table')).toBeNull();
   });
 
-  it('segunda linha: evocação · alcance abreviado · duração', async () => {
+  /* 03/12/2026: a linha da tabela da Nova batalha no lugar do cartão — só a
+     casinha do custo e o nome. Evocação, Alcance e Duração ficam na janela. */
+  it('a linha é só o custo e o nome', async () => {
     await montar();
-    expect(linhas('Bola de Fogo')).toEqual(['Básica', '10 rodadas·20 m·Instantânea'.split('·').join(' · ')]);
-    expect(linhas('Cura')).toEqual(['Básica', '2 rodadas · Toque · 1 hora']);
-  });
-
-  it('campo vazio não aparece', async () => {
-    await montar();
-    expect(linhas('Vôo')).toEqual(['Perdida', 'Ritual']);
+    const c = cartao('Bola de Fogo');
+    expect(c.querySelector('.part-estagio-n').textContent).toBe('2');
+    expect(c.textContent).not.toMatch(/rodadas|Instantânea/);
   });
 });

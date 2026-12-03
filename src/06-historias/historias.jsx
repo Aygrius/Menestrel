@@ -2007,6 +2007,21 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
   const [reinosDisponiveis, setReinosDisponiveis] = useState([]); // entradas tipo 'reino' do diário desta história (só edit — história nova ainda não tem id)
   const [reinoOpen, setReinoOpen] = useState(false);
   const [lugaresDaMesa, setLugaresDaMesa] = useState([]);
+  /* O LOCAL DO CAPÍTULO SÃO AS CIDADES DO SISTEMA (02/12/2026, usuário: "Nos
+     capítulos, o local são cidades do sistema"): o catálogo do mundo
+     (cidades sem historia_id), sem o modelo "nova-cidade". */
+  useEffect(() => {
+    if (!novoCapitulo) return undefined;
+    let cancel = false;
+    Promise.resolve(supabaseClient.from('cidades').select('slug, nome').is('historia_id', null))
+      .then(({ data }) => {
+        if (cancel) return;
+        setLugaresDaMesa([...new Set((data || []).filter((c) => c.slug !== 'nova-cidade')
+          .map((c) => String(c.nome || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')));
+      })
+      .catch(() => {});
+    return () => { cancel = true; };
+  }, [novoCapitulo]);
   // O "Novo capítulo" da Cena (02/12/2026): a janela é só o capítulo novo.
   const soNovo = !!novoCapitulo && paginaInicial === 'capitulos' && !soCapitulo;
   const reinoRef = React.useRef(null);
@@ -2070,9 +2085,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       const { data, error: err } = await supabaseClient.rpc('listar_lore_historia', { p_historia_id: historiaExistente.id });
       if (cancel || err || !data || data.ok === false) return;
       setReinosDisponiveis((data.entradas || []).filter((e) => e.tipo === 'reino'));
-      // Os lugares da mesa para o Local do capítulo (02/12/2026): reinos, cidades e locais.
-      setLugaresDaMesa([...new Set((data.entradas || []).filter((e) => ['reino', 'cidade', 'local'].includes(e.tipo))
-        .map((e) => String(e.nome || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')));
+
     })();
     return () => { cancel = true; };
   }, [isEdit, historiaExistente?.id]);

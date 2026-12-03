@@ -81,6 +81,13 @@ function PaginaCasas({
      estreita os mesmos botões vão no rodapé da janela da casa. */
   botoesDe = null,
   onBotao = null,
+  /* DUAS COLUNAS POR TIPO (03/12/2026, usuário: 'As páginas "magias e
+     técnicas", teremos duas colunas para cada tipo "básica, etc"'): o grupo
+     ocupa `largura` colunas da grade de 6, e os itens se repartem nelas. */
+  largura = 1,
+  /* `abrirDireto(casa)` (03/12/2026): a página abre a SUA janela no lugar da
+     janela da casa — a Magia abre a de evocar, que já tem tudo. */
+  abrirDireto = null,
 }) {
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
@@ -89,15 +96,12 @@ function PaginaCasas({
   const [leque, setLeque] = useState(null);     // { id, ancora }
   const [tip, abrirTip, fecharTip, manterTip] = usePortalTooltip(60);
   const [setGridEl, grade] = (window.useGridDimensions || (() => [() => {}, { cols: 10 }]))();
-  // O painel ao lado só cabe a partir de 1180px — a régua do Inventário.
-  const [larga, setLarga] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(min-width: 1180px)').matches);
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const m = window.matchMedia('(min-width: 1180px)');
-    const f = () => setLarga(m.matches);
-    m.addEventListener ? m.addEventListener('change', f) : m.addListener(f);
-    return () => { m.removeEventListener ? m.removeEventListener('change', f) : m.removeListener(f); };
-  }, []);
+  /* SEM O CARTÃO LATERAL (03/12/2026, usuário: "Ao clicar em uma magia,
+     habilidade, etc, não vai mostrar o card lateral direito, vai abrir o modal
+     com todas as informações"). Era o painel ao lado a partir de 1180px; agora
+     toda largura segue o caminho da tela estreita: o clique abre a janela da
+     casa (ou o leque, que tem "Detalhes"), com os botões no rodapé dela. */
+  const larga = false;
   // A busca mora no trilho único da ficha, como a do Inventário.
   const alvoTrilho = (window.useAlvoPortal || (() => null))('fp-trilho-slot');
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
@@ -143,18 +147,6 @@ function PaginaCasas({
     </div>
   );
 
-  const cabecalho = (c) => (
-    /* Só o nome, sem o ícone ao lado (02/11/2026, usuário: "No card de
-       visualização, não teremos o ícone junto com o nome, mesmo padrão de
-       inventário/loja"). */
-    <div className="loja-painel-cab pc-painel-cab">
-      <div>
-        <h3 className="loja-painel-nome">{c.nome}</h3>
-        {c.sub && <p className="loja-painel-sub">{c.sub}</p>}
-      </div>
-    </div>
-  );
-
   const botoes = (c) => (c && botoesDe ? (botoesDe(c) || []).filter(Boolean) : []);
   const apertar = (c, b) => {
     if (b.desativado) return;
@@ -173,6 +165,7 @@ function PaginaCasas({
 
   const clicar = (c, ancora) => {
     fecharTip();
+    if (abrirDireto) { abrirDireto(c); return; }
     if (larga) setSel(c.id);
     const acoes = (acoesDe ? acoesDe(c) : []) || [];
     // Sem ação e com painel, o clique só escolhe; na tela estreita abre a janela.
@@ -218,67 +211,40 @@ function PaginaCasas({
              si — e o painel é o quarto: a grade de quatro da Identificação. A
              divisão equilibra as linhas (título conta uma); um grupo que passa
              do meio continua no cartão seguinte, com o título repetido. */
-          <div className="pc-lista">
+          /* A TABELA POR GRUPO (03/12/2026, usuário: "Quero esse mesmo padrão [a
+             tabela da Nova batalha] substituindo os cards de [...] habilidades,
+             etc. [...] Teremos 6 colunas na página" e, corrigindo: "Eu quero 6
+             colunas, uma para cada grupo, não para os itens. Ou seja, em
+             habilidades, é uma coluna para profissional, uma para subterfúgio,
+             etc."). A página é uma grade de 6 colunas; cada grupo (grupoDe, ou
+             as colunas fixas de Técnicas e Magias) é UMA coluna: o título e,
+             embaixo, o quadro de linhas da Nova batalha (QuadroDeLinhas,
+             01-core) com os itens empilhados — a casinha do número (marca) e o
+             nome. A casa acesa leva a marca dourada. */
+          <div className="pc-tabela">
             {(() => {
-              const grupos = [];
-              visiveis.forEach((c) => {
-                const g = grupoDe ? (grupoDe(c) || '') : '';
-                const ult = grupos[grupos.length - 1];
-                if (ult && ult.g === g) ult.itens.push(c); else grupos.push({ g, itens: [c] });
-              });
-              const cols = colunas
-                ? colunas.map(([v, rotulo]) => [{ g: rotulo, k: String(v), itens: visiveis.filter((c) => grupoDe && grupoDe(c) === v) }])
-                : null;
-              if (cols) return cols.map((blocos, ci) => colunaDe(blocos, ci));
-              if (!grupos.length) return <div className="pc-lista-col"><p className="pc-lista-vazia">{vazioTxt}</p></div>;
-              const N_COL = 3;
-              const linhas = grupos.reduce((s, x) => s + x.itens.length + (x.g ? 1 : 0), 0);
-              // Lista curta fica no primeiro cartão (como a coluna curta da Identificação).
-              const alvo = Math.max(Math.ceil(linhas / N_COL), 12);
-              const colsAuto = [[]];
-              let usadas = 0;
-              grupos.forEach(({ g, itens }) => {
-                // Grupo que cabe inteiro numa coluna não se parte: vai para a próxima.
-                const tam = itens.length + (g ? 1 : 0);
-                if (usadas > 0 && usadas + tam > alvo && tam <= alvo && colsAuto.length < N_COL) { colsAuto.push([]); usadas = 0; }
-                let bloco = null;
-                itens.forEach((c) => {
-                  const cheia = usadas >= alvo && colsAuto.length < N_COL;
-                  if (cheia) { colsAuto.push([]); usadas = 0; bloco = null; }
-                  if (!bloco) {
-                    bloco = { g, itens: [], k: g + ':' + colsAuto.length };
-                    colsAuto[colsAuto.length - 1].push(bloco);
-                    if (g) usadas += 1;
-                  }
-                  bloco.itens.push(c); usadas += 1;
-                });
-              });
-              while (colsAuto.length < N_COL) colsAuto.push([]);
-              return colsAuto.map((blocos, ci) => colunaDe(blocos, ci));
-              function colunaDe(blocos, ci) { return (
-                <div key={ci} className="pc-lista-col">
-                {blocos.map(({ g, itens, k }) => (
-                <section key={k} className="pc-lista-grupo">
-                  {g && <div className="pc-lista-grupo-tit"><h3 className="pc-lista-grupo-nome">{g}</h3></div>}
-                  {!itens.length && <p className="pc-lista-vazia">{colunaVaziaTxt || vazioTxt}</p>}
-                  {itens.map((c) => (
-                    <button key={c.id} type="button" data-casa={c.id}
-                      className={'pc-linha' + (sel === c.id ? ' is-sel' : '')
-                        + (c.apagada ? ' is-apagada' : '') + (c.acesa ? ' is-acesa' : '')
-                        + (leque && leque.id === c.id ? ' inv-card--leque' : '')}
-                      aria-label={c.nome + (c.marca != null ? ' — ' + c.marca : '')}
-                      aria-current={c.acesa ? 'true' : undefined}
-                      aria-haspopup={acoesDe ? 'menu' : undefined}
-                      onClick={(e) => clicar(c, e.currentTarget)}>
-                      <span className="pc-casa-nome">{c.nome}</span>
-                      {c.acesa && <span className="pc-casa-ponto" aria-hidden="true" />}
-                      {c.marca != null && <span className="pc-casa-marca" aria-hidden="true">{c.marca}</span>}
-                    </button>
-                  ))}
+              const Quadro = (typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas);
+              const grupos = colunas
+                ? colunas.map(([v, rotulo]) => ({ g: rotulo, k: String(v), itens: visiveis.filter((c) => grupoDe && grupoDe(c) === v) }))
+                : visiveis.reduce((acc, c) => {
+                  const g = grupoDe ? (grupoDe(c) || '') : '';
+                  const ult = acc[acc.length - 1];
+                  if (ult && ult.g === g) ult.itens.push(c); else acc.push({ g, k: g || '_', itens: [c] });
+                  return acc;
+                }, []);
+              if (!grupos.length) return <p className="pc-lista-vazia">{vazioTxt}</p>;
+              return grupos.map(({ g, k, itens }) => (
+                <section key={k} className={'pc-tabela-grupo' + (largura > 1 ? ' pc-tabela-grupo--' + largura : '')}>
+                  {g && <h3 className="pc-tabela-tit">{g}</h3>}
+                  {!itens.length
+                    ? <p className="pc-lista-vazia">{colunaVaziaTxt || vazioTxt}</p>
+                    : <Quadro className={largura > 1 ? 'is-colunas-' + largura : 'is-coluna'} rotuloLista={g || painelRotulo} sel={sel}
+                        linhas={itens.map((c) => ({ chave: c.id, nome: c.nome, rotulo: c.rotulo || null,
+                          numero: c.marca != null ? c.marca : null, apagada: false, acesa: !!c.acesa,
+                          classe: c.apagada ? 'is-apagada is-bloqueada' : '', attrs: { 'data-casa': c.id } }))}
+                        onAbrir={(id) => { const c = achar(id); if (c) clicar(c, null); }} />}
                 </section>
-                ))}
-                </div>
-              ); }
+              ));
             })()}
           </div>
         ) : (
@@ -309,35 +275,9 @@ function PaginaCasas({
           </div>
         </div>
         )}
-        {larga && (
-          <aside className="bau-painel loja-painel pc-painel" aria-label={painelRotulo}>
-            {noPainel && <div className="pc-painel-topo">{noPainel}</div>}
-            {!selC ? (
-              <div className="bau-painel-vazio">
-                <i className="ti ti-hand-click" aria-hidden="true" />
-                <p>{(casas || []).length === 0 ? vazioTxt : escolhaTxt}</p>
-              </div>
-            ) : (
-              <div className="loja-painel-corpo">
-                {cabecalho(selC)}
-                {painelDe ? painelDe(selC) : null}
-              </div>
-            )}
-            {selC && botoes(selC).length > 0 && (
-              <div className="ms-footer pc-painel-pe">
-                <div className="ms-footer-left">
-                  {botoes(selC).filter((b) => !b.primario).map((b) => botaoEl(selC, b, 'btn-ghost btn-md'))}
-                </div>
-                <div className="ms-footer-right">
-                  {botoes(selC).filter((b) => b.primario).map((b) => botaoEl(selC, b, 'btn-primary btn-md'))}
-                </div>
-              </div>
-            )}
-          </aside>
-        )}
       </div>
       {abertaC && Shell && (
-        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes" onClose={() => setAberta(null)}
+        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao" onClose={() => setAberta(null)}
           footerLeft={botoes(abertaC).some((b) => !b.primario)
             ? botoes(abertaC).filter((b) => !b.primario).map((b) => botaoEl(abertaC, b, 'btn-ghost btn-md')) : null}
           {...(() => {
@@ -379,7 +319,7 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
   const casas = (habilidades || []).map((h) => ({
     id: h.key, nome: h.nome, sub: h.grupo, busca: h.grupo, h,
     icone: <NomeNaCasa nome={h.nome} />,
-    marca: h.total != null ? String(h.total) : null,
+    marca: h.total != null ? String(h.total) : null, rotulo: 'Tot.',   // "Tot.", não "Total" (03/12/2026, usuário)
     apagada: !!h.bloqueio,
   }));
   /* Por grupo, na ordem do jogo (Profissional na primeira linha), e por nome
@@ -391,7 +331,7 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
     || String(a.h.grupo || '').localeCompare(String(b.h.grupo || ''), 'pt')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
   return (
-    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-habilidades" noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Skill points' : 'Pontos de habilidade'} />} modo="lista" grupoDe={(c) => c.h.grupo}
       buscaRotulo={en ? 'Search skill' : 'Buscar habilidade'}
       painelRotulo={en ? 'Skill' : 'Habilidade'}
       vazioTxt={en ? 'No skills.' : 'Nenhuma habilidade.'}
@@ -414,13 +354,35 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
           {c.h.descricao && <p className="mn-janela-frase">{c.h.descricao}</p>}
           {c.h.restricao && <p className="mn-janela-frase mn-janela-nota">{c.h.restricao}</p>}
           {c.h.subir && c.h.subir.fila && <p className="mn-janela-frase mn-janela-nota">{c.h.subir.fila}</p>}
-          <dl className="mn-janela-quadro">
+          {/* Duas colunas, como na magia (03/12/2026, usuário). */}
+          <dl className="mn-janela-quadro pc-quadro-duas">
             <div className="mn-janela-linha"><dt>Total</dt><dd>{c.h.total}</dd></div>
             <div className="mn-janela-linha"><dt>{en ? 'Level' : 'Nível'}</dt><dd>{c.h.nivel || 0}</dd></div>
             {c.h.ajuste && <div className="mn-janela-linha is-texto"><dt>{en ? 'Attribute' : 'Atributo'}</dt><dd>{c.h.ajuste}</dd></div>}
             {/* Sem o Grupo (02/12/2026, usuário: "Remova 'grupo' do lado direito na
                 visualização, pois já aparece abaixo do nome da habilidade"). */}
           </dl>
+          {/* AS APERFEIÇOADAS NA JANELA DA HABILIDADE (03/12/2026, usuário:
+              '"habilidades aperfeiçoadas" fica no card ao clicar na habilidade').
+              Idioma, Religião, Arte e Sabedoria dizem o que já renderam; os
+              idiomas de nascença levam "Nativo". Saíram da Identificação. */}
+          {Array.isArray(c.h.aperfeicoadas) && (
+            <section className="pc-aperf">
+              <h4 className="mn-rotulo">{en ? 'Improved' : 'Aperfeiçoadas'}</h4>
+              {c.h.aperfeicoadas.length === 0
+                ? <p className="mn-janela-detalhe">{en ? 'None yet.' : 'Nenhuma ainda.'}</p>
+                : (
+                  <dl className="mn-janela-quadro">
+                    {c.h.aperfeicoadas.map((a) => (
+                      <div key={a.nome} className="mn-janela-linha is-texto">
+                        <dt>{a.nome}</dt>
+                        <dd>{a.nativo ? (en ? 'Native' : 'Nativo') : ''}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+            </section>
+          )}
           {c.h.bloqueio && <p className="mn-janela-falta">{c.h.bloqueio}</p>}
         </div>
       )} />
@@ -455,10 +417,23 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
    número, "sobra/total" (05/11: "5/5, pois ele tem ainda 5 de 5 pontos"),
    os dois no mesmo corpo e peso, o total num tom abaixo. Gasto acima do total
    vira brasa. `pontos` = { total, gasto } (pontosDaPagina, ficha.jsx). */
-function SeloPontos({ pontos, rotulo, disponiveis = 'Disponíveis' }) {
+function SeloPontos({ pontos, rotulo, disponiveis = 'Disponíveis', compacto = false }) {
   if (!pontos || !Number.isFinite(Number(pontos.total))) return null;
   const total = Number(pontos.total) || 0;
   const sobra = total - (Number(pontos.gasto) || 0);
+  /* NO TRILHO DE CIMA (03/12/2026): sem o cartão lateral, o selo de título e
+     linha abria um vão entre o trilho e as colunas ("tem um distanciamento
+     entre o trilho e as colunas extra, arrume isso", usuário). Vira uma peça
+     do trilho, só leitura: "Pontos 10/14", os dois números do mesmo tamanho,
+     o total um tom abaixo; o nome inteiro fica para o leitor de tela. */
+  if (compacto) return (
+    <span className={'mc-acao is-leitura pc-pontos pc-pontos--trilho' + (sobra < 0 ? ' is-excedido' : '')}
+      data-pontos={sobra + '/' + total} role="status">
+      <span className="mc-acao-rotulo">{disponiveis === 'Available' ? 'Points' : 'Pontos'}</span>
+      <span className="mn-linha-sr">{rotulo}</span>
+      <span className="pc-pontos-num">{sobra}<i>/{total}</i></span>
+    </span>
+  );
   return (
     /* COM O TÍTULO E A LINHA DO ITEM ESCOLHIDO (29/11/2026, usuário: "a quantidade
        de pontos terá o título padrão e a linha, igual é quando seleciona um
@@ -492,7 +467,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
       id: t.key, nome: t.nome, t, categoria,
       sub: categoria, busca: categoria,
       icone: <NomeNaCasa nome={t.nome} />,
-      marca: t.total != null ? String(t.total) : null,
+      marca: t.total != null ? String(t.total) : null, rotulo: 'Tot.',   // "Tot.", não "Total" (03/12/2026, usuário)
     };
   }).sort((a, b) => (a.t.tipo === 'Especializada') - (b.t.tipo === 'Especializada')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
@@ -503,7 +478,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
     /* As três colunas (29/11/2026, usuário: "na página técnica, teremos as colunas
        Técnica Básica, Técnica Especializada e Técnica Especial"). O catálogo só
        tem Básica e Especializada; a Especial fica pronta, vazia até existir. */
-    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Technique points' : 'Pontos de técnica'} />} modo="lista" grupoDe={(c) => c.t.tipo || 'Básica'}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Technique points' : 'Pontos de técnica'} />} modo="lista" largura={2} grupoDe={(c) => c.t.tipo || 'Básica'}
       colunas={[['Básica', en ? 'Basic Technique' : 'Técnica Básica'], ['Especializada', en ? 'Specialized Technique' : 'Técnica Especializada'], ['Especial', en ? 'Special Technique' : 'Técnica Especial']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       buscaRotulo={en ? 'Search technique' : 'Buscar técnica'}
@@ -519,7 +494,8 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
           {c.t.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {c.t.roubado}</p>}
           {c.t.descricao && <p className="mn-janela-frase">{c.t.descricao}</p>}
           {/* O efeito saiu (01/12/2026): "todos os efeitos vão ser informados nos campos". */}
-          <dl className="mn-janela-quadro">
+          {/* Duas colunas, como na magia (03/12/2026, usuário). */}
+          <dl className="mn-janela-quadro pc-quadro-duas">
             {c.t.total != null && <div className="mn-janela-linha"><dt>Total</dt><dd>{c.t.total}</dd></div>}
             {/* Sem o Nível (01/12/2026, usuário: 'remova "nível", deixe só total'). */}
             {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
@@ -544,6 +520,62 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
   );
 }
 
+/* O QUADRO DA MAGIA (03/12/2026): alcance, duração, forma, elemento, dano,
+   área e condições — em DUAS COLUNAS (usuário: "Ao abrir o modal de uma magia,
+   as informações 'alcance, duração, etc' vão ser mostradas em duas colunas").
+   Desenhado aqui e na janela de evocar (AtalhosFicha), que agora é a única
+   janela da magia ("Não precisamos de dois modais, o seletor de nível fica no
+   mesmo modal"). A descrição fica com quem abre a janela. */
+function tipoDasCriaturas(txt) {
+  const tipos = String(txt || '').split(',').map((x) => x.trim().split(/\s+/)[0]).filter(Boolean);
+  return [...new Set(tipos)].join(', ');
+}
+function QuadroDaMagia({ m, lang }) {
+  const en = lang === 'en';
+  if (!m) return null;
+  return (
+    <>
+          {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
+          {m.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {m.roubado}</p>}
+          {/* Magia emprestada por item (06/11/2026): sem karma e sem subir. */}
+          {m.item && (
+            <p className="mn-janela-frase mn-janela-nota">
+              {en ? `Granted by ${m.item} while it is in use. Casting spends no karma.`
+                  : `Vem de ${m.item} enquanto ele estiver em uso. Evocar não gasta karma.`}
+            </p>
+          )}
+          <dl className="mn-janela-quadro pc-quadro-duas">
+            {m.alcance && <div className="mn-janela-linha is-texto"><dt>{en ? 'Range' : 'Alcance'}</dt><dd>{m.alcance}</dd></div>}
+            {m.duracao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Duration' : 'Duração'}</dt><dd>{m.duracao}</dd></div>}
+            {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
+            {m.forma && <div className="mn-janela-linha is-texto"><dt>{en ? 'Form' : 'Forma'}</dt><dd>{m.forma}</dd></div>}
+            {m.forma && m.elemento && window.textoDoElemento && <div className="mn-janela-linha is-texto"><dt>{en ? 'Element' : 'Elemento'}</dt><dd>{window.textoDoElemento(m.elemento)}</dd></div>}
+            {/* Direta e Indireta, com o campo que afeta (02/12/2026). */}
+            {window.temValorDaMagia && window.temValorDaMagia(m) && <div className="mn-janela-linha is-texto"><dt>{window.rotuloDoValorDireto(m, lang)}</dt><dd>{window.textoDoDanoDireto(m, lang)}</dd></div>}
+            {window.textoDoAfeta && window.textoDoAfeta(m, lang) && <div className="mn-janela-linha is-texto"><dt>{en ? 'Affects' : 'Afeta'}</dt><dd>{window.textoDoAfeta(m, lang)}</dd></div>}
+            {/* Só o tipo (03/12/2026, usuário: 'No campo "criatura" vamos dizer apenas o
+                tipo "Enviado"'): "Enviado I, Enviado II…" vira "Enviado". */}
+            {m.forma === 'Invocação' && m.criaturas_invocadas && <div className="mn-janela-linha is-texto"><dt>{en ? 'Creature' : 'Criatura'}</dt><dd>{tipoDasCriaturas(m.criaturas_invocadas)}</dd></div>}
+            {m.forma === 'Direta' && Number(m.area) > 0 && <div className="mn-janela-linha is-texto"><dt>{en ? 'Area' : 'Área'}</dt><dd>{m.area + (en ? ' m' : ' metros')}</dd></div>}
+            {/* As condições (01/12/2026). */}
+            {window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista && (
+              <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={m.condicoes} semRodadas={!!m.forma} lang={lang} /></dd></div>
+            )}
+          </dl>
+          {!m.forma && !!(m.niveis || []).length && (
+            <dl className="mn-janela-quadro pc-niveis">
+              {m.niveis.map((nv) => (
+                <div key={nv.n} className="mn-janela-linha is-texto">
+                  <dt>{(en ? 'Level ' : 'Nível ') + nv.n}</dt>
+                  <dd>{nv.titulo}{nv.titulo && nv.valor ? ' — ' : ''}{nv.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+    </>
+  );
+}
+
 /* ── MAGIAS ────────────────────────────────────────────────────────────────
    Evocar pede nível e alvo, e essa escolha já tem casa: o segundo passo da
    janela dos atalhos (AtalhosFicha, aberta direto na magia). O leque só
@@ -554,7 +586,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     // Sem o 'Nível N' embaixo do nome no painel (07/11/2026, usuário): a casa já diz.
     id: m.key, nome: m.nome, m,
     icone: <NomeNaCasa nome={m.nome} />,
-    marca: m.nivel != null ? String(m.nivel) : null,
+    marca: m.nivel != null ? String(m.nivel) : null, rotulo: en ? 'Lv.' : 'Nív.',
     // O grupo da magia na lista: a classe dela (Evocação, Ilusionismo…), ou a do item que a empresta.
     grupo: m.item ? (en ? 'From items' : 'De itens') : (m.classe || m.colegio || (en ? 'Spells' : 'Magias')),
   })).map((c) => ({ ...c, sub: c.grupo }))   // o grupo abaixo do nome no cartão (02/12/2026, usuário)
@@ -563,7 +595,8 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     /* As três colunas (29/11/2026, usuário: "Na página magia, teremos as colunas
        Magia Básica, Magia Perdida e Magia Ancestral"): o tipo do catálogo. A
        magia emprestada por item entra na coluna do tipo dela. */
-    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" noPainel={<SeloPontos pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Spell points' : 'Pontos de magia'} />} modo="lista" grupoDe={(c) => c.m.tipo || 'Básica'}
+    <PaginaCasas lang={lang} casas={casas} classe="pc-magias" noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Spell points' : 'Pontos de magia'} />} modo="lista" largura={2} grupoDe={(c) => c.m.tipo || 'Básica'}
+      abrirDireto={onEvocar ? (c) => onEvocar(c.m.key) : null}
       colunas={[['Básica', en ? 'Basic Spell' : 'Magia Básica'], ['Perdida', en ? 'Lost Spell' : 'Magia Perdida'], ['Ancestral', en ? 'Ancestral Spell' : 'Magia Ancestral']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
       /* Só o saldo, sem a conta por extenso (07/11/2026, usuário: 'Remova o texto
@@ -584,42 +617,8 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
       }}
       painelDe={(c) => (
         <div className="mn-janela-corpo pc-corpo">
-          {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
-          {c.m.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {c.m.roubado}</p>}
           {c.m.descricao && <p className="mn-janela-frase">{c.m.descricao}</p>}
-          {/* Magia emprestada por item (06/11/2026): sem karma e sem subir. */}
-          {c.m.item && (
-            <p className="mn-janela-frase mn-janela-nota">
-              {en ? `Granted by ${c.m.item} while it is in use. Casting spends no karma.`
-                  : `Vem de ${c.m.item} enquanto ele estiver em uso. Evocar não gasta karma.`}
-            </p>
-          )}
-          <dl className="mn-janela-quadro">
-            {c.m.alcance && <div className="mn-janela-linha is-texto"><dt>{en ? 'Range' : 'Alcance'}</dt><dd>{c.m.alcance}</dd></div>}
-            {c.m.duracao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Duration' : 'Duração'}</dt><dd>{c.m.duracao}</dd></div>}
-            {/* A magia por campos (01/12/2026): Forma, Elemento, Dano e Área. */}
-            {c.m.forma && <div className="mn-janela-linha is-texto"><dt>{en ? 'Form' : 'Forma'}</dt><dd>{c.m.forma}</dd></div>}
-            {c.m.forma && c.m.elemento && window.textoDoElemento && <div className="mn-janela-linha is-texto"><dt>{en ? 'Element' : 'Elemento'}</dt><dd>{window.textoDoElemento(c.m.elemento)}</dd></div>}
-            {/* Direta e Indireta, com o campo que afeta (02/12/2026). */}
-            {window.temValorDaMagia && window.temValorDaMagia(c.m) && <div className="mn-janela-linha is-texto"><dt>{window.rotuloDoValorDireto(c.m, lang)}</dt><dd>{window.textoDoDanoDireto(c.m, lang)}</dd></div>}
-            {window.textoDoAfeta && window.textoDoAfeta(c.m, lang) && <div className="mn-janela-linha is-texto"><dt>{en ? 'Affects' : 'Afeta'}</dt><dd>{window.textoDoAfeta(c.m, lang)}</dd></div>}
-            {c.m.forma === 'Invocação' && c.m.criaturas_invocadas && <div className="mn-janela-linha is-texto"><dt>{en ? 'Creature' : 'Criatura'}</dt><dd>{c.m.criaturas_invocadas}</dd></div>}
-            {c.m.forma === 'Direta' && Number(c.m.area) > 0 && <div className="mn-janela-linha is-texto"><dt>{en ? 'Area' : 'Área'}</dt><dd>{c.m.area + (en ? ' m' : ' metros')}</dd></div>}
-            {/* As condições (01/12/2026). */}
-            {window.temCondicoes && window.temCondicoes(c.m) && window.CondicoesLista && (
-              <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={c.m.condicoes} semRodadas={!!c.m.forma} lang={lang} /></dd></div>
-            )}
-          </dl>
-          {!c.m.forma && !!(c.m.niveis || []).length && (
-            <dl className="mn-janela-quadro pc-niveis">
-              {c.m.niveis.map((nv) => (
-                <div key={nv.n} className="mn-janela-linha is-texto">
-                  <dt>{(en ? 'Level ' : 'Nível ') + nv.n}</dt>
-                  <dd>{nv.titulo}{nv.titulo && nv.valor ? ' — ' : ''}{nv.valor}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <QuadroDaMagia m={c.m} lang={lang} />
         </div>
       )} />
   );
@@ -894,6 +893,6 @@ function PaginaAmigos({ lang, pjId }) {
 }
 
 Object.assign(window, {
-  PaginaCasas, SeloPontos, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
+  PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
   PaginaCompanheiros, PaginaAmigos, ICONE_GRUPO_HAB,
 });

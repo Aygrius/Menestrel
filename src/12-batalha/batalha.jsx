@@ -164,9 +164,23 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
     if (batalhas.length && !abrindo) { setHeaderActions(null); setAbrindo(batalhas[0]); }
   }, [batalhas]);   // eslint-disable-line react-hooks/exhaustive-deps
   (window.useNovoPedido || (() => {}))('batalha', () => {
+    /* "Nova batalha" entrava numa batalha (03/12/2026): o pedido é atendido
+       (e apagado) no mount, antes de a lista chegar; quando ela chegava, a
+       entrada não via pedido nenhum e abria a mais recente por cima da janela
+       de criar. Atendido o pedido, a entrada não abre mais nada. */
+    abriuNaEntrada.current = true;
     fecharTip(); setAbrindo(null); setHeaderActions(null); setView('lista');
     setNovaPagina('aliados'); setNovaFolha(1); setNovaAberta(true);
   });
+
+  /* SAIR DA BATALHA LEVA AO ÚLTIMO CAPÍTULO (03/12/2026, usuário: "Ao clicar
+     para sair de um campo de batalha, a tela que deve carregar é sempre do
+     último capítulo da história"). O pedido 'cena' sem número abre a folha do
+     último (folhaN null = o último, 06-historias); a barra troca a página. */
+  const irAoUltimoCapitulo = () => {
+    if (typeof window.pedirAbrir === 'function') window.pedirAbrir('cena', '');
+    if (typeof window.__irParaSecao === 'function') window.__irParaSecao('cena');
+  };
 
   const excluirBatalha = async (id) => {
     const { error: err } = await supabaseClient.from('batalhas').delete().eq('id', id);
@@ -324,8 +338,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
               : null}
             onConfirm={() => { if (novaBatalhaRef.current) novaBatalhaRef.current(); }}
             confirmLabel={novaState.saving ? tb.criando
-              : (treino ? (isEn ? 'Create training' : 'Criar treino') : tb.criarBatalha)
-                + (novaState.total > 0 ? ' · ' + novaState.total : '')}
+              /* Sem a contagem (03/12/2026, usuário: '"criar batalha 9" será "Criar batalha"'). */
+              : (treino ? (isEn ? 'Create training' : 'Criar treino') : tb.criarBatalha)}
             confirmDisabled={!novaState.canConfirm}>
               <NovaBatalhaView
                 isEn={isEn}
@@ -380,8 +394,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
                 deve ser o primeiro do trilho'). */}
             <button type="button" className="mc-acao"
               disabled={rolagemPendenteConducao}
-              onClick={() => { fecharTip(); setAbrindo(null); setHeaderActions(null); carregar(); }}
-              onMouseEnter={(e) => rolagemPendenteConducao && abrirTip(e, tb.concluaARolagemPendente)}
+              onClick={() => { fecharTip(); setAbrindo(null); setHeaderActions(null); carregar(); irAoUltimoCapitulo(); }}
+              onMouseEnter={(e) => abrirTip(e, rolagemPendenteConducao ? tb.concluaARolagemPendente : (isEn ? 'Back to the chapter' : 'Voltar ao capítulo'))}
               onMouseLeave={fecharTip}>
               <i className="ti ti-arrow-left" aria-hidden="true" />
               <span className="mc-acao-rotulo">{isEn ? 'Battles' : 'Batalhas'}</span>
@@ -389,7 +403,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
             {/* As notificações da mesa (08/11/2026): o sino do menu lateral some
                 na tela cheia; este abre o mesmo histórico (CentralMensagens). */}
             <button type="button" className="mc-acao batalha-notificacoes"
-              onClick={() => window.dispatchEvent(new Event('menestrel:abrir-notificacoes'))}>
+              onMouseEnter={(e) => abrirTip(e, isEn ? 'Notifications' : 'Notificações')} onMouseLeave={fecharTip}
+              onClick={() => { fecharTip(); window.dispatchEvent(new Event('menestrel:abrir-notificacoes')); }}>
               <i className="ti ti-bell" aria-hidden="true" />
               <span className="mc-acao-rotulo">{isEn ? 'Notifications' : 'Notificações'}</span>
             </button>
@@ -445,7 +460,7 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
             personagens={personagens}
             criaturas={criaturas}
             lang={lang}
-            onVoltar={() => { setAbrindo(null); setHeaderActions(null); carregar(); }}
+            onVoltar={() => { setAbrindo(null); setHeaderActions(null); carregar(); irAoUltimoCapitulo(); }}
             onAtualizado={() => carregar()}
             onHeaderActionsChange={setHeaderActions}
             onRolagemPendenteChange={setRolagemPendenteConducao}
@@ -550,13 +565,12 @@ function ParticipantSection({ label, items, sel, onToggle, onSelectAll, onDesele
      três, no rótulo do sistema, com quantos estão marcados. */
   /* Criaturas também dizem quantas entram (07/11/2026): a soma das
      quantidades, que é quantos inimigos vão estar na mesa. */
-  const naLuta = modoQtd ? Array.from(qtdMap.values()).reduce((t, v) => t + (v > 0 ? v : 0), 0) : 0;
   const titulo = label ? (
     <p className="part-section-titulo">
       {label}
-      <span className="part-section-titulo-n">{modoQtd
-        ? (isEn ? `${naLuta} in the fight` : `${naLuta} na luta`)
-        : (isEn ? `${selCount} of ${items.length}` : `${selCount} de ${items.length}`)}</span>
+      {/* Sem contagem no título (03/12/2026, usuário: 'Remova o texto "6 na
+          luta"' e 'Ainda está aparecendo "3 de 3" no modal de novo treino'):
+          nem "N na luta" nas criaturas, nem "X de N" nos personagens. */}
     </p>
   ) : null;
 
@@ -954,26 +968,32 @@ function NovaBatalhaRodape({ isEn, treino, onTreino, pagina, onPagina, aliados =
     ['inimigos', 'ti-skull', isEn ? 'Enemies' : 'Inimigos', inimigos],
   ];
   return (
-    <div className="nb-rodape">
-      <div className="nova-batalha-modo" role="radiogroup" aria-label={isEn ? 'Kind of fight' : 'Tipo de luta'}>
+    <div className="nb-trilhos">
+      {/* O TRILHO PADRÃO (03/12/2026, usuário: "o trilho não terá borda ou
+          fundo claro, será padrão do sistema o trilho novo. Adicione algo
+          entre os dois trilhos para diferenciar que são dois diferentes"): as
+          duas peças são o .trilho-solto com botões .mc-acao, e a régua
+          vertical entre elas diz que são dois seletores, não um. */}
+      <div className="trilho-solto livro-trilho nb-trilho-modo" role="radiogroup" aria-label={isEn ? 'Kind of fight' : 'Tipo de luta'}>
         {MODOS.map(([v, ic, nome, efeito]) => (
           <button key={nome} type="button" role="radio" aria-checked={treino === v}
             aria-description={efeito}
-            className={'nova-batalha-modo-op' + (treino === v ? ' is-on' : '')}
+            className={'mc-acao' + (treino === v ? ' is-ativo' : '')}
             onClick={() => onTreino(v)}>
             <i className={'ti ' + ic} aria-hidden="true" />
-            <span className="nova-batalha-modo-nome">{nome}</span>
+            <span className="mc-acao-rotulo">{nome}</span>
           </button>
         ))}
       </div>
-      <div className="nb-paginas" role="tablist" aria-label={isEn ? 'Sides' : 'Lados'}>
+      <span className="nb-trilhos-regua" aria-hidden="true" />
+      <div className="trilho-solto livro-trilho nb-trilho-lados" role="tablist" aria-label={isEn ? 'Sides' : 'Lados'}>
         {PAGINAS.map(([id, ic, nome, n]) => (
           <button key={id} type="button" role="tab" aria-selected={pagina === id} aria-controls="nb-pagina"
-            className={'nb-pagina-op' + (pagina === id ? ' is-on' : '')}
+            className={'mc-acao' + (pagina === id ? ' is-ativo' : '')}
             onClick={() => onPagina(id)}>
             <i className={'ti ' + ic} aria-hidden="true" />
-            <span className="nb-pagina-nome">{nome}</span>
-            <span className={'nb-pagina-n' + (n ? ' is-vivo' : '')}>{n}</span>
+            <span className="mc-acao-rotulo">{nome}</span>
+            <span className={'nb-trilho-n' + (n ? ' is-vivo' : '')}>{n}</span>
           </button>
         ))}
       </div>
@@ -12206,6 +12226,15 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     setEncerrarOpen(true);
   };
 
+  /* Cancelar a criação: a batalha ainda em montagem sai do banco, e a tela
+     volta como no "sair" (onVoltar). Só vale no setup — luta começada não. */
+  const removerMontagem = async () => {
+    if (estado !== 'setup') return;
+    fecharTip();
+    const { error: err } = await supabaseClient.from('batalhas').delete().eq('id', batalha.id);
+    if (err) { setError(err.message); return; }
+    if (onVoltar) onVoltar();
+  };
   // Sobe os botões de ação da BATALHA (Nova Rodada/Encerrar, ou Iniciar) pro
   // slot de ações do HEADER da página via onHeaderActionsChange — não mais um
   // footer fixo na base da tela. "Voltar" saiu da fileira: a seta do header
@@ -12263,6 +12292,14 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             })}
           </div>
           {botaoDadosReais('btn-ghost btn-sm batalha-dados-modo')}
+          {/* REMOVER, AO LADO DE INICIAR (03/12/2026, usuário: "adicione um
+              botão 'remover' ao lado de iniciar, para cancelar a criação da
+              batalha"): apaga a batalha em montagem e sai dela. */}
+          <button type="button" className="btn-ghost btn-sm batalha-remover"
+            disabled={iniciando || salvando}
+            onClick={removerMontagem}>
+            {isEn ? 'Remove' : 'Remover'}
+          </button>
           {/* Só a palavra, sem ícone (pedido do usuário, 12/09/2026). */}
           <button type="button" className="btn-primary btn-sm"
             disabled={iniciando || participantes.length === 0}
@@ -12283,6 +12320,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     if (batalha.arena) {
       onHeaderActionsChange(
         <button type="button" className="mc-acao" data-acao="sair-arena"
+          onMouseEnter={(e) => abrirTip(e, isEn ? 'Leave the arena' : 'Sair da arena')} onMouseLeave={fecharTip}
           disabled={salvando || rolagemPendente}
           onClick={() => { fecharTip(); encerrarBatalha(); }}>
           <i className="ti ti-door-exit" aria-hidden="true" />
@@ -17774,12 +17812,13 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           <span id="batalha-rodada-vaga" className="batalha-rodada-vaga" />
           <div className="best-header-acoes" role="toolbar" aria-label={isEn ? 'Battle' : 'Batalha'}>
             <button type="button" className="mc-acao" onClick={onVoltar} disabled={rolagemPendente}
-              onMouseEnter={(e) => rolagemPendente && abrirTip(e, tb.concluaARolagemPendente)} onMouseLeave={fecharTip}>
+              onMouseEnter={(e) => abrirTip(e, rolagemPendente ? tb.concluaARolagemPendente : (isEn ? 'Sheet' : 'Ficha'))} onMouseLeave={fecharTip}>
               <i className="ti ti-arrow-left" aria-hidden="true" />
               <span className="mc-acao-rotulo">{isEn ? 'Sheet' : 'Ficha'}</span>
             </button>
             <button type="button" className="mc-acao batalha-notificacoes"
-              onClick={() => window.dispatchEvent(new Event('menestrel:abrir-notificacoes'))}>
+              onMouseEnter={(e) => abrirTip(e, isEn ? 'Notifications' : 'Notificações')} onMouseLeave={fecharTip}
+              onClick={() => { fecharTip(); window.dispatchEvent(new Event('menestrel:abrir-notificacoes')); }}>
               <i className="ti ti-bell" aria-hidden="true" />
               <span className="mc-acao-rotulo">{isEn ? 'Notifications' : 'Notificações'}</span>
             </button>

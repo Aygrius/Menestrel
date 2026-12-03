@@ -36,13 +36,31 @@ const HABS = [
 ];
 
 describe('a moldura é a do Inventário', () => {
-  // Desde 28/11/2026 Habilidades, Técnicas, Magias e Atividades são uma lista em duas colunas.
-  it('Habilidades moram na lista, ao lado do painel', () => {
+  /* Desde 03/12/2026 a tabela da Nova batalha ("Quero esse mesmo padrão [...]
+     Teremos 6 colunas na página"), sem o cartão lateral: "Ao clicar em uma
+     magia, habilidade, etc, não vai mostrar o card lateral direito, vai abrir
+     o modal com todas as informações". */
+  it('Habilidades moram na tabela de linhas, sem cartão lateral', () => {
     render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onRolar={() => {}} />);
     expect(casas()).toEqual(['arrombar', 'correr']);
     const casa = document.querySelector('button[data-casa="correr"]');
-    expect(casa.classList.contains('pc-linha')).toBe(true);
-    expect(casa.closest('.pc-lista')).toBeTruthy();
+    expect(casa.classList.contains('mn-linha')).toBe(true);
+    expect(casa.closest('.pc-tabela .mn-linhas')).toBeTruthy();
+    expect(document.querySelector('.pc-painel')).toBeNull();
+    fireEvent.click(casa);
+    expect(document.querySelector('[role="dialog"]').textContent).toContain('Correr');
+  });
+
+  it('as aperfeiçoadas moram na janela da habilidade', () => {
+    render(<window.PaginaHabilidades lang="pt" habilidades={[
+      { key: 'idioma', nome: 'Idiomas', grupo: 'Conhecimento', total: 10,
+        aperfeicoadas: [{ nome: 'Khuzdul', nativo: true }, { nome: 'Élfico' }] },
+    ]} />);
+    fireEvent.click(document.querySelector('button[data-casa="idioma"]'));
+    const janela = document.querySelector('[role="dialog"] .pc-aperf');
+    expect(janela.textContent).toContain('Khuzdul');
+    expect(janela.textContent).toContain('Nativo');
+    expect(janela.textContent).toContain('Élfico');
   });
 });
 
@@ -73,13 +91,25 @@ describe('Habilidades: o botão Usar no rodapé', () => {
 });
 
 describe('Magias: o botão Usar no rodapé', () => {
-  it('Usar abre a janela de evocar da magia', () => {
+  /* UMA JANELA SÓ (03/12/2026, usuário: "Não precisamos de dois modais, o
+     seletor de nível fica no mesmo modal"): o clique na magia já abre a
+     janela de evocar — sem a janela da casa no meio. */
+  it('o clique na magia abre direto a janela de evocar', () => {
     let ev = null;
     render(<window.PaginaMagias lang="pt" magias={[{ key: 'luz', nome: 'Luz', nivel: 1 }]} onEvocar={(k) => { ev = k; }} />);
     fireEvent.click(document.querySelector('button[data-casa="luz"]'));
     expect(document.querySelector('.inv-leque-bolha')).toBeNull();
-    fireEvent.click(botaoUsar());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(ev).toBe('luz');
+  });
+
+  it('o quadro da magia: duas colunas, e a criatura só pelo tipo', () => {
+    render(<window.QuadroDaMagia lang="pt" m={{ alcance: '10 m', duracao: '1 hora', forma: 'Invocação',
+      criaturas_invocadas: 'Enviado Menor, Enviado I, Enviado II' }} />);
+    expect(document.querySelector('.mn-janela-quadro.pc-quadro-duas')).toBeTruthy();
+    const linhas = Object.fromEntries([...document.querySelectorAll('.mn-janela-linha')]
+      .map((l) => [l.querySelector('dt').textContent, l.querySelector('dd').textContent]));
+    expect(linhas['Criatura']).toBe('Enviado');
   });
 });
 
@@ -138,10 +168,13 @@ describe('Técnicas: casas e painel, sem leque', () => {
     { key: 'esquiva', nome: 'Esquiva', tipo: 'Básica', total: 7, nivel: 2, descricao: 'Desvia do golpe.', uso: '1 por rodada', custo: 2 },
     { key: 'furia', nome: 'Fúria', tipo: 'Especializada', total: 3, nivel: 1 },
   ];
-  it('uma casa por técnica, com o total no canto', () => {
+  it('uma linha por técnica, com o total na casinha ("Tot.")', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={TECS} />);
     expect(casas()).toEqual(['esquiva', 'furia']);
-    expect(document.querySelector('button[data-casa="esquiva"] .pc-casa-marca').textContent).toBe('7');
+    expect(document.querySelector('button[data-casa="esquiva"] .part-estagio-n').textContent).toBe('7');
+    expect(document.querySelector('button[data-casa="esquiva"] .part-estagio-rot').textContent).toBe('Tot.');
+    // Duas colunas por tipo (03/12/2026).
+    expect(document.querySelector('.pc-tabela-grupo--2 .mn-linhas.is-colunas-2')).toBeTruthy();
   });
   it('clicar não abre leque de ações', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={TECS} />);
@@ -167,7 +200,7 @@ describe('Técnicas: casas e painel, sem leque', () => {
 /* O SELO DE PONTOS SAIU (17/11/2026) e VOLTOU AO CARTÃO DA DIREITA (29/11/2026,
    usuário: "mostre no card à direita a quantidade de pontos disponíveis para
    distribuir"): "sobra/total". */
-describe('os pontos no cartão da direita', () => {
+describe('os pontos acima das tabelas', () => {
   it.each([
     ['Habilidades', 'Pontos de habilidade', '14/14', () => <window.PaginaHabilidades lang="pt" habilidades={[]} onRolar={() => {}} pontos={{ gasto: 0, total: 14 }} />],
     ['Técnicas', 'Pontos de técnica', '12/14', () => <window.PaginaTecnicas lang="pt" tecnicas={[]} pontos={{ gasto: 2, total: 14 }} />],
@@ -192,7 +225,7 @@ describe('os pontos no cartão da direita', () => {
 describe('a casa mostra o nome, não o ícone', () => {
   const nomeDaCasa = (id) => {
     const casa = document.querySelector(`button[data-casa="${id}"]`);
-    return { nome: casa.querySelector('.pc-casa-nome'), glifo: casa.querySelector('.pc-casa-ic i.ti') };
+    return { nome: casa.querySelector('.mn-linha-nome'), glifo: casa.querySelector('i.ti') };
   };
   it('Habilidades', () => {
     render(<window.PaginaHabilidades lang="pt" habilidades={HABS} onRolar={() => {}} />);
@@ -217,10 +250,10 @@ describe('a casa mostra o nome, não o ícone', () => {
    pra ele usar, sem gasto de karma"). */
 describe('magia de item na página Magias', () => {
   it('o painel diz de qual item ela vem e que não gasta karma', () => {
-    render(<window.PaginaMagias lang="pt" onEvocar={() => {}}
+    // Sem onEvocar (quem só olha), o clique abre a janela da casa, com o quadro da magia.
+    render(<window.PaginaMagias lang="pt"
       magias={[{ key: 'piromanipulacao', nome: 'Piromanipulação', nivel: 3, item: 'Anel Narya' }]} />);
     fireEvent.click(document.querySelector('button[data-casa="piromanipulacao"]'));
-    // Tela estreita (jsdom): sem leque, o clique abre a janela da casa.
     const ap = document.body.textContent;
     expect(ap).toMatch(/Vem de Anel Narya enquanto ele estiver em uso\. Evocar não gasta karma\./);
   });
@@ -278,33 +311,19 @@ describe('Habilidades: um grupo por linha, na ordem do jogo', () => {
       H('escalar', 'Manobra'), H('agricultura', 'Profissional'),
     ]} onRolar={() => {}} />);
     expect(casas()).toEqual(['agricultura', 'artesanato', 'arrombar', 'correr', 'escalar']);
-    const grupos = [...document.querySelectorAll('.pc-lista-grupo')].map((g) => [
-      g.querySelector('.pc-lista-grupo-tit').textContent, [...g.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
+    const grupos = [...document.querySelectorAll('.pc-tabela-grupo')].map((g) => [
+      g.querySelector('.pc-tabela-tit').textContent, [...g.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
     expect(grupos).toEqual([['Profissional', ['agricultura', 'artesanato']], ['Subterfúgio', ['arrombar']], ['Manobra', ['correr', 'escalar']]]);
   });
 
-  /* 29/11/2026: "mais parecidas com a página identificação [...] um fundo mais
-     claro em cada coluna. E com a mesma largura de coluna" — três cartões de
-     lista; grupo que cabe numa coluna não se parte, o que não cabe continua
-     no cartão seguinte com o título repetido. */
-  it('a lista vira três cartões; a curta fica no primeiro', () => {
-    const H = (key, grupo) => ({ key, nome: key, grupo, total: 1 });
-    render(<window.PaginaHabilidades lang="pt" habilidades={[
-      H('correr', 'Manobra'), H('artesanato', 'Profissional'), H('arrombar', 'Subterfúgio'),
-      H('escalar', 'Manobra'), H('agricultura', 'Profissional'),
-    ]} onRolar={() => {}} />);
-    const cols = [...document.querySelectorAll('.pc-lista-col')].map((c) =>
-      [...c.querySelectorAll('.pc-lista-grupo-tit')].map((t) => t.textContent));
-    expect(cols).toEqual([['Profissional', 'Subterfúgio', 'Manobra'], [], []]);
-  });
-
-  it('um grupo maior que a coluna continua no cartão seguinte', () => {
+  /* Os três cartões de lista de 29/11/2026 deram lugar a uma tabela por grupo
+     (03/12/2026): o grupo não se parte mais entre colunas. */
+  it('um grupo grande fica numa tabela só', () => {
     const H = (i) => ({ key: 'h' + i, nome: 'h' + i, grupo: 'Geral', total: 1 });
     render(<window.PaginaHabilidades lang="pt" habilidades={Array.from({ length: 40 }, (_, i) => H(i))} onRolar={() => {}} />);
-    const cols = [...document.querySelectorAll('.pc-lista-col')];
-    expect(cols).toHaveLength(3);
-    expect(cols.map((c) => c.querySelectorAll('button[data-casa]').length).reduce((a, b) => a + b)).toBe(40);
-    cols.forEach((c) => expect(c.querySelector('.pc-lista-grupo-tit').textContent).toBe('Geral'));
+    const grupos = [...document.querySelectorAll('.pc-tabela-grupo')];
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0].querySelectorAll('button[data-casa]')).toHaveLength(40);
   });
 });
 
@@ -312,8 +331,8 @@ describe('Habilidades: um grupo por linha, na ordem do jogo', () => {
    Perdida e Magia Ancestral. Na página técnica, teremos as colunas Técnica
    Básica, Técnica Especializada e Técnica Especial." */
 describe('Magias e Técnicas: uma coluna por tipo', () => {
-  const titulos = () => [...document.querySelectorAll('.pc-lista-col')].map((c) => [
-    c.querySelector('.pc-lista-grupo-nome').textContent,
+  const titulos = () => [...document.querySelectorAll('.pc-tabela-grupo')].map((c) => [
+    c.querySelector('.pc-tabela-tit').textContent,
     [...c.querySelectorAll('button[data-casa]')].map((b) => b.dataset.casa)]);
   it('Magias: Básica, Perdida e Ancestral, pelo tipo do catálogo', () => {
     render(<window.PaginaMagias lang="pt" onEvocar={() => {}} magias={[
@@ -322,7 +341,7 @@ describe('Magias e Técnicas: uma coluna por tipo', () => {
       { key: 'bola', nome: 'Bola de Fogo', nivel: 3 },
     ]} />);
     expect(titulos()).toEqual([['Magia Básica', ['bola', 'luz']], ['Magia Perdida', []], ['Magia Ancestral', ['eco']]]);
-    expect(document.querySelectorAll('.pc-lista-col')[1].textContent).toContain('Nenhuma.');
+    expect(document.querySelectorAll('.pc-tabela-grupo')[1].textContent).toContain('Nenhuma.');
   });
   it('Técnicas: Básica, Especializada e Especial', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={[

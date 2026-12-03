@@ -38,7 +38,7 @@ describe('a rodada no trilho', () => {
       </div>
     );
     const vaga = document.getElementById('batalha-rodada-vaga');
-    expect(vaga.querySelector('.batalha-rodada-flut').textContent).toBe('Rodada 3');
+    expect(vaga.querySelector('.batalha-rodada-flut').textContent).toBe('3');
     expect(document.querySelector('.batalha-topo-flut')).toBeNull();
   });
 
@@ -49,6 +49,6 @@ describe('a rodada no trilho', () => {
 
   it('sem a vaga, a rodada segue flutuando no campo', () => {
     render(React.createElement(Tabuleiro, props()));
-    expect(document.querySelector('.batalha-topo-flut .batalha-rodada-flut').textContent).toBe('Rodada 3');
+    expect(document.querySelector('.batalha-topo-flut .batalha-rodada-flut').textContent).toBe('3');
   });
 });

@@ -1,51 +1,44 @@
 /* ============================================================
-   cartoes-ambientacao.test.js — 18 cartões, todos do mesmo tamanho
+   cartoes-ambientacao.test.js — a tabela de linhas da Ambientação
    ============================================================
-   Pedido do usuário (04/11/2026): "Nas páginas reinos, cidades, etc, eu
-   quero que tenha 18 cards, padronize o tamanho e o espaçamento entre os
-   cards." Leitura de fonte: a medida de verdade foi feita no navegador
-   (18 cartões de 120px, 14px entre colunas e entre fileiras).
+   Pedido do usuário (03/12/2026): "A tabela usada em 'nova batalha, novo
+   treino, etc' com o nome das criaturas ou dos personagens ficou muito boa.
+   Quero esse mesmo padrão substituindo os cards de compêndio, ambientação
+   [...] Teremos 6 colunas na página." Os 18 cartões de 04/11/2026 viraram 48
+   linhas por folha: 8 fileiras de 6, como as 8 da janela Nova batalha.
+   Leitura de fonte: o desenho é o do .mn-linhas (01-core/quadro-linhas.jsx).
    ============================================================ */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const diario = readFileSync(resolve(__dirname, 'diario.jsx'), 'utf8');
+const entidades = readFileSync(resolve(__dirname, 'entidades.jsx'), 'utf8');
+const grupos = readFileSync(resolve(__dirname, 'grupos.jsx'), 'utf8');
+const livro = readFileSync(resolve(__dirname, '../09-bestiario/bestiario.jsx'), 'utf8');
 const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
 
-describe('os cartões da Ambientação', () => {
-  it('dezoito por página, no Mestre e no Diário do Jogador', () => {
-    expect(diario).toMatch(/const PAGE_SIZE_FALLBACK = 18;/);
-    expect(diario).toMatch(/const POR_PAGINA_CARTOES = 18;/);
+describe('a tabela de linhas da Ambientação e do Compêndio', () => {
+  it('quarenta e oito por folha, no Mestre, no Diário do Jogador e no Compêndio', () => {
+    expect(diario).toMatch(/const PAGE_SIZE_FALLBACK = 48;/);
+    expect(diario).toMatch(/const POR_PAGINA_CARTOES = 48;/);
+    expect(entidades).toMatch(/const POR_PAGINA = 48;/);
+    expect(grupos).toMatch(/const POR_PAGINA = 48;/);
+    expect(livro).toMatch(/const LIVRO_POR_PAGINA = 48;/);
   });
 
-  it('fileiras da mesma altura e o mesmo vão nas duas direções', () => {
-    expect(css).toMatch(/\.pjs-grid\.diario-cartoes \{ gap: 14px; grid-auto-rows: 1fr; \}/);
+  it('seis colunas, a linha de 56px da Nova batalha', () => {
+    expect(css).toMatch(/\.mn-linhas \{\s*display: grid; grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.mn-linha \{[^}]*height: 56px;/);
   });
 
-  it('nenhum texto quebra: nome e linhas numa linha só, com reticências', () => {
-    expect(css).toMatch(/\.diario-cartoes \.pj-name,\s*\n[^{]*\.diario-cartoes \.diario-cartao-meta \{[^}]*text-overflow: ellipsis; white-space: nowrap;/);
+  it('o nome não quebra: uma linha só, com reticências', () => {
+    expect(css).toMatch(/\.mn-linha-nome \{[^}]*text-overflow: ellipsis; white-space: nowrap;/);
   });
 
-  it('o cartão sozinho segue no centro, com a largura de uma coluna', () => {
-    expect(css).toMatch(/\.pjs-grid\.diario-cartoes > \.pj-card-wrap:only-child \{ width: calc\(\(100% - 14px\) \/ 2\); \}/);
-    expect(css).toMatch(/\.pjs-grid\.diario-cartoes > \.pj-card-wrap:only-child \{ width: calc\(\(100% - 28px\) \/ 3\); \}/);
-  });
-});
-
-/* AS SEIS FILEIRAS ENCHEM A PÁGINA (04/11/2026, usuário, com print: "abaixo
-   de verrogar ainda há muito espaço vazio, e que ali não cabe mais uma
-   fileira de cards"). A altura do cartão sai da altura da página. Medido no
-   navegador a 1920×911: 18 cartões de 110px sem rolagem; com a página de
-   840px, 104px — e a página 2, com 2 cartões, guarda o mesmo tamanho. */
-describe('a altura da página dá o tamanho do cartão', () => {
-  it('seis fileiras iguais entre o trilho e a paginação, com três colunas', () => {
-    expect(css).toMatch(/\.mc-content > \.pjs\.diario-pagina > \.pjs-grid\.diario-cartoes \{\s*flex: 1 1 0; min-height: 0;\s*grid-template-rows: repeat\(6, minmax\(72px, 1fr\)\);/);
-  });
-  it('sem a altura da Ficha (--pg-altura), a página usa a da janela', () => {
-    expect(css).toMatch(/\.mc-content > \.pjs\.diario-pagina \{ min-height: var\(--pg-altura, calc\(100dvh - 34px\)\); \}/);
-  });
-  it('o retrato acompanha o cartão, na proporção de sempre', () => {
-    expect(css).toMatch(/height: 100%; max-height: 98px; width: auto; aspect-ratio: 76 \/ 98;/);
+  it('nenhuma grade de cartões sobrou na Ambientação', () => {
+    expect(diario).not.toMatch(/className="pjs-grid diario-cartoes"/);
+    expect(entidades).not.toMatch(/pj-card-wrap/);
+    expect(grupos).not.toMatch(/pj-card-wrap/);
   });
 });

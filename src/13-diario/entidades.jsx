@@ -139,11 +139,12 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
      altura da página entre as fileiras; com as 28 entidades de uma vez, cada
      cartão ficava mais baixo que o próprio texto. 18 por página é o mesmo
      número de Reinos, Cidades, Locais e Pessoas (PAGE_SIZE_FALLBACK, diario.jsx). */
-  const POR_PAGINA = 18;
+  const POR_PAGINA = 48;
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
-  const pagina = lista.slice((safePage - 1) * POR_PAGINA, safePage * POR_PAGINA);
+  // Uma coluna por classe (03/12/2026): Deus, Titã, Príncipe…
+  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, (e) => classeDe(e, lang)).slice((safePage - 1) * POR_PAGINA, safePage * POR_PAGINA);
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _ent('BestPagination');
 
   return (
@@ -167,42 +168,23 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
         </div>
       ) : (
         <>
-        <div className="pjs-grid diario-cartoes">
-          {pagina.map((e) => {
-            /* SÓ O QUE O PERSONAGEM CONHECE (17/11/2026, usuário: "só será possível
-               ver as informações das entidades e grupos que conhece" — escolha:
-               automático pela ficha). `conhece` vem do console (10-shell) para o
-               Jogador; o desconhecido mostra só o nome, apagado, e não abre. */
-            const sabe = !conhece || conhece(e);
-            const abrir = () => { if (sabe) setAberta(e.slug); };
-            return (
-              <div className="pj-card-wrap" key={e.slug}>
-                <article className={'pj-card diario-cartao' + (sabe ? ' is-clickable' : ' is-desconhecido')} role="button" tabIndex={0} aria-disabled={sabe ? undefined : true}
-                  onClick={abrir}
-                  onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } }}>
-                  <div className="pj-card-body">
-                    <div className={'pj-card-portrait' + (e.imagem && sabe ? '' : ' is-empty')}>
-                      {e.imagem && sabe
-                        ? <img src={e.imagem} alt="" className="pj-card-portrait-img" />
-                        : <span className="pj-card-portrait-mono" aria-hidden="true">{String(e.nome || '?').charAt(0).toUpperCase()}</span>}
-                    </div>
-                    <div className="pj-card-info">
-                      <header className="pj-card-head">
-                        <div className="pj-name-linha">
-                          <div className="pj-name diario-cartao-nome">{e.nome}</div>
-                        </div>
-                      </header>
-                      <div className="pj-meta-linhas">
-                        {sabe ? <div className="pj-meta pj-meta--quem diario-cartao-meta"><span>{classeDe(e, lang)}</span></div> : <div className="pj-meta pj-meta--quem diario-cartao-meta"><span>{lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece'}</span></div>}
-                        {sabe && e.titulo && <div className="pj-meta pj-meta--estagio diario-cartao-meta">{e.titulo}</div>}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            );
+        {/* A TABELA NO LUGAR DOS CARTÕES (03/12/2026): a linha do QuadroDeLinhas
+            (01-core), como no Compêndio e na Ambientação. SÓ O QUE O PERSONAGEM
+            CONHECE (17/11/2026): o desconhecido fica apagado e não abre. */}
+        {React.createElement(
+          (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
+          {
+            grupoDe: (l) => l.grupo,
+            linhas: pagina.map((e) => {
+              const sabe = !conhece || conhece(e);
+              return { chave: e.slug, nome: e.nome, apagada: !sabe, grupo: classeDe(e, lang),
+                titulo: sabe ? null : (lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece') };
+            }),
+            onAbrir: (slug) => {
+              const e1 = pagina.find((x) => x.slug === slug);
+              if (e1 && (!conhece || conhece(e1))) setAberta(slug);
+            },
           })}
-        </div>
         {Paginas && <Paginas page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} lang={lang} />}
         </>
       )}

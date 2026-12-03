@@ -96,7 +96,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
      grade divide a altura da página entre as fileiras, e as outras abas têm a
      paginação embaixo, que come a altura dela; sem ela, a grade de Grupos
      ficava mais alta e cada cartão, maior. Mesmo número de Entidades e Reinos. */
-  const POR_PAGINA = 18;
+  const POR_PAGINA = 48;
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
@@ -131,42 +131,24 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
         </div>
       ) : (
         <>
-        <div className="pjs-grid diario-cartoes">
-          {pagina.map((g) => {
-            /* SÓ O QUE O PERSONAGEM CONHECE (17/11/2026, usuário: "só será possível
-               ver as informações das entidades e grupos que conhece" — escolha:
-               automático pela ficha). `conhece` vem do console (10-shell) para o
-               Jogador; o desconhecido mostra só o nome, apagado, e não abre. */
-            const sabe = !conhece || conhece(g);
-            const abrir = () => { if (sabe) setAberto(g.slug); };
-            return (
-              <div className="pj-card-wrap" key={g.slug}>
-                <article className={'pj-card diario-cartao' + (sabe ? ' is-clickable' : ' is-desconhecido')} role="button" tabIndex={0} aria-disabled={sabe ? undefined : true}
-                  onClick={abrir}
-                  onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } }}>
-                  <div className="pj-card-body">
-                    <div className={'pj-card-portrait' + (g.imagem && sabe ? '' : ' is-empty')}>
-                      {g.imagem && sabe
-                        ? <img src={g.imagem} alt="" className="pj-card-portrait-img" />
-                        : <span className="pj-card-portrait-mono" aria-hidden="true">{inicial(g.nome)}</span>}
-                    </div>
-                    <div className="pj-card-info">
-                      <header className="pj-card-head">
-                        <div className="pj-name-linha">
-                          <div className="pj-name diario-cartao-nome">{g.nome}</div>
-                        </div>
-                      </header>
-                      <div className="pj-meta-linhas">
-                        {sabe ? <div className="pj-meta pj-meta--quem diario-cartao-meta"><span>{tipoDe(g, lang)}</span></div> : <div className="pj-meta pj-meta--quem diario-cartao-meta"><span>{lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece'}</span></div>}
-                        {sabe && g.titulo && <div className="pj-meta pj-meta--estagio diario-cartao-meta">{g.titulo}</div>}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            );
+        {/* A TABELA NO LUGAR DOS CARTÕES (03/12/2026): a linha do QuadroDeLinhas
+            (01-core), como no Compêndio e na Ambientação. SÓ O QUE O PERSONAGEM
+            CONHECE (17/11/2026): o desconhecido fica apagado e não abre. */}
+        {React.createElement(
+          (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
+          {
+            /* Sem grupo natural (03/12/2026): a página reparte em 6 colunas. */
+            grupoDe: () => null,
+            linhas: pagina.map((g) => {
+              const sabe = !conhece || conhece(g);
+              return { chave: g.slug, nome: g.nome, apagada: !sabe,
+                titulo: sabe ? null : (lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece') };
+            }),
+            onAbrir: (slug) => {
+              const g1 = pagina.find((x) => x.slug === slug);
+              if (g1 && (!conhece || conhece(g1))) setAberto(slug);
+            },
           })}
-        </div>
         {Paginas && <Paginas page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} lang={lang} />}
         </>
       )}

@@ -514,6 +514,10 @@ function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido, topo =
       confirmDisabled={salvando || !nomeOk} footerLeft={botaoExcluir}
       /* O trilho na faixa própria da janela, fora do corpo (28/11/2026): régua de borda a borda. */
       trilho={(() => {
+        /* NOVA AMBIENTAÇÃO SEM TRILHO (02/12/2026, usuário: "Em nova ambientação,
+           remova o trilho e deixe os campos todos em uma única página"): na
+           criação, sem as abas e com todos os campos. Editar segue com elas. */
+        if (!entrada) return null;
         const Abas = (typeof AbasDoFormulario === 'function' ? AbasDoFormulario : _cmw('AbasDoFormulario'));
         const def = ABAS_MUNDO[tipo];
         return Abas && def ? <Abas ativa={abaAberta} onTrocar={setAbaAberta} rotulo={en ? 'Sections' : 'Seções'}
@@ -526,8 +530,8 @@ function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido, topo =
           {en ? 'Click "Confirm delete" to delete. It disappears for every table.' : 'Clique em "Confirmar exclusão" para excluir. Some para todas as mesas.'}
         </div>
       )}
-      <div className="mundo-form" data-aba-aberta={ABAS_MUNDO[tipo] ? abaAberta : undefined}>
-        {campos.filter((c) => !ABAS_MUNDO[tipo] || abaDoCampoMundo(tipo, c) === abaAberta)
+      <div className="mundo-form" data-aba-aberta={ABAS_MUNDO[tipo] && entrada ? abaAberta : undefined}>
+        {campos.filter((c) => !entrada || !ABAS_MUNDO[tipo] || abaDoCampoMundo(tipo, c) === abaAberta)
           .map((c) => (c.tipo === 'lista' ? campoLista(c) : campoSimples(c)))}
       </div>
       {erro && <div className="err-msg">{erro}</div>}

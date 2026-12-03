@@ -116,11 +116,11 @@ const montar = (tipoFixo, extra = {}) => render(
 /* CARTÕES desde 23/10/2026 ("O menu Diário [...] vai transformar cada item em
    um card, igual em Personagens"): cada entrada é um .diario-cartao, e
    "células" são o nome e as duas linhas do cartão. */
-const pronta = () => waitFor(() => expect(document.querySelector('.diario-cartoes')).toBeTruthy());
+const pronta = () => waitFor(() => expect(document.querySelector('.mn-linhas')).toBeTruthy());
 /* Sem as setas de ordenação que o SortHead injeta, e sem a coluna de ações,
    que não tem rótulo — mesmo helper de diario-tabela-render.test.jsx. */
-const linhas = () => [...document.querySelectorAll('.diario-cartao')];
-const celulas = (c) => [...c.querySelectorAll('.diario-cartao-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
+const linhas = () => [...document.querySelectorAll('.mn-linha')];
+const celulas = (c) => [...c.querySelectorAll('.mn-linha-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
 const linhaDe = (nome) => linhas().find((tr) => celulas(tr)[0] === nome);
 const acao = (tr, classe) => tr.querySelector(`.diario-td-acoes .${classe}`);
 /* Olho e lápis moram no CABEÇALHO DA FICHA desde 26/09/2026 ("o ícone de lápis
@@ -135,7 +135,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
   it('tem a moldura, o cabeçalho e a busca do catálogo', async () => {
     stubBanco(); montar('npc');
     await pronta();
-    expect(document.querySelector('.diario-cartoes')).toBeTruthy();
+    expect(document.querySelector('.mn-linhas')).toBeTruthy();
     expect(document.querySelector('table'), 'a tabela saiu').toBeNull();
     // A busca e o + na barra acima dos cartões (23/10/2026).
     expect(document.querySelector('.diario-pagina-barra .best-search')).toBeTruthy();
@@ -148,7 +148,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     await pronta();
     expect(document.querySelector('.diario-vinculo-list')).toBeNull();
     // Nenhum checkbox na tabela: disponibilizar virou assunto do olho.
-    expect(document.querySelectorAll('.diario-cartao input[type="checkbox"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.mn-linha input[type="checkbox"]')).toHaveLength(0);
   });
 
   /* 26/09/2026: "na tabela de conhecidos, remova a coluna fonte e
@@ -161,9 +161,9 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
   it('Pessoas: Nome, Raça, Classe Social e Reino', async () => {
     stubBanco(); montar('npc');
     await pronta();
-    // Raça · classe social na primeira linha, o reino na segunda.
-    expect(celulas(linhaDe('Arissia'))).toEqual(['Arissia', 'Humano', 'Verrogar']);
-    expect(celulas(linhaDe('Gorm'))).toEqual(['Gorm', 'Anão']);
+    // A linha é só o nome (03/12/2026, a tabela da Nova batalha): raça, reino etc. ficam na janela.
+    expect(celulas(linhaDe('Arissia'))).toEqual(['Arissia']);
+    expect(celulas(linhaDe('Gorm'))).toEqual(['Gorm']);
   });
 
   /* Reinos e Cidades viraram páginas próprias em 26/09/2026: sem coluna Tipo
@@ -173,7 +173,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     stubBanco({ entradas: [...NPCS, { ...LUGARES[0], atributos: { capital_cidade: 'brann-h13' } }, LUGARES[1]] });
     montar('reino');
     await pronta();
-    expect(celulas(linhaDe('Verrogar'))).toEqual(['Verrogar', 'Capital·Brann']);
+    expect(celulas(linhaDe('Verrogar'))).toEqual(['Verrogar']);
     expect(linhaDe('Brann')).toBeFalsy();
   });
 
@@ -182,7 +182,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     stubBanco({ entradas: [...NPCS, LUGARES[0], { ...LUGARES[1], atributos: { reino: 'verrogar-h13', populacao: 12000 } }] });
     montar('cidade');
     await pronta();
-    expect(celulas(linhaDe('Brann'))).toEqual(['Brann', 'Verrogar', '12.000 habitantes']);
+    expect(celulas(linhaDe('Brann'))).toEqual(['Brann']);
     expect(linhaDe('Verrogar')).toBeFalsy();
   });
 
@@ -256,7 +256,7 @@ describe('a ficha abre numa janela', () => {
     fireEvent.click(linhaDe('Arissia'));
     const janela = ficha();
     expect(janela).toBeTruthy();
-    expect(janela.closest('.diario-cartoes'), 'a janela não pode morar dentro da grade').toBeNull();
+    expect(janela.closest('.mn-linhas'), 'a janela não pode morar dentro da grade').toBeNull();
     expect(document.querySelector('.diario-det-inline')).toBeNull();
     expect(janela.textContent).toMatch(/A alquimista/);
   });

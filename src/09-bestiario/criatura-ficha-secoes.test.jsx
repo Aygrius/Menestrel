@@ -174,10 +174,10 @@ const montar = (props = {}) => render(
   <CriaturasList ac={window.ADMIN_COPY.pt} lang="pt" modoJogador={false} historiaId={13} {...props} />
 );
 
-const pronta = () => waitFor(() => expect(document.querySelector('.diario-cartao')).toBeTruthy());
+const pronta = () => waitFor(() => expect(document.querySelector('.mn-linha')).toBeTruthy());
 const cabecalho = () => [...document.querySelectorAll('thead th')]
   .map((th) => (th.textContent || '').replace(/[▲▼›]/g, '').trim()).filter(Boolean);
-const linhas = () => [...document.querySelectorAll('.diario-cartao')];
+const linhas = () => [...document.querySelectorAll('.mn-linha')];
 const linhaDe = (nome) => linhas().find((tr) => (tr.textContent || '').includes(nome));
 
 const abrir = async (nome) => {
@@ -223,7 +223,7 @@ describe('o submenu de classe filtra a tabela', () => {
   it('com filtro Animal, só as criaturas da classe — e o título diz a classe', async () => {
     stubBanco(); montar({ filtro: 'Místico', titulo: 'Místicos' });
     await pronta();
-    const nomes = linhas().map((tr) => tr.querySelector('.diario-cartao-nome').textContent.trim());
+    const nomes = linhas().map((tr) => tr.querySelector('.mn-linha-nome').textContent.trim());
     expect(nomes).toEqual(['Águia Real']);
     expect(document.querySelector('.fp-card-top h2').textContent).toBe('Místicos');
   });
@@ -236,7 +236,7 @@ describe('a ficha abre numa janela', () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Águia');
-    expect(det.closest('.livro-cartoes'), 'a ficha não pode morar dentro da grade').toBeNull();
+    expect(det.closest('.livro-linhas'), 'a ficha não pode morar dentro da grade').toBeNull();
     const janela = det.closest('[role="dialog"]');
     expect(janela).toBeTruthy();
     expect(document.querySelector('.livro-painel')).toBeNull();
@@ -310,7 +310,7 @@ describe('a tabela guarda só o mínimo', () => {
     stubBanco(); montar();
     await pronta();
     expect(document.querySelector('table')).toBeNull();
-    expect(linhaDe('Águia').querySelector('.diario-cartao-nome').textContent.trim()).toBe('Águia');
+    expect(linhaDe('Águia').querySelector('.mn-linha-nome').textContent.trim()).toBe('Águia');
   });
 
   it('as colunas de números saíram', async () => {
@@ -331,8 +331,8 @@ describe('a tabela guarda só o mínimo', () => {
     await pronta();
     const tr = linhaDe('Águia');
     // Botões, não ícones: o olho de VISIBILIDADE ao lado do nome é um ícone só.
-    expect(tr.querySelector('button .ti-eye'), 'botão de ver').toBeNull();
-    expect(tr.querySelector('button .ti-pencil'), 'botão de editar').toBeNull();
+    expect(tr.querySelector(':scope button .ti-eye'), 'botão de ver').toBeNull();
+    expect(tr.querySelector(':scope button .ti-pencil'), 'botão de editar').toBeNull();
   });
 
   it('sem mesa selecionada, o olho de Visibilidade não existe', async () => {
@@ -740,7 +740,7 @@ describe('a tabela não mostra mais a patente', () => {
    montaria e plano." (usuário, 26/09/2026) — sem acento e sem caixa. */
 describe('a busca de criaturas olha além do nome', () => {
   const buscar = (txt) => fireEvent.change(document.querySelector('.fp-card-top input[type="search"]'), { target: { value: txt } });
-  const nomes = () => linhas().map((tr) => tr.querySelector('.diario-cartao-nome').textContent.trim()).sort();
+  const nomes = () => linhas().map((tr) => tr.querySelector('.mn-linha-nome').textContent.trim()).sort();
 
   it('pela classe, sem acento', async () => {
     stubBanco(); montar();

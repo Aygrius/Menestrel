@@ -126,7 +126,7 @@ describe('LoreDaMesa', () => {
     render(<LoreDaMesa historiaId={13} lang="pt" tipoFixo="npc" />);
     // Desde 23/10/2026 a página não repete o nome da mesa (está no menu
     // lateral): basta que os cartões da história 13 apareçam.
-    await waitFor(() => expect(document.querySelector('.diario-pagina .diario-cartoes')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.diario-pagina .mn-linhas')).toBeTruthy());
   });
 });
 
