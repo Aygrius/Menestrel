@@ -216,3 +216,24 @@ describe('o lado Neutro', () => {
     expect(M.saoInimigos(p('aliados'), p('aliados'))).toBe(false);
   });
 });
+
+/* ATUALIZAR DAS FICHAS (03/12/2026, usuário: "Eu alterei alguns combatentes
+   [...], os dados ali são alterados?"): a cópia da criatura na luta se refaz
+   pela ficha nova, guardando o estado e o dano. */
+describe('atualizar a criatura pela ficha', () => {
+  const velho = { tipo: 'criatura', inst_id: 'g1', nome: 'Gigante', pos: { x: 3, y: 4 }, status: 'ativo', atual: true,
+    status_temp: [{ id: 'x' }], ef: 70, ef_max: 102, eh: 132, eh_max: 132, defesa_sigla: 'L', defesa_valor: 2, rf: 5 };
+  const novo = { inst_id: 'g1', ef: 120, ef_max: 120, eh: 150, eh_max: 150, defesa_sigla: 'M', defesa_valor: 4, rf: 7, pos: null, status: 'ativo', status_temp: [] };
+  it('a ficha vem nova; o dano já sofrido fica', () => {
+    const r = M.atualizarDaFicha(velho, novo);
+    expect([r.ef, r.ef_max]).toEqual([88, 120]);   // faltavam 32
+    expect([r.eh, r.eh_max]).toEqual([150, 150]);
+    expect([r.defesa_sigla, r.defesa_valor, r.rf]).toEqual(['M', 4, 7]);
+  });
+  it('o estado da luta não muda', () => {
+    const r = M.atualizarDaFicha(velho, novo);
+    expect(r.pos).toEqual({ x: 3, y: 4 });
+    expect(r.atual).toBe(true);
+    expect(r.status_temp).toEqual([{ id: 'x' }]);
+  });
+});

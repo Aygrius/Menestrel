@@ -4648,6 +4648,31 @@ function StatusTempChips({ p, tb, somenteLeitura, onRemover, abrirTip, fecharTip
    lista suspensa do menu 'Configurações'". Um botão do trilho que abre a
    lista solta, no padrão das listas do trilho de cima (só texto, sem ícone;
    ver FichaAtividadesMenu). `itens`: [{ chave, rotulo, onClick, desativado }]. */
+/* ATUALIZAR DAS FICHAS (03/12/2026, usuário: "Eu alterei alguns combatentes
+   [...], os dados ali são alterados? Quero atualizar as informações dos
+   gigantes da colina, os dragonianos e os dragões"). A criatura entra na luta
+   como uma CÓPIA da ficha (montarSnapshots) — editar o bestiário depois não a
+   muda. Esta conta refaz a parte da FICHA e guarda o ESTADO da luta: a
+   posição, o status, as condições, a vez, o bando, o lado, a iniciativa. O
+   dano já sofrido continua: a reserva nova é o máximo novo menos o que faltava. */
+const CAMPOS_DA_FICHA_CRIATURA = ['especie', 'elemento', 'foto_url', 'raca', 'subtipo', 'estagio', 'eh_montaria',
+  'defesa_sigla', 'defesa_valor', 'rf', 'rm', 'resistencia_dor', 'mov_passo'];
+const RESERVAS_DA_FICHA = [['ef', 'ef_max'], ['eh', 'eh_max'], ['ar', 'ar_max'], ['karma', 'karma_max'], ['res', 'res_max']];
+function atualizarDaFicha(velho, novo) {
+  if (!velho || !novo || novo.ausente) return velho;
+  const out = { ...velho };
+  CAMPOS_DA_FICHA_CRIATURA.forEach((k) => { if (k in novo) out[k] = novo[k]; });
+  RESERVAS_DA_FICHA.forEach(([k, kMax]) => {
+    if (!(kMax in novo)) return;
+    const maxVelho = Number(velho[kMax]) || 0;
+    const falta = Math.max(0, maxVelho - (Number(velho[k]) || 0));
+    const maxNovo = Number(novo[kMax]) || 0;
+    out[kMax] = maxNovo;
+    out[k] = Math.max(0, maxNovo - falta);
+  });
+  return out;
+}
+
 function MenuConfigBatalha({ isEn, itens, disabled }) {
   const [menu, setMenu] = React.useState(null);
   const btnRef = React.useRef(null);
@@ -10650,6 +10675,32 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   /* O que montarSnapshots precisa além da lista: as pools da história, o
      catálogo de magias e a data do jogo. Serve à largada (iniciar) e aos
      reforços que chegam no meio da luta (adicionarReforcos, 29/09/2026). */
+  /* "Atualizar das fichas" (03/12/2026): refaz a cópia de cada criatura do
+     Mestre (e dos invocados) a partir do bestiário, guardando o estado da luta
+     — ver atualizarDaFicha. */
+  const atualizarCriaturasDasFichas = async () => {
+    if (salvando) return;
+    try {
+      const { pools, magiasByKey, dataJogo } = await carregarBaseDosSnapshots();
+      const cri = participantes.filter((p) => p && p.tipo === 'criatura' && p.ref_id != null);
+      if (!cri.length) return;
+      const novos = await montarSnapshots(cri.map((p) => ({ tipo: 'criatura', ref_id: p.ref_id, nome: p.nome, inst_id: p.inst_id,
+        ...(p.bando ? { bando: p.bando } : {}) })), pools, magiasByKey, dataJogo);
+      const porInst = new Map(novos.filter(Boolean).map((n) => [n.inst_id, n]));
+      const next = participantes.map((p) => (p && p.tipo === 'criatura' && porInst.has(p.inst_id) ? atualizarDaFicha(p, porInst.get(p.inst_id)) : p));
+      persistir({ participantes: next }, () => setParticipantes(next));
+      if (historia && historia.id) {
+        aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
+          p_historia_id: historia.id, p_tipo: 'aviso',
+          p_texto: isEn ? 'The GM updated the creatures from their sheets.' : 'O Mestre atualizou as criaturas pelas fichas do bestiário.',
+          p_meta: { batalha_id: batalha.id },
+        }).then(({ error: e }) => { if (e) console.error('[batalha] evento atualizar fichas', e); }));
+      }
+    } catch (e) {
+      console.error('[batalha] atualizar das fichas falhou:', e);
+      setError(isEn ? 'Could not update from the sheets.' : 'Não foi possível atualizar pelas fichas.');
+    }
+  };
   const carregarBaseDosSnapshots = async () => {
     // Lê personagens_pools fresh da história (Fase 6: pools persistidos).
     let pools = null;
@@ -12467,6 +12518,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
               const next = restaurarPoolsDoTreino(participantes);
               persistir({ participantes: next }, () => setParticipantes(next));
             } },
+          { chave: 'atualizar-fichas', rotulo: isEn ? 'Update from the sheets' : 'Atualizar das fichas',
+            onClick: () => { fecharTip(); atualizarCriaturasDasFichas(); } },
           { chave: 'encerrar', rotulo: isEn ? 'End battle' : 'Encerrar batalha', onClick: () => { fecharTip(); encerrarBatalha(); } },
         ]} />
         {/* REVELAR A VEZ (10/11/2026): a vez terminou e a mesa ainda não viu o
@@ -18477,7 +18530,7 @@ Object.assign(window, {
     // segura o fim de turno mesmo com pa_rest 0.
     temAcaoRestante,
     // Modo automático (08/11/2026).
-    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, ultimoAtacanteDe, ultimaAcaoDeAtaque,
+    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, atualizarDaFicha, ultimoAtacanteDe, ultimaAcaoDeAtaque,
     destinoDeRecuo, querRecuarDepoisDoAtaque,
     desgastarArmadura,
     criticoPermitido,
