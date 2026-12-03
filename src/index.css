@@ -22702,3 +22702,8 @@ html, body,
 #root .menestrel-ui .inicio-reacao.is-on:hover { background: transparent; box-shadow: none; border-color: transparent; }
 #root .menestrel-ui .inicio-reacao.is-on .ti,
 #root .menestrel-ui .inicio-reacao--nao_gostei.is-on .ti { color: #D9534F; }
+
+/* OS TRILHOS DOS CAPÍTULOS SEM FUNDO (02/12/2026, usuário: 'Na página de
+   "Capítulos" remova o fundo dos trilhos'): como o trilho da Ficha, os botões
+   soltos na página. */
+#root .menestrel-ui .cena-barra .trilho-solto { background: transparent; box-shadow: none; border-color: transparent; }
