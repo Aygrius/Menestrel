@@ -22691,3 +22691,14 @@ html, body,
 @media (min-width: 761px) {
   #root .menestrel-ui .mc-main:has(.mc-content > .hist > .inicio) { overflow-y: hidden; }
 }
+
+/* AS REAÇÕES DAS NOVIDADES SEM O CÍRCULO (02/12/2026, usuário: "remova o círculo
+   dourado do ícone de coração e dedo para baixo. Ao clicar, os ícones ficam
+   vermelhos"). Só o ícone, sem fundo nem brilho em nenhum estado; marcado, o
+   coração ou o dedo ficam vermelhos. */
+#root .menestrel-ui .inicio-reacao,
+#root .menestrel-ui .inicio-reacao:hover,
+#root .menestrel-ui .inicio-reacao.is-on,
+#root .menestrel-ui .inicio-reacao.is-on:hover { background: transparent; box-shadow: none; border-color: transparent; }
+#root .menestrel-ui .inicio-reacao.is-on .ti,
+#root .menestrel-ui .inicio-reacao--nao_gostei.is-on .ti { color: #D9534F; }
