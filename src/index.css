@@ -23079,3 +23079,18 @@ html, body,
      de id (:not(#…)); o painel do "Mais" precisa ser fixo na tela. */
   #root .menestrel-ui .mc-sidebar.is-aberta > .mc-nav { position: fixed !important; }
 }
+
+/* ── O VÃO NO TOPO DO CELULAR, NO SITE PUBLICADO (03/12/2026) ───────────────
+   Usuário, com print do app instalado: "O espaço vazio no topo permanece". O
+   mesmo caso de 30/10 (ver "UM RITMO SÓ"): o build de produção junta as duas
+   linhas de 72px (sem a faixa da cena) num `:is(...)`, que pesa como o seletor
+   mais forte — o de `:has(.pjs)` — e passa a vencer as regras de "sem a faixa,
+   margem 0". No dev elas ganhavam, no site perdiam: 72px de vão sob a barra.
+   Aqui, por último e com !important, valem nos dois ambientes. */
+@media (max-width: 768px) {
+  #root:not(:has(.cdj-root:not(.cdj-root--rodape))) .menestrel-ui .mc-main { margin-top: 0 !important; padding-top: 20px; }
+  #root:not(:has(.cdj-root:not(.cdj-root--rodape))) .menestrel-ui .mc-main:has(.pjs) { margin-top: 0 !important; padding-top: 0; }
+  /* UMA COLUNA NO CELULAR (03/12/2026, usuário: "No modo celular, em compêndio
+     e ambientação, não precisa ter duas colunas"): cada grupo embaixo do outro. */
+  #root .menestrel-ui .mn-grupos { grid-template-columns: minmax(0, 1fr); }
+}
