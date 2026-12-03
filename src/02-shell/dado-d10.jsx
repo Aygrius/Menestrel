@@ -197,7 +197,7 @@ var DadoD10 = React.forwardRef(function DadoD10(props, ref) {
       ? "radial-gradient(circle, rgba(184,71,47,0.40), rgba(184,71,47,0) 70%)"
       : "radial-gradient(circle, rgba(201,164,78,0.28), rgba(201,164,78,0) 68%)";
 
-  var dim = typeof size === "number" ? size + "px" : (size || "clamp(96px, 18vw, 150px)");
+  var dim = typeof size === "number" ? size + "px" : (size || "clamp(96px, calc(18vw / var(--uz, 1)), 150px)");
 
   /*
    * SVG — Trapezoedro Pentagonal (10 faces kite) — o formato REAL do d10.
@@ -296,7 +296,7 @@ var DadoD10 = React.forwardRef(function DadoD10(props, ref) {
               <i
                 className={"ti ti-number-" + value + "-small"}
                 style={{
-                  fontSize: "clamp(48px, 12vw, 80px)",
+                  fontSize: "clamp(48px, calc(12vw / var(--uz, 1)), 80px)",
                   color: numFill,
                   transition: "color .25s",
                   filter: "drop-shadow(0 1px 2px rgba(28,20,7,0.55))",
@@ -379,7 +379,7 @@ function RolagemD10Overlay(props) {
       style={{
         position: "fixed", inset: 0, zIndex: 1000,
         display: "grid", placeItems: "center",
-        padding: "clamp(16px, 4vw, 40px)",
+        padding: "clamp(16px, calc(4vw / var(--uz, 1)), 40px)",
         background: "rgba(8,6,2,0.66)",
         backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
       }}
@@ -387,14 +387,14 @@ function RolagemD10Overlay(props) {
       <div
         style={{
           display: "flex", flexDirection: "column", alignItems: "center",
-          textAlign: "center", maxWidth: "min(92vw, 460px)",
+          textAlign: "center", maxWidth: "min(calc(92vw / var(--uz, 1)), 460px)",
         }}
       >
         {/* Título */}
         {nome && (
           <div style={Object.assign({
             fontFamily: "var(--font-title)", fontWeight: 700,
-            fontSize: "clamp(24px, 4.5vw, 38px)",
+            fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)",
             color: "var(--foreground)", letterSpacing: ".01em", marginBottom: 4,
           }, estiloTexto)}>
             {nome}
@@ -403,7 +403,7 @@ function RolagemD10Overlay(props) {
 
         {/* Badge "D10" — diferencia visualmente do overlay D20 */}
         <div style={Object.assign({
-          fontSize: "clamp(11px, 2.5vw, 13px)", color: "var(--muted-foreground)",
+          fontSize: "clamp(11px, calc(2.5vw / var(--uz, 1)), 13px)", color: "var(--muted-foreground)",
           letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 4,
         }, estiloTexto)}>
           d10
@@ -411,7 +411,7 @@ function RolagemD10Overlay(props) {
 
         <DadoD10
           ref={dadoRef}
-          size="clamp(150px, 42vw, 208px)"
+          size="clamp(150px, calc(42vw / var(--uz, 1)), 208px)"
           onRoll={aoRolar}
         />
 
@@ -427,12 +427,12 @@ function RolagemD10Overlay(props) {
           }}
         >
           {resultado && (
-            <div style={{ display: "inline-block", minWidth: "min(82vw, 280px)" }}>
+            <div style={{ display: "inline-block", minWidth: "min(calc(82vw / var(--uz, 1)), 280px)" }}>
               {/* Destaque visual no crítico/falha */}
               {(resultado.d10 === 10 || resultado.d10 === 1) && (
                 <div style={{
                   fontFamily: "var(--font-title)", fontWeight: 700,
-                  fontSize: "clamp(20px, 4vw, 32px)",
+                  fontSize: "clamp(20px, calc(4vw / var(--uz, 1)), 32px)",
                   color: resultado.d10 === 10 ? "var(--gold)" : "var(--ember-bright, #B8472F)",
                   letterSpacing: ".01em",
                 }}>
@@ -447,7 +447,7 @@ function RolagemD10Overlay(props) {
 
         {/* Botões */}
         <div style={Object.assign({
-          display: "flex", gap: "clamp(8px, 2vw, 12px)",
+          display: "flex", gap: "clamp(8px, calc(2vw / var(--uz, 1)), 12px)",
           flexWrap: "wrap", justifyContent: "center", marginTop: 10,
         }, estiloTexto)}>
           {/* "Rolar de novo" saiu em 26/09/2026 ("remova os botões rolar de novo dos

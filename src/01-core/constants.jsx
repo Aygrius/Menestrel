@@ -208,7 +208,7 @@ const ADMIN_COPY = {
     vinculoNaoCarregou: 'Os pergaminhos deste livro não carregaram; salvar não vai mexer neles.',
     campoOcupa: 'Ocupa',
     campoArmazena: 'Armazena',
-    campoPorte: 'Casas',
+    campoPorte: 'Volume',
     campoForcaReq: 'Força Requerida',
     campoResistencia: 'Resistência',
     campoNivelMagia: 'Nível de Magia',

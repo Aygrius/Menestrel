@@ -125,6 +125,7 @@ describe('o trilho da condução', () => {
   });
   it('o card de notificações vai de ponta a ponta do campo', () => {
     const css = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../index.css'), 'utf8');
-    expect(css).toMatch(/\.cm-cards \{\s*--cm-campo-esq: 10px; --cm-campo-dir: 314px;\s*width: calc\(100vw - var\(--cm-campo-esq\) - var\(--cm-campo-dir\)\);/);
+    // 100vw dividido por --uz desde 03/12/2026 (a ampliação dos monitores muito grandes, src/zoom-ui.ts).
+    expect(css).toMatch(/\.cm-cards \{\s*--cm-campo-esq: 10px; --cm-campo-dir: 314px;\s*width: calc\(calc\(100vw \/ var\(--uz, 1\)\) - var\(--cm-campo-esq\) - var\(--cm-campo-dir\)\);/);
   });
 });

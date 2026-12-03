@@ -98,9 +98,20 @@ describe('ação, atenção, dano e as colunas', () => {
     p = M.processarViradaDeRodada(p).participante;
     expect(p.pa_rest).toBe(2);
   });
-  it('atenção negativa: um ponto de ação a menos, seja qual for o valor', () => {
-    const p = M.aplicarCondicoesNoParticipante(lutador('B'), [{ chave: 'atencao', valor: -5, rodadas: 1 }]);
-    expect(p.pa_rest).toBe(1);
+  /* 03/12/2026, usuário: "atenção +1 protege sua evocação por 1 rodada,
+     atenção -1 impede evocações que precisam de 1 rodada"; respondendo: −N
+     impede as de 1 a N rodadas, +N protege qualquer uma por N rodadas. */
+  it('atenção negativa não tira ação: impede evocar magia de 1 a N rodadas', () => {
+    const p = M.aplicarCondicoesNoParticipante(lutador('B'), [{ chave: 'atencao', valor: -2, rodadas: 3 }]);
+    expect(p.pa_rest).toBe(2);
+    expect(M.bloqueioDeAtencao(p, { evocacao: 'Instantânea' })).toBeNull();
+    expect(M.bloqueioDeAtencao(p, { evocacao: '1 rodada' })).toMatch(/Atenção −2/);
+    expect(M.bloqueioDeAtencao(p, { evocacao: '2 rodadas' })).toMatch(/2 rodadas/);
+    expect(M.bloqueioDeAtencao(p, { evocacao: '3 rodadas' })).toBeNull();
+  });
+  it('atenção positiva: o valor é a duração da proteção', () => {
+    const p = M.aplicarCondicoesNoParticipante(lutador('A'), [{ chave: 'atencao', valor: 3, rodadas: 1 }]);
+    expect(conds(p)[0].rodadas_rest).toBe(3);
   });
   it('atenção positiva segura a evocação', () => {
     const conj = M.aplicarCondicoesNoParticipante(lutador('A', { evocando: { magia_key: 'x', rodadas_rest: 2 } }), [{ chave: 'atencao', valor: 1, rodadas: 2 }]);

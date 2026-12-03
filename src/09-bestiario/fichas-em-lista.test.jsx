@@ -200,7 +200,8 @@ describe('janelas do catálogo', () => {
     // Desde 30/10/2026 o atributo é dito na frase das Características.
     expect(mapa['Atributo']).toBeUndefined();
     // 15/11/2026: "Seu ataque é ajustado pelo atributo agilidade, e seu grupo é o de corte leve."
-    expect(det.querySelector('.best-frase-item').textContent).toMatch(/ajustado pelo atributo força, e seu grupo é o de corte leve\./);
+    // Sem a frase da arma desde 03/12/2026 (usuário): Ajuste e Grupo viram linhas.
+    expect(det.textContent).not.toMatch(/ajustado pelo atributo/);
     // No Compêndio o Dano é linha da lista de duas colunas (15/11/2026, "como é feito com 'criaturas', etc.").
     expect(mapa['Dano']).toBe('4');
     /* SEM O PASSE (15/11/2026, usuário: "Remove o card e transforme em lista,

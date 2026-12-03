@@ -88,6 +88,11 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   const lista = lista0
     .filter((g) => !q || [g.nome, g.titulo, tipoDe(g, lang)].some((s) => String(s || '').toLowerCase().includes(q)))
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR', { sensitivity: 'base' }));
+  /* POR PROFISSÃO (03/12/2026, usuário: 'Na página "Ambientação" as colunas
+     devem estar separadas por grupo, como é em "Pessoas"'): uma coluna por
+     profissão do grupo (Guerreiro, Mago…), na ordem alfabética. */
+  const profDe = (typeof profissaoDoGrupo === 'function' ? profissaoDoGrupo : _grp('profissaoDoGrupo')) || (() => '');
+  const _ordG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : _grp('ordenarPorGrupo')) || ((l) => l);
   const Busca = (typeof BestBuscaENovo !== 'undefined' && BestBuscaENovo) || _grp('BestBuscaENovo');
   const ac = (typeof ADMIN_COPY !== 'undefined' && (ADMIN_COPY[lang] || ADMIN_COPY.pt)) || {};
   const grpAberto = aberto ? lista0.find((g) => g.slug === aberto) : null;
@@ -100,7 +105,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
-  const pagina = lista;   // a folha é da grade (GradeQueCabe), quantos couberem
+  const pagina = _ordG(lista, (g) => profDe(g, lang));   // a folha é da grade (GradeQueCabe), quantos couberem
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _grp('BestPagination');
   /* O monograma do cartão: "Colégio Alquímico" daria seis "C" seguidos; vale
      a primeira letra do nome próprio, depois de "Colégio", "do", "das". */
@@ -137,11 +142,10 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
         {React.createElement(
           (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
           {
-            /* Sem grupo natural (03/12/2026): a página reparte em 6 colunas. */
-            grupoDe: () => null, pagina: page, setPagina: setPage, lang,
+            grupoDe: (l) => l.grupo || null, grupoPorColuna: true, pagina: page, setPagina: setPage, lang,
             linhas: pagina.map((g) => {
               const sabe = !conhece || conhece(g);
-              return { chave: g.slug, nome: g.nome, apagada: !sabe,
+              return { chave: g.slug, nome: g.nome, apagada: !sabe, grupo: profDe(g, lang),
                 titulo: sabe ? null : (lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece') };
             }),
             onAbrir: (slug) => {

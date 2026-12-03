@@ -2279,7 +2279,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     <div className="best-empty diario-empty-lg">{textoVazio}</div>
   ) : (
     <>
-      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
+      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
     </>
   );
   const janelas = (
@@ -2355,7 +2355,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
         <div className="best-empty diario-empty-lg">{textoVazio}</div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
         </>
       )}
       {viewingLore && (
@@ -3555,7 +3555,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
         </div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe, pagina: page, setPagina: setPage, lang })}
+          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe, pagina: page, setPagina: setPage, lang })}
         </>
       )}
 

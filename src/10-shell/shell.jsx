@@ -1276,7 +1276,7 @@ function NavMenuPainel({ grupo, ancora, lang, folhaAtual, onEscolher, onFechar }
 
   const painel = (
     <div className="menestrel-ui mc-menu-painel" ref={ref} role="menu" aria-label={rot(grupo)}
-      style={{ top, left: ancora.right + 12, maxHeight: `calc(100vh - ${margem * 2}px)` }}>
+      style={{ top, left: ancora.right + 12, maxHeight: `calc(calc(100vh / var(--uz, 1)) - ${margem * 2}px)` }}>
       <div className="mc-menu-col">
         {/* Sem título em cima (26/09/2026: "remova o treinamento e deixe apenas
             os menus") — o nome do grupo segue no aria-label do painel. */}
@@ -3724,13 +3724,47 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
       const c = window.calcCarga(pj.inventario && pj.inventario.itens, catCarga, atr.forca, atr.fisico);
       return window.faixaDeCarga(c.pct).consumoPct;
     };
-    await Promise.all(pjs.map((pj) => {
+    /* A hora absoluta da âncora, para a balança da semana (03/12/2026). */
+    const _absNovo = typeof window.instanteAbsoluto === 'function' ? window.instanteAbsoluto(instanteNovo) : null;
+    const absInicio = _absNovo != null ? _absNovo - horas : null;
+    await Promise.all(pjs.map(async (pj) => {
       /* A Licantropia que venceu nesta virada sai do estado (22/10/2026): é o
          que devolve o lobisomem à forma normal em telas que leem o PJ sem a
          data da mesa (card do Mestre, por exemplo). */
       const est = limparTransformacoesVencidas(pj.estado_atual || {}, instanteNovo);
       const tipoAtividade = est.atividade && est.atividade.tipo;
-      const desgastado = { ...est, condicoes: decaimentoPorHoras(est.condicoes, horaInicial, horas, tempo, tipoAtividade, consumoDe(pj)) };
+      const mortoAntes = Number(est.vitalidade && est.vitalidade.ef) <= -15
+        || (Array.isArray(est.status) && est.status.some((st) => (window.tipoDoStatus || (() => null))(st) === 'morto'));
+      /* COMER E BEBER SOZINHO E A BALANÇA DA SEMANA (03/12/2026, usuário: "Se
+         o mestre passar o tempo da mesa, os itens consumíveis que diminuem a
+         fome e a sede serão consumidos"). desgasteComRefeicoes (01-core/
+         clima-desgaste) anda hora a hora: come ao chegar em 50% de fome, bebe
+         ao chegar em 75% de sede, e vira a semana no peso. O inventário passa
+         pelo compare-and-swap — a conta roda DENTRO dele, sobre a lista que o
+         banco tem agora; nada comido, a lista é a mesma e não há escrita. */
+      const rodar = (itens) => window.desgasteComRefeicoes({
+        condicoes: est.condicoes, itens: mortoAntes ? [] : itens, catalogoBySlug: catCarga || {},
+        horaInicial, horas, tempo, atividade: tipoAtividade, consumoPct: consumoDe(pj),
+        absInicio, pesoDelta: est.peso_delta,
+        pesoBase: typeof window.peso === 'function'
+          ? window.peso(pj.raca, pj.genero, typeof window.subracaEfetiva === 'function' ? window.subracaEfetiva(pj) : null) : 0,
+      });
+      let refeicao = null;
+      if (typeof window.desgasteComRefeicoes === 'function') {
+        if (!mortoAntes && catCarga && typeof window.alterarInventario === 'function') {
+          const rInv = await window.alterarInventario(pj.id, (inv) => {
+            const itens = inv && Array.isArray(inv.itens) ? inv.itens : [];
+            refeicao = rodar(itens);
+            return refeicao.comidos.length ? { ...inv, itens: refeicao.itens } : inv;
+          });
+          if (rInv && !rInv.ok) { console.error('[fome] inventário do PJ', pj.id, rInv.error); refeicao = rodar([]); }
+        }
+        if (!refeicao) refeicao = rodar([]);
+      }
+      const desgastado = refeicao
+        ? { ...est, condicoes: refeicao.condicoes, ...(refeicao.pesoDelta ? { peso_delta: refeicao.pesoDelta } : {}) }
+        : { ...est, condicoes: decaimentoPorHoras(est.condicoes, horaInicial, horas, tempo, tipoAtividade, consumoDe(pj)) };
+      if (refeicao && !refeicao.pesoDelta && 'peso_delta' in desgastado) delete desgastado.peso_delta;
       /* O descanso vem DEPOIS do desgaste: o máximo de EF/EH/KA depende das
          condições (fome tira karma, por exemplo), e vale o das condições que
          a hora deixou. */
@@ -5985,7 +6019,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             return ReactDOM.createPortal(
               <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
                 aria-label={ehCena ? (en ? 'Chapters' : 'Capítulos') : (en ? 'Battles' : 'Batalhas')}
-                style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width), maxHeight: 'min(70vh, 520px)', overflowY: 'auto' }}>
+                style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width), maxHeight: 'min(calc(70vh / var(--uz, 1)), 520px)', overflowY: 'auto' }}>
                 {itens === null && (
                   <span className="mc-menu-item is-inativo" role="menuitem" aria-disabled="true"><span>{en ? 'Loading…' : 'Carregando…'}</span></span>
                 )}

@@ -300,8 +300,8 @@
   position: relative;
   display: flex; flex-direction: column;
   width: 100%;
-  max-height: calc(100vh - 80px);
-  max-height: calc(100dvh - 80px);
+  max-height: calc(calc(100vh / var(--uz, 1)) - 80px);
+  max-height: calc(calc(100dvh / var(--uz, 1)) - 80px);
   /* Sólido (28/11/2026, usuário: "decidimos que nosso sistema não terá fundo
      transparente, apenas sólido"). Era rgba(…, .90): o fundo da tela vazava. */
   background: rgb(var(--chao-rgb));
@@ -322,7 +322,7 @@
 #root .menestrel-ui.ms-modal.ms-sm, #root .menestrel-ui .ms-modal.ms-sm   { max-width: 400px; }
 #root .menestrel-ui.ms-modal.ms-md, #root .menestrel-ui .ms-modal.ms-md   { max-width: 500px; }
 #root .menestrel-ui.ms-modal.ms-lg, #root .menestrel-ui .ms-modal.ms-lg   { max-width: 800px; }
-#root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { max-width: 100%; width: min(960px, calc(100vw - 32px)); height: calc(100vh - 80px); height: calc(100dvh - 80px); }
+#root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { max-width: 100%; width: min(960px, calc(calc(100vw / var(--uz, 1)) - 32px)); height: calc(calc(100vh / var(--uz, 1)) - 80px); height: calc(calc(100dvh / var(--uz, 1)) - 80px); }
 #root .menestrel-ui.ms-modal .subhead, #root .menestrel-ui .ms-modal .subhead { font-size: var(--fs-sm); font-family: var(--font-body); color: var(--parchment-muted, var(--tinta-2)); line-height: 1.55; }
 .ms-modal.ms-confirm .ms-body {
   font-size: var(--fs-sm);
@@ -602,8 +602,8 @@
   /* Padding superior de 40px é generoso demais em telas pequenas — volta a
      ficar simétrico (16px) pra não desperdiçar espaço vertical escasso. */
   #root .menestrel-ui.ms-backdrop, #root .menestrel-ui .ms-backdrop { padding: 16px; }
-  #root .menestrel-ui.ms-modal, #root .menestrel-ui .ms-modal { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
-  #root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+  #root .menestrel-ui.ms-modal, #root .menestrel-ui .ms-modal { max-height: calc(calc(100vh / var(--uz, 1)) - 40px); max-height: calc(calc(100dvh / var(--uz, 1)) - 40px); }
+  #root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { height: calc(calc(100vh / var(--uz, 1)) - 40px); height: calc(calc(100dvh / var(--uz, 1)) - 40px); }
   #root .menestrel-ui.ms-header, #root .menestrel-ui .ms-header { padding: 15px 15px 15px; }
   #root .menestrel-ui.ms-body, #root .menestrel-ui .ms-body { padding: 16px 18px; }
   #root .menestrel-ui .det-act-row { padding: 14px 18px 0; margin: 0 -18px; }
@@ -772,8 +772,8 @@
 @media (max-width: 720px) { #root .menestrel-ui .cv-jog { grid-template-columns: 1fr; } }
 #root .menestrel-ui .cv-sechead { margin-bottom: 16px; }
 #root .menestrel-ui .cv-eyebrow { display: inline-block; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--vivo); margin-bottom: 8px; }
-#root .menestrel-ui .cv-title { font-family: var(--font-title); font-weight: 400; font-size: clamp(22px, 3vw, 28px); color: var(--tinta); margin: 0; letter-spacing: .3px; }
-#root .menestrel-ui .cv-card { position: relative; overflow: hidden; background: var(--mc-veu-card, rgba(var(--couro-rgb),0.50)); border: 1px solid var(--regua-forte); border-radius: 6px; padding: clamp(20px, 3vw, 28px); }
+#root .menestrel-ui .cv-title { font-family: var(--font-title); font-weight: 400; font-size: clamp(22px, calc(3vw / var(--uz, 1)), 28px); color: var(--tinta); margin: 0; letter-spacing: .3px; }
+#root .menestrel-ui .cv-card { position: relative; overflow: hidden; background: var(--mc-veu-card, rgba(var(--couro-rgb),0.50)); border: 1px solid var(--regua-forte); border-radius: 6px; padding: clamp(20px, calc(3vw / var(--uz, 1)), 28px); }
 #root .menestrel-ui .cv-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--grad-dragon); opacity: .6; pointer-events: none; z-index: 1; }
 #root .menestrel-ui .cv-form-title { font-family: var(--font-title); font-weight: 700; font-size: 18px; margin: 0 0 6px; color: var(--tinta); }
 #root .menestrel-ui .cv-sub { font-family: var(--font-body); font-size: var(--fs-md); color: var(--tinta-2); line-height: 1.55; margin: 0 0 16px; }
@@ -1051,7 +1051,7 @@
 #root .menestrel-ui .loja-banner-id { display:flex; align-items:center; gap:14px; min-width:0; }
 #root .menestrel-ui .loja-banner-ic { flex:none; width:46px; height:46px; border-radius: 6px; background: rgba(var(--ouro-rgb),0.10); border:1px solid rgba(var(--ouro-rgb),0.35); display:flex; align-items:center; justify-content:center; color: var(--vivo); font-size:24px; }
 #root .menestrel-ui .loja-banner-eyebrow { font-size: var(--fs-2xs); font-weight:600; color: var(--vivo); }
-#root .menestrel-ui .loja-banner-title { font-family: var(--font-title); font-size:clamp(17px, 2.4vw, 21px); line-height:1.2; color: var(--tinta); }
+#root .menestrel-ui .loja-banner-title { font-family: var(--font-title); font-size:clamp(17px, calc(2.4vw / var(--uz, 1)), 21px); line-height:1.2; color: var(--tinta); }
 #root .menestrel-ui .loja-banner-sub { font-size: var(--fs-xs); color: var(--tinta-2); margin-top:2px; }
 
 /* seletor de PJ (chip + dropdown) */
@@ -1863,7 +1863,7 @@
   font-size: var(--fs-xs); text-transform: uppercase; color: var(--tinta-3);
 }
 #root .menestrel-ui .loja-mesa-title {
-  font-family: var(--font-title); font-size: clamp(17px, 2vw, 22px);
+  font-family: var(--font-title); font-size: clamp(17px, calc(2vw / var(--uz, 1)), 22px);
   line-height: 1.1; color: var(--tinta);
 }
 
@@ -2095,12 +2095,12 @@
 /* Busca + botão + no cabeçalho das 5 listas do catálogo (14/09/2026): a barra
    de filtros e o contador saíram, e a busca subiu para o lado do +. */
 #root .menestrel-ui .best-header-acoes { display:flex; align-items:center; gap: 8px; flex-shrink: 0; }
-#root .menestrel-ui .best-header-acoes .best-search input { width: clamp(160px, 24vw, 280px); }
+#root .menestrel-ui .best-header-acoes .best-search input { width: clamp(160px, calc(24vw / var(--uz, 1)), 280px); }
 @media (max-width: 520px) {
-  #root .menestrel-ui .best-header-acoes .best-search input { width: 44vw; }
+  #root .menestrel-ui .best-header-acoes .best-search input { width: calc(44vw / var(--uz, 1)); }
 }
 #root .menestrel-ui .best-search input {
-  width: min(100%,70vw); height: 32px;
+  width: min(100%,calc(70vw / var(--uz, 1))); height: 32px;
   font-family: var(--font-body); font-size: var(--fs-sm);
   background: rgba(var(--bronze-rgb),0.12); border: none; color: var(--tinta);
   border-radius: 999px; padding: 0 12px;
@@ -2338,14 +2338,14 @@
 /* cabeçalho ornamentado (TÍTULO → Cinzel) */
 #root .menestrel-ui .fp2-top { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 2px 0 14px; }
 #root .menestrel-ui .fp2-tomo-title { font-family: var(--font-title); font-weight: 700; text-transform: uppercase;
-  font-size: clamp(20px,3.4vw,28px); color: var(--gold-bright); text-shadow: 0 1px 0 #000, 0 0 20px rgba(229,201,122,.22); }
+  font-size: clamp(20px,calc(3.4vw / var(--uz, 1)),28px); color: var(--gold-bright); text-shadow: 0 1px 0 #000, 0 0 20px rgba(229,201,122,.22); }
 #root .menestrel-ui .fp2-flourish { flex: 1; max-width: 140px; height: 1px; position: relative; opacity: .75; background: linear-gradient(90deg, transparent, var(--gold)); }
 #root .menestrel-ui .fp2-flourish.left { background: linear-gradient(270deg, transparent, var(--gold)); }
 #root .menestrel-ui .fp2-flourish::after { content: "\2726"; position: absolute; top: -9px; color: var(--gold); font-size: var(--fs-xs); }
 #root .menestrel-ui .fp2-flourish.left::after { left: -2px; } #root .menestrel-ui .fp2-flourish.right::after { right: -2px; }
 
 /* três colunas: Vitalidade+Condições (esq) · Foto+Slots (centro) · Atributos+Combate (dir) */
-#root .menestrel-ui .fp2-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(10px, 2vw, 10px); align-items: stretch; }
+#root .menestrel-ui .fp2-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(10px, calc(2vw / var(--uz, 1)), 10px); align-items: stretch; }
 /* UM TOKEN PARA OS DOIS LADOS (06/10/2026, pedido do usuário: "a coluna de
    informações do personagem na ficha está com o espaçamento à direita menor
    que a coluna de ef, eh à esquerda. Isso vale para a ficha do animal"). O
@@ -2381,7 +2381,7 @@
    (elCond) agora é painel fixo não-último nesta coluna (ver combatPanels no
    JSX) — sem isso, espremeria sob pressão de espaço e cortaria a última
    barra (Reputação/Peso), igual ao bug já corrigido do lado esquerdo. */
-#root .menestrel-ui .fp2-combat-col { display: flex; flex-direction: column; gap: clamp(10px, 1.4vw, 10px); height: 100%; }
+#root .menestrel-ui .fp2-combat-col { display: flex; flex-direction: column; gap: clamp(10px, calc(1.4vw / var(--uz, 1)), 10px); height: 100%; }
 #root .menestrel-ui .fp2-combat-col .fp2-panel { margin: 0; flex-shrink: 0; }
 #root .menestrel-ui .fp2-combat-col .fp2-panel:last-child { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 #root .menestrel-ui .fp2-combat-col .fp2-panel:last-child .fp2-panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -2409,7 +2409,7 @@
 }
 
 /* fileira de equipamento */
-#root .menestrel-ui .fp2-equip-wrap { display: flex; flex-direction: column; gap: clamp(20px,1.6vw,20px); }
+#root .menestrel-ui .fp2-equip-wrap { display: flex; flex-direction: column; gap: clamp(20px,calc(1.6vw / var(--uz, 1)),20px); }
 /* Grid unificado de equipamento: 4 colunas × 5 linhas. Linha 1 e 5 = 4 slots
    cada; colunas 1 e 4 = slots laterais (linhas 2-4); colunas 2-3 = retrato
    (ocupa 2 colunas × 3 linhas). Cada slot é posicionado por classe fp2-pos-*
@@ -2418,7 +2418,7 @@
   display: grid;
   grid-template-columns: repeat(4, 100px);
   grid-template-rows: repeat(5, auto);
-  gap: clamp(10px,1.6vw,10px);
+  gap: clamp(10px,calc(1.6vw / var(--uz, 1)),10px);
   justify-content: center; justify-items: center; align-items: center;
 }
 #root .menestrel-ui .fp2-cell { display: flex; justify-content: center; }
@@ -2447,7 +2447,7 @@
    dentro de recipientes, e dentro dos equipamentos e vestimentas da ficha
    devem ter a distância igual de loja/inventário").
 
-   Era `clamp(8px, 1.6vw, 18px)` — 18px na tela cheia, três vezes o vão da
+   Era `clamp(8px, calc(1.6vw / var(--uz, 1)), 18px)` — 18px na tela cheia, três vezes o vão da
    mochila. As casas daqui não têm legenda por baixo (o nome da peça fica
    DENTRO do quadro, em `.inv-slot-item`), então nada precisa do ar extra: o
    vão pode ser o mesmo `--inv-casa-vao` da grade do baú.
@@ -2743,11 +2743,11 @@
 #root .menestrel-ui .fp2-portrait::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
   background: linear-gradient(180deg, transparent, rgba(8,6,3,0.55) 45%, rgba(8,6,3,0.9)); pointer-events: none; }
 /* monograma decorativo → Cinzel */
-#root .menestrel-ui .fp2-mono { font-family: var(--font-title); font-weight: 700; font-size: clamp(46px,10vw,74px); color: var(--gold-bright); opacity: .92; text-shadow: 0 0 26px rgba(229,201,122,.3); }
+#root .menestrel-ui .fp2-mono { font-family: var(--font-title); font-weight: 700; font-size: clamp(46px,calc(10vw / var(--uz, 1)),74px); color: var(--gold-bright); opacity: .92; text-shadow: 0 0 26px rgba(229,201,122,.3); }
 /* Nome DENTRO da foto, na base, sobre o véu escuro */
 #root .menestrel-ui .fp2-name-block { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; text-align: center; padding: 0 8px; }
 /* nome = título → Cinzel */
-#root .menestrel-ui .fp2-name { font-family: var(--font-title); font-weight: 600; font-size: clamp(18px,2vw,21px); color: var(--bone); text-shadow: 0 1px 8px rgba(0,0,0,0.9); margin: 0; line-height: 1.15; }
+#root .menestrel-ui .fp2-name { font-family: var(--font-title); font-weight: 600; font-size: clamp(18px,calc(2vw / var(--uz, 1)),21px); color: var(--bone); text-shadow: 0 1px 8px rgba(0,0,0,0.9); margin: 0; line-height: 1.15; }
 #root .menestrel-ui .fp2-meta { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--muted-foreground); margin-top: 3px; }
 #root .menestrel-ui .fp2-stage-line { font-family: var(--font-body); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; margin-top: 5px;
   font-size: var(--fs-sm); color: var(--gold); }
@@ -3375,9 +3375,9 @@
 /* Leitura de livro (itens.doc_url): o Google Docs em modo /preview, ocupando
    a janela grande. Sem borda nem moldura clara em volta (pedido do usuário,
    13/09/2026): o documento encosta direto no corpo da janela. */
-#root .menestrel-ui .ms-modal.modal-leitura-doc { max-width: min(960px, calc(100vw - 32px)); width: 100%; }
+#root .menestrel-ui .ms-modal.modal-leitura-doc { max-width: min(960px, calc(calc(100vw / var(--uz, 1)) - 32px)); width: 100%; }
 #root .menestrel-ui .leitura-doc-frame {
-  display: block; width: 100%; height: min(72vh, 900px);
+  display: block; width: 100%; height: min(calc(72vh / var(--uz, 1)), 900px);
   border: none; border-radius: 0; background: transparent; outline: none;
 }
 
@@ -3393,7 +3393,7 @@
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
 }
 #root .menestrel-ui .modal-estudar .estudar-quadro {
-  max-height: min(50vh, 440px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: min(calc(50vh / var(--uz, 1)), 440px); overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
 }
 /* Colunas: nome (com tipo e avisos embaixo) · nível · custo. As duas colunas
@@ -3750,7 +3750,7 @@
 #root .menestrel-ui .fp-corner.br { bottom: 16px; right: 16px; border-left: 0; border-top: 0; }
 #root .menestrel-ui .fp-portrait { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
 #root .menestrel-ui .fp-portrait-mono { font-family: var(--font-title); font-size: 58px; line-height: 1; }
-#root .menestrel-ui .fp-name { font-size: clamp(30px, 4.6vw, 42px); line-height: .92; margin: 0; }
+#root .menestrel-ui .fp-name { font-size: clamp(30px, calc(4.6vw / var(--uz, 1)), 42px); line-height: .92; margin: 0; }
 #root .menestrel-ui .fp-title { font-family: var(--font-body); font-style: italic; font-size: 16px; }
 #root .menestrel-ui .fp-stage { margin-top: 4px; font-family: var(--font-body); font-size: var(--fs-base); }
 #root .menestrel-ui .fp-meta { margin-top: 4px; font-size: var(--fs-base); }
@@ -3796,13 +3796,13 @@
 #root .menestrel-ui .fp-empty { text-align: center; }
 #root .menestrel-ui .fp-controls-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 #root .menestrel-ui .fp-vt.on { background: rgba(150, 0, 0, .18); color: var(--bone); }
-#root .menestrel-ui .fp-page.is-full { position: fixed; inset: 0; margin: 0; max-width: none; min-height: 100dvh; height: 100dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--ink-bg); padding: 16px clamp(14px, 4vw, 40px) 48px; }
+#root .menestrel-ui .fp-page.is-full { position: fixed; inset: 0; margin: 0; max-width: none; min-height: calc(100dvh / var(--uz, 1)); height: calc(100dvh / var(--uz, 1)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--ink-bg); padding: 16px clamp(14px, calc(4vw / var(--uz, 1)), 40px) 48px; }
 #root .menestrel-ui .fp-page.is-full > .ficha-page-header, #root .menestrel-ui .fp-page.is-full > .fp-sheet, #root .menestrel-ui .fp-page.is-full > .fp-invtab { width: 100%; margin-inline: auto; }
 #root .menestrel-ui .fp-page.is-full > .fp-sheet, #root .menestrel-ui .fp-page.is-full > .fp-invtab { overflow: visible; }
 /* Abas inventário/loja/diário em tela cheia: o card preenche 100% da altura disponível da tela (mantendo o respiro/padding atual de 20px). Cresce com o conteúdo, com o scroll na própria página. */
 #root .menestrel-ui .fp-page.is-full.is-inv > .fp-invtab { flex: 1 1 auto; min-height: 0; }
 /* Modo embutido (não-fullscreen) dentro do app shell: o card preenche a altura da viewport menos o respiro de 20px do .mc-main (20px topo + 20px base). Cresce com o conteúdo; o scroll fica no .mc-main. */
-#root .menestrel-ui .fp-page.is-inv:not(.is-full) > .fp-invtab { min-height: calc(80vh - 40px); }
+#root .menestrel-ui .fp-page.is-inv:not(.is-full) > .fp-invtab { min-height: calc(calc(80vh / var(--uz, 1)) - 40px); }
 #root .menestrel-ui .fp-lhead { display: flex; align-items: center; gap: 9px; margin: 16px 0 10px; font-family: var(--font-title); font-weight: 400; font-size: 18px; white-space: nowrap; }
 #root .menestrel-ui .fp-lhead i { font-size: 24px; }
 #root .menestrel-ui .fp-lhead-ln { flex: 1; height: 1px; }
@@ -3851,7 +3851,7 @@
 #root .menestrel-ui .bestiario-wrap::-webkit-scrollbar-track { background: transparent; }
 #root .menestrel-ui .bestiario-wrap::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 6px; }
 #root .menestrel-ui .bestiario { display: flex; flex-direction: column; gap: 18px; }
-#root .menestrel-ui .bestiario-wrap { border-radius: 6px; overflow: auto; max-height: 70vh; position: relative; }
+#root .menestrel-ui .bestiario-wrap { border-radius: 6px; overflow: auto; max-height: calc(70vh / var(--uz, 1)); position: relative; }
 #root .menestrel-ui .bestiario-table { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: var(--fs-sm); color: var(--tinta-2); border: none; background: rgba(var(--bronze-rgb),0.08); }
 #root .menestrel-ui .best-magias-tbl   thead th:nth-child(1) { width: 30%; }
 #root .menestrel-ui .best-itens-tbl .wiz-hab-cost { padding-bottom: 10px; }
@@ -3875,7 +3875,7 @@
 @media (max-width: 880px) {
   #root .menestrel-ui .bestiario-toolbar { flex-wrap: wrap; }
   #root .menestrel-ui .bestiario-search { max-width: none; width: 100%; }
-  #root .menestrel-ui .bestiario-wrap { max-height: 60vh; }
+  #root .menestrel-ui .bestiario-wrap { max-height: calc(60vh / var(--uz, 1)); }
   #root .menestrel-ui .bestiario-table thead th { font-size: var(--fs-sm); padding: 9px 8px; }
   #root .menestrel-ui .bestiario-table tbody td { padding: 8px; font-size: var(--fs-sm); }
   #root .menestrel-ui .bestiario-table tbody td.nome { font-size: var(--fs-sm); }
@@ -4030,7 +4030,7 @@
    Pílula de couro no rodapé, some sozinha (3,2s). */
 #root .menestrel-ui .inv-aviso {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 80;
-  display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(calc(100vw / var(--uz, 1)) - 32px));
   padding: 10px 18px; border-radius: 999px;
   background: rgba(28,19,8,0.97); border: 1px solid rgba(var(--ouro-rgb),0.35);
   box-shadow: 0 10px 30px rgba(0,0,0,0.55);
@@ -4553,7 +4553,7 @@
 #root .menestrel-ui .loja-table th.num { text-align: center; }
 #root .menestrel-ui .loja-table td.num { text-align: center; font-family: var(--font-body); font-size: var(--fs-sm); }
 #root .menestrel-ui .ficha-identidade .val { font-family: var(--font-body); font-size: var(--fs-base); color: var(--parchment); text-align: right; }
-#root .menestrel-ui.ms-modal.loja-mng-v2, #root .menestrel-ui .ms-modal.loja-mng-v2 { max-width: 100%; width: min(1100px, calc(100vw - 32px)); }
+#root .menestrel-ui.ms-modal.loja-mng-v2, #root .menestrel-ui .ms-modal.loja-mng-v2 { max-width: 100%; width: min(1100px, calc(calc(100vw / var(--uz, 1)) - 32px)); }
 #root .menestrel-ui.loja-mng-v2 .loja-mng-grid, #root .menestrel-ui .loja-mng-v2 .loja-mng-grid { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.25fr); gap: 28px; align-items: start; }
 #root .menestrel-ui.loja-mng-v2.ms-modal .ms-body, #root .menestrel-ui .loja-mng-v2.ms-modal .ms-body { padding: 20px 40px; }
 #root .menestrel-ui.loja-mng-v2.ms-modal .ms-header, #root .menestrel-ui .loja-mng-v2.ms-modal .ms-header,
@@ -5458,7 +5458,7 @@
 #root .menestrel-ui.btn.btn-icon.sm svg, .twk-panel.btn.btn-icon.sm svg, #root .menestrel-ui .btn.btn-icon.sm svg, .twk-panel .btn.btn-icon.sm svg { width: 13px; height: 13px; }
 #root .menestrel-ui.hero h1 .accent, .twk-panel.hero h1 .accent, #root .menestrel-ui .hero h1 .accent, .twk-panel .hero h1 .accent { color: var(--gold-bright); font-style: normal; }
 #root .menestrel-ui.modal-backdrop, .twk-panel.modal-backdrop, #root .menestrel-ui .modal-backdrop, .twk-panel .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; animation: fade .2s ease; }
-#root .menestrel-ui.modal, .twk-panel.modal, #root .menestrel-ui .modal, .twk-panel .modal { max-width: 480px; width: 100%; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 30px 30px; position: relative; }
+#root .menestrel-ui.modal, .twk-panel.modal, #root .menestrel-ui .modal, .twk-panel .modal { max-width: 480px; width: 100%; max-height: calc(calc(100vh / var(--uz, 1)) - 48px); max-height: calc(calc(100dvh / var(--uz, 1)) - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 30px 30px; position: relative; }
 #root .menestrel-ui.modal::-webkit-scrollbar, .twk-panel.modal::-webkit-scrollbar, #root .menestrel-ui .modal::-webkit-scrollbar, .twk-panel .modal::-webkit-scrollbar { width: 8px; height: 8px; }
 #root .menestrel-ui.modal::-webkit-scrollbar-track, .twk-panel.modal::-webkit-scrollbar-track, #root .menestrel-ui .modal::-webkit-scrollbar-track, .twk-panel .modal::-webkit-scrollbar-track { background: transparent; }
 #root .menestrel-ui.modal::-webkit-scrollbar-thumb, .twk-panel.modal::-webkit-scrollbar-thumb, #root .menestrel-ui .modal::-webkit-scrollbar-thumb, .twk-panel .modal::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 6px; }
@@ -5471,7 +5471,7 @@
 #root .menestrel-ui[data-mode="modern"] .modal h3, .twk-panel[data-mode="modern"] .modal h3, #root .menestrel-ui [data-mode="modern"] .modal h3, .twk-panel [data-mode="modern"] .modal h3 { font-family: var(--font-body); font-weight: 500; }
 #root .menestrel-ui.modal .subhead, .twk-panel.modal .subhead, #root .menestrel-ui .modal .subhead, .twk-panel .modal .subhead { font-size: var(--fs-sm); color: var(--muted-foreground); font-family: var(--font-body); margin-bottom: 10px; }
 #root .menestrel-ui.err-msg, .twk-panel.err-msg, #root .menestrel-ui .err-msg, .twk-panel .err-msg { font-size: var(--fs-sm); font-family: var(--font-body); }
-#root .menestrel-ui.admin, .twk-panel.admin, #root .menestrel-ui .admin, .twk-panel .admin { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; background: var(--ink-bg); color: var(--parchment); position: relative; z-index: 2; }
+#root .menestrel-ui.admin, .twk-panel.admin, #root .menestrel-ui .admin, .twk-panel .admin { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh / var(--uz, 1)); background: var(--ink-bg); color: var(--parchment); position: relative; z-index: 2; }
 #root .menestrel-ui.admin-brand .name, .twk-panel.admin-brand .name, #root .menestrel-ui .admin-brand .name, .twk-panel .admin-brand .name { font-family: var(--font-title); font-size: 24px; color: var(--parchment); }
 #root .menestrel-ui[data-mode="modern"] .admin-brand .name, .twk-panel[data-mode="modern"] .admin-brand .name, #root .menestrel-ui [data-mode="modern"] .admin-brand .name, .twk-panel [data-mode="modern"] .admin-brand .name { font-family: var(--font-title); font-weight: 600; }
 #root .menestrel-ui.admin-brand .sub, .twk-panel.admin-brand .sub, #root .menestrel-ui .admin-brand .sub, .twk-panel .admin-brand .sub { font-family: var(--font-body); font-size: var(--fs-base); text-transform: uppercase; color: var(--parchment-dim); margin-top: 4px; }
@@ -5490,7 +5490,7 @@
 #root .menestrel-ui.admin-error .err-msg, .twk-panel.admin-error .err-msg, #root .menestrel-ui .admin-error .err-msg, .twk-panel .admin-error .err-msg { padding: 15px 15px; border: 1px solid #5a1818; color: #DA7C7C; font-family: var(--font-body); font-size: var(--fs-sm); }
 #root .menestrel-ui.admin-error-hint, .twk-panel.admin-error-hint, #root .menestrel-ui .admin-error-hint, .twk-panel .admin-error-hint { margin-top: 14px; font-size: var(--fs-base); line-height: 1.5; }
 #root .menestrel-ui.modal.modal-lg, .twk-panel.modal.modal-lg, #root .menestrel-ui .modal.modal-lg, .twk-panel .modal.modal-lg { max-width: 100%; max-height: 100%; }
-#root .menestrel-ui.modal.modal-wizard, .twk-panel.modal.modal-wizard, #root .menestrel-ui .modal.modal-wizard, .twk-panel .modal.modal-wizard { display: flex; flex-direction: column; padding: 0; overflow: hidden; width: min(550px, calc(100vw - 32px)); max-width: 550px; max-height: 100%; }
+#root .menestrel-ui.modal.modal-wizard, .twk-panel.modal.modal-wizard, #root .menestrel-ui .modal.modal-wizard, .twk-panel .modal.modal-wizard { display: flex; flex-direction: column; padding: 0; overflow: hidden; width: min(550px, calc(calc(100vw / var(--uz, 1)) - 32px)); max-width: 550px; max-height: 100%; }
 #root .menestrel-ui.modal.modal-wizard .modal-close, .twk-panel.modal.modal-wizard .modal-close, #root .menestrel-ui .modal.modal-wizard .modal-close, .twk-panel .modal.modal-wizard .modal-close { z-index: 5; }
 #root .menestrel-ui.mag-tipo-filter button.active, .twk-panel.mag-tipo-filter button.active, #root .menestrel-ui .mag-tipo-filter button.active, .twk-panel .mag-tipo-filter button.active { background: var(--gold); color: var(--bone); }
 #root .menestrel-ui.admin-brand .name, .twk-panel.admin-brand .name, #root .menestrel-ui .admin-brand .name, .twk-panel .admin-brand .name { font-size: 24px; }
@@ -5673,8 +5673,8 @@
 /* ---- AdminConsole ---- */
 /* .mc-root é co-classe do wrapper .menestrel-ui — sem espaço no seletor */
 #root .menestrel-ui.mc-root {
-  /* 100dvh: no celular o 100vh conta a barra do navegador e escondia o pé. */
-  display: flex; height: 100vh; height: 100dvh; width: 100%; position: relative; overflow: hidden;
+  /* calc(100dvh / var(--uz, 1)): no celular o calc(100vh / var(--uz, 1)) conta a barra do navegador e escondia o pé. */
+  display: flex; height: calc(100vh / var(--uz, 1)); height: calc(100dvh / var(--uz, 1)); width: 100%; position: relative; overflow: hidden;
   background: var(--p-pagina, #19110C);
   color: var(--tinta); font-family: var(--font-body);
 
@@ -6159,10 +6159,10 @@ body:has(.batalha-tabuleiro-wrap) #root .menestrel-ui .mc-topo { display: none; 
   /* No PÉ da tela, centrado, em todas as telas (08/11/2026, usuário:
      "centralizada, mas abaixo na tela. Para não ficar na frente do que os
      personagens estejam fazendo"). Antes ficava no meio (27/09/2026). */
-  position: absolute; bottom: 32px; left: calc(var(--cm-sidebar, 0px) + (100vw - var(--cm-sidebar, 0px)) / 2);
+  position: absolute; bottom: 32px; left: calc(var(--cm-sidebar, 0px) + (calc(100vw / var(--uz, 1)) - var(--cm-sidebar, 0px)) / 2);
   /* Mais larga (09/11/2026, usuário: "Aumente a largura da barra de
      notificação"): 460 → 640px, uma linha de leitura confortável. */
-  width: min(640px, calc(100vw - var(--cm-sidebar, 0px) - 32px));
+  width: min(640px, calc(calc(100vw / var(--uz, 1)) - var(--cm-sidebar, 0px) - 32px));
   transform: translate(-50%, 0); pointer-events: none;
   /* AS 3 ÚLTIMAS EMPILHADAS (09/11/2026, usuário: "mostre no máximo as 3
      últimas mensagens antes de sumir"). A pilha cresce para CIMA a partir do
@@ -6629,8 +6629,8 @@ body:has(.batalha-tabuleiro-wrap) #root .menestrel-ui .mc-topo { display: none; 
 .menestrel-ui.cdj-root .cdj-local-wrap .cdj-bar.is-open { color: var(--vivo); background: linear-gradient(rgba(var(--ouro-rgb),0.12), rgba(var(--ouro-rgb),0.12)), var(--mc-veu-card, rgba(var(--chao-rgb),0.52)); }
 .menestrel-ui.cdj-root .cdj-local-lista {
   position: absolute; top: calc(100% + 6px); left: 0;
-  min-width: 100%; width: max-content; max-width: min(360px, 90vw);
-  max-height: min(360px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+  min-width: 100%; width: max-content; max-width: min(360px, calc(90vw / var(--uz, 1)));
+  max-height: min(360px, calc(60vh / var(--uz, 1))); overflow-y: auto; overscroll-behavior: contain;
   background: rgba(var(--couro-rgb),0.98); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border: none; border-radius: 6px;
   padding: 4px; margin: 0; list-style: none;
@@ -6684,7 +6684,7 @@ body:has(.batalha-tabuleiro-wrap) #root .menestrel-ui .mc-topo { display: none; 
   border: 1px solid rgba(var(--ouro-rgb),0.22);
   border-radius: 16px;
   width: 100%; max-width: 600px;
-  max-height: 90vh;
+  max-height: calc(90vh / var(--uz, 1));
   display: flex; flex-direction: column;
   overflow: hidden;
   box-shadow: 0 24px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(var(--ouro-rgb),0.12);
@@ -7004,8 +7004,8 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 .menestrel-ui.at-root .at-panel {
   position: absolute; top: calc(var(--at-topo) + var(--at-i, 0) * var(--at-passo)); right: 76px;
   z-index: 54; pointer-events: auto;
-  width: 280px; max-width: calc(100vw - 92px);
-  max-height: calc(100vh - var(--at-topo) - var(--at-i, 0) * var(--at-passo) - 16px);
+  width: 280px; max-width: calc(calc(100vw / var(--uz, 1)) - 92px);
+  max-height: calc(calc(100vh / var(--uz, 1)) - var(--at-topo) - var(--at-i, 0) * var(--at-passo) - 16px);
   min-height: 160px;
   display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
   background: rgba(var(--chao-rgb),0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -7079,7 +7079,7 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 @media (max-width: 640px) {
   .menestrel-ui.at-root { --at-topo: 124px; --at-passo: 56px; }
   .menestrel-ui.at-root .at-fab { right: 12px; width: 46px; height: 46px; font-size: 19px; }
-  .menestrel-ui.at-root .at-panel { right: 66px; max-width: calc(100vw - 82px); }
+  .menestrel-ui.at-root .at-panel { right: 66px; max-width: calc(calc(100vw / var(--uz, 1)) - 82px); }
 }
 
 /* ---- AmigosFab — pacto de amizade e cards dos amigos (11-ficha/amigos-fab.jsx) ----
@@ -7138,8 +7138,8 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 .menestrel-ui.amg-root .amg-panel {
   position: absolute; top: var(--amg-topo); left: calc(var(--amg-esq) + var(--amg-tam) + 8px);
   z-index: 54; pointer-events: auto;
-  width: 320px; max-width: calc(100vw - var(--amg-esq) - var(--amg-tam) - 24px);
-  max-height: calc(100vh - var(--amg-topo) - 16px);
+  width: 320px; max-width: calc(calc(100vw / var(--uz, 1)) - var(--amg-esq) - var(--amg-tam) - 24px);
+  max-height: calc(calc(100vh / var(--uz, 1)) - var(--amg-topo) - 16px);
   display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
   background: rgba(var(--chao-rgb),0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--regua-forte); border-radius: 12px;
@@ -8616,18 +8616,18 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .dado-overlay-backdrop {
   position: fixed; inset: 0; z-index: 9700;
   display: grid; place-items: center;
-  padding: clamp(16px, 4vw, 40px);
+  padding: clamp(16px, calc(4vw / var(--uz, 1)), 40px);
   background: rgba(var(--chao-rgb),0.66);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 #root .menestrel-ui .dado-overlay-inner {
   display: flex; flex-direction: column; align-items: center;
-  gap: clamp(14px, 3vh, 26px); text-align: center;
-  max-width: min(92vw, 460px); width: 100%;
+  gap: clamp(14px, calc(3vh / var(--uz, 1)), 26px); text-align: center;
+  max-width: min(calc(92vw / var(--uz, 1)), 460px); width: 100%;
 }
 #root .menestrel-ui .dado-overlay-head {
   font-family: var(--font-body); font-weight: 700;
-  font-size: clamp(18px, 4.5vw, 24px); color: var(--foreground, var(--tinta));
+  font-size: clamp(18px, calc(4.5vw / var(--uz, 1)), 24px); color: var(--foreground, var(--tinta));
   letter-spacing: .01em; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; /* número: algarismo tabular, não Cinzel (22/10/2026) */
 }
 #root .menestrel-ui .dado-overlay-sub {
@@ -8643,7 +8643,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
   opacity: 1; transform: translateY(0); pointer-events: auto;
 }
 #root .menestrel-ui .dado-overlay-result-card {
-  display: inline-block; min-width: min(82vw, 280px);
+  display: inline-block; min-width: min(calc(82vw / var(--uz, 1)), 280px);
 }
 /* Sem cartão (17/11/2026, usuário: "Onde está escrito 'muito difícil' e '100%
    de dano' eu quero sem fundo, igual está em 'Espada Longa > Orc'"): o
@@ -8656,7 +8656,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .dado-overlay-inner.is-rolando > :not(.dado-overlay-dado) { opacity: 0; visibility: hidden; transition: none; }
 #root .menestrel-ui .dado-overlay-result-nome {
   font-family: var(--font-body); font-weight: 700;
-  font-size: clamp(20px, 5.5vw, 30px); line-height: 1.1;
+  font-size: clamp(20px, calc(5.5vw / var(--uz, 1)), 30px); line-height: 1.1;
   /* cor vem via style inline (dinâmica: cor do resultado) */; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; /* número: algarismo tabular, não Cinzel (22/10/2026) */
 }
 #root .menestrel-ui .dado-overlay-result-detalhe {
@@ -8668,11 +8668,11 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 }
 #root .menestrel-ui .dado-overlay-resist-nome {
   font-family: var(--font-body); font-weight: 700;
-  font-size: clamp(20px, 5.5vw, 28px); line-height: 1.1;
+  font-size: clamp(20px, calc(5.5vw / var(--uz, 1)), 28px); line-height: 1.1;
   /* cor vem via style inline (dinâmica: sucesso/empate/fracasso) */; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; /* número: algarismo tabular, não Cinzel (22/10/2026) */
 }
 #root .menestrel-ui .dado-overlay-btns {
-  display: flex; gap: clamp(8px, 2vw, 12px); flex-wrap: wrap; justify-content: center;
+  display: flex; gap: clamp(8px, calc(2vw / var(--uz, 1)), 12px); flex-wrap: wrap; justify-content: center;
 }
 
 /* DADO REAL (17/11/2026, DadosReaisCtx em batalha.jsx): o número que caiu na
@@ -9453,7 +9453,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .batalha-vb-ajuste-label{letter-spacing:.05em;text-transform:uppercase;color: var(--muted-foreground);margin-right:2px;font-size: var(--fs-2xs);font-weight:600}
 #root .menestrel-ui .batalha-vb-ajuste-input{text-align:center;background: var(--input,#ffffff0f);border:1px solid var(--border,#ffffff1f);width:3.5rem;color: var(--foreground);border-radius:.375rem;padding:.25rem .375rem;font-family:inherit;font-size: var(--fs-md)}
 #root .menestrel-ui .batalha-tabuleiro-wrap{flex-direction:column;flex:1 1 auto;min-height:0;display:flex}
-/* `flex:1 1 auto` + `min-height:0` no lugar do `max-height:calc(100vh - 160px)`:
+/* `flex:1 1 auto` + `min-height:0` no lugar do `max-height:calc(calc(100vh / var(--uz, 1)) - 160px)`:
    aquele 160 era um chute sobre a altura do header e sobrava uma faixa morta
    embaixo do grid quando a janela era alta, ou cortava quando era baixa. Agora
    o scroll simplesmente ocupa o que sobra do corpo da página. O margin-bottom
@@ -9632,7 +9632,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
      simples cresce; o painel de ação continua nos 600 da regra :has(.atacar).
      Nome muito mais longo que "Lysandra Vel' Thalas" ainda quebra, e é de
      propósito: o flex-wrap do head é a saída, melhor que cortar o nome. */
-  width: min(480px, calc(100vw - 24px));
+  width: min(480px, calc(calc(100vw / var(--uz, 1)) - 24px));
   overflow: auto; overscroll-behavior: contain;
   background: var(--ink-bg-2); border: 1px solid var(--gold);
   border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6);
@@ -9656,7 +9656,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
    porque `:has(.atacar)` é inócuo sem .atacar dentro, e porque a MEDIDA que
    elas descobriram — 600px de largura e 20px de padding lateral — é a mesma
    que o modal herdou; apagá-las apagaria a explicação de onde ela vem. */
-#root .menestrel-ui .batalha-token-menu:has(.atacar) { width: min(600px, calc(100vw - 24px)); }
+#root .menestrel-ui .batalha-token-menu:has(.atacar) { width: min(600px, calc(calc(100vw / var(--uz, 1)) - 24px)); }
 /* O padding lateral tem que continuar 20px: .acao-tabs e .atacar-footer
    sangram a borda com `margin: 0 -20px`, e qualquer valor menor aqui faz o
    conteúdo estourar a caixa e nascer uma barra de rolagem horizontal. Só o
@@ -9684,7 +9684,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
    FUNDO TRANSPARENTE no .atacar. Ele carrega `background: var(--ink-bg-2)`
    de quando era ele o painel; dentro do modal isso desenha uma segunda caixa
    por cima do fundo do .ms-modal. */
-#root .menestrel-ui .ms-modal.acao-modal { width: min(600px, calc(100vw - 32px)); }
+#root .menestrel-ui .ms-modal.acao-modal { width: min(600px, calc(calc(100vw / var(--uz, 1)) - 32px)); }
 #root .menestrel-ui .ms-modal.acao-modal .ms-body { padding: 0; }
 #root .menestrel-ui .ms-modal.acao-modal .atacar {
   padding: 12px 20px 16px; background: transparent;
@@ -10160,7 +10160,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .mn-carregando {
   flex: 1 1 auto; align-self: stretch;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 16px; min-height: max(360px, min(70vh, 620px)); padding: 40px 20px; box-sizing: border-box;
+  gap: 16px; min-height: max(360px, min(calc(70vh / var(--uz, 1)), 620px)); padding: 40px 20px; box-sizing: border-box;
   animation: mn-carregando-entra .5s ease-out .18s both;
 }
 #root .menestrel-ui .mn-carregando--compacto { min-height: 220px; padding: 24px 16px; gap: 10px; }
@@ -10660,7 +10660,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
   font-variant-numeric: tabular-nums;
 }
 #root .menestrel-ui .convocacao-soma b { color: var(--tinta); font-weight: 600; margin-left: 6px; }
-#root .menestrel-ui .convocacao-modal .saque-lista { max-height: min(52vh, 420px); overflow-y: auto; padding-right: 4px; }
+#root .menestrel-ui .convocacao-modal .saque-lista { max-height: min(calc(52vh / var(--uz, 1)), 420px); overflow-y: auto; padding-right: 4px; }
 
 /* Patente da criatura pelo estágio, ao lado do nome na tabela (25/09/2026). */
 #root .menestrel-ui .best-patente { color: var(--gold, var(--vivo)); font-size: 16px; margin-right: 6px; vertical-align: -2px; }
@@ -11934,7 +11934,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 /* CELULAR E TABLET EM PÉ: o menu vira folha, a barra inferior aparece. */
 @media (max-width: 768px) {
   #root .menestrel-ui .mc-sidebar {
-    position: fixed; top: 0; bottom: 0; left: 0; z-index: 95; width: min(320px, 86vw); flex-basis: auto;
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 95; width: min(320px, calc(86vw / var(--uz, 1))); flex-basis: auto;
     transform: translateX(-102%); transition: transform .24s cubic-bezier(.16,1,.3,1);
     background: var(--chao-celula-opaco); box-shadow: 12px 0 40px rgba(0,0,0,0.5);
   }
@@ -11979,7 +11979,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
    degradê. No celular a cena sobe e o painel vem embaixo.
    ══════════════════════════════════════════════════════════════════════════ */
 #root .entrada {
-  min-height: 100vh; min-height: 100dvh; width: 100%;
+  min-height: calc(100vh / var(--uz, 1)); min-height: calc(100dvh / var(--uz, 1)); width: 100%;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 36%);
   background: var(--background); color: var(--tinta);
   font-family: var(--font-body);
@@ -11989,7 +11989,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .entrada-cena {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
-  padding: clamp(28px, 4vw, 56px);
+  padding: clamp(28px, calc(4vw / var(--uz, 1)), 56px);
 }
 /* Véu: escurece o pé da cena, onde mora a frase, sem apagar o shader. */
 #root .entrada-cena::after {
@@ -12010,7 +12010,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
   /* 26ch (17/11/2026): o lema novo cabe em duas linhas, não em quatro. */
   margin: 0; max-width: 26ch;
   font-family: var(--font-title); font-weight: 600;
-  font-size: clamp(30px, 3.4vw, 52px); line-height: 1.14; letter-spacing: 0;
+  font-size: clamp(30px, calc(3.4vw / var(--uz, 1)), 52px); line-height: 1.14; letter-spacing: 0;
   color: var(--tinta); text-wrap: balance;
   text-shadow: 0 2px 18px rgba(0,0,0,0.55);
 }
@@ -12020,7 +12020,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 
 #root .entrada-painel {
   display: flex; flex-direction: column; gap: 32px;
-  padding: clamp(28px, 4vw, 56px) clamp(24px, 3.5vw, 52px);
+  padding: clamp(28px, calc(4vw / var(--uz, 1)), 56px) clamp(24px, calc(3.5vw / var(--uz, 1)), 52px);
   background: var(--chao-celula-opaco); border-left: 1px solid var(--regua-forte);
   box-shadow: -24px 0 60px -20px rgba(0,0,0,0.6);
   position: relative; z-index: 3;
@@ -12098,7 +12098,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 
 @media (max-width: 860px) {
   #root .entrada { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  #root .entrada-cena { min-height: 42vh; gap: 32px; padding: 24px 20px 28px; }
+  #root .entrada-cena { min-height: calc(42vh / var(--uz, 1)); gap: 32px; padding: 24px 20px 28px; }
   #root .entrada-marca { font-size: 24px; gap: 12px; }
   #root .entrada-marca .mn-selo { width: 48px; height: 48px; }
   #root .entrada-painel {
@@ -12118,7 +12118,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
    caminho para frente, então a ação é a primária e está à vista. */
 #root .menestrel-ui .hist-primeira {
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  max-width: 520px; margin: clamp(32px, 9vh, 96px) auto 0; padding: 0 8px;
+  max-width: 520px; margin: clamp(32px, calc(9vh / var(--uz, 1)), 96px) auto 0; padding: 0 8px;
 }
 #root .menestrel-ui .hist-primeira .mn-selo { filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5)); }
 #root .menestrel-ui .hist-primeira-titulo {
@@ -12179,7 +12179,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 
 /* ── O quadro ── */
 #root .menestrel-ui .cal-pop {
-  position: fixed; z-index: 10000; width: 328px; max-width: calc(100vw - 16px);
+  position: fixed; z-index: 10000; width: 328px; max-width: calc(calc(100vw / var(--uz, 1)) - 16px);
   padding: 12px; border-radius: 12px;
   background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte);
   box-shadow: 0 18px 44px -12px rgba(0,0,0,0.85), 0 2px 6px rgba(0,0,0,0.4);
@@ -12302,12 +12302,12 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 
 #root .menestrel-ui.busca-livro-veu, #root .menestrel-ui .busca-livro-veu {
   position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: flex-start;
-  padding: min(14vh, 120px) 16px 16px;
+  padding: min(calc(14vh / var(--uz, 1)), 120px) 16px 16px;
   background: rgba(14,10,5,0.66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
   animation: ms-fade .14s ease both;
 }
 #root .menestrel-ui .busca-livro {
-  width: min(620px, 100%); max-height: min(560px, calc(100dvh - 32px - min(14vh, 120px)));
+  width: min(620px, 100%); max-height: min(560px, calc(calc(100dvh / var(--uz, 1)) - 32px - min(calc(14vh / var(--uz, 1)), 120px)));
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 14px;
   box-shadow: 0 30px 70px -20px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,0.4);
@@ -12513,7 +12513,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
   position: sticky; top: 64px; align-self: start; min-height: 320px;
   /* O teto vem medido (--bau-painel-h, posto por useGridDimensions): é a
      altura da grade. O calc() fica de rede para quem monta fora do baú. */
-  max-height: var(--bau-painel-h, calc(100vh - 150px)); display: flex; flex-direction: column;
+  max-height: var(--bau-painel-h, calc(calc(100vh / var(--uz, 1)) - 150px)); display: flex; flex-direction: column;
   border-left: 1px solid var(--regua-forte);
 }
 #root .menestrel-ui .bau-painel-vazio {
@@ -13225,7 +13225,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
      a Ficha foi aberta neste tamanho de janela; até lá, a janela menos os
      respiros de cima (20px) e de baixo (14px) — sem altura nenhuma, a grade
      não teria o que dividir. */
-  #root .menestrel-ui .mc-content > .pjs.diario-pagina { min-height: var(--pg-altura, calc(100dvh - 34px)); }
+  #root .menestrel-ui .mc-content > .pjs.diario-pagina { min-height: var(--pg-altura, calc(calc(100dvh / var(--uz, 1)) - 34px)); }
   #root .menestrel-ui .mc-content > .pjs.diario-pagina > .pjs-grid.diario-cartoes {
     flex: 1 1 0; min-height: 0;
     grid-template-rows: repeat(6, minmax(72px, 1fr)); grid-auto-rows: minmax(72px, 1fr);
@@ -14569,7 +14569,7 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .livro-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; padding: 20px; align-items: start; }
 @media (max-width: 1180px) { #root .menestrel-ui .livro-corpo { grid-template-columns: minmax(0, 1fr); } #root .menestrel-ui .livro-painel:empty { display: none; } }
 #root .menestrel-ui .livro-lista { min-width: 0; }
-#root .menestrel-ui .livro-painel { position: sticky; top: 0; min-height: 420px; max-height: calc(100vh - 200px); overflow: auto; }
+#root .menestrel-ui .livro-painel { position: sticky; top: 0; min-height: 420px; max-height: calc(calc(100vh / var(--uz, 1)) - 200px); overflow: auto; }
 #root .menestrel-ui .livro-painel:empty::before {
   content: "Escolha uma entrada para ver a ficha aqui."; display: block; margin: 140px auto 0; max-width: 26ch; text-align: center;
   color: var(--tinta-3); font-size: var(--fs-sm); line-height: 1.55;
@@ -15438,9 +15438,9 @@ body { background-color: var(--p-pagina); }
   position: sticky; top: 12px; align-self: start;
   /* O teto vem MEDIDO (--bau-painel-h, posto por useGridDimensions): é a
      altura da grade, que já foi calculada para caber na tela. O calc() de
-     100vh fica só como rede para quem monta fora do baú — ele não sabe onde
+     calc(100vh / var(--uz, 1)) fica só como rede para quem monta fora do baú — ele não sabe onde
      o card começa, e era por isso que a página rolava em vez do card. */
-  max-height: var(--bau-painel-h, calc(100vh - 132px));
+  max-height: var(--bau-painel-h, calc(calc(100vh / var(--uz, 1)) - 132px));
 }
 
 /* ── Ajuste fino do boneco (26/10/2026, pedido do usuário) ─────────────────
@@ -15513,7 +15513,7 @@ body { background-color: var(--p-pagina); }
    número que vai bem e no chip escolhido; brasa só no que trava (derrota,
    coluna presa em −7, Falha Crítica alta). */
 #root .menestrel-ui.ms-modal.modal-testes-combate, #root .menestrel-ui .ms-modal.modal-testes-combate {
-  width: min(1180px, calc(100vw - 32px));
+  width: min(1180px, calc(calc(100vw / var(--uz, 1)) - 32px));
 }
 #root .menestrel-ui .tc { display: flex; flex-direction: column; gap: 28px; }
 #root .menestrel-ui .tc-intro {
@@ -15571,7 +15571,7 @@ body { background-color: var(--p-pagina); }
    a tipografia some. Estrutura é régua (mn-quadro-cabeca), nunca cartão dentro
    de cartão; ouro só no chip escolhido; brasa só no que falta pintar. */
 #root .menestrel-ui.ms-modal.modal-imagens, #root .menestrel-ui .ms-modal.modal-imagens {
-  width: min(1180px, calc(100vw - 32px));
+  width: min(1180px, calc(calc(100vw / var(--uz, 1)) - 32px));
 }
 #root .menestrel-ui .gi { display: flex; flex-direction: column; gap: 26px; }
 #root .menestrel-ui .gi-intro {
@@ -15829,7 +15829,7 @@ body { background-color: var(--p-pagina); }
 }
 #root .menestrel-ui .modal-atalho .at-lista {
   display: flex; flex-direction: column; gap: 2px;
-  max-height: min(52vh, 420px); overflow-y: auto; scrollbar-gutter: stable;
+  max-height: min(calc(52vh / var(--uz, 1)), 420px); overflow-y: auto; scrollbar-gutter: stable;
 }
 /* ── A LINHA DE LISTA VALE EM QUALQUER JANELA (28/10/2026) ────────────────
    "Ao mostrar o item do inventário que poderia ser equipado, o item vem sem
@@ -15915,7 +15915,7 @@ body { background-color: var(--p-pagina); }
    Atividades, Habilidades, Magias e Itens. */
 #root .menestrel-ui .modal-atalho .amg-lista {
   display: flex; flex-direction: column; gap: 2px;
-  max-height: min(52vh, 420px); overflow-y: auto; scrollbar-gutter: stable;
+  max-height: min(calc(52vh / var(--uz, 1)), 420px); overflow-y: auto; scrollbar-gutter: stable;
 }
 #root .menestrel-ui .modal-atalho .amg-linha {
   display: flex; align-items: center; gap: 10px; min-height: 40px;
@@ -15984,7 +15984,7 @@ body { background-color: var(--p-pagina); }
 }
 @media (min-width: 1600px) {
   #root .menestrel-ui .pjs-grid.cena-grade > .pj-card-wrap:only-child { width: calc((100% - 28px) / 3); }
-  #root .menestrel-ui .mc-content > .hist > .pjs.cena-cartoes { min-height: var(--pg-altura, calc(100dvh - 34px)); }
+  #root .menestrel-ui .mc-content > .hist > .pjs.cena-cartoes { min-height: var(--pg-altura, calc(calc(100dvh / var(--uz, 1)) - 34px)); }
   #root .menestrel-ui .mc-content > .hist > .pjs.cena-cartoes > .pjs-grid.cena-grade {
     flex: 1 1 0; min-height: 0;
     grid-template-rows: repeat(6, minmax(72px, 1fr)); grid-auto-rows: minmax(72px, 1fr);
@@ -16883,7 +16883,7 @@ body:not(:has(.cdj-root:not(.cdj-root--rodape))) #root .menestrel-ui .mc-acoes-f
    chão de ouro, nome e ícone em ouro — um sinal só. */
 #root .menestrel-ui .dar-item-lista {
   list-style: none; margin: 0 -4px; padding: 0 4px;
-  max-height: min(46dvh, 440px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: min(calc(46dvh / var(--uz, 1)), 440px); overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column;
 }
 #root .menestrel-ui .dar-item-lista > li + li { border-top: 1px solid var(--regua); }
@@ -17856,7 +17856,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
 #root .menestrel-ui .pjs-grid.batalha-grade > .pj-card-wrap:only-child { grid-column: auto; justify-self: stretch; width: auto; }
 @media (min-width: 1600px) {
   #root .menestrel-ui .pjs-grid.batalha-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #root .menestrel-ui .mc-content .pjs.batalha-cartoes-pagina { min-height: var(--pg-altura, calc(100dvh - 34px)); }
+  #root .menestrel-ui .mc-content .pjs.batalha-cartoes-pagina { min-height: var(--pg-altura, calc(calc(100dvh / var(--uz, 1)) - 34px)); }
   #root .menestrel-ui .mc-content .pjs.batalha-cartoes-pagina > .pjs-grid.batalha-grade {
     flex: 1 1 0; min-height: 0;
     grid-template-rows: repeat(5, minmax(72px, 1fr)); grid-auto-rows: minmax(72px, 1fr);
@@ -18130,7 +18130,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
   #root .menestrel-ui .nova-batalha-modal .ms-footer { align-items: stretch; }
 }
 /* A janela tem altura fixa: trocar de página não move o menu do rodapé. */
-#root .menestrel-ui .ms-modal.nova-batalha-modal { height: min(680px, calc(100dvh - 48px)); }
+#root .menestrel-ui .ms-modal.nova-batalha-modal { height: min(680px, calc(calc(100dvh / var(--uz, 1)) - 48px)); }
 #root .menestrel-ui .ms-modal.nova-batalha-modal .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
 /* ══ JANELA DE CRIAR: SELETORES NO TOPO, PAGINAÇÃO NO RODAPÉ (07/11/2026) ════
@@ -18413,7 +18413,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
         dos campos; o resultado vira um selo grande na cor da qualidade.
 
    Ouro só no que age (o dado, o confirmar); brasa só no que bloqueia. */
-#root .menestrel-ui .ms-modal.acao-modal { width: min(640px, calc(100vw - 32px)); }
+#root .menestrel-ui .ms-modal.acao-modal { width: min(640px, calc(calc(100vw / var(--uz, 1)) - 32px)); }
 #root .menestrel-ui .ms-modal.acao-modal .atacar { padding: 18px 22px 20px; gap: 16px; }
 
 /* 1. o passe */
@@ -18843,7 +18843,7 @@ html[data-mesa-auto] .dado-overlay-backdrop {
    quadro de linhas — nome, de onde vem, nível — e o texto embaixo, na largura
    da janela. Nada para clicar além de fechar. */
 #root .menestrel-ui .batalha-mesa-painel .batalha-card-botoes.batalha-consulta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#root .menestrel-ui .consulta-lista { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+#root .menestrel-ui .consulta-lista { list-style: none; margin: 0; padding: 0; max-height: calc(60vh / var(--uz, 1)); overflow-y: auto; }
 #root .menestrel-ui .consulta-linha { padding: 12px 4px; border-top: 1px solid var(--regua-forte); }
 #root .menestrel-ui .consulta-linha:first-child { border-top: 0; }
 #root .menestrel-ui .consulta-cab { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
@@ -18910,8 +18910,8 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa):has(.batalha-aviso-vez) .menes
    tem a largura toda. */
 html:has(.fp-card.batalha-mng-page .batalha-mesa) .menestrel-ui.cm-root .cm-cards {
   --cm-campo-esq: 10px; --cm-campo-dir: 314px;
-  width: calc(100vw - var(--cm-campo-esq) - var(--cm-campo-dir));
-  left: calc(var(--cm-campo-esq) + (100vw - var(--cm-campo-esq) - var(--cm-campo-dir)) / 2);
+  width: calc(calc(100vw / var(--uz, 1)) - var(--cm-campo-esq) - var(--cm-campo-dir));
+  left: calc(var(--cm-campo-esq) + (calc(100vw / var(--uz, 1)) - var(--cm-campo-esq) - var(--cm-campo-dir)) / 2);
 }
 html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-ui.cm-root .cm-cards { --cm-campo-esq: 274px; }
 @media (max-width: 1100px) {
@@ -18966,7 +18966,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .grp-epigrafe-arte img {
   /* A largura inteira da coluna; a pintura em pé não passa da janela — o
      excesso de cima e de baixo é recortado (cover), sem rolagem. */
-  display: block; width: 100%; height: auto; max-height: calc(100dvh - 300px); object-fit: cover; object-position: center 20%;
+  display: block; width: 100%; height: auto; max-height: calc(calc(100dvh / var(--uz, 1)) - 300px); object-fit: cover; object-position: center 20%;
   border-radius: 10px; border: 1px solid var(--regua-forte);
 }
 #root .menestrel-ui .grp-epigrafe-texto .diario-det-desc + .diario-det-desc { margin-top: 10px; }
@@ -19260,7 +19260,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
    A Ficha do Jogador sem personagem: o cartão da página inteiro vira o
    convite (08-personagens, `primeiroPj`). Mesmo desenho do convite da
    primeira mesa (.hist-primeira), centrado na altura do cartão. */
-#root .menestrel-ui .mc-content > .pjs.pjs-primeiro { justify-content: center; background: var(--pg-fundo); min-height: var(--pg-altura, calc(100dvh - 40px)); }
+#root .menestrel-ui .mc-content > .pjs.pjs-primeiro { justify-content: center; background: var(--pg-fundo); min-height: var(--pg-altura, calc(calc(100dvh / var(--uz, 1)) - 40px)); }
 #root .menestrel-ui .pjs-primeiro > .pjs-primeiro-convite { margin: 0 auto; padding: 48px 8px; }
 
 /* ══ A JANELA DA AMBIENTAÇÃO, MAIS LARGA (15/11/2026) ═════════════════════════
@@ -20150,7 +20150,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
    Só o aro de fora da janela continua, na régua padrão. A janela abre dentro
    do #root (CalendarioFantasyModal), onde mora o CSS da lâmina. */
 #root .cal-overlay .menestrel-ui .cal-modal {
-  width: min(880px, calc(100vw - 32px)); max-width: none;
+  width: min(880px, calc(calc(100vw / var(--uz, 1)) - 32px)); max-width: none;
   background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 18px;
   box-shadow: 0 30px 80px -24px rgba(0,0,0,.9);
 }
@@ -20425,7 +20425,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .form-aba-painel.fora-da-aba { display: none; }
 /* Com abas, a janela não pula de altura a cada troca: guarda uma altura
    mínima (a maior parte das abas cabe nela; as longas rolam). */
-#root .menestrel-ui .ms-modal:has(.ms-body .form-abas) { min-height: min(620px, calc(100dvh - 80px)); }
+#root .menestrel-ui .ms-modal:has(.ms-body .form-abas) { min-height: min(620px, calc(calc(100dvh / var(--uz, 1)) - 80px)); }
 
 /* AS PÁGINAS DA JANELA DE LEITURA (17/11/2026, usePaginasDoCorpo em
    09-bestiario/bestiario.jsx). O que pagina corre em colunas da largura dele
@@ -20507,7 +20507,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
    celular a foto sobe e as informações descem. */
 #root .menestrel-ui .pjs-pagina { display: flex; flex-direction: column; }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-card {
-  padding: 0; gap: 0; min-height: min(calc(100dvh - 220px), 680px);
+  padding: 0; gap: 0; min-height: min(calc(calc(100dvh / var(--uz, 1)) - 220px), 680px);
   background: var(--pg-fundo); border-radius: 14px;
 }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-card-body {
@@ -20520,13 +20520,13 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 /* A foto não dita a altura do card: cobre a metade dela, seja qual for o tamanho da imagem. */
 #root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait { position: relative; }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait-img { position: absolute; inset: 0; object-fit: cover; object-position: center 20%; }
-#root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait-mono { font-size: clamp(64px, 10vw, 120px); }
+#root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait-mono { font-size: clamp(64px, calc(10vw / var(--uz, 1)), 120px); }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-card-info {
   display: flex; flex-direction: column; justify-content: center; gap: 18px; min-width: 0;
-  padding: clamp(20px, 3vw, 40px);
+  padding: clamp(20px, calc(3vw / var(--uz, 1)), 40px);
 }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-name {
-  font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15; -webkit-line-clamp: 3; text-wrap: balance;
+  font-size: clamp(28px, calc(3.2vw / var(--uz, 1)), 40px); line-height: 1.15; -webkit-line-clamp: 3; text-wrap: balance;
 }
 #root .menestrel-ui .pj-card-wrap--pagina .pj-meta { font-size: var(--fs-md); }
 /* As energias: atual e máximo do mesmo tamanho e peso, só o tom muda. */
@@ -20549,7 +20549,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .pj-card-rodape .best-pag { margin: 0; }
 @media (max-width: 720px) {
   #root .menestrel-ui .pj-card-wrap--pagina .pj-card-body { grid-template-columns: minmax(0, 1fr); }
-  #root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait { height: 50dvh; min-height: 260px; border-right: 0; border-bottom: 1px solid var(--regua-forte); }
+  #root .menestrel-ui .pj-card-wrap--pagina .pj-card-portrait { height: calc(50dvh / var(--uz, 1)); min-height: 260px; border-right: 0; border-bottom: 1px solid var(--regua-forte); }
   #root .menestrel-ui .pj-pagina-vitais { grid-auto-flow: row; grid-auto-columns: auto; }
   #root .menestrel-ui .pj-pagina-vitais .mn-celula + .mn-celula { border-left: 0; border-top: 1px solid var(--regua-forte); }
 }
@@ -20962,7 +20962,7 @@ html, body,
   }
   /* A altura: a da janela, menos a barra do topo e os 20px de cima e de baixo. */
   #root .menestrel-ui .mc-content .fp-page.fp-ficha:has(.fp2-columns--duas) > .fp-card {
-    height: calc(100dvh - var(--barra-h, 60px) - 40px); min-height: 0;
+    height: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 60px) - 40px); min-height: 0;
     display: flex; flex-direction: column;
   }
   #root .menestrel-ui .fp-page.fp-ficha:has(.fp2-columns--duas) > .fp-card > .fp2-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -21071,7 +21071,7 @@ html, body,
      entre 40px e os 78px de sempre). */
 @media (min-width: 1024px) {
   #root .menestrel-ui .mc-content .fp-page.fp-ficha > .fp-card {
-    height: calc(100dvh - var(--barra-h, 60px) - 40px); min-height: 0;
+    height: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 60px) - 40px); min-height: 0;
     display: flex; flex-direction: column;
   }
   #root .menestrel-ui .fp-page.fp-ficha > .fp-card > :is(.fp-card-top, .fp3-pagina-topo, .fp3-rodape-pagina) { flex: none; }
@@ -21452,8 +21452,8 @@ html, body,
    (.form-abas-barra) perde a moldura ali dentro. */
 #root .menestrel-ui .ms-modal.ms-com-trilho,
 #root .menestrel-ui.ms-modal.ms-com-trilho {
-  width: calc(100vw - 48px) !important; max-width: none !important;
-  height: calc(100vh - 48px); height: calc(100dvh - 48px); max-height: none;
+  width: calc(calc(100vw / var(--uz, 1)) - 48px) !important; max-width: none !important;
+  height: calc(calc(100vh / var(--uz, 1)) - 48px); height: calc(calc(100dvh / var(--uz, 1)) - 48px); max-height: none;
 }
 #root .menestrel-ui .ms-com-trilho > .ms-body { flex: 1 1 auto; min-height: 0; }
 #root .menestrel-ui .ms-com-trilho .ms-header { gap: 16px; }
@@ -21465,7 +21465,7 @@ html, body,
 /* No celular não cabem os três numa linha: o trilho desce para a de baixo. */
 @media (max-width: 640px) {
   #root .menestrel-ui .ms-modal.ms-com-trilho,
-  #root .menestrel-ui.ms-modal.ms-com-trilho { width: calc(100vw - 32px) !important; height: calc(100dvh - 32px); }
+  #root .menestrel-ui.ms-modal.ms-com-trilho { width: calc(calc(100vw / var(--uz, 1)) - 32px) !important; height: calc(calc(100dvh / var(--uz, 1)) - 32px); }
   #root .menestrel-ui .ms-com-trilho .ms-header { flex-wrap: wrap; row-gap: 10px; }
   #root .menestrel-ui .ms-com-trilho .ms-header > .ms-title { flex: 1 1 auto; }
   #root .menestrel-ui .ms-com-trilho .ms-header-trilho { order: 3; flex: 1 1 100%; }
@@ -21895,11 +21895,11 @@ html, body,
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel {
     position: relative; inset: auto; width: auto; flex: 0 0 auto; margin: 0 8px;
-    max-height: min(42dvh, 420px); overflow-y: auto; overscroll-behavior: contain;
+    max-height: min(calc(42dvh / var(--uz, 1)), 420px); overflow-y: auto; overscroll-behavior: contain;
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel:empty { display: none; }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col {
-    position: relative; inset: auto; width: auto; flex: 0 0 auto; margin: 0 8px; max-height: 30dvh; overflow-y: auto;
+    position: relative; inset: auto; width: auto; flex: 0 0 auto; margin: 0 8px; max-height: calc(30dvh / var(--uz, 1)); overflow-y: auto;
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col { order: -1; }
   /* O zoom fica no pé do CAMPO, não da janela — senão cai em cima da gaveta. */
@@ -21916,7 +21916,7 @@ html, body,
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho .best-header-acoes {
     flex-wrap: nowrap; width: max-content; margin: 0 auto;
   }
-  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: 46dvh; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: calc(46dvh / var(--uz, 1)); }
 }
 
 /* ══ STATUS SÓ NO CARD, COM AS RODADAS EMBAIXO; AURA MAIS SUTIL (30/11/2026) ══
@@ -22522,7 +22522,7 @@ html, body,
    passava da tela. Agora a faixa tem altura (até metade da tela, no máximo
    380px) e a foto a preenche por dentro, recortada (object-fit: cover). */
 @media (max-width: 1023px) {
-  #root .menestrel-ui .fp3-retrato { height: min(50dvh, 380px); min-height: 200px; }
+  #root .menestrel-ui .fp3-retrato { height: min(calc(50dvh / var(--uz, 1)), 380px); min-height: 200px; }
   #root .menestrel-ui .fp3-retrato .fp2-portrait-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 }
 /* A GRADE DE ITENS (02/12/2026, usuário: "8 campos por linha, sendo 4 campos
@@ -22978,8 +22978,8 @@ html, body,
    Identificação têm a mesma largura e a mesma altura; o corpo rola. */
 #root .menestrel-ui .ms-modal.modal-item-padrao,
 #root .menestrel-ui.ms-modal.modal-item-padrao {
-  width: min(680px, calc(100vw - 32px)) !important; max-width: none !important;
-  height: min(600px, calc(100dvh - 48px)); max-height: none;
+  width: min(680px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; max-width: none !important;
+  height: min(600px, calc(calc(100dvh / var(--uz, 1)) - 48px)); max-height: none;
   display: flex; flex-direction: column;
 }
 #root .menestrel-ui .ms-modal.modal-item-padrao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -23059,7 +23059,7 @@ html, body,
   #root .menestrel-ui .mc-sidebar > .mc-nav { display: none; }
   #root .menestrel-ui .mc-sidebar.is-aberta > .mc-nav {
     display: flex; flex-direction: column; gap: 2px;
-    position: fixed; top: var(--barra-h); left: 0; bottom: calc(65px + env(safe-area-inset-bottom)); width: min(320px, 86vw);
+    position: fixed; top: var(--barra-h); left: 0; bottom: calc(65px + env(safe-area-inset-bottom)); width: min(320px, calc(86vw / var(--uz, 1)));
     padding: 12px 10px; overflow-y: auto; box-sizing: border-box;
     background: var(--chao-celula-opaco); border-right: 1px solid var(--regua-forte);
     box-shadow: 12px 0 40px rgba(0,0,0,0.5);
@@ -23142,15 +23142,15 @@ html, body,
 /* ══ NENHUM CARTÃO MAIS ALTO QUE A JANELA (03/12/2026) ═══════════════════════
    Usuário: 'Tem algumas páginas que estão com o card maior que a tela, fazendo
    o uso de barra de rolagem vertical. Como por exemplo "Capítulos".' A altura
-   mínima das molduras era --pg-altura (a da Ficha) ou, sem ela, 100dvh − 34px
+   mínima das molduras era --pg-altura (a da Ficha) ou, sem ela, calc(100dvh / var(--uz, 1)) − 34px
    — conta de antes da barra de cima (60px; 56px no celular). Em 1920×950 o
    cartão de Capítulos pedia 916px numa área de 856: 60px de rolagem. E uma
    Ficha medida mais alta que a janela passava a altura dela para todas.
    Agora o piso desconta a barra e nunca passa da janela: a altura que sobra é
-   100dvh − a barra − os 20px de cima − os 14px de baixo. O conteúdo maior que
+   calc(100dvh / var(--uz, 1)) − a barra − os 20px de cima − os 14px de baixo. O conteúdo maior que
    isso ainda cresce (é piso, não teto). */
 #root .menestrel-ui .mc-content {
-  --pg-cabe: calc(100dvh - var(--barra-h, 0px) - 34px);
+  --pg-cabe: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 0px) - 34px);
 }
 #root .menestrel-ui .fp-page:not(:has(.fp2-columns)) > .fp-card,
 #root .menestrel-ui .mc-content > .pjs,
@@ -23272,3 +23272,27 @@ html, body,
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--regua-forte);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
+
+/* A QUANTIDADE NO CENTRO DA IMAGEM (03/12/2026, usuário: 'Na página
+   "Inventário" e "Loja" o ícone de quantidade ainda não está ocupando o
+   centro da imagem'). No meio da casa, como o "E"; com os dois na mesma
+   casa, o "E" sobe meia pastilha e o número desce outra meia. */
+#root .menestrel-ui :is(.inv-bag-grid--slots, .loja-grid--slots) .inv-card-qty,
+#root .menestrel-ui :is(.inv-bag-grid--slots, .loja-grid--slots) .inv-card-qty:has(i) {
+  top: 50% !important; bottom: auto !important; left: 50% !important; right: auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+#root .menestrel-ui :is(.inv-bag-grid--slots, .loja-grid--slots) .inv-card:has(.inv-card-qty):has(.inv-card-pills .inv-pill) .inv-card-pills { transform: translate(-50%, -110%) !important; }
+#root .menestrel-ui :is(.inv-bag-grid--slots, .loja-grid--slots) .inv-card:has(.inv-card-pills .inv-pill) .inv-card-qty { transform: translate(-50%, 10%) !important; }
+
+/* ══ MONITORES MUITO GRANDES (03/12/2026) ═══════════════════════════════════
+   Usuário: "Em monitores muito grandes, eu quero que as páginas cresçam para
+   se ajustar ao tamanho." A coluna das páginas parava em 1680px; a partir de
+   1920px ela vai até a borda (com a margem de sempre), e as casas do
+   Inventário e da Loja crescem por degrau — em px, porque a grade lê o token
+   --inv-casa no JavaScript (casa-do-bau.test.js) e um clamp() não seria lido. */
+@media (min-width: 1920px) {
+  #root .menestrel-ui.mc-root { --mc-coluna: calc(100% - 64px); }
+}
+/* As casas não crescem por degrau aqui: acima de 2200 × 1200 a interface
+   inteira é ampliada (src/zoom-ui.ts), e elas crescem junto. */

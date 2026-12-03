@@ -65,7 +65,9 @@ function condicaoDef(chave) {
 function condicaoInstantanea(chave, valor) {
   const d = condicaoDef(chave);
   if (!d) return false;
-  if (chave === 'atencao') return Number(valor) < 0;
+  /* A Atenção vale enquanto dura, nos dois sinais (03/12/2026): a positiva
+     protege a evocação, a negativa impede as de 1 a N rodadas. */
+  if (chave === 'atencao') return false;
   return !!d.pool || chave === 'acao';
 }
 
@@ -137,9 +139,12 @@ function efeitoDaCondicao(chave, valor) {
     case 'acao':       return { tipo: 'mod_pa', valor: v };
     case 'resistencia_fisica': return { tipo: 'mod_rf', valor: v };
     case 'resistencia_magica': return { tipo: 'mod_rm', valor: v };
-    // Atenção: positiva segura a evocação (o mesmo efeito da técnica
-    // Concentração); negativa é um ponto de ação a menos, seja qual for o valor.
-    case 'atencao':    return v > 0 ? { tipo: 'mantem_concentracao', valor: v } : { tipo: 'mod_pa', valor: -1 };
+    /* ATENÇÃO (03/12/2026, usuário: "atenção +1 protege sua evocação por 1
+       rodada, atenção -1 impede evocações que precisam de 1 rodada").
+       Positiva: segura qualquer evocação (o efeito da técnica Concentração)
+       por N rodadas — statusDaCondicao dá a ela N rodadas. Negativa: impede
+       as evocações de 1 a N rodadas (bloqueioDeAtencao, 12-batalha). */
+    case 'atencao':    return v > 0 ? { tipo: 'mantem_concentracao', valor: v } : { tipo: 'impede_evocacao', valor: Math.abs(v) };
     default: return null;
   }
 }
@@ -150,7 +155,10 @@ function efeitoDaCondicao(chave, valor) {
 function statusDaCondicao(c, rodadasRest, fonteInstId) {
   const d = c && condicaoDef(c.chave);
   if (!d) return null;
-  const rest = rodadasRest == null ? Math.max(1, Number(c.rodadas) || 1) : Math.max(0, Number(rodadasRest) || 0);
+  /* Atenção positiva: o valor É a duração da proteção (+2 = 2 rodadas). */
+  const atencaoMais = c.chave === 'atencao' && Number(c.valor) > 0;
+  const rest = atencaoMais ? Math.max(1, Math.trunc(Number(c.valor)))
+    : rodadasRest == null ? Math.max(1, Number(c.rodadas) || 1) : Math.max(0, Number(rodadasRest) || 0);
   const sufixo = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   return {
     id: 'cond_' + c.chave + ':' + sufixo,
@@ -176,7 +184,7 @@ const CONDICAO_DO_EFEITO = {
   mod_dano: 'dano', mod_dano_causado: 'dano', mod_pa: 'acao', sem_acoes: 'acao', desmaio_ef: 'acao',
   mantem_concentracao: 'atencao', mod_eh_temp: 'energia_heroica', mod_ef_temp: 'energia_fisica',
   dano_por_rodada: 'energia_fisica', dano_eh_por_rodada: 'energia_heroica',
-  mod_rf: 'resistencia_fisica', mod_rm: 'resistencia_magica',
+  mod_rf: 'resistencia_fisica', mod_rm: 'resistencia_magica', impede_evocacao: 'atencao',
 };
 function condicaoDoStatus(st) {
   if (!st) return null;

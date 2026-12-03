@@ -763,7 +763,20 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
   //   Neutro     → sem modificador em altura/peso nem no ehBase
   const genero = p.genero;
   const h = altura(p.raca, genero, sub);
-  const pesoVal = peso(p.raca, genero, sub);
+  /* A BALANÇA DA FOME (03/12/2026, usuário: "para cada semana com a fome maior
+     que 50%, perde 1kg, para cada semana com a fome 0%, ganha 1 kg"; "no
+     máximo 25% de seu peso"). O peso da raça segue a conta; o que a semana
+     tirou ou pôs mora em estado_atual.peso_delta (desgasteComRefeicoes,
+     clima-desgaste), e a perda para em 25% do peso da raça. */
+  const _pesoRaca = peso(p.raca, genero, sub);
+  const _pesoDelta = Number(p && p.estado_atual && p.estado_atual.peso_delta) || 0;
+  const pesoVal = Math.max(Math.ceil(_pesoRaca * 0.75), _pesoRaca + _pesoDelta);
+  /* A FOME E A SEDE TIRAM DOS POÇOS (03/12/2026, usuário: "90% de sua energia
+     física, 100% do seu karma e 100% de sua energia heroica"; cresce de 50% a
+     100% da barra, a pior das duas). Com as barras do personagem já sem as de
+     que a forma é imune (o vampiro não tem sede). */
+  const _fatorFS = (typeof fatorDeFomeESede === 'function' ? fatorDeFomeESede
+    : (typeof window !== 'undefined' && window.fatorDeFomeESede) || (() => 0))(condicoesComCarga);
 
   // Os derivados abaixo ganham Math.max(0, ...) porque o delta de condição
   // pode empurrar o poço abaixo de 0 de propósito, e o resto do app (cascata
@@ -773,7 +786,8 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
      criatura"; energiaFisica em 09-bestiario/criatura-formulas.jsx). Era
      ⌊peso ÷ 5⌋ + Físico: um humano de 70 kg ia a 14 e agora vai a 17. */
   // + o ESTÁGIO (29/11/2026, "um adicional igual ao estágio", personagem e criatura).
-  const ef = Math.max(0, Math.ceil(2 * Math.sqrt(Math.max(0, pesoVal)) + fisicoC - 1e-9) + Math.max(0, Number(estagio) || 0) + dPoco.ef);
+  const _efCheia = Math.max(0, Math.ceil(2 * Math.sqrt(Math.max(0, pesoVal)) + fisicoC - 1e-9) + Math.max(0, Number(estagio) || 0) + dPoco.ef);
+  const ef = Math.max(0, Math.round(_efCheia * (1 - 0.9 * _fatorFS)));
   // EH — percepção + (EH-base da profissão × estágio). Confere com o guia
   // (08-personagens/guia_personagem.jsx) e com o teste congelado; o comentário
   // antigo dizia "(percepção + aura) × estágio + base", que nunca foi o código.
@@ -783,7 +797,7 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
     : genero === 'Feminino'
       ? Math.floor((profData.ehBase || 0) * 1.1)
       : (profData.ehBase || 0);
-  const eh = Math.max(0, (percepcaoC) + ehBaseMod * estagio + dPoco.eh);
+  const eh = Math.max(0, Math.round(((percepcaoC) + ehBaseMod * estagio + dPoco.eh) * (1 - _fatorFS)));
   // RF/RM — ver resistenciasBase (mesma fórmula usada pelas criaturas em
   // 12-batalha/montarSnapshots; não duplicar a conta aqui). Nenhuma condição
   // mexe em RF/RM: são derivados puros de estágio + atributo.
@@ -794,7 +808,7 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
   // KA — (RM + 1) × (aura + 1), + Hidratação/Sobriedade. Sem karma se aura < 1:
   // aí o poço não EXISTE, e o bônus de condição não o ressuscita (senão "sem
   // Karma" viraria condicional e o tooltip da ficha, mentira).
-  const karma = atributosBase.aura < 1 ? 0 : Math.max(0, karmaPelaRegra(resMagica, atributosBase.aura) + dPoco.ka);
+  const karma = atributosBase.aura < 1 ? 0 : Math.max(0, Math.round((karmaPelaRegra(resMagica, atributosBase.aura) + dPoco.ka) * (1 - _fatorFS)));
   /* VB — (11 × altura) + agilidade (+ Sono) − VENTO.
      O vento é o único fator aqui que NÃO vem do personagem: ele é do clima da
      mesa (historias.data_jogo_atual.tempo.vento), entra como parâmetro e sai
@@ -1653,7 +1667,9 @@ function proporcaoCondicao(valor) {
   return Math.min(1, v / 100);
 }
 
-const _cond100 = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; };
+/* Inteiro na barra (03/12/2026): o estado guarda a fração da fome e da sede
+   (50/24 e 75/24 por hora); quem vê, vê o número redondo. */
+const _cond100 = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0; };
 
 /* As barras como o jogador as vê: 0..100, com Frio/Calor saídos da
    Temperatura e a proteção das vestimentas já descontada. `pesado` vem em

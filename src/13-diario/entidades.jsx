@@ -174,7 +174,7 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
         {React.createElement(
           (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
           {
-            grupoDe: (l) => l.grupo, pagina: page, setPagina: setPage, lang,
+            grupoDe: (l) => l.grupo, grupoPorColuna: true, pagina: page, setPagina: setPage, lang,
             linhas: pagina.map((e) => {
               const sabe = !conhece || conhece(e);
               return { chave: e.slug, nome: e.nome, apagada: !sabe, grupo: classeDe(e, lang),

@@ -3443,7 +3443,12 @@ function fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNume
     oracoes.push(<React.Fragment key="alcance">{en ? 'its range is ' : 'seu alcance é de '}
       <StatusNoTexto>{en ? `${num(metros)} ${metros === 1 ? 'meter' : 'meters'}` : `${num(metros)} ${metros === 1 ? 'metro' : 'metros'}`}</StatusNoTexto></React.Fragment>);
   }
-  if (oracoes.length || oracaoGrupo) {
+  /* SEM A FRASE DA ARMA (03/12/2026, usuário: 'Remova esse texto "Seu ataque é
+     ajustado pelo atributo agilidade, e seu grupo é o de perfuração pesada." e
+     adicione as informações em características'): o Ajuste e o Grupo viram
+     células em numerosDoItem; o alcance já estava lá. */
+  void oracaoGrupo;
+  if (false) {
     // A primeira oração abre a frase: maiúscula na primeira letra.
     const [primeira, ...resto] = oracoes.length ? oracoes : [oracaoGrupo];
     const cap = React.cloneElement(primeira, {}, ...React.Children.toArray(primeira.props.children).map((c, i) => (
@@ -3550,6 +3555,12 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (!sai('alcance') && Number.isFinite(metros) && metros > 0) {
     c.push({ chave: 'alcance', rotulo: en ? 'Range' : 'Alcance', valor: <>{num(metros)}<small> m</small></> });
   }
+  /* O AJUSTE E O GRUPO DA ARMA (03/12/2026, usuário): eram a frase "Seu ataque
+     é ajustado pelo atributo… e seu grupo é o de…". */
+  const _atr = atributoPorExtenso(it.ajuste_atributo, en);
+  if (!sai('ajuste') && _atr) c.push({ chave: 'ajuste', rotulo: en ? 'Adjustment' : 'Ajuste', valor: _atr });
+  const _grp = ehArma(it) && !sai('grupo') ? gruposDeArmaPorExtenso(it.grupo_armas, en) : null;
+  if (_grp) c.push({ chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', valor: _grp });
   /* Sem o preço na visualização (07/11/2026, usuário: "Ainda na visualização
      do item, remova o preço"). */
   return c;

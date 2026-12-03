@@ -219,7 +219,7 @@ function dado3dMontar(THREE, CANNON, RoomEnvironment) {
   const aviso = document.createElement('div');
   aviso.textContent = 'Toque para continuar';
   Object.assign(aviso.style, {
-    position: 'absolute', left: '0', right: '0', bottom: 'max(10vh, 56px)', textAlign: 'center',
+    position: 'absolute', left: '0', right: '0', bottom: 'max(calc(10vh / var(--uz, 1)), 56px)', textAlign: 'center',
     font: '700 15px/1.2 "Alegreya Sans", "Segoe UI", system-ui, sans-serif', letterSpacing: '.12em', textTransform: 'uppercase',
     color: 'var(--pal-tinta-2, #CDBF9F)', textShadow: '0 2px 10px rgba(0, 0, 0, .8)',
     opacity: '0', transition: 'opacity .4s ease', pointerEvents: 'none',

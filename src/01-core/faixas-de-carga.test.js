@@ -66,9 +66,10 @@ describe('as habilidades de Agilidade', () => {
 describe('fome, sede e sono andam mais rápido', () => {
   it('+25% e +50% sobre a parte do tempo', () => {
     const d = (pct) => W.decaimentoPorHoras({}, 12, 4, null, null, pct);
-    expect(d(0)).toMatchObject({ nutricao: 4, hidratacao: 4 });
-    expect(d(25)).toMatchObject({ nutricao: 5, hidratacao: 5 });
-    expect(d(50)).toMatchObject({ nutricao: 6, hidratacao: 6 });
+    // 4 h de 50/24 (fome) e 75/24 (sede) desde 03/12/2026, × 1,25 e × 1,5.
+    expect(d(0)).toMatchObject({ nutricao: 8.3333, hidratacao: 12.5 });
+    expect(d(25)).toMatchObject({ nutricao: 10.4167, hidratacao: 15.625 });
+    expect(d(50)).toMatchObject({ nutricao: 12.5, hidratacao: 18.75 });
   });
 });
 

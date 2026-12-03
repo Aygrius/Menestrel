@@ -2812,7 +2812,7 @@ function useGridDimensions() {
        barra de rolagem na página, eu quero que a barra de rolagem seja no
        card de visualização do item."
 
-       O teto era `calc(100vh - 132px)` — um número chutado, que não sabe onde
+       O teto era `calc(calc(100vh / var(--uz, 1)) - 132px)` — um número chutado, que não sabe onde
        o card começa (a barra de busca e o cabeçalho ficam acima dele) nem do
        respiro de 80px que o .mc-content reserva no pé. Com descrição longa, o
        card passava do fim da tela e quem rolava era a página.
@@ -5012,7 +5012,10 @@ function DetalhesItemModal({
      ora aparece próximo do título, ora aparece abaixo. Padronize." O passe do
      topo saiu da janela do item do inventário; onde está e quantidade viram as
      primeiras linhas da lista, como os demais números. */
-  const passe = { topo: null, omitir: [] };
+  /* Sem "Armazena" no recipiente (03/12/2026, usuário: "Ao clicar sob um item
+     que armazena, não precisa dizer as características armazena, pois abaixo
+     já temos a barra"): a barra de Peso do recipiente já diz. */
+  const passe = { topo: null, omitir: isContainer && containerData && containerData.armazena > 0 ? ['armazena'] : [] };
   /* A PEÇA FABRICADA MOSTRA OS NÚMEROS DELA (31/10/2026, usuário: "a
      descrição carregará as informações do item criado"). O grau da bancada
      (fabricado.grau) já mexe na Defesa, Absorção, Resistência e Dano da
@@ -5100,10 +5103,11 @@ function DetalhesItemModal({
                 do rodapé do baú (BauCargaRodape). */}
             <div className="det-recip-medida" data-cheio={cheio ? '1' : undefined}
               aria-label={en
-                ? `${usadas} of ${casas} slots, ${fmtNum(usado)} of ${fmtNum(armazena)} weight`
-                : `${usadas} de ${casas} casas, ${fmtNum(usado)} de ${fmtNum(armazena)} de peso`}>
+                ? `${usadas} of ${casas} volume, ${fmtNum(usado)} of ${fmtNum(armazena)} weight`
+                : `${usadas} de ${casas} de volume, ${fmtNum(usado)} de ${fmtNum(armazena)} de peso`}>
               <div className="det-recip-linha" data-medida="casas" data-cheio={usadas >= casas ? '1' : undefined} aria-hidden="true">
-                <span className="det-recip-rot">{en ? 'Slots' : 'Casas'}</span>
+                {/* "Volume" no lugar de "Casas" (03/12/2026, usuário: 'Mude o texto "casa" para "volume"'). */}
+                <span className="det-recip-rot">{en ? 'Volume' : 'Volume'}</span>
                 <span className="det-recip-barra"><span style={{ width: pctCasas + '%' }} /></span>
                 <span className="det-recip-casas">{usadas}<span>/{casas}</span></span>
               </div>

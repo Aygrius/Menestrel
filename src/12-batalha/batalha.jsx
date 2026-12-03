@@ -1522,6 +1522,20 @@ function magiasDaCriaturaCrua(cri, magiasByKey) {
 /* Milagre (22/10/2026): quem não pode usar continua VENDO a magia, desativada
    com o motivo — Mago que aprendeu Curas antes da regra não fica sem saber
    por que ela sumiu. Regra em 01-core/game-data.jsx (bloqueioMilagre). */
+/* ATENÇÃO NEGATIVA IMPEDE A EVOCAÇÃO (03/12/2026, usuário: "atenção -1 impede
+   evocações que precisam de 1 rodada"; respondendo: −N impede as que precisam
+   de 1 a N rodadas). A instantânea (0 rodadas) passa sempre. Vale a maior
+   Atenção negativa que o ator carrega (efeito impede_evocacao, condicoes.jsx).
+   Entra pela mesma trava do milagre: a opção fica desligada, com o porquê. */
+function bloqueioDeAtencao(ator, magia) {
+  if (!ator || !magia || !Array.isArray(ator.status_temp)) return null;
+  const n = evocacaoEmRodadas(magia).rodadas;
+  if (!n || n < 1) return null;
+  const teto = ator.status_temp.reduce((mx, st) => (st && st.efeito && st.efeito.tipo === 'impede_evocacao'
+    ? Math.max(mx, Math.abs(Number(st.efeito.valor) || 0)) : mx), 0);
+  if (teto < n) return null;
+  return `Atenção −${teto}: não dá para evocar magia de ${n} rodada${n === 1 ? '' : 's'}.`;
+}
 function bloqueioMilagreDoAtor(ator, catalogos, magia) {
   if (!ator || !magia || magia.classe !== 'Milagre' || typeof bloqueioMilagre !== 'function') return null;
   if (ator.tipo === 'pj') {
@@ -1572,7 +1586,7 @@ function magiasOfensivasDoAtor(ator, catalogos) {
       evocacao_bloqueada: evocacaoEmRodadas(m).bloqueada,
       alcance: m.alcance || null,
       max_alvos: formaDaMagia(m) ? Math.max(1, Math.min(5, Number(m.alvos) || 1)) : tetoDeAlvosMagia(key),
-      bloqueio_milagre: bloqueioMilagreDoAtor(ator, catalogos, m),
+      bloqueio_milagre: bloqueioMilagreDoAtor(ator, catalogos, m) || bloqueioDeAtencao(ator, m),
       catalogo: m,
       // De onde a magia veio: null = o PJ a aprendeu; objeto = um item a
       // concede (ver magiasDeItensDoAtor). O painel mostra, e o pergaminho
@@ -1653,7 +1667,7 @@ function magiasDeApoioDoAtor(ator, catalogos) {
       // O objeto do catálogo viaja INTEIRO: aplicarEfeitoMagia lê o texto do
       // nível dele, não de campos pré-mastigados aqui.
       catalogo: m,
-      bloqueio_milagre: bloqueioMilagreDoAtor(ator, catalogos, m),
+      bloqueio_milagre: bloqueioMilagreDoAtor(ator, catalogos, m) || bloqueioDeAtencao(ator, m),
       item: item || null,
       niveis: niveisDisponiveis(m, nivel),
     });
@@ -13677,7 +13691,7 @@ const DadoD20BatInline = React.forwardRef(function DadoD20BatInline(props, ref) 
     : crit === 'fail'
     ? 'radial-gradient(circle, rgba(184,71,47,0.40), rgba(184,71,47,0) 70%)'
     : 'radial-gradient(circle, rgba(201,164,78,0.28), rgba(201,164,78,0) 68%)';
-  const dim = typeof size === 'number' ? size + 'px' : (size || 'clamp(96px, 18vw, 150px)');
+  const dim = typeof size === 'number' ? size + 'px' : (size || 'clamp(96px, calc(18vw / var(--uz, 1)), 150px)');
 
   return (
     <span className={'menestrel-ui ms-d20 ' + className}
@@ -14055,7 +14069,7 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
         <span className="dado-overlay-dado" inert={dadoReal ? true : undefined}>
           <DadoD20Bat
             ref={dadoRef}
-            size="clamp(150px, 42vw, 208px)"
+            size="clamp(150px, calc(42vw / var(--uz, 1)), 208px)"
             ariaLabel={(tb.rolandoDadoPara) + titulo}
             instantaneo={semAnimacao}
             onRoll={aoRolar}
@@ -18238,6 +18252,8 @@ Object.assign(window, {
   SaqueModal,   // janela de saque (25/09/2026) — exposta para o teste de tela
   ConvocacaoModal,   // escolha da Convocação Animal (09/11/2026) — idem
   MotorBatalha: {
+    // Atenção negativa impede evocações de 1 a N rodadas (03/12/2026) — condicoes-motor.test.js.
+    bloqueioDeAtencao,
     // Reforços que chegam no meio da batalha (29/09/2026) — reforcos.test.js.
     STATUS_CHEGANDO, ehReforco, prepararReforcos, participanteInvocado, partemOsInvocados, fichaSintetica, snapshotSintetico, criaturaDoAtor, idsDeCriaturaQueFaltam, pedidoDeInvocacao, formarBandosDeReforco,
     entrarReforcos, celulaLivreProxima,

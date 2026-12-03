@@ -162,8 +162,9 @@ describe('dormindo substitui o cansaço da noite', () => {
   });
   it('fome e sede seguem valendo', () => {
     const d = decaimentoPorHoras({ nutricao: 0, hidratacao: 0 }, 22, 4, null, 'dormindo');
-    expect(d.nutricao).toBe(4);
-    expect(d.hidratacao).toBe(4);
+    // 4 h × 50/24 e 4 h × 75/24 (03/12/2026).
+    expect(d.nutricao).toBe(8.3333);
+    expect(d.hidratacao).toBe(12.5);
   });
 });
 

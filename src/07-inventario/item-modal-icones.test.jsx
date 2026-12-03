@@ -66,9 +66,10 @@ describe('o modal do item do inventário', () => {
     /* O dano é número desde 07/11/2026 ("vamos mostrar os números do item
        selecionado"): célula própria; o grupo segue na frase. */
     expect(document.querySelector('[data-numero="dano"] .item-numero-valor').textContent).toBe('12');
-    expect(document.querySelector('.best-frase-item').textContent).not.toMatch(/Seu dano/);
-    // Em minúsculas, fechando a frase da arma (15/11/2026: "…, e seu grupo é o de corte leve.").
-    expect(document.querySelector('.best-frase-item').textContent).toMatch(/[Ss]eu grupo é o de corte médio\./);
+    expect(document.body.textContent).not.toMatch(/Seu dano/);
+    // Sem a frase da arma desde 03/12/2026 (usuário): o grupo é célula em Características.
+    expect(document.body.textContent).not.toMatch(/seu grupo é o de/);
+    expect(document.querySelector('[data-numero="grupo"] .item-numero-valor').textContent).toBe('Corte Médio');
     // Descrição e Características na mesma página, sem trocar de aba.
     expect(document.body.textContent).toMatch(/Uma lâmina reta\./);
     expect(document.querySelector('.best-secao--lista')).toBeTruthy();
@@ -296,7 +297,7 @@ describe('seção Conteúdo do recipiente', () => {
     expect(secao.querySelector('.det-recip-num').textContent).toBe('1/2');
     expect(secao.querySelector('.det-recip-casas').textContent).toBe('1/3');
     // 31/10/2026: duas barras como a da Carga, cada uma com o seu rótulo.
-    expect([...secao.querySelectorAll('.det-recip-rot')].map((r) => r.textContent)).toEqual(['Casas', 'Peso']);
+    expect([...secao.querySelectorAll('.det-recip-rot')].map((r) => r.textContent)).toEqual(['Volume', 'Peso']);   // "Volume" desde 03/12/2026
     expect(secao.querySelectorAll('.det-recip-barra')).toHaveLength(2);
     expect(secao.querySelectorAll('.det-grade-recipiente > *')).toHaveLength(3);
   });

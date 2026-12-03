@@ -183,7 +183,7 @@ function PaginaCasas({
           <div className="cartoes-barra inv-trilho"><div className="best-header-acoes">{noTrilho}</div></div>, alvoTrilho)
         : <div className="pc-trilho-solto">{noTrilho}</div>)}
       {noPainel && !larga && <div className="pc-painel-topo pc-painel-topo--solto">{noPainel}</div>}
-      {(casas || []).length === 0 && !larga && <div className="loja-warn-empty"><span>{vazioTxt}</span></div>}
+      {(casas || []).length === 0 && !larga && vazioTxt && <div className="loja-warn-empty"><span>{vazioTxt}</span></div>}
       <div className={'bau-corpo loja-bau pc-bau' + (larga ? ' bau-corpo--painel' : '') + (modo === 'lista' ? ' pc-bau--lista' : '')}>
         {lequeC && Leque && (
           <Leque
@@ -232,7 +232,7 @@ function PaginaCasas({
                   if (ult && ult.g === g) ult.itens.push(c); else acc.push({ g, k: g || '_', itens: [c] });
                   return acc;
                 }, []);
-              if (!grupos.length) return <p className="pc-lista-vazia">{vazioTxt}</p>;
+              if (!grupos.length) return vazioTxt ? <p className="pc-lista-vazia">{vazioTxt}</p> : null;
               return grupos.map(({ g, k, itens }) => (
                 <section key={k} className={'pc-tabela-grupo' + (largura > 1 ? ' pc-tabela-grupo--' + largura : '')}>
                   {g && <h3 className="pc-tabela-tit">{g}</h3>}
@@ -615,7 +615,9 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
          "Por estágio: 8 de Mago + 4 de Intelecto = 12..."'). */
       buscaRotulo={en ? 'Search spell' : 'Buscar magia'}
       painelRotulo={en ? 'Spell' : 'Magia'}
-      vazioTxt={en ? 'No spells learned.' : 'Nenhuma magia aprendida.'}
+      /* Sem "Nenhuma magia aprendida." (03/12/2026, usuário): as colunas vazias
+         já dizem "Nenhuma.". */
+      vazioTxt={null}
       escolhaTxt={en ? 'Select a spell to see it here.' : 'Selecione uma magia para vê-la aqui.'}
       /* Sem leque (02/12/2026): Usar abre a janela de evocar (nível, alvo e
          karma); Subir fica ao lado, no rodapé do cartão. */

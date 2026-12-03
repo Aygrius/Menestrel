@@ -3290,6 +3290,8 @@ function JanelaDaCelula({ explica, lang, onClose }) {
               ))}
             </dl>
           )}
+          {/* A escolha que a célula oferece (a sub-raça do Mestre, 03/12/2026). */}
+          {typeof explica.escolha === 'function' ? explica.escolha(onClose) : null}
         </div>
       </Shell>
     </div>,
@@ -3327,7 +3329,22 @@ function FichaInfoView({
   const [explica, setExplica] = useState(null);   // a célula aberta na janela
   const abrirCelula = (c) => {
     const titulo = c.rotulo + (typeof c.valor === 'string' || typeof c.valor === 'number' ? ': ' + c.valor : '');
-    setExplica({ titulo, ...c.explica });
+    const atualSR = subracaInfo && subracaInfo.atual;
+    const escolha = c.escolhaSubraca && onEscolherSubraca ? (fechar) => (
+      <section className="mn-janela-escolha" data-escolha="subraca">
+        <h4 className="mn-rotulo">{en ? 'Change' : 'Mudar'}</h4>
+        <div className="mn-janela-pilulas">
+          {[null, 'Vampiro', 'Lobisomem'].map((sr) => (
+            <button key={sr || 'nenhuma'} type="button" className="mn-janela-pilula" aria-pressed={sr === (atualSR || null)}
+              data-subraca={sr || 'nenhuma'}
+              onClick={() => { if (sr !== (atualSR || null) || (subracaInfo && subracaInfo.venceEm)) onEscolherSubraca(sr); fechar(); }}>
+              {sr ? ({ Vampiro: en ? 'Vampire' : 'Vampiro', Lobisomem: en ? 'Werewolf' : 'Lobisomem' })[sr] : (en ? 'None' : 'Nenhuma')}
+            </button>
+          ))}
+        </div>
+      </section>
+    ) : null;
+    setExplica({ titulo, ...c.explica, ...(escolha ? { escolha } : {}) });
     /* O reino: o resumo da Ambientação (o do mundo; "Dantsen" mora como
        "Dantsem" no banco). Sem resumo, fica a frase de sempre. */
     if (c.explica && c.explica.reino && typeof supabaseClient !== 'undefined' && supabaseClient.from) {
@@ -3420,17 +3437,21 @@ function FichaInfoView({
         : 'Transformação que substitui os ajustes da raça enquanto vale; os pontos comprados ficam. Vampiro é permanente, por vontade do Mestre. Lobisomem vem da magia Licantropia Lupina ou do Mestre.'],
         linhas: subracaInfo && subracaInfo.atual && _gd.subracas?.[subracaInfo.atual]
           ? [[en ? 'Adjustments' : 'Ajustes', ajustesDe(_gd.subracas[subracaInfo.atual].mods)]] : [] },
-      valor: (
-      <span className="fp-celula-sub" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      <FichaSubracaValor
-        atual={subracaInfo && subracaInfo.atual}
-        venceEm={subracaInfo && subracaInfo.venceEm}
-        podeEditar={!!onEscolherSubraca}
-        lang={lang || (en ? 'en' : 'pt')}
-        onEscolher={onEscolherSubraca}
-      />
-      </span>
-    ) } : null,
+      /* A ESCOLHA NA JANELA (03/12/2026, usuário: 'Na página "Identificação"
+         quando eu clico em sub-raça, não consigo alterar o valor, como
+         mestre'). O seletor suspenso dentro da linha ficava preso nela e o
+         clique abria a explicação. Agora a linha mostra o valor; o clique abre
+         a janela, e para o Mestre a janela traz as três opções — escolher
+         grava (definirSubraca, a palavra final do Mestre) e fecha. */
+      valor: (() => {
+        const at = subracaInfo && subracaInfo.atual;
+        const NOMES_SR = { Vampiro: en ? 'Vampire' : 'Vampiro', Lobisomem: en ? 'Werewolf' : 'Lobisomem' };
+        const prazo = at && subracaInfo.venceEm && typeof formatarDataFantasy === 'function'
+          ? ' ' + (en ? 'until ' : 'até ') + formatarDataFantasy(subracaInfo.venceEm, lang || (en ? 'en' : 'pt')) : '';
+        return (at ? (NOMES_SR[at] || at) : (en ? 'None' : 'Nenhuma')) + prazo;
+      })(),
+      ...(onEscolherSubraca ? { escolhaSubraca: true } : {}),
+    } : null,
     { chave: 'genero', rotulo: en ? 'Gender' : 'Gênero', valor: pj.genero,
       explica: { frases: [en ? 'The gender chosen at creation.' : 'O gênero escolhido na criação.'] } },
     pesoPersonagem != null ? { chave: 'peso', rotulo: en ? 'Weight' : 'Peso', valor: `${pesoPersonagem} kg`,

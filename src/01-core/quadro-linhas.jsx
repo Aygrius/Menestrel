@@ -96,7 +96,11 @@ function gruposDosItens(itens, grupoDe, semGrupo = '—') {
    O título de um grupo vale uma linha na conta. No celular (uma coluna), a
    folha é de 48 linhas e a página rola. */
 const GRADE_LINHA = 46, GRADE_RESERVA = 96, GRADE_POR_FOLHA_CELULAR = 48;
-function paginasDaGrade(itens, grupoDe, colunas, linhas) {
+/* `grupoPorColuna` (03/12/2026, usuário: 'Na página "Ambientação" as colunas
+   devem estar separadas por grupo, como é em "Pessoas"'): grupo novo começa
+   coluna nova — dois grupos pequenos não dividem a mesma coluna. O grupo que
+   não cabe segue continuando na coluna seguinte, com o título repetido. */
+function paginasDaGrade(itens, grupoDe, colunas, linhas, grupoPorColuna = false) {
   const temGrupo = (itens || []).some((x) => { const g = grupoDe ? grupoDe(x) : null; return g != null && g !== ''; });
   const folhas = [];
   let folha = [], coluna = null, usadas = 0, grupoAtual;
@@ -109,7 +113,7 @@ function paginasDaGrade(itens, grupoDe, colunas, linhas) {
     const g = temGrupo ? ((grupoDe && grupoDe(x)) || '—') : null;
     const abreBloco = g !== grupoAtual || !coluna.length;
     const custo = 1 + (abreBloco && g ? 1 : 0);
-    if (usadas + custo > linhas && usadas > 0) novaColuna();
+    if ((usadas + custo > linhas && usadas > 0) || (grupoPorColuna && g && g !== grupoAtual && usadas > 0)) novaColuna();
     if (g !== grupoAtual || !coluna.length) {
       coluna.push({ g, itens: [], k: (g || '') + ':' + folhas.length + ':' + folha.length + ':' + coluna.length });
       grupoAtual = g; usadas += g ? 1 : 0;
@@ -125,7 +129,9 @@ function useGradeQueCabe(ref) {
     const medir = () => {
       const el = ref.current;
       if (!el || typeof window === 'undefined') return;
-      const cols = (window.getComputedStyle(el).gridTemplateColumns || '').split(' ').filter(Boolean).length || 6;
+      // "none" (sem CSS, nos testes) não é uma coluna: vale o padrão de 6.
+      const tpl = window.getComputedStyle(el).gridTemplateColumns || '';
+      const cols = (tpl && tpl !== 'none' ? tpl.split(' ').filter(Boolean).length : 0) || 6;
       const celular = window.innerWidth <= 768;
       const rolador = el.closest('.mc-main');
       const topo = el.getBoundingClientRect().top + (rolador ? rolador.scrollTop : 0);
@@ -143,11 +149,11 @@ function useGradeQueCabe(ref) {
    CartaoDiario); sem ele, as linhas vão para o QuadroDeLinhas com `onAbrir`.
    `pagina`/`setPagina` vêm de quem lista (a busca volta à folha 1). */
 function GradeQueCabe({ itens = [], grupoDe, render = null, onAbrir, sel = null, wrapRef, className = '',
-  pagina = 1, setPagina = null, lang = 'pt' }) {
+  pagina = 1, setPagina = null, lang = 'pt', grupoPorColuna = false }) {
   const proprio = React.useRef(null);
   const ref = wrapRef || proprio;
   const { colunas, linhas } = useGradeQueCabe(ref);
-  const folhas = paginasDaGrade(itens, grupoDe, colunas, linhas);
+  const folhas = paginasDaGrade(itens, grupoDe, colunas, linhas, grupoPorColuna);
   const total = folhas.length;
   const atual = Math.min(Math.max(1, pagina || 1), total);
   const [paginaLocal, setPaginaLocal] = React.useState(1);

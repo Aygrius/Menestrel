@@ -234,7 +234,7 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
       ? "radial-gradient(circle, rgba(184,71,47,0.40), rgba(184,71,47,0) 70%)"
       : "radial-gradient(circle, rgba(201,164,78,0.28), rgba(201,164,78,0) 68%)";
 
-  var dim = typeof size === "number" ? size + "px" : (size || "clamp(96px, 18vw, 150px)");
+  var dim = typeof size === "number" ? size + "px" : (size || "clamp(96px, calc(18vw / var(--uz, 1)), 150px)");
 
   return (
     <span
@@ -306,7 +306,7 @@ var DadoD20 = React.forwardRef(function DadoD20(props, ref) {
               <i
                 className={"ti ti-number-" + value + "-small"}
                 style={{
-                  fontSize: "clamp(48px, 12vw, 80px)",
+                  fontSize: "clamp(48px, calc(12vw / var(--uz, 1)), 80px)",
                   color: numFill,
                   transition: "color .25s",
                   filter: "drop-shadow(0 1px 2px rgba(28,20,7,0.55))",
@@ -494,7 +494,7 @@ function RolagemD20Overlay(props) {
       style={{
         position: "fixed", inset: 0, zIndex: 1000,
         display: "grid", placeItems: "center",
-        padding: "clamp(16px, 4vw, 40px)",
+        padding: "clamp(16px, calc(4vw / var(--uz, 1)), 40px)",
         background: "rgba(8,6,2,0.66)",
         backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
       }}
@@ -502,17 +502,17 @@ function RolagemD20Overlay(props) {
       <div
         style={{
           display: "flex", flexDirection: "column", alignItems: "center",
-          textAlign: "center", maxWidth: "min(92vw, 460px)",
+          textAlign: "center", maxWidth: "min(calc(92vw / var(--uz, 1)), 460px)",
         }}
       >
         <div style={estiloTexto}>
           {nome && (
-            <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, 4.5vw, 38px)", color: "var(--foreground)", letterSpacing: ".01em" }}>
+            <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: "var(--foreground)", letterSpacing: ".01em" }}>
               {nome}
             </div>
           )}
           {difLbl && (
-            <div style={{ marginTop: 4, fontSize: "clamp(12px, 3vw, 14px)", color: "var(--muted-foreground)" }}>
+            <div style={{ marginTop: 4, fontSize: "clamp(12px, calc(3vw / var(--uz, 1)), 14px)", color: "var(--muted-foreground)" }}>
               {difLbl}
             </div>
           )}
@@ -520,7 +520,7 @@ function RolagemD20Overlay(props) {
 
         <DadoD20
           ref={dadoRef}
-          size="clamp(150px, 42vw, 208px)"
+          size="clamp(150px, calc(42vw / var(--uz, 1)), 208px)"
           onRoll={aoRolar}
         />
 
@@ -537,19 +537,19 @@ function RolagemD20Overlay(props) {
           {resultado && (
             <div
               style={{
-                display: "inline-block", minWidth: "min(82vw, 280px)",
+                display: "inline-block", minWidth: "min(calc(82vw / var(--uz, 1)), 280px)",
               }}
             >
               {/* No crítico, o nome dele: "Crítico" no sucesso e "Falha Crítica" na
                   falha (17/11/2026, usuário). Fora dele, Sucesso ou Falha. */}
               {ehCritico(resultado) ? (
-                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, 4.5vw, 38px)", color: falhaCritica(resultado) ? "var(--ember-bright, #B8472F)" : "var(--gold)", letterSpacing: ".01em" }}>
+                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: falhaCritica(resultado) ? "var(--ember-bright, #B8472F)" : "var(--gold)", letterSpacing: ".01em" }}>
                   {falhaCritica(resultado)
                     ? (emSerie ? (en ? "Catastrophe" : "Catástrofe") : (en ? "Critical Failure" : "Falha Crítica"))
                     : (emSerie ? (en ? "Epic" : "Épico") : (en ? "Critical" : "Crítico"))}
                 </div>
               ) : resultado.sucesso != null && (
-                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, 4.5vw, 38px)", color: resultado.sucesso ? "var(--gold)" : "var(--ember-bright, #B8472F)", letterSpacing: ".01em" }}>
+                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: resultado.sucesso ? "var(--gold)" : "var(--ember-bright, #B8472F)", letterSpacing: ".01em" }}>
                   {resultado.sucesso ? (en ? "Success" : "Sucesso") : (en ? "Failure" : "Falha")}
                   <span style={{ color: "var(--muted-foreground)", fontWeight: 400 }}></span>
                 </div>
@@ -558,7 +558,7 @@ function RolagemD20Overlay(props) {
           )}
         </div>
 
-        <div style={Object.assign({ display: "flex", gap: "clamp(8px, 2vw, 12px)", flexWrap: "wrap", justifyContent: "center", marginTop: 10 }, estiloTexto)}>
+        <div style={Object.assign({ display: "flex", gap: "clamp(8px, calc(2vw / var(--uz, 1)), 12px)", flexWrap: "wrap", justifyContent: "center", marginTop: 10 }, estiloTexto)}>
           {/* "Rolar de novo" SÓ NO CRÍTICO (26/09/2026): primeiro o botão saiu
               ("remova os botões rolar de novo"), depois voltou com regra —
               "falhas críticas e sucessos críticos dão direito a rolar o dado

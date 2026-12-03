@@ -41,8 +41,15 @@ const SONO_FIM = 8;       // primeira hora que não cansa mais
    o relógio SOBE Fome, Sede e Sono. Temperatura segue com sinal (frio −,
    calor +); o frio sobe a Doença e o calor, a Sede. */
 const SONO_POR_HORA = 2;
-const FOME_POR_HORA = 1;
-const SEDE_POR_HORA = 1;
+/* FOME 50% E SEDE 75% POR DIA (03/12/2026, usuário: "A cada 24 horas, a barra
+   de fome do personagem chega a 50%, e a barra de sede chega a 75%,
+   automaticamente"). Era 1 ponto por hora nas duas. A barra guarda a fração
+   (duas casas), para 24 viradas de uma hora darem os mesmos 50 que um salto
+   de um dia. */
+const FOME_POR_DIA = 50;
+const SEDE_POR_DIA = 75;
+const FOME_POR_HORA = FOME_POR_DIA / 24;
+const SEDE_POR_HORA = SEDE_POR_DIA / 24;
 
 /* Por degrau de temperatura: quanto muda a termorregulação, quanto o calor
    tira de hidratação ALÉM da perda de base e quanto o frio tira de saúde.
@@ -125,8 +132,9 @@ function decaimentoPorHoras(condicoes, horaInicial, horas, tempo, atividade, con
     if (noiteDeSono(hora) && atividade !== 'dormindo') animo += SONO_POR_HORA * mult;
   }
 
-  // Inteiros na barra: a fração da carga arredonda no fim, não a cada hora.
-  const r = mult === 1 ? (v) => v : Math.round;
+  // Quatro casas na barra (03/12/2026): a fração de 50/24 por hora fica
+  // guardada — 24 viradas de uma hora chegam aos mesmos 50 de um salto de um dia.
+  const r = (v) => Math.round(v * 10000) / 10000;
   return {
     ...base,
     nutricao: _trava(r(nutricao)),
@@ -135,6 +143,103 @@ function decaimentoPorHoras(condicoes, horaInicial, horas, tempo, atividade, con
     animo: _trava(r(animo)),
     ...(temperatura.vitalidade ? { vitalidade: _trava(vitalidade) } : {}),
   };
+}
+
+/* ── COMER E BEBER SOZINHO, E A BALANÇA DA SEMANA (03/12/2026) ─────────────
+   Usuário: "Se o mestre passar o tempo da mesa, os itens consumíveis que
+   diminuem a fome e a sede serão consumidos, para aliviar os sintomas" — e,
+   respondendo: come quando a fome chega a 50% e bebe quando a sede chega a
+   75% (o patamar de um dia), até a barra baixar dali. E: "para cada semana
+   com a fome maior que 50%, perde 1kg, para cada semana com a fome 0%, ganha
+   1 kg" — a fome no instante em que a semana vira; a perda para em 25% do
+   peso (o teto que a fome pode tirar).
+
+   Percorre HORA A HORA (decaimentoPorHoras de 1 h): a refeição acontece na
+   hora em que a barra cruza, e a fome da virada da semana é a daquela hora.
+   Puro: recebe e devolve. `efeitosDoItem` e `condicoesComDelta` vêm do
+   window (inventario-helpers carrega depois desta fase) — são a mesma conta
+   do Usar, para o pão comido sozinho valer o que vale na mão do jogador.
+
+   Entrada: { condicoes, itens, catalogoBySlug, horaInicial, horas, tempo,
+              atividade, consumoPct, absInicio, pesoDelta, pesoBase }
+     absInicio = a hora absoluta da âncora (instanteAbsoluto); sem ela (mesa
+     sem data), não há semana para virar.
+   Saída: { condicoes, itens, comidos: [{ slug, nome, qtd }], pesoDelta } —
+     `itens` é a MESMA lista quando nada foi comido. */
+const FOME_COME = 50;
+const SEDE_BEBE = 75;
+const HORAS_SEMANA = 24 * 7;
+const FOME_SEM_FOME = 25;
+const PESO_PERDA_MAX = 0.25;
+function _baixaDoItem(cat, key) {
+  const f = typeof window !== 'undefined' ? window.efeitosDoItem : null;
+  if (!f || !cat) return 0;
+  return f(cat, 1).filter((e) => e.scope === 'condicoes' && e.key === key)
+    .reduce((s, e) => s + (Number(e.delta) || 0), 0);
+}
+function _podeComer(it) {
+  if (!it || it.equipado || it.vestido || it.montado) return false;
+  const venda = typeof window !== 'undefined' ? window.estaAVenda : null;
+  if (venda && venda(it)) return false;
+  return (Number(it.quantidade) || 0) > 0;
+}
+function desgasteComRefeicoes(o) {
+  const n = Math.max(0, Math.trunc(Number(o && o.horas) || 0));
+  const cat = (o && o.catalogoBySlug) || {};
+  const efeitos = typeof window !== 'undefined' ? window.efeitosDoItem : null;
+  const somar = (typeof window !== 'undefined' && window.condicoesComDelta) || null;
+  let cond = { ...((o && o.condicoes) || {}) };
+  let itens = Array.isArray(o && o.itens) ? o.itens : [];
+  const comidos = [];
+  let pesoDelta = Number(o && o.pesoDelta) || 0;
+  const pesoBase = Number(o && o.pesoBase) || 0;
+  const pisoDelta = pesoBase > 0 ? -Math.floor(pesoBase * PESO_PERDA_MAX) : -Infinity;
+  const h0 = Number.isFinite(Number(o && o.horaInicial)) ? Number(o.horaInicial) : 12;
+  const abs0 = Number.isFinite(Number(o && o.absInicio)) ? Number(o.absInicio) : null;
+
+  // Uma unidade do primeiro item que baixa a barra `key`; null sem nenhum.
+  const comerUm = (key) => {
+    if (!efeitos || !somar) return false;
+    const idx = itens.findIndex((it) => _podeComer(it) && _baixaDoItem(cat[it.slug], key) < 0);
+    if (idx < 0) return false;
+    const it = itens[idx];
+    const c = cat[it.slug];
+    efeitos(c, 1).filter((e) => e.scope === 'condicoes').forEach((e) => { cond = somar(cond, e.key, e.delta); });
+    const q = (Number(it.quantidade) || 0) - 1;
+    itens = q > 0 ? itens.map((x, i) => (i === idx ? { ...x, quantidade: q } : x)) : itens.filter((_, i) => i !== idx);
+    const ja = comidos.find((x) => x.slug === it.slug);
+    if (ja) ja.qtd += 1; else comidos.push({ slug: it.slug, nome: (c && c.nome) || it.slug, qtd: 1 });
+    return true;
+  };
+
+  for (let i = 0; i < n; i++) {
+    cond = decaimentoPorHoras(cond, (h0 + i) % 24, 1, o.tempo, o.atividade, o.consumoPct);
+    // Come e bebe na hora em que a barra chega ao patamar, até baixar dele.
+    let guarda = 50;
+    while ((Number(cond.nutricao) || 0) >= FOME_COME - 0.01 && guarda-- > 0 && comerUm('nutricao'));
+    guarda = 50;
+    while ((Number(cond.hidratacao) || 0) >= SEDE_BEBE - 0.01 && guarda-- > 0 && comerUm('hidratacao'));
+    // A semana virou nesta hora: a balança.
+    if (abs0 != null && (abs0 + i + 1) % HORAS_SEMANA === 0) {
+      const fome = Number(cond.nutricao) || 0;
+      /* "Fome 0%" é a faixa sem fome (abaixo de 25%, o degrau 0 da barra): a
+         barra sobe a cada hora, e o 0 exato só existiria na hora da refeição. */
+      if (fome > 50) pesoDelta = Math.max(pisoDelta, pesoDelta - 1);
+      else if (fome < FOME_SEM_FOME) pesoDelta += 1;
+    }
+  }
+  return { condicoes: cond, itens: comidos.length ? itens : ((o && o.itens) || []), comidos, pesoDelta };
+}
+
+/* O fator da fome e da sede (03/12/2026, usuário: "Se os itens não foram
+   suficientes, o personagem poderá perder no máximo 25% de seu peso atual por
+   causa da fome, 90% de sua energia física, 100% do seu karma e 100% de sua
+   energia heroica"; e, respondendo: cresce de 50% a 100% da barra, e vale a
+   pior das duas). 0 até 50; 1 com a barra cheia. calcularFicha aplica. */
+function fatorDeFomeESede(condicoes) {
+  const f = (v) => Math.max(0, Math.min(1, ((Number(v) || 0) - 50) / 50));
+  const c = condicoes || {};
+  return Math.max(f(c.nutricao), f(c.hidratacao));
 }
 
 /* Instante → dia absoluto × 24 + hora. Devolve null para instante incompleto,
@@ -661,6 +766,8 @@ Object.assign(window, {
   recuperacaoPorAtividade, textoEventoAtividade,
   avancarTreinos, aplicarTreinoNoPj,
   noiteDeSono, decaimentoPorHoras, horasEntre, proximoInstante,
+  desgasteComRefeicoes, fatorDeFomeESede, instanteAbsoluto: _instanteAbsoluto,
+  FOME_POR_DIA, SEDE_POR_DIA,
   tiqueDeClima, penalidadeVentoVB, aguaPorHoraDeChuva, somarAguaNaLoja,
   TEMPERATURA_EFEITO, VENTO_VB, CHUVA_AGUA,
 });

@@ -57,9 +57,8 @@ describe('a frase das Características', () => {
       + 'Possui 3 resistência. '
       + 'Para equipá-lo, é necessário -2 força. '
       + 'Seu preço original de comércio é 2 moedas de ouro e 3 moedas de prata. '
-      + 'Seu dano é 21 base, possui -2 armaduras pesadas, 0 armaduras médias e +2 armaduras leves. '
-      // 15/11/2026: o grupo fecha a frase ("…, e seu grupo é o de corte leve.").
-      + 'Seu ataque é ajustado pelo atributo agilidade, seu alcance é de 5 metros, e seu grupo é o de perfuração leve.',
+      // Sem a frase do ataque e do grupo desde 03/12/2026 (usuário): viram células.
+      + 'Seu dano é 21 base, possui -2 armaduras pesadas, 0 armaduras médias e +2 armaduras leves.',
     );
   });
 
@@ -82,8 +81,8 @@ describe('a frase das Características', () => {
     expect(tom('1 carga')).toMatch(/st-tom--forte/);
     expect(tom('-1 força')).toMatch(/st-tom--forte/);
     expect(tom('2 moedas de prata')).toMatch(/st-tom--forte/);
-    const agi = frase(ARMA);
-    expect([...agi.querySelectorAll('.st-tom')].find((s) => s.textContent === 'agilidade').className).toMatch(/st-tom--amarelo/);
+    // O atributo da arma saiu da frase (03/12/2026): é a célula Ajuste.
+    expect(frase(ARMA).textContent).not.toMatch(/agilidade/);
   });
 
   it('o que o passe do topo já mostra não se repete', () => {

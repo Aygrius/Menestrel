@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './data/queryClient'
 
+import './zoom-ui'                // 0º: a ampliação dos monitores muito grandes, antes de qualquer medida (03/12/2026)
 import './bootstrap-globals'      // 1º: popula os globais antes das fases
 import './index.css'              // Tailwind v4 + tokens + re-skins "Grimório" (ESSENCIAL)
 import './tabler-filled.css'      // ícones Tabler PREENCHIDOS onde houver (27/09/2026)

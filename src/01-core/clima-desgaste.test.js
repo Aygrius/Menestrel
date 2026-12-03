@@ -57,10 +57,11 @@ describe('noiteDeSono — quais horas cansam', () => {
 });
 
 describe('decaimentoPorHoras — as quatro barras', () => {
-  it('uma hora amena sobe 1 de fome e 1 de sede, e mais nada', () => {
+  // 50% de fome e 75% de sede por dia desde 03/12/2026 (usuário): 50/24 e 75/24 por hora.
+  it('uma hora amena sobe 50/24 de fome e 75/24 de sede, e mais nada', () => {
     const d = decaimentoPorHoras(zerado(), 12, 1, AMENO);
-    expect(d.nutricao).toBe(1);
-    expect(d.hidratacao).toBe(1);
+    expect(d.nutricao).toBe(2.0833);
+    expect(d.hidratacao).toBe(3.125);
     expect(d.termorregulacao).toBe(0);
     expect(d.animo).toBe(0);
   });
@@ -83,9 +84,9 @@ describe('decaimentoPorHoras — as quatro barras', () => {
      duas barras; são a mesma. O calor não substitui a perda de base, soma. */
   /* 24/09/2026: "Calor leve -2 de hidratação por hora, e calor extremo é -5".
      Continua somando na perda de base. */
-  it('calor extremo dá 6 de sede por hora, calor leve 3 — a base soma', () => {
-    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'calor_extremo' }).hidratacao).toBe(6);
-    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'calor_leve' }).hidratacao).toBe(3);
+  it('o calor soma em cima da sede de base (75/24): +5 no extremo, +2 no leve', () => {
+    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'calor_extremo' }).hidratacao).toBe(8.125);
+    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'calor_leve' }).hidratacao).toBe(5.125);
   });
 
   /* 24/09/2026: "Frio leve -1 de saúde por hora, e frio extremo é -3". */
@@ -101,7 +102,7 @@ describe('decaimentoPorHoras — as quatro barras', () => {
   });
 
   it('frio não mexe na sede além da base', () => {
-    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'frio_extremo' }).hidratacao).toBe(1);
+    expect(decaimentoPorHoras(zerado(), 12, 1, { temperatura: 'frio_extremo' }).hidratacao).toBe(3.125);
   });
 
   it('a noite dá 2 de sono por hora', () => {
@@ -115,7 +116,7 @@ describe('a janela do sono conta hora a hora', () => {
   it('de 18h a 10h do dia seguinte: 16 horas, 24 de sono', () => {
     const d = decaimentoPorHoras(zerado(), 18, 16, AMENO);
     expect(d.animo).toBe(24);
-    expect(d.nutricao).toBe(16);
+    expect(d.nutricao).toBe(33.3333);   // 16 × 50/24
   });
 
   it('uma tarde inteira não tira sono nenhum', () => {
@@ -163,13 +164,13 @@ describe('condições que o motor não conhece ficam intactas', () => {
 
   it('condições ausentes começam do zero em vez de virar NaN', () => {
     const d = decaimentoPorHoras({}, 12, 1, AMENO);
-    expect(d.nutricao).toBe(1);
+    expect(d.nutricao).toBe(2.0833);
     expect(Number.isNaN(d.hidratacao)).toBe(false);
   });
 
   it('mesa sem clima definido só sofre o desgaste de base', () => {
     const d = decaimentoPorHoras(zerado(), 12, 1, null);
-    expect(d.nutricao).toBe(1);
+    expect(d.nutricao).toBe(2.0833);
     expect(d.termorregulacao).toBe(0);
   });
 });
