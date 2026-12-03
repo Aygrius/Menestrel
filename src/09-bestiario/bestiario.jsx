@@ -1595,6 +1595,12 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
             en ? 'The body’s pool — it runs out and the creature falls.' : 'A reserva do corpo — zera e a criatura cai.'),
           card(en ? 'Heroic Energy' : 'Energia Heroica', row.energia_heroica, null,
             en ? 'The pool that absorbs the blow before the body does.' : 'A reserva que absorve o golpe antes do corpo.'),
+          /* O KARMA (03/12/2026, usuário: "Quando eu abro o card de uma
+             criatura, não vejo seu karma"). A criatura paga karma desde
+             14/11/2026, pela conta do PJ: (RM + 1) × (Aura + 1), zero sem Aura. */
+          card('Karma', (typeof karmaPelaRegra === 'function' ? karmaPelaRegra : window.karmaPelaRegra)
+            ? (typeof karmaPelaRegra === 'function' ? karmaPelaRegra : window.karmaPelaRegra)(CriaturaFormulas.resistenciaMagica(row), row.aura) : null, null,
+            en ? 'The pool that pays for spells: (Magic Resistance + 1) × (Aura + 1).' : 'A reserva que paga as magias: (Resistência Mágica + 1) × (Aura + 1).'),
           card(en ? 'Physical Resistance' : 'Resistência Física', CriaturaFormulas.resistenciaFisica(row), null,
             en ? 'How much physical damage it endures.' : 'O quanto ela aguenta de dano físico.'),
           card(en ? 'Magic Resistance' : 'Resistência Mágica', CriaturaFormulas.resistenciaMagica(row), null,
@@ -1775,18 +1781,18 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                                26/09/2026 ("não precisa de tooltip nos demais
                                itens") — as seções com `tooltip: true`. */
                             const rotulo = (c, comTip) => (comTip ? (
-                              <span className="best-stat-lbl"
+                              <span className="best-stat-lbl mn-linha-rot"
                                 data-tip={c.tip || c.label}
                                 onMouseEnter={(e) => mostrarTipStat(e, c.tip ? { titulo: c.label, texto: c.tip } : c.label)}
                                 onMouseLeave={esconderTipStat}>{c.label}</span>
                             ) : (
-                              <span className="best-stat-lbl">{c.label}</span>
+                              <span className="best-stat-lbl mn-linha-rot">{c.label}</span>
                             ));
                             const valor = (c) => (
                               /* Ícone no lugar do texto (classe, elemento). A
                                  palavra vai no aria-label porque o tooltip não
                                  é anunciado por leitor de tela. */
-                              <span className="best-stat-val"
+                              <span className="best-stat-val mn-linha-nome"
                                 aria-label={c.icone ? (c.val == null ? undefined : String(c.val)) : undefined}>
                                 {c.icone
                                   ? (Array.isArray(c.icone)
@@ -1801,12 +1807,15 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                                só os mini-cards saíram. */
                             const secaoLista = (s) => (
                               <div className="best-secao best-secao--lista" key={s.titulo}>
-                                <h4 className="best-secao-titulo">{s.titulo}</h4>
-                                <ul className="best-lista">
+                                {/* A TABELA DE LINHAS (03/12/2026, usuário: "Mostre as
+                                    informações como nas novas tabelas de 'habilidades,
+                                    etc'"): o quadro de linhas da Identificação. */}
+                                <h4 className="best-secao-titulo pc-tabela-tit">{s.titulo}</h4>
+                                <ul className="best-lista mn-linhas is-coluna fp-celulas">
                                   {s.cards.map((c, i) => (c.abrir ? (
                                     /* Técnica, Habilidade e Magia abrem a janela de
                                        consulta ao clicar (28/09/2026) — era tooltip. */
-                                    <li className="best-stat best-stat--linha best-stat--abre" key={c.label + '_' + i}
+                                    <li className="best-stat best-stat--linha best-stat--abre mn-linha-casa mn-linha fp-celula is-clicavel" key={c.label + '_' + i}
                                       role="button" tabIndex={0} data-abre={c.abrir.tipo}
                                       aria-label={(lang === 'en' ? 'Open ' : 'Abrir ') + c.label}
                                       onClick={() => setConsultaFicha(c.abrir)}
@@ -1814,7 +1823,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                                       {rotulo(c, false)}{valor(c)}
                                     </li>
                                   ) : (
-                                    <li className="best-stat best-stat--linha" key={c.label + '_' + i}>{rotulo(c, s.tooltip)}{valor(c)}</li>
+                                    <li className="best-stat best-stat--linha mn-linha-casa mn-linha fp-celula" key={c.label + '_' + i}>{rotulo(c, s.tooltip)}{valor(c)}</li>
                                   )))}
                                 </ul>
                               </div>

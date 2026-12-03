@@ -460,7 +460,8 @@ describe('Informações', () => {
     const det = await abrir('Águia');
     expect(cardsDe(det, 'Informações').map(([l]) => l)).toEqual([
       // Estágio abre Informações desde 26/09/2026 ("fica junto com informações").
-      'Estágio', 'Energia Física', 'Energia Heroica', 'Resistência Física', 'Resistência Mágica',
+      // Karma desde 03/12/2026 (usuário: "Quando eu abro o card de uma criatura, não vejo seu karma").
+      'Estágio', 'Energia Física', 'Energia Heroica', 'Karma', 'Resistência Física', 'Resistência Mágica',
       'Armadura', 'Absorção', 'Velocidade',
     ]);
     // RF = estágio + físico = 1 + 0; RM = estágio + aura = 1 + 0.

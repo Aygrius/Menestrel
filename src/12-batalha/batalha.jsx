@@ -13280,7 +13280,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           {[['aliados', 'ti-shield', isEn ? 'Ally' : 'Aliado'], ['inimigos', 'ti-skull', isEn ? 'Enemy' : 'Inimigo'], ['neutros', 'ti-mood-neutral', isEn ? 'Neutral' : 'Neutro']].map(([v, ic, rot]) => {
                             const on = ladoNaBatalha(p) === v;
                             return (
-                              <button key={v} type="button" role="radio" aria-checked={on} data-lado={v}
+                              <button key={v} type="button" role="radio" aria-checked={on} data-lado={v} aria-label={rot}
                                 className={'nb-pagina-op' + (on ? ' is-on' : '')} disabled={salvando}
                                 onClick={() => { if (!on) definirLado(i, v); }}>
                                 <i className={'ti ' + ic} aria-hidden="true" />

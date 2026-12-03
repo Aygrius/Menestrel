@@ -132,11 +132,16 @@ function useGradeQueCabe(ref) {
       // "none" (sem CSS, nos testes) não é uma coluna: vale o padrão de 6.
       const tpl = window.getComputedStyle(el).gridTemplateColumns || '';
       const cols = (tpl && tpl !== 'none' ? tpl.split(' ').filter(Boolean).length : 0) || 6;
-      const celular = window.innerWidth <= 768;
+      /* NO CELULAR TAMBÉM CABE (03/12/2026, usuário: "A tela de compêndio, e
+         outras telas com tabelas, precisam se ajustar ao tamanho do celular, isso
+         quer dizer que o menu de navegação inferior deve aparecer sem uso de
+         barra de rolagem vertical"). Era uma folha fixa de 48 linhas e a página
+         rolava; agora a conta é a do computador, descontando a barra de baixo. */
       const rolador = el.closest('.mc-main');
       const topo = el.getBoundingClientRect().top + (rolador ? rolador.scrollTop : 0);
-      const linhas = celular ? GRADE_POR_FOLHA_CELULAR
-        : Math.max(4, Math.floor((window.innerHeight - topo - GRADE_RESERVA) / GRADE_LINHA));
+      const barra = document.querySelector('.mc-barra-inferior');
+      const barraH = barra && window.getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
+      const linhas = Math.max(4, Math.floor((window.innerHeight - topo - GRADE_RESERVA - barraH) / GRADE_LINHA));
       setMedida((m) => (m.colunas === cols && m.linhas === linhas ? m : { colunas: cols, linhas }));
     };
     medir();
