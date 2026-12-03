@@ -22707,3 +22707,13 @@ html, body,
    "Capítulos" remova o fundo dos trilhos'): como o trilho da Ficha, os botões
    soltos na página. */
 #root .menestrel-ui .cena-barra .trilho-solto { background: transparent; box-shadow: none; border-color: transparent; }
+
+/* OS ÍCONES NÃO SALTAM (02/12/2026, usuário: "Eu não quero que os ícones saltem
+   ao passar o mouse"). O ícone dos botões de trilho (.mc-acao) e do botão
+   redondo (.best-botao-novo) subia 1px no hover; e o cartão de jogador (.fj-card)
+   subia 3px. Fica a mudança de cor, sem movimento. */
+#root .menestrel-ui [data-lamina] .mc-acao:hover > i,
+#root .menestrel-ui [data-lamina] .best-botao-novo:hover > i,
+#root .menestrel-ui .mc-acao:hover > i,
+#root .menestrel-ui .best-botao-novo:hover > i { transform: none; }
+#root .menestrel-ui .fj-card:hover { transform: none; }
