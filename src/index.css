@@ -23460,3 +23460,40 @@ html, body,
   #root .menestrel-ui .batalha-auto-lado .nb-pagina-nome { display: none; }
   #root .menestrel-ui .batalha-auto-lado .nb-pagina-op { padding-inline: 0; gap: 0; }
 }
+
+/* ══ A MESA NO CELULAR, COM O TRILHO NO PÉ (03/12/2026) ══════════════════════
+   Usuário: "Pode fazer esta nova parte para celular" (o tabuleiro e o card
+   "Chegam na rodada" na tela do celular). Com o trilho no pé:
+   · o corpo não reserva mais os 56px do alto, e para acima da faixa de baixo;
+   · a iniciativa vira uma faixa de retratos, com o número da ordem, que rola
+     de lado (era uma lista de até 30% da altura);
+   · a gaveta do combatente fica em 34% da altura (era 42%);
+   · "Chegam na rodada" compacto, no alto da gaveta.
+   O tabuleiro leva o resto. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mng-page-body,
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-conduzir {
+    inset: 0 0 calc(64px + env(safe-area-inset-bottom, 0px)) 0 !important; padding-bottom: 0 !important;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa { padding-top: 6px; gap: 6px; }
+  /* A faixa da iniciativa. */
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-col { max-height: none !important; overflow: visible !important; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-tit { display: none; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-lista {
+    flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 2px 0; scrollbar-width: none;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-lista > li { flex: none; }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-linha {
+    position: relative; width: 52px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 0;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-ordem {
+    position: absolute; top: 0; left: 2px; z-index: 1; font-size: 11px; min-width: 16px; height: 16px; line-height: 16px;
+    border-radius: 999px; background: rgba(var(--chao-rgb), .85);
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) :is(.batalha-ini-info, .batalha-ini-vel) { display: none; }
+  /* A gaveta do combatente e a chegada no alto dela. */
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: min(calc(34dvh / var(--uz, 1)), 340px) !important; }
+  #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada { max-height: none; padding: 8px 10px; }
+  #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-titulo { margin: 0 0 4px; font-size: 11px; }
+  #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-item { min-height: 32px; padding: 0; }
+}
