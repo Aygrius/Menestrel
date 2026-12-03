@@ -10128,6 +10128,12 @@ async function saquearPeloServidor(batalhaId, pjId, alvoInstId, slug, qtd, en) {
     if (window.ehInventarioCheio && window.ehInventarioCheio(error)) {
       return { error: new Error(window.textoInventarioCheio ? window.textoInventarioCheio(en) : 'Inventário cheio.') };
     }
+    /* Nenhum recipiente com espaço (03/12/2026, usuário: "O personagem não está
+       conseguindo saquear o inimigo, porque? Mostre a mensagem"). O gatilho de
+       "nenhum item solto" recusa com 'sem_recipiente' e o nome do item na dica. */
+    if (window.ehSemRecipiente && window.ehSemRecipiente(error)) {
+      return { error: new Error(window.textoSemRecipiente(en, error.hint)) };
+    }
     return { error };
   }
   if (!data || !data.ok) {
