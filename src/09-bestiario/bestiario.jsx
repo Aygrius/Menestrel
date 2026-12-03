@@ -1301,6 +1301,8 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
   }, []);
   useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
   useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('criaturas', () => setEditando(null), !!ehAdmin);
 
   /* Armas do catálogo para montar os ataques da linha expandida — uma arma,
      um ataque (ataquesDaCriatura). Só carrega na primeira expansão. Enquanto
@@ -1715,7 +1717,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
       <BestPageHeader eyebrow={lang === 'en' ? 'BESTIARY' : 'BESTIÁRIO'} title={titulo || (lang === 'en' ? 'Creatures' : 'Criaturas')} trilho={trilho}
         right={<BestBuscaENovo ac={ac} query={query} setQuery={setQuery}
           placeholder={lang === 'en' ? 'Search' : 'Buscar'}
-          podeCriar={ehAdmin} onNovo={() => setEditando(null)}
+          podeCriar={false} onNovo={() => setEditando(null)}
           dicaNovo={lang === 'en' ? 'New creature' : 'Nova criatura'} />} />
 
       {filtered.length === 0 ? (
@@ -1899,6 +1901,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
       <CatalogoEditor
         tabela="criaturas"
         linha={editando}
+        topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="criaturas" lang={lang} onTrocar={() => setEditando(undefined)} /> : null}
         lang={lang}
         onSalvo={() => { setEditando(undefined); carregarCriaturas(); }}
         onExcluido={() => { setEditando(undefined); setExpandida(null); carregarCriaturas(); }}
@@ -2539,6 +2542,8 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
   }, []);
   useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
   useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('magias', () => setEditando(null), !!ehAdmin);
 
   if (!Table) return <BestNoKit />;
   if (magias === null) return <BestLoading lang={lang} />;
@@ -2566,7 +2571,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
       <BestPageHeader eyebrow={lang === 'en' ? 'TRAINING' : 'TREINAMENTO'} title={titulo || (lang === 'en' ? 'Spells' : 'Magias')} trilho={trilho}
         right={<BestBuscaENovo ac={ac} query={query} setQuery={setQuery}
           placeholder={lang === 'en' ? 'Search' : 'Buscar'}
-          podeCriar={ehAdmin} onNovo={() => setEditando(null)}
+          podeCriar={false} onNovo={() => setEditando(null)}
           dicaNovo={lang === 'en' ? 'New spell' : 'Nova magia'} />} />
 
       {filtered.length === 0 ? (
@@ -2613,6 +2618,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
       <CatalogoEditor
         tabela="magias"
         linha={editando}
+        topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="magias" lang={lang} onTrocar={() => setEditando(undefined)} /> : null}
         lang={lang}
         onSalvo={() => { setEditando(undefined); carregarMagias(); }}
         // Lixeira ao lado do X (26/09/2026) — ver catalogos-admin-delete-2026-09-26.sql.
@@ -2653,6 +2659,8 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
   }, []);
   useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
   useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('habilidades', () => setEditando(null), !!ehAdmin);
 
   if (!Table) return <BestNoKit />;
   if (habilidades === null) return <BestLoading lang={lang} />;
@@ -2678,7 +2686,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
       <BestPageHeader eyebrow={lang === 'en' ? 'TRAINING' : 'TREINAMENTO'} title={titulo || (lang === 'en' ? 'Skills' : 'Habilidades')} trilho={trilho}
         right={<BestBuscaENovo ac={ac} query={query} setQuery={setQuery}
           placeholder={lang === 'en' ? 'Search' : 'Buscar'}
-          podeCriar={ehAdmin} onNovo={() => setEditando(null)}
+          podeCriar={false} onNovo={() => setEditando(null)}
           dicaNovo={lang === 'en' ? 'New skill' : 'Nova habilidade'} />} />
 
       {filtered.length === 0 ? (
@@ -2716,6 +2724,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
       <CatalogoEditor
         tabela="habilidades"
         linha={editando}
+        topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="habilidades" lang={lang} onTrocar={() => setEditando(undefined)} /> : null}
         lang={lang}
         onSalvo={() => { setEditando(undefined); carregarHabilidades(); }}
         // Lixeira ao lado do X (26/09/2026) — ver catalogos-admin-delete-2026-09-26.sql.
@@ -2875,6 +2884,8 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
   }, []);
   useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
   useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('tecnicas', () => setEditando(null), !!ehAdmin);
 
   if (!Table) return <BestNoKit />;
   if (tecnicas === null) return <BestLoading lang={lang} />;
@@ -2900,7 +2911,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
       <BestPageHeader eyebrow={lang === 'en' ? 'TRAINING' : 'TREINAMENTO'} title={titulo || (lang === 'en' ? 'Techniques' : 'Técnicas')} trilho={trilho}
         right={<BestBuscaENovo ac={ac} query={query} setQuery={setQuery}
           placeholder={lang === 'en' ? 'Search' : 'Buscar'}
-          podeCriar={ehAdmin} onNovo={() => setEditando(null)}
+          podeCriar={false} onNovo={() => setEditando(null)}
           dicaNovo={lang === 'en' ? 'New technique' : 'Nova técnica'}
           /* A Verificação saiu em 15/11/2026, e as Sugestões no mesmo dia (usuário: "Remova 'sugestões' em técnicas"). */ />} />
 
@@ -2935,6 +2946,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
       <CatalogoEditor
         tabela="tecnicas"
         linha={editando}
+        topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="tecnicas" lang={lang} onTrocar={() => setEditando(undefined)} /> : null}
         lang={lang}
         onSalvo={() => { setEditando(undefined); carregarTecnicas(); }}
         // Lixeira ao lado do X (26/09/2026) — ver catalogos-admin-delete-2026-09-26.sql.
@@ -3793,6 +3805,8 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
   const criaturasPorId = useCriaturasPorId();
   useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
   useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('itens', () => setEditando(null), !!ehAdmin);
 
   if (!Table) return <BestNoKit />;
   if (itens === null) return <BestLoading lang={lang} />;
@@ -3816,7 +3830,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
       <BestPageHeader eyebrow={lang === 'en' ? 'TRADE' : 'COMÉRCIO'} title={titulo || (lang === 'en' ? 'Items' : 'Itens')} trilho={trilho}
         right={<BestBuscaENovo ac={ac} query={query} setQuery={setQuery}
           placeholder={lang === 'en' ? 'Search' : 'Buscar'}
-          podeCriar={ehAdmin} onNovo={() => setEditando(null)}
+          podeCriar={false} onNovo={() => setEditando(null)}
           dicaNovo={lang === 'en' ? 'New item' : 'Novo item'}
           /* As Sugestões saíram em 15/11/2026 (usuário: "Remova ... 'sugestões' em itens"). */ />} />
 
@@ -3894,6 +3908,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
       <CatalogoEditor
         tabela="itens"
         linha={editando}
+        topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="itens" lang={lang} onTrocar={() => setEditando(undefined)} /> : null}
         lang={lang}
         onSalvo={() => { setEditando(undefined); carregarItens(); }}
         /* Excluir item (26/09/2026): "igual em criaturas" — a lixeira ao lado do X

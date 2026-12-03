@@ -278,7 +278,7 @@ function temLevelUpPendente(p) {
    ela precisa SABER quem são (onPersonagens) e PODER abrir (pjPedido*). O
    estado continua aqui: quem manda na ficha aberta é esta lista, e a barra só
    pede. */
-function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = false, currentUserId, userProfile = null, mesaAtivaId = null, abrirNovoPersonagemRef, onDentroDeMenu, onFichaAberta, onNomePjAtivo, voltarToken = 0, abaFicha = null, abaToken = 0, onAbaFicha = null, sairToken = 0, sairTratado = null, onSairTratado = null, pjPedidoId = null, pjPedidoToken = 0, onPersonagens = null,
+function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = false, currentUserId, userProfile = null, mesaAtivaId = null, abrirNovoPersonagemRef, onDentroDeMenu, onFichaAberta, onNomePjAtivo, voltarToken = 0, abaFicha = null, abaToken = 0, onAbaFicha = null, sairToken = 0, sairTratado = null, onSairTratado = null, pjPedidoId = null, pjPedidoToken = 0, onPersonagens = null, novoPjToken = 0, onNovoPjTratado = null,
   acaoPjId = null, acaoPj = null, acaoPjToken = 0,
   onCompanheiros = null, compPedidoId = null, compPedidoToken = 0 }) {
   const isMaster = profile === 'master';
@@ -415,6 +415,20 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
       abrirNovoPersonagemRef.current = () => { if (!isMaster && !noLimitePjRef.current) setModalOpen(true); };
     }
   }, [abrirNovoPersonagemRef, isMaster]);
+  /* "NOVO PERSONAGEM" NA LISTA DO MENU (02/12/2026, usuário: 'No menu
+     "personagens" teremos o último menu com uma linha separadora "Novo
+     personagem"'). O Mestre pede pelo menu (token, como os outros pedidos da
+     barra); só com mesa escolhida e abaixo do limite da conta. */
+  /* O pedido pode chegar ANTES de a lista montar (o Mestre estava na Cena):
+     por isso a referência começa em 0 e a barra zera o token depois de
+     atendido (onNovoPjTratado) — senão voltar à página reabriria o assistente. */
+  const novoPjVisto = useRef(0);
+  useEffect(() => {
+    if (!novoPjToken || novoPjVisto.current === novoPjToken) return;
+    novoPjVisto.current = novoPjToken;
+    if (isMaster && mesaAtivaId && !noLimitePjRef.current) setModalOpen(true);
+    if (onNovoPjTratado) onNovoPjTratado();
+  }, [novoPjToken, isMaster, mesaAtivaId]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const persistirPjAtivo = async (novoId) => {
     if (isMaster || !currentUserId) return;
@@ -633,6 +647,50 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
     );
   }
 
+  /* OS MODAIS DE CRIAR, NOS DOIS RAMOS (02/12/2026): sem a página de cartões,
+     o Mestre cria pelo "Novo personagem" da lista suspensa do menu, com uma
+     ficha aberta — o assistente e o "a quem dar a ficha" precisam existir
+     também ali. */
+  const modaisDeCriar = () => (
+    <>
+        {modalOpen && (
+          <NovoPersonagemModal
+            lang={lang}
+            isMaster={isMaster}
+            onClose={() => setModalOpen(false)}
+            onSaved={(novoPj) => {
+              setModalOpen(false);
+              refetch();
+              if (!novoPj) return;
+              // Mestre: o personagem já entra na mesa (23/10/2026, "Sim, já entra
+              // na mesa automaticamente") — a RPC com o próprio Mestre como dono
+              // só o põe em protagonista_ids — e então pergunta a quem dar a ficha.
+              // Jogador: o "entrar em uma mesa".
+              if (isMaster) {
+                supabaseClient.rpc('mestre_dar_personagem', {
+                  p_historia_id: mesaAtivaId, p_personagem_id: novoPj.id, p_jogador_id: currentUserId,
+                }).then(() => refetch());
+                setDarFichaDe(novoPj);
+                setFichaAbertoId(novoPj.id);   // a ficha nova na tela (02/12/2026): não há mais a página de cartões
+              } else setConvidarPj(novoPj);
+            }}
+          />
+        )}
+
+        {darFichaDe && (
+          <DarFichaModal
+            pj={darFichaDe}
+            historiaId={mesaAtivaId}
+            jogadores={jogadoresDaMesa(personagens, profilesMap, currentUserId)}
+            lang={lang}
+            onClose={() => setDarFichaDe(null)}
+            onDado={() => { setDarFichaDe(null); refetch(); }}
+          />
+        )}
+
+    </>
+  );
+
     // Mestre com ficha aberta → renderiza a ficha do PJ selecionado com permissão de editar vitalidade/condições.
   if (isMaster && fichaAbertoId != null) {
     const pjAberto = personagens.find((p) => p.id === fichaAbertoId) || null;
@@ -680,6 +738,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
             }}
           />
         )}
+        {modaisDeCriar()}
       </>
     );
   }
@@ -857,39 +916,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
         {listaVisivel.map((p) => cardDoPersonagem(p))}
       </div>}
 
-      {modalOpen && (
-        <NovoPersonagemModal
-          lang={lang}
-          isMaster={isMaster}
-          onClose={() => setModalOpen(false)}
-          onSaved={(novoPj) => {
-            setModalOpen(false);
-            refetch();
-            if (!novoPj) return;
-            // Mestre: o personagem já entra na mesa (23/10/2026, "Sim, já entra
-            // na mesa automaticamente") — a RPC com o próprio Mestre como dono
-            // só o põe em protagonista_ids — e então pergunta a quem dar a ficha.
-            // Jogador: o "entrar em uma mesa".
-            if (isMaster) {
-              supabaseClient.rpc('mestre_dar_personagem', {
-                p_historia_id: mesaAtivaId, p_personagem_id: novoPj.id, p_jogador_id: currentUserId,
-              }).then(() => refetch());
-              setDarFichaDe(novoPj);
-            } else setConvidarPj(novoPj);
-          }}
-        />
-      )}
-
-      {darFichaDe && (
-        <DarFichaModal
-          pj={darFichaDe}
-          historiaId={mesaAtivaId}
-          jogadores={jogadoresDaMesa(personagens, profilesMap, currentUserId)}
-          lang={lang}
-          onClose={() => setDarFichaDe(null)}
-          onDado={() => { setDarFichaDe(null); refetch(); }}
-        />
-      )}
+      {modaisDeCriar()}
 
       {convidarPj && (
         <AceitarConviteModal

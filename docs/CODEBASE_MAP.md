@@ -81,7 +81,7 @@ graph TB
 07-inventario/inventario · loja · fabricar · 06-historias/estoque-mestre
 08-personagens/personagens · guia_personagem
 09-bestiario/conhecido-jogador · painel-modal · bestiario · sugestoes-magias · itens-campanha
-10-shell/shell · galeria-imagens · testes-combate · contas · assinatura
+10-shell/shell · novo-padrao · galeria-imagens · testes-combate · contas · assinatura
 11-ficha/atalhos-ficha · paginas-ficha · amigos-fab · ficha   →   ../app.jsx (raiz do repo)
 12-batalha/batalha · tabuleiro · arena       →   13-diario/diario
 data/bridge   →   mount com <QueryClientProvider><App/></QueryClientProvider>
@@ -322,6 +322,14 @@ conta. A faixa e o conteúdo usam a mesma coluna (`--mc-coluna`, até 1680px);
 a Ficha (`.fp-ficha`/`.mc-content--ficha`) e o Estoque mantêm a largura de
 antes. É o DOM da antiga `.mc-sidebar`, reordenado por CSS ("O MENU NO TOPO"
 no fim do `index.css`). O Mestre navega pela **mesa ativa**; o Jogador, pelo **personagem ativo**.
+
+`novo-padrao.jsx` (02/12/2026) é o "Nova ambientação" / "Novo compêndio" das
+listas do menu: `TIPOS_DE_NOVO`, `pedirNovo(secao)` (evento `menestrel:novo` +
+carimbo `window.__novoPedido`, para a página que ainda vai montar),
+`useNovoPedido(secao, abrir)` — que cada página de Ambientação e do Compêndio
+chama para abrir o editor vazio (o + da busca saiu) — e `SeletorTipoNovo`, o
+campo Tipo no topo do editor de criação. O Personagens do Mestre também virou
+lista (pjsDoMenu, do cache de `usePersonagensData`), com "Novo personagem" no fim.
 
 `assinatura.jsx` (17/11/2026) é a janela **Assinatura** do menu da conta: monta o
 BR Code do Pix estático (`payloadPix`, CRC16) para a conta simples (Nobre,

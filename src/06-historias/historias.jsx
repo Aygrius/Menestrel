@@ -309,6 +309,15 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
           historiaExistente={editando}
           paginaInicial={editarComo ? editarComo.pagina : undefined}
           novoCapitulo={!!(editarComo && editarComo.novo)}
+          /* Pelo "Editar" da lista da aventura, sem a aba Capítulos (02/12/2026,
+             usuário: "editar história não será possível criar capítulos ali, os
+             capítulos serão criados em 'cena'"). A Cena abre com eles. */
+          semCapitulos={!editarComo || editarComo.pagina !== 'capitulos'}
+          /* EXCLUIR NO RODAPÉ DO EDITAR (02/12/2026, usuário: "No menu seletor de
+             mesa, remova o botão deletar, o botão deletar vai ficar no rodapé de
+             'editar mesa', onde atualmente está 'cancelar', o botão cancelar
+             sai"). A confirmação é a de sempre. */
+          onExcluir={() => { const h = editando; setEditando(null); setExcluindo(h); }}
           onClose={() => setEditando(null)}
           onSaved={() => { setEditando(null); refetch(); }}
         />
@@ -459,7 +468,8 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     if (!v) return;
     const lado = v.closest('.cena-lado') || v;
     const topo = lado.getBoundingClientRect().top;
-    const nav = navRef.current ? navRef.current.offsetHeight : 56;
+    // A faixa de Anterior/Próximo subiu para a linha da busca (02/12/2026): nada a reservar embaixo.
+    const nav = navRef.current ? navRef.current.offsetHeight : 0;
     const rod = document.getElementById('pg-rodape-slot');
     const reserva = nav + (rod ? rod.offsetHeight : 0) + 40;
     const h = Math.max(240, Math.floor(window.innerHeight - topo - reserva));
@@ -672,6 +682,17 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
         () => imgInputRef.current && imgInputRef.current.click(), imgEnviando || !capId)}
       {imagemDe(folha.c) && circulo('ti-trash', en ? 'Remove image' : 'Tirar imagem', tirarImagem, imgEnviando)}
       {circulo('ti-pencil', en ? 'Write' : 'Escrever', onEscrever)}
+      {/* ANTERIOR E PRÓXIMO NA LINHA DA BUSCA (02/12/2026, usuário: 'Na página
+          "cena", os botões "anterior, voltar" ficam na linha do botão de buscar,
+          e não teremos o texto "Capítulo 4 de 4"'). A faixa de baixo saiu. */}
+      <span className="trilho-solto livro-trilho cena-folha-nav-busca">
+        <button type="button" className="mc-acao" disabled={!temAnterior} onClick={voltar}>
+          <i className="ti ti-chevron-left" aria-hidden="true" /><span className="mc-acao-rotulo">{en ? 'Previous' : 'Anterior'}</span>
+        </button>
+        <button type="button" className="mc-acao" disabled={!temProxima} onClick={avancar}>
+          <span className="mc-acao-rotulo">{en ? 'Next' : 'Próximo'}</span><i className="ti ti-chevron-right" aria-hidden="true" />
+        </button>
+      </span>
     </>
   ) : null;
 
@@ -749,27 +770,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             </div>
             <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
           </article>
-          <nav ref={navRef} className="cena-folha-nav" aria-label={en ? 'Chapters' : 'Capítulos'}>
-            <span className="trilho-solto livro-trilho">
-              <button type="button" className="mc-acao" disabled={!temAnterior} onClick={voltar}>
-                <i className="ti ti-chevron-left" aria-hidden="true" /><span className="mc-acao-rotulo">{en ? 'Previous' : 'Anterior'}</span>
-              </button>
-            </span>
-            <span className="cena-folha-pos" aria-live="polite">
-              {en ? 'Chapter ' : 'Capítulo '}<b>{folha.n}</b>{en ? ' of ' : ' de '}{caps.length}
-              {totalPag > 1 && (
-                <>
-                  <span className="cena-folha-sep" aria-hidden="true"> · </span>
-                  {en ? 'Page ' : 'Página '}<b>{pag + 1}</b>{en ? ' of ' : ' de '}{totalPag}
-                </>
-              )}
-            </span>
-            <span className="trilho-solto livro-trilho">
-              <button type="button" className="mc-acao" disabled={!temProxima} onClick={avancar}>
-                <span className="mc-acao-rotulo">{en ? 'Next' : 'Próximo'}</span><i className="ti ti-chevron-right" aria-hidden="true" />
-              </button>
-            </span>
-          </nav>
         </>
       ) : (
         <>
@@ -1984,7 +1984,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
   );
 }
 
-function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSaved, historiaExistente = null, paginaInicial = 'historia', novoCapitulo = false }) {
+function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSaved, historiaExistente = null, paginaInicial = 'historia', novoCapitulo = false, semCapitulos = false, onExcluir = null }) {
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
   const tn = t.historias.novaModal;
   const isEdit = !!historiaExistente;
@@ -2119,20 +2119,27 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       lang={lang}
       size="lg"
       onClose={onClose}
-      onCancel={onClose}
+      onCancel={isEdit && onExcluir ? undefined : onClose}
+      footerLeft={isEdit && onExcluir ? (
+        <button type="button" className="btn-danger btn-md" onClick={onExcluir} disabled={saving}>
+          {en ? 'Delete' : 'Excluir'}
+        </button>
+      ) : null}
       onConfirm={salvar}
       confirmLabel={saving ? tn.salvando : (isEdit ? tn.salvar : tn.criar)}
       confirmDisabled={saving || !valido}
     >
       {/* ── Tabs de navegação. O trilho de toda janela (17/11/2026): a pílula dos editores
           (AbasDoFormulario), com o Adicionar capítulo na ponta direita. */}
-      <div className="form-abas-barra">
+      {/* Sem capítulos, uma aba só não é trilho: a barra some. */}
+      {!semCapitulos && <div className="form-abas-barra">
         <div className="trilho-solto livro-trilho form-abas" role="tablist">
           <button type="button" role="tab" aria-selected={pagina === 'historia'}
             className={'mc-acao' + (pagina === 'historia' ? ' is-ativo' : '')}
             onClick={() => setPagina('historia')}>
             <span className="mc-acao-rotulo">{en ? 'Story' : 'História'}</span>
           </button>
+          {!semCapitulos && (
           <button type="button" role="tab" aria-selected={pagina === 'capitulos'}
             className={'mc-acao' + (pagina === 'capitulos' ? ' is-ativo' : '')}
             onClick={() => setPagina('capitulos')}>
@@ -2141,6 +2148,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
               <span className="form-aba-contador">{capitulos.length}</span>
             )}
           </button>
+          )}
         </div>
         {pagina === 'capitulos' && (
           <button type="button" className="btn-ghost btn-sm hist-cap-add-btn form-abas-acao" onClick={addCapitulo}>
@@ -2148,7 +2156,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
             {en ? 'Add chapter' : 'Adicionar capítulo'}
           </button>
         )}
-      </div>
+      </div>}
 
       {/* ── Página 1: dados da história ── */}
       {pagina === 'historia' && (

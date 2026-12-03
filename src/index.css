@@ -22666,3 +22666,11 @@ html, body,
 /* SÓ AS ESTRELAS (02/12/2026, usuário: "Remova o brilho na borda dos itens
    mágicos, eu quero só as estrelas piscando"): o halo frio do +5 em diante saiu. */
 #root .menestrel-ui .mn-brilho { box-shadow: none; }
+
+/* Anterior e Próximo da Cena na linha da busca (02/12/2026): no fim da linha. */
+#root .menestrel-ui .cena-folha-nav-busca { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+
+
+/* O campo Tipo no topo do editor de criação (02/12/2026, "Nova ambientação" e
+   "Novo compêndio"): uma linha só dele, na largura de um campo, antes do resto. */
+#root .menestrel-ui .novo-tipo-campo { max-width: 280px; margin: 0 0 18px; }

@@ -347,7 +347,7 @@ function useOpcoesDoCatalogo(ligado) {
 
 /* A JANELA DE EDITAR — a mesma do editor de catálogo (.modal-catalogo):
    campos sem borda, Excluir no rodapé no lugar do Cancelar, em dois cliques. */
-function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido }) {
+function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido, topo = null }) {
   // O balão do sistema para os botões só de ícone (Tirar, Adicionar), 17/11/2026.
   const useTip = (typeof usePortalTooltip === 'function' ? usePortalTooltip : _cmw('usePortalTooltip')) || (() => [null, () => {}, () => {}, () => {}]);
   const [tip, abrirTip, fecharTip, manterTip] = useTip(60);
@@ -519,6 +519,8 @@ function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido }) {
         return Abas && def ? <Abas ativa={abaAberta} onTrocar={setAbaAberta} rotulo={en ? 'Sections' : 'Seções'}
           abas={def.abas.map(([id, pt, ing]) => ({ id, rotulo: en ? ing : pt, alerta: id === 'geral' && !nomeOk }))} /> : null;
       })()}>
+      {/* O campo Tipo da criação (02/12/2026, SeletorTipoNovo no 10-shell). */}
+      {!entrada && topo}
       {armado && (
         <div className="err-msg" role="alert">
           {en ? 'Click "Confirm delete" to delete. It disappears for every table.' : 'Clique em "Confirmar exclusão" para excluir. Some para todas as mesas.'}

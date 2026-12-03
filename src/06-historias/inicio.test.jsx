@@ -73,7 +73,7 @@ describe('as novidades do sistema', () => {
 describe('Criar mesa no menu da mesa', () => {
   const shell = fonte('../10-shell/shell.jsx');
   it('o menu "Escolher mesa" tem Criar mesa, que pede o modal à lista de histórias', () => {
-    expect(shell).toMatch(/setPedirNovaMesa\(true\);[\s\S]{0,200}'Create table' : 'Criar mesa'/);
+    expect(shell).toMatch(/setPedirNovaMesa\(true\);[\s\S]{0,200}'New table' : 'Nova mesa'/);
     expect(shell).toMatch(/pedirNova=\{pedirNovaMesa\} onNovaAtendida=\{novaMesaAtendida\}/);
   });
   it('a lista abre o modal quando recebe o pedido e avisa as mesas ao menu', () => {

@@ -118,7 +118,9 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
   const vigentes = (_ent('useCatalogoMundo') || (() => null))('entidade');
   // Só pergunta ao banco se é admin quando o editor existe (sem ele não há o que liberar).
   const ehAdmin = ((_ent('EditorMundo') && _ent('useEhAdmin')) || (() => false))();
-  const [editando, setEditando] = React.useState(null);   // null | { entrada }  (entrada null = nova)
+  const [editando, setEditando] = React.useState(null);
+  // O "Nova ambientação" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('entidades', () => setEditando({ entrada: null }), !!ehAdmin);   // null | { entrada }  (entrada null = nova)
   const Editor = _ent('EditorMundo');
   const lista0 = entidades || (Array.isArray(vigentes) ? vigentes : []);
   const esperando = !entidades && !Array.isArray(vigentes);   // null = carregando; 'erro' = o banco falhou
@@ -149,7 +151,7 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
       <div className={'diario-pagina-barra cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
         {Busca && (
           <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={(v) => { setQuery(v); setPage(1); }}
-            podeCriar={!!(ehAdmin && Editor)} onNovo={() => setEditando({ entrada: null })}
+            podeCriar={false} onNovo={() => setEditando({ entrada: null })}
             dicaNovo={en ? 'New entity' : 'Nova entidade'} antes={trilhoPaginas} />
         )}
       </div>
@@ -209,6 +211,7 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
         onEditar={ehAdmin && Editor ? () => setEditando({ entrada: entAberta }) : null} />}
       {editando && Editor && (
         <Editor tipo="entidade" entrada={editando.entrada} lang={lang}
+          topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="entidades" lang={lang} onTrocar={() => setEditando(null)} /> : null}
           onClose={() => setEditando(null)}
           onSalvo={(d) => { setEditando(null); setAberta(d.slug); }}
           onExcluido={() => { setEditando(null); setAberta(null); }} />

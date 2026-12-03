@@ -1174,7 +1174,7 @@ function opcoesVinculo(conhecidos, tipo, memoria) {
   }
   return lista.sort((a, b) => String(a.label).localeCompare(String(b.label), 'pt-BR'));
 }
-function MemoriaModal({ memoria, lang, pjId, onClose, onSaved, onExcluir = null, alheia = false, onCompartilhar = null, conhecidos = null }) {
+function MemoriaModal({ memoria, lang, pjId, onClose, onSaved, onExcluir = null, alheia = false, onCompartilhar = null, conhecidos = null, topo = null }) {
   const en = lang === 'en';
   const isEdit = !!memoria;
   /* O TIPO E O VÍNCULO (17/11/2026, usuário: "ao criar a memória, o jogador
@@ -1257,6 +1257,8 @@ function MemoriaModal({ memoria, lang, pjId, onClose, onSaved, onExcluir = null,
         </button>
       ) : null}
     >
+      {/* O campo Tipo da criação (02/12/2026, SeletorTipoNovo no 10-shell). */}
+      {!isEdit && topo}
       <div className="diario-form-linha-nome diario-memoria-vinculo">
         <div>
           <label className="diario-field-label">{en ? 'Memory type' : 'Tipo de memória'}</label>
@@ -1831,6 +1833,17 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     setConfirmandoCancelar(null);
   };
 
+  /* O "Nova ambientação" do menu (02/12/2026): a página do tipo abre o editor
+     vazio — o mesmo do + que saiu da busca. `criarRef` recebe o `criar` de
+     baixo a cada render; o pedido chega depois, quando ele já existe. */
+  const criarRef = React.useRef(null);
+  const SECAO_DO_TIPO_NOVO = { lugar: 'lugares', reino: 'lugares', cidade: 'cidades', local: 'locais', npc: 'npcs', memoria: 'memorias' };
+  const secaoNovo = tipoFixo ? SECAO_DO_TIPO_NOVO[tipoFixo] : null;
+  (window.useNovoPedido || (() => {}))(secaoNovo, () => {
+    const c = criarRef.current;
+    if (c && !c.desativado && c.onNovo) c.onNovo();
+  }, !!secaoNovo);
+
   // ── Early returns ─────────────────────────────────────────────
   if (!pjId) return null;
   if (lore === null && criaturas === null) {
@@ -1909,6 +1922,10 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       ) : null}
       onConfirm={salvarLore}
     >
+      {!editando.id && window.SeletorTipoNovo && secaoNovo && (
+        <window.SeletorTipoNovo secao={secaoNovo} lang={lang} jogador
+          onTrocar={() => { setEditando(null); setTipoNovo(null); }} />
+      )}
       <LoreEntradaForm
         tipo={tipoReal || tipoAba}
         entrada={editando}
@@ -1947,6 +1964,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       ? { onNovo: () => { setEditando({}); },
           dica: en ? 'New person' : 'Nova pessoa', desativado: !historiaId }
     : null;
+  criarRef.current = criar;
 
   /* Título da PÁGINA, quando ela é uma (tipoFixo). As palavras saem de
      ADMIN_COPY, as mesmas da barra lateral: se um dia "Memórias" virar outra
@@ -1966,7 +1984,9 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       placeholder={en ? 'Search' : 'Buscar'}
       query={query}
       setQuery={(v) => { setQuery(v); setPage(1); }}
-      podeCriar={!!criar && !criar.desativado}
+      /* Sem o + (02/12/2026, usuário: "remova o botão '+' no buscar"): criar é
+         pelo "Nova ambientação" da lista do menu. */
+      podeCriar={false}
       onNovo={criar ? criar.onNovo : undefined}
       dicaNovo={criar ? criar.dica : undefined}
       antes={trilhoPaginas} />
@@ -2157,6 +2177,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       {memoriaAberta !== null && (
         <MemoriaModal
           memoria={memoriaAberta.id ? memoriaAberta : null}
+          topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="memorias" lang={lang} jogador onTrocar={() => setMemoriaAberta(null)} /> : null}
           pjId={pjId}
           conhecidos={conhecidosMemoria}
           lang={lang}
@@ -2262,6 +2283,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       {memoriaAberta !== null && (
         <MemoriaModal
           memoria={memoriaAberta.id ? memoriaAberta : null}
+          topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="memorias" lang={lang} jogador onTrocar={() => setMemoriaAberta(null)} /> : null}
           pjId={pjId}
           conhecidos={conhecidosMemoria}
           lang={lang}
@@ -2336,6 +2358,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       {memoriaAberta !== null && (
         <MemoriaModal
           memoria={memoriaAberta.id ? memoriaAberta : null}
+          topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="memorias" lang={lang} jogador onTrocar={() => setMemoriaAberta(null)} /> : null}
           pjId={pjId}
           conhecidos={conhecidosMemoria}
           lang={lang}
@@ -2988,6 +3011,8 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   //   quero que tenha 18 cards"): seis fileiras de três.
   const PAGE_SIZE_FALLBACK = 18;
   const [tipoAba, setTipoAba] = useState(tipoFixo || 'npc'); // npc | lugar | criatura (disponibilizar)
+  // A seção desta página para o "Nova ambientação" do menu (02/12/2026).
+  const secaoNovoLore = { lugar: 'lugares', reino: 'lugares', cidade: 'cidades', local: 'locais', npc: 'npcs' }[tipoFixo] || null;
   // A lixeira da ficha armada no primeiro clique (26/09/2026) — a chave da entrada.
   const [lixeiraArmada, setLixeiraArmada] = useState(null);
   const [excluirArmadoForm, setExcluirArmadoForm] = useState(false);
@@ -3219,6 +3244,10 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
               : 'Esta entrada é do catálogo do mundo. Salvar cria uma cópia desta mesa — o original fica intacto.'}
           </span>
         </div>
+      )}
+      {!editando.id && window.SeletorTipoNovo && secaoNovoLore && (
+        <window.SeletorTipoNovo secao={secaoNovoLore} lang={lang}
+          onTrocar={() => { setEditando(null); setTipoNovo(null); }} />
       )}
       <LoreEntradaForm
         tipo={tipoNovo || tipoAba}
@@ -3489,6 +3518,9 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
     setTipoNovo(tipoAba === 'lugar' ? 'reino' : tipoAba);
     setEditando({});
   };
+  /* O "Nova ambientação" do menu (02/12/2026): esta página abre o editor vazio
+     do tipo dela. O + da busca saiu. */
+  (window.useNovoPedido || (() => {}))(secaoNovoLore, abrirNovoLugar, !!(secaoNovoLore && podeCriar));
 
   /* A PÁGINA (23/10/2026): como a de Personagens — os cartões direto na
      página, sem o painel com cabeçalho em volta (o nome da seção já está no
@@ -3524,7 +3556,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
           placeholder={en ? 'Search' : 'Buscar'}
           query={query}
           setQuery={(v) => { setQuery(v); setPage(1); setExpandida(null); }}
-          podeCriar={podeCriar}
+          podeCriar={false}
           onNovo={abrirNovoLugar}
           dicaNovo={dicaNovo}
           antes={trilhoPaginas} />

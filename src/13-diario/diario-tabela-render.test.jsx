@@ -15,13 +15,14 @@
    Cada bloco falha se a regra correspondente voltar atrás.
    ============================================================ */
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';
+import '../10-shell/novo-padrao.jsx';
 import '../09-bestiario/ataques-criatura.jsx';
 import '../09-bestiario/criatura-formulas.jsx';
 import '../09-bestiario/conhecido-jogador.jsx';
@@ -124,11 +125,11 @@ describe('Lugares mistura Reino e Cidade e as duas origens', () => {
   /* 17/09/2026: "Novo reino e nova cidade serão a mesma coisa." (usuário)
      O + abre o formulário direto, com o tipo como primeiro campo dele (ver
      lugar-tipo-unico.test.jsx, que cobre o seletor). */
-  it('um + só no trilho, que abre o formulário de lugar direto', async () => {
+  it('sem o + no trilho; o pedido do menu abre o formulário de lugar direto', async () => {
     await montar('lugar');
-    const novos = document.querySelectorAll('.cartoes-barra [aria-label="Novo"]');
-    expect(novos).toHaveLength(1);
-    fireEvent.click(novos[0]);
+    // O + saiu da busca (02/12/2026): quem pede é o "Nova ambientação" do menu.
+    expect(document.querySelectorAll('.cartoes-barra [aria-label="Novo"]')).toHaveLength(0);
+    act(() => window.pedirNovo('lugares'));
     expect(document.querySelector('[role="dialog"][aria-label="Novo lugar"]')).toBeNull();
     const form = document.querySelector('[role="dialog"][aria-label="Novo Reino"]');
     expect(form).toBeTruthy();
@@ -154,19 +155,18 @@ describe('as mesmas peças de Personagens', () => {
     expect(document.querySelector('.pjs-grid .pj-card-wrap .pj-card')).toBeTruthy();
   });
 
-  it('o + (só o símbolo, com tooltip) no trilho', async () => {
+  it('sem o + no trilho; o pedido do menu abre a nova pessoa', async () => {
     await montar('npc');
-    const novo = document.querySelector('.cartoes-barra [aria-label="Novo"]');
-    expect(novo.textContent.trim()).toBe('');
-    fireEvent.mouseEnter(novo);
-    expect([...document.querySelectorAll('.mn-tip')].map((t) => t.textContent)).toContain('Nova pessoa');
+    expect(document.querySelector('.cartoes-barra [aria-label="Novo"]')).toBeNull();
+    act(() => window.pedirNovo('npcs'));
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
   });
 
-  it('memórias: o + tem o tooltip "Nova memória"', async () => {
+  it('memórias: sem o +; o pedido do menu abre a nova memória', async () => {
     await montar('memoria');
-    const novo = document.querySelector('.cartoes-barra [aria-label="Novo"]');
-    fireEvent.mouseEnter(novo);
-    expect([...document.querySelectorAll('.mn-tip')].map((t) => t.textContent)).toContain('Nova memória');
+    expect(document.querySelector('.cartoes-barra [aria-label="Novo"]')).toBeNull();
+    act(() => window.pedirNovo('memorias'));
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
   });
 
   it('as ações moram na janela da entrada: a própria compartilha, edita e exclui', async () => {

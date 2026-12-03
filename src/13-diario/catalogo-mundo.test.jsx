@@ -76,10 +76,13 @@ describe('quem edita e o calendário', () => {
     const sql = fonte('../../scripts/sql/catalogo-mundo-2026-11-15.sql');
     for (const p of ['insert', 'update', 'delete']) expect(sql).toMatch(new RegExp(`catalogo_mundo_${p}_admin[\\s\\S]*?public\\.eh_admin\\(\\)`));
   });
-  it('as páginas mostram o + e o lápis só para o admin', () => {
+  /* O + saiu da busca (02/12/2026): criar é pelo "Nova ambientação" do menu,
+     que a página ouve só para o admin. O lápis segue só do admin. */
+  it('criar pelo menu e o lápis, só para o admin', () => {
     for (const arq of ['entidades.jsx', 'grupos.jsx']) {
       const f = fonte(arq);
-      expect(f).toMatch(/podeCriar=\{!!\(ehAdmin && Editor\)\}/);
+      expect(f).toMatch(/podeCriar=\{false\}/);
+      expect(f).toMatch(/useNovoPedido \|\| \(\(\) => \{\}\)\)\('(entidades|grupos)', \(\) => setEditando\(\{ entrada: null \}\), !!ehAdmin\)/);
       expect(f).toMatch(/onEditar=\{ehAdmin && Editor \?/);
     }
   });

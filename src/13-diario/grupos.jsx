@@ -76,6 +76,8 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   // Só pergunta ao banco se é admin quando o editor existe (sem ele não há o que liberar).
   const ehAdmin = ((_grp('EditorMundo') && _grp('useEhAdmin')) || (() => false))();
   const [editando, setEditando] = React.useState(null);
+  // O "Nova ambientação" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('grupos', () => setEditando({ entrada: null }), !!ehAdmin);
   const Editor = _grp('EditorMundo');
   const lista0 = grupos || (Array.isArray(vigentes) ? vigentes : []);
   const esperando = !grupos && !Array.isArray(vigentes);   // null = carregando; 'erro' = o banco falhou
@@ -113,7 +115,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
       <div className={'diario-pagina-barra cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
         {Busca && (
           <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={(v) => { setQuery(v); setPage(1); }}
-            podeCriar={!!(ehAdmin && Editor)} onNovo={() => setEditando({ entrada: null })}
+            podeCriar={false} onNovo={() => setEditando({ entrada: null })}
             dicaNovo={en ? 'New group' : 'Novo grupo'} antes={trilhoPaginas} />
         )}
       </div>
@@ -173,6 +175,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
         onEditar={ehAdmin && Editor ? () => setEditando({ entrada: grpAberto }) : null} />}
       {editando && Editor && (
         <Editor tipo="grupo" entrada={editando.entrada} lang={lang}
+          topo={window.SeletorTipoNovo ? <window.SeletorTipoNovo secao="grupos" lang={lang} onTrocar={() => setEditando(null)} /> : null}
           onClose={() => setEditando(null)}
           onSalvo={(d) => { setEditando(null); setAberto(d.slug); }}
           onExcluido={() => { setEditando(null); setAberto(null); }} />

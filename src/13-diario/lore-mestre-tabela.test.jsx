@@ -32,13 +32,14 @@
       excluir_lore_entrada recusa apagar global.
    ============================================================ */
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import { render, cleanup, waitFor, fireEvent } from '@testing-library/react';
+import { render, cleanup, waitFor, fireEvent, act } from '@testing-library/react';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
 import '../10-shell/shell.jsx';
+import '../10-shell/novo-padrao.jsx';
 import '../09-bestiario/ataques-criatura.jsx';
 import '../09-bestiario/criatura-formulas.jsx';
 import '../09-bestiario/bestiario.jsx';
@@ -138,7 +139,8 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     expect(document.querySelector('table'), 'a tabela saiu').toBeNull();
     // A busca e o + na barra acima dos cartões (23/10/2026).
     expect(document.querySelector('.diario-pagina-barra .best-search')).toBeTruthy();
-    expect(document.querySelector('.diario-pagina-barra [aria-label="Novo"]')).toBeTruthy();
+    // O + saiu da busca (02/12/2026): criar é pelo "Nova ambientação" do menu.
+    expect(document.querySelector('.diario-pagina-barra [aria-label="Novo"]')).toBeNull();
   });
 
   it('a lista solta com checkbox não existe mais', async () => {
@@ -485,7 +487,7 @@ describe('o payload de salvar_lore_entrada', () => {
   it('criar do zero: sem p_id, e sem p_slug_origem na chamada', async () => {
     stubBanco(); montar('npc');
     await pronta();
-    fireEvent.click(document.querySelector('.diario-pagina-barra [aria-label="Novo"]'));
+    act(() => window.pedirNovo('npcs'));
     digitarNome('Novo NPC');
     clicarSalvar();
     await waitFor(() => expect(salvarRpc()).toHaveLength(1));
@@ -527,7 +529,7 @@ describe('o payload de salvar_lore_entrada', () => {
   it('e o tipo do lugar vai como reino ou cidade, nunca "lugar"', async () => {
     stubBanco(); montar('lugar');
     await pronta();
-    fireEvent.click(document.querySelector('.diario-pagina-barra [aria-label="Novo"]'));
+    act(() => window.pedirNovo('lugares'));
     // O formulário abre em reino; o seletor troca para cidade.
     fireEvent.click(document.querySelector('.diario-lugar-tipo input[value="cidade"]'));
     digitarNome('Porto Novo');
@@ -626,9 +628,9 @@ describe('sem mesa: o catálogo do mundo', () => {
     stubBanco({ globais: { npc: [NPC_GLOBAL] }, admin: true });
     render(<GerenciarLoreView historia={null} lang="pt" tipoFixo="npc" />);
     await pronta();
-    await waitFor(() => expect(document.querySelector('.best-botao-novo')).toBeTruthy());
+    // Sem o + na busca (02/12/2026), quem diz que o admin chegou é o lápis da ficha.
     fireEvent.click(linhaDe('Andarilho'));
-    expect(acaoNaFicha('ti-pencil')).toBeTruthy();
+    await waitFor(() => expect(acaoNaFicha('ti-pencil')).toBeTruthy());
     expect(acaoNaFicha('ti-eye')).toBeNull();     // visibilidade é por aventura
     expect(acaoNaFicha('ti-trash')).toBeNull();   // global não se exclui
     fireEvent.click(acaoNaFicha('ti-pencil').closest('button'));

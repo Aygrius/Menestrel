@@ -67,7 +67,9 @@ describe('a Cena do Mestre: um capítulo por página', () => {
     expect(screen.getByRole('heading', { name: 'A Torre' })).toBeTruthy();
     expect(screen.getByText('Ninguém voltou.')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Imagem de A Torre' }).getAttribute('src')).toBe('https://x/torre.jpg');
-    expect(screen.getByRole('navigation', { name: 'Capítulos' }).textContent).toMatch(/Capítulo\s*3\s*de\s*3/);
+    /* Anterior e Próximo na linha da busca, sem "Capítulo 3 de 3" (02/12/2026). */
+    expect(document.querySelector('.cartoes-barra .cena-folha-nav-busca')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Capítulo\s*\d+\s*de\s*\d+/);
     expect(screen.queryByText('A Estrada')).toBeNull();          // um por página
   });
   /* "A imagem deve ocupar metade da página, a descrição do capítulo e as
@@ -153,12 +155,11 @@ describe('a Cena do Mestre: o texto em páginas', () => {
 
   it('Próximo vira a página; na última página do último capítulo, para', () => {
     montar();
-    const nav = () => screen.getByRole('navigation', { name: 'Capítulos' });
-    expect(nav().textContent).toMatch(/Capítulo\s*3\s*de\s*3\s*·\s*Página\s*1\s*de\s*3/);
+    // Sem o "Página N de 3" (02/12/2026): quem diz a página é o deslize do fluxo.
+    const desloc = () => document.querySelector('.cena-paginas-fluxo').style.transform;
     fireEvent.click(screen.getByRole('button', { name: /Próximo/ }));
-    expect(nav().textContent).toMatch(/Página\s*2\s*de\s*3/);
+    expect(desloc()).toBe('translateX(-648px)');
     fireEvent.click(screen.getByRole('button', { name: /Próximo/ }));
-    expect(nav().textContent).toMatch(/Página\s*3\s*de\s*3/);
     expect(screen.getByRole('button', { name: /Próximo/ }).disabled).toBe(true);
     // O fluxo desliza uma largura de página (+ o vão) por página.
     expect(document.querySelector('.cena-paginas-fluxo').style.transform).toBe('translateX(-1296px)');
@@ -166,8 +167,8 @@ describe('a Cena do Mestre: o texto em páginas', () => {
   it('Anterior na primeira página volta à ÚLTIMA página do capítulo anterior', () => {
     montar();
     fireEvent.click(screen.getByRole('button', { name: /Anterior/ }));
-    const nav = screen.getByRole('navigation', { name: 'Capítulos' });
-    expect(nav.textContent).toMatch(/Capítulo\s*2\s*de\s*3\s*·\s*Página\s*3\s*de\s*3/);
+    expect(screen.getByRole('heading', { name: 'A Ponte' })).toBeTruthy();
+    expect(document.querySelector('.cena-paginas-fluxo').style.transform).toBe('translateX(-1296px)');
   });
   it('sem barra vertical: a vista recorta e o fluxo corre em colunas', () => {
     montar();

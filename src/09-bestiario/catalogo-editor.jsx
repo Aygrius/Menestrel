@@ -1027,7 +1027,7 @@ const abaDoCampo = (tabela, campo) => {
   return (def && def.mapa[campo.col]) || (def ? def.abas[0][0] : null);
 };
 
-function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) {
+function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, topo = null }) {
   const t = (ADMIN_COPY[lang] || ADMIN_COPY.pt);
   const descritor = descritorDe(tabela);
 
@@ -1454,6 +1454,8 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido }) 
             : `${emUso} personage${emUso === 1 ? 'm carrega' : 'ns carregam'} este item. Excluir o tira ${emUso === 1 ? 'desse inventário' : 'desses inventários'}.`)}
         </div>
       )}
+      {/* O campo Tipo da criação (02/12/2026, "Novo compêndio": SeletorTipoNovo no 10-shell). */}
+      {!linha && topo}
       <div className="catalogo-form-grid" ref={gradeRef} data-tabela={descritor.tabela} data-aba-aberta={abasVisiveis.length > 1 ? abaAberta || undefined : undefined}>
         {/* `largura: 'curta'` (25/09/2026): meia coluna da grade — Estágio,
             Montaria, Peso e Altura cabem na linha de Nome e Subtipo. */}

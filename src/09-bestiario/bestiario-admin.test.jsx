@@ -34,6 +34,7 @@ const ARMAS = [
 
 let respostaEhAdmin = false;
 let TecnicasList, HabilidadesList, CriaturasList;
+const novosPedidos = {};
 beforeAll(async () => {
   window.supabaseClient = {
     rpc: async (nome) => (nome === 'eh_admin'
@@ -52,6 +53,10 @@ beforeAll(async () => {
   // tags nativas é suficiente pro que este arquivo verifica (presença dos
   // controles de admin, não estilo do kit).
   window.UI = { Table: 'table', TableHeader: 'thead', TableBody: 'tbody', TableRow: 'tr', TableHead: 'th', TableCell: 'td', Badge: 'span', Input: 'input' };
+  /* O "Novo compêndio" do menu (02/12/2026): a lista se inscreve no pedido de
+     criação (useNovoPedido, 10-shell). Aqui, um dublê que só anota quem se
+     inscreveu e se está ativo (o editor não é carregado neste arquivo). */
+  window.useNovoPedido = (secao, abrir, ativo) => { novosPedidos[secao] = { abrir, ativo: !!ativo }; };
   await import('./ataques-criatura.jsx');
   await import('./criatura-formulas.jsx');
   await import('./catalogo-descritores.jsx');
@@ -97,7 +102,10 @@ describe('TecnicasList — botão "Novo" e lápis de edição', () => {
     respostaEhAdmin = true;
     montar();
     await esperarLista();
-    expect(document.querySelector('.btn-icon.btn-sm[aria-label="Novo"]')).toBeTruthy();
+    /* O + saiu da busca (02/12/2026): criar é pelo "Novo compêndio" do menu,
+       que pede o editor vazio à página (pedirNovo). */
+    expect(document.querySelector('[aria-label="Novo"]')).toBeNull();
+    await vi.waitFor(() => expect(novosPedidos.tecnicas && novosPedidos.tecnicas.ativo).toBe(true));
     // O lápis mora no cabeçalho da janela desde 26/09/2026, não na linha.
     expect(document.querySelector('tbody [aria-label="Editar"]')).toBeNull();
     fireEvent.click(document.querySelector('.diario-cartao'));
@@ -122,20 +130,18 @@ describe('TecnicasList — cabeçalho: busca ao lado do +, sem filtros nem conta
   const ac = () => window.ADMIN_COPY.pt;
   const esperarLista = () => vi.waitFor(() => expect(document.body.textContent).toMatch(/Mira/));
 
-  it('o + é só o símbolo, e a busca mora ao lado dele, no cabeçalho', async () => {
+  // Sem o + (02/12/2026): a busca fica sozinha no cabeçalho.
+  it('a busca mora no cabeçalho, sem o +', async () => {
     respostaEhAdmin = true;
     render(<TecnicasList ac={ac()} lang="pt" />);
     await esperarLista();
-    const novo = await vi.waitFor(() => {
-      const b = document.querySelector('[aria-label="Novo"]');
-      expect(b).toBeTruthy();
-      return b;
+    const acoes = await vi.waitFor(() => {
+      const a = document.querySelector('.fp-card-top .best-header-acoes');
+      expect(a).toBeTruthy();
+      return a;
     });
-    expect(novo.textContent.trim()).toBe('');
-    expect(novo.querySelector('.ti-plus')).toBeTruthy();
-    const acoes = novo.closest('.best-header-acoes');
-    expect(acoes.closest('.fp-card-top')).toBeTruthy();
     expect(acoes.querySelector('.best-search input[type="search"]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Novo"]')).toBeNull();
   });
 
   it('sem chips de filtro, sem contador e sem a barra de baixo', async () => {
@@ -164,13 +170,13 @@ describe('TecnicasList — só a busca e o + no cabeçalho', () => {
   const ac = () => window.ADMIN_COPY.pt;
   const esperarLista = () => vi.waitFor(() => expect(document.body.textContent).toMatch(/Mira/));
 
-  it('para o admin, a busca e o +, sem botão de painel e sem faixa abaixo', async () => {
+  it('para o admin, só a busca (o + saiu em 02/12/2026), sem botão de painel e sem faixa abaixo', async () => {
     respostaEhAdmin = true;
     render(<TecnicasList ac={ac()} lang="pt" />);
     await esperarLista();
     const acoes = await vi.waitFor(() => {
       const a = document.querySelector('.fp-card-top .best-header-acoes');
-      expect(a && a.querySelector('[aria-label="Novo"]')).toBeTruthy();
+      expect(a).toBeTruthy();
       return a;
     });
     const ordem = [...acoes.children].map((el) => (
@@ -178,7 +184,7 @@ describe('TecnicasList — só a busca e o + no cabeçalho', () => {
         : el.getAttribute('aria-label') === 'Novo' ? '+'
         : el.textContent
     ));
-    expect(ordem).toEqual(['busca', '+']);
+    expect(ordem).toEqual(['busca']);
     expect(document.querySelector('.best-painel-abrir')).toBeNull();
     expect(document.querySelector('.best-auditoria')).toBeNull();
   });

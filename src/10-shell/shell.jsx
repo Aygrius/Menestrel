@@ -4767,6 +4767,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      a ficha aberta que hospeda os dois modais, e abrir mostra de quem é a
      ficha que está prestes a ser editada ou apagada. */
   const [acaoPj, setAcaoPj] = useState({ id: null, acao: null, token: 0 });
+  // "Novo personagem" da lista do menu (02/12/2026): a PersonagensList abre o assistente.
+  const [novoPjToken, setNovoPjToken] = useState(0);
   /* Os companheiros do personagem aberto, relatados pela ficha (26/10/2026).
      Vêm de lá, e não de uma consulta própria, pelo mesmo motivo da lista de
      PJs: a ficha já os tem resolvidos (nome dado pelo dono ou raça), e uma
@@ -4848,6 +4850,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      mais a página personagens com os cards'). A lista sai do mesmo cache da
      PersonagensList (usePersonagensData, a mesma chave do React Query), já
      filtrada pela mesa ativa — assim ela existe antes de a página montar. */
+  // Quem pode criar no Compêndio, Entidades e Grupos (a lista do menu, 02/12/2026).
+  const ehAdminShell = ((typeof window !== 'undefined' && window.useEhAdmin) || (() => false))();
   const _usePjsData = (typeof window !== 'undefined' && window.usePersonagensData) || (() => ({ data: null }));
   const { data: pjsMestreData } = _usePjsData('master', profile === 'master' ? user.id : null);
   const pjsDoMenu = React.useMemo(() => {
@@ -5353,6 +5357,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     setSecaoFiltro(filtro || '');
     if (!semVoltar) setNavToken((n) => n + 1);
   };
+  // A ida à página de outro tipo, pelo campo Tipo do editor de criação (02/12/2026).
+  if (typeof window !== 'undefined') window.__irParaSecao = (s) => ir(s);
   // Ícones que dizem o que são (a crítica achou balança, alvo e morcego opacos).
   const ICONE_NAV = {
     cena: 'ti-building-castle', batalha: 'ti-swords', personagens_m: 'ti-users', loja_mesa: 'ti-building-store',
@@ -5817,26 +5823,18 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                     Ao sair, teremos a lista de mesas criadas, e um botão separado
                     'criar mesa', sem o ícone de +"). */}
                 {profile === 'master' && mesaAtivaId ? (() => {
-                  const mesa = (minhasHistorias || []).find((h) => h.id === mesaAtivaId);
                   const pedir = (acao) => { setIdentAberto(false); setAcaoMesa((a) => ({ acao, token: (a ? a.token : 0) + 1 })); ir('cena'); };
                   return (
                     <>
-                      <button type="button" role="menuitem" className="mc-menu-item"
-                        onClick={() => {
-                          setMinhasHistorias((l) => (l || []).map((h) => (h.id === mesaAtivaId ? { ...h, pausada: !h.pausada } : h)));
-                          pedir('pausar');
-                        }}>
-                        <i className={'ti ' + (mesa && mesa.pausada ? 'ti-player-play' : 'ti-player-pause')} aria-hidden="true" />
-                        <span>{mesa && mesa.pausada ? (lang === 'en' ? 'Resume' : 'Retomar') : (lang === 'en' ? 'Pause' : 'Pausar')}</span>
-                      </button>
+                      {/* SEM PAUSAR E SEM ÍCONES (02/12/2026, usuário: "No menu de lista
+                          suspensa de aventura, remova 'pausar', remova o ícone dos
+                          menus"). Só o texto, como as outras listas do topo. */}
                       <button type="button" role="menuitem" className="mc-menu-item" onClick={() => pedir('editar')}>
-                        <i className="ti ti-pencil" aria-hidden="true" /><span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
+                        <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
                       </button>
-                      <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--perigo" onClick={() => pedir('excluir')}>
-                        <i className="ti ti-trash" aria-hidden="true" /><span>{lang === 'en' ? 'Delete' : 'Excluir'}</span>
-                      </button>
+                      {/* Excluir saiu daqui (02/12/2026): mora no rodapé de Editar. */}
                       <button type="button" role="menuitem" className="mc-menu-item" onClick={() => { setIdentAberto(false); setMesaAtivaId(null); ir('historias'); }}>
-                        <i className="ti ti-door-exit" aria-hidden="true" /><span>{lang === 'en' ? 'Leave' : 'Sair'}</span>
+                        <span>{lang === 'en' ? 'Leave' : 'Sair'}</span>
                       </button>
                     </>
                   );
@@ -5847,7 +5845,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                         className={'mc-menu-item' + (h.id === mesaAtivaId ? ' is-atual' : '')}
                         onClick={() => { setMesaAtivaId(h.id); ir('cena'); }}>
                         <span>{h.titulo}</span>
-                        {h.id === mesaAtivaId && <i className="ti ti-check" aria-hidden="true" />}
                       </button>
                     ))}
                     {/* CRIAR MESA (15/11/2026; separado da lista e sem o +, 01/12/2026).
@@ -5860,17 +5857,18 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                         if (current.id !== 'historias' && current.id !== 'cena') ir('historias');
                         setPedirNovaMesa(true);
                       }}>
-                      <span>{lang === 'en' ? 'Create table' : 'Criar mesa'}</span>
+                      {/* "Nova mesa" (02/12/2026, usuário), como Novo personagem. */}
+                      <span>{lang === 'en' ? 'New table' : 'Nova mesa'}</span>
                     </button>
                   </>
                 ) : (
                   <>
                     <button type="button" role="menuitem" className="mc-menu-item" onClick={() => ir('ficha')}>
-                      <i className="ti ti-id" aria-hidden="true" /><span>{lang === 'en' ? 'Open sheet' : 'Abrir ficha'}</span>
+                      <span>{lang === 'en' ? 'Open sheet' : 'Abrir ficha'}</span>
                     </button>
                     <button type="button" role="menuitem" className="mc-menu-item"
                       onClick={() => { setIdentAberto(false); setSairToken((n) => n + 1); ir('ficha'); }}>
-                      <i className="ti ti-arrows-exchange" aria-hidden="true" /><span>{lang === 'en' ? 'Switch character' : 'Trocar de personagem'}</span>
+                      <span>{lang === 'en' ? 'Switch character' : 'Trocar de personagem'}</span>
                     </button>
                   </>
                 )}
@@ -5930,6 +5928,14 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                     </button>
                   );
                 })}
+                {/* O último, depois da régua do seletor de aventura (02/12/2026, usuário). */}
+                {mesaAtivaId && pjsDoMenu.length > 0 && <div className="mc-menu-regua" role="separator" />}
+                {mesaAtivaId && (
+                  <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
+                    onClick={() => { setGrupoMenu(null); setNavAberta(false); ir('personagens_m', '', true); setNovoPjToken((n) => n + 1); }}>
+                    <span>{lang === 'en' ? 'New character' : 'Novo personagem'}</span>
+                  </button>
+                )}
               </div>,
               document.getElementById('root') || document.body
             );
@@ -5957,6 +5963,29 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                     </button>
                   );
                 })}
+                {/* "NOVA AMBIENTAÇÃO" / "NOVO COMPÊNDIO" (02/12/2026, usuário: 'Adicione
+                    um botão "Nova ambientação" na lista suspensa "ambientação"'; "deve
+                    ter uma lista separadora dos outros menus, igual no seletor de
+                    aventura"). Vai à página do tipo — a aberta, se for do grupo — e
+                    pede o editor vazio (pedirNovo). */}
+                {(() => {
+                  const g = grupo.id === 'compendio' ? 'compendio' : grupo.id === 'diario' ? 'ambientacao' : null;
+                  if (!g) return null;
+                  const tipos = window.tiposDeNovo ? window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell }) : [];
+                  if (!tipos.length) return null;
+                  const alvo = (tipos.find((t) => t.secao === currentId) || tipos[0]).secao;
+                  return (
+                    <>
+                      <div className="mc-menu-regua" role="separator" />
+                      <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
+                        onClick={() => { setGrupoMenu(null); setNavAberta(false); ir(alvo); if (window.pedirNovo) window.pedirNovo(alvo); }}>
+                        <span>{g === 'compendio'
+                          ? (lang === 'en' ? 'New compendium entry' : 'Novo compêndio')
+                          : (lang === 'en' ? 'New setting entry' : 'Nova ambientação')}</span>
+                      </button>
+                    </>
+                  );
+                })()}
               </div>,
               document.getElementById('root') || document.body
             );
@@ -6165,6 +6194,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 /* O submenu Personagens › Eco › Ficha (26/10/2026): a lista
                    diz quem são, o menu pede quem abrir e em que aba. */
                 onPersonagens={setPjsDaMesa}
+                novoPjToken={novoPjToken} onNovoPjTratado={() => setNovoPjToken(0)}
                 pjPedidoId={pjPedido.id} pjPedidoToken={pjPedido.token}
                 acaoPjId={acaoPj.id} acaoPj={acaoPj.acao} acaoPjToken={acaoPj.token}
                 abaFicha={abaFichaMestre} abaToken={abaTokenMestre} onAbaFicha={setAbaFichaMestre}
@@ -6503,6 +6533,7 @@ function AvisoDeAtualizacao({ userId, nome, lang }) {
   );
 }
 Object.assign(window, { AvisoDeAtualizacao, VERSAO_NOVIDADES, novidadesJaVistas });
+
 
 /* ============================== [25] App — Raiz da aplicação ============================== */
 function App() {
