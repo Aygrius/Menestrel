@@ -419,6 +419,15 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
      "personagens" teremos o último menu com uma linha separadora "Novo
      personagem"'). O Mestre pede pelo menu (token, como os outros pedidos da
      barra); só com mesa escolhida e abaixo do limite da conta. */
+  /* SEM A PÁGINA DE CARTÕES PARA O MESTRE (02/12/2026, usuário: "As vezes está
+     aparecendo a tela antiga com os cards de personagens"). Sem ficha aberta
+     (chegou sem escolher, fechou, excluiu), abre o primeiro da mesa pelo nome —
+     a mesma ordem da lista Personagens do menu. */
+  useEffect(() => {
+    if (!isMaster || fichaAbertoId != null || !personagens || !personagens.length) return;
+    const primeiro = [...personagens].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt'))[0];
+    setFichaAbertoId(primeiro.id);
+  }, [isMaster, fichaAbertoId, personagens]);
   /* O pedido pode chegar ANTES de a lista montar (o Mestre estava na Cena):
      por isso a referência começa em 0 e a barra zera o token depois de
      atendido (onNovoPjTratado) — senão voltar à página reabriria o assistente. */
@@ -740,6 +749,26 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
         )}
         {modaisDeCriar()}
       </>
+    );
+  }
+
+  /* O Mestre sem ficha aberta: nada de cartões (02/12/2026). Com personagens, o
+     efeito lá em cima já está abrindo o primeiro; sem nenhum, o aviso diz onde
+     criar. Os modais de criar ficam montados (o "Novo personagem" do menu). */
+  if (isMaster) {
+    return (
+      <div className="pjs">
+        {personagens.length > 0
+          ? <Carregando lang={lang} />
+          : (
+            <div className="best-empty">
+              {lang === 'en'
+                ? 'No characters at this table yet. Create one with "New character" in the Characters list of the menu.'
+                : 'Nenhum personagem nesta mesa ainda. Crie um pelo "Novo personagem", na lista Personagens do menu.'}
+            </div>
+          )}
+        {modaisDeCriar()}
+      </div>
     );
   }
 

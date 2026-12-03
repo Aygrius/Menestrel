@@ -24,9 +24,11 @@ import { fileURLToPath } from 'node:url';
 const fonte = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'ficha.jsx'), 'utf8');
 
 describe('o portão da pausa', () => {
-  it('existe e vale só para quem não é Mestre', () => {
-    expect(fonte).toMatch(/const pausado = !!historiaPj\?\.pausada;/);
-    expect(fonte).toMatch(/if \(pausado && !isMestre\) \{/);
+  /* SEM HISTÓRIA PAUSADA (02/12/2026, usuário: "Remova status de história
+     pausada, não teremos essa funcionalidade mais"): o portão ficou desligado. */
+  it('está desligado: nenhuma ficha é trancada por pausa', () => {
+    expect(fonte).toMatch(/const pausado = false;/);
+    expect(fonte).not.toMatch(/const pausado = !!historiaPj\?\.pausada;/);
   });
 
   it('a tela de pausa vem ANTES de qualquer conteúdo da ficha', () => {

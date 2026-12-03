@@ -4840,7 +4840,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   // Por isso nenhuma outra função deste arquivo (salvar estado, foto,
   // inventário, editar/excluir personagem) checa pausado — quem chegou até
   // elas já passou por este gate, então ou não está pausado, ou é o Mestre.
-  const pausado = !!historiaPj?.pausada;
+  /* SEM HISTÓRIA PAUSADA (02/12/2026, usuário: "Remova status de história
+     pausada, não teremos essa funcionalidade mais"): o bloqueio e a faixa
+     saíram; a coluna historias.pausada fica no banco, sempre falsa. */
+  const pausado = false;
   if (pausado && !isMestre) {
     return (
       <div className="menestrel-ui fp-page fp-ficha fp-pause-page">

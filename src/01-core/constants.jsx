@@ -795,13 +795,17 @@ const NAV_MESA = {
          menu lateral — "Mesa", o nome que o Jogador já dá à página da mesa
          dele —, e as três como botões do trilho da página. A Loja do Mestre é
          o Estoque (lojas por cidade e propostas de venda, 23/10/2026). */
-      { id: 'mesa_mestre', rotulo: R('Mesa', 'Table'), trilho: true, filhos: [
-        { secao: 'cena' }, { secao: 'batalha' },
-        /* A LOJA SAIU DO TRILHO (15/11/2026, usuário: "O botão 'loja' ainda
-           está aparecendo em 'mesa', agora ele só deve aparecer no mapa ao
-           clicar na cidade"). A seção loja_mesa continua existindo: é para
-           onde o botão Loja do passe da cidade leva (13-diario/mapa.jsx). */
-      ] },
+      /* A LOJA SAIU DO TRILHO (15/11/2026, usuário: "O botão 'loja' ainda
+         está aparecendo em 'mesa', agora ele só deve aparecer no mapa ao
+         clicar na cidade"). A seção loja_mesa continua existindo: é para
+         onde o botão Loja do passe da cidade leva (13-diario/mapa.jsx). */
+      /* CAPÍTULOS E BATALHAS (02/12/2026, usuário: 'O menu "Mesa" se chamará
+         "Capítulos", e teremos um menu "Batalhas", ou seja vamos dividir os
+         menus e eles serão lista suspensa com "Novo capítulo" e "Nova
+         batalha"'). Cada um é uma lista no menu do topo (10-shell): os
+         capítulos/as batalhas da mesa e, depois de uma régua, o "Novo". */
+      { secao: 'cena', rotulo: R('Capítulos', 'Chapters'), lista: true },
+      { secao: 'batalha', rotulo: R('Batalhas', 'Battles'), lista: true },
       { secao: 'personagens_m' },
       /* AMBIENTAÇÃO (23/10/2026): "O menu diário pode ser alterado para
          'Ambientação'. Diário será o menu pessoal de cada jogador, a respeito

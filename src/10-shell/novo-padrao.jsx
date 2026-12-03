@@ -86,3 +86,33 @@ function SeletorTipoNovo({ secao, lang, onTrocar, jogador = false }) {
   );
 }
 Object.assign(window, { TIPOS_DE_NOVO, grupoDoNovo, tiposDeNovo, pedirNovo, useNovoPedido, SeletorTipoNovo });
+
+/* ── ABRIR UM ITEM PELA LISTA DO MENU (02/12/2026) ─────────────────────────
+   Usuário: 'O menu "Mesa" se chamará "Capítulos", e teremos um menu
+   "Batalhas" [...] eles serão lista suspensa'. A lista do menu traz os
+   capítulos e as batalhas da mesa; escolher um pede à página que o abra. O
+   mesmo molde do pedido de criação: evento + carimbo. `abrir(id)` devolve
+   false quando ainda não pode (a lista de batalhas não chegou): o pedido fica
+   guardado e é atendido quando `pronto` mudar. */
+function pedirAbrir(secao, id) {
+  if (typeof window === 'undefined') return;
+  window.__abrirPedido = { secao, id, ts: Date.now() };
+  window.dispatchEvent(new CustomEvent('menestrel:abrir', { detail: { secao, id } }));
+}
+function useAbrirPedido(secao, abrir, pronto = true) {
+  const abrirRef = React.useRef(abrir);
+  abrirRef.current = abrir;
+  React.useEffect(() => {
+    if (!secao || !pronto) return undefined;
+    const atender = (id) => {
+      const ok = abrirRef.current ? abrirRef.current(id) : false;
+      if (ok !== false) window.__abrirPedido = null;
+    };
+    const p = window.__abrirPedido;
+    if (p && p.secao === secao && Date.now() - p.ts < 8000) atender(p.id);
+    const ouvir = (e) => { if (e.detail && e.detail.secao === secao) atender(e.detail.id); };
+    window.addEventListener('menestrel:abrir', ouvir);
+    return () => window.removeEventListener('menestrel:abrir', ouvir);
+  }, [secao, pronto]);
+}
+Object.assign(window, { pedirAbrir, useAbrirPedido });

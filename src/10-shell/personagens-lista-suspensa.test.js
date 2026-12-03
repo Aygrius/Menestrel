@@ -9,8 +9,16 @@ const shell = readFileSync(resolve(__dirname, 'shell.jsx'), 'utf8');
 
 describe('Personagens no menu do Mestre', () => {
   it('é botão de lista, não navegação', () => {
-    expect(shell).toMatch(/profile === 'master' && no\.secao === 'personagens_m' && !no\.filhos/);
-    expect(shell).toMatch(/setGrupoMenu\(\(g\) => \(g && g\.id === 'personagens_m' \? null : \{ id: 'personagens_m', rect \}\)\)/);
+    // O mesmo botão vale para Capítulos e Batalhas (`lista: true`, 02/12/2026).
+    expect(shell).toMatch(/profile === 'master' && \(no\.secao === 'personagens_m' \|\| no\.lista\) && !no\.filhos/);
+    expect(shell).toMatch(/setGrupoMenu\(\(g\) => \(g && g\.id === idLista \? null : \{ id: idLista, rect \}\)\)/);
+  });
+  it('Capítulos e Batalhas: escolher abre o item; o Novo abre a janela de criar', () => {
+    expect(shell).toMatch(/window\.pedirAbrir\('cena', i \+ 1\)/);
+    expect(shell).toMatch(/window\.pedirAbrir\('batalha', b\.id\)/);
+    expect(shell).toMatch(/window\.pedirNovo\(grupoMenu\.id\)/);
+    expect(shell).toMatch(/'New chapter' : 'Novo capítulo'/);
+    expect(shell).toMatch(/'New battle' : 'Nova batalha'/);
   });
   it('a lista traz os personagens da mesa e escolher abre a ficha', () => {
     expect(shell).toMatch(/pjsDoMenu\.map\(\(p\) =>/);

@@ -22674,3 +22674,20 @@ html, body,
 /* O campo Tipo no topo do editor de criação (02/12/2026, "Nova ambientação" e
    "Novo compêndio"): uma linha só dele, na largura de um campo, antes do resto. */
 #root .menestrel-ui .novo-tipo-campo { max-width: 280px; margin: 0 0 18px; }
+
+/* O TRILHO DOS CAPÍTULOS (02/12/2026, usuário: "Não teremos botão de buscar. E o
+   trilho ali será menor, como em Ficha"). Duas pílulas do trilho da ficha
+   (.trilho-solto + .mc-acao): as ações do capítulo à esquerda, Anterior e
+   Próximo à direita. */
+#root .menestrel-ui .cartoes-barra.cena-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#root .menestrel-ui .cena-trilho-acoes { display: inline-flex; align-items: center; gap: 4px; }
+#root .menestrel-ui .cena-barra .mc-acao:disabled { opacity: .45; cursor: default; }
+
+/* A PÁGINA INICIAL SEM BARRA, DE NOVO (02/12/2026, usuário: "Na página inicial,
+   impeça a barra de rolagem vertical. Onde está escrito novidades"). A regra de
+   antes travava o .mc-content, mas quem rola é o .mc-main (overflow-y: auto) —
+   e o pé do cartão (margem + rodapé) passava alguns pixels da janela. Com as
+   Novidades na tela, o .mc-main não rola; a paginação do cartão mostra o resto. */
+@media (min-width: 761px) {
+  #root .menestrel-ui .mc-main:has(.mc-content > .hist > .inicio) { overflow-y: hidden; }
+}

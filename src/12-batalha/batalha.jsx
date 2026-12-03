@@ -80,6 +80,9 @@
 
 /* ============================== [26] BATALHA — Console ============================== */
 
+/* Os cartões das batalhas saíram (02/12/2026): a lista Batalhas do menu escolhe.
+   Fica o código, desligado, para não reescrever a grade se ela voltar. */
+const CARTOES_DE_BATALHA = false;
 function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang, currentUserId, onClose, trilhoPaginas = null }) {
   const [tip, abrirTip, fecharTip] = usePortalTooltip(300);
   const isEn = lang === 'en';
@@ -139,6 +142,31 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
   };
 
   useEffect(() => { carregar(); /* eslint-disable-next-line */ }, []);
+  /* A LISTA "BATALHAS" DO MENU (02/12/2026, usuário: 'teremos um menu
+     "Batalhas" [...] lista suspensa com [...] "Nova batalha"'). Escolher abre
+     a batalha (depois que a lista chegar); "Nova batalha" abre a janela de
+     criar, por cima da lista. A busca e o + da página saíram. */
+  (window.useAbrirPedido || (() => {}))('batalha', (id) => {
+    const b = (batalhas || []).find((x) => String(x.id) === String(id));
+    if (!b) return false;
+    fecharTip(); setHeaderActions(null); setAbrindo(b);
+    return true;
+  }, batalhas !== null);
+  /* Ao entrar, a batalha mais recente já abre (02/12/2026): não há mais a
+     página de cartões. Só na primeira carga, e só sem pedido da lista do menu
+     a caminho — voltar de uma batalha mostra o aviso, não reabre. */
+  const abriuNaEntrada = useRef(false);
+  useEffect(() => {
+    if (abriuNaEntrada.current || batalhas === null) return;
+    abriuNaEntrada.current = true;
+    const p = window.__abrirPedido || window.__novoPedido;
+    if (p && p.secao === 'batalha' && Date.now() - p.ts < 8000) return;
+    if (batalhas.length && !abrindo) { setHeaderActions(null); setAbrindo(batalhas[0]); }
+  }, [batalhas]);   // eslint-disable-line react-hooks/exhaustive-deps
+  (window.useNovoPedido || (() => {}))('batalha', () => {
+    fecharTip(); setAbrindo(null); setHeaderActions(null); setView('lista');
+    setNovaPagina('aliados'); setNovaFolha(1); setNovaAberta(true);
+  });
 
   const excluirBatalha = async (id) => {
     const { error: err } = await supabaseClient.from('batalhas').delete().eq('id', id);
@@ -182,7 +210,8 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
       <div className="pjs batalha-cartoes-pagina">
         {/* As páginas da Mesa (Cena, Batalha, Loja) no mesmo trilho da busca
             e do +, antes deles (04/11/2026). */}
-        {BuscaENovo && (
+        {/* Sem a busca e o + (02/12/2026): a lista "Batalhas" do menu abre e cria. */}
+        {false && BuscaENovo && (
           <div className={'cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
             <BuscaENovo
               antes={trilhoPaginas}
@@ -203,6 +232,15 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
             {termoB
               ? (isEn ? `No battle matches "${buscaBat.trim()}".` : `Nenhuma batalha com "${buscaBat.trim()}".`)
               : tb.nenhumaBatalhaNestaHistoria}
+          </div>
+        ) : !CARTOES_DE_BATALHA ? (
+          /* SEM OS CARTÕES (02/12/2026, usuário: "As vezes está aparecendo a tela
+             antiga com os cards de [...] batalhas"): a batalha se escolhe na
+             lista Batalhas do menu. Ao entrar, a mais recente já abre; aqui só
+             se chega voltando de uma. */
+          <div className="best-empty">
+            {isEn ? 'Choose a battle in the Battles list of the menu, or create a new one there.'
+              : 'Escolha uma batalha na lista Batalhas do menu, ou crie uma nova por lá.'}
           </div>
         ) : (
           <>

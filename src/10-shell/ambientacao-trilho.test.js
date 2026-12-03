@@ -95,17 +95,18 @@ describe('o Compêndio', () => {
    Loja do mestre também vão ficar na mesma página com trilho superior"). */
 describe('a Mesa do Mestre', () => {
   const mesa = nav.NAV_MESA.master.mesa;
-  const grupo = mesa.find((n) => n.id === 'mesa_mestre');
-
   /* A Loja saiu do trilho em 15/11/2026 (usuário: "agora ele só deve aparecer
-     no mapa ao clicar na cidade"): o passe da cidade leva a loja_mesa. */
-  it('é um grupo de trilho com Cena e Batalha; a Loja abre pelo mapa', () => {
-    expect(grupo.trilho).toBe(true);
-    expect(grupo.rotulo.pt).toBe('Mesa');
-    expect(grupo.filhos.map((f) => f.secao)).toEqual(['cena', 'batalha']);
+     no mapa ao clicar na cidade"): o passe da cidade leva a loja_mesa.
+     A Mesa se dividiu em Capítulos e Batalhas (02/12/2026): duas listas no
+     primeiro andar do menu. */
+  it('Capítulos e Batalhas são listas no menu; a Loja abre pelo mapa', () => {
+    expect(mesa.find((n) => n.id === 'mesa_mestre')).toBeUndefined();
+    const caps = mesa.find((n) => n.secao === 'cena');
+    const bats = mesa.find((n) => n.secao === 'batalha');
+    expect(caps.lista && caps.rotulo.pt).toBe('Capítulos');
+    expect(bats.lista && bats.rotulo.pt).toBe('Batalhas');
     expect(shell).toMatch(/<MapaView [^\n]*\n[^\n]*onLoja=\{profile === 'master' && mesaAtivaId \? \(\) => ir\('loja_mesa'\) : null\}/);
-    // As três saíram do primeiro andar do menu.
-    expect(mesa.filter((n) => ['cena', 'batalha', 'loja_mesa'].includes(n.secao))).toHaveLength(0);
+    expect(mesa.filter((n) => n.secao === 'loja_mesa')).toHaveLength(0);
   });
 
   it('o trilho chega às três páginas, no início da pílula delas', () => {

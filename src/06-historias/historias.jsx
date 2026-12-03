@@ -139,8 +139,8 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
     const mesa = historias.find((h) => h.id === mesaAtivaId);
     if (!mesa) return;
     ultimoPedido.current = acaoMesa.token;
-    if (acaoMesa.acao === 'pausar') togglePausar(mesa);
-    else if (acaoMesa.acao === 'editar') { setEditarComo(null); setEditando(mesa); }
+    // 'pausar' saiu em 02/12/2026 (não há mais história pausada).
+    if (acaoMesa.acao === 'editar') { setEditarComo(null); setEditando(mesa); }
     else if (acaoMesa.acao === 'excluir') setExcluindo(mesa);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [acaoMesa, historias, mesaAtivaId]);
@@ -248,7 +248,10 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
         /* A CENA É A CRÔNICA (23/10/2026): dentro de uma mesa, no lugar do card,
            os capítulos — o em andamento em destaque, os anteriores numa lista. */
         <CenaCronica h={historiasFiltradas[0]} personagens={personagens} lang={lang} trilhoPaginas={trilhoPaginas} onAlterado={refetch}
-          onEscrever={() => { setEditarComo({ pagina: 'capitulos' }); setEditando(historiasFiltradas[0]); }}
+          /* ESCREVER SÓ O CAPÍTULO DA FOLHA (02/12/2026, usuário: 'Ao clicar em
+             "escrever", será possível alterar apenas o texto daquele capítulo
+             selecionado'): a janela abre com o texto dele e nada mais. */
+          onEscrever={(n) => { setEditarComo({ pagina: 'capitulos', so: n || null }); setEditando(historiasFiltradas[0]); }}
           onNovoCapitulo={() => { setEditarComo({ pagina: 'capitulos', novo: true }); setEditando(historiasFiltradas[0]); }} />
       ) : historiasFiltradas.length === 0 ? (
         <div className="pjs-empty">
@@ -275,7 +278,7 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
                  precisa mais pois ele está no menu lateral à esquerda, loja
                  também não precisa" (usuário). As páginas seguem abrindo pela
                  `vista` que o menu manda. */
-              onTogglePausar={() => togglePausar(h)}
+              /* Pausar saiu (02/12/2026): não há mais história pausada. */
               /* ENTRAR NA MESA (20/09/2026). Com o dropdown do topo removido,
                  o card É o seletor: clicar nele é o gesto que antes era
                  escolher na lista. Só faz sentido quando a lista mostra mais
@@ -313,6 +316,7 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
              usuário: "editar história não será possível criar capítulos ali, os
              capítulos serão criados em 'cena'"). A Cena abre com eles. */
           semCapitulos={!editarComo || editarComo.pagina !== 'capitulos'}
+          soCapitulo={editarComo && editarComo.so ? editarComo.so : null}
           /* EXCLUIR NO RODAPÉ DO EDITAR (02/12/2026, usuário: "No menu seletor de
              mesa, remova o botão deletar, o botão deletar vai ficar no rodapé de
              'editar mesa', onde atualmente está 'cancelar', o botão cancelar
@@ -420,6 +424,10 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
   const [erroNota, setErroNota] = useState(null);
   const [busca, setBusca] = useState('');
   const [page, setPage] = useState(1);
+  /* A LISTA "CAPÍTULOS" DO MENU (02/12/2026): escolher um capítulo abre a folha
+     dele; "Novo capítulo" abre a janela de escrever com um em branco. */
+  (window.useAbrirPedido || (() => {}))('cena', (n) => { setBusca(''); setPage(1); setFolhaN(Number(n) || null); setPag(0); }, umPorPagina);
+  (window.useNovoPedido || (() => {}))('cena', () => { if (onNovoCapitulo) onNovoCapitulo(); }, !somenteLeitura && !!onNovoCapitulo);
   const dataDe = (c) => (c && c.data_capitulo && typeof formatarDataFantasy === 'function'
     ? formatarDataFantasy(c.data_capitulo, lang) : '');
   const paragrafos = (txt) => String(txt || '').split(/\n+/).filter((x) => x.trim())
@@ -668,20 +676,27 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
      página 'cena', os botões inserir imagem, escrever, etc vão ser só um círculo
      igual 'nova cena'"). O mesmo botão redondo do + (btn-icon best-botao-novo),
      logo depois dele; o nome mora no balão. */
-  const circulo = (icone, rotulo, onClick, disabled) => (
-    <button type="button" className="btn-icon btn-sm best-botao-novo cena-acao-circulo" aria-label={rotulo}
-      disabled={disabled} onClick={() => { fecharTip(); onClick(); }} {...propsTip(abrirTip, fecharTip, rotulo)}>
-      <i className={'ti ' + icone} aria-hidden="true" />
+  /* O TRILHO PEQUENO, COMO O DA FICHA (02/12/2026, usuário: "Não teremos botão
+     de buscar. E o trilho ali será menor, como em Ficha"). As ações viram
+     botões da pílula (.mc-acao: ícone e nome), a mesma do trilho da ficha; a
+     busca e o + saíram — o capítulo novo vem da lista "Capítulos" do menu. */
+  const acaoTrilho = (icone, rotulo, onClick, disabled) => (
+    <button type="button" className="mc-acao cena-acao-circulo" aria-label={rotulo}
+      disabled={disabled} onClick={() => { fecharTip(); onClick(); }}>
+      <i className={'ti ' + icone} aria-hidden="true" /><span className="mc-acao-rotulo">{rotulo}</span>
     </button>
   );
   const acoesDaFolha = folha ? (
     <>
       <input ref={imgInputRef} type="file" accept="image/*" hidden onChange={inserirImagem} data-testid="cena-imagem-input" />
-      {circulo('ti-photo', imgEnviando ? (en ? 'Saving…' : 'Salvando…')
-        : imagemDe(folha.c) ? (en ? 'Change image' : 'Trocar imagem') : (en ? 'Insert image' : 'Inserir imagem'),
-        () => imgInputRef.current && imgInputRef.current.click(), imgEnviando || !capId)}
-      {imagemDe(folha.c) && circulo('ti-trash', en ? 'Remove image' : 'Tirar imagem', tirarImagem, imgEnviando)}
-      {circulo('ti-pencil', en ? 'Write' : 'Escrever', onEscrever)}
+      <span className="trilho-solto livro-trilho cena-trilho-acoes">
+        {acaoTrilho('ti-photo', imgEnviando ? (en ? 'Saving…' : 'Salvando…')
+          : imagemDe(folha.c) ? (en ? 'Change image' : 'Trocar imagem') : (en ? 'Insert image' : 'Inserir imagem'),
+          () => imgInputRef.current && imgInputRef.current.click(), imgEnviando || !capId)}
+        {imagemDe(folha.c) && acaoTrilho('ti-trash', en ? 'Remove image' : 'Tirar imagem', tirarImagem, imgEnviando)}
+        {/* Só o capítulo da folha (02/12/2026): leva o número dele. */}
+        {acaoTrilho('ti-pencil', en ? 'Write' : 'Escrever', () => onEscrever && onEscrever(folha.n))}
+      </span>
       {/* ANTERIOR E PRÓXIMO NA LINHA DA BUSCA (02/12/2026, usuário: 'Na página
           "cena", os botões "anterior, voltar" ficam na linha do botão de buscar,
           e não teremos o texto "Capítulo 4 de 4"'). A faixa de baixo saiu. */}
@@ -700,7 +715,9 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     <div className={'pjs cena-cartoes' + (umPorPagina ? ' cena-folhas' : '')}>
       {/* O trilho da página com as páginas da Mesa (Cena, Batalha, Loja) antes
           da busca e do +, numa pílula só (04/11/2026). */}
-      {BuscaENovo && (
+      {/* A busca fica só na grade do Jogador (a Mesa dele, somente leitura): os
+          Capítulos do Mestre não têm busca nem + (02/12/2026). */}
+      {somenteLeitura && BuscaENovo && (
         <div className={'cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
           <BuscaENovo
             antes={trilhoPaginas}
@@ -708,14 +725,10 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             placeholder={en ? 'Search' : 'Buscar'}
             query={busca}
             setQuery={(v) => { setBusca(v); setPage(1); setFolhaN(null); setPag(0); }}
-            podeCriar={!somenteLeitura}
-            onNovo={onNovoCapitulo}
-            dicaNovo={en ? 'New scene' : 'Nova cena'}
-            depois={acoesDaFolha} />
+            podeCriar={false} />
         </div>
       )}
-      {/* Sem a barra da busca (o bestiário não carregou), as ações ficam numa faixa só delas. */}
-      {!BuscaENovo && acoesDaFolha && <div className="cartoes-barra cena-acoes-sem-busca">{acoesDaFolha}</div>}
+      {!somenteLeitura && acoesDaFolha && <div className="cartoes-barra cena-barra">{acoesDaFolha}</div>}
       {caps.length === 0 ? (
         <div className="best-empty">{somenteLeitura
           ? (en ? 'No chapters yet. The chronicle begins when the Master writes it.' : 'Nenhum capítulo ainda. A crônica começa quando o Mestre escrever.')
@@ -1984,7 +1997,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
   );
 }
 
-function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSaved, historiaExistente = null, paginaInicial = 'historia', novoCapitulo = false, semCapitulos = false, onExcluir = null }) {
+function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSaved, historiaExistente = null, paginaInicial = 'historia', novoCapitulo = false, semCapitulos = false, onExcluir = null, soCapitulo = null }) {
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
   const tn = t.historias.novaModal;
   const isEdit = !!historiaExistente;
@@ -1993,6 +2006,9 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
   const [reino, setReino] = useState(isEdit ? (historiaExistente.reino || '') : '');
   const [reinosDisponiveis, setReinosDisponiveis] = useState([]); // entradas tipo 'reino' do diário desta história (só edit — história nova ainda não tem id)
   const [reinoOpen, setReinoOpen] = useState(false);
+  const [lugaresDaMesa, setLugaresDaMesa] = useState([]);
+  // O "Novo capítulo" da Cena (02/12/2026): a janela é só o capítulo novo.
+  const soNovo = !!novoCapitulo && paginaInicial === 'capitulos' && !soCapitulo;
   const reinoRef = React.useRef(null);
   const [introducao, setIntroducao] = useState(isEdit ? (historiaExistente.introducao || '') : '');
 
@@ -2001,7 +2017,8 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
   const [capitulos, setCapitulos] = useState(() => {
     if (isEdit && Array.isArray(historiaExistente.capitulos) && historiaExistente.capitulos.length > 0) {
       // imagem_url (10/11/2026): a imagem posta na Cena atravessa a edição.
-      const lista = historiaExistente.capitulos.map((c, i) => ({ id: c.id ?? `cap-${Date.now()}-${i}`, titulo: c.titulo ?? '', texto: c.texto ?? '', data_capitulo: c.data_capitulo ?? null, imagem_url: c.imagem_url ?? null }));
+      // local (02/12/2026): o lugar do capítulo, escolhido no "Novo capítulo".
+      const lista = historiaExistente.capitulos.map((c, i) => ({ id: c.id ?? `cap-${Date.now()}-${i}`, titulo: c.titulo ?? '', texto: c.texto ?? '', data_capitulo: c.data_capitulo ?? null, imagem_url: c.imagem_url ?? null, local: c.local ?? null }));
       // "Novo capítulo" da Cena (23/10/2026): a janela já abre com um em branco no fim.
       return novoCapitulo ? [...lista, { id: `cap-${Date.now()}-novo`, titulo: '', texto: '', data_capitulo: null }] : lista;
     }
@@ -2053,6 +2070,9 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       const { data, error: err } = await supabaseClient.rpc('listar_lore_historia', { p_historia_id: historiaExistente.id });
       if (cancel || err || !data || data.ok === false) return;
       setReinosDisponiveis((data.entradas || []).filter((e) => e.tipo === 'reino'));
+      // Os lugares da mesa para o Local do capítulo (02/12/2026): reinos, cidades e locais.
+      setLugaresDaMesa([...new Set((data.entradas || []).filter((e) => ['reino', 'cidade', 'local'].includes(e.tipo))
+        .map((e) => String(e.nome || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')));
     })();
     return () => { cancel = true; };
   }, [isEdit, historiaExistente?.id]);
@@ -2078,7 +2098,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
     // Capítulos completamente vazios (sem título e sem texto) são descartados — o mestre clicou "+"
     // mas não digitou nada.
     const capitulosPayload = capitulos
-      .map(({ id, titulo: t, texto, data_capitulo, imagem_url }) => ({ id, titulo: t.trim(), texto: texto.trim(), data_capitulo: data_capitulo || null, ...(imagem_url ? { imagem_url } : {}) }))
+      .map(({ id, titulo: t, texto, data_capitulo, imagem_url, local }) => ({ id, titulo: t.trim(), texto: texto.trim(), data_capitulo: data_capitulo || null, ...(imagem_url ? { imagem_url } : {}), ...(local ? { local } : {}) }))
       .filter(({ titulo: t, texto }) => t.length > 0 || texto.length > 0);
 
     const payload = {
@@ -2115,7 +2135,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
 
   return (
     <ModalShell
-      title={isEdit ? tn.editarTitulo : tn.novaTitulo}
+      title={soNovo ? (en ? 'New chapter' : 'Novo capítulo') : (isEdit ? tn.editarTitulo : tn.novaTitulo)}
       lang={lang}
       size="lg"
       onClose={onClose}
@@ -2132,7 +2152,8 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       {/* ── Tabs de navegação. O trilho de toda janela (17/11/2026): a pílula dos editores
           (AbasDoFormulario), com o Adicionar capítulo na ponta direita. */}
       {/* Sem capítulos, uma aba só não é trilho: a barra some. */}
-      {!semCapitulos && <div className="form-abas-barra">
+      {/* Só um capítulo (o "Escrever" da Cena, 02/12/2026): sem abas nem o Adicionar. */}
+      {!semCapitulos && !soCapitulo && !soNovo && <div className="form-abas-barra">
         <div className="trilho-solto livro-trilho form-abas" role="tablist">
           <button type="button" role="tab" aria-selected={pagina === 'historia'}
             className={'mc-acao' + (pagina === 'historia' ? ' is-ativo' : '')}
@@ -2229,7 +2250,64 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       {pagina === 'capitulos' && (
         <>
           {/* lista de capítulos */}
-          {capitulos.map((cap, idx) => (
+          {/* "Escrever" um capítulo só (02/12/2026): só o texto dele. O resto da
+              lista segue no estado e é gravado como estava. */}
+          {/* O "NOVO CAPÍTULO" (02/12/2026, usuário: 'O modal de "novo capítulo" é
+              apenas um modal para escolher título, data, local e o texto'): só o
+              capítulo em branco do fim, com os quatro campos. Local é um dos
+              lugares da mesa (reino, cidade ou local do lore). */}
+          {soNovo && capitulos[capitulos.length - 1] && (() => {
+            const cap = capitulos[capitulos.length - 1];
+            const Pill = window.SelectPill;
+            return (
+              <div className="hist-cap-novo">
+                <div className="wiz-row-2col">
+                  <label className="wiz-field">
+                    <span>{en ? 'Title' : 'Título'}</span>
+                    <input type="text" value={cap.titulo} autoFocus
+                      onChange={(e) => updateCapitulo(cap.id, 'titulo', e.target.value)}
+                      placeholder={en ? 'Chapter title' : 'Título do capítulo'} />
+                  </label>
+                  <div className="wiz-field">
+                    <span>{en ? 'Date (fantasy)' : 'Data (fantasia)'}</span>
+                    <FantasyDatePicker value={cap.data_capitulo || { dia: 1, mes: 1, ano: 0 }}
+                      onChange={(v) => updateCapitulo(cap.id, 'data_capitulo', v)} lang={lang} />
+                  </div>
+                </div>
+                {Pill && (
+                  <div className="wiz-field hist-cap-local">
+                    <Pill label={en ? 'Place' : 'Local'} value={cap.local || ''}
+                      options={[{ value: '', label: '—' },
+                        ...(cap.local && !lugaresDaMesa.includes(cap.local) ? [{ value: cap.local, label: cap.local }] : []),
+                        ...lugaresDaMesa.map((n) => ({ value: n, label: n }))]}
+                      onChange={(v) => updateCapitulo(cap.id, 'local', v || null)} />
+                  </div>
+                )}
+                <label className="wiz-field">
+                  <span>{en ? 'Text' : 'Texto'}</span>
+                  <textarea rows={12} value={cap.texto}
+                    onChange={(e) => updateCapitulo(cap.id, 'texto', e.target.value)}
+                    placeholder={en ? 'Chapter content…' : 'Conteúdo do capítulo…'} />
+                </label>
+              </div>
+            );
+          })()}
+          {soCapitulo && capitulos[soCapitulo - 1] && (() => {
+            const cap = capitulos[soCapitulo - 1];
+            return (
+              <label className="wiz-field hist-cap-so-texto">
+                <span>{String(cap.titulo || '').trim() || (en ? `Chapter ${soCapitulo}` : `Capítulo ${soCapitulo}`)}</span>
+                <textarea
+                  rows={14}
+                  value={cap.texto}
+                  onChange={(e) => updateCapitulo(cap.id, 'texto', e.target.value)}
+                  placeholder={en ? 'Chapter content…' : 'Conteúdo do capítulo…'}
+                  autoFocus
+                />
+              </label>
+            );
+          })()}
+          {!soCapitulo && !soNovo && capitulos.map((cap, idx) => (
             <React.Fragment key={cap.id}>
               <div className="hist-cap-row">
 
@@ -2292,7 +2370,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
           ))}
 
           {/* estado vazio */}
-          {capitulos.length === 0 && (
+          {!soCapitulo && !soNovo && capitulos.length === 0 && (
             <p className="subhead hist-cap-empty">
               {en
                 ? 'No chapters yet. Click "Add chapter" to start.'

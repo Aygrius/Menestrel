@@ -5262,6 +5262,27 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   /* A lista aberta de um destino do topo (28/11/2026): { id, rect } do botão.
      Fecha no clique fora, no Esc, ao rolar ou mudar a janela. */
   const [grupoMenu, setGrupoMenu] = useState(null);
+  /* AS LISTAS DE CAPÍTULOS E BATALHAS (02/12/2026): lidas do banco quando a
+     lista abre, para trazer o que a Cena e a Batalha acabaram de gravar.
+     null = carregando. */
+  const [capsMenu, setCapsMenu] = useState(null);
+  const [batsMenu, setBatsMenu] = useState(null);
+  useEffect(() => {
+    const id = grupoMenu && grupoMenu.id;
+    if (!mesaAtivaId || (id !== 'cena' && id !== 'batalha')) return undefined;
+    let vivo = true;
+    if (id === 'cena') {
+      setCapsMenu(null);
+      supabaseClient.from('historias').select('capitulos').eq('id', mesaAtivaId).maybeSingle()
+        .then(({ data }) => { if (vivo) setCapsMenu(Array.isArray(data && data.capitulos) ? data.capitulos : []); });
+    } else {
+      setBatsMenu(null);
+      supabaseClient.from('batalhas').select('id, estado, treinamento, arena, created_at')
+        .eq('historia_id', mesaAtivaId).order('created_at', { ascending: false })
+        .then(({ data }) => { if (vivo) setBatsMenu((data || []).filter((b) => !b.arena)); });
+    }
+    return () => { vivo = false; };
+  }, [grupoMenu && grupoMenu.id, mesaAtivaId]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!grupoMenu) return undefined;
     const fora = (e) => { if (!(e.target.closest && e.target.closest('.mc-grupo-menu, .mc-navitem--lista'))) setGrupoMenu(null); };
@@ -5548,16 +5569,18 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     /* PERSONAGENS, A LISTA DOS PERSONAGENS DA MESA (02/12/2026): o mesmo botão
        de lista dos destinos do topo; a lista (grupoMenu 'personagens_m') traz
        os personagens, e escolher um abre a ficha dele. */
-    if (profile === 'master' && no.secao === 'personagens_m' && !no.filhos) {
-      const contem = currentId === 'personagens_m';
-      const aberto = grupoMenu && grupoMenu.id === 'personagens_m';
+    // Capítulos e Batalhas também (02/12/2026): `lista: true` no NAV_MESA.
+    if (profile === 'master' && (no.secao === 'personagens_m' || no.lista) && !no.filhos) {
+      const idLista = no.secao;
+      const contem = currentId === idLista;
+      const aberto = grupoMenu && grupoMenu.id === idLista;
       return (
-        <button key="personagens_m" type="button" className={'mc-navitem mc-navitem--lista' + (contem ? ' is-active' : '') + (aberto ? ' is-aberto' : '')}
+        <button key={idLista} type="button" className={'mc-navitem mc-navitem--lista' + (contem ? ' is-active' : '') + (aberto ? ' is-aberto' : '')}
           aria-current={contem ? 'page' : undefined}
           aria-haspopup="menu" aria-expanded={!!aberto}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            setGrupoMenu((g) => (g && g.id === 'personagens_m' ? null : { id: 'personagens_m', rect }));
+            setGrupoMenu((g) => (g && g.id === idLista ? null : { id: idLista, rect }));
           }}>
           <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
           <span>{rotuloDe(no)}</span>
@@ -5940,7 +5963,55 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               document.getElementById('root') || document.body
             );
           })()}
-          {grupoMenu && grupoMenu.id !== 'personagens_m' && (() => {
+          {/* CAPÍTULOS E BATALHAS (02/12/2026): os da mesa ativa e, depois da régua,
+              "Novo capítulo" / "Nova batalha". Escolher abre o item na página
+              (pedirAbrir); o Novo abre a janela de criar (pedirNovo). */}
+          {grupoMenu && (grupoMenu.id === 'cena' || grupoMenu.id === 'batalha') && (() => {
+            const r = grupoMenu.rect;
+            const en = lang === 'en';
+            const ehCena = grupoMenu.id === 'cena';
+            const itens = ehCena ? capsMenu : batsMenu;
+            const ESTADO_BAT = { setup: en ? 'Being set up' : 'Em montagem', ativa: en ? 'In progress' : 'Em andamento', encerrada: en ? 'Finished' : 'Encerrada' };
+            const rotuloBat = (b) => {
+              const data = b.created_at ? new Date(b.created_at).toLocaleDateString(en ? 'en-US' : 'pt-BR', { day: '2-digit', month: 'short' }) : '';
+              return [b.treinamento ? (en ? 'Training' : 'Treino') : null, data, ESTADO_BAT[b.estado] || b.estado].filter(Boolean).join(' · ');
+            };
+            const ir2 = (fn) => { setGrupoMenu(null); setNavAberta(false); fn(); };
+            return ReactDOM.createPortal(
+              <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
+                aria-label={ehCena ? (en ? 'Chapters' : 'Capítulos') : (en ? 'Battles' : 'Batalhas')}
+                style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width), maxHeight: 'min(70vh, 520px)', overflowY: 'auto' }}>
+                {itens === null && (
+                  <span className="mc-menu-item is-inativo" role="menuitem" aria-disabled="true"><span>{en ? 'Loading…' : 'Carregando…'}</span></span>
+                )}
+                {itens && itens.length === 0 && (
+                  <span className="mc-menu-item is-inativo" role="menuitem" aria-disabled="true">
+                    <span>{ehCena ? (en ? 'No chapters yet' : 'Nenhum capítulo ainda') : (en ? 'No battles yet' : 'Nenhuma batalha ainda')}</span>
+                  </span>
+                )}
+                {itens && (ehCena
+                  ? itens.map((c, i) => (
+                    <button key={c.id || i} type="button" role="menuitem" className="mc-menu-item"
+                      onClick={() => ir2(() => { ir('cena'); if (window.pedirAbrir) window.pedirAbrir('cena', i + 1); })}>
+                      <span>{(i + 1) + '. ' + (String(c.titulo || '').trim() || (en ? 'Untitled' : 'Sem título'))}</span>
+                    </button>
+                  ))
+                  : itens.map((b) => (
+                    <button key={b.id} type="button" role="menuitem" className="mc-menu-item"
+                      onClick={() => ir2(() => { ir('batalha'); if (window.pedirAbrir) window.pedirAbrir('batalha', b.id); })}>
+                      <span>{rotuloBat(b)}</span>
+                    </button>
+                  )))}
+                {itens && itens.length > 0 && <div className="mc-menu-regua" role="separator" />}
+                <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
+                  onClick={() => ir2(() => { ir(grupoMenu.id); if (window.pedirNovo) window.pedirNovo(grupoMenu.id); })}>
+                  <span>{ehCena ? (en ? 'New chapter' : 'Novo capítulo') : (en ? 'New battle' : 'Nova batalha')}</span>
+                </button>
+              </div>,
+              document.getElementById('root') || document.body
+            );
+          })()}
+          {grupoMenu && !['personagens_m', 'cena', 'batalha'].includes(grupoMenu.id) && (() => {
             const grupo = nav.mesa.find((n) => n.id === grupoMenu.id);
             if (!grupo || !grupo.filhos) return null;
             const r = grupoMenu.rect;
