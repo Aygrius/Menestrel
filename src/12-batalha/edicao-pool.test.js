@@ -168,7 +168,9 @@ describe('editor de pool — modal, não faixa inline', () => {
     // armadura, que mora nas peças e não se edita): `(estado === 'ativa' && campo !== 'res')`.
     // 13/09/2026: a barra virou PoolBotao, e o clique vem em `onClick` com a
     // mesma condição: `(estado === 'ativa' && d.pool !== 'res')`.
-    const m = /onClick=\{\(estado === 'ativa' && d\.pool !== 'res' && d\.pool !== 'ar'\)/.exec(fonte);
+    // 03/12/2026: armadura e resistência também se editam (usuário: "O mestre pode
+    // mudar o status da armadura e resistência no campo de batalha").
+    const m = /onClick=\{estado === 'ativa' && !batalha\.arena \? \(\) => \{\s*setPoolOpen/.exec(fonte);
     const i = m ? m.index : -1;
     expect(i, 'o clique que abre o editor precisa existir').toBeGreaterThan(-1);
     return fonte.slice(i, i + 700);

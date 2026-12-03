@@ -237,3 +237,19 @@ describe('atualizar a criatura pela ficha', () => {
     expect(r.status_temp).toEqual([{ id: 'x' }]);
   });
 });
+
+/* O Mestre edita a resistência (03/12/2026, usuário: "O mestre pode mudar o
+   status da armadura e resistência no campo de batalha"). */
+describe('a resistência editada pelo Mestre', () => {
+  it('reparte pelas peças, cada uma até o seu máximo; a quebrada fica de fora', () => {
+    const p = { res: 2, res_max: 9, armadura_pecas: [
+      { slug: 'a', res: 0, res_max: 4 }, { slug: 'b', res: 2, res_max: 5 }, { slug: 'c', res: 0, res_max: 3, quebrada: true }] };
+    const r = M.comResistenciaEditada(p, '6');
+    expect(r.armadura_pecas.map((pc) => pc.res)).toEqual([4, 2, 0]);
+    expect(r.res).toBe(6);
+    expect(M.comResistenciaEditada(p, '99').res).toBe(9);
+  });
+  it('sem peças (criatura), o número direto até o máximo', () => {
+    expect(M.comResistenciaEditada({ res: 1, res_max: 5 }, '3').res).toBe(3);
+  });
+});

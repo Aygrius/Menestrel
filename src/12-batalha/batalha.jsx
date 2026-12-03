@@ -2857,6 +2857,27 @@ function desmaioPorDanoNaEf(depois, efAntes) {
             mesma regra que montarSnapshots aplica na entrada do combate;
      EH/KA  faixa 0..max.
    Cobertura: 12-batalha/edicao-pool.test.js. */
+/* A RESISTÊNCIA EDITADA PELO MESTRE (03/12/2026, usuário: "O mestre pode
+   mudar o status da armadura e resistência no campo de batalha"). A do PJ é a
+   soma das peças vestidas (armadura_pecas) — é peça por peça que ela quebra.
+   O total digitado se reparte pelas peças inteiras, na ordem, cada uma até o
+   seu máximo; o que passa do máximo da armadura não entra. Sem peças (a
+   criatura), é o número direto, até o máximo. */
+function comResistenciaEditada(p, bruto) {
+  const n = Math.max(0, parseInt(bruto, 10) || 0);
+  if (!Array.isArray(p.armadura_pecas) || !p.armadura_pecas.length) {
+    return { ...p, res: Math.min(Number(p.res_max) || 0, n) };
+  }
+  let resto = n;
+  const pecas = p.armadura_pecas.map((pc) => {
+    if (!pc || pc.quebrada) return pc;
+    const max = Math.max(0, Number(pc.res_max) || 0);
+    const v = Math.min(max, resto);
+    resto -= v;
+    return { ...pc, res: v };
+  });
+  return { ...p, armadura_pecas: pecas, res: pecas.reduce((sm, pc) => sm + (pc && !pc.quebrada ? Number(pc.res) || 0 : 0), 0) };
+}
 function valorPoolEditado(p, pool, bruto) {
   const n = parseInt(bruto, 10);
   const v = Number.isFinite(n) ? n : 0;
@@ -11159,7 +11180,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   const aplicarPool = (idx, pool) => {
     const p = participantes[idx];
     if (!p) return;
-    const atualizado = statusPorPools({ ...p, [pool]: valorPoolEditado(p, pool, poolVal) });
+    const atualizado = statusPorPools(pool === 'res' ? comResistenciaEditada(p, poolVal) : { ...p, [pool]: valorPoolEditado(p, pool, poolVal) });
     let next = participantes.map((q, k) => (k === idx ? atualizado : q));
     next = [...quebrarConcentracaoPorDano(next, p, atualizado)];
     const fechar = fecharPool;
@@ -13123,7 +13144,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                           abrirTip={abrirTip} fecharTip={fecharTip}
                           // Guarda ÍNDICE, nome, sigla e ícone: o editor é modal e
                           // vive fora do card, sem `p` nem `i` no escopo.
-                          onClick={(estado === 'ativa' && d.pool !== 'res' && d.pool !== 'ar') && !batalha.arena ? () => {
+                          /* Armadura e resistência também (03/12/2026, usuário: "O mestre
+                             pode mudar o status da armadura e resistência"). */
+                          onClick={estado === 'ativa' && !batalha.arena ? () => {
                             setPoolOpen({ idx: i, pool: d.campo, sigla, icone: d.icone,
                                           nome: p.nome, atual: valor ?? 0, max: maximo ?? 0 });
                             setPoolVal(String(valor ?? 0));
@@ -18531,7 +18554,7 @@ Object.assign(window, {
     // segura o fim de turno mesmo com pa_rest 0.
     temAcaoRestante,
     // Modo automático (08/11/2026).
-    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, atualizarDaFicha, ultimoAtacanteDe, ultimaAcaoDeAtaque,
+    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, atualizarDaFicha, comResistenciaEditada, ultimoAtacanteDe, ultimaAcaoDeAtaque,
     destinoDeRecuo, querRecuarDepoisDoAtaque,
     desgastarArmadura,
     criticoPermitido,

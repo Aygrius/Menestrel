@@ -23497,3 +23497,31 @@ html, body,
   #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-titulo { margin: 0 0 4px; font-size: 11px; }
   #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-item { min-height: 32px; padding: 0; }
 }
+
+/* O QUADRO DE LINHAS DO CARD DA CRIATURA, ACERTADO (03/12/2026, usuário: "As
+   tabelas novas do modal de criaturas estão mal feitas, sem espaçamento
+   correto, as linhas não chegam mais até os limites, o texto está em caixa
+   alta"). As listas antigas (.best-lista) traziam duas colunas, a margem
+   negativa, o recorte da última linha e um traço próprio em cada linha — por
+   cima do quadro novo. Aqui elas saem: uma coluna, a régua do quadro de
+   ponta a ponta, o respiro da linha do sistema, o rótulo em letra normal. */
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; column-gap: 0 !important;
+  margin: 0 !important; padding: 0 !important; clip-path: none !important;
+}
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas > .best-stat.mn-linha {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 12px; text-align: left !important; width: 100% !important;
+  min-height: 46px; height: auto; padding: 8px 16px !important; border: 0 !important; border-radius: 0;
+  box-shadow: 0 1px 0 rgba(var(--tinta-rgb), 0.09);
+}
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas > .best-stat.mn-linha:last-child { box-shadow: none; }
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas .best-stat-lbl.mn-linha-rot {
+  flex: 1 1 auto; max-width: none; white-space: normal;
+  text-transform: none; letter-spacing: normal; font-size: var(--fs-sm); font-weight: 500; color: var(--tinta-2);
+}
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas .best-stat-val.mn-linha-nome {
+  flex: none; text-align: right; font-size: var(--fs-sm); font-weight: 700; color: var(--tinta);
+}
+#root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas > .best-stat--abre:hover { background: var(--pg-casa-passagem, rgba(var(--bronze-rgb), .12)); }
+#root .menestrel-ui .best-secao--lista > .pc-tabela-tit { margin: 0 0 10px; }
+#root .menestrel-ui .best-secao--lista + .best-secao--lista { margin-top: 18px; }
