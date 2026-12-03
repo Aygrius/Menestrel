@@ -4759,6 +4759,35 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     try { const v = localStorage.getItem('menestrel.section'); return (v && (MIGRA[v] || v)) || sections[0].id; }
     catch (e) { return sections[0].id; }
   });
+  /* A BARRA NA LINHA DO CARTÃO (03/12/2026, usuário: "Escolher mesa do lado
+     esquerdo, e o botão de conta do lado direito, precisam ficar alinhados com
+     o card central abaixo"). A barra calculava a sua margem para uma coluna
+     fixa de 1680px; o cartão segue a coluna da página (outra largura em tela
+     grande, na Ficha, na batalha) e ainda perde a barra de rolagem da área.
+     Agora ela MEDE: as bordas do .mc-content viram --barra-esq/--barra-dir na
+     raiz, e o CSS da faixa as usa. Só no computador (a barra do celular é
+     outra). */
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof ResizeObserver !== 'function') return undefined;
+    const raiz = document.querySelector('#root .menestrel-ui.mc-root');
+    const conteudo = document.querySelector('#root .mc-main > .mc-content');
+    const area = document.querySelector('#root .mc-main');
+    if (!raiz || !conteudo) return undefined;
+    const medir = () => {
+      if (window.innerWidth <= 768) { raiz.style.removeProperty('--barra-esq'); raiz.style.removeProperty('--barra-dir'); return; }
+      const r = conteudo.getBoundingClientRect();
+      const largura = document.documentElement.clientWidth || window.innerWidth;
+      if (!(r.width > 0)) return;
+      raiz.style.setProperty('--barra-esq', Math.max(0, Math.round(r.left)) + 'px');
+      raiz.style.setProperty('--barra-dir', Math.max(0, Math.round(largura - r.right)) + 'px');
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(conteudo);
+    if (area) ro.observe(area);
+    window.addEventListener('resize', medir);
+    return () => { ro.disconnect(); window.removeEventListener('resize', medir); };
+  }, [currentId]);
   useEffect(() => {
     // Não reverte seções especiais (guia_personagem etc.) — navegadas via onHelp,
     // não precisam estar no ADMIN_SECTIONS.

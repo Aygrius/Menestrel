@@ -180,3 +180,39 @@ describe('a técnica: três condições e as rodadas dela (01/12/2026)', () => {
     expect(conds(p).map((s) => [s.condicao, s.rodadas_rest])).toEqual([['ataque', 2], ['defesa', 2], ['velocidade', 2]]);
   });
 });
+
+/* A ENERGIA NÃO SE REPETE SOZINHA (03/12/2026, revisão de personagens): a
+   duração da magia valia para toda condição, e a energia se repetia a cada
+   virada (Têmpera da Carne: +6 EF × 10 rodadas). Modificador segue a
+   Duração; energia/ação seguem o catálogo; "Variável" lê o texto do nível. */
+describe('as rodadas das condições da magia', () => {
+  const TEMPERA = { forma: 'Indireta', duracao: '10 rodadas',
+    condicoes: [{ chave: 'energia_fisica', valor: 6, rodadas: 1 }, { chave: 'defesa', valor: 1, rodadas: 10 }] };
+  it('a energia vale uma vez; o modificador, a duração inteira', () => {
+    const l = M.condicoesDaMagiaB(TEMPERA, 1);
+    expect(l.find((c) => c.chave === 'energia_fisica').rodadas).toBe(1);
+    expect(l.find((c) => c.chave === 'defesa').rodadas).toBe(10);
+  });
+  it('a queimadura escrita por 3 rodadas segue por 3', () => {
+    const l = M.condicoesDaMagiaB({ forma: 'Direta', duracao: 'Instantânea', condicoes: [{ chave: 'energia_fisica', valor: -1, rodadas: 3 }] }, 1);
+    expect(l[0].rodadas).toBe(3);
+  });
+  it('duração Variável: as rodadas do texto do nível (Medo)', () => {
+    const MEDO = { forma: 'Indireta', duracao: 'Variável', condicoes: [{ chave: 'acao', valor: -9, rodadas: 1 }],
+      nivel_1: 'A magia tem duração de 1 rodada.', nivel_5: 'A magia tem duração de 3 rodadas.' };
+    expect(M.condicoesDaMagiaB(MEDO, 1)[0].rodadas).toBe(1);
+    expect(M.condicoesDaMagiaB(MEDO, 5)[0].rodadas).toBe(3);
+  });
+});
+
+/* O NEUTRO (03/12/2026, usuário: "o neutro vai atacar qualquer personagem
+   perto dele, de preferência o que não for da sua própria raça e espécie"). */
+describe('o lado Neutro', () => {
+  const p = (lado, extra = {}) => ({ tipo: 'criatura', lado, inst_id: lado + Math.random(), ...extra });
+  it('é inimigo de todos, inclusive de outro neutro', () => {
+    expect(M.saoInimigos(p('neutros'), p('aliados'))).toBe(true);
+    expect(M.saoInimigos(p('neutros'), p('inimigos'))).toBe(true);
+    expect(M.saoInimigos(p('neutros'), p('neutros'))).toBe(true);
+    expect(M.saoInimigos(p('aliados'), p('aliados'))).toBe(false);
+  });
+});

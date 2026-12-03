@@ -1076,7 +1076,7 @@ function efeitoPrincipalDaMagia(m, nivel) {
   if (forma !== 'Direta' && forma !== 'Indireta') return null;
   const valor = valorDiretoNoNivel(m, nivel);
   if (!valor) return null;
-  return { chave: afetaDaMagia(m), valor, rodadas: rodadasDaDuracao(m) || 1 };
+  return { chave: afetaDaMagia(m), valor, rodadas: rodadasDaDuracao(m) || rodadasDoNivel(m, nivel) || 1 };
 }
 // O dano do golpe: o tamanho do valor negativo (o positivo é cura, não golpe).
 // Só a Direta na energia física é golpe; o resto entra como condição.
@@ -1095,10 +1095,32 @@ function rodadasDaDuracao(m) {
   if (/instant/.test(d)) return 1;
   return null;
 }
-function condicoesDaMagiaB(m) {
+/* A duração do NÍVEL (03/12/2026): a magia de duração "Variável" (Medo: "A
+   magia tem duração de 3 rodadas") diz as rodadas no texto do nível. */
+function rodadasDoNivel(m, nivel) {
+  if (nivel == null) return null;
+  const t = String(textoDoNivelDaMagia(m, nivel) || '');
+  const n = /dura[çc][ãa]o\s+de\s+(\d+)\s*rodadas?/i.exec(t) || /(\d+)\s*rodadas?/i.exec(t);
+  return n ? Math.max(1, Number(n[1])) : null;
+}
+/* A ENERGIA NÃO SE REPETE SOZINHA (03/12/2026, revisão pedida pelo usuário:
+   a Bênção dava ~60 de EH, a Têmpera da Carne 60 de EF, o Véu de Maira 300).
+   A duração da magia valia para TODA condição, e a energia (e a ação), que
+   agem na hora e a cada virada, se repetiam pela duração inteira. Agora:
+     · modificadores (ataque, defesa, velocidade…) seguem a Duração, como
+       antes (pedido de 02/12/2026);
+     · energia e ação seguem o que o catálogo escreveu (+6 uma vez; −1 por 3
+       rodadas na queimadura);
+     · duração sem número (Variável…) usa o texto do nível. */
+function condicoesDaMagiaB(m, nivel) {
   const r = rodadasDaDuracao(m);
-  const lista = condicoesDeB(m);
-  return r ? lista.map((c) => ({ ...c, rodadas: r })) : lista;
+  const rN = r ? null : rodadasDoNivel(m, nivel);
+  const inst = (typeof window !== 'undefined' && window.condicaoInstantanea) || (() => false);
+  return condicoesDeB(m).map((c) => {
+    if (r && inst(c.chave, c.valor)) return { ...c, rodadas: Math.max(1, Number(c.rodadas) || 1) };
+    const rod = r || rN || c.rodadas;
+    return rod ? { ...c, rodadas: rod } : c;
+  });
 }
 function condicoesDeB(obj) { return typeof window !== 'undefined' && typeof window.condicoesDe === 'function' ? window.condicoesDe(obj) : []; }
 function danoMagiaNoNivel(magia, nivelEfetivo) {
@@ -3841,7 +3863,7 @@ function definirIniciativa(participantes, idx, valor) {
 function rolarD10() { return (window.rolarFaces ? window.rolarFaces(10) : 1 + Math.floor(Math.random() * 10)); }
 function ehInimigoDoMestre(p) {
   return !!p && p.tipo === 'criatura' && p.dono_pj == null
-    && papelNoBando(p) !== 'minion' && ladoNaBatalha(p) === 'inimigos';
+    && papelNoBando(p) !== 'minion' && ladoNaBatalha(p) !== 'aliados';   // o neutro também (03/12/2026)
 }
 /* Toda criatura do Mestre (sem dono), aliada ou inimiga: a coluna Criaturas. */
 function criaturaDoMestre(p) {
@@ -5532,8 +5554,13 @@ function soltarSeEscapou(p, nomeHab, qEscape) {
    combatente está"). `p.lado` ('aliados' | 'inimigos'), quando o Mestre
    escolheu, manda; sem ele, o lado da criação da batalha: personagens e os
    animais deles de um lado, criaturas do outro. */
+/* NEUTRO (03/12/2026, usuário: "Adicione um novo tipo de comportamento em
+   batalha, chamado 'Neutro', o neutro vai atacar qualquer personagem perto
+   dele, de preferência o que não for da sua própria raça e espécie"). O
+   terceiro lado: é inimigo de todos, inclusive de outro neutro (saoInimigos);
+   no automático, prefere quem está perto e é de outra raça/espécie. */
 function ladoNaBatalha(p) {
-  if (p && (p.lado === 'aliados' || p.lado === 'inimigos')) return p.lado;
+  if (p && (p.lado === 'aliados' || p.lado === 'inimigos' || p.lado === 'neutros')) return p.lado;
   return p && (p.tipo === 'pj' || p.dono_pj != null) ? 'aliados' : 'inimigos';
 }
 /* O último que atacou `ator` e ainda está na mesa (08/11/2026, usuário: "O
@@ -5589,9 +5616,17 @@ function movimentosFeitosAuto(p) {
   if (Number.isFinite(n) && n > 0) return n;
   return (p && p.moveu_na_rodada) ? 1 : 0;
 }
+// Lados opostos — ou um neutro na conta: o neutro não tem lado.
+function saoInimigos(a, b) {
+  const la = ladoNaBatalha(a), lb = ladoNaBatalha(b);
+  return la !== lb || la === 'neutros';
+}
+// A raça/espécie, para o neutro preferir quem não é dos seus.
+function racaDoCombatente(p) {
+  return String((p && (p.raca || p.tipo_criatura || p.especie)) || '').trim().toLowerCase();
+}
 function inimigosNaMesa(ator, lista) {
-  const lado = ladoNaBatalha(ator);
-  return (lista || []).filter((p) => p && !mesmoParticipante(p, ator) && podeSerAtacado(p) && ladoNaBatalha(p) !== lado);
+  return (lista || []).filter((p) => p && !mesmoParticipante(p, ator) && podeSerAtacado(p) && saoInimigos(ator, p));
 }
 /* A casa do recuo: dentro do passo, a que fica MAIS LONGE do inimigo mais
    perto (empate: a de menos caminho). Com `alvo` e `alcance`, só serve casa
@@ -5732,9 +5767,8 @@ function estaFerido(p) {
     && (p.status === 'desmaiado' || fracaoEf(p) < FERIDO_FRACAO);
 }
 function aliadosNaMesa(ator, lista) {
-  const lado = ladoNaBatalha(ator);
   return (lista || []).filter((p) => p && !mesmoParticipante(p, ator) && podeSerAtacado(p)
-    && p.status !== 'desistiu' && ladoNaBatalha(p) === lado);
+    && p.status !== 'desistiu' && !saoInimigos(ator, p));
 }
 // A magia de apoio cura? (cura_pool positiva, ou cura por rodada)
 function ehMagiaDeCura(m) {
@@ -5831,7 +5865,7 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
 
   /* OS ALVOS, na ordem do perfil. Caído só quando não sobra ninguém de pé. */
   const todos = alvosSobProvocacao(ator,
-    lista.filter((p) => podeSerAtacado(p) && !mesmoParticipante(p, ator) && ladoNaBatalha(p) !== lado), lista);
+    lista.filter((p) => podeSerAtacado(p) && !mesmoParticipante(p, ator) && saoInimigos(ator, p)), lista);
   const dePe = todos.filter((p) => p.status !== 'desmaiado');
   const pool = dePe.length ? dePe : todos;
   const dist = (a, b) => { const d = _dist(a, b); return d == null ? Infinity : d; };
@@ -5849,6 +5883,13 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
     }
   } else {
     ordem = [...pool].sort(perto);
+  }
+  /* O NEUTRO (03/12/2026): quem está perto (até 3 casas) antes; entre esses,
+     quem não é da sua raça/espécie; depois o mais perto. */
+  if (lado === 'neutros') {
+    const minhaRaca = racaDoCombatente(ator);
+    const peso = (p) => (dist(ator, p) > 3 ? 2 : 0) + (minhaRaca && racaDoCombatente(p) === minhaRaca ? 1 : 0);
+    ordem = [...ordem].sort((a, b) => (peso(a) - peso(b)) || (dist(ator, a) - dist(ator, b)));
   }
   /* Padrão: revide primeiro — o último que o atacou, inimigo OU aliado
      (pedido de 08/11/2026), se ainda pode ser atacado e a provocação deixa. */
@@ -8030,7 +8071,7 @@ function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
   if (formaDaMagia(magia) === 'Invocação') {
     const criaturas = criaturasDaInvocacao(magia);
     const pend = criaturas ? pedidoDeInvocacao({ criaturas }, magia, nivel) : null;
-    const comCond = aplicarCondicoesNoParticipante(participante, condicoesDaMagiaB(magia), { fonteInstId: opcoes && opcoes.fonteInstId });
+    const comCond = aplicarCondicoesNoParticipante(participante, condicoesDaMagiaB(magia, nivel), { fonteInstId: opcoes && opcoes.fonteInstId });
     return pend ? { ...comCond, invocacao_pendente: pend } : comCond;
   }
   // As condições da magia, no lugar do texto (01/12/2026).
@@ -8041,7 +8082,7 @@ function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
        o mesmo motor delas (instantâneo nas energias, Duração nos demais). */
     const principal = efeitoPrincipalDaMagia(magia, nivel);
     let curado = participante;
-    let lista = condicoesDaMagiaB(magia);
+    let lista = condicoesDaMagiaB(magia, nivel);
     if (principal) {
       if (formaDaMagia(magia) === 'Direta' && principal.chave === 'energia_fisica') {
         if (principal.valor > 0) curado = aplicarCuraPool(participante, 'ef', principal.valor);
@@ -10302,6 +10343,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   // Reforços (29/09/2026): o modal de quem chega e o ponto sendo marcado
   // (índice do reforço em `participantes`; null = ninguém).
   const [reforcoOpen, setReforcoOpen] = useState(false);
+  // A janela "Remover combatente" (03/12/2026): quem o Mestre marcou para sair.
+  const [removerOpen, setRemoverOpen] = useState(false);
+  const [removerSel, setRemoverSel] = useState([]);
   const [reforcoState, setReforcoState] = useState({ saving: false, canConfirm: false, total: 0 });
   const reforcoRef = useRef(null);
   const [marcandoChegada, setMarcandoChegada] = useState(null);
@@ -12382,6 +12426,18 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           <i className="ti ti-circle-plus" aria-hidden="true" />
           <span className="mc-acao-rotulo" aria-hidden="true">{isEn ? 'Reinforcements' : 'Reforços'}</span>
         </button>
+        {/* REMOVER COMBATENTE (03/12/2026, usuário: 'Adicione um botão para o
+            mestre chamado "Remover combatente" ao lado do "adicionar
+            combatente"'): a janela com todos na mesa; marca e tira
+            (removerCombatentes — o mesmo de tirar os mortos do campo). */}
+        <button type="button" className="mc-acao" data-acao="remover-combatente"
+          disabled={salvando || rolagemPendente || !participantes.length}
+          onClick={() => { fecharTip(); setRemoverOpen(true); }}
+          aria-label={isEn ? 'Remove combatant' : 'Remover combatente'}
+          onMouseEnter={(e) => abrirTip(e, isEn ? 'Remove combatant' : 'Remover combatente')} onMouseLeave={fecharTip}>
+          <i className="ti ti-circle-minus" aria-hidden="true" />
+          <span className="mc-acao-rotulo" aria-hidden="true">{isEn ? 'Remove' : 'Remover'}</span>
+        </button>
         {/* Sem "Nova rodada" (11/11/2026, usuário: "Remova o botão 'nova
             rodada'"): a rodada vira sozinha quando o último da ordem termina. */}
         {/* Restaurar (só no treino, 11/11/2026), o modo do dado e Encerrar moram
@@ -12877,51 +12933,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                'Chegada na rodada 2, etc'"). A seção vinha DEPOIS da mesa, no fluxo
                da página — e a mesa em tela cheia (absoluta, a janela inteira) a
                cobria. Agora mora na coluna da esquerda, embaixo da ordem. */
-            abaixo={estado === 'ativa' && participantes.some(ehReforco) && (() => {
-        const linhas = participantes.map((p, i) => ({ p, i }))
-          .filter(({ p }) => ehReforco(p) && papelNoBando(p) !== 'minion' && !ehMontariaEmUso(p, participantes));
-        const marcando = marcandoChegada != null ? participantes[marcandoChegada] : null;
-        return (
-          <section className="batalha-chegada mn-rolagem" aria-label={tb.chegamNaRodada.replace('{n}', rodada + 1)}>
-            <h4 className="batalha-chegada-titulo">{tb.chegamNaRodada.replace('{n}', rodada + 1)}</h4>
-            <ul className="batalha-chegada-lista">
-              {linhas.map(({ p, i }) => {
-                const doBando = p.bando && p.bando.papel === 'lider'
-                  ? participantes.filter((q) => ehReforco(q) && q.bando && q.bando.lider === p.inst_id && q.inst_id !== p.inst_id).length : 0;
-                const temPonto = posValida(p.pos_entrada);
-                const ativo = marcandoChegada === i;
-                return (
-                  <li key={p.inst_id || p.tipo + ':' + p.ref_id} className={'batalha-chegada-item' + (ativo ? ' is-marcando' : '')}>
-                    <span className="batalha-chegada-nome">{p.nome}</span>
-                    <span className={'batalha-chegada-meta' + (temPonto ? '' : ' is-sem-ponto')}>
-                      {[doBando > 0 ? tb.doBando.replace('{n}', doBando) : null,
-                        temPonto ? tb.pontoMarcado : tb.semPontoChegada].filter(Boolean).join(' · ')}
-                    </span>
-                    <button type="button" className={'btn-icon btn-ghost btn-sm' + (ativo ? ' is-ativo' : '')}
-                      aria-pressed={ativo} aria-label={tb.marcarPontoDeChegada + ': ' + p.nome}
-                      disabled={salvando}
-                      onClick={() => { fecharTip(); setMarcandoChegada(ativo ? null : i); }}
-                      onMouseEnter={(e) => abrirTip(e, tb.marcarPontoDeChegada)} onMouseLeave={fecharTip}>
-                      <i className="ti ti-map-pin" aria-hidden="true" />
-                    </button>
-                    <button type="button" className="btn-icon btn-ghost btn-sm"
-                      aria-label={tb.removerReforco + ': ' + p.nome} disabled={salvando}
-                      onClick={() => { fecharTip(); removerReforco(i); }}
-                      onMouseEnter={(e) => abrirTip(e, tb.removerReforco)} onMouseLeave={fecharTip}>
-                      <i className="ti ti-circle-x" aria-hidden="true" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {marcando && ehReforco(marcando) && (
-              <p className="batalha-chegada-dica" role="status">
-                {tb.cliqueOndeSurge.replace('{n}', marcando.nome)}
-              </p>
-            )}
-          </section>
-        );
-      })()} />
+            abaixo={null} />
           <div className="batalha-mesa-centro">
       <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos} treino={!!batalha.treinamento && !batalha.arena /* 01/12/2026: "Remova o card 'Modo treino'" na Arena */}
         entradas={participantes.map((p, i) => ({ p, i }))}
@@ -13263,7 +13275,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                       {p.auto && (
                         <div className="nb-paginas batalha-auto-lado" role="radiogroup"
                           aria-label={isEn ? 'Side' : 'Lado'}>
-                          {[['aliados', 'ti-shield', isEn ? 'Allies' : 'Aliados'], ['inimigos', 'ti-skull', isEn ? 'Enemies' : 'Inimigos']].map(([v, ic, rot]) => {
+                          {/* No singular, e o Neutro (03/12/2026, usuário: 'Mude o texto de
+                              "Aliados" para "Aliado" e "Inimigos" para "Inimigo"'). */}
+                          {[['aliados', 'ti-shield', isEn ? 'Ally' : 'Aliado'], ['inimigos', 'ti-skull', isEn ? 'Enemy' : 'Inimigo'], ['neutros', 'ti-mood-neutral', isEn ? 'Neutral' : 'Neutro']].map(([v, ic, rot]) => {
                             const on = ladoNaBatalha(p) === v;
                             return (
                               <button key={v} type="button" role="radio" aria-checked={on} data-lado={v}
@@ -13320,6 +13334,50 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       />
           </div>
           <aside className="batalha-mesa-painel" ref={setPainelEl} aria-label={isEn ? 'Combatant' : 'Combatente'} />
+          {/* "CHEGAM NA RODADA" NO PAINEL DA DIREITA, ACIMA DO COMBATENTE
+              (03/12/2026, usuário: 'o card "Chegam na rodada" vai ficar acima do
+              card o personagem à direita'). Por portal no painel; o CSS o põe
+              primeiro (order: -1). */}
+          {painelEl && ReactDOM.createPortal(estado === 'ativa' && participantes.some(ehReforco) && (() => {
+        const linhas = participantes.map((p, i) => ({ p, i }))
+          .filter(({ p }) => ehReforco(p) && papelNoBando(p) !== 'minion' && !ehMontariaEmUso(p, participantes));
+        const marcando = marcandoChegada != null ? participantes[marcandoChegada] : null;
+        return (
+          <section className="batalha-chegada mn-rolagem" aria-label={tb.chegamNaRodada.replace('{n}', rodada + 1)}>
+            <h4 className="batalha-chegada-titulo">{tb.chegamNaRodada.replace('{n}', rodada + 1)}</h4>
+            <ul className="batalha-chegada-lista">
+              {linhas.map(({ p, i }) => {
+                const doBando = p.bando && p.bando.papel === 'lider'
+                  ? participantes.filter((q) => ehReforco(q) && q.bando && q.bando.lider === p.inst_id && q.inst_id !== p.inst_id).length : 0;
+                const temPonto = posValida(p.pos_entrada);
+                const ativo = marcandoChegada === i;
+                return (
+                  <li key={p.inst_id || p.tipo + ':' + p.ref_id} className={'batalha-chegada-item' + (ativo ? ' is-marcando' : '')}>
+                    {/* Só o nome (03/12/2026, usuário: "ao seu lado esquerdo, apenas o
+                        nome da criatura"); o ponto e o bando seguem no balão do ícone. */}
+                    <span className="batalha-chegada-nome">{p.nome}</span>
+                    <button type="button" className={'batalha-chegada-ic' + (ativo ? ' is-ativo' : '') + (temPonto ? ' tem-ponto' : '')}
+                      aria-pressed={ativo} aria-label={tb.marcarPontoDeChegada + ': ' + p.nome}
+                      disabled={salvando}
+                      onClick={() => { fecharTip(); setMarcandoChegada(ativo ? null : i); }}
+                      onMouseEnter={(e) => abrirTip(e, { title: tb.marcarPontoDeChegada, desc: [doBando > 0 ? tb.doBando.replace('{n}', doBando) : null,
+                        temPonto ? tb.pontoMarcado : tb.semPontoChegada].filter(Boolean).join(' · ') })} onMouseLeave={fecharTip}>
+                      <i className="ti ti-map-pin" aria-hidden="true" />
+                    </button>
+                    {/* Sem "Tirar da chegada" (03/12/2026, usuário: 'Remova o ícone "tirar
+                        da chegada"'): quem tira é o "Remover combatente" da barra. */}
+                  </li>
+                );
+              })}
+            </ul>
+            {marcando && ehReforco(marcando) && (
+              <p className="batalha-chegada-dica" role="status">
+                {tb.cliqueOndeSurge.replace('{n}', marcando.nome)}
+              </p>
+            )}
+          </section>
+        );
+      })() || null, painelEl)}
         </div>
         );
       })()}
@@ -13327,6 +13385,27 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
 
     </div>
     <PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+    {/* REMOVER COMBATENTE (03/12/2026): todos na mesa, na tabela de linhas;
+        marcar e confirmar tira da batalha (removerCombatentes). */}
+    {removerOpen && (
+      <ModalShell
+        title={<><i className="ti ti-circle-minus" aria-hidden="true" /> {isEn ? 'Remove combatant' : 'Remover combatente'}</>}
+        lang={lang} size="sm"
+        onClose={() => { setRemoverOpen(false); setRemoverSel([]); }}
+        onCancel={() => { setRemoverOpen(false); setRemoverSel([]); }}
+        onConfirm={() => { removerCombatentes(removerSel); setRemoverOpen(false); setRemoverSel([]); }}
+        confirmLabel={isEn ? 'Remove' : 'Remover'}
+        confirmDisabled={!removerSel.length || salvando}>
+        {React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+          className: 'is-coluna remover-combatente-lista', rotuloLista: isEn ? 'Combatants' : 'Combatentes',
+          linhas: participantes.filter((q) => q && q.inst_id && papelNoBando(q) !== 'minion').map((q) => ({
+            chave: q.inst_id, nome: q.nome, acesa: removerSel.includes(q.inst_id),
+            attrs: { 'aria-pressed': removerSel.includes(q.inst_id), 'data-remover': q.inst_id },
+          })),
+          onAbrir: (id) => setRemoverSel((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id])),
+        })}
+      </ModalShell>
+    )}
     {/* Quem chega (29/09/2026): o mesmo seletor da montagem, só com quem da
         história ainda não está na luta. Confirma no rodapé. */}
     {reforcoOpen && (
@@ -18398,7 +18477,7 @@ Object.assign(window, {
     // segura o fim de turno mesmo com pa_rest 0.
     temAcaoRestante,
     // Modo automático (08/11/2026).
-    decidirJogadaAutomatica, ladoNaBatalha, ultimoAtacanteDe, ultimaAcaoDeAtaque,
+    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, ultimoAtacanteDe, ultimaAcaoDeAtaque,
     destinoDeRecuo, querRecuarDepoisDoAtaque,
     desgastarArmadura,
     criticoPermitido,

@@ -20798,7 +20798,9 @@ html, body,
     position: fixed; top: 0; left: 0; right: 0; z-index: 65;
     height: var(--barra-h); width: auto; flex: none; margin: 0;
     display: flex; flex-direction: row; align-items: center; gap: 4px;
-    padding: 0 max(24px, calc((100% - 1680px) / 2));
+    /* As bordas do cartão da página, medidas (shell.jsx, 03/12/2026); até a
+       primeira medida, a conta de antes. */
+    padding: 0 var(--barra-dir, max(24px, calc((100% - 1680px) / 2))) 0 var(--barra-esq, max(24px, calc((100% - 1680px) / 2)));
     overflow: visible; box-sizing: border-box;
     border-right: 0; border-bottom: 1px solid var(--regua-forte);
     background: var(--pg-fundo); box-shadow: none; transition: none;
@@ -22314,8 +22316,10 @@ html, body,
   #root .menestrel-ui :is(.mc-acao, .fp-status-seletor):has(> .ti:not(.mc-navseta)) > .mc-acao-rotulo {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
+  /* Círculo perfeito (03/12/2026, usuário: "quando o menu virar apenas ícones,
+     eu quero o círculo redondo perfeito"): era 40 de largura por 34 de altura. */
   #root .menestrel-ui :is(.mc-acao, .fp-status-seletor):has(> .ti:not(.mc-navseta)):has(> .mc-acao-rotulo) {
-    min-width: 40px; padding-inline: 10px !important; gap: 2px; justify-content: center;
+    min-width: 0; width: auto; aspect-ratio: 1 / 1; padding-inline: 0 !important; gap: 0; justify-content: center;
   }
 }
 
@@ -23352,3 +23356,47 @@ html, body,
 #root .menestrel-ui .modal-dar-item .ms-footer { justify-content: center; }
 #root .menestrel-ui .modal-dar-item .ms-footer-center { margin-inline: auto; position: static; transform: none; }
 #root .menestrel-ui .modal-dar-item .dar-item-dar { height: 40px !important; padding: 0 20px !important; font-size: var(--fs-md) !important; border-radius: 999px; min-width: 96px; }
+
+/* ══ ENERGIAS, CONDIÇÕES E EQUIPAMENTOS NA MESMA LINHA (03/12/2026) ══════════
+   Usuário: "Os ícones de energia, vão ficar alinhado com os ícones de
+   equipamentos pelo topo, e os ícones de condições vão ficar alinhados com os
+   ícones de equipamentos pelo bottom." A grade do equipamento espalhava as
+   fileiras com folga igual em cima e embaixo (space-evenly): a primeira
+   descia ~26px abaixo das Energias e a última subia ~30px acima das Condições.
+   Agora a primeira fileira encosta no alto e a última no pé (space-between),
+   e a coluna da esquerda leva as Energias para o alto e as Condições para o
+   pé da mesma altura. */
+@media (min-width: 1024px) {
+  /* +6px no alto: o título das Energias tem 6px a mais de respiro que o do
+     Equipamento (medido na prévia: 202 contra 196). */
+  #root .menestrel-ui .fp3-boneco.fp3-boneco--grade { align-content: space-between; padding-top: 6px; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-vitcond-col {
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+}
+
+/* O BOTÃO SÓ DE ÍCONE É UM CÍRCULO (03/12/2026, usuário: "Na tela de celular,
+   quando o menu virar apenas ícones, eu quero o círculo redondo perfeito").
+   No trilho apertado (.is-compacto) a página fechada perde o nome mas ficava
+   com a folga lateral de quem tinha texto — um ovo. Sem nome, sem folga: a
+   largura é a altura, o ícone no meio. Vale também para o botão que nunca
+   tem nome (o da atividade, a lua). */
+#root .menestrel-ui .mc-acoes-ficha.is-compacto .mc-acao[data-acao-ficha]:not(.is-ativo):not([data-acao-ficha="evoluir"]),
+#root .menestrel-ui .mc-acoes-ficha .mc-acao:not(:has(.mc-acao-rotulo)) {
+  aspect-ratio: 1 / 1; width: auto; padding: 0; gap: 0; justify-content: center;
+}
+
+/* "CHEGAM NA RODADA" NO PAINEL DA DIREITA (03/12/2026, usuário: 'vai ficar
+   acima do card o personagem à direita. Não teremos o círculo do ícone,
+   apenas o ícone. E ao seu lado esquerdo, apenas o nome da criatura'). */
+#root .menestrel-ui .batalha-mesa-painel > .batalha-chegada { order: -1; flex: none; max-height: 40%; }
+#root .menestrel-ui .batalha-chegada-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#root .menestrel-ui .batalha-chegada-nome { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#root .menestrel-ui .batalha-chegada-ic {
+  flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; background: none; box-shadow: none; color: var(--tinta-3); cursor: pointer; font-size: 18px;
+}
+#root .menestrel-ui .batalha-chegada-ic.tem-ponto,
+#root .menestrel-ui .batalha-chegada-ic:hover { color: var(--vivo); }
+#root .menestrel-ui .batalha-chegada-ic.is-ativo { color: var(--alerta); }
+#root .menestrel-ui .batalha-chegada-ic:disabled { opacity: .45; cursor: default; }

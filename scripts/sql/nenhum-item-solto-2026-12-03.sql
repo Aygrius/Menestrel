@@ -229,3 +229,14 @@ $$;
 -- ou Propriedade; (3) o teste de ciclo antes de aceitar o recipiente:
 --   sobe := c->>'containerId'; enquanto houver, se sobe = it->>'instanceId'
 --   o candidato está dentro do item — pula.
+
+-- ============================================================
+-- CORREÇÃO (03/12/2026) — já aplicada: RECIPIENTE NUNCA EMPILHA
+-- ============================================================
+-- A soma à pilha do mesmo item (o `junta`) aceitava um recipiente: uma
+-- mochila solta somava à pilha de outra mochila, a instância sumia e o que
+-- estava dentro dela ficava sem dono (Nihil — ver
+-- nihil-mochilas-restaurar-2026-12-03.sql). Em _menestrel_guardar_soltos, a
+-- condição do `junta` ganhou:
+--   and not (coalesce(cat.armazena, 0) > 0)
+--   and not exists (select 1 from unnest(itens) y where y->>'containerId' = it->>'instanceId')
