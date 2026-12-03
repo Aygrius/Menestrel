@@ -658,6 +658,16 @@ function resistenciasBase(estagio, fisico, aura) {
    (12-batalha/montarSnapshots) — "Adicione karma às criaturas, mesma regra
    dos personagens" (usuário, 14/11/2026). Antes a criatura entrava na luta
    com karma 0 e a magia dela saía de graça. */
+/* O DANO DA ARMA COM A FORÇA (03/12/2026, usuário: "O dano de uma arma deve
+   ser multiplicado pelo atributo força em 1.5x. Por exemplo, se a arma causa
+   12, e a força do jogador é 3, a arma causará 18"; respondendo: dano × (1 +
+   Força ÷ 6)). Era dano + Força. Arredonda para o inteiro mais perto; nunca
+   abaixo de zero. A Sagração (+N) soma depois, inteira. */
+function danoDaArmaComForca(dano, forca) {
+  const d = Number(dano) || 0;
+  const f = Number(forca) || 0;
+  return Math.max(0, Math.round(d * (1 + f / 6)));
+}
 function karmaPelaRegra(rm, aura) {
   const a = Number(aura) || 0;
   if (a < 1) return 0;
@@ -2096,7 +2106,7 @@ Object.assign(window, {
   pontosGruposArmasTotal, gastoGruposArmas, qtdGruposArmas, bonusGrupoArma,
   idiomasIniciais, slotsAprimoramento, opcoesAprimoramento,
   RESULTADOS_ACAO, RESOLUCAO_ROWS, ACAO_COL_MIN, ACAO_COL_MAX,
-  resolverAcao, resolverResistencia, resistenciasBase, karmaPelaRegra,
+  resolverAcao, resolverResistencia, resistenciasBase, karmaPelaRegra, danoDaArmaComForca,
   pontosCaracterizacaoTotal, gastoCaracterizacao, MAX_CARACTERIZACOES, qtdCaracterizacoes,
   PONTOS_CARACTERIZACAO_BASE, CUSTO_CARACTERIZACAO, GANHO_CARACTERIZACAO, ATRIBUTOS_DESCRICAO, textoDeRodadas, RACAS_DESCRICAO, PROFISSOES_DESCRICAO, DEUSES_DESCRICAO, ATRIBUTOS_DESCRICAO_FICHA,
   ICONE_PROFISSAO, ICONE_TIPO_CRIATURA, iconeProfissao, iconeTipoCriatura,

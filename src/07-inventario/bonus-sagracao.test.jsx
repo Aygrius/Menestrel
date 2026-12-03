@@ -68,10 +68,11 @@ describe('as regras', () => {
     expect(window.passoBonusItem(0, -1)).toBe(0);
   });
 
-  it('arma → dano; armadura e escudo → absorção; o resto não tem bônus', () => {
+  // Armadura e escudo: só a resistência desde 03/12/2026 (usuário).
+  it('arma → dano; armadura e escudo → resistência; o resto não tem bônus', () => {
     expect(window.destinoBonusItem(ESPADA)).toBe('dano');
-    expect(window.destinoBonusItem(PEITORAL)).toBe('absorcao');
-    expect(window.destinoBonusItem(ESCUDO)).toBe('absorcao');
+    expect(window.destinoBonusItem(PEITORAL)).toBe('resistencia');
+    expect(window.destinoBonusItem(ESCUDO)).toBe('resistencia');
     expect(window.destinoBonusItem(CORDA)).toBeNull();
   });
 });
@@ -83,13 +84,14 @@ describe('a conta: absorção na ficha, dano no ataque', () => {
     inventario: { itens },
   });
 
-  it('armadura e escudo consagrados somam na Absorção', () => {
+  // "Não vai aumentar sua defesa ou absorção" (usuário, 03/12/2026).
+  it('armadura e escudo consagrados NÃO somam na Absorção', () => {
     const p = pj([
       { instanceId: 'a', slug: 'peitoral_de_aco', equipado: true, slot: 'peito', bonus: 5 },
       { instanceId: 'b', slug: 'escudo_broquel', equipado: true, slot: 'mao_e', bonus: 3 },
     ]);
-    expect(window.calcArmadura(p, CAT)).toBe(8 + 5 + 2 + 3);
-    expect(window.calcularFicha(p, CAT, {}).derivadas.absorcao).toBe(18);
+    expect(window.calcArmadura(p, CAT)).toBe(8 + 2);
+    expect(window.calcularFicha(p, CAT, {}).derivadas.absorcao).toBe(10);
   });
 
   it('arma consagrada NÃO mexe na absorção, e a peça na mochila não conta', () => {

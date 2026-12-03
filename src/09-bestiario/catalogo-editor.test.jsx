@@ -417,7 +417,7 @@ describe('equipamento (criaturas)', () => {
     digitar('nome', 'Orc'); digitar('forca', '4');
     await equipar('Espada Longa');
     expect(await payloadDaCriatura()).toMatchObject({
-      ataque: 'Espada Longa', dano_l: 4, dano_m: 8, dano_p: 12, dano_100: 32,   // FOR 4 × 2 nas colunas · 28 + 4
+      ataque: 'Espada Longa', dano_l: 4, dano_m: 8, dano_p: 12, dano_100: 47,   // FOR 4 × 2 nas colunas · 28 × (1 + 4÷6) = 47 (03/12/2026)
     });
   });
 
@@ -449,7 +449,7 @@ describe('equipamento (criaturas)', () => {
     expect(blocoEquip().querySelectorAll('.catalogo-lista-chip')).toHaveLength(3);
     const p = await payloadDaCriatura();
     expect(p.equipamento.map((e) => e.slug)).toEqual(['espada_longa', 'arco', 'mordida']);
-    expect(p.dano_100).toBe(32);   // a coluna continua sendo a da primeira
+    expect(p.dano_100).toBe(47);   // a coluna continua sendo a da primeira
   });
 
   it('a mesma arma aparece bloqueada e não entra de novo', async () => {
@@ -505,7 +505,7 @@ describe('equipamento (criaturas)', () => {
     montar({ tabela: 'criaturas', linha: { id: 7, nome: 'Orc', forca: 2,
       equipamento: [{ slug: 'espada_longa', slot: 'mao_d' }] } });
     await vi.waitFor(() => expect(blocoEquip().querySelector('.catalogo-lista-chip-nome').textContent).toBe('Espada Longa'));
-    expect(await payloadDaCriatura()).toMatchObject({ ataque: 'Espada Longa', dano_100: 30 });
+    expect(await payloadDaCriatura()).toMatchObject({ ataque: 'Espada Longa', dano_100: 37 });
   });
 });
 
@@ -1035,7 +1035,7 @@ describe('criatura — só o Dano 100% aparece', () => {
     await equipar('Espada Longa');
     salvar();
     await vi.waitFor(() => expect(ultimoInsert).not.toBeNull());
-    expect(ultimoInsert.payload).toMatchObject({ dano_100: 30, dano_25: 8, dano_50: 15, dano_75: 23 });
+    expect(ultimoInsert.payload).toMatchObject({ dano_100: 37, dano_25: 10, dano_50: 19, dano_75: 28 });
   });
 });
 

@@ -75,7 +75,7 @@ describe('o selo +N da Sagração', () => {
     await import('../01-core/inventario-helpers.jsx');
     const destino = window.destinoBonusItem;
     expect(destino({ grupo: 'Armas', dano: 10 })).toBe('dano');
-    expect(destino({ grupo: 'Armaduras' })).toBe('absorcao');
+    expect(destino({ grupo: 'Armaduras' })).toBe('resistencia');   // 03/12/2026
     expect(destino({ grupo: 'Vestimentas' })).toBeNull();
     expect(destino({ grupo: 'Instrumentos' })).toBeNull();
     expect(destino({ grupo: 'Recipientes' })).toBeNull();

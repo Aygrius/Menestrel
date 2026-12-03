@@ -251,8 +251,8 @@ describe('CriaturasList — a linha expandida mostra os calculados', () => {
   it('os Ataques saem do equipamento, com o dano somado ao atributo', async () => {
     await expandir();
     await vi.waitFor(() => expect(secao('Ataques')).toBeTruthy());
-    expect(par('Ataques', 'Porrete')).toBe('24');   // 20 + FOR 4
-    expect(par('Ataques', 'Mordida')).toBe('8');
+    expect(par('Ataques', 'Porrete')).toBe('33');   // 20 × (1 + FOR 4 ÷ 6) — 03/12/2026
+    expect(par('Ataques', 'Mordida')).toBe('7');   // 4 × (1 + 4 ÷ 6) = 6,67 → 7
     // Sem a linha "L 6 · M 4 · P 2" nem o texto "Dano 100%" (15/09/2026).
     expect(document.querySelector('.best-stat-sub')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Dano 100%/);

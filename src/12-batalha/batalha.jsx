@@ -4952,7 +4952,8 @@ function ataquesDoAtor(ator, catalogos) {
         // narrativa de chute/soco.
         return {
           ...a,   // dano_l/m/p vêm prontos de gerarAtaques — ver comentário acima
-          dano: (a.dano || 0) + forca + bonusArma,   // dano100 da Ficha
+          // Dano × (1 + Força ÷ 6), depois a Sagração (03/12/2026 — danoDaArmaComForca).
+          dano: (typeof danoDaArmaComForca === 'function' ? danoDaArmaComForca : window.danoDaArmaComForca)(a.dano || 0, forca) + bonusArma,   // dano100 da Ficha
           bonus_ga: bonus, grupo_sigla: grupoSigla, fonte: 'arma',
         };
       });

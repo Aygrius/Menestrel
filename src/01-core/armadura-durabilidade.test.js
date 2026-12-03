@@ -53,9 +53,10 @@ describe('reforma das armaduras', () => {
 
   it('a Sagração soma o mesmo valor na resistência da peça', () => {
     const p = pj([{ ...eq('galea', 'cabeca'), bonus: 3 }]);
-    // Absorção 1 + Sagração 3 = 4; a resistência é a metade (30/11/2026).
-    expect(window.calcResistenciaArmadura(p, CAT2)).toBe(2);
-    expect(window.pecasDeArmadura(p, CAT2)[0]).toMatchObject({ res: 2, res_max: 2, abs: 4, def: 3 });
+    // Desde 03/12/2026 o bônus vai SÓ para a resistência: absorção 1 (sem o +3),
+    // resistência = metade da absorção (1) + o bônus inteiro (3) = 4.
+    expect(window.calcResistenciaArmadura(p, CAT2)).toBe(4);
+    expect(window.pecasDeArmadura(p, CAT2)[0]).toMatchObject({ res: 4, res_max: 4, abs: 1, def: 3 });
   });
 
   it('a peça que só defende entra na lista (ela quebra), com resistência 0', () => {

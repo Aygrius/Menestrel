@@ -106,7 +106,7 @@ describe('Arsenal: batalha espelha a Ficha', () => {
 
   it('dano100 (tier 100%) também espelha a Ficha: dano + Força + Sagração do item', () => {
     const ficha = window.calcularFicha(PJ, CATALOGO, PJ.estado_atual.condicoes);
-    const esperado = CATALOGO.marreta_de_guerra.dano + ficha.atributos.forca + 3;
+    const esperado = window.danoDaArmaComForca(CATALOGO.marreta_de_guerra.dano, ficha.atributos.forca) + 3;   // × (1 + Força ÷ 6), 03/12/2026
     const naBatalha = M.ataquesDoAtor(ATOR, CATALOGOS).find((x) => x.slug === 'marreta_de_guerra');
     expect(naBatalha.dano).toBe(esperado);
   });

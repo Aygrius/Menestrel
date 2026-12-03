@@ -51,6 +51,14 @@ const teto = (v) => Math.ceil(v - 1e-9) || 0;   // margem contra ruído de ponto
 // EF = ROUNDUP(2·√peso + Físico) + Estágio — o adicional do estágio desde
 // 29/11/2026 (usuário: "A EF de todos os personagens e criaturas vai ter um
 // adicional igual ao estágio"); o personagem soma o mesmo (calcularFicha).
+/* O dano da arma com a Força, a mesma conta do personagem (03/12/2026 —
+   danoDaArmaComForca, 01-core/game-data.jsx): dano × (1 + Força ÷ 6). */
+function danoComForcaCri(dano, forca) {
+  const f = (typeof danoDaArmaComForca === 'function' ? danoDaArmaComForca
+    : (typeof window !== 'undefined' && window.danoDaArmaComForca)) || null;
+  if (f) return f(dano, forca);
+  return Math.max(0, Math.round((Number(dano) || 0) * (1 + (Number(forca) || 0) / 6)));
+}
 function energiaFisica({ peso, fisico, estagio } = {}) {
   return teto(2 * Math.sqrt(Math.max(0, num(peso))) + num(fisico)) + Math.max(0, num(estagio));
 }
@@ -299,7 +307,7 @@ function derivadosDoEquipamento({ equipamento, catalogoBySlug, atributos } = {})
      dano_100 continua sendo o da primeira (é a que a batalha lê); a lista é
      o que o editor mostra. */
   const danos_100 = armas.map((a) => ({
-    slug: a.slug, nome: a.cat.nome || a.slug, dano_100: num(a.cat.dano) + num(at.forca),
+    slug: a.slug, nome: a.cat.nome || a.slug, dano_100: danoComForcaCri(a.cat.dano, at.forca),
   }));
 
   let ataque = null;
@@ -313,7 +321,7 @@ function derivadosDoEquipamento({ equipamento, catalogoBySlug, atributos } = {})
     dano_l = num(c.dano_l) + bonus;
     dano_m = num(c.dano_m) + bonus;
     dano_p = num(c.dano_p) + bonus;
-    dano_100 = num(c.dano) + num(at.forca);
+    dano_100 = danoComForcaCri(c.dano, at.forca);
   }
 
   return {
@@ -341,7 +349,7 @@ function ataquesDaCriatura(c, catalogoBySlug) {
     return armas.map(({ slug, cat }) => {
       const aj = AJUSTE_ATRIBUTO[String(cat.ajuste_atributo || '').toUpperCase()];
       const bonus = (aj ? num(at[aj]) * COLUNAS_POR_PONTO_CRIATURA : 0) + num(at.estagio);   // + estágio, como em derivadosDoEquipamento
-      const d100 = num(cat.dano) + num(at.forca);
+      const d100 = danoComForcaCri(cat.dano, at.forca);
       const t = tiersDeDano(d100);
       // alcance e grupo (08/11/2026): o tabuleiro decide o corpo a corpo de
       // 2 casas pelo grupo da arma (alcanceDaAcao) — sem eles, toda arma de

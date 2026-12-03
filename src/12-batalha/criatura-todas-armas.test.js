@@ -32,7 +32,7 @@ describe('as armas da criatura na batalha', () => {
     const lista = M.ataquesDoAtor(ator, { criById: { 215: dradenar }, catalogoBySlug: cat });
     expect(lista.map((a) => a.nome)).toEqual(['Cauda', 'Hálito', 'Mordida']);
     expect(lista[0]).toMatchObject({ dano_l: 32, dano_100: 11, slug: 'cauda' });
-    expect(lista[1]).toMatchObject({ slug: 'halito', alcance: 25, dano_100: 15 });
+    expect(lista[1]).toMatchObject({ slug: 'halito', alcance: 25, dano_100: 17 });
   });
   it('sem equipamento, o Ataque único de sempre', () => {
     const { equipamento, ...semEq } = dradenar;

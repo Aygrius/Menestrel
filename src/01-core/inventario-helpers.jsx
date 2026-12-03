@@ -580,11 +580,14 @@ function bonusDoItem(it) {
   return BONUS_ITEM_VALORES.includes(v) ? v : 0;
 }
 
-// Onde o bônus do item entra: 'dano', 'absorcao' ou null (item sem bônus).
+/* Onde o bônus do item entra: 'dano', 'resistencia' ou null (item sem bônus).
+   A ARMADURA SÓ NA RESISTÊNCIA (03/12/2026, usuário: "O efeito do bônus em
+   uma armadura, deve afetar apenas a resistência da armadura. Não vai
+   aumentar sua defesa ou absorção"). Era a absorção desde 15/09/2026. */
 function destinoBonusItem(cat) {
   if (!cat) return null;
   if (cat.grupo === 'Armas' && cat.dano != null) return 'dano';
-  if (cat.grupo === 'Armaduras') return 'absorcao';
+  if (cat.grupo === 'Armaduras') return 'resistencia';
   return null;
 }
 
@@ -648,11 +651,10 @@ function ajusteDeFabrica(it, cat) {
   };
 }
 
-// Absorção de UMA peça: a do catálogo + o bônus de Sagração da instância
-// + o grau da fabricação.
+// Absorção de UMA peça: a do catálogo + o grau da fabricação. Sem o bônus
+// desde 03/12/2026 — o bônus da armadura vai só para a resistência.
 function absorcaoDaPeca(it, cat) {
-  const base = Number(cat?.absorcao || 0) + ajusteDeFabrica(it, cat).absorcao;
-  return Math.max(0, destinoBonusItem(cat) === 'absorcao' ? base + bonusDoItem(it) : base);
+  return Math.max(0, Number(cat?.absorcao || 0) + ajusteDeFabrica(it, cat).absorcao);
 }
 /* "Avambraço de Aldren" (31/10/2026, usuário: "Se o item for criado pelo
    personagem Aldren, o item criado será chamado de 'Avambraço de Aldren'.
@@ -678,8 +680,11 @@ function defesaDaPeca(it, cat) {
    fabricação e a Sagração (absorcaoDaPeca); a metade arredonda para cima, para
    a peça de absorção 1 aguentar ao menos um golpe. A coluna `resistencia` do
    catálogo acompanha (scripts/sql/resistencia-metade-da-absorcao-2026-11-30.sql). */
+/* O bônus (+1, +3…) soma inteiro aqui, e só aqui (03/12/2026, usuário: "deve
+   afetar apenas a resistência da armadura") — "o mesmo valor da sagração". */
 function resistenciaDaPeca(it, cat) {
-  return Math.ceil(absorcaoDaPeca(it, cat) / 2);
+  const bonus = destinoBonusItem(cat) === 'resistencia' ? bonusDoItem(it) : 0;
+  return Math.ceil(absorcaoDaPeca(it, cat) / 2) + bonus;
 }
 
 /* PEÇA QUEBRADA (30/10/2026, usuário: "Cada peça quebra sozinha, a defesa

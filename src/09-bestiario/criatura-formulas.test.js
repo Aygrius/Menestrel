@@ -121,9 +121,9 @@ describe('derivadosDoEquipamento — a conta do personagem', () => {
 
   it('arma: L/M/P da arma + atributo de ajuste × 2; Dano 100% = dano + Força', () => {
     const r = F.derivadosDoEquipamento({ equipamento: [{ slug: 'espada_longa', slot: 'mao_d' }], catalogoBySlug: CAT, atributos: at });
-    expect(r).toMatchObject({ ataque: 'Espada Longa', dano_l: 4, dano_m: 8, dano_p: 12, dano_100: 32 });   // FOR 4 × 2
+    expect(r).toMatchObject({ ataque: 'Espada Longa', dano_l: 4, dano_m: 8, dano_p: 12, dano_100: 47 });   // FOR 4 × 2; dano 28 × (1 + 4÷6) = 47 (03/12/2026)
     const arco = F.derivadosDoEquipamento({ equipamento: [{ slug: 'arco', slot: 'mao_d' }], catalogoBySlug: CAT, atributos: at });
-    expect(arco).toMatchObject({ ataque: 'Arco', dano_l: 4, dano_m: 6, dano_p: 4, dano_100: 22 });   // PER 3 × 2
+    expect(arco).toMatchObject({ ataque: 'Arco', dano_l: 4, dano_m: 6, dano_p: 4, dano_100: 30 });   // PER 3 × 2
   });
 
   it('a mão direita manda no ataque; escudo não é ataque', () => {
@@ -160,7 +160,7 @@ describe('derivadosDoEquipamento — a conta do personagem', () => {
     });
     expect(r.danos_100.map((d) => d.slug)).toEqual(['espada_longa', 'adaga']);
     expect(r.danos_100[0].dano_100).toBe(r.dano_100);
-    expect(r.danos_100[1].dano_100).toBe(Number(CAT.adaga.dano) + 4);
+    expect(r.danos_100[1].dano_100).toBe(17);
     const comEscudo = F.derivadosDoEquipamento({
       equipamento: [{ slug: 'escudo_broquel', slot: 'mao_d' }, { slug: 'adaga', slot: 'mao_e' }],
       catalogoBySlug: CAT, atributos: at,
@@ -183,8 +183,8 @@ describe('derivadosDoEquipamento — a conta do personagem', () => {
   it('o estágio entra no L/M/P como o grupo de armas do personagem', () => {
     const r = F.derivadosDoEquipamento({ equipamento: [{ slug: 'espada_longa', slot: 'mao_d' }],
       catalogoBySlug: CAT, atributos: { ...at, estagio: 7 } });
-    expect(r).toMatchObject({ dano_l: 11, dano_m: 15, dano_p: 19, dano_100: 32 });
-    expect(r.danos_100[0].dano_100).toBe(32);
+    expect(r).toMatchObject({ dano_l: 11, dano_m: 15, dano_p: 19, dano_100: 47 });
+    expect(r.danos_100[0].dano_100).toBe(47);
   });
 
   it('peça fora do catálogo é ignorada', () => {
@@ -203,8 +203,8 @@ describe('derivadosDaCriatura — tudo junto', () => {
       energia_fisica: 27, energia_heroica: 65, resistencia_fisica: 7, resistencia_magica: 6, velocidade: 21,   // VB: sem altura → ⌊11×1,70⌋ + 3 (29/11/2026)
       ataque: 'Espada Longa', armadura: 'P', absorcao: 8, defesa: 6,
       // L/M/P: −4/0/4 da arma + Força 4 × 2 (07/11/2026) + estágio 5 (06/11/2026).
-      dano_l: 9, dano_m: 13, dano_p: 17, dano_100: 32, dano_25: 8, dano_50: 16, dano_75: 24,
-      danos_100: [{ slug: 'espada_longa', nome: 'Espada Longa', dano_100: 32 }],
+      dano_l: 9, dano_m: 13, dano_p: 17, dano_100: 47, dano_25: 12, dano_50: 24, dano_75: 36,
+      danos_100: [{ slug: 'espada_longa', nome: 'Espada Longa', dano_100: 47 }],
     });
   });
 
@@ -223,14 +223,14 @@ describe('ataquesDaCriatura — um ataque por arma', () => {
     ] };
     const r = F.ataquesDaCriatura(c, CAT);
     expect(r.map((a) => a.nome)).toEqual(['Espada Longa', 'Adaga']);
-    expect(r[0]).toMatchObject({ dano_l: 2, dano_m: 6, dano_p: 10, dano_100: 31, dano_75: 24, dano_50: 16, dano_25: 8 });
-    expect(r[1]).toMatchObject({ dano_l: 4, dano_m: 2, dano_p: 0, dano_100: 13 });
+    expect(r[0]).toMatchObject({ dano_l: 2, dano_m: 6, dano_p: 10, dano_100: 42, dano_75: 32, dano_50: 21, dano_25: 11 });
+    expect(r[1]).toMatchObject({ dano_l: 4, dano_m: 2, dano_p: 0, dano_100: 15 });
   });
 
   it('cada ataque soma o estágio no L/M/P, igual a derivadosDoEquipamento', () => {
     const c = { forca: 3, agilidade: 2, estagio: 4, equipamento: [{ slug: 'espada_longa', slot: 'mao_d' }] };
     const [a] = F.ataquesDaCriatura(c, CAT);
-    expect(a).toMatchObject({ dano_l: 6, dano_m: 10, dano_p: 14, dano_100: 31 });
+    expect(a).toMatchObject({ dano_l: 6, dano_m: 10, dano_p: 14, dano_100: 42 });
     const d = F.derivadosDaCriatura({ ...c, peso: 1 }, CAT);
     expect([d.dano_l, d.dano_m, d.dano_p]).toEqual([a.dano_l, a.dano_m, a.dano_p]);
   });
