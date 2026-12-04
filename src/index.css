@@ -23551,3 +23551,12 @@ html, body,
   #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2,
   #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-extra { grid-template-columns: minmax(0, 1fr) !important; }
 }
+/* O TÍTULO DA COLUNA NO TAMANHO DAS OUTRAS TABELAS (04/12/2026, usuário: "No
+   modal de criaturas, o título das colunas está menor?"). O h4 também é
+   .best-secao-titulo, que encolhia a letra; vale o título das tabelas em coluna
+   da Ficha (.pc-tabela .pc-tabela-tit, 17px). */
+#root .menestrel-ui .ms-modal.modal-criatura .best-secao--lista > .best-secao-titulo.pc-tabela-tit {
+  font-family: var(--font-title) !important; font-weight: 400 !important; font-size: 17px !important;
+  letter-spacing: .06em !important; line-height: 1 !important; text-transform: none !important;
+  color: var(--tinta-2) !important; margin: 0 0 10px !important;
+}

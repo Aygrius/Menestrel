@@ -1753,8 +1753,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                               faixas de cards. */}
                           {/* Com os catálogos prontos, a descrição vai para dentro da aba
                               Descrição, junto da ficha e dos atributos (abaixo). */}
-                          {!catalogosFicha && <BestDescricao texto={row.descricao} lang={lang}
-                            vazio={lang === 'en' ? 'No description yet.' : 'Sem descrição ainda.'} />}
+                          {!catalogosFicha && <BestDescricao texto={row.descricao} lang={lang} />}
                           {/* Enquanto os catálogos não chegam, as três seções
                               que dependem deles vêm vazias — e "vazio" ali
                               significaria "esta criatura não tem magia", que é
@@ -1839,8 +1838,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                                     aba descrição"). O embrulho com data-aba é UMA aba só: as seções
                                     de dentro não viram abas próprias (unidadesDasAbas não desce). */}
                                 <div className="best-aba-descricao" data-aba={lang === 'en' ? 'Description' : 'Descrição'}>
-                                  <BestDescricao texto={row.descricao} lang={lang}
-                                    vazio={lang === 'en' ? 'No description yet.' : 'Sem descrição ainda.'} />
+                                  <BestDescricao texto={row.descricao} lang={lang} />
                                   <div className="best-ficha-topo">
                                     <div className="best-ficha-aba">
                                       {doGrupo('topo').filter((s) => s.aba === 'ficha').map(secaoLista)}
