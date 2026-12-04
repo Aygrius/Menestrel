@@ -68,6 +68,8 @@ const TIPOS_VALIDOS = [
   'sem_acoes', 'ao_acertar_ef',
   // 30/11/2026: Prender deixa PRESO — a única ação é o teste de Escapar.
   'preso',
+  // 04/12/2026: Remover Debilitação solta o preso com um degrau a menos.
+  'solta_preso',
 ];
 // Os que multiplicam o total da técnica (totalTecnica × sinal). O resto é
 // valor fixo (dano_pct 25) ou flag liga/desliga (ignora_eh true).
@@ -135,6 +137,8 @@ describe('TECNICA_EFEITO_MAP', () => {
   it('modo teste sempre traz uma dificuldade válida', () => {
     for (const [key, e] of Object.entries(MAP)) {
       if (e.modo !== 'teste') continue;
+      // A soltura (04/12/2026) não tem dificuldade fixa: julga o acerto de quem prendeu.
+      if (e.efeitos.some((ef) => ef.tipo === 'solta_preso')) continue;
       expect(DIFICULDADES_VALIDAS, key).toContain(e.dificuldade);
     }
   });

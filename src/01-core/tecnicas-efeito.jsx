@@ -265,8 +265,16 @@ const TECNICA_EFEITO_MAP = {
      por 1 rodada." Bônus numa HABILIDADE nomeada, não num stat de combate —
      primeira do tipo, e só faz sentido agora que a aba Habilidade julga o
      teste. modo 'total': o valor é o total da própria técnica. */
-  remover_debilitacao: { modo: 'total', alvo: 'self', rodadas: 1, icone: '🔓',
-                      efeitos: [{ tipo: 'mod_habilidade', sinal: 1, habilidade: 'Escapar' }] },
+  /* A TÉCNICA SOLTA COM UM DEGRAU A MENOS (04/12/2026, usuário: "Para sair de
+     condições em que o personagem está preso em batalha, pode usar a habilidade
+     'escapar' e a técnica de combate 'remover debilitações', a diferença é que
+     para sair usando escapar, é preciso tirar no mínimo o mesmo nível de
+     resultado, com a técnica, pode ser um nível a menos."). Deixou de somar o
+     total ao Escapar: agora rola o próprio dado, como teste de soltura, e
+     `folga: 1` é o degrau que ela perdoa. Sem `dificuldade`: quem julga é o
+     acerto de quem prendeu (soltarPelaTecnica, 12-batalha). */
+  remover_debilitacao: { modo: 'teste', alvo: 'self', rodadas: 1, icone: '🔓',
+                      efeitos: [{ tipo: 'solta_preso', folga: 1, valor: true }] },
   /* "Causa N de dano em 1 equipamento de 1 alvo." Equipamento que o combate
      conhece é a ARMADURA, e o que nela se gasta é a resistência (`res`) —
      mesma coisa que o golpe acima do limiar desgasta, um ponto por vez. Aqui

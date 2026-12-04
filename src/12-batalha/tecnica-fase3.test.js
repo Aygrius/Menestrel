@@ -109,18 +109,13 @@ describe('Remover Debilitação — bônus numa habilidade nomeada', () => {
     expect(M.somaModHabilidade(lutador(), 'Escapar')).toBe(0);
   });
 
-  it('o registro escala com o TOTAL da técnica, como o texto diz', () => {
+  /* 04/12/2026: a técnica deixou de somar ao Escapar — agora rola o próprio
+     dado e solta o preso com um degrau a menos (ver soltura.test.js). O
+     somaModHabilidade segue servindo às magias (Vigília). */
+  it('o registro agora é teste de soltura, com folga de 1 degrau', () => {
     const reg = window.TECNICA_EFEITO_MAP.remover_debilitacao;
-    expect(reg).toMatchObject({ modo: 'total', rodadas: 1 });
-    expect(reg.efeitos[0]).toMatchObject({ tipo: 'mod_habilidade', sinal: 1, habilidade: 'Escapar' });
-  });
-
-  it('aplicarEfeitoTecnica leva o NOME da habilidade para o status', () => {
-    // Sem o nome viajando no efeito, o consumidor não sabe a qual habilidade
-    // o número pertence — mesma disciplina da restrição de arma.
-    const r = M.aplicarEfeitoTecnica(lutador(),
-      { key: 'remover_debilitacao', nome: 'Remover Debilitação' }, 7);
-    expect(r.status_temp[0].efeito).toMatchObject({ tipo: 'mod_habilidade', valor: 7, habilidade: 'Escapar' });
+    expect(reg).toMatchObject({ modo: 'teste', rodadas: 1 });
+    expect(reg.efeitos[0]).toMatchObject({ tipo: 'solta_preso', folga: 1 });
   });
 });
 

@@ -5542,7 +5542,13 @@ function statusTemEfeito(p, tipo) {
    Nenhum dos dois é `sem_acoes` (que tira tudo e faz o turno passar sozinho
    — esse é da Falha Crítica). */
 function podeAtacarAgora(p)      { return !statusTemEfeito(p, 'sem_atacar') && !estaPreso(p); }
-function podeUsarTecnicaAgora(p) { return !statusTemEfeito(p, 'sem_tecnicas') && !estaPreso(p); }
+/* Preso, a técnica que solta (Remover Debilitação) segue liberada — com o
+   catálogo à mão para saber se o combatente a tem (04/12/2026). */
+function podeUsarTecnicaAgora(p, catalogos) {
+  if (statusTemEfeito(p, 'sem_tecnicas')) return false;
+  if (!estaPreso(p)) return true;
+  return !!catalogos && tecnicasDoAtor(p, catalogos).some(ehTecnicaDeSoltura);
+}
 /* O ATAQUE ROTINEIRO ENCERRA A VEZ (30/11/2026, usuário: 'Sempre que um
    ataque tenha resultado "rotineiro", o combatente "encerra sua vez"
    automaticamente'). Zera o que sobrou da vez — ações, ataque extra e o
@@ -5575,12 +5581,41 @@ function dificuldadeDeEscapar(p) {
     : ((typeof D20_QUALIDADE_MINIMA === 'object' && D20_QUALIDADE_MINIMA.medio) || 3);
   return { q, nome: st.escapar_nome || (q === 3 ? 'Médio' : null) };
 }
+/* AS DUAS SAÍDAS DO PRESO (04/12/2026, usuário: "para sair usando escapar, é
+   preciso tirar no mínimo o mesmo nível de resultado, com a técnica, pode ser
+   um nível a menos"). `folga` é quantos degraus abaixo do acerto de quem
+   prendeu ainda soltam: 0 no Escapar, a do registro na técnica (Remover
+   Debilitação, 1). Puro. */
+function soltarDoPreso(p, q, folga) {
+  if (!p || !estaPreso(p) || !Number.isFinite(Number(q))) return p;
+  const dif = dificuldadeDeEscapar(p);
+  if (!(Number(q) >= dif.q - (Number(folga) || 0))) return p;
+  return { ...p, status_temp: (p.status_temp || []).filter((st) => !(st.efeito && st.efeito.tipo === 'preso')) };
+}
 // O que o teste de Escapar faz no preso: tirou a dificuldade, solta (tira o status do Prender).
 function soltarSeEscapou(p, nomeHab, qEscape) {
   if (!p || !estaPreso(p) || !/^escapar$/i.test(String(nomeHab || '').trim())) return p;
+  return soltarDoPreso(p, qEscape, 0);
+}
+// A técnica que solta: o efeito `solta_preso` do registro, com a folga dele.
+function folgaDaSoltura(tecKey) {
+  const reg = tecKey && typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(tecKey) : null;
+  const ef = reg && (reg.efeitos || []).find((e) => e.tipo === 'solta_preso');
+  return ef ? (Number(ef.folga) || 0) : null;
+}
+function ehTecnicaDeSoltura(t) { return !!t && folgaDaSoltura(t.key) != null; }
+function soltarPelaTecnica(p, tecKey, q) {
+  const folga = folgaDaSoltura(tecKey);
+  return folga == null ? p : soltarDoPreso(p, q, folga);
+}
+// O resultado mínimo que solta, com o nome — para a nota do painel.
+function resultadoQueSolta(p, folga) {
   const dif = dificuldadeDeEscapar(p);
-  if (!(Number(qEscape) >= dif.q)) return p;
-  return { ...p, status_temp: (p.status_temp || []).filter((st) => !(st.efeito && st.efeito.tipo === 'preso')) };
+  if (!dif) return null;
+  const q = Math.max(0, dif.q - (Number(folga) || 0));
+  const lista = (typeof RESULTADOS_ACAO !== 'undefined' ? RESULTADOS_ACAO : window.RESULTADOS_ACAO) || [];
+  const r = lista.find((x) => x.q === q);
+  return { q, pt: r ? r.pt : null, en: r ? r.en : null };
 }
 /* ══ MODO AUTOMÁTICO (08/11/2026) ═══════════════════════════════════════════
    Usuário: "Crie um 'modo automático' para o personagem durante a batalha."
@@ -9821,16 +9856,20 @@ function BotoesDoTurno({ ator, catalogos, isEn, tb, travado, motivoTravado, onAc
     magia: estaSilenciado(ator) ? (isEn ? 'Silenced: cannot cast spells.' : 'Silenciado: não pode usar magias.')
       : !temMagia && !temApoio ? (isEn ? 'No spells.' : 'Nenhuma magia.') : null,
     tecnica_teste: !temTecnica ? tb.esteLutadorNaoTem2
-      : !podeUsarTecnicaAgora(ator) ? tb.semTecnicasBloqueado : null,
+      : !podeUsarTecnicaAgora(ator, catalogos) ? tb.semTecnicasBloqueado : null,
     item: !temItem ? (isEn ? 'Nothing to use in combat.' : 'Nada para usar em combate.')
       : itemJaUsado(ator) ? (isEn ? 'Already used an item this round.' : 'Já usou um item nesta rodada.') : null,
     habilidade: null,
   };
-  // Preso (30/11/2026): tudo apagado menos a Habilidade, que abre só o Escapar.
+  // Preso (30/11/2026): tudo apagado menos a Habilidade, que abre só o Escapar —
+  // e a Técnica, quando há a que solta (Remover Debilitação, 04/12/2026).
   const preso = estaPreso(ator);
   if (preso) {
-    const msgPreso = isEn ? 'Held: the only action is to try to Escape.' : 'Preso: a única ação é tentar Escapar.';
-    ['arma', 'magia', 'tecnica_teste', 'item'].forEach((k) => { motivoDe[k] = msgPreso; });
+    const comSoltura = !!catalogos && tecnicasDoAtor(ator, catalogos).some(ehTecnicaDeSoltura);
+    const msgPreso = comSoltura
+      ? (isEn ? 'Held: only Escape or Remove Debilitation free you.' : 'Preso: só Escapar ou Remover Debilitação soltam.')
+      : (isEn ? 'Held: the only action is to try to Escape.' : 'Preso: a única ação é tentar Escapar.');
+    ['arma', 'magia', 'item', ...(comSoltura ? [] : ['tecnica_teste'])].forEach((k) => { motivoDe[k] = msgPreso; });
   }
   const ACOES = [
     ...(pessoal ? [] : [['arma', 'ti-sword']]), ['magia', 'ti-sparkles'],
@@ -11743,6 +11782,13 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       // Escapar do Prender (30/11/2026): passou na dificuldade média, solta.
       next[testIdx] = soltarSeEscapou(next[testIdx], payload.nome, payload.resultado && payload.resultado.q);
     }
+    // Remover Debilitação (04/12/2026): solta com um degrau a menos que o Escapar.
+    let soltouPelaTecnica = false;
+    if (tipo_teste === 'tecnica' && payload.tecnica) {
+      const presoAntes = estaPreso(next[testIdx]);
+      next[testIdx] = soltarPelaTecnica(next[testIdx], payload.tecnica.key, payload.resultado && payload.resultado.q);
+      soltouPelaTecnica = presoAntes && !estaPreso(next[testIdx]);
+    }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
     //   modo 'total' → aplica sempre (não há dado).
@@ -11750,7 +11796,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Aparece nas DUAS cópias de aplicarTeste porque o Mestre e o Jogador têm
     // handlers separados; a REGRA mora em aplicarEfeitoTecnica, aqui é só a
     // chamada. Ver batalha.jsx:5517 pro precedente de cópia dessincronizada.
-    let efeitoTecnicaAplicado = null;
+    // A soltura (04/12/2026) não deixa status, mas é sucesso: o registro diz "com sucesso".
+    let efeitoTecnicaAplicado = soltouPelaTecnica ? { key: payload.tecnica.key, valor: payload.valor_total, alvos: [] } : null;
     if (tipo_teste === 'tecnica' && payload.tecnica) {
       const reg = tecnicaEfeitoDe(payload.tecnica.key);
       const passou = payload.sem_dado
@@ -14468,7 +14515,9 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const armas    = useMemo(() => ataquesDoAtor(ator, catalogos), [ator, catalogos]);
   // Pelo card (escopo, ver apoioNoEscopo): o próprio não ataca, o do aliado só apoia.
   const magias   = useMemo(() => (escopo ? [] : magiasOfensivasDoAtor(ator, catalogos)), [ator, catalogos, escopo]);
-  const tecnicas = useMemo(() => tecnicasDoAtor(ator, catalogos).filter((t) => tecnicaNoEscopo(t, escopo)), [ator, catalogos, escopo]);
+  // Preso (04/12/2026): a aba Técnica oferece só a que solta (Remover Debilitação).
+  const tecnicas = useMemo(() => tecnicasDoAtor(ator, catalogos)
+    .filter((t) => tecnicaNoEscopo(t, escopo) && (!estaPreso(ator) || ehTecnicaDeSoltura(t))), [ator, catalogos, escopo]);
   // Todos que podem ser alvo; `alvos` é o que sobra depois da provocação
   // (Provocar, 14/09/2026) e é o que Arma, Magia e Técnica oferecem. A aba
   // Apoio parte de `alvosTodos`: curar ou acelerar não é atacar.
@@ -15705,7 +15754,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           const motivoArma = armas.length === 0 ? (isEn ? 'No weapon in hand.' : 'Nenhuma arma empunhada.')
             : !podeAtacarAgora(ator) ? tb.semAtacarBloqueado : null;
           const motivoTec = semTecTeste ? tb.esteLutadorNaoTem2
-            : !podeUsarTecnicaAgora(ator) ? tb.semTecnicasBloqueado : null;
+            : !podeUsarTecnicaAgora(ator, catalogos) ? tb.semTecnicasBloqueado : null;
           const motivoHab = semHab ? tb.esteLutadorNaoTem : null;
           /* Evocação pronta: só a aba dela fica aberta. Qualquer outra ação
              derruba a canalização (quebrarConcentracao) — e o karma já foi. */
@@ -16107,12 +16156,23 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           <p className="atacar-aviso-vazio">
             {tb.esteLutadorNaoTem2}
           </p>
-        ) : !podeUsarTecnicaAgora(ator) ? (
+        ) : !podeUsarTecnicaAgora(ator, catalogos) ? (
           <p className="atacar-aviso-vazio">
             {tb.semTecnicasBloqueado}
           </p>
         ) : (
           <>
+            {/* Preso (04/12/2026): a técnica que solta perdoa um degrau do acerto de quem prendeu. */}
+            {estaPreso(ator) && tecnicaTesteSel && ehTecnicaDeSoltura(tecnicaTesteSel) && (() => {
+              const r = resultadoQueSolta(ator, folgaDaSoltura(tecnicaTesteSel.key));
+              const nome = (r && (isEn ? r.en : r.pt)) || (isEn ? 'that result' : 'esse resultado');
+              return (
+                <p className="batalha-modal-nota">
+                  {isEn ? `Held. To break free with ${tecnicaTesteSel.nome}, get ${nome} or better.`
+                    : `Preso. Para se soltar com ${tecnicaTesteSel.nome}, tire ${nome} ou melhor.`}
+                </p>
+              );
+            })()}
             {/* Técnica · Alvo · dado, na mesma linha (14/09/2026). */}
             <div className="atacar-row-acao atacar-row-dado-inline">
             <SelectPill
@@ -17472,6 +17532,13 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       // Escapar do Prender (30/11/2026) — a mesma regra da mesa do Mestre.
       next[idx] = soltarSeEscapou(next[idx], payload.nome, payload.resultado && payload.resultado.q);
     }
+    // Remover Debilitação (04/12/2026) — a mesma regra da mesa do Mestre.
+    let soltouPelaTecnica = false;
+    if (tipo_teste === 'tecnica' && payload.tecnica) {
+      const presoAntes = estaPreso(next[idx]);
+      next[idx] = soltarPelaTecnica(next[idx], payload.tecnica.key, payload.resultado && payload.resultado.q);
+      soltouPelaTecnica = presoAntes && !estaPreso(next[idx]);
+    }
 
     // Fase 1 das técnicas: aplica o efeito mecânico.
     //   modo 'total' → aplica sempre (não há dado).
@@ -17479,7 +17546,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Aparece nas DUAS cópias de aplicarTeste porque o Mestre e o Jogador têm
     // handlers separados; a REGRA mora em aplicarEfeitoTecnica, aqui é só a
     // chamada. Ver batalha.jsx:5517 pro precedente de cópia dessincronizada.
-    let efeitoTecnicaAplicado = null;
+    // A soltura (04/12/2026) não deixa status, mas é sucesso: o registro diz "com sucesso".
+    let efeitoTecnicaAplicado = soltouPelaTecnica ? { key: payload.tecnica.key, valor: payload.valor_total, alvos: [] } : null;
     if (tipo_teste === 'tecnica' && payload.tecnica) {
       const reg = tecnicaEfeitoDe(payload.tecnica.key);
       const passou = payload.sem_dado
@@ -18559,7 +18627,7 @@ Object.assign(window, {
     FALHA_CRITICA_TABELA, FC_EFEITOS, aplicarFalhaCritica,
     FC_AUTODANO_FATOR, danoAutoinfligido, interpolarFalhaCritica,
     somaEfeitosStatus, statusTemEfeito, somaModAtaque, modsDoGolpe, temDesmaioEf, desmaioPorDanoNaEf, DESMAIO_EF_RODADAS, consumirEvitaGolpe, consumirModDano, consumirEfeitosDoGolpe, dispararAoAcertarEf, vbEfetivo, aplicarVentoNosPjs, definirVentoDaBatalha,
-    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou, encerrarPorRotineiro, temResistenciaADor, podeResistirADor, usarResistenciaADor, desmaiarSemDor, marcarDificuldadeDoPreso, dificuldadeDeEscapar,
+    podeSaquear, saqueadoresDe, anotarSaque, textoSaque, destinoDeAproximar, invocacaoPedeAprovacao, estaPreso, soltarSeEscapou, soltarDoPreso, soltarPelaTecnica, folgaDaSoltura, ehTecnicaDeSoltura, resultadoQueSolta, encerrarPorRotineiro, temResistenciaADor, podeResistirADor, usarResistenciaADor, desmaiarSemDor, marcarDificuldadeDoPreso, dificuldadeDeEscapar,
     decrementarStatusTemp, ordenarIniciativaEfetiva,
     // Task 6a (Fase 2): bloqueios de turno puros — sem_atacar tira só a aba
     // Arma, sem_tecnicas tira só a aba Técnica. Nenhum dos dois é sem_acoes.
