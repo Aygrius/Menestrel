@@ -1381,7 +1381,15 @@ function exigeResistencia(magia) {
    Some para QUALQUER magia da lista, porque o jogador ainda não escolheu
    qual vai lançar — é isso que "a próxima" significa. O status é queimado na
    conjuração, por consumirOferenda. */
-function nivelComOferenda(ator, nivelBase) {
+/* A OFERENDA NÃO SE ACUMULA (04/12/2026, usuário: "Impeça o bônus de oferenda
+   de acumular, ou seja, independente de quantas vezes usar, o bônus não se
+   soma."). A segunda Oferenda saía AMPLIADA pela primeira — nível 1 virava 3,
+   o bônus ia de +2 a +4, depois +6 — e a primeira era queimada nessa mesma
+   conjuração. Agora a magia que dá o bônus de nível (`consome_em:
+   'magia_evocada'` no registro) sai no nível dela: lançar de novo só renova. */
+function nivelComOferenda(ator, nivelBase, magiaKey) {
+  const reg = magiaKey && typeof magiaEfeitoDe === 'function' ? magiaEfeitoDe(magiaKey) : null;
+  if (reg && (reg.efeitos || []).some((ef) => ef.consome_em === 'magia_evocada')) return nivelBase;
   const bonus = somaEfeitosStatus(ator, 'mod_nivel_magia');
   if (!bonus) return nivelBase;
   return Math.min(9, Math.max(1, (Number(nivelBase) || 1) + bonus));
@@ -1494,7 +1502,7 @@ function magiasConhecidasDoAtor(ator, catalogos) {
       const m = catalogos.magiasByKey[key];
       if (!m) return null;
       const base = (typeof nivelMagiaEfetivo === 'function') ? nivelMagiaEfetivo(p) : (p * 2 - 1);
-      const nivel = nivelComOferenda(ator, base);
+      const nivel = nivelComOferenda(ator, base, key);
       // O karma continua custando o nível COMPRADO, não o ampliado: a Oferenda
       // paga em sangue (EF), e cobrar karma pelo bônus seria cobrar duas vezes.
       return { key, magia: m, nivel, passos: p, custo_karma: base };

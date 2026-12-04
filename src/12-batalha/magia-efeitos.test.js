@@ -812,6 +812,14 @@ describe('Oferenda — a magia seguinte sai ampliada', () => {
       { efeito: { tipo: 'mod_nivel_magia', valor: 6 } }] }, 7)).toBe(9);
   });
 
+  // 04/12/2026, usuário: "independente de quantas vezes usar, o bônus não se soma."
+  it('a Oferenda não amplia outra Oferenda: o bônus não cresce a cada uso', () => {
+    const st = { status_temp: [{ id: 'mag_oferenda', consome_em: 'magia_evocada',
+      efeito: { tipo: 'mod_nivel_magia', valor: 2 } }] };
+    expect(M.nivelComOferenda(st, 1, 'oferenda')).toBe(1);
+    expect(M.nivelComOferenda(st, 1, 'bola_de_fogo')).toBe(3);
+  });
+
   it('lançar a magia QUEIMA a Oferenda', () => {
     const p = ator({ status_temp: [
       { id: 'mag_oferenda', consome_em: 'magia_evocada',
