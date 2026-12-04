@@ -23525,3 +23525,29 @@ html, body,
 #root .menestrel-ui .best-secao--lista > .best-lista.mn-linhas > .best-stat--abre:hover { background: var(--pg-casa-passagem, rgba(var(--bronze-rgb), .12)); }
 #root .menestrel-ui .best-secao--lista > .pc-tabela-tit { margin: 0 0 10px; }
 #root .menestrel-ui .best-secao--lista + .best-secao--lista { margin-top: 18px; }
+
+/* TRÊS TABELAS POR PÁGINA (04/12/2026, usuário: "No modal de criaturas, as
+   tabelas 'características, informações, atributos, equipamentos, etc' pode
+   ser 3 colunas por página."). As seções vinham empilhadas, uma tabela por
+   página do corpo paginado. Agora cada bloco (o topo, o Combate e o extra) é
+   uma grade de três colunas; o embrulho de Características e Informações some
+   da grade (display: contents) para que as duas sejam colunas também. Abaixo
+   de 900px, duas; no celular, uma. */
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-aba-descricao .best-ficha-topo,
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2,
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-extra {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 24px 28px; align-items: start;
+}
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-aba-descricao .best-ficha-aba { display: contents !important; }
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica :is(.best-ficha-topo, .best-ficha-listas, .best-ficha-extra) .best-secao { margin: 0 !important; break-inside: avoid; }
+#root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica :is(.best-ficha-listas, .best-ficha-extra) { margin-top: 24px; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-aba-descricao .best-ficha-topo,
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2,
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-extra { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-aba-descricao .best-ficha-topo,
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-listas.best-ficha-listas--2,
+  #root .menestrel-ui .ms-modal.modal-criatura.modal-ficha-unica .best-ficha-extra { grid-template-columns: minmax(0, 1fr) !important; }
+}

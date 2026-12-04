@@ -743,9 +743,20 @@ function defesaDaPeca(it, cat) {
    catálogo acompanha (scripts/sql/resistencia-metade-da-absorcao-2026-11-30.sql). */
 /* O bônus (+1, +3…) soma inteiro aqui, e só aqui (03/12/2026, usuário: "deve
    afetar apenas a resistência da armadura") — "o mesmo valor da sagração". */
+/* A ARMA TEM A RESISTÊNCIA DO CATÁLOGO (04/12/2026, usuário: "Na página
+   'Ficha' está faltando mostrar a barra de resistência das armas."). A metade
+   da absorção é regra da ARMADURA; a arma não absorve, e a conta dava 0 — a
+   barra sumia da ficha e do inventário. Para quem não absorve, vale a coluna
+   `resistencia` do catálogo, mais o grau da fabricação. Os somatórios da
+   armadura (calcResistenciaArmadura, pecasDeArmadura) seguem filtrando por
+   pecaQueAbsorve: a arma não entra na reserva de resistência. */
 function resistenciaDaPeca(it, cat) {
   const bonus = destinoBonusItem(cat) === 'resistencia' ? bonusDoItem(it) : 0;
-  return Math.ceil(absorcaoDaPeca(it, cat) / 2) + bonus;
+  const abs = absorcaoDaPeca(it, cat);
+  if (abs <= 0 && cat && cat.grupo === 'Armas') {
+    return Math.max(0, Number(cat.resistencia || 0) + ajusteDeFabrica(it, cat).resistencia) + bonus;
+  }
+  return Math.ceil(abs / 2) + bonus;
 }
 
 /* PEÇA QUEBRADA (30/10/2026, usuário: "Cada peça quebra sozinha, a defesa
