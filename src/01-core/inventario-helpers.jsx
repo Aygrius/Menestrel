@@ -450,8 +450,15 @@ function porteDoRecipiente(cat) {
   if (peso <= 75) return 'muito_grande';
   return 'colossal';
 }
-// Quantas casas o recipiente mostra — 3, 6, 9 ou 15.
+// Quantas casas o recipiente mostra — 3, 6, 9, 15 ou 30.
+/* RECIPIENTE DE LÍQUIDO TEM UMA CASA SÓ (04/12/2026, usuário: "O frasco, e
+   outros itens recipientes de água, só precisam de um campo para 'volume',
+   pois não é possível ter mais de um líquido misturado."). Um líquido por
+   recipiente (recipienteAceitaSlug) quer dizer uma pilha só: a casa é o
+   volume, e o peso (armazena) diz quanto cabe nela. O banco conta igual
+   (_menestrel_guardar_soltos). */
 function casasDoRecipiente(cat) {
+  if (cat && cat.tipo === 'L') return 1;
   return PORTE_RECIPIENTE[porteDoRecipiente(cat)].casas;
 }
 

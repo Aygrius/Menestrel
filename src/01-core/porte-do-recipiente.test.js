@@ -141,3 +141,14 @@ describe('a capacidade traz os dois limites', () => {
     expect(r.ok).toBe(true);
   });
 });
+
+/* Recipiente de líquido tem uma casa só (04/12/2026): "O frasco, e outros
+   itens recipientes de água, só precisam de um campo para 'volume', pois não
+   é possível ter mais de um líquido misturado." */
+describe('recipiente de líquido', () => {
+  it('uma casa, qualquer que seja o porte', () => {
+    expect(window.casasDoRecipiente({ tipo: 'L', armazena: 0.5, porte: 'pequeno' })).toBe(1);
+    expect(window.casasDoRecipiente({ tipo: 'L', armazena: 50, porte: 'muito_grande' })).toBe(1);
+    expect(window.casasDoRecipiente({ tipo: 'S', armazena: 0.5, porte: 'pequeno' })).toBe(3);
+  });
+});
