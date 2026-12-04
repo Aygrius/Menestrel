@@ -160,6 +160,7 @@ const erroDe = (e) => {
   if (window.ehSemRecipiente && window.ehSemRecipiente(err)) {
     const e2 = new Error(window.textoSemRecipiente(false, e && e.hint));
     e2.motivo = 'sem_recipiente';
+    e2.hint = e && e.hint;
     return e2;
   }
   return err;

@@ -993,6 +993,8 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
          tenta de novo. */
       const err = r.error;
       const definitiva = typeof window.recusaDefinitiva === 'function' && window.recusaDefinitiva(err);
+      // A entrega do Mestre que esperava esta gravação não aconteceu (03/12/2026).
+      if (darPendenteRef.current && darPendenteRef.current.pjId === pjId) darPendenteRef.current = null;
       if (definitiva) {
         const base = gravadorRef.current.descartar(pjId);
         if (base && selRef.current === pjId) setInvBruto(base);
@@ -1002,6 +1004,10 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         ? (en ? 'Could not save the inventory. The next change will try again.'
           : 'Não deu para salvar o inventário. A próxima mudança tenta de novo.')
         : err.motivo === 'carga_maxima' ? textoCargaMaxima(en)
+        /* Nenhum recipiente com espaço (03/12/2026): a frase do erro, com o
+           item — era "Inventário cheio", que não é o motivo. */
+        : err.motivo === 'sem_recipiente'
+          ? (typeof window.textoSemRecipiente === 'function' ? window.textoSemRecipiente(en, err.hint) : err.message)
         : err.motivo === 'moedas_insuficientes'
           ? (en ? 'Not enough coins: another screen already spent some of them.' : 'Moedas insuficientes: outra tela já gastou parte delas.')
         : textoInventarioCheio(en);
@@ -1009,6 +1015,11 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       return;
     }
     setPjs((arr) => (arr || []).map((p) => (p.id === pjId ? { ...p, inventario: r.inventario, inventario_versao: r.versao } : p)));
+    // A entrega do Mestre gravou: agora sim "Entregue" e a mesa fica sabendo.
+    if (r.gravou && darPendenteRef.current && darPendenteRef.current.pjId === pjId) {
+      const d = darPendenteRef.current; darPendenteRef.current = null;
+      d.confirmar();
+    }
     if (r.gravou) { setSaving('saved'); setTimeout(() => setSaving('idle'), 1500); }
     if (selRef.current === pjId && r.enviado && !mesmoValor(r.inventario, r.enviado)) {
       // Veio mudança de fora: a tela passa a mostrar, por cima do que mudou
@@ -1529,6 +1540,11 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
      A mesa fica sabendo: recompensa dada em silêncio é recompensa que o
      jogador descobre por acaso dias depois. */
   const [darAberto, setDarAberto] = useState(false);
+  /* SÓ DEPOIS DE GRAVADO (03/12/2026, usuário: "Eu dei carne para Yuldrous mas
+     o item não está no inventário dele"). O banco recusava (nenhum recipiente
+     com espaço) depois de a tela já ter dito "Entregue" e contado à mesa.
+     Agora o aviso e o registro esperam a gravação. */
+  const darPendenteRef = useRef(null);
   const darItem = (slug, qtd) => {
     const cat = catalogoBySlug[slug];
     const n = Math.max(1, Math.round(Number(qtd) || 1));
@@ -1549,17 +1565,19 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         return;
       }
     }
-    setInv((cur) => (cur ? adicionarAoInventario(cur, slug, n) : cur));
-    setDarAberto(false);
-    avisar((lang === 'en' ? 'Given: ' : 'Entregue: ') + cat.nome + (n > 1 ? ' ×' + n : ''), 'ok');
     const pjAlvo = pjs?.find((p) => p.id === selectedId);
     const nomePj = primeiroNome(pjAlvo?.nome);
-    if (nomePj) {
-      registrarEventoMesa('item',
-        lang === 'en' ? `${nomePj} received ${n}× ${cat.nome} from the Game Master.`
-          : `${nomePj} recebeu ${n}× ${cat.nome} do Mestre.`,
-        { item: cat.nome, quantidade: n, acao: 'dar' });
-    }
+    darPendenteRef.current = { pjId: selectedId, confirmar: () => {
+      avisar((lang === 'en' ? 'Given: ' : 'Entregue: ') + cat.nome + (n > 1 ? ' ×' + n : ''), 'ok');
+      if (nomePj) {
+        registrarEventoMesa('item',
+          lang === 'en' ? `${nomePj} received ${n}× ${cat.nome} from the Game Master.`
+            : `${nomePj} recebeu ${n}× ${cat.nome} do Mestre.`,
+          { item: cat.nome, quantidade: n, acao: 'dar' });
+      }
+    } };
+    setInv((cur) => (cur ? adicionarAoInventario(cur, slug, n) : cur));
+    setDarAberto(false);
   };
 
   // Fase 3 — mover item para/de container (com split parcial e validação de capacidade)

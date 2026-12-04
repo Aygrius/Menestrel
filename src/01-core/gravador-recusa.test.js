@@ -88,7 +88,7 @@ describe('a tela do inventário (fonte)', () => {
     expect(carga).toBeLessThan(c.indexOf('registrarEventoMesa('));
   });
   it('a recusa definitiva descarta a cópia e avisa; a de rede só avisa', () => {
-    const c = corpo('const aplicarGravacao = (pjId, r) => {', 1800);
+    const c = corpo('const aplicarGravacao = (pjId, r) => {', 2600);   // 03/12/2026: a recusa sem recipiente e a entrega pendente do Mestre cresceram o corpo
     expect(c).toMatch(/if \(definitiva\) \{[\s\S]*?gravadorRef\.current\.descartar\(pjId\)/);
     expect(c).toMatch(/avisoGravacaoRef\.current\(texto, 'recusa'\)/);
   });
