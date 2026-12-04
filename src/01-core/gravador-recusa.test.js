@@ -81,7 +81,7 @@ describe('a tela do inventário (fonte)', () => {
     expect(corpo('const setInv = React.useCallback', 1200)).toMatch(/window\.cargaEstourouCom\(cur\.itens, novo\.itens/);
   });
   it('dar item confere a carga ANTES do "Entregue" e do aviso à mesa', () => {
-    const c = corpo('const darItem = (slug, qtd) => {', 2400);
+    const c = corpo('const darItem = (slug, qtd) => {', 3600);   // 04/12/2026: "só o que cabe" cresceu o corpo
     const carga = c.indexOf('window.cargaEstourouCom(');
     expect(carga).toBeGreaterThan(0);
     expect(carga).toBeLessThan(c.indexOf("'Entregue: '"));

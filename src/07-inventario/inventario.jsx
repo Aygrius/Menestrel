@@ -1550,8 +1550,22 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   const darPendenteRef = useRef(null);
   const darItem = (slug, qtd) => {
     const cat = catalogoBySlug[slug];
-    const n = Math.max(1, Math.round(Number(qtd) || 1));
+    const pedido = Math.max(1, Math.round(Number(qtd) || 1));
     if (!cat) return;
+    /* SÓ O QUE CABE (04/12/2026, usuário: "Se eu tenho 3 frascos, e a soma de
+       espaço vazio deles dá 0,9 peso. E eu adicionar 10 águas, as 9 águas vão
+       ser adicionadas e 1 não será."). O banco divide a pilha entre os
+       recipientes; o que não couber em nenhum não é entregue. Sem lugar para
+       nenhuma, segue inteiro: o banco ainda pode equipar, ou recusa com a
+       frase. Recipiente e o que fica solto (animal, transporte, propriedade)
+       não passam por aqui. */
+    let n = pedido;
+    const _cabem = (typeof quantosCabemNosRecipientes === 'function' ? quantosCabemNosRecipientes : window.quantosCabemNosRecipientes);
+    if (inv && _cabem && !ehContainer(cat) && !['Animais', 'Transportes', 'Propriedades'].includes(cat.grupo)) {
+      const cabem = _cabem(inv.itens, slug, catalogoBySlug);
+      if (cabem > 0 && cabem < pedido) n = cabem;
+    }
+    const sobra = pedido - n;
     if (inv && bauEstourou(inv.itens, adicionarAoInventario(inv, slug, n).itens)) {
       setDarAberto(false);
       avisar(textoInventarioCheio(lang === 'en'), 'recusa');
@@ -1571,7 +1585,10 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     const pjAlvo = pjs?.find((p) => p.id === selectedId);
     const nomePj = primeiroNome(pjAlvo?.nome);
     darPendenteRef.current = { pjId: selectedId, confirmar: () => {
-      avisar((lang === 'en' ? 'Given: ' : 'Entregue: ') + cat.nome + (n > 1 ? ' ×' + n : ''), 'ok');
+      avisar((lang === 'en' ? 'Given: ' : 'Entregue: ') + cat.nome + (n > 1 ? ' ×' + n : '')
+        + (sobra > 0 ? (lang === 'en'
+          ? `. ${sobra} did not fit in any container.`
+          : `. ${sobra === 1 ? '1 não coube' : sobra + ' não couberam'} em nenhum recipiente.`) : ''), sobra > 0 ? 'recusa' : 'ok');
       if (nomePj) {
         registrarEventoMesa('item',
           lang === 'en' ? `${nomePj} received ${n}× ${cat.nome} from the Game Master.`

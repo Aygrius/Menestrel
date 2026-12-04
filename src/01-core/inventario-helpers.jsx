@@ -570,6 +570,31 @@ function podeMoverParaContainer(itemCat, containerCat, containerInst, todosItens
   return { ok: true };
 }
 
+/* ── QUANTAS UNIDADES CABEM NOS RECIPIENTES (04/12/2026) ─────────────────────
+   Usuário: "Se eu tenho 3 frascos, e a soma de espaço vazio deles dá 0,9 peso.
+   E eu adicionar 10 águas, as 9 águas vão ser adicionadas e 1 não será."
+   A soma, recipiente a recipiente, do que cabe de `slug` — a conta do banco,
+   que divide a pilha entre eles (_menestrel_guardar_soltos, scripts/sql/
+   pilha-dividida-entre-recipientes-2026-12-04.sql). Líquido não entra em
+   recipiente que já guarda outro líquido. Item que não ocupa espaço cabe sem
+   limite (Infinity). */
+function quantosCabemNosRecipientes(itens, slug, catalogoBySlug) {
+  const cat = catalogoBySlug?.[slug];
+  if (!cat) return 0;
+  const lista = Array.isArray(itens) ? itens : [];
+  const ocupa = Number(cat.ocupa || 0);
+  let total = 0;
+  for (const c of itensLivres(lista)) {
+    const cc = catalogoBySlug[c.slug];
+    if (!ehContainer(cc)) continue;
+    if (!podeMoverParaContainer(cat, cc, c, lista, catalogoBySlug).ok) continue;
+    if ((cc.tipo || 'S') === 'L' && lista.some((x) => x && x.containerId === c.instanceId && x.slug !== slug)) continue;
+    if (ocupa <= 0) return Infinity;
+    total += Math.floor((capacidadeContainer(c, lista, catalogoBySlug).livre + 0.0001) / ocupa);
+  }
+  return total;
+}
+
 // ── Ficha do Personagem (Fase 11) ───────────────────────────────────────────
 // Soma da absorção de todos os itens equipados (campo `absorcao` do catálogo).
 // Retorna 0 quando: sem catálogo, sem inventário, ou nenhum equipado tem absorção.
@@ -2134,7 +2159,7 @@ Object.assign(window, {
   MOEDA_FATOR, MOEDA_ORDEM, moedasToLatao, latoesToMoedas, precoPorExtenso, ajudaDoPreco,
   fetchTabelaPaginada, fetchCatalogoCompleto, SLOT_LABELS, normalizaRaca, getMaosRequeridas,
   REGIOES_EQUIP, SLOT_CANONICO, slotCanonico, moverParaSaque, trocarSaqueRapido, quantidadeDe,
-  getSlotsState, liberarMaosPara, novoInstanceId, ehContainer, capacidadeContainer,
+  getSlotsState, liberarMaosPara, quantosCabemNosRecipientes, novoInstanceId, ehContainer, capacidadeContainer,
   GRUPO_PROPRIEDADE, ehPropriedade, cidadeDaPropriedade, mesmaCidade, acessoAPropriedade,
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
   BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,
