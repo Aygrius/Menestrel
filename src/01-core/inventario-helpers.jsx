@@ -254,6 +254,35 @@ function getSlotsState(itens, catalogoBySlug, raca) {
   return s;
 }
 
+/* ── A ARMA NOVA TIRA AS DA MÃO (03/12/2026) ─────────────────────────────────
+   Usuário: "Se um personagem está equipado com um escudo e uma adaga, ao clicar
+   em um arco e mandar equipar, o arco vai ser equipado e as outras armas vão
+   ficar em seu inventário dentro dos recipientes."
+   Puro. Diz em que mão a arma entra e devolve a lista com as peças que saem da
+   mão já soltas (equipado:false, sem slot, sem recipiente) — quem as guarda é
+   o banco, na gravação (_menestrel_guardar_soltos põe o item solto no
+   recipiente que couber; sem nenhum, recusa com 'sem_recipiente').
+     · duas mãos: saem as duas;
+     · uma mão: sem mão livre, sai a da direita (ou a de duas mãos que ocupa
+       as duas), e a nova entra na direita.
+   Devolve null quando a raça não usa a arma (getMaosRequeridas null). */
+function liberarMaosPara(itens, cat, catalogoBySlug, raca) {
+  const lista = itens || [];
+  const maos = getMaosRequeridas(cat, raca);
+  if (!maos) return null;
+  const s = getSlotsState(lista, catalogoBySlug, raca);
+  const livres = (s.mao_d ? 0 : 1) + (s.mao_e ? 0 : 1);
+  if (livres >= maos) return { slot: !s.mao_d ? 'mao_d' : 'mao_e', itens: lista, soltas: [] };
+  const sai = new Set(maos === 2 ? [s.mao_d, s.mao_e].filter(Boolean) : [s.mao_d]);
+  return {
+    slot: 'mao_d',
+    soltas: [...sai],
+    itens: lista.map((it) => (sai.has(it.instanceId)
+      ? { ...it, equipado: false, slot: null, containerId: null }
+      : it)),
+  };
+}
+
 /* ── SAQUE RÁPIDO (26/10/2026) ───────────────────────────────────────────────
    Cada mão tem uma casa de reserva (saque_e/saque_d). A peça ali fica com
    { slot: 'saque_X', equipado: false }: aparece na casa, mas não dá efeito
@@ -2105,7 +2134,7 @@ Object.assign(window, {
   MOEDA_FATOR, MOEDA_ORDEM, moedasToLatao, latoesToMoedas, precoPorExtenso, ajudaDoPreco,
   fetchTabelaPaginada, fetchCatalogoCompleto, SLOT_LABELS, normalizaRaca, getMaosRequeridas,
   REGIOES_EQUIP, SLOT_CANONICO, slotCanonico, moverParaSaque, trocarSaqueRapido, quantidadeDe,
-  getSlotsState, novoInstanceId, ehContainer, capacidadeContainer,
+  getSlotsState, liberarMaosPara, novoInstanceId, ehContainer, capacidadeContainer,
   GRUPO_PROPRIEDADE, ehPropriedade, cidadeDaPropriedade, mesmaCidade, acessoAPropriedade,
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
   BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,

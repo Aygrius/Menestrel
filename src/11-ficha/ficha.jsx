@@ -6676,12 +6676,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       || window.getMaosRequeridas || (() => 1);
     const maos = _maosDe(cat, pj.raca);
     if (!maos) return en ? 'Forbidden for this race' : 'Proibida para a sua raça';
-    const livres = (slotsState.mao_d ? 0 : 1) + (slotsState.mao_e ? 0 : 1);
-    if (livres < maos) {
-      return maos === 2
-        ? (en ? 'Needs both hands free' : 'Precisa das duas mãos livres')
-        : (en ? 'No free hand' : 'Nenhuma mão livre');
-    }
+    // Mão ocupada não bloqueia mais (03/12/2026): a arma nova tira as da mão,
+    // que vão para os recipientes (liberarMaosPara, 01-core).
     return null;
   };
 
@@ -6707,16 +6703,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        inventário — são duas telas sobre o mesmo inventário —, mas as funções
        que decidem (`getMaosRequeridas`, `getSlotsState`) são as mesmas. */
     let destino = regiao;
+    let base = itens;
     if (regiao === 'mao' && !veste) {
-      const _maosDe = (typeof getMaosRequeridas !== 'undefined' ? getMaosRequeridas : null)
-        || window.getMaosRequeridas || (() => 1);
-      const maos = _maosDe(cat, pj.raca);
-      if (!maos) return;                                   // proibida para a raça
-      const livres = (slotsState.mao_d ? 0 : 1) + (slotsState.mao_e ? 0 : 1);
-      if (livres < maos) return;                           // mãos insuficientes
-      destino = !slotsState.mao_d ? 'mao_d' : 'mao_e';
+      /* Sem mão livre, a arma nova tira as da mão (03/12/2026): ficam soltas
+         e o banco as guarda num recipiente ao gravar. */
+      const _liberar = (typeof liberarMaosPara !== 'undefined' ? liberarMaosPara : null) || window.liberarMaosPara;
+      const lib = _liberar(itens, cat, catalogoBySlug, pj.raca);
+      if (!lib) return;                                    // proibida para a raça
+      destino = lib.slot;
+      base = lib.itens;
     }
-    salvarItensFicha(itens.map((x) => (x.instanceId !== instanceId ? x : (veste
+    salvarItensFicha(base.map((x) => (x.instanceId !== instanceId ? x : (veste
       ? { ...x, vestido: true, vesteSlot: destino, containerId: null, casa: undefined }
       : { ...x, equipado: true, slot: destino, containerId: null, casa: undefined }))));
     if (veste && (cat.efeito_positivo || cat.efeito_negativo)) {

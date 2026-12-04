@@ -1213,6 +1213,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     if (!cat?.categoria_equip) return { ok: false };
     const slots = getSlotsState(inv.itens, catalogoBySlug, racaPj);
     let targetSlot = null;
+    let base = inv.itens;
     if (cat.categoria_equip === 'armadura') {
       if (!cat.slot_equip) return { ok: false, motivo: 'sem slot definido' };
       if (slots[cat.slot_equip]) return { ok: false, motivo: `slot ${cat.slot_equip} ocupado` };
@@ -1223,13 +1224,15 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       }
       targetSlot = cat.slot_equip;
     } else {
-      const maos = getMaosRequeridas(cat, racaPj);
-      if (!maos) return { ok: false, motivo: 'proibido para a raça' };
-      const livres = (slots.mao_d ? 0 : 1) + (slots.mao_e ? 0 : 1);
-      if (livres < maos) return { ok: false, motivo: 'mãos insuficientes' };
-      targetSlot = !slots.mao_d ? 'mao_d' : 'mao_e';
+      /* Sem mão livre, a arma nova tira as da mão (03/12/2026): elas ficam
+         soltas e o banco as guarda num recipiente ao gravar. */
+      const _liberar = (typeof liberarMaosPara === 'function' ? liberarMaosPara : window.liberarMaosPara);
+      const lib = _liberar(inv.itens, cat, catalogoBySlug, racaPj);
+      if (!lib) return { ok: false, motivo: 'proibido para a raça' };
+      targetSlot = lib.slot;
+      base = lib.itens;
     }
-    const itens = [...inv.itens];
+    const itens = [...base];
     let resultId = instanceId;
     if (it.quantidade > 1) {
       itens[idx] = { ...it, quantidade: it.quantidade - 1 };
