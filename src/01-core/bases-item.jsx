@@ -234,6 +234,14 @@ const BASES_ITEM = [
   { slug: 'livro', nome: 'Livro', familia: 'Livro', grupos: ['Itens', 'Diario'], onde: BASE_ITEM },
 
   { slug: 'pergaminho', nome: 'Pergaminho', familia: 'Pergaminho', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM },
+  /* O pergaminho de MAGIA pela classe (04/12/2026, usuário): "Feitiço =
+     Pergaminho com runas azuis, Encanto = cifras musicais amarelas, Milagre =
+     religiosos vermelhos, Transmutação = rituais verdes". O de técnica, a
+     receita e o resto seguem no pergaminho comum. */
+  { slug: 'pergaminho-feitico', nome: 'Pergaminho de Feitiço', familia: 'Pergaminho', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM, arte: 'pergaminho_feitico' },
+  { slug: 'pergaminho-encanto', nome: 'Pergaminho de Encanto', familia: 'Pergaminho', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM, arte: 'pergaminho_encanto' },
+  { slug: 'pergaminho-milagre', nome: 'Pergaminho de Milagre', familia: 'Pergaminho', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM, arte: 'pergaminho_milagre' },
+  { slug: 'pergaminho-transmutacao', nome: 'Pergaminho de Transmutação', familia: 'Pergaminho', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM, arte: 'pergaminho_transmutacao' },
   { slug: 'equipamento', nome: 'Equipamento de Profissão', familia: 'Equipamento', grupos: ['Itens'], onde: BASE_ITEM },
   { slug: 'mapa', nome: 'Mapa', familia: 'Mapa', grupos: ['Itens'], onde: BASE_ITEM, arte: 'pergaminho' },
   /* "Papiro usa a mesma imagem de pergaminho." (usuário, 26/10/2026) — base
@@ -246,9 +254,16 @@ const BASES_ITEM = [
 
   { slug: 'elixir', nome: 'Elixir', familia: 'Elixir', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'frasco', nome: 'Frasco', familia: 'Frasco', grupos: ['Consumíveis'], onde: BASE_ITEM },
-  { slug: 'veneno', nome: 'Veneno', familia: 'Frasco', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'frasco' },
+  // O veneno ganhou a pintura do antigo objeto da Doença (04/12/2026, usuário).
+  { slug: 'veneno', nome: 'Veneno', familia: 'Frasco', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'racao', nome: 'Ração', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM },
+  // Os banquetes deixaram a pintura da ração (04/12/2026, usuário: "Faça imagem para item banquete").
+  { slug: 'banquete', nome: 'Banquete', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'hidromel', nome: 'Bebida', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM },
+  /* Cerveja e pão com os objetos antigos das condições Vício e Fome (04/12/2026,
+     usuário), que deram lugar aos rostos. */
+  { slug: 'cerveja', nome: 'Cerveja', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM },
+  { slug: 'pao', nome: 'Pão', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'flecha', nome: 'Flecha', familia: 'Munição', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'virote', nome: 'Virote', familia: 'Munição', grupos: ['Consumíveis'], onde: BASE_ITEM },
   { slug: 'dardo', nome: 'Dardo', familia: 'Munição', grupos: ['Consumíveis'], onde: BASE_ITEM },
@@ -256,13 +271,19 @@ const BASES_ITEM = [
   { slug: 'lamparina', nome: 'Lamparina', familia: 'Viagem', grupos: ['Itens'], onde: BASE_ITEM },
   { slug: 'pederneira', nome: 'Pederneira', familia: 'Viagem', grupos: ['Consumíveis', 'Itens'], onde: BASE_ITEM },
   { slug: 'lenha', nome: 'Lenha', familia: 'Matéria-prima', grupos: ['Consumíveis'], onde: BASE_ITEM },
-  // Água e Água Suja usam a pintura do Karmaquoso (usuário, 28/11/2026).
-  { slug: 'agua', nome: 'Água', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'karmaquoso' },
+  // Água e Água Suja: a do Karmaquoso (28/11/2026), depois o antigo objeto da Sede (04/12/2026, usuário).
+  { slug: 'agua', nome: 'Água', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'agua' },
   // A gota turva (30/10/2026): com a base 'agua', a Água Suja pegava a gota limpa.
-  { slug: 'agua_suja', nome: 'Água Suja', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'karmaquoso' },
+  { slug: 'agua_suja', nome: 'Água Suja', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'agua' },
   { slug: 'cachimbo', nome: 'Cachimbo', familia: 'Viagem', grupos: ['Itens'], onde: BASE_ITEM },
 
   { slug: 'gema', nome: 'Gema', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM },
+  /* As gemas lapidadas das Energias voltaram para os minerais (04/12/2026,
+     usuário: "rubi vermelho, safira azul, esmeralda verde, e derivados"),
+     quando as casas de EF/EH/KA ganharam os símbolos. */
+  { slug: 'gema-rubi', nome: 'Gema Vermelha', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM, arte: 'gema_rubi' },
+  { slug: 'gema-safira', nome: 'Gema Azul', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM, arte: 'gema_safira' },
+  { slug: 'gema-esmeralda', nome: 'Gema Verde', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM, arte: 'gema_esmeralda' },
   { slug: 'minerio', nome: 'Minério', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM },
 
   { slug: 'bau', nome: 'Baú', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
@@ -274,6 +295,8 @@ const BASES_ITEM = [
   { slug: 'bolsa', nome: 'Bolsa', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'cantil', nome: 'Cantil', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
   { slug: 'odre', nome: 'Odre', familia: 'Recipiente', grupos: ['Recipientes'], onde: BASE_ITEM },
+  // A Cabaça vai na cintura e ficava no glifo (04/12/2026, pintura própria).
+  { slug: 'cabaca', nome: 'Cabaça', familia: 'Recipiente', grupos: ['Recipientes'], slots: ['cintura'], onde: BASE_ITEM },
 
   { slug: 'casa', nome: 'Casa', familia: 'Propriedade', grupos: ['Propriedades'], onde: BASE_ITEM },
   { slug: 'barco', nome: 'Barco', familia: 'Transporte', grupos: ['Transportes'], onde: BASE_ITEM },

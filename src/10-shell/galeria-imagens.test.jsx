@@ -132,7 +132,7 @@ describe('a parede mostra só o que o catálogo usa', () => {
     const srcs = new Set([...document.querySelectorAll('.gi-peca img')].map((i) => i.getAttribute('src')));
     expect(srcs.has('/criaturas/enviado.webp')).toBe(true);
     expect(srcs.has('/cond/cond-sono.webp')).toBe(true);
-    expect(srcs.has('/energia/gema-rubi.webp')).toBe(true);
+    expect(srcs.has('/energia/simbolo-coracao.webp')).toBe(true);
   });
 });
 

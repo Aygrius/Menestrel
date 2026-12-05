@@ -3304,7 +3304,7 @@ const ST_TOM_POR_NOME = (() => {
   pos('verde',    ['energia heroica', 'carisma', 'eh', 'heroic energy', 'charisma']);
   pos('azul',     ['karma', 'aura', 'ka']);
   pos('amarelo',  ['velocidade', 'agilidade', 'speed', 'agility']);
-  pos('roxo',     ['doenca', 'sono', 'sede', 'fome', 'frio', 'calor', 'vicio', 'loucura', 'ma fama', 'desonra',
+  pos('roxo',     ['doenca', 'sono', 'sede', 'fome', 'frio', 'calor', 'vicio', 'loucura', 'malfalado', 'ma fama', 'desonra',
                    'illness', 'sleepiness', 'thirst', 'hunger', 'cold', 'heat', 'addiction', 'madness', 'ill repute']);
   pos('ciano',    ['defesa', 'absorcao', 'resistencia', 'defense', 'absorption', 'durability']);
   pos('forte',    ['peso', 'casa', 'casas', 'preco', 'weight', 'slot', 'slots', 'price']);

@@ -513,10 +513,14 @@ const GEMA_AGONIA = {
    directly above, centered, symmetrical, filling 92% of the square frame,
    facets clearly defined, inner fire glowing from the heart, Diablo II
    inventory icon style, flat #17110A background, no setting, no mount". */
+/* OS SÍMBOLOS DAS ENERGIAS (04/12/2026, usuário: "o coração, o capacete e o
+   olho azul"): no lugar das gemas lapidadas, um símbolo de pedra preciosa
+   por energia, com o fundo recortado (transparente) para a máscara do líquido
+   casar com o desenho. O nome ARTE_GEMA ficou: ainda é pedra. */
 const ARTE_GEMA = {
-  ef: '/energia/gema-rubi.webp',
-  eh: '/energia/gema-esmeralda.webp',
-  ka: '/energia/gema-safira.webp',
+  ef: '/energia/simbolo-coracao.webp',
+  eh: '/energia/simbolo-elmo.webp',
+  ka: '/energia/simbolo-olho.webp',
 };
 
 /* COMO A PEDRA CONTA O VALOR — E POR QUE SÃO DOIS JEITOS (27/10/2026)
@@ -706,6 +710,37 @@ const ARTE_COND = {
   reputacao: '/cond/cond-desonra.webp',
   pesado: '/cond/cond-pesado.webp',
 };
+/* O ROSTO DA CONDIÇÃO (04/12/2026, usuário: "a imagem de um homem para
+   personagens masculinos, ou uma mulher para personagens femininos
+   expressando cada sentimento de condições"). O homem é jovem, de cabelo
+   curto castanho, pele queimada de sol e olhos negros; a mulher é loira de
+   cabelo longo, pele clara e olhos azuis. O Peso não
+   entrou na lista e fica com o objeto. Sem rosto do gênero, o objeto. */
+const ARTE_COND_ROSTO = {
+  Masculino: {
+    vitalidade: '/cond/cond-doenca-m.webp',
+    animo: '/cond/cond-sono-m.webp',
+    hidratacao: '/cond/cond-sede-m.webp',
+    nutricao: '/cond/cond-fome-m.webp',
+    frio: '/cond/cond-frio-m.webp',
+    calor: '/cond/cond-calor-m.webp',
+    euforia: '/cond/cond-vicio-m.webp',
+    sanidade: '/cond/cond-loucura-m.webp',
+    reputacao: '/cond/cond-desonra-m.webp',
+  },
+  Feminino: {
+    vitalidade: '/cond/cond-doenca-f.webp',
+    animo: '/cond/cond-sono-f.webp',
+    hidratacao: '/cond/cond-sede-f.webp',
+    nutricao: '/cond/cond-fome-f.webp',
+    frio: '/cond/cond-frio-f.webp',
+    calor: '/cond/cond-calor-f.webp',
+    euforia: '/cond/cond-vicio-f.webp',
+    sanidade: '/cond/cond-loucura-f.webp',
+    reputacao: '/cond/cond-desonra-f.webp',
+  },
+};
+const arteDaCondicao = (key, genero) => (ARTE_COND_ROSTO[genero] || {})[key] || ARTE_COND[key];
 function FichaMedalhoes({ bars, scope = 'cond', onEdit, en, onHover, onHoverEnd }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
@@ -784,7 +819,7 @@ function FichaMedalhoes({ bars, scope = 'cond', onEdit, en, onHover, onHoverEnd 
    editor da barra para quem pode editar. FichaGemas e FichaMedalhoes seguem
    no arquivo — a ficha do companheiro ainda usa as gemas. */
 const COR_ENERGIA = { ef: '#D2513F', eh: '#3FBF72', ka: '#5B7CF0' };
-function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
+function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd, genero }) {
   const cond = tipo === 'cond';
   /* A ENERGIA CAINDO (29/11/2026, usuário: "Adicione um efeito na imagem no
      grupo energias da ficha, para mostrar que a energia está caindo"). O que
@@ -829,7 +864,7 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd }) {
         }
         const soNome = typeof onHover === 'function' ? (e) => onHover(e, { title: b.label, tom: 'branco' }) : undefined;
         const m = usarAbrirMedida(cond ? { ...b, descVal: pct + '%' } : b, scope, onEdit, soNome, onHoverEnd, en);
-        const arte = cond ? ARTE_COND[b.key] : ARTE_GEMA[b.key];
+        const arte = cond ? arteDaCondicao(b.key, genero) : ARTE_GEMA[b.key];
         return (
           <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '')
               + (cond ? '' : ' fp-casa--energia') + (caindo[b.key] ? ' is-caindo' : '') + m.className}
@@ -2155,7 +2190,7 @@ const ARTE_PINTADA = new Set([
   'cinto-simples', 'cinto-ornado', 'cinto-nobre',
   'anel-simples', 'anel-ornado', 'anel-nobre',
   // as armas pelo tipo (23/10/2026) — ver ARMA_POR_NOME
-  'arma-arco', 'arma-besta', 'arma-lanca', 'arma-tridente', 'arma-maca', 'arma-martelo',
+  'arma-arco', 'arma-besta', 'arma-tridente', 'arma-maca', 'arma-martelo',
   'arma-mangual', 'arma-cajado', 'arma-cetro', 'arma-chicote', 'arma-foice',
   'arma-boleadeira', 'arma-bumerangue', 'arma-fundibulo', 'arma-cimitarra', 'arma-cetro-dourado',
   /* 27/10/2026 — as 21 pinturas novas, já no vocabulário do TIPO: joia pelo
@@ -2449,7 +2484,7 @@ function arteDoSlot(regiao, cat, profissao) {
    Titânico = dracônico (vermelho e ouro), Profano = infernal (preto e brasa),
    Sagrado = celestial (branco e ouro). */
 const ARTE_ITEM_SLUG = new Set([
-  'agua', 'racao', 'pederneira', 'tocha', 'flecha', 'lenha', 'hidromel',
+  'racao', 'pederneira', 'tocha', 'flecha', 'lenha', 'hidromel',
   'pena_draconica', 'couro_demoniaco', 'oleo_draconico', 'sangue_draconico', 'pena_demoniaca',
   'marfim_demoniaca', 'oleo_demoniaco', 'couro_draconico', 'marfim_draconica', 'pena_celestial',
   'carne_draconica',
@@ -2461,8 +2496,8 @@ const ARTE_ITEM_SLUG = new Set([
      ('gota' para usar no item Água e Água Suja), pêlos"). A gota limpa
      substituiu o agua.webp antigo; a suja tem base própria (agua_suja). Os
      pelos seguem a convenção dos materiais — Titânico vermelho e ouro,
-     Profano preto e brasa, Sagrado branco e ouro. */
-  'agua_suja',
+     Profano preto e brasa, Sagrado branco e ouro. As duas gotas saíram em 04/12/2026: a Água e
+     a Água Suja usam a do Karmaquoso, pela base, e as pinturas sobravam. */
   'pelo', 'pelo_dourado', 'pelo_podre', 'pelo_maldito', 'pelo_abencoado', 'pelo_de_fogo',
 ]);
 
@@ -2516,10 +2551,21 @@ const ARTE_ITEM_NOVA = new Set([
   'bussola', 'chave', 'escada', 'espelho', 'luneta', 'sarcofago', 'gaiola', 'moeda_ferro',
   // Os ataques naturais das criaturas (27/11/2026): a parte do corpo que fere.
   'ataque_bico', 'ataque_cauda', 'ataque_chifre', 'ataque_coice', 'ataque_garra',
-  'ataque_halito', 'ataque_mordida', 'ataque_patada', 'ataque_toque',
+  'ataque_mordida', 'ataque_patada', 'ataque_toque',
   // Os instrumentos (27/11/2026): 13 pinturas para os 23 do catálogo.
   'alaude', 'violao', 'harpa', 'rabeca', 'viela', 'flauta', 'apito', 'berrante',
   'tambor', 'pandeiro', 'sino', 'triangulo', 'chocalho',
+  /* 04/12/2026 (Figma): o banquete, a cabaça e o pergaminho de magia por
+     classe — azul Feitiço, amarelo Encanto, vermelho Milagre, verde
+     Transmutação. Os pergaminhos chegam pela base (01-core/bases-item.jsx). */
+  'banquete', 'cabaca',
+  'pergaminho_feitico', 'pergaminho_encanto', 'pergaminho_milagre', 'pergaminho_transmutacao',
+  /* Os objetos antigos das condições, que viraram rostos (04/12/2026,
+     usuário): Vício → cerveja, Fome → pão, Sede → água (e Água Suja),
+     Doença → veneno. Chegam pela base (01-core/bases-item.jsx). */
+  'cerveja', 'pao', 'agua', 'veneno',
+  // As gemas das Energias, agora dos minerais por cor (04/12/2026).
+  'gema_rubi', 'gema_safira', 'gema_esmeralda',
 ]);
 const ARTE_ITEM_TIPO = [
   // As obras: ~145 "Livro de …" e 14 "Manual do …" numa pintura só.
@@ -2531,7 +2577,8 @@ const ARTE_ITEM_TIPO = [
   [/^flecha\b/, 'flecha'],
   [/^virote\b/, 'virote'],
   [/^dardo\b/, 'dardo'],
-  [/^(racao|refeicao|banquete|lembas)\b/, 'racao'],
+  [/^banquete\b/, 'banquete'],
+  [/^(racao|refeicao|lembas)\b/, 'racao'],
   // A colheita: uma pintura para toda erva, outra para todo cogumelo.
   [/^erva\b/, 'erva'],
   [/^cogumelo\b/, 'cogumelo'],
@@ -2576,7 +2623,6 @@ const ARTE_ITEM_TIPO = [
   [/^chifre$/, 'ataque_chifre'],
   [/^coice$/, 'ataque_coice'],
   [/^garra$/, 'ataque_garra'],
-  [/^halito$/, 'ataque_halito'],
   [/^mordida$/, 'ataque_mordida'],
   [/^patada$/, 'ataque_patada'],
   [/^toque$/, 'ataque_toque'],
@@ -2608,15 +2654,19 @@ const ARTE_ITEM_TIPO = [
   // Sangue comum, Arcano, Podre, Profano e Sagrado: a do Titânico (23/11/2026).
   [/^sangue\b/, 'sangue_draconico'],
   // Peçonha é veneno: a mesma pintura do Veneno, que é a do frasco (23/11/2026).
-  [/^peconha\b/, 'frasco'],
-  [/^(vinho|licor|cerveja|hidromel|suco)\b/, 'hidromel'],
+  // Todo veneno usa a do veneno (04/12/2026: era a do frasco).
+  [/^(veneno|peconha|toxina|pandaemonium)\b/, 'veneno'],
+  [/^cerveja\b/, 'cerveja'],
+  [/^pao\b/, 'pao'],
+  [/^(vinho|licor|hidromel|suco)\b/, 'hidromel'],
   // Recipientes
   [/^(arca|bau|caixa)\b/, 'bau'],
   [/^(barril|tonel)\b/, 'barril'],
   [/^mochila\b/, 'mochila'],
   [/^saco\b/, 'saco'],
   [/^(jarra|urna)\b/, 'jarra'],
-  [/^(cabaca|caramanhola)\b/, 'cantil'],
+  [/^cabaca\b/, 'cabaca'],
+  [/^caramanhola\b/, 'cantil'],
   // Obras de arte e relíquias
   [/^quadro\b/, 'quadro'],
   [/^(estatua|busto)\b/, 'estatua'],
@@ -2670,6 +2720,8 @@ const ARTE_SLUG_ALIAS = {
   alforge_duplo: 'alforge',
   algibeira_planense: 'algibeira',
   bainha_5: 'bainha',          // "Bainha Longa" no catálogo
+  // O Osso Demoníaco usa a pintura do Marfim Profano (04/12/2026, usuário).
+  osso_demoniaco: 'marfim_demoniaca',
 };
 /* A PINTURA VEM DA BASE (26/10/2026, pedido do usuário) ───────────────────
    "Existe a base do item, por exemplo 'Máscara de Ouro', e existe o exemplar
@@ -6095,7 +6147,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        efeitos do catálogo casa — renomear coluna por causa de rótulo seria
        trocar o mundo de lugar para arrumar a legenda. */
     { key: 'sanidade', sigla: 'LOU', label: en ? 'Madness' : 'Loucura', val: _barra(_condAt.sanidade, 'sanidade'), max: 100, icon: 'ti-mood-angry', ..._editTeto('sanidade') },
-    { key: 'reputacao', sigla: 'FAM', label: en ? 'Ill repute' : 'Má Fama', val: _barra(_condAt.reputacao, 'reputacao'), max: 100, icon: 'ti-thumb-down', ..._editTeto('reputacao') },
+    { key: 'reputacao', sigla: 'FAM', label: en ? 'Ill repute' : 'Malfalado', val: _barra(_condAt.reputacao, 'reputacao'), max: 100, icon: 'ti-thumb-down', ..._editTeto('reputacao') },
   ];
 
   // ── Ocupação das casas do mapa corporal ────────────────────
@@ -6428,7 +6480,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       {/* Os medalhões do Resumo (23/10/2026) — ver FichaMedalhoes. */}
       {/* Os medalhões viraram casas em 28/11/2026 — ver FichaCasas. */}
       <FichaCasas bars={condBars} scope="cond" tipo="cond" onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} en={en}
-        onHover={abrirTip} onHoverEnd={fecharTip} />
+        genero={pj.genero} onHover={abrirTip} onHoverEnd={fecharTip} />
       {/* OS STATUS ATIVOS VOLTARAM A TER CASA (26/10/2026). Eles moravam no
           card "Status", que saiu a pedido do usuário — e saíram junto, sem
           que ninguém pedisse: o Mestre aplicava Envenenado pelo círculo do
@@ -7365,7 +7417,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      A RESTRIÇÃO EM PALAVRAS (30/10/2026): as letras N/M/P viram a frase de
      textoDaRestricao; "N" sem compra vira `bloqueio`, e a armadura vestida da
      restrição põe um grau a mais (`passosArmadura`). */
-  const classeArmaduraPj = classeDaArmaduraVestida(pj.inventario?.itens, catalogoBySlug);
+  // Só a armadura que pesa para a profissão (04/12/2026, ARMADURA_SEM_PENALIDADE).
+  const classeArmaduraPj = classeDaArmaduraQuePesa(pj.inventario?.itens, catalogoBySlug, pj.profissao);
   /* MAGIAS QUE OS ITENS EMPRESTAM, NA FICHA (06/11/2026, usuário: "ao
      equipar um item que possui uma magia, esta magia deve aparecer na lista
      de magias do personagem pra ele usar, sem gasto de karma"). A MESMA porta

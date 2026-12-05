@@ -83,7 +83,7 @@ describe('pedras da Energia', () => {
   it('cada energia tem a sua pedra, e a pintura está no lugar', () => {
     render(<FichaGemas bars={[EF, EH, KA]} en={false} />);
     const artes = [...document.querySelectorAll('.fp-gema-morta image')].map((e) => e.getAttribute('href'));
-    expect(artes).toEqual(['/energia/gema-rubi.webp', '/energia/gema-esmeralda.webp', '/energia/gema-safira.webp']);
+    expect(artes).toEqual(['/energia/simbolo-coracao.webp', '/energia/simbolo-elmo.webp', '/energia/simbolo-olho.webp']);
     for (const a of artes) {
       expect(existsSync(resolve(aqui, '..', '..', 'public', a.slice(1))), 'falta a pintura ' + a).toBe(true);
     }

@@ -14572,8 +14572,10 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
       ? calcBonusHabilidadesRacaReino(pj.raca, pj.reino, habsDb) : {};
     const lista = [];
     // A armadura vestida, para o grau a mais da restrição (30/10/2026).
-    const classeArm = (typeof classeDaArmaduraVestida === 'function')
-      ? classeDaArmaduraVestida(pj.inventario?.itens, catalogos && catalogos.catalogoBySlug) : null;
+    // Só a que pesa para a profissão (04/12/2026, ARMADURA_SEM_PENALIDADE).
+    const _quePesa = (typeof classeDaArmaduraQuePesa === 'function') ? classeDaArmaduraQuePesa : window.classeDaArmaduraQuePesa;
+    const classeArm = _quePesa
+      ? _quePesa(pj.inventario?.itens, catalogos && catalogos.catalogoBySlug, pj.profissao) : null;
     Object.entries(pj.habilidades).forEach(([key, qtd]) => {
       const h = habsByKey[key];
       if (!h) return;

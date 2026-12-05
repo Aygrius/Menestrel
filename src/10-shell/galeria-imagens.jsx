@@ -31,7 +31,14 @@ const { useState, useEffect, useMemo } = React;
 const GI_CONDICOES = [
   ['cond-doenca', 'Doença'], ['cond-sono', 'Sono'], ['cond-sede', 'Sede'], ['cond-fome', 'Fome'],
   ['cond-frio', 'Frio'], ['cond-calor', 'Calor'], ['cond-vicio', 'Vício'], ['cond-loucura', 'Loucura'],
-  ['cond-desonra', 'Má Fama'], ['cond-pesado', 'Peso (guardada)'],
+  ['cond-desonra', 'Malfalado'], ['cond-pesado', 'Peso (guardada)'],
+  // Os rostos (04/12/2026): a ficha de homem usa os -m, a de mulher os -f.
+  ['cond-doenca-m', 'Doença · homem'], ['cond-sono-m', 'Sono · homem'], ['cond-sede-m', 'Sede · homem'],
+  ['cond-fome-m', 'Fome · homem'], ['cond-frio-m', 'Frio · homem'], ['cond-calor-m', 'Calor · homem'],
+  ['cond-vicio-m', 'Vício · homem'], ['cond-loucura-m', 'Loucura · homem'], ['cond-desonra-m', 'Malfalado · homem'],
+  ['cond-doenca-f', 'Doença · mulher'], ['cond-sono-f', 'Sono · mulher'], ['cond-sede-f', 'Sede · mulher'],
+  ['cond-fome-f', 'Fome · mulher'], ['cond-frio-f', 'Frio · mulher'], ['cond-calor-f', 'Calor · mulher'],
+  ['cond-vicio-f', 'Vício · mulher'], ['cond-loucura-f', 'Loucura · mulher'], ['cond-desonra-f', 'Malfalado · mulher'],
 ];
 
 // A ordem do corpo, de cima para baixo: é a ordem das seções equipáveis.

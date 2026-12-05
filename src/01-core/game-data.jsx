@@ -863,13 +863,18 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
         absorcaoTotal += absorcaoDaPeca(it, c);
         defesaTotal   += (typeof defesaDaPeca === 'function' ? defesaDaPeca(it, c) : Number(c.defesa || 0));
       }
-      modVelTotal   += Number(c.mod_vel  || 0);
+      // A armadura que não pesa para a profissão (04/12/2026; tabela em
+      // ARMADURA_SEM_PENALIDADE, inventario-helpers) não tira velocidade nem karma.
+      const _ignora = (typeof profissaoIgnoraArmadura === 'function' ? profissaoIgnoraArmadura : window.profissaoIgnoraArmadura);
+      const _semPenalLM = !!(_ignora && _ignora(p.profissao, c.tipo_armadura));
+      const _vel = Number(c.mod_vel || 0);
+      if (!(_vel < 0 && _semPenalLM)) modVelTotal += _vel;
       // O Sacerdote usa qualquer armadura e arma sem restrição de karma
       // (29/10/2026; o Rastreador saiu da exceção em 11/11/2026): a
       // penalidade da peça não vale para ele; o bônus (joia de metal arcano)
       // continua valendo.
       const _kar = Number(c.mod_kar || 0);
-      if (!(_kar < 0 && SEM_RESTRICAO_KARMA.has(p.profissao))) modKarTotal += _kar;
+      if (!(_kar < 0 && (SEM_RESTRICAO_KARMA.has(p.profissao) || _semPenalLM))) modKarTotal += _kar;
       // 'peito' é o slot antigo do peitoral; desde 26/10/2026 a região é 'dorso'.
       if ((it.slot === 'peito' || it.slot === 'dorso') && c.tipo_armadura) {
         tipoPeitoral = c.tipo_armadura;

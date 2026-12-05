@@ -334,9 +334,9 @@ describe('ajustes de armas, braceletes, coroa e água (28/11/2026)', () => {
     }
     expect(window.arteDaBase('coroa-cobre')).toBe('/equip/coroa-cobre.webp');
   });
-  it('Água e Água Suja usam a pintura do Karmaquoso', () => {
-    expect(window.arteDaBase('agua')).toBe('/itens/karmaquoso.webp');
-    expect(window.arteDaBase('agua_suja')).toBe('/itens/karmaquoso.webp');
+  it('Água e Água Suja usam a pintura da água (o antigo objeto da Sede, 04/12/2026)', () => {
+    expect(window.arteDaBase('agua')).toBe('/itens/agua.webp');
+    expect(window.arteDaBase('agua_suja')).toBe('/itens/agua.webp');
   });
 });
 
@@ -346,8 +346,8 @@ describe('a pintura própria do item ganha da base (28/11/2026)', () => {
     expect(window.arteDoItem({ slug: 'aljava_reforcada', nome: 'Aljava Dupla', base: 'aljava' })).toBe('/itens/aljava_reforcada.webp');
     expect(window.arteDoItem({ slug: 'equipamento_de_viagem', nome: 'Equipamento de Viagem', base: 'equipamento' })).toBe('/itens/equipamento_de_viagem.webp');
   });
-  it('a base que declara a pintura continua mandando: a Água usa a do Karmaquoso', () => {
-    expect(window.arteDoItem({ slug: 'agua', nome: 'Água', base: 'agua' })).toBe('/itens/karmaquoso.webp');
+  it('a base que declara a pintura continua mandando: a Água usa a da água', () => {
+    expect(window.arteDoItem({ slug: 'agua', nome: 'Água', base: 'agua' })).toBe('/itens/agua.webp');
   });
   it('a túnica usa a pintura do sobretudo', () => {
     expect(window.arteDaBase('tunica-seda')).toBe('/equip/sobretudo-seda.webp');

@@ -887,3 +887,49 @@ Megalodonte (Tubarão), Unicórnio.
 
 Editor: a etiqueta escolhida (Ataque, Equipamento, Magias…) passou a ter a
 altura do campo (--campo-h, 40px) — antes 32px.
+
+## Banquete, cabaça e pergaminhos de magia (04/12/2026 — 6 pinturas)
+
+Pedido do usuário: marfim demoníaco para o Osso Demoníaco (ARTE_SLUG_ALIAS),
+arma-maca para a Maça (`itens.arte`), a pintura do Peso (cond-pesado) virou o
+`itens/saco.webp` (o saco antigo saiu), e pinturas novas para o banquete, a
+cabaça e as 4 classes de magia. Todas na primeira chamada; banco em
+`scripts/sql/pinturas-pergaminhos-banquete-cabaca-2026-12-04.sql`.
+
+| Arquivo | Cobre | Objeto |
+|---|---|---|
+| ✔ banquete | os 4 Banquetes (base `banquete`) | wooden board with roast chicken, bread, cheese, goblet |
+| ✔ cabaca | Cabaça (base `cabaca`, cintura) | hourglass gourd bottle, cork, rope cord |
+| ✔ pergaminho_feitico | 96 pergaminhos de Feitiço | scroll with glowing blue runes |
+| ✔ pergaminho_encanto | 37 de Encanto | scroll with glowing yellow musical notation |
+| ✔ pergaminho_milagre | 74 de Milagre | red-sealed scroll with crimson holy symbols |
+| ✔ pergaminho_transmutacao | 39 de Transmutação | scroll with glowing green ritual circles, vine-tied |
+
+Pergaminho de técnica e receita seguem no `pergaminho` comum.
+
+## Rostos das condições (04/12/2026)
+
+Pedido do usuário: um rosto (só rosto e pescoço) expressando cada condição —
+homem para personagem masculino, mulher para feminino. Masculinos feitos
+(`public/cond/cond-<cond>-m.webp`, 240px, ARTE_COND_ROSTO em ficha.jsx);
+femininos feitos em seguida (`-f.webp`), com poses variadas ("Faça apenas os masculinos
+primeiro, depois eu libero"). Vício e Peso não estão na lista: ficam com o objeto.
+
+- Homem: jovem, cabelo curto castanho, pele queimada de sol, olhos negros.
+- Mulher: jovem loira, cabelo longo, pele clara, olhos azuis.
+
+| Condição | Expressão | M | F |
+|---|---|---|---|
+| doenca | desanimado, secreção no nariz, erupções (v2: ¾, cabeça caída) | ✔ | ✔ |
+| sono | bocejando, olhos fundos | ✔ | ✔ |
+| sede | desidratado, boca seca (v2: perfil olhando para cima) | ✔ | ✔ |
+| fome | olhos arregalados, salivando (v2: ¾, olhando de lado) | ✔ | ✔ |
+| calor | suando, boca aberta | ✔ | ✔ |
+| frio | tremendo, pele seca, nariz congelado | ✔ | ✔ |
+| loucura | olho tremendo, dente cerrado (v2: cabeça inclinada, de baixo) | ✔ | ✔ |
+| desonra (Malfalado) | vergonha, tentando se esconder (capuz) | ✔ | ✔ |
+| vicio | bêbado, olhos vidrados, nariz vermelho, sorriso torto | ✔ | ✔ |
+
+Variar a pose (04/12/2026, usuário: "Ficaram todos muito parecidos e olhando para a frente"). Aprovados de primeira: Sono, Frio, Calor, Malfalado. Os femininos seguem a mesma variedade: cada condição numa pose diferente.
+
+Os objetos antigos viraram item (04/12/2026, usuário): cond-vicio → itens/cerveja, cond-fome → itens/pao (itens novos Pão, Pão Élfico, Pão Orc), cond-sede → itens/agua (Água e Água Suja), cond-doenca → itens/veneno (Pandaemonium, Toxina, Peçonha). Os arquivos em public/cond/ continuam para personagem sem gênero. Banco: scripts/sql/cerveja-pao-agua-veneno-2026-12-04.sql.

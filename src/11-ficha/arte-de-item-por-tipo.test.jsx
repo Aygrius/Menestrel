@@ -112,7 +112,7 @@ describe('a variante empresta a pintura que já existe', () => {
     ['Pergaminho Bola de Fogo', '/itens/pergaminho.webp'],
     ['Frasco Incendiário', '/itens/frasco.webp'],
     ['Flecha Envenenada (Pandemônio)', '/itens/flecha.webp'],
-    ['Banquete Exótico', '/itens/racao.webp'],
+    ['Banquete Exótico', '/itens/banquete.webp'],   // pintura própria desde 04/12/2026
     ['Vinho Élfico', '/itens/hidromel.webp'],
     ['Caramanhola', '/itens/cantil.webp'],
   ])('%s → %s', (nome, caminho) => {
@@ -176,7 +176,7 @@ describe('o ticket das diárias e os materiais emprestados', () => {
    pelo por material; slugs conferidos no banco. */
 describe('a gota e os pelos: uma pintura por slug', () => {
   it.each([
-    ['agua', 'Água'], ['agua_suja', 'Água Suja'],
+    // As gotas (agua, agua_suja) saíram em 04/12/2026: Água usa a do Karmaquoso, pela base.
     ['pelo', 'Pêlo'], ['pelo_dourado', 'Pêlo Arcano'], ['pelo_podre', 'Pêlo Podre'],
     ['pelo_maldito', 'Pêlo Profano'], ['pelo_abencoado', 'Pêlo Sagrado'], ['pelo_de_fogo', 'Pêlo Titânico'],
   ])('%s (%s) tem pintura própria no disco', (slug, nome) => {
@@ -221,7 +221,7 @@ describe('o que vai na mão sem ser arma (27/11/2026)', () => {
     for (const n of ['Bico', 'Cauda', 'Chifre', 'Coice', 'Garra', 'Mordida', 'Patada', 'Toque']) {
       expect(naMao(n, livre), n).toBe('/itens/ataque_' + n.toLowerCase() + '.webp');
     }
-    expect(naMao('Hálito', livre)).toBe('/itens/ataque_halito.webp');
+    // O Hálito saiu em 04/12/2026: nenhum ataque do catálogo se chama assim, e a pintura sobrava.
   });
   it('na casa da mão da ficha também — não a espada média da base', () => {
     const garra = { nome: 'Garra', slot_equip: 'mao', categoria_equip: 'arma', grupo_armas: 'Livre', base: 'arma-medio' };

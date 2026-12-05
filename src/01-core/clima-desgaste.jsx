@@ -587,7 +587,7 @@ function textoEventoAtividade(nome, de, para, en) {
 const ATIVIDADE_ROTULO = {
   animo:      { pt: 'Sono',      en: 'Sleepiness' },
   sanidade:   { pt: 'Loucura',   en: 'Madness' },
-  reputacao:  { pt: 'Má Fama',   en: 'Infamy' },
+  reputacao:  { pt: 'Malfalado', en: 'Infamy' },
   vitalidade: { pt: 'Doença',    en: 'Illness' },
   hidratacao: { pt: 'Sede',      en: 'Thirst' },
   nutricao:   { pt: 'Fome',      en: 'Hunger' },

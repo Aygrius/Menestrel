@@ -988,6 +988,28 @@ function classeDaArmaduraVestida(itens, catalogoBySlug) {
   return melhor;
 }
 
+/* A ARMADURA QUE NÃO PESA PARA A PROFISSÃO (04/12/2026, usuário: "As
+   profissões Rastreador e Sacerdote não sofrem penalidade de armaduras leves
+   e médias" e "As profissões Bardos e Guerreiro não sofrem penalidade de
+   armaduras leves"). Vale para as três penalidades da peça: a dificuldade
+   extra da habilidade (classeDaArmaduraQuePesa), a velocidade e o karma
+   (calcularFicha, 01-core/game-data). Ladino e Mago sofrem todas. */
+const ARMADURA_SEM_PENALIDADE = {
+  Rastreador: ['L', 'M'],
+  Sacerdote:  ['L', 'M'],
+  Bardo:      ['L'],
+  Guerreiro:  ['L'],
+};
+function profissaoIgnoraArmadura(profissao, classe) {
+  const t = String(classe || '').toUpperCase();
+  return !!t && (ARMADURA_SEM_PENALIDADE[profissao] || []).includes(t);
+}
+// A classe vestida que ainda pesa para esta profissão (null se nenhuma pesa).
+function classeDaArmaduraQuePesa(itens, catalogoBySlug, profissao) {
+  const classe = classeDaArmaduraVestida(itens, catalogoBySlug);
+  return profissaoIgnoraArmadura(profissao, classe) ? null : classe;
+}
+
 // Degraus a mais na dificuldade: 1 quando a armadura vestida é da restrição.
 function passosDaArmaduraNaHabilidade(hab, classe) {
   return classe && restricaoDaHabilidade(hab).armaduras.includes(classe) ? 1 : 0;
@@ -1331,6 +1353,8 @@ const EFEITO_CONDICAO_MAP = {
      Desonra, Reputação — ficam: texto de catálogo que ninguém reescreveu
      continua valendo o que valia. */
   'Má Fama':         { scope: 'condicoes',  key: 'reputacao' },
+  // Malfalado é o nome da barra desde 04/12/2026 (usuário); Má Fama segue sendo lida.
+  'Malfalado':       { scope: 'condicoes',  key: 'reputacao' },
   'Frio':            { scope: 'condicoes',  key: 'frio' },
   'Calor':           { scope: 'condicoes',  key: 'calor' },
   /* PESADO (28/10/2026, usuário: "a proteção dos itens é contra peso").
@@ -1400,7 +1424,7 @@ const EFEITOS_EDITAVEIS = [
   { rotulo: 'Fome',            scope: 'condicoes',  key: 'nutricao',   grupo: 'condicoes' },
   { rotulo: 'Vício',           scope: 'condicoes',  key: 'euforia',    grupo: 'condicoes' },
   { rotulo: 'Loucura',         scope: 'condicoes',  key: 'sanidade',   grupo: 'condicoes' },
-  { rotulo: 'Má Fama',         scope: 'condicoes',  key: 'reputacao',  grupo: 'condicoes' },
+  { rotulo: 'Malfalado',       scope: 'condicoes',  key: 'reputacao',  grupo: 'condicoes' },
   { rotulo: 'Frio',            scope: 'condicoes',  key: 'frio',       grupo: 'condicoes' },
   { rotulo: 'Calor',           scope: 'condicoes',  key: 'calor',      grupo: 'condicoes' },
   /* Temperatura é o tronco com sinal de que Frio e Calor são os dois lados.
@@ -2189,6 +2213,7 @@ Object.assign(window, {
   resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, ehKitDeArmadura, pecasDosConjuntos,
   bonusDeConjunto, pecasDoKit, desmontarKit,
   restricaoDaHabilidade, classeDaArmaduraVestida, passosDaArmaduraNaHabilidade,
+  ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
   bloqueioDaHabilidade, textoDaRestricao,
   EFEITO_CONDICAO_MAP, parseEfeito, efeitosDoItem, aplicarDeltaCondicao,
   EFEITOS_EDITAVEIS, efeitosEmNumeros, efeitosParaTexto, efeitosCabemNaGrade,

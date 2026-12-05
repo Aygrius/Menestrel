@@ -20989,8 +20989,22 @@ html, body,
   /* A conta mora num FILHO do contêiner: as unidades cq de um elemento falam
      do contêiner acima dele, nunca dele mesmo. */
   #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas > .fp2-col-vit {
-    --fp-casa-med: clamp(56px, calc((100cqh - 190px) / 4), 150px);
+    /* 4,25 e não 4: a fileira das Energias é 25% mais alta (04/12/2026).
+       O que não é casa, medido na prévia: o título das Energias com respiro
+       (51px), o encontro dos dois cartões (7 + 43px, ver abaixo), o pé das
+       Condições (17px) e os dois vãos da grade delas (20px) = 138px; 140
+       deixa 2px para o arredondamento. Eram 190, e a sobra virava o buraco
+       entre Energias e Condições (04/12/2026, usuário: "reajustar todas as
+       casas da ficha, para que não fique nenhum espaço em branco"). */
+    --fp-casa-med: clamp(56px, calc((100cqh - 140px) / 4.25), 300px);
   }
+  /* O ENCONTRO DE ENERGIAS E CONDIÇÕES (04/12/2026): eram 17px de pé, 12 de
+     vão e 15 de topo antes do título — 44px de nada. Agora o título das
+     Condições fica tão perto das casas de cima quanto o das Energias fica do
+     topo do cartão. */
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-vitcond-col { gap: 0; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-vitcond-col > .fp2-panel:first-child { padding-bottom: 6px; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-columns--duas .fp2-vitcond-col > .fp2-panel:last-child { padding-top: 6px; }
   #root .menestrel-ui .fp-casas { display: grid; grid-template-columns: repeat(3, var(--fp-casa-med, 88px)); gap: 10px; justify-content: center; }
   #root .menestrel-ui .fp-casa {
     position: relative; width: var(--fp-casa-med, 88px); height: var(--fp-casa-med, 88px);
@@ -21013,8 +21027,18 @@ html, body,
        largura menos os respiros e 7 vãos, em 8; a altura menos o título,
        os respiros e 3 vãos, em 4 — o menor dos dois. */
     --fp-vao: 12px;
-    --fp-u: min(calc((100cqw - 28px - 7 * var(--fp-vao)) / 8), calc((100cqh - 70px - 3 * var(--fp-vao)) / 4));
-    grid-template-columns: repeat(8, var(--fp-u)); grid-template-rows: repeat(4, var(--fp-u));
+    /* SEM FOLGA (04/12/2026, usuário: "reajustar todas as casas da ficha,
+       para que não fique nenhum espaço em branco"). Eram 70px reservados para
+       o título e sobravam ~40px entre as fileiras; medido na prévia, título e
+       respiro somam 36px. E a casa deixou de ser sempre quadrada: largura e
+       altura saem cada uma do seu lado do cartão, e uma não passa da
+       outra mais de 1,35 vez (a pintura, em cover, perde no máximo um quarto). */
+    --fp-uw0: calc((100cqw - 28px - 7 * var(--fp-vao)) / 8);
+    --fp-uh0: calc((100cqh - 36px - 3 * var(--fp-vao)) / 4);
+    --fp-uw: min(var(--fp-uw0), calc(var(--fp-uh0) * 1.35));
+    --fp-uh: min(var(--fp-uh0), calc(var(--fp-uw0) * 1.35));
+    --fp-u: min(var(--fp-uw), var(--fp-uh));
+    grid-template-columns: repeat(8, var(--fp-uw)); grid-template-rows: repeat(4, var(--fp-uh));
     gap: var(--fp-vao); justify-content: space-evenly; align-content: space-evenly;
   }
   #root .menestrel-ui .fp3-boneco--grade > .fp3-trilho,
@@ -21708,6 +21732,20 @@ html, body,
    como um quadrado sobre o fundo da casa. A casa de energia fica preta — como
    as de Condições, que a pintura cobre inteira. */
 #root .menestrel-ui .fp-casa.fp-casa--energia { background-color: #000; }
+
+/* ── A CASA DE ENERGIA MAIS ALTA (04/12/2026) ──────────────────────────────
+   "As casas de EF, EH e KA podem ser mais compridas, mais altas, pelo menos
+   25% a mais, com isso dá pra aumentar a imagem." (usuário) A casa tem 1,25
+   da altura da de Condição, e o símbolo (fundo recortado, quase sem margem)
+   ocupa 76% da ALTURA, centrado: 0,95 da largura, 12% de margem em cima e
+   embaixo, 2,5% dos lados. Estas regras substituem as de 72% logo acima. */
+#root .menestrel-ui .fp-casa.fp-casa--energia {
+  height: calc(var(--fp-casa-med, 88px) * 1.25);
+  background-size: cover, auto 76% !important;
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido { -webkit-mask-size: auto 76%; mask-size: auto 76%; }
+#root .menestrel-ui .fp-casa--energia { --g-falta: calc(12% + var(--falta, 0%) * .76); --g-nivel: calc(12% + var(--nivel, 0%) * .76); }
+#root .menestrel-ui .fp-casa--energia > .fp-casa-vazio { clip-path: inset(12% 2.5% var(--g-nivel) 2.5%); }
 
 /* Tirar do campo (29/11/2026): o item da fileira de estados em brasa, que é
    ação sem volta. */
