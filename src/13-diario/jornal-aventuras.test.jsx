@@ -19,6 +19,8 @@
    ============================================================ */
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { render, cleanup, waitFor, fireEvent, act } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
@@ -39,6 +41,7 @@ afterEach(() => { cleanup(); globalThis.supabaseClient = stubOriginal; });
 /* `escritas` guarda o que foi para o banco; `linhas` é o que o mural devolve. */
 function stub(linhas) {
   const escritas = [];
+  escritas.rpcs = [];   // as RPCs à parte: 'escritas' conta só o que grava
   const sel = () => {
     const b = {
       eq: () => b,
@@ -50,6 +53,11 @@ function stub(linhas) {
     return b;
   };
   globalThis.supabaseClient = {
+    /* O Fim vem pela RPC (05/12/2026): a tabela não entrega mais a coluna. */
+    rpc: async (nome) => {
+      escritas.rpcs.push(nome);
+      return { data: nome === 'aventuras_solucoes' ? linhas.map((a) => ({ id: a.id, fim: a.fim })) : null, error: null };
+    },
     from: () => ({
       select: sel,
       insert: (p) => { escritas.push({ op: 'insert', p }); return sel(); },
@@ -96,6 +104,35 @@ describe('o anúncio no mural', () => {
     expect(document.body.textContent).not.toContain('Envilla Demiris');
     expect(document.body.innerHTML).not.toContain('Envilla');
     expect(document.querySelector('[data-fim="1"]')).toBeNull();
+  });
+
+  it('o Fim vem pela RPC de quem edita; o jogador nem a chama', async () => {
+    /* A tabela devolve a linha SEM o fim (a coluna deixou de ser legível); só
+       a RPC `aventuras_solucoes` o traz, e só o Mestre a pede. */
+    const { fim, ...semFim } = A_VIUVA;
+    const doJogador = stub([semFim]);
+    montar();
+    await waitFor(() => expect(document.querySelector('[data-aventura="1"]')).toBeTruthy());
+    expect(doJogador.rpcs).toEqual([]);
+    cleanup();
+
+    const doMestre = stub([semFim]);
+    globalThis.supabaseClient.rpc = async (nome) => {
+      doMestre.rpcs.push(nome);
+      return { data: [{ id: A_VIUVA.id, fim }], error: null };
+    };
+    montar({ podeEditar: true });
+    await waitFor(() => expect(document.querySelector('[data-fim="1"]')).toBeTruthy());
+    expect(doMestre.rpcs).toEqual(['aventuras_solucoes']);
+    act(() => { fireEvent.click(document.querySelector('[data-fim="1"]')); });
+    expect(document.body.textContent).toContain('Envilla Demiris');
+  });
+
+  it('a tabela não é mais consultada pelo Fim', () => {
+    const fonte = readFileSync(resolve(process.cwd(), 'src/13-diario/jornal-aventuras.jsx'), 'utf8');
+    const colunas = fonte.match(/const AVENTURA_COLUNAS = '([^']+)'/);
+    expect(colunas, 'AVENTURA_COLUNAS').toBeTruthy();
+    expect(colunas[1].split(',').map((c) => c.trim())).not.toContain('fim');
   });
 
   it('o Mestre tem o Fim, FECHADO, e abre quando quer', async () => {

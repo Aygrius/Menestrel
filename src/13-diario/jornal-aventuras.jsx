@@ -62,7 +62,12 @@ const AVENTURA_CAMPOS = [
     exemplo: { pt: 'Envilla Demiris assassinou…', en: 'Envilla Demiris murdered…' } },
 ];
 
-const AVENTURA_COLUNAS = 'id, cidade_slug, nome, estagio, personagem, recompensa, experiencia, inicio, fim';
+/* SEM o `fim` (05/12/2026, avaliação de segurança): a policy de leitura de
+   `aventuras` é para todos, então pedir a coluna aqui entregava a solução a
+   qualquer conta, pela API, mesmo com a tela escondendo. O Fim vem pela RPC
+   `aventuras_solucoes`, que só responde a quem edita a cidade; a coluna
+   deixa de ser legível direto (scripts/sql/seguranca-aventuras-fim-2026-12-05.sql). */
+const AVENTURA_COLUNAS = 'id, cidade_slug, nome, estagio, personagem, recompensa, experiencia, inicio';
 
 // A linha vazia de uma aventura nova.
 const aventuraVazia = (cidadeSlug) => ({
@@ -101,6 +106,9 @@ function AventurasDaCidade({ cidadeSlug, lang, podeEditar }) {
   const [erro, setErro] = useState(null);
   const [editando, setEditando] = useState(null);   // a aventura no formulário
   const [abertas, setAbertas] = useState({});       // id → o Fim está à vista?
+  /* O Fim não chegou (a RPC falhou): salvar uma aventura que já existe NÃO
+     pode mandar `fim: null` por cima do que está no banco. */
+  const semFim = React.useRef(false);
 
   const carregar = React.useCallback(() => {
     if (!cidadeSlug) { setLista([]); return undefined; }
@@ -112,20 +120,35 @@ function AventurasDaCidade({ cidadeSlug, lang, podeEditar }) {
          sem estágio para o fim, onde ela não atrapalha a leitura. */
       .order('estagio', { ascending: true, nullsFirst: false })
       .order('nome', { ascending: true })
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (cancel) return;
         if (error) { setErro(error.message); setLista([]); return; }
-        setErro(null);
-        setLista(data || []);
+        let linhas = data || [];
+        let erroFim = null;
+        semFim.current = false;
+        if (podeEditar && linhas.length && typeof supabaseClient.rpc === 'function') {
+          const r = await supabaseClient.rpc('aventuras_solucoes', { p_cidade_slug: cidadeSlug });
+          if (cancel) return;
+          if (r && !r.error && Array.isArray(r.data)) {
+            const fins = new Map(r.data.map((x) => [String(x.id), x.fim]));
+            linhas = linhas.map((a) => (fins.has(String(a.id)) ? { ...a, fim: fins.get(String(a.id)) } : a));
+          } else {
+            semFim.current = true;
+            erroFim = en ? 'The endings could not be loaded.' : 'Não foi possível carregar o Fim das aventuras.';
+          }
+        }
+        setErro(erroFim);
+        setLista(linhas);
       });
     return () => { cancel = true; };
-  }, [cidadeSlug]);
+  }, [cidadeSlug, podeEditar, en]);
 
   useEffect(() => carregar(), [carregar]);
 
   const salvar = async (a) => {
     const payload = aventuraParaBanco(a);
     if (!payload.nome) { setErro(en ? 'The adventure needs a name.' : 'A aventura precisa de um nome.'); return; }
+    if (a.id && semFim.current) delete payload.fim;
     const q = a.id
       ? supabaseClient.from('aventuras').update(payload).eq('id', a.id).select(AVENTURA_COLUNAS).single()
       : supabaseClient.from('aventuras').insert(payload).select(AVENTURA_COLUNAS).single();
@@ -141,7 +164,7 @@ function AventurasDaCidade({ cidadeSlug, lang, podeEditar }) {
        pela RLS, o Postgres volta SEM erro e com zero linhas — sem conferir, a
        tela diria que apagou e o anúncio continuaria no mural. */
     const { data, error } = await supabaseClient
-      .from('aventuras').delete().eq('id', id).select();
+      .from('aventuras').delete().eq('id', id).select('id');
     if (error) { setErro(error.message); return; }
     if (!data || data.length === 0) {
       setErro(en ? 'Nothing was deleted (permission denied?).' : 'Nada foi excluído (sem permissão?).');
