@@ -24,10 +24,10 @@ beforeAll(() => {
 
 // key | dificuldade | rodadas — cópia do banco.
 const FASE2 = {
-  ambidestria:         ['facil', 1],  aparar:            ['dificil', 1],
+  ambidestria:         ['medio', 1],  aparar:            ['dificil', 1],
   aprimorar:           ['dificil', 3], ataque_oportuno: ['facil', 1],
-  atravessar_oponente: ['facil', 1],  brutalizar:        ['medio', 1],
-  carga:               ['medio', 1], carga_de_arremesso: ['facil', 1],
+  atravessar_oponente: ['medio', 2],  brutalizar:        ['dificil', 1],
+  carga:               ['medio', 1], carga_de_arremesso: ['medio', 1],
   carga_montada:       ['facil', 2],  combate_com_escudo: ['facil', 2],
   combate_nao_letal:   ['facil', 2],  contra_ataque:     ['medio', 1],
   dano_agravado:       ['dificil', 1], desequilibrar: ['dificil', 1],

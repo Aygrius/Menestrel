@@ -108,7 +108,7 @@ describe('aplicarEfeitoTecnica — reaplicar NÃO acumula', () => {
     p = { ...p, status_temp: p.status_temp.map((s) => ({ ...s, rodadas_rest: 1 })) }; // uma rodada já passou
     p = M.aplicarEfeitoTecnica(p, { key: 'ajustar_disparo', nome: 'Ajustar Disparo' }, 6);
     expect(p.status_temp).toHaveLength(1);
-    expect(p.status_temp[0].rodadas_rest).toBe(2);
+    expect(p.status_temp[0].rodadas_rest).toBe(3);
     expect(p.status_temp[0].efeito.valor).toBe(6);   // 6, não 12
   });
 

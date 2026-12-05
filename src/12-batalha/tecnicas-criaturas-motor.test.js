@@ -10,7 +10,7 @@
      Bote Selvagem        total no ataque; SE ACERTAR a EF, sem ações × 5
      Carga de Quadrúpede  teste Fácil → ignora a EH do alvo por 2 rodadas
      Carga Selvagem       total na coluna de ataque por 4 rodadas
-     Hipnose              teste Médio → sem ações e 2 de dano na EF × 5
+     Hipnose              teste Difícil (05/12/2026, o texto de 01/12) → sem ações e 2 de dano na EF × 5
      Prender              teste Fácil → sem ações × 3
 
    Os dois Botes pedem uma peça que o motor não tinha: um efeito que fica no
@@ -46,7 +46,7 @@ const NO_BANCO = [
   { key: 'carga_selvagem', nome: 'Carga Selvagem',
     efeito: 'Seu total de Carga Selvagem é adicionado à sua coluna de ataque por 4 rodadas.' },
   { key: 'hipnose', nome: 'Hipnose',
-    efeito: 'Um teste de Hipnose (Médio) impede o alvo de agir e causa 2 de dano na energia física por 5 rodadas.' },
+    efeito: 'Um teste de Hipnose (Difícil) impede o alvo de agir e causa 2 de dano na energia física por 5 rodadas.' },
   { key: 'prender', nome: 'Prender',
     efeito: 'Um teste de Prender (Fácil) impede o alvo de realizar ações por 3 rodadas.' },
 ];
@@ -73,7 +73,7 @@ describe('as 7 estão no registro, e a verificação concorda com o texto', () =
       efeitos: [{ tipo: 'ignora_eh', valor: true }] });
     expect(MAP.carga_selvagem).toMatchObject({ modo: 'total', alvo: 'self', rodadas: 4,
       efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] });
-    expect(MAP.hipnose).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 5, dificuldade: 'medio' });
+    expect(MAP.hipnose).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 5, dificuldade: 'dificil' });
     expect(MAP.hipnose.efeitos.map((e) => e.tipo).sort()).toEqual(['dano_por_rodada', 'sem_acoes']);
     expect(MAP.hipnose.efeitos.find((e) => e.tipo === 'dano_por_rodada').valor).toBe(2);
     expect(MAP.prender).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 3, dificuldade: 'facil',

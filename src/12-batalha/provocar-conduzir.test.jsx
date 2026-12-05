@@ -40,9 +40,9 @@ const PROVOCAR = { key: 'provocar', nome: 'Provocar' };
 const CONDUZIR = { key: 'conduzir_oponente', nome: 'Conduzir Oponente' };
 
 describe('o registro', () => {
-  it('Provocar: teste Difícil, inimigo, 5 rodadas — o texto do banco', () => {
+  it('Provocar: teste Médio, inimigo, 3 rodadas — o texto do banco (01/12/2026)', () => {
     const r = window.tecnicaEfeitoDe('provocar');
-    expect(r).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 5, dificuldade: 'medio' });
+    expect(r).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 3, dificuldade: 'medio' });
     expect(r.efeitos).toEqual([{ tipo: 'provocado', valor: true }]);
   });
 
@@ -67,7 +67,7 @@ describe('aplicarEfeitoTecnica ancora em quem ativou', () => {
     const orc = M.aplicarEfeitoTecnica(lutador('orc'), PROVOCAR, 0, { fonteInstId: 'heroi' });
     const st = orc.status_temp.find((s) => s.efeito.tipo === 'provocado');
     expect(st.efeito.fonte_inst_id).toBe('heroi');
-    expect(st.rodadas_rest).toBe(5);
+    expect(st.rodadas_rest).toBe(3);
   });
 
   it('Conduzir grava fonte e casas', () => {

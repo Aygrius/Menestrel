@@ -30,13 +30,20 @@
    Spec: docs/superpowers/specs/2026-09-09-tecnicas-efeitos-combate-design.md
    ============================================================ */
 
+/* O REGISTRO SEGUE OS TEXTOS DE 01/12 (05/12/2026). O usuário editou a prosa
+   de oito técnicas no banco em 01/12/2026 e o número daqui ficou para trás —
+   a tela prometia uma coisa e o motor fazia outra (é a divergência que
+   auditarTecnicas acusa). Acertados pelo texto: Ajustar Disparo e Atirar em
+   Movimento 3 rodadas; Ambidestria e Carga de Arremesso Médio; Atravessar
+   Oponente Médio e 2 rodadas; Brutalizar e Hipnose Difícil; Provocar 3
+   rodadas. Ataques Múltiplos fica como está (decisão do usuário pendente). */
 const TECNICA_EFEITO_MAP = {
   /* ── Coluna de ataque ───────────────────────────────────────── */
   mira:              { modo: 'total', alvo: 'self',    rodadas: 1,  icone: '🎯',
                        efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] },
   ricochetear:       { modo: 'total', alvo: 'self',    rodadas: 1,  icone: '🏹',
                        efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] },
-  ajustar_disparo:   { modo: 'total', alvo: 'self',    rodadas: 2,  icone: '📐',
+  ajustar_disparo:   { modo: 'total', alvo: 'self',    rodadas: 3,  icone: '📐',
                        efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] },
   // "adicionado ao seu grupo de armas CD": é bônus de ataque, mas só com arma
   // desarmada. A restrição NÃO é declarada aqui — vem de tecnicas.grupo_armas
@@ -74,7 +81,7 @@ const TECNICA_EFEITO_MAP = {
      de 30 (processarViradaDeRodada). Um buff de velocidade portanto faz
      as três coisas — é a mesma regra que as magias de aceleração já
      seguem, e é intencional. */
-  atirar_em_movimento: { modo: 'total', alvo: 'self',  rodadas: 2,  icone: '🏃',
+  atirar_em_movimento: { modo: 'total', alvo: 'self',  rodadas: 3,  icone: '🏃',
                        efeitos: [{ tipo: 'mod_vb', sinal: 1 }] },
   disparo_rapido:    { modo: 'total', alvo: 'self',    rodadas: 5,  icone: '💨',
                        efeitos: [{ tipo: 'mod_vb', sinal: 1 }] },
@@ -139,14 +146,14 @@ const TECNICA_EFEITO_MAP = {
   ataque_oportuno:     { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '⚡',
                         dificuldade: 'facil',
                         efeitos: [{ tipo: 'ignora_eh', valor: true }] },
-  atravessar_oponente: { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '➡️',
-                        dificuldade: 'facil',
+  atravessar_oponente: { modo: 'teste', alvo: 'inimigo', rodadas: 2, icone: '➡️',
+                        dificuldade: 'medio',
                         efeitos: [{ tipo: 'ignora_eh', valor: true }] },
   carga:               { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '🐗',
                         dificuldade: 'medio',
                         efeitos: [{ tipo: 'ignora_eh', valor: true }] },
   carga_de_arremesso:  { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '🪓',
-                        dificuldade: 'facil',
+                        dificuldade: 'medio',
                         efeitos: [{ tipo: 'ignora_eh', valor: true }] },
   carga_montada:       { modo: 'teste', alvo: 'inimigo', rodadas: 2, icone: '🐴',
                         dificuldade: 'facil',
@@ -157,7 +164,7 @@ const TECNICA_EFEITO_MAP = {
 
   /* ── dano_pct: bônus percentual sobre o dano causado ──────────── */
   ambidestria:    { modo: 'teste', alvo: 'self', rodadas: 1, icone: '🙌',
-                   dificuldade: 'facil',
+                   dificuldade: 'medio',
                    efeitos: [{ tipo: 'dano_pct', valor: 25 }] },
   aprimorar:      { modo: 'teste', alvo: 'self', rodadas: 3, icone: '📈',
                    dificuldade: 'dificil',
@@ -170,7 +177,7 @@ const TECNICA_EFEITO_MAP = {
                    efeitos: [{ tipo: 'dano_pct', valor: 25 }] },
   // Único com +50% em vez de +25% — o texto do banco confirma o valor maior.
   brutalizar:     { modo: 'teste', alvo: 'self', rodadas: 1, icone: '🔨',
-                   dificuldade: 'medio',
+                   dificuldade: 'dificil',
                    efeitos: [{ tipo: 'dano_pct', valor: 50 }] },
 
   /* ── dano_recebido_pct: reduz o dano recebido — valor NEGATIVO,
@@ -310,7 +317,7 @@ const TECNICA_EFEITO_MAP = {
      ============================================================ */
   /* "atrai a atenção de 1 alvo por 5 rodadas". Quem provocou fora de combate
      (morto, desmaiado, desistiu) solta o provocado — ver provocadorDe. */
-  provocar:           { modo: 'teste', alvo: 'inimigo', rodadas: 5, icone: '🗯️',
+  provocar:           { modo: 'teste', alvo: 'inimigo', rodadas: 3, icone: '🗯️',
                       dificuldade: 'medio',
                       efeitos: [{ tipo: 'provocado', valor: true }] },
   /* "move 1 alvo por 5 metros por 2 rodadas". Uma célula do tabuleiro é um
@@ -359,7 +366,7 @@ const TECNICA_EFEITO_MAP = {
      rodadas" — sem_acoes (a bandeira de Medo e Sono) e o dano_por_rodada do
      Sangramento, no mesmo status. */
   hipnose:            { modo: 'teste', alvo: 'inimigo', rodadas: 5, icone: '🌀',
-                      dificuldade: 'medio',
+                      dificuldade: 'dificil',
                       efeitos: [{ tipo: 'sem_acoes', valor: true },
                                 { tipo: 'dano_por_rodada', valor: 2 }] },
   /* PRESO (30/11/2026, usuário: 'Quando um personagem está sob efeito de
@@ -412,13 +419,19 @@ function tecnicaForaDoRegistro(key) {
      ok           registro e texto dizem a mesma coisa
      divergente   dizem números diferentes (rodadas ou dificuldade)
      fora         sem entrada no registro — com motivo, quando registrado */
+// A coluna `dificuldade` da linha, sem acento — inclui Fácil, que a prosa também usa.
+const DIFICULDADE_DA_COLUNA = { facil: 'facil', medio: 'medio', dificil: 'dificil',
+  'muito dificil': 'muito_dificil', absurdo: 'absurdo' };
 function auditarTecnicas(tecnicasDb) {
   const lista = Array.isArray(tecnicasDb) ? tecnicasDb : [];
   const out = { ok: [], divergente: [], fora: [] };
 
   lista.forEach((t) => {
     if (!t || !t.key) return;
-    const reg = TECNICA_EFEITO_MAP[t.key];
+    /* O QUE O MOTOR USA (05/12/2026): tecnicaEfeitoDe devolve a entrada
+       sintética quando a linha tem condições — é contra ela que o texto se
+       compara, não contra o registro que ficou por baixo. */
+    const reg = TECNICA_EFEITO_CONDICOES[t.key] || TECNICA_EFEITO_MAP[t.key];
     if (!reg) {
       out.fora.push({ key: t.key, nome: t.nome, motivo: tecnicaForaDoRegistro(t.key) });
       return;
@@ -445,6 +458,22 @@ function auditarTecnicas(tecnicasDb) {
         : null;
       if (chave && chave !== reg.dificuldade) {
         avisos.push({ campo: 'dificuldade', texto: chave, motor: reg.dificuldade });
+      }
+    }
+
+    /* AS COLUNAS DA LINHA (05/12/2026): desde 01/12 a técnica tem `rodadas` e
+       `dificuldade` em coluna própria, e o editor as mostra — mas sem
+       condições o motor segue o registro. Coluna preenchida que não bate
+       com o motor é a mesma promessa quebrada da prosa. `fonte: 'coluna'`
+       distingue; o campo `texto` leva o valor da coluna, no mesmo formato. */
+    if (!reg.condicoes) {
+      const colRod = t.rodadas == null || t.rodadas === '' ? null : Math.trunc(Number(t.rodadas));
+      if (colRod != null && Number.isFinite(colRod) && colRod !== reg.rodadas) {
+        avisos.push({ campo: 'rodadas', texto: colRod, motor: reg.rodadas, fonte: 'coluna' });
+      }
+      const colDif = DIFICULDADE_DA_COLUNA[String(t.dificuldade || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()];
+      if (colDif && reg.modo === 'teste' && colDif !== reg.dificuldade) {
+        avisos.push({ campo: 'dificuldade', texto: colDif, motor: reg.dificuldade, fonte: 'coluna' });
       }
     }
 
@@ -481,15 +510,42 @@ function regDeCondicoesDaTecnica(t) {
   if (!lista.length) return null;
   const pessoal = /^pessoal$/i.test(String(t.alcance || '').trim());
   const negativa = lista.some((c) => c.valor < 0);
+  const herdado = efeitosHerdadosDoRegistro(t.key, lista);
   return {
     modo: 'teste',
     dificuldade: DIFICULDADE_TECNICA[String(t.dificuldade || '').trim().toLowerCase()] || 'medio',
     alvo: pessoal ? 'self' : (negativa ? 'inimigo' : 'aliados'),
     rodadas: Math.max(...lista.map((c) => c.rodadas)),
     maxAlvos: Math.max(1, Number(t.alvos) || 1),
-    efeitos: [],
+    efeitos: herdado.efeitos,
     condicoes: lista,
+    ...(herdado.icone ? { icone: herdado.icone } : {}),
+    ...(herdado.consome_em ? { consome_em: herdado.consome_em } : {}),
   };
+}
+/* AS CONDIÇÕES SOMAM AO EFEITO DE ASSINATURA (05/12/2026). A entrada
+   sintética nascia com `efeitos: []`: a condição SUBSTITUÍA o registro. O
+   usuário pôs condições em oito técnicas em 02–03/12 (Aparar defesa +15,
+   Esquiva defesa +7, Carga ação −1 no alvo…) e elas perderam o que a condição
+   não sabe dizer — Aparar deixou de cortar 75% do dano, a Esquiva de evitar o
+   golpe, a Carga e o Ataque Oportuno de furar a energia heroica.
+   Agora a entrada herda do registro os efeitos desses tipos, mais o ícone e
+   o `consome_em`. Os NUMÉRICOS do registro (mod_*, dano_por_rodada…) não
+   são herdados: a condição é a versão do usuário deles, e os dois dobrariam.
+   Pelo mesmo motivo o `ataque_extra` não vem quando a condição já dá ação
+   (Flechadas Múltiplas: ação +2 É o ataque a mais). */
+const TIPOS_HERDADOS_PELA_CONDICAO = ['ignora_eh', 'ignora_armadura', 'dano_pct', 'dano_recebido_pct',
+  'ataque_extra', 'alvos_extras', 'evita_golpe', 'sem_atacar', 'sem_tecnicas', 'sem_critico', 'derrubado',
+  'usa_defesa_de', 'provocado', 'conduzido', 'preso', 'luta_sem_ver', 'dano_equipamento', 'solta_preso',
+  'ao_acertar_ef'];
+function efeitosHerdadosDoRegistro(key, condicoes) {
+  const base = key ? TECNICA_EFEITO_MAP[key] : null;
+  if (!base || !Array.isArray(base.efeitos)) return { efeitos: [] };
+  const daAcao = (condicoes || []).some((c) => c.chave === 'acao' && c.valor > 0);
+  const efeitos = base.efeitos.filter((ef) => TIPOS_HERDADOS_PELA_CONDICAO.includes(ef.tipo)
+    && !(ef.tipo === 'ataque_extra' && daAcao));
+  // Sem efeito herdado, o `consome_em` não tem status em que morar.
+  return { efeitos, icone: base.icone || null, consome_em: efeitos.length ? (base.consome_em || null) : null };
 }
 function registrarCondicoesDeTecnicas(linhas) {
   (Array.isArray(linhas) ? linhas : []).forEach((t) => {

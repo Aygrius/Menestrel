@@ -21,9 +21,9 @@ beforeAll(() => {
 
 // Cópia literal do campo `efeito` das 24 técnicas da Fase 1.
 const EFEITO_NO_BANCO = {
-  ajustar_disparo:     'Seu total de Ajustar Disparo é adicionado à sua coluna de ataque por 2 rodadas.',
+  ajustar_disparo:     'Seu total de Ajustar Disparo é adicionado à sua coluna de ataque por 3 rodadas.',
   animosidade:         'Seu total de Animosidade é adicionado à sua energia heroica por 2 rodadas.',
-  atirar_em_movimento: 'Seu total de Atirar em Movimento é adicionado à sua velocidade por 2 rodadas.',
+  atirar_em_movimento: 'Seu total de Atirar em Movimento é adicionado à sua velocidade por 3 rodadas.',
   centaurizar:         'Seu total de Centaurizar é adiciona à coluna de ataque e a velocidade por 2 rodadas.',
   defletir_ataque:     'Seu total de Defletir Ataque é adicionado à sua defesa por 3 rodadas.',
   disparo_rapido:      'Seu total de Disparo Rápido é adicionado à sua velocidade por 5 rodadas.',

@@ -1077,7 +1077,21 @@ function efeitoPrincipalDaMagia(m, nivel) {
   if (forma !== 'Direta' && forma !== 'Indireta') return null;
   const valor = valorDiretoNoNivel(m, nivel);
   if (!valor) return null;
-  return { chave: afetaDaMagia(m), valor, rodadas: rodadasDaDuracao(m) || rodadasDoNivel(m, nivel) || 1 };
+  const chave = afetaDaMagia(m);
+  return { chave, valor, rodadas: rodadasDaDuracao(m) || rodadasDoNivel(m, nivel) || (duracaoLongaVale(m, chave, valor) ? RODADAS_ATE_O_FIM : 1) };
+}
+/* A DURAÇÃO LONGA VALE A LUTA INTEIRA (05/12/2026): o bônus de "1 hora" ou
+   "1 dia" durava 1 rodada, porque a Duração só virava número quando falava
+   em rodadas. Agora o modificador (ataque, defesa, velocidade, dano,
+   atenção, resistências) de duração em minutos, horas, dias, semanas, ano
+   ou permanente fica até o fim da luta. A energia e a ação NÃO: agem na
+   chegada e a cada virada (ver "A ENERGIA NÃO SE REPETE SOZINHA", 03/12) —
+   a cura de "1 hora" cura uma vez, não 99. */
+const RODADAS_ATE_O_FIM = 99;
+function duracaoLongaVale(m, chave, valor) {
+  if (!/hora|dia|minuto|semana|ano|permanente/i.test(String(campoDaMagia(m, 'duracao') || ''))) return false;
+  const inst = (typeof window !== 'undefined' && window.condicaoInstantanea) || null;
+  return !!inst && !inst(chave, valor);
 }
 // O dano do golpe: o tamanho do valor negativo (o positivo é cura, não golpe).
 // Só a Direta na energia física é golpe; o resto entra como condição.
@@ -1152,8 +1166,12 @@ function fragmentosPorAlvo(magia, nAlvos) {
   const base = Math.floor(f / n), sobra = f % n;
   return Array.from({ length: n }, (_, i) => Math.max(1, base + (i < sobra ? 1 : 0)));
 }
+/* A MAGIA POR CAMPOS TAMBÉM SE REPARTE (05/12/2026, usuário: "algumas estão
+   sem mecânica em combate"): com a Forma preenchida, Meteoros e os Dardos
+   caíam num golpe só — o dano_base é de UM fragmento, e quantos são segue
+   dito no texto ("Cada fragmento…" + "cinco fragmentos" na descrição). */
 function fragmentosNoNivel(magia, nivelEfetivo) {
-  if (!magia || typeof efeitosNoNivel !== 'function' || magiaPorCampos(magia)) return 1;
+  if (!magia || typeof efeitosNoNivel !== 'function') return 1;
   return Math.max(1, Number(efeitosNoNivel(magia, nivelEfetivo).fragmentos) || 1);
 }
 
@@ -1951,6 +1969,23 @@ function tecnicaPermitida(tecnica, ator, arma, catalogos) {
     if (!gArmaduras.includes(sigla)) return { pode: false, motivo: 'armadura' };
   }
   return { pode: true, motivo: null };
+}
+
+/* ── A ARMA DA TÉCNICA (05/12/2026) ─────────────────────────────────
+   A aba Técnica perguntava "a técnica é permitida?" com a arma escolhida na
+   aba Arma (por padrão, a primeira), e o automático com `armas[0]`: com
+   espada e adaga nas mãos, a técnica que pede o grupo da adaga ficava
+   inutilizável — "Exige arma do grupo…" com a arma certa na outra mão.
+   A escolha é automática, sem seletor: a preferida, se serve; senão a
+   primeira equipada que serve; senão a preferida (o motivo fala dela).
+   "Servir" é só o grupo de arma — a armadura segue em tecnicaPermitida. */
+function armaParaTecnica(tecnica, ator, armas, preferida, catalogos) {
+  const pref = preferida || null;
+  const exigidos = gruposDeArma(tecnica && tecnica.grupo_armas);
+  if (!exigidos) return pref;
+  const serve = (a) => { const g = grupoDaArma(a, catalogos); return !!g && exigidos.includes(g); };
+  if (serve(pref)) return pref;
+  return (Array.isArray(armas) ? armas : []).find(serve) || pref;
 }
 
 /* ── O motivo da restrição de ARMA, por extenso (13/09/2026) ────────
@@ -4219,7 +4254,9 @@ function aplicarCondicoesNoParticipante(p, condicoes, opcoes) {
     }
     const rest = inst ? c.rodadas - 1 : c.rodadas;
     if (rest <= 0 || out.status === 'morto') return;
-    const st = W.statusDaCondicao(c, rest, o.fonteInstId);
+    let st = W.statusDaCondicao(c, rest, o.fonteInstId);
+    // Velocidade sempre, e a de 1 rodada em quem já agiu (`jaAgiu`), esperam a virada (05/12/2026).
+    if (st && statusPulaVirada(st.efeito, st.rodadas_rest, !!o.jaAgiu)) st = { ...st, pula_virada: true };
     const mesma = (s) => s && s.condicao === c.chave && Math.sign(Number(s.valor) || 0) === Math.sign(c.valor);
     out = { ...out, status_temp: [...(Array.isArray(out.status_temp) ? out.status_temp : []).filter((s) => !mesma(s)), st] };
   });
@@ -5642,7 +5679,7 @@ function resultadoQueSolta(p, folga) {
      5. nada alcança: anda na direção dele, se ainda há movimento;
      6. senão, passa a vez.
    `tecnicasUsadas` = chaves já usadas nesta vez (a mesa guarda). Devolve
-   { tipo: 'acao', aba, alvoId, armaSlug?, magiaKey?, tecKey? } |
+   { tipo: 'acao', aba, alvoId, armaSlug?, magiaKey?, tecKey?, propria? } |
    { tipo: 'mover', destino } | { tipo: 'passar', motivo }. */
 /* O LADO QUE O MESTRE ESCOLHE (08/11/2026, usuário: "eu quero que alguns
    inimigos se ataquem. Eu quero que no modo automático eu diga de qual lado o
@@ -5906,6 +5943,48 @@ function ultimoQueAtacouUmAliado(ator, lista, log) {
 }
 function danoDaArma(a) { return Number(a && (a.dano_100 != null ? a.dano_100 : a.dano)) || 0; }
 
+/* ── A técnica PRÓPRIA que o automático ativa (puro, 05/12/2026) ────
+   Das técnicas já filtradas como usáveis agora (uso, gratuita, arma), a
+   primeira de alvo próprio que serve ao momento: `quer.defensiva` (corta o
+   dano recebido, evita o golpe, sobe a defesa ou a energia heroica) antes de
+   `quer.ofensiva` (coluna de ataque, dano, ataque extra, mais alvos, o que
+   dispara ao acertar). O sinal vem do registro (`sinal` no modo total,
+   `valor` no modo teste): a Postura Ofensiva baixa a defesa e não é defesa.
+   Fica fora: a que já está ativa (status tec_<key>), a Resistência à Dor (é
+   da janela de desmaio), a de soltura, e a que depende de montaria sem
+   montaria. null quando nenhuma serve. */
+function naturezaDaTecnicaPropria(reg) {
+  const out = { defensiva: false, ofensiva: false };
+  if (!reg) return out;
+  const positivo = (ef) => (ef.sinal != null ? Number(ef.sinal) > 0 : ef.valor == null || ef.valor === true || Number(ef.valor) > 0);
+  (reg.efeitos || []).forEach((ef) => {
+    if (!ef) return;
+    if (ef.tipo === 'evita_golpe' || (ef.tipo === 'dano_recebido_pct' && Number(ef.valor) < 0)
+      || ((ef.tipo === 'mod_defesa' || ef.tipo === 'mod_eh_temp') && positivo(ef))) out.defensiva = true;
+    if (ef.tipo === 'ataque_extra' || ef.tipo === 'alvos_extras' || ef.tipo === 'ao_acertar_ef'
+      || ((ef.tipo === 'mod_ataque' || ef.tipo === 'dano_pct') && positivo(ef))) out.ofensiva = true;
+  });
+  (reg.condicoes || []).forEach((c) => {
+    if (!c || !(c.valor > 0)) return;
+    if (c.chave === 'defesa' || c.chave === 'energia_heroica') out.defensiva = true;
+    if (c.chave === 'ataque' || c.chave === 'dano') out.ofensiva = true;
+  });
+  return out;
+}
+function tecnicaPropriaDoAutomatico(ator, tecnicas, quer) {
+  const q = quer || {};
+  if (!ator || !Array.isArray(tecnicas) || (!q.defensiva && !q.ofensiva)) return null;
+  const ativos = new Set((Array.isArray(ator.status_temp) ? ator.status_temp : []).map((s) => s && s.id));
+  const candidatas = tecnicas.map((t) => {
+    const reg = t && typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(t.key) : null;
+    if (!reg || reg.alvo !== 'self' || t.key === TEC_DOR || ehTecnicaDeSoltura(t) || ativos.has('tec_' + t.key)) return null;
+    if ((reg.efeitos || []).some((ef) => ef && ef.do_montaria_pct != null) && !(ator.montaria && ator.montaria.eh_max)) return null;
+    return { t, ...naturezaDaTecnicaPropria(reg) };
+  }).filter(Boolean);
+  const achar = (campo) => (candidatas.find((c) => c[campo]) || {}).t || null;
+  return (q.defensiva && achar('defensiva')) || (q.ofensiva && achar('ofensiva')) || null;
+}
+
 function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas = [], log = null) {
   const T = (typeof window !== 'undefined' && window.MotorTabuleiro) || {};
   const _alcance = T.alcanceDaAcao || (typeof alcanceDaAcao === 'function' ? alcanceDaAcao : null);
@@ -6019,14 +6098,28 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   /* A criatura reveza (09/11/2026): depois de uma magia vem a arma. */
   const armaPeloRevezamento = perfil === 'padrao' && ator.tipo === 'criatura' && ultimaAcaoDeAtaque(ator, log) === 'magia';
 
+  /* A TÉCNICA QUE O AUTOMÁTICO PODE ATIVAR AGORA (05/12/2026).
+     · Só a GRATUITA da rodada (`paga`): com duas técnicas de alvo, a
+       criatura ativava a primeira de graça, gastava o ponto de ação na
+       segunda e não atacava. Depois da gratuita, ataca.
+     · Com a arma que serve à técnica (armaParaTecnica), não só a primeira.
+     · A de teste precisa de ação para o dado: só com o ataque extra na mão,
+       o painel recusaria e a vez passaria. */
+  const paDoDado = (Number(ator.pa_rest) || 0) + (Number(ator.pa_tecnica_rest) || 0) > 0;
+  const tecnicaUsavel = (t, reg) => {
+    if (!reg || tecnicasUsadas.includes(t.key) || !podeUsarTecnica(ator, t).pode) return false;
+    const livre = podeAtivarTecnicaLivre(ator, t);
+    if (!livre.pode || livre.paga) return false;
+    if (reg.modo !== 'total' && !paDoDado) return false;
+    return tecnicaPermitida(t, ator, armaParaTecnica(t, ator, armas, armaPrincipal, catalogos), catalogos).pode;
+  };
+
   // A jogada contra um alvo, ou null se nada o alcança agora.
   const jogadaContra = (alvo) => {
     const alcanca = (acao) => _noAlcance(ator, alvo, _alcance(acao));
     const tec = tecnicas.find((t) => {
       const reg = typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(t.key) : null;
-      return reg && reg.alvo === 'inimigo' && !tecnicasUsadas.includes(t.key)
-        && podeUsarTecnica(ator, t).pode && podeAtivarTecnicaLivre(ator, t).pode
-        && tecnicaPermitida(t, ator, armaPrincipal, catalogos).pode
+      return reg && reg.alvo === 'inimigo' && tecnicaUsavel(t, reg)
         && alcanca({ arma: armaPrincipal, tecnica: t });
     });
     if (tec) return { escolha: { tipo: 'acao', aba: 'tecnica_teste', tecKey: tec.key, alvoId: alvo.inst_id }, alcanceEscolha: 0 };
@@ -6053,6 +6146,25 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
     }
     return { escolha, alcanceEscolha: escolha.aba === 'magia' ? _alcance({ magia }) : _alcance({ arma }) };
   };
+
+  /* A TÉCNICA PRÓPRIA (05/12/2026): Fúria, Bote Selvagem, Desviar, Posturas,
+     Segundo Fôlego… são a maioria das técnicas das criaturas e nunca saíam —
+     o automático só olhava as de alvo inimigo. Antes do ataque, com a
+     gratuita da rodada ainda na mão, ele ativa UMA: a defensiva quando está
+     ferido (ou é cauteloso/protetor com inimigo ao alcance), a ofensiva
+     quando há inimigo ao alcance. A de alvo inimigo segue na frente.
+     `alvoId: null` e `propria`: a técnica de alvo próprio não pede alvo no
+     painel (tecPrecisaAlvo) — a mesa abre a aba Técnica nela e o painel
+     aplica sozinho, sem gastar a ação; o passo seguinte é o ataque. */
+  const primeiraJogada = ordem.map(jogadaContra).find(Boolean) || null;
+  if (!(primeiraJogada && primeiraJogada.escolha.aba === 'tecnica_teste')) {
+    const propria = tecnicaPropriaDoAutomatico(ator,
+      tecnicas.filter((t) => tecnicaUsavel(t, typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(t.key) : null)), {
+        defensiva: estaFerido(ator) || ((perfil === 'cauteloso' || perfil === 'protetor') && !!primeiraJogada),
+        ofensiva: !!primeiraJogada,
+      });
+    if (propria) return { tipo: 'acao', aba: 'tecnica_teste', tecKey: propria.key, alvoId: null, propria: true };
+  }
 
   for (const alvo of ordem) {
     const j = jogadaContra(alvo);
@@ -7978,20 +8090,69 @@ function aplicarDanoEquipamento(p, reg) {
   return { ...p, res };
 }
 
+/* ── O STATUS DE 1 RODADA EM QUEM JÁ AGIU (05/12/2026) ─────────────
+   Todo status desconta na virada da rodada (decrementarStatusTemp), para
+   todos de uma vez. Então o status de 1 rodada posto em quem JÁ teve a vez
+   nesta rodada sumia antes de valer: Inibir Ataque, Intimidar e Desequilibrar
+   num inimigo que já tinha agido não impediam nada; o Aparar e a Esquiva de
+   quem age por último cobriam zero golpes; Voz de Comando e Concentração com
+   condição de 1 rodada valiam zero. É o mesmo defeito que a Falha Crítica
+   tinha (08/11/2026), com o mesmo remédio: `pula_virada` — a primeira virada
+   só tira a marca, a segunda desconta. Não há status que nunca expire: a
+   marca se gasta uma vez.
+
+     · velocidade (mod_vb): SEMPRE. Ela só age na virada (ordem de
+       iniciativa, ações, passo), e a de N rodadas valia N−1;
+     · os defensivos e os de controle de 1 rodada, quando o portador já agiu;
+     · o buff ofensivo próprio (Mira, Brutalizar, Golpe Duplo) fica fora: é
+       para o golpe desta vez, e esperar a rodada seguinte o dobraria. */
+const TIPOS_QUE_ESPERAM_A_VEZ = ['sem_atacar', 'sem_tecnicas', 'derrubado', 'dano_recebido_pct', 'evita_golpe',
+  'usa_defesa_de', 'mantem_concentracao', 'impede_evocacao', 'mod_defesa'];
+function statusPulaVirada(efeito, rodadas, portadorJaAgiu) {
+  if (!efeito) return false;
+  if (efeito.tipo === 'mod_vb') return true;
+  if (Number(rodadas) !== 1 || !portadorJaAgiu) return false;
+  if (efeito.tipo === 'mod_ataque') return Number(efeito.valor) < 0;
+  return TIPOS_QUE_ESPERAM_A_VEZ.includes(efeito.tipo);
+}
+/* O portador já teve a vez nesta rodada? A ordem de iniciativa dele é menor
+   ou igual à de quem está na vez — o próprio ator conta como "já agiu" para
+   o que ele põe em si. Sem ninguém na vez, não. */
+function jaAgiuNaRodada(portador, participantes) {
+  const daVez = (participantes || []).find((p) => p && p.atual);
+  if (!daVez || !portador) return false;
+  const a = Number(portador.ordem), b = Number(daVez.ordem);
+  return Number.isFinite(a) && Number.isFinite(b) && a <= b;
+}
+
 // Efeitos que só fazem sentido sabendo QUEM os causou (fonte_inst_id).
 const TIPOS_EFEITO_COM_FONTE = ['usa_defesa_de', 'provocado', 'conduzido'];
 
 function aplicarEfeitoTecnica(participante, tecnica, valorTotal, opcoes) {
   const key = tecnica && tecnica.key;
-  // As condições da técnica (01/12/2026): da linha do banco ou da entrada sintética do registro.
-  if (temCondicoesB(tecnica)) {
+  const jaAgiu = !!(opcoes && opcoes.jaAgiu);
+  let reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(key) : null;
+  /* As condições da técnica (01/12/2026): da linha do banco ou da entrada
+     sintética do registro.
+     AS CONDIÇÕES SOMAM (05/12/2026): antes a função saía aqui e a condição
+     substituía o registro. Agora aplica as condições E segue para os efeitos
+     que a entrada sintética herdou (efeitosHerdadosDoRegistro, 01-core).
+     `soCondicoes` / `soEfeitos`: quando o efeito mora no ATACANTE e a
+     condição no ALVO (Carga: fura a EH daquele inimigo e tira 1 ação dele),
+     os dois aplicarTeste chamam uma vez para cada um. */
+  const daLinha = temCondicoesB(tecnica);
+  if (daLinha || (reg && reg.condicoes)) {
     // Até 3, com as rodadas da técnica (01/12/2026).
-    const lista = typeof window.condicoesDaTecnica === 'function' ? window.condicoesDaTecnica(tecnica) : condicoesDeB(tecnica);
-    return aplicarCondicoesNoParticipante(participante, lista, { fonteInstId: opcoes && opcoes.fonteInstId });
-  }
-  const reg = (typeof tecnicaEfeitoDe === 'function') ? tecnicaEfeitoDe(key) : null;
-  if (reg && reg.condicoes) {
-    return aplicarCondicoesNoParticipante(participante, reg.condicoes, { fonteInstId: opcoes && opcoes.fonteInstId });
+    const lista = !daLinha ? reg.condicoes
+      : typeof window.condicoesDaTecnica === 'function' ? window.condicoesDaTecnica(tecnica) : condicoesDeB(tecnica);
+    if (!(opcoes && opcoes.soEfeitos)) {
+      participante = aplicarCondicoesNoParticipante(participante, lista, { fonteInstId: opcoes && opcoes.fonteInstId, jaAgiu });
+    }
+    // A linha veio com as condições e ninguém a registrou: a herança sai dela.
+    if (!(reg && reg.condicoes)) reg = typeof window.regDeCondicoesDaTecnica === 'function' ? window.regDeCondicoesDaTecnica(tecnica) : null;
+    if ((opcoes && opcoes.soCondicoes) || !reg || !Array.isArray(reg.efeitos) || !reg.efeitos.length) return participante;
+  } else if (opcoes && opcoes.soCondicoes) {
+    return participante;
   }
   if (!reg) return participante;   // Fase 2 ou narrativa — segue como antes
 
@@ -8065,6 +8226,8 @@ function aplicarEfeitoTecnica(participante, tecnica, valorTotal, opcoes) {
       // montava o status à mão, já com o campo. Ver o teste
       // "o status que a PRODUÇÃO monta", que fecha esse buraco.
       ...(reg.consome_em ? { consome_em: reg.consome_em } : {}),
+      // Quem já agiu só sente o status na rodada seguinte (05/12/2026) — statusPulaVirada.
+      ...(statusPulaVirada(efeito, reg.rodadas, jaAgiu) ? { pula_virada: true } : {}),
       efeito,
     };
   });
@@ -8198,11 +8361,19 @@ function aplicarEfeitoMagia(participante, magia, nivel, opcoes) {
     const principal = efeitoPrincipalDaMagia(magia, nivel);
     let curado = participante;
     let lista = condicoesDaMagiaB(magia, nivel);
+    /* O EFEITO INVERSO EM MORTO-VIVO (05/12/2026): Curas Espirituais e
+       Descanso de Cruine ("efeito inverso em mortos-vivos", inverte_em no
+       registro) curavam o morto-vivo quando passaram para os campos. A
+       energia física e a heroica POSITIVAS trocam de sinal neste alvo. */
+    const inverte = efeitoInverteNoAlvo(participante, magia && magia.key);
+    const invertida = (c) => (inverte && c.valor > 0 && (c.chave === 'energia_fisica' || c.chave === 'energia_heroica')
+      ? { ...c, valor: -c.valor } : c);
+    if (inverte) lista = lista.map(invertida);
     if (principal) {
       if (formaDaMagia(magia) === 'Direta' && principal.chave === 'energia_fisica') {
-        if (principal.valor > 0) curado = aplicarCuraPool(participante, 'ef', principal.valor);
+        if (principal.valor > 0) curado = aplicarCuraPool(participante, 'ef', principal.valor, { inverter: inverte });
       } else {
-        lista = [principal, ...lista];
+        lista = [invertida(principal), ...lista];
       }
     }
     return aplicarCondicoesNoParticipante(curado, lista, {
@@ -8696,6 +8867,21 @@ function aplicarCondicoesDaMagia(alvoP, magia, nivel) {
   return out;
 }
 
+/* ── O que o REGISTRO diz do golpe desta magia (puro, 05/12/2026) ───
+   Dreno (Toque Gélido devolve EH; Elo Vital, 'ef') e "ignora a energia
+   heroica" (Garras). Eram duas contas embutidas nas duas cópias do
+   manipulador de ação, e as duas saíam de cena quando a magia tinha Forma —
+   a magia por campos perdia o dreno e o furo. O número segue nos campos; a
+   REGRA do golpe segue aqui, no registro de semântica. */
+function regrasDoGolpeDaMagia(magia) {
+  const reg = (magia && typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia.key) : null;
+  const efeitos = (reg && Array.isArray(reg.efeitos)) ? reg.efeitos : [];
+  return {
+    drena: efeitos.some((e) => e.tipo === 'dreno_ef') ? 'ef' : efeitos.some((e) => e.tipo === 'dreno_eh'),
+    furaEh: efeitos.some((e) => e.tipo === 'dano' && e.ignora_eh),
+  };
+}
+
 function aplicarCurasDaMagia(alvoP, magia, nivel) {
   if (magiaPorCampos(magia)) return alvoP;   // a cura é o ti-heart/ti-star positivo, em aplicarEfeitoMagia
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magia && magia.key) : null;
@@ -9001,12 +9187,31 @@ function resumoEfeitoMagia(magiaApoio, tb) {
    A marca de PARCIAL entra aqui, e não só na tela, pro Mestre auditar depois:
    Força Mútua confere a raça mas não o vínculo de Elo Animal, e magia de área
    teve os alvos escolhidos por ele, não pela regra. */
-function textoEfeitoMagia(magiaApoio) {
-  const partes = resumoEfeitoMagia(magiaApoio, null);
+/* O LOG HONESTO (05/12/2026): a magia de apoio sem efeito nenhum escrevia
+   "(0 de velocidade)" — afirma o errado. Agora, sem efeito do registro:
+     · a magia por campos diz o que os campos aplicam ("Coluna de defesa +3");
+     · a velocidade lida do texto segue no formato antigo;
+     · sem nada disso, o efeito é narrativo e se resolve na mesa.
+   `isEn` só para quem mostra na tela; o log da mesa segue em português. */
+function efeitosDosCamposDaMagia(magiaApoio, isEn) {
+  const cat = (magiaApoio && magiaApoio.catalogo) || magiaApoio;
+  if (!cat || !magiaPorCampos(cat)) return [];
+  const texto = (typeof window !== 'undefined' && window.textoCondicao) || null;
+  if (!texto) return [];
+  const principal = efeitoPrincipalDaMagia(cat, magiaApoio.nivel);
+  return [...(principal ? [principal] : []), ...condicoesDaMagiaB(cat, magiaApoio.nivel)]
+    .map((c) => texto(c, isEn ? 'en' : 'pt')).filter(Boolean);
+}
+function textoEfeitoMagia(magiaApoio, isEn) {
+  let partes = resumoEfeitoMagia(magiaApoio, null);
+  if (!partes.length) partes = efeitosDosCamposDaMagia(magiaApoio, isEn);
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magiaApoio && magiaApoio.key) : null;
+  const vb = Number(magiaApoio && magiaApoio.mod_vb) || 0;
   const base = partes.length
     ? partes.join(', ')
-    : `${magiaApoio.mod_vb > 0 ? '+' : ''}${magiaApoio.mod_vb} de velocidade`;
+    : vb
+      ? `${vb > 0 ? '+' : ''}${vb} de velocidade`
+      : (isEn ? 'narrative effect, resolve it at the table' : 'efeito narrativo, resolva na mesa');
   if (reg && reg.parcial === 'elo_animal') return `${base} — vínculo de Elo Animal não conferido`;
   if (reg && reg.parcial === 'area')       return `${base} — alvos de área escolhidos pelo Mestre`;
   return base;
@@ -10722,7 +10927,27 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         magiasByKey: {}, tecnicasByKey: {},
         habilidadesByKey: {}, habilidadesDb: habRes.data || [],
       };
-      (pjRes.data  || []).forEach((p) => { cat.pjById[p.id] = comRouboNaBatalha(batalha.arena ? pjEmForma(p) : p, historia && historia.data_jogo_atual); });
+      /* A FICHA DE ARENA (05/12/2026, usuário: "Na página de arena, libere para
+         os personagens todas as magias, todas as técnicas e todas as
+         habilidades, todas as armas e armaduras, pois a intenção é testar").
+         A montagem (12-batalha/arena.jsx) já entra com a ficha liberada; aqui
+         a luta a REFAZ ao carregar e ao recarregar a página, com o equipamento
+         que o jogador escolheu (viaja no participante, em `arena_equip`). */
+      const fazerFichaDeArena = batalha.arena && typeof window.fichaDeArena === 'function' ? window.fichaDeArena : null;
+      const catArena = fazerFichaDeArena ? {
+        magias: (magRes.data || []).map((m) => m.key),
+        tecnicas: (tecRes.data || []).map((t) => t.key),
+        habilidades: (habRes.data || []).map((h) => h.key),
+        itensBySlug: Object.fromEntries((itRes.data || []).map((it) => [it.slug, it])),
+      } : null;
+      const equipDaArena = (pjId) => {
+        const part = participantes.find((x) => x && x.tipo === 'pj' && String(x.ref_id) === String(pjId));
+        return (part && part.arena_equip) || null;
+      };
+      (pjRes.data  || []).forEach((p) => {
+        const ficha = fazerFichaDeArena ? fazerFichaDeArena(p, catArena, equipDaArena(p.id)) : p;
+        cat.pjById[p.id] = comRouboNaBatalha(batalha.arena ? pjEmForma(ficha) : ficha, historia && historia.data_jogo_atual);
+      });
       (itRes.data  || []).forEach((it) => { cat.catalogoBySlug[it.slug] = it; });
       (magRes.data || []).forEach((m) => { cat.magiasByKey[m.key] = m; });
       (tecRes.data || []).forEach((t) => { cat.tecnicasByKey[t.key] = t; });
@@ -11439,14 +11664,11 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
-      && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
-        : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
+    // A regra mora em regrasDoGolpeDaMagia (05/12/2026): vale também na magia por campos.
+    const drenaGolpe = tipo === 'magia' && magia ? regrasDoGolpeDaMagia(magia).drena : false;
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
-      && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
-        .some((e) => e.tipo === 'dano' && e.ignora_eh);
+    const furaEhGolpe = tipo === 'magia' && magia ? regrasDoGolpeDaMagia(magia).furaEh : false;
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
        agora. Cobra karma e PA, prende o conjurador, e o golpe acontece quando
        o contador zerar — momento em que este mesmo handler roda de novo, já
@@ -11896,10 +12118,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           const dIdx = next.findIndex((p) => mesmoParticipante(p, destino));
           if (dIdx < 0) return;
           if (ancoraNoAtacante) {
+            // Efeitos (o furo) no atacante; as condições da técnica, no alvo (05/12/2026).
             next[testIdx] = aplicarEfeitoTecnica(next[testIdx], payload.tecnica, payload.valor_total,
-              { fonteInstId, alvoInstId: next[dIdx].inst_id });
+              { fonteInstId, alvoInstId: next[dIdx].inst_id, soEfeitos: true, jaAgiu: jaAgiuNaRodada(next[testIdx], next) });
+            if (reg.condicoes) {
+              next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total,
+                { fonteInstId, soCondicoes: true, jaAgiu: jaAgiuNaRodada(next[dIdx], next) });
+            }
           } else {
-            next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total, { fonteInstId });
+            next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total,
+              { fonteInstId, jaAgiu: jaAgiuNaRodada(next[dIdx], next) });
           }
           // Estilhaçar e Retalhar gastam a armadura do alvo NA HORA — é dano
           // em equipamento, não um status que dura rodadas.
@@ -14657,8 +14885,12 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   // Pelo card (escopo, ver apoioNoEscopo): o próprio não ataca, o do aliado só apoia.
   const magias   = useMemo(() => (escopo ? [] : magiasOfensivasDoAtor(ator, catalogos)), [ator, catalogos, escopo]);
   // Preso (04/12/2026): a aba Técnica oferece só a que solta (Remover Debilitação).
+  /* A RESISTÊNCIA À DOR NÃO É DA ABA (05/12/2026): é de uso Único e quem a
+     oferece é a janela de desmaio (podeResistirADor / usarResistenciaADor).
+     Ativada por aqui, gastava o uso que a janela precisa — e o combatente
+     caía sem a escolha. Ela segue na ficha e na janela; só sai desta lista. */
   const tecnicas = useMemo(() => tecnicasDoAtor(ator, catalogos)
-    .filter((t) => tecnicaNoEscopo(t, escopo) && (!estaPreso(ator) || ehTecnicaDeSoltura(t))), [ator, catalogos, escopo]);
+    .filter((t) => t.key !== TEC_DOR && tecnicaNoEscopo(t, escopo) && (!estaPreso(ator) || ehTecnicaDeSoltura(t))), [ator, catalogos, escopo]);
   // Todos que podem ser alvo; `alvos` é o que sobra depois da provocação
   // (Provocar, 14/09/2026) e é o que Arma, Magia e Técnica oferecem. A aba
   // Apoio parte de `alvosTodos`: curar ou acelerar não é atacar.
@@ -15169,8 +15401,10 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   // livre já gasta nesta rodada. Equipamento vem primeiro porque o jogador
   // resolve trocando de item; a cota livre vem por último porque só ela
   // libera de novo sozinha (na próxima rodada), sem o jogador fazer nada.
+  // A arma que serve à técnica, não só a da aba Arma (05/12/2026) — armaParaTecnica.
+  const armaDaTecnica = tecnicaTesteSel ? armaParaTecnica(tecnicaTesteSel, ator, armas, arma, catalogos) : arma;
   const tecEquip = tecnicaTesteSel
-    ? tecnicaPermitida(tecnicaTesteSel, ator, arma, catalogos) : { pode: true, motivo: null };
+    ? tecnicaPermitida(tecnicaTesteSel, ator, armaDaTecnica, catalogos) : { pode: true, motivo: null };
   const tecUso = tecnicaTesteSel
     ? podeUsarTecnica(ator, tecnicaTesteSel) : { pode: true, motivo: null };
   const tecLivre = tecnicaTesteSel
@@ -16409,7 +16643,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
                 <p className="mn-janela-falta">
                   {tecBloqueio.motivo === 'arma'
                     // Por extenso, com a arma na mão (13/09/2026).
-                    ? motivoArmaTecnica(tecnicaTesteSel, arma, catalogos, isEn)
+                    ? motivoArmaTecnica(tecnicaTesteSel, armaDaTecnica, catalogos, isEn)
                     : tecBloqueio.motivo === 'armadura'
                     ? `${interpolate(tb.tecnicaExigeArmadura, { grupo: tecnicaTesteSel.grupo_armaduras })} ${isEn ? 'Current armor' : 'Armadura atual'}: ${(ator.defesa_sigla || 'L').toUpperCase()}.`
                     : tecBloqueio.motivo === 'livre_usada'
@@ -17371,14 +17605,11 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
     // 'ef' = Elo Vital (10/11/2026): a EF que o alvo perde volta para quem lançou.
-    const drenaGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
-      && (((magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_ef')) ? 'ef'
-        : !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos.some((e) => e.tipo === 'dreno_eh'));
+    // A regra mora em regrasDoGolpeDaMagia (05/12/2026): vale também na magia por campos.
+    const drenaGolpe = tipo === 'magia' && magia ? regrasDoGolpeDaMagia(magia).drena : false;
     // Garras: "Causa 4 de dano, ignora a energia heroica". Mesma origem do
     // dreno — quem sabe é o registro, não um campo da linha da magia.
-    const furaEhGolpe = tipo === 'magia' && magia && !magiaPorCampos(magia)
-      && !!(magiaEfeitoDe(magia.key) || { efeitos: [] }).efeitos
-        .some((e) => e.tipo === 'dano' && e.ignora_eh);
+    const furaEhGolpe = tipo === 'magia' && magia ? regrasDoGolpeDaMagia(magia).furaEh : false;
     /* LARGADA DA CANALIZAÇÃO: magia ofensiva de N rodadas não ataca ninguém
        agora. Cobra karma e PA, prende o conjurador, e o golpe acontece quando
        o contador zerar — momento em que este mesmo handler roda de novo, já
@@ -17717,10 +17948,16 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           const dIdx = next.findIndex((p) => mesmoParticipante(p, destino));
           if (dIdx < 0) return;
           if (ancoraNoAtacante) {
+            // Efeitos (o furo) no atacante; as condições da técnica, no alvo (05/12/2026).
             next[idx] = aplicarEfeitoTecnica(next[idx], payload.tecnica, payload.valor_total,
-              { fonteInstId, alvoInstId: next[dIdx].inst_id });
+              { fonteInstId, alvoInstId: next[dIdx].inst_id, soEfeitos: true, jaAgiu: jaAgiuNaRodada(next[idx], next) });
+            if (reg.condicoes) {
+              next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total,
+                { fonteInstId, soCondicoes: true, jaAgiu: jaAgiuNaRodada(next[dIdx], next) });
+            }
           } else {
-            next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total, { fonteInstId });
+            next[dIdx] = aplicarEfeitoTecnica(next[dIdx], payload.tecnica, payload.valor_total,
+              { fonteInstId, jaAgiu: jaAgiuNaRodada(next[dIdx], next) });
           }
           // Estilhaçar e Retalhar gastam a armadura do alvo NA HORA — é dano
           // em equipamento, não um status que dura rodadas.
@@ -18701,7 +18938,7 @@ Object.assign(window, {
     nivelComOferenda, consumirOferenda,
     alvoPermitidoParaMagia, efeitoInverteNoAlvo, tetoDeAlvosMagia, motivoAlvoMagiaOfensiva,
     alvosDeArea, alvosDeAura, alvosNoRaio, comAuraAtiva, aplicarAurasAtivas,
-    resumoEfeitoMagia, textoEfeitoMagia, aplicarCurasDaMagia, aplicarCondicoesDaMagia,
+    resumoEfeitoMagia, textoEfeitoMagia, efeitosDosCamposDaMagia, regrasDoGolpeDaMagia, magiaPorCampos, fragmentosNoNivel, statusPulaVirada, jaAgiuNaRodada, armaParaTecnica, tecnicaPropriaDoAutomatico, naturezaDaTecnicaPropria, aplicarCurasDaMagia, aplicarCondicoesDaMagia,
     curaNaturalDaMagia, textoCuraNatural,
     escalarStatusTemp,
     passoDeApoio, textoPassoDeApoio, faseDeEvocacao, evocacaoPrendeAcao,

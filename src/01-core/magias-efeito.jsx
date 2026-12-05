@@ -1789,12 +1789,39 @@ Object.assign(window, {
    ============================================================ */
 const MAGIA_NIVEIS = [1, 3, 5, 7, 9];
 
+/* A MAGIA POR CAMPOS (05/12/2026): desde 01–03/12 a magia com Forma (ou com
+   condições) não lê mais o texto dos níveis — o motor usa Valor base +
+   Multiplicador no campo de Afeta, as condições e, na Invocação, a lista de
+   criaturas. A auditoria não sabia disso e acusava ~88 "sem registro" que
+   funcionam. Devolve null quando a magia segue pelo texto; senão, se os
+   campos entregam alguma mecânica. Espelha formaDaMagia/magiaPorCampos de
+   12-batalha (este arquivo carrega antes e não pode chamá-las). */
+function magiaPorCamposTemMecanica(m) {
+  const forma = m && m.forma;
+  const comForma = forma === 'Direta' || forma === 'Indireta' || forma === 'Invocação';
+  const W = typeof window !== 'undefined' ? window : {};
+  const comCondicoes = typeof W.temCondicoes === 'function'
+    ? W.temCondicoes(m) : (Array.isArray(m && m.condicoes) && m.condicoes.length > 0);
+  if (!comForma && !comCondicoes) return null;
+  if (comCondicoes) return true;
+  if (forma === 'Invocação') return String(m.criaturas_invocadas || '').trim() !== '';
+  return (Math.trunc(Number(m.dano_base)) || 0) !== 0;
+}
+
 function auditarMagias(magiasDb) {
   const lista = Array.isArray(magiasDb) ? magiasDb : [];
   const out = { ok: [], quebrada: [], ambigua: [], orfa: [], narrativa: [] };
 
   lista.forEach((m) => {
     if (!m || !m.key) return;
+    /* Por campos: coberta quando os campos entregam algo; com a Forma e mais
+       nada, é narrativa (o texto dela o motor não lê). A marca `porCampos`
+       deixa o painel distinguir, sem mudar o formato. */
+    const porCampos = magiaPorCamposTemMecanica(m);
+    if (porCampos != null) {
+      (porCampos ? out.ok : out.narrativa).push({ key: m.key, nome: m.nome, porCampos: true });
+      return;
+    }
     const reg = MAGIA_EFEITO_MAP[m.key] || null;
 
     // Lê os cinco níveis uma vez só.

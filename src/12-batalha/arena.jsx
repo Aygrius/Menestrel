@@ -75,10 +75,96 @@ function contagemDaArena(escolhas) {
   return { contra: v.filter((e) => e === 'contra').length, comigo: v.filter((e) => e === 'comigo').length };
 }
 
+/* ── TUDO LIBERADO NA ARENA (05/12/2026) ────────────────────────────────────
+   Usuário: "Na página de arena, libere para os personagens todas as magias,
+   todas as técnicas e todas as habilidades, todas as armas e armaduras, pois
+   a intenção é testar."
+
+   A Arena é treino: nada dela volta para a ficha. Então quem entra leva uma
+   FICHA DE ARENA, montada na hora sobre a de verdade:
+     · todas as magias do catálogo, no nível máximo (5 passos = nível 9; o
+       karma do personagem segue limitando o que ele paga);
+     · todas as técnicas e todas as habilidades, no nível do estágio (quem já
+       tem mais fica com o que tem);
+     · todos os grupos de arma, para qualquer arma servir;
+     · e, para o personagem do jogador, a arma de cada mão e o conjunto de
+       armadura que ele escolher na montagem, do catálogo inteiro.
+   Puras: devolvem ficha NOVA; a de verdade não é tocada nem gravada. */
+const ARENA_PASSOS_MAGIA = 5;
+const ARENA_GRUPOS_ARMA = ['CD', 'CI', 'CL', 'CM', 'CP', 'EL', 'EM', 'EP', 'PL', 'PM', 'PP'];
+function fichaLiberadaNaArena(ficha, cat) {
+  if (!ficha) return ficha;
+  const c = cat || {};
+  const calc = window.calcEstagio;
+  const estagio = Math.max(1, Number(typeof calc === 'function' ? calc(ficha.experiencia || 0) : 1) || 1);
+  const todas = (chaves, atuais, nivel) => {
+    const out = {};
+    (chaves || []).forEach((k) => { out[k] = Math.max(nivel, Number((atuais || {})[k]) || 0); });
+    return out;
+  };
+  return {
+    ...ficha,
+    magias: todas(c.magias, ficha.magias, ARENA_PASSOS_MAGIA),
+    tecnicas: todas(c.tecnicas, ficha.tecnicas, estagio),
+    habilidades: { ...(ficha.habilidades || {}), ...todas(c.habilidades, ficha.habilidades, estagio) },
+    grupos_armas: { ...(ficha.grupos_armas || {}), ...todas(ARENA_GRUPOS_ARMA, ficha.grupos_armas, estagio) },
+  };
+}
+/* A arma de cada mão e o conjunto de armadura escolhidos na montagem.
+   `equip`: { mao_d, mao_e, conjunto } — vazio = o da ficha; conjunto
+   'nenhuma' = sem armadura. O que estava na mão ou no corpo sai de lá (fica na
+   ficha de arena, desequipado) e a peça escolhida entra como instância própria. */
+function comEquipamentoDeArena(ficha, equip, itensBySlug) {
+  const e = equip || {};
+  if (!ficha || (!e.mao_d && !e.mao_e && !e.conjunto)) return ficha;
+  const cat = itensBySlug || {};
+  let itens = ((ficha.inventario && ficha.inventario.itens) || []).slice();
+  const soltar = (pred) => { itens = itens.map((it) => (it && it.equipado && pred(it) ? { ...it, equipado: false, slot: null } : it)); };
+  const por = (slug, slot) => { itens.push({ instanceId: 'arena-' + slot + '-' + slug, slug, quantidade: 1, equipado: true, slot, containerId: null, observacao: null }); };
+  const duasMaos = (slug) => !!slug && Number((cat[slug] || {}).maos_outras) === 2;
+  const direita = e.mao_d && cat[e.mao_d] ? e.mao_d : null;
+  // A de duas mãos ocupa as duas: a escolha da outra mão não vale.
+  const esquerda = !duasMaos(direita) && e.mao_e && cat[e.mao_e] ? e.mao_e : null;
+  if (direita) { soltar((it) => it.slot === 'mao_d' || (duasMaos(direita) && it.slot === 'mao_e')); por(direita, 'mao_d'); }
+  if (esquerda) {
+    soltar((it) => it.slot === 'mao_e' || (it.slot === 'mao_d' && duasMaos(it.slug) && !direita));
+    por(esquerda, duasMaos(esquerda) && !direita ? 'mao_d' : 'mao_e');
+  }
+  if (e.conjunto) {
+    soltar((it) => (cat[it.slug] || {}).categoria_equip === 'armadura');
+    if (e.conjunto !== 'nenhuma') {
+      Object.values(cat).filter((c) => c && c.categoria_equip === 'armadura' && c.conjunto === e.conjunto && c.slot_equip)
+        .forEach((c) => por(c.slug, c.slot_equip));
+    }
+  }
+  return { ...ficha, inventario: { ...(ficha.inventario || {}), itens } };
+}
+// As duas juntas: é o que a montagem e a tela da luta chamam.
+function fichaDeArena(ficha, cat, equip) {
+  return comEquipamentoDeArena(fichaLiberadaNaArena(ficha, cat), equip, cat && cat.itensBySlug);
+}
+/* O catálogo que a ficha de arena precisa: as chaves de magias, técnicas e
+   habilidades e os itens por slug. */
+async function catalogoDaArena(magias) {
+  const [tRes, hRes, iRes] = await Promise.all([
+    supabaseClient.from('tecnicas').select('key'),
+    supabaseClient.from('habilidades').select('key'),
+    typeof window.fetchCatalogoCompleto === 'function' ? window.fetchCatalogoCompleto() : Promise.resolve({ data: [] }),
+  ]);
+  const itensBySlug = {};
+  ((iRes && iRes.data) || []).forEach((it) => { itensBySlug[it.slug] = it; });
+  return {
+    magias: (magias || []).map((m) => m.key),
+    tecnicas: ((tRes && tRes.data) || []).map((t) => t.key),
+    habilidades: ((hRes && hRes.data) || []).map((h) => h.key),
+    itensBySlug,
+  };
+}
+
 /* Monta a arena e grava a linha já ATIVA: iniciativa (um d10 por personagem,
    como o jogador rola na montagem), os snapshots em forma, a ordem e a vez de
    quem abre a rodada. Os obstáculos o ConduzirBatalhaView sorteia ao abrir. */
-async function criarArena({ historia, eu, escolhas, fichas }) {
+async function criarArena({ historia, eu, escolhas, fichas, equip = null }) {
   const MB = window.MotorBatalha || {};
   const crus = participantesDaArena(eu, escolhas, fichas);
   const d10 = () => 1 + Math.floor(Math.random() * 10);
@@ -89,12 +175,19 @@ async function criarArena({ historia, eu, escolhas, fichas }) {
   const magiasByKey = {};
   (mags || []).forEach((m) => { magiasByKey[m.key] = m; });
   const dataJogo = (historia && historia.data_jogo_atual) || null;
-  const snaps0 = await window.montarSnapshots(comIniciativa, {}, magiasByKey, dataJogo, { pjs: fichas, emForma: true });
+  // A ficha de arena de cada um (05/12/2026); a escolha de equipamento é só do jogador.
+  const catArena = await catalogoDaArena(mags);
+  const ehEu = (f) => !!f && String(f.id) === String(eu.id);
+  const fichasDeArena = (fichas || []).map((f) => fichaDeArena(f, catArena, ehEu(f) ? equip : null));
+  const snaps0 = await window.montarSnapshots(comIniciativa, {}, magiasByKey, dataJogo, { pjs: fichasDeArena, emForma: true });
   /* O snapshot do personagem é montado do zero e não traz `auto` nem `lado`
      (o Mestre os liga depois, na mesa): a arena os devolve aqui. */
   const snaps = snaps0.map((s) => {
     const cru = crus.find((c) => c.tipo === s.tipo && String(c.ref_id) === String(s.ref_id));
-    return cru ? { ...s, auto: cru.auto, lado: cru.lado } : s;
+    if (!cru) return s;
+    // A escolha viaja no participante: a tela da luta refaz a ficha ao recarregar.
+    const meu = s.tipo === 'pj' && String(s.ref_id) === String(eu.id) && equip;
+    return { ...s, auto: cru.auto, lado: cru.lado, ...(meu ? { arena_equip: equip } : {}) };
   });
   let ordenados = typeof MB.ordenarIniciativaEfetiva === 'function' ? MB.ordenarIniciativaEfetiva(snaps) : snaps;
   const primeiro = [...ordenados].sort((a, b) => a.ordem - b.ordem).find((p) => p.status === 'ativo');
@@ -131,6 +224,9 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   const [fichas, setFichas] = useStateArena(null);
   const [arena, setArena] = useStateArena(undefined);   // undefined = carregando; null = nenhuma
   const [escolhas, setEscolhas] = useStateArena({});
+  // O equipamento do personagem do jogador na arena ('' = o da ficha) e o catálogo que o oferece.
+  const [equipArena, setEquipArena] = useStateArena({ mao_d: '', mao_e: '', conjunto: '' });
+  const [itensCat, setItensCat] = useStateArena([]);
   const [criando, setCriando] = useStateArena(false);
   const [erro, setErro] = useStateArena(null);
   const [acoesTopo, setAcoesTopo] = useStateArena(null);
@@ -164,13 +260,21 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   }, [historiaId, pj && pj.id, currentUserId]);
 
   useEffectArena(() => { carregar(); }, [carregar]);
+  useEffectArena(() => {
+    let vivo = true;
+    if (typeof window.fetchCatalogoCompleto !== 'function') return undefined;
+    window.fetchCatalogoCompleto().then((r) => { if (vivo && r && Array.isArray(r.data)) setItensCat(r.data); });
+    return () => { vivo = false; };
+  }, []);
 
   const entrar = async () => {
     if (criando || !historia || !fichas) return;
     setCriando(true); setErro(null);
     try {
       const eu = fichas.find((f) => String(f.id) === String(pj.id)) || pj;
-      const nova = await criarArena({ historia, eu, escolhas, fichas });
+      const equip = (equipArena.mao_d || equipArena.mao_e || equipArena.conjunto)
+        ? { mao_d: equipArena.mao_d || null, mao_e: equipArena.mao_e || null, conjunto: equipArena.conjunto || null } : null;
+      const nova = await criarArena({ historia, eu, escolhas, fichas, equip });
       setEscolhas({});
       setArena(nova);
     } catch (e) {
@@ -225,6 +329,18 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
       ? (isEn ? 'Choose at least one opponent.' : 'Escolha ao menos um oponente.')
       : null;
   const escolher = (id, v) => setEscolhas((m) => ({ ...m, [id]: v }));
+  const SelectArena = window.SelectPill;
+  const daFicha = { value: '', label: isEn ? 'From the sheet' : 'A da ficha' };
+  const armasCat = itensCat.filter((it) => it && it.categoria_equip === 'arma')
+    .sort((a, b) => String(a.grupo_armas || '').localeCompare(String(b.grupo_armas || '')) || String(a.nome).localeCompare(String(b.nome)));
+  const opcoesArma = [daFicha, ...armasCat.map((it) => ({ value: it.slug, label: it.nome + (it.grupo_armas ? ' · ' + it.grupo_armas : '') }))];
+  const nomeDoConjunto = (c) => String(c).split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' · ')
+    .replace(/^Media/, isEn ? 'Medium' : 'Média').replace(/^Leve/, isEn ? 'Light' : 'Leve').replace(/^Pesada/, isEn ? 'Heavy' : 'Pesada');
+  const conjuntos = [...new Set(itensCat.filter((it) => it && it.categoria_equip === 'armadura' && it.conjunto && !/-natural$/.test(it.conjunto)).map((it) => it.conjunto))].sort();
+  const opcoesArmadura = [daFicha, { value: 'nenhuma', label: isEn ? 'No armor' : 'Sem armadura' },
+    ...conjuntos.map((c) => ({ value: c, label: nomeDoConjunto(c) }))];
+  const duasMaosEscolhida = Number((itensCat.find((it) => it.slug === equipArena.mao_d) || {}).maos_outras) === 2;
+  const mudarEquip = (campo, v) => setEquipArena((e) => ({ ...e, [campo]: v, ...(campo === 'mao_d' ? { mao_e: '' } : {}) }));
 
   return (
     <div className="fp-page">
@@ -249,6 +365,22 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
                 <span className={'mn-celula-valor' + (comigo ? '' : ' mn-celula-valor--vazio')}>{comigo}</span>
               </div>
             </div>
+
+            {/* O EQUIPAMENTO DA ARENA (05/12/2026): qualquer arma e armadura do
+                catálogo, só para testar; e todos lutam com tudo liberado. */}
+            {SelectArena && (
+              <div className="arena-equip" role="group" aria-label={isEn ? 'Your gear in the arena' : 'Seu equipamento na arena'}>
+                <SelectArena label={isEn ? 'Right hand' : 'Mão direita'} options={opcoesArma} value={equipArena.mao_d}
+                  onChange={(v) => mudarEquip('mao_d', v)} disabled={criando} />
+                <SelectArena label={isEn ? 'Left hand' : 'Mão esquerda'} options={opcoesArma} value={duasMaosEscolhida ? '' : equipArena.mao_e}
+                  onChange={(v) => mudarEquip('mao_e', v)} disabled={criando || duasMaosEscolhida} />
+                <SelectArena label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
+                  onChange={(v) => mudarEquip('conjunto', v)} disabled={criando} />
+                <p className="arena-equip-nota">{isEn
+                  ? 'In the arena everyone fights with every spell, technique and skill unlocked.'
+                  : 'Na arena todos lutam com todas as magias, técnicas e habilidades liberadas.'}</p>
+              </div>
+            )}
 
             {colegas.length === 0 ? (
               <p className="arena-aviso">{isEn
@@ -316,4 +448,5 @@ Object.assign(window, {
   ArenaView,
   // Puras, para arena.test.js.
   participantesDaArena, contagemDaArena, casaDeArena, ARENA_ESCOLHAS,
+  fichaLiberadaNaArena, comEquipamentoDeArena, fichaDeArena, catalogoDaArena,
 });

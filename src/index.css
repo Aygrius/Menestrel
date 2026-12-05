@@ -19059,7 +19059,8 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 @media (max-width: 720px) {
   /* No celular as metades empilham: a arte num retrato baixo, o texto embaixo. */
   #root .menestrel-ui .cena-palco.tem-imagem { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  #root .menestrel-ui .cena-palco-arte { height: 240px !important; }
+  /* A arte cede altura à tela baixa (05/12/2026): sem barra vertical no celular. */
+  #root .menestrel-ui .cena-palco-arte { height: min(240px, 26dvh) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .cena-paginas-fluxo { transition: none; }
@@ -22294,6 +22295,21 @@ html, body,
 #root .menestrel-ui .arena-escolha .estoque-sim-nao-op { flex: 1 1 0; }
 #root .menestrel-ui .arena-col-escolha { text-align: center; }
 #root .menestrel-ui .arena-aviso { margin: 0; padding: 16px 12px; color: var(--tinta-2); font-size: var(--fs-md); }
+/* O equipamento da arena (05/12/2026): três seletores numa linha, com régua embaixo. */
+#root .menestrel-ui .arena-equip {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px;
+  padding: 14px 12px; border-bottom: 1px solid var(--regua-forte);
+}
+#root .menestrel-ui .arena-equip .motor-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#root .menestrel-ui .arena-equip .motor-field > span {
+  font-size: var(--fs-rotulo, 12px); font-weight: 800; letter-spacing: var(--rotulo-espaco, .12em);
+  text-transform: uppercase; color: var(--tinta-3);
+}
+#root .menestrel-ui .arena-equip .select-pill-btn { width: 100%; }
+#root .menestrel-ui .arena-equip-nota { grid-column: 1 / -1; margin: 0; color: var(--tinta-2); font-size: var(--fs-sm); }
+@media (max-width: 640px) {
+  #root .menestrel-ui .arena-equip { grid-template-columns: minmax(0, 1fr); }
+}
 #root .menestrel-ui .arena-aviso.is-erro { color: var(--alerta); }
 #root .menestrel-ui .arena-rodape {
   display: flex; align-items: center; justify-content: flex-end; gap: 16px 24px;
@@ -23198,6 +23214,15 @@ html, body,
    isso ainda cresce (é piso, não teto). */
 #root .menestrel-ui .mc-content {
   --pg-cabe: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 0px) - 34px);
+}
+/* NO CELULAR O PÉ É A BARRA INFERIOR (05/12/2026, usuário: "no modo celular,
+   impeça o uso da barra de rolagem vertical"). A conta acima desconta 14px
+   embaixo; no celular o .mc-main reserva 84px + a margem do aparelho para a
+   barra de baixo, e o cartão de Capítulos pedia 70px a mais que a área. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-content {
+    --pg-cabe: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 0px) - 104px - env(safe-area-inset-bottom));
+  }
 }
 #root .menestrel-ui .fp-page:not(:has(.fp2-columns)) > .fp-card,
 #root .menestrel-ui .mc-content > .pjs,

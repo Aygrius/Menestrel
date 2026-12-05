@@ -108,6 +108,7 @@ describe('a arena na tela de condução', () => {
   });
   it('as fichas dos colegas vêm da RPC, em forma', () => {
     expect(batalha).toMatch(/batalha\.arena \? supabaseClient\.rpc\('arena_personagens'/);
-    expect(batalha).toMatch(/comRouboNaBatalha\(batalha\.arena \? pjEmForma\(p\) : p/);
+    // 05/12/2026: a ficha passa antes pela ficha de arena (tudo liberado); segue entrando em forma.
+    expect(batalha).toMatch(/comRouboNaBatalha\(batalha\.arena \? pjEmForma\(ficha\) : ficha/);
   });
 });

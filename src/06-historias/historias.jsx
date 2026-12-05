@@ -418,10 +418,10 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
   const imgInputRef = useRef(null);
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
   const [aberto, setAberto] = useState(null);
-  const [notas, setNotas] = useState(null); // null = carregando
-  const [minha, setMinha] = useState('');
-  const [salvandoNota, setSalvandoNota] = useState(false);
-  const [erroNota, setErroNota] = useState(null);
+  /* AS ANOTAÇÕES SAÍRAM DA PÁGINA (05/12/2026, usuário: "Na página de
+     capítulos, remova a sessão de anotações dos personagens"). O que já foi
+     escrito continua na tabela anotacoes_capitulo; a página só deixou de
+     mostrar, carregar e gravar. */
   const [busca, setBusca] = useState('');
   const [page, setPage] = useState(1);
   /* A LISTA "CAPÍTULOS" DO MENU (02/12/2026): escolher um capítulo abre a folha
@@ -462,7 +462,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
      de rolagem vertical, a área destinada para as anotações será menor"): o
      lado do texto se divide — em cima, as páginas do capítulo; embaixo, as
      anotações, com pouco mais de um terço da altura e rolagem só por dentro. */
-  const CENA_NOTAS_FRACAO = 0.36;
   const vistaRef = useRef(null);
   const fluxoRef = useRef(null);
   const navRef = useRef(null);
@@ -480,7 +479,12 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     const nav = navRef.current ? navRef.current.offsetHeight : 0;
     const rod = document.getElementById('pg-rodape-slot');
     const reserva = nav + (rod ? rod.offsetHeight : 0) + 40;
-    const h = Math.max(240, Math.floor(window.innerHeight - topo - reserva));
+    /* NO CELULAR, SEM BARRA VERTICAL (05/12/2026, usuário: "no modo celular,
+       impeça o uso da barra de rolagem vertical"). O piso de 240px da folha
+       empurrava a página para fora da janela quando a arte empilha em cima do
+       texto; na tela estreita o piso cai, e o texto continua em páginas. */
+    const piso = window.innerWidth <= 720 ? 120 : 240;
+    const h = Math.max(piso, Math.floor(window.innerHeight - topo - reserva));
     const w = Math.floor(v.clientWidth);
     setGeo((g) => (g.w === w && g.h === h ? g : { w, h }));
   }, []);
@@ -494,7 +498,8 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     const main = vistaRef.current.closest('.mc-main');
     if (!main) return;
     const sobra = main.scrollHeight - main.clientHeight;
-    if (sobra > 0 && geo.h > 240) setGeo((g) => ({ ...g, h: Math.max(240, g.h - sobra) }));
+    const piso = window.innerWidth <= 720 ? 120 : 240;
+    if (sobra > 0 && geo.h > piso) setGeo((g) => ({ ...g, h: Math.max(piso, g.h - sobra) }));
   }, [geo.h, umPorPagina, folhaChave]);
   React.useLayoutEffect(() => {
     if (!umPorPagina || !folha) return undefined;
@@ -593,39 +598,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
       setImgErro((en ? 'Could not remove the image: ' : 'Não deu para tirar a imagem: ') + (err.message || err));
     } finally { setImgEnviando(false); }
   };
-  const carregarNotas = async () => {
-    if (!capId || !h.id) { setNotas([]); return; }
-    const { data, error } = await supabaseClient.from('anotacoes_capitulo')
-      .select('id, user_id, autor, texto, updated_at')
-      .eq('historia_id', h.id).eq('capitulo_id', capId).order('created_at');
-    if (error) { setErroNota(error.message); setNotas([]); return; }
-    const lista = data || [];
-    setNotas(lista);
-    const m = lista.find((n) => n.user_id === userId);
-    setMinha(m ? m.texto : '');
-  };
-  useEffect(() => {
-    setNotas(null); setErroNota(null); setMinha('');
-    if (capId) carregarNotas();
-    /* eslint-disable-next-line */
-  }, [capId, h.id]);
-  const notaGuardada = ((notas || []).find((n) => n.user_id === userId) || {}).texto || '';
-  const salvarNota = async () => {
-    if (!capId || !userId) return;
-    setSalvandoNota(true); setErroNota(null);
-    const texto = minha.trim();
-    const { error } = texto
-      ? await supabaseClient.from('anotacoes_capitulo').upsert({
-          historia_id: h.id, capitulo_id: capId, user_id: userId, personagem_id: pjId || null,
-          autor: autor || null, texto, updated_at: new Date().toISOString(),
-        }, { onConflict: 'historia_id,capitulo_id,user_id' })
-      : await supabaseClient.from('anotacoes_capitulo').delete()
-          .eq('historia_id', h.id).eq('capitulo_id', capId).eq('user_id', userId);
-    setSalvandoNota(false);
-    if (error) { setErroNota(error.message); return; }
-    carregarNotas();
-  };
-  const outrasNotas = (notas || []).filter((n) => !anotar || n.user_id !== userId);
   const tituloDe = (c) => c.titulo || (en ? 'Untitled' : 'Sem título');
   // O texto do capítulo com a imagem junto, na folha e na janela.
   const corpoDoCapitulo = (cap, classe, semImagem = false) => {
@@ -643,35 +615,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
       </div>
     );
   };
-  const secaoNotas = () => capId && (
-    <section className="cena-notas" aria-label={en ? 'Notes' : 'Anotações'}>
-      <h3 className="cena-notas-tit">{en ? 'Notes' : 'Anotações'}</h3>
-      {notas === null ? (
-        <p className="cena-notas-vazio">{en ? 'Loading notes…' : 'Carregando anotações…'}</p>
-      ) : (
-        <>
-          {outrasNotas.length === 0 && !anotar && (
-            <p className="cena-notas-vazio">{en ? 'No one has written notes on this chapter.' : 'Ninguém anotou nada neste capítulo.'}</p>
-          )}
-          {outrasNotas.map((n) => (
-            <article key={n.id} className="cena-nota">
-              <b className="cena-nota-autor">{n.autor || (n.user_id === h.mestre_id ? (en ? 'Master' : 'Mestre') : '—')}</b>
-              {String(n.texto).split(/\n+/).filter((x) => x.trim()).map((par, i) => <p key={i} className="cena-nota-texto">{par}</p>)}
-            </article>
-          ))}
-          {anotar && (
-            <label className="cena-nota-minha">
-              <span className="cena-nota-autor">{autor || (en ? 'Your note' : 'Sua anotação')}</span>
-              <textarea value={minha} rows={4} onChange={(e) => setMinha(e.target.value)}
-                placeholder={en ? 'What your character remembers, suspects or wants to do…' : 'O que seu personagem lembra, suspeita ou quer fazer…'} />
-            </label>
-          )}
-        </>
-      )}
-      {erroNota && <p className="cena-notas-erro" role="alert">{erroNota}</p>}
-    </section>
-  );
-
   /* AS AÇÕES DO CAPÍTULO SÃO CÍRCULOS NA BARRA DA BUSCA (28/11/2026, usuário: "Na
      página 'cena', os botões inserir imagem, escrever, etc vão ser só um círculo
      igual 'nova cena'"). O mesmo botão redondo do + (btn-icon best-botao-novo),
@@ -755,7 +698,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
                 {/* As páginas: a vista recorta, o fluxo corre em colunas e desliza. */}
                 <div ref={vistaRef} className="cena-paginas"
                   style={{
-                    height: geo.h ? Math.round(geo.h * (capId ? 1 - CENA_NOTAS_FRACAO : 1)) + 'px' : undefined,
+                    height: geo.h ? geo.h + 'px' : undefined,
                     '--cena-pag-h': (geo.h || 480) + 'px',
                   }}>
                   <div ref={fluxoRef} className="cena-paginas-fluxo"
@@ -778,7 +721,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
                     {corpoDoCapitulo(folha, 'cena-folha-corpo', true)}
                   </div>
                 </div>
-                {secaoNotas()}
               </div>
             </div>
             <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
@@ -839,10 +781,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
           onClose={() => setAberto(null)}
           onCancel={() => setAberto(null)}
           cancelLabel={en ? 'Close' : 'Fechar'}
-          {...(anotar && capId
-            ? { onConfirm: salvarNota, confirmLabel: salvandoNota ? (en ? 'Saving…' : 'Salvando…') : (en ? 'Save note' : 'Salvar anotação'),
-                confirmDisabled: salvandoNota || notas === null || minha.trim() === notaGuardada.trim() }
-            : {})}
         >
           <p className="cena-modal-meta">
             {en ? `Chapter ${capAberto.n}` : `Capítulo ${capAberto.n}`}
@@ -850,7 +788,6 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             {dataDe(capAberto.c) ? ' · ' + dataDe(capAberto.c) : ''}
           </p>
           {corpoDoCapitulo(capAberto, 'cena-modal-texto')}
-          {secaoNotas()}
         </ModalShell>
       )}
       {/* O TRILHO DE BAIXO DA CENA (02/11/2026): a data, o lugar, a hora e o
