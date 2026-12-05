@@ -1462,7 +1462,7 @@ function ConfirmarExclusaoModal({ personagem, lang, onCancel, onConfirm }) {
       onClose={onCancel}
       onCancel={onCancel}
       onConfirm={onConfirm}
-      confirmLabel={lang === 'en' ? 'Delete' : 'Excluir'}
+      confirmLabel={lang === 'en' ? 'Delete' : 'Excluir'} confirmPerigo
     >
       <p className="subhead" style={{ margin: 0 }}>
         {lang === 'en'

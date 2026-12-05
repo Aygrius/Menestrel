@@ -772,10 +772,14 @@ describe('F2 — cada alvo aplica a própria redução de dano', () => {
     expect(r2[1].ef).toBe(80);
   });
 
+  /* O TETO DAS REDUÇÕES (05/12/2026): a soma das reduções não passa de −75%,
+     então −200% deixou de zerar o golpe — passam 5 dos 20. A intenção de
+     sempre segue valendo: a redução nunca cura nem dá dano negativo. */
   it('a redução não vira cura nem dano negativo', () => {
     const arr = [lutador('atacante'), comReducao('A', -200)];
     const r = M.aplicarGolpeEmAlvo(arr, 0, 1, 20, false);
-    expect(r[1].ef).toBe(100);
+    expect(r[1].ef).toBeLessThanOrEqual(100);
+    expect(r[1].ef).toBe(95);
   });
 });
 

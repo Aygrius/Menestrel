@@ -567,6 +567,7 @@ const COPY = {
       // que já existia, só movido pra cá (tecnica-aba.test.jsx casa por
       // texto pt e não pode quebrar). As 3 com {} usam interpolate().
       tecnicaAliadosRotulo: 'Aliados ({atual}/{max})',
+      tecnicaAlvosRotulo: 'Alvos ({atual}/{max})',
       golpeAlvosExtrasRotulo: 'Alvos do giro ({atual}/{max})',
       soAtaqueExtraDisponivel: 'Sem ponto de ação — resta o ataque extra.',
       // Guerreiro/Ladino especializado: o 2º ponto base só paga técnica.
@@ -1114,6 +1115,7 @@ const COPY = {
       tecnicaOpcional: 'Technique (optional)',
       // i18n-sync (Fase 3.3): espelha o bloco pt acima, mesmo conteúdo em inglês.
       tecnicaAliadosRotulo: 'Allies ({atual}/{max})',
+      tecnicaAlvosRotulo: 'Targets ({atual}/{max})',
       golpeAlvosExtrasRotulo: 'Sweep targets ({atual}/{max})',
       soAtaqueExtraDisponivel: 'No action point — only the extra attack is left.',
       soTecnicaDisponivel: 'No free action point — only the technique action is left.',

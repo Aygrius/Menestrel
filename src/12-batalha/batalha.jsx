@@ -1988,6 +1988,38 @@ function armaParaTecnica(tecnica, ator, armas, preferida, catalogos) {
   return (Array.isArray(armas) ? armas : []).find(serve) || pref;
 }
 
+/* ── O ALCANCE DA TÉCNICA (05/12/2026) ──────────────────────────────
+   Usuário, sobre a lista de sugestões de magias e técnicas: "Aprovo todas."
+   A técnica de alvo inimigo pegava qualquer um no tabuleiro — Prender,
+   Hipnose e Carga do outro lado do campo. A regra, a mesma para a aba
+   Técnica e para o automático:
+     · o alcance é o da coluna `alcance` da LINHA do catálogo ('5 metros',
+       '10 metros'), lido pelo leitor de alcance das magias (parseAlcance);
+     · sem valor — ou "Pessoal", que em alvo inimigo não diz nada —, vale o
+       alcance da ARMA da técnica (armaParaTecnica; desarmado, encostado);
+     · a de aliados só tem alcance quando a linha o traz (Voz de Comando,
+       20 metros); a de alvo próprio não tem o que conferir.
+   Devolve casas, ou null quando não há alcance a conferir. Puro. O golpe da
+   aba Arma não passa por aqui (alcanceDaAcao segue como era). */
+function alcanceDaTecnica(tecnica, arma, catalogos, alvo) {
+  if (!tecnica || (alvo !== 'inimigo' && alvo !== 'aliados')) return null;
+  const T = (typeof window !== 'undefined' && window.MotorTabuleiro) || {};
+  const _parse = T.parseAlcance || (typeof parseAlcance === 'function' ? parseAlcance : null);
+  const _acao = T.alcanceDaAcao || (typeof alcanceDaAcao === 'function' ? alcanceDaAcao : null);
+  if (!_parse || !_acao) return null;
+  const linha = (catalogos && catalogos.tecnicasByKey && catalogos.tecnicasByKey[tecnica.key]) || tecnica;
+  const daLinha = _parse(linha.alcance);
+  if (daLinha) return daLinha;
+  return alvo === 'inimigo' ? _acao({ arma: arma || null }) : null;
+}
+/* A TÉCNICA DE VÁRIOS ALVOS (05/12/2026): a de aliados sempre foi
+   multisseleção; a de alvo inimigo passa a ser quando o registro (Intimidar,
+   2) ou a linha (`alvos` do Rugido Aterrador e do Canto, 3) diz mais de um. */
+function tecnicaDeVariosAlvos(reg) {
+  if (!reg) return false;
+  return reg.alvo === 'aliados' || (reg.alvo === 'inimigo' && (Number(reg.maxAlvos) || 1) > 1);
+}
+
 /* ── O motivo da restrição de ARMA, por extenso (13/09/2026) ────────
    "Na hora de usar técnica e magia, não está avisando o motivo de não poder
     usar. Se a restrição for de tipo da arma, avise." (usuário)
@@ -5964,9 +5996,10 @@ function naturezaDaTecnicaPropria(reg) {
     if (ef.tipo === 'ataque_extra' || ef.tipo === 'alvos_extras' || ef.tipo === 'ao_acertar_ef'
       || ((ef.tipo === 'mod_ataque' || ef.tipo === 'dano_pct') && positivo(ef))) out.ofensiva = true;
   });
+  // A energia física positiva é cura própria (Regeneração, 05/12/2026): defensiva.
   (reg.condicoes || []).forEach((c) => {
     if (!c || !(c.valor > 0)) return;
-    if (c.chave === 'defesa' || c.chave === 'energia_heroica') out.defensiva = true;
+    if (c.chave === 'defesa' || c.chave === 'energia_heroica' || c.chave === 'energia_fisica') out.defensiva = true;
     if (c.chave === 'ataque' || c.chave === 'dano') out.ofensiva = true;
   });
   return out;
@@ -5974,10 +6007,17 @@ function naturezaDaTecnicaPropria(reg) {
 function tecnicaPropriaDoAutomatico(ator, tecnicas, quer) {
   const q = quer || {};
   if (!ator || !Array.isArray(tecnicas) || (!q.defensiva && !q.ofensiva)) return null;
-  const ativos = new Set((Array.isArray(ator.status_temp) ? ator.status_temp : []).map((s) => s && s.id));
+  const statusDoAtor = Array.isArray(ator.status_temp) ? ator.status_temp : [];
+  const ativos = new Set(statusDoAtor.map((s) => s && s.id));
+  /* A técnica só de condições não deixa o status tec_<key> (Regeneração,
+     05/12/2026): está ativa enquanto as condições dela estão no ator — sem
+     isto o ferido a repetiria toda rodada. */
+  const condicaoAtiva = (c) => statusDoAtor.some((s) => s && c && s.condicao === c.chave
+    && Math.sign(Number(s.valor) || 0) === Math.sign(Number(c.valor) || 0));
   const candidatas = tecnicas.map((t) => {
     const reg = t && typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(t.key) : null;
     if (!reg || reg.alvo !== 'self' || t.key === TEC_DOR || ehTecnicaDeSoltura(t) || ativos.has('tec_' + t.key)) return null;
+    if (!(reg.efeitos || []).length && (reg.condicoes || []).length && reg.condicoes.every(condicaoAtiva)) return null;
     if ((reg.efeitos || []).some((ef) => ef && ef.do_montaria_pct != null) && !(ator.montaria && ator.montaria.eh_max)) return null;
     return { t, ...naturezaDaTecnicaPropria(reg) };
   }).filter(Boolean);
@@ -6117,10 +6157,11 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
   // A jogada contra um alvo, ou null se nada o alcança agora.
   const jogadaContra = (alvo) => {
     const alcanca = (acao) => _noAlcance(ator, alvo, _alcance(acao));
+    // O alcance da técnica: o da linha; sem ele, o da arma que serve a ela (05/12/2026).
     const tec = tecnicas.find((t) => {
       const reg = typeof tecnicaEfeitoDe === 'function' ? tecnicaEfeitoDe(t.key) : null;
       return reg && reg.alvo === 'inimigo' && tecnicaUsavel(t, reg)
-        && alcanca({ arma: armaPrincipal, tecnica: t });
+        && _noAlcance(ator, alvo, alcanceDaTecnica(t, armaParaTecnica(t, ator, armas, armaPrincipal, catalogos), catalogos, 'inimigo'));
     });
     if (tec) return { escolha: { tipo: 'acao', aba: 'tecnica_teste', tecKey: tec.key, alvoId: alvo.inst_id }, alcanceEscolha: 0 };
     /* O ALVO QUE NÃO RECEBE MILAGRE (30/11/2026, usuário: "O enviado não está
@@ -6477,7 +6518,21 @@ function danoComModMax(dano, alvo) {
    +50% dá +75%, não +87,5%. Compor em cadeia inflaria o dano de quem
    empilha técnicas, e a regra do sistema é aditiva. */
 function somaDanoPct(p) { return somaEfeitosStatus(p, 'dano_pct'); }
-function somaDanoRecebidoPct(p) { return somaEfeitosStatus(p, 'dano_recebido_pct'); }
+/* O TETO DAS REDUÇÕES (05/12/2026, corte de equilíbrio — "Aprovo todas."):
+   a soma não tinha teto, e Aparar (−75%) com Desviar (−50%) zerava todo
+   golpe. As REDUÇÕES somadas não passam de −75%; o aumento (vulnerável)
+   fica fora do teto e soma depois — +50 com −75 e −50 dá −25. */
+const TETO_REDUCAO_DANO_PCT = -75;
+function somaDanoRecebidoPct(p) {
+  if (!p || !Array.isArray(p.status_temp)) return 0;
+  let reducao = 0, aumento = 0;
+  p.status_temp.forEach((st) => {
+    if (!st || !st.efeito || st.efeito.tipo !== 'dano_recebido_pct') return;
+    const v = Number(st.efeito.valor) || 0;
+    if (v < 0) reducao += v; else aumento += v;
+  });
+  return Math.max(TETO_REDUCAO_DANO_PCT, reducao) + aumento;
+}
 
 /* Dano final, na ordem fixada pela spec §4.3. A ordem MUDA O NÚMERO — em
    especial, mod_dano_max (Posicionamento) é subtração ABSOLUTA e entra antes
@@ -9068,13 +9123,17 @@ function alvoPermitidoParaMagia(alvoP, magiaKey, magia, nivel) {
     if (b) return { pode: false, motivo: b.motivo };
   }
   const reg = (typeof magiaEfeitoDe === 'function') ? magiaEfeitoDe(magiaKey) : null;
-  if (!reg) return { pode: true, motivo: null };
-
-  if (reg.so_racas) {
+  /* A RAÇA VEM ANTES DO REGISTRO (05/12/2026): a magia por campos sem
+     entrada no registro (Acalmar Fera, Instigar Fera — só em animal) saía
+     daqui liberada para qualquer alvo. racasDaMagia (01-core) responde pelas
+     duas fontes: o so_racas do registro e a lista das magias por campos. */
+  const soRacas = (typeof racasDaMagia === 'function') ? racasDaMagia(magiaKey) : (reg && reg.so_racas) || null;
+  if (soRacas) {
     const raca = alvoP && alvoP.raca;
     if (!raca) return { pode: false, motivo: 'raca' };
-    if (!reg.so_racas.includes(raca)) return { pode: false, motivo: 'raca' };
+    if (!soRacas.includes(raca)) return { pode: false, motivo: 'raca' };
   }
+  if (!reg) return { pode: true, motivo: null };
 
   /* TETO DE ESTÁGIO (Fase 2): Esconjuração diz "Afeta criaturas de até
      estágio N", e o N escala com o nível da magia — 1 → 9 → 17.
@@ -9100,12 +9159,37 @@ function alvoPermitidoParaMagia(alvoP, magiaKey, magia, nivel) {
    22/10/2026): a aba Magia mira pela lista de ataque, que não passa por
    alvoPermitidoParaMagia. Esta função responde para o alvo escolhido: null
    = serve; senão o motivo (alvo_milagre_*). Só olha a regra dos milagres —
-   raça e estágio das magias de apoio não se aplicam ao ataque. */
+   o estágio das magias de apoio não se aplica ao ataque.
+   A RAÇA TAMBÉM (05/12/2026, "Aprovo todas."): Lâmina de Luz e Flecha
+   Divina dizem "só demônios e mortos-vivos" e atingiam qualquer alvo. Depois
+   da regra dos milagres, a raça da magia (racasDaMagia): motivo 'raca'. O
+   painel, o automático e os dois manipuladores do golpe perguntam aqui. */
+function magiaPoupaPelaRaca(alvoP, magiaKey) {
+  const racas = (typeof racasDaMagia === 'function') ? racasDaMagia(magiaKey) : null;
+  if (!racas || !alvoP) return false;
+  return !alvoP.raca || !racas.includes(alvoP.raca);
+}
 function motivoAlvoMagiaOfensiva(alvoP, magiaSel) {
-  const cat = magiaSel && magiaSel.catalogo;
-  if (!alvoP || !cat || cat.classe !== 'Milagre') return null;
-  const r = alvoPermitidoParaMagia(alvoP, null, cat, magiaSel.nivel);
-  return r.pode ? null : r.motivo;
+  if (!alvoP || !magiaSel) return null;
+  const cat = magiaSel.catalogo;
+  if (cat && cat.classe === 'Milagre') {
+    const r = alvoPermitidoParaMagia(alvoP, null, cat, magiaSel.nivel);
+    if (!r.pode) return r.motivo;
+  }
+  return magiaPoupaPelaRaca(alvoP, magiaSel.key) ? 'raca' : null;
+}
+/* A frase do motivo, para a aba Magia: o do milagre segue em
+   motivoMilagreLabel; o da raça diz quem a magia afeta. */
+const RACA_NO_PLURAL = { Animal: ['animais', 'animals'], Infernal: ['demônios', 'demons'], Morto: ['mortos-vivos', 'undead'],
+  Celestial: ['celestiais', 'celestials'], Civilizado: ['civilizados', 'civilized folk'], 'Dragão': ['dragões', 'dragons'],
+  Elemental: ['elementais', 'elementals'], 'Místico': ['místicos', 'mystics'] };
+function motivoAlvoMagiaLabel(motivo, magiaKey, isEn) {
+  if (motivo !== 'raca') return typeof motivoMilagreLabel === 'function' ? motivoMilagreLabel(motivo, !!isEn) : null;
+  const racas = ((typeof racasDaMagia === 'function' && racasDaMagia(magiaKey)) || [])
+    .map((r) => (RACA_NO_PLURAL[r] || [r, r])[isEn ? 1 : 0]);
+  const lista = racas.length > 1
+    ? `${racas.slice(0, -1).join(', ')}${isEn ? ' and ' : ' e '}${racas[racas.length - 1]}` : (racas[0] || '');
+  return isEn ? `This spell only affects ${lista}.` : `Esta magia só afeta ${lista}.`;
 }
 
 /* O efeito INVERTE neste alvo? "Esta magia possui o efeito inverso em
@@ -11646,6 +11730,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       return;
     }
     if (alvoIdx < 0 || atorIdx < 0) return;
+    // O alvo que a magia não pode afetar (milagre, raça — 05/12/2026): regra que só existe no painel não é regra.
+    if (!resolvendoPendente && tipo === 'magia' && magia && motivoAlvoMagiaOfensiva(participantes[alvoIdx], magia)) return;
     /* MAGIA DE 1 RODADA na vez do conjurador (28/09/2026): o dado já rolou;
        o efeito espera o fim da rodada. Cobra, guarda o pedido e passa. */
     if (!resolvendoPendente && tipo === 'magia' && magia && ehEvocacaoDeFimDaRodada(magia)
@@ -11728,7 +11814,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // perdiam EH e AR sem nenhum registro na mesa.
     const nomesAlvosExtras = [];
     const instAlvosExtras = [];   // os efeitos da revelação acham o token por aqui (10/11/2026)
-    alvosExtrasEfetivos(next, next[atorIdx], alvoIdx, alvos_extras).forEach((exIdx) => {
+    // Fora da raça que a magia afeta, o alvo a mais é poupado (05/12/2026).
+    alvosExtrasEfetivos(next, next[atorIdx], alvoIdx, alvos_extras)
+      .filter((i) => !(tipo === 'magia' && magia && magiaPoupaPelaRaca(next[i], magia.key))).forEach((exIdx) => {
       nomesAlvosExtras.push(next[exIdx].nome);
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
@@ -11740,7 +11828,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     });
     // A ÁREA DA MAGIA DIRETA (01/12/2026): quem está ao redor do alvo leva o mesmo golpe — ver alvosNaAreaDoGolpe.
     if (tipo === 'magia' && magia && Number(magia.area) > 0) {
-      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras).forEach((arIdx) => {
+      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras)
+        .filter((i) => !(tipo === 'magia' && magia && magiaPoupaPelaRaca(next[i], magia.key))).forEach((arIdx) => {
         nomesAlvosExtras.push(next[arIdx].nome);
         if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
         const arAntes = next[arIdx];
@@ -13341,7 +13430,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                 </button>
               </div>
               <div className="ms-footer-right">
-                <button className="btn-primary" onClick={() => { fecharTip(); finalizarEncerramento(); }} disabled={salvando}
+                <button className="btn-danger" onClick={() => { fecharTip(); finalizarEncerramento(); }} disabled={salvando}
                   onMouseEnter={(e) => !batalha.treinamento && abrirTip(e, tb.pjsFeridosMantemAs)}
                   onMouseLeave={fecharTip}>
                   {batalha.arena ? (isEn ? 'Leave' : 'Sair') : tb.encerrar}
@@ -13856,7 +13945,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         onClose={() => { setRemoverOpen(false); setRemoverSel([]); }}
         onCancel={() => { setRemoverOpen(false); setRemoverSel([]); }}
         onConfirm={() => { removerCombatentes(removerSel); setRemoverOpen(false); setRemoverSel([]); }}
-        confirmLabel={isEn ? 'Remove' : 'Remover'}
+        confirmLabel={isEn ? 'Remove' : 'Remover'} confirmPerigo
         confirmDisabled={!removerSel.length || salvando}>
         {React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
           className: 'is-coluna remover-combatente-lista', rotuloLista: isEn ? 'Combatants' : 'Combatentes',
@@ -15116,7 +15205,13 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     if (restaurandoSel.current) {
       restaurandoSel.current = false;
     } else {
-      setTecAliados(aliadoDoCard);
+      /* A técnica de vários INIMIGOS (05/12/2026) nasce com o alvo do
+         tabuleiro marcado — é por ele que o "Atacar com técnica" e o
+         automático (que usa um alvo só) chegam aqui. */
+      const regDaVez = tecTesteKey ? tecnicaEfeitoDe(tecTesteKey) : null;
+      const inimigoDoTabuleiro = !!regDaVez && regDaVez.alvo === 'inimigo' && tecnicaDeVariosAlvos(regDaVez)
+        && !!alvoInicialId && alvos.some((q) => q.inst_id === alvoInicialId);
+      setTecAliados(inimigoDoTabuleiro ? [alvoInicialId] : aliadoDoCard);
       /* Volta ao alvo do tabuleiro, não ao primeiro da lista (08/11/2026): o
          "Atacar com técnica" do menu do inimigo abre a aba com ELE de alvo. */
       const kIni = alvoInicialId ? alvos.findIndex((q) => q.inst_id === alvoInicialId) : -1;
@@ -15301,15 +15396,21 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     // não é conferido, e um morto-vivo forte demais ficaria selecionável.
     const permitidos = alvosTodos.filter((q) => alvoPermitidoParaMagia(
       q, apoioSel.key, apoioSel.catalogo, apoioSel.nivel).pode);
+    /* O PRÓPRIO CONJURADOR (05/12/2026): ele entrava sempre na lista, e a
+       magia que só afeta animal (Instigar Fera, Força Mútua) podia ser lançada
+       nele — saía, gastava o karma e não pegava. Fora da raça, não é
+       oferecido. A aura fica: ela sai dele e pega quem está em volta. */
+    const euSirvo = apoioSel.area === 'aura' || !magiaPoupaPelaRaca(ator, apoioSel.key);
+    const eu = euSirvo ? [ator] : [];
     /* Contra inimigo, os do OUTRO lado vêm primeiro (08/11/2026): na ordem dos
        participantes o primeiro podia ser um aliado, e escolher a magia jogava
        o alvo nele — "o alvo está mudando sozinho" (Distração, Anel Coringa). */
     if (apoioSel.alvo === 'inimigo') {
       const outros = permitidos.filter((q) => ladoNaBatalha(q) !== ladoNaBatalha(ator));
       const mesmos = permitidos.filter((q) => ladoNaBatalha(q) === ladoNaBatalha(ator));
-      return [...outros, ...mesmos, ator];
+      return [...outros, ...mesmos, ...eu];
     }
-    return [ator, ...permitidos];
+    return [...eu, ...permitidos];
   }, [apoioSel, alvosTodos, ator, escopo]);
   const alvoApoio = alvosApoio[alvoApoioIdx] || null;
   /* O ALVO SEGUE A PESSOA, NÃO A POSIÇÃO (08/11/2026, usuário: "Ao
@@ -15415,20 +15516,37 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   // reusa o `alvo`/`alvoIdx` da aba Arma (estado compartilhado era o bug:
   // default silencioso, sem separar aliado de inimigo, e sangrava o próprio
   // companheiro em silêncio).
-  const tecMultiAlvo = !!tecRegistro && tecRegistro.alvo === 'aliados';
+  /* VÁRIOS INIMIGOS (05/12/2026, "Aprovo todas."): Rugido Aterrador e Canto
+     (3 alvos na linha) e Intimidar (2) escolhem até N inimigos, na mesma
+     multisseleção dos aliados — a lista é a de alvos do seletor único. */
+  const tecMultiAlvo = tecnicaDeVariosAlvos(tecRegistro);
+  const tecContraInimigo = !!tecRegistro && tecRegistro.alvo === 'inimigo';
   const tecAlvoUnico = tecPrecisaAlvo && !tecMultiAlvo;
   const tecAlvoSel = tecAlvoUnico ? (alvos[tecAlvoIdx] || null) : null;
   const tecAliadosOpcoes = useMemo(
     // O próprio ator NÃO entra na lista (item 11): Voz de Comando pode
     // legitimamente mirar em qualquer um (o texto do banco diz "4 alvos"),
     // mas incluir o ATOR numa lista rotulada "Aliados" é confuso.
-    () => (tecMultiAlvo ? participantes.filter((p) => p.status === 'ativo' && !mesmoParticipante(p, ator)) : []),
-    [tecMultiAlvo, participantes, ator]
+    () => (tecMultiAlvo ? (tecContraInimigo ? alvos : participantes.filter((p) => p.status === 'ativo' && !mesmoParticipante(p, ator))) : []),
+    [tecMultiAlvo, tecContraInimigo, alvos, participantes, ator]
   );
   const tecAlvosEscolhidos = tecMultiAlvo
     ? tecAliadosOpcoes.filter((p) => tecAliados.includes(p.inst_id))
     : (tecAlvoUnico && tecAlvoSel ? [tecAlvoSel] : []);
   const tecMultiCheio = tecMultiAlvo && tecAliados.length >= (tecRegistro.maxAlvos || 1);
+  /* ALCANCE E COBERTURA NA ABA TÉCNICA (05/12/2026): a técnica de alvo
+     pegava qualquer um no tabuleiro. O alcance é o da linha; sem ele, o da
+     arma da técnica (alcanceDaTecnica). Fora dele, ou atrás de um obstáculo,
+     o alvo aparece com a distância (como na aba Arma) e o dado e o confirmar
+     travam, com o aviso de alcance de sempre. No aliado a cobertura não
+     conta, como no apoio. */
+  const tecAlcance = (tab === 'tecnica_teste' && tecPrecisaAlvo) ? alcanceDaTecnica(tecnicaTesteSel, armaDaTecnica, catalogos, tecRegistro.alvo) : null;
+  const tecNoAlcance = (p) => tecAlcance == null
+    || alvoNoAlcance(ator, p, tecAlcance, tecContraInimigo ? undefined : { ignoraCobertura: true });
+  const tecAlvoLonge = tecAlvosEscolhidos.find((p) => !tecNoAlcance(p)) || null;
+  const tecForaDeAlcance = !!tecAlvoLonge;
+  const tecAlvoCoberto = !!(tecAlvoLonge && alvoNoAlcance(ator, tecAlvoLonge, tecAlcance, { ignoraCobertura: true }));
+  const tecSufixoLonge = (p) => (tecNoAlcance(p) ? '' : ` · ${distanciaEntre(ator, p)} m`);
   /* Teto de alvos do golpe (Fase 2, Task 6b). 1 = o de sempre; >1 abre a
      multisseleção. O principal já conta, então sobram teto-1 extras.
 
@@ -15675,6 +15793,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     : (tab === 'tecnica_teste')
       ? (!!tecnicaTesteSel && tecBloqueio.pode
           && (tecPrecisaAlvo ? tecAlvosEscolhidos.length > 0 : true)
+          && !tecForaDeAlcance
           && (tecSemDado ? true : (!semPaParaTecnica && d20 != null && !!res)))
     : (tab === 'resistencia')
       ? (!semPA && d20 != null && !!resResist && resResist !== 'empate')
@@ -15963,7 +16082,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
        ataque extra sobrando, ou com a instantânea da rodada já usada. */
     : tab === 'habilidade' ? !habilidadeSel || semPA
     : tab === 'tecnica_teste' ? (!tecnicaTesteSel || !tecBloqueio.pode
-        || (tecPrecisaAlvo && tecAlvosEscolhidos.length === 0) || (!tecSemDado && semPaParaTecnica))
+        || (tecPrecisaAlvo && tecAlvosEscolhidos.length === 0) || tecForaDeAlcance || (!tecSemDado && semPaParaTecnica))
     : tab === 'resistencia' ? alvoResist == null || semPA
     : tab === 'apoio' ? alvoResist == null || apoioForaDeAlcance || semPaParaApoio
     : true;
@@ -16444,8 +16563,9 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           {motivoMilagre(magia) && (
             <p className="acao-karma-line">{motivoMilagre(magia)}</p>
           )}
-          {motivoAlvoMilagre && typeof motivoMilagreLabel === 'function' && (
-            <p className="acao-karma-line">{motivoMilagreLabel(motivoAlvoMilagre, lang === 'en')}</p>
+          {/* O motivo do alvo: milagre ou raça (05/12/2026). */}
+          {motivoAlvoMilagre && (
+            <p className="acao-karma-line">{motivoAlvoMagiaLabel(motivoAlvoMilagre, magia.key, lang === 'en')}</p>
           )}
           {/* 1 rodada: rola agora, o efeito sai no fim da rodada (28/09/2026). */}
           {magia && magia.evocacao_rodadas === 1 && !resolvendoEvocacao && (
@@ -16578,7 +16698,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
                 value={tecAlvoIdx}
                 disabled={temRolagemPendente}
                 onChange={(v) => { setTecAlvoIdx(parseInt(v, 10)); setD20(null); }}
-                options={alvos.map((p, i) => ({ value: i, label: p.nome }))}
+                options={alvos.map((p, i) => ({ value: i, label: p.nome + tecSufixoLonge(p) }))}
               />
             )}
             {acaoNaLinha}
@@ -16617,7 +16737,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
               {tecMultiAlvo && (
                 <section className="mn-janela-escolha">
                   <h4 className="mn-rotulo">
-                    {interpolate(tb.tecnicaAliadosRotulo, { atual: tecAliados.length, max: tecRegistro.maxAlvos })}
+                    {interpolate(tecContraInimigo ? tb.tecnicaAlvosRotulo : tb.tecnicaAliadosRotulo, { atual: tecAliados.length, max: tecRegistro.maxAlvos })}
                   </h4>
                   <div className="mn-janela-pilulas">
                     {tecAliadosOpcoes.map((p) => {
@@ -16627,11 +16747,12 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
                           className={'mn-janela-pilula acao-aliado' + (marcado ? ' on' : '')}
                           aria-pressed={marcado}
                           // Teto de maxAlvos: quem não está marcado trava quando lota.
-                          disabled={!marcado && tecMultiCheio}
+                          // Fora do alcance também não se escolhe (05/12/2026).
+                          disabled={!marcado && (tecMultiCheio || !tecNoAlcance(p))}
                           onClick={() => setTecAliados((atual) => (
                             marcado ? atual.filter((id) => id !== p.inst_id) : [...atual, p.inst_id]
                           ))}>
-                          {p.nome}
+                          {p.nome + tecSufixoLonge(p)}
                         </button>
                       );
                     })}
@@ -17057,7 +17178,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           dos seletores (14/09/2026) — o resultado da rolagem, os avisos e, nas
           abas sem dado na linha (Magia, Apoio), o dado e o confirmar. */}
       {((!dadoNaLinha && tab !== 'item' && mostraDado) || res || resResist
-        || temRolagemPendente || foraDeAlcance || semFlecha || apoioForaDeAlcance || confirmarNoRodape) && (
+        || temRolagemPendente || foraDeAlcance || tecForaDeAlcance || semFlecha || apoioForaDeAlcance || confirmarNoRodape) && (
       <div className="atacar-footer">
         {/* I5 (revisão final): modo 'total' NÃO rola dado (spec §6); largada de
             magia canalizada e Ritual também não (13/09/2026) — ver mostraDado. */}
@@ -17101,17 +17222,19 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             {isEn ? 'No arrows — the bow needs arrows in the inventory.' : 'Sem flechas — o arco precisa de flechas no inventário.'}
           </span>
         )}
-        {foraDeAlcance && alvoCoberto && (
+        {/* O mesmo aviso para o alvo da técnica (05/12/2026). */}
+        {((foraDeAlcance && alvoCoberto) || (tecForaDeAlcance && tecAlvoCoberto)) && (
           <span className="batalha-fora-alcance">
             {isEn ? 'The target is behind cover — move to get a clear line.' : 'O alvo está atrás de um obstáculo — mova-se para ter a linha livre.'}
           </span>
         )}
-        {foraDeAlcance && !alvoCoberto && (
+        {((foraDeAlcance && !alvoCoberto) || (tecForaDeAlcance && !tecAlvoCoberto)) && (
           <span className="batalha-fora-alcance">
             {interpolate(tb.alvoForaDeAlcance || (isEn
               ? 'Target out of reach ({dist} m - weapon reaches {alc} m)'
               : 'Alvo fora de alcance ({dist} m - a arma alcança {alc} m)'),
-              { dist: distanciaAoAlvo, alc: alcanceAcao })}
+              foraDeAlcance ? { dist: distanciaAoAlvo, alc: alcanceAcao }
+                : { dist: distanciaEntre(ator, tecAlvoLonge), alc: tecAlcance })}
           </span>
         )}
         {confirmarNoRodape && botaoConfirmar}
@@ -17589,6 +17712,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     const alvoIdx = participantes.findIndex((p) => mesmoParticipante(p, alvo));
     const atorIdx = participantes.findIndex((p) => mesmoParticipante(p, meuParticipante));
     if (alvoIdx < 0 || atorIdx < 0) return;
+    // O alvo que a magia não pode afetar (milagre, raça — 05/12/2026) — espelha aplicarAcao.
+    if (tipo === 'magia' && magia && motivoAlvoMagiaOfensiva(participantes[alvoIdx], magia)) return;
     // Magia de 1 rodada: guarda; quem resolve no fim da rodada é o Mestre.
     if (tipo === 'magia' && magia && ehEvocacaoDeFimDaRodada(magia) && !participantes[atorIdx].evocando) {
       guardarPendenteJogador(atorIdx, 'acao', payload, custo_karma);
@@ -17675,7 +17800,9 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // perdiam EH e AR sem nenhum registro na mesa.
     const nomesAlvosExtras = [];
     const instAlvosExtras = [];   // os efeitos da revelação acham o token por aqui (10/11/2026)
-    alvosExtrasEfetivos(next, next[atorIdx], alvoIdx, alvos_extras).forEach((exIdx) => {
+    // Fora da raça que a magia afeta, o alvo a mais é poupado (05/12/2026).
+    alvosExtrasEfetivos(next, next[atorIdx], alvoIdx, alvos_extras)
+      .filter((i) => !(tipo === 'magia' && magia && magiaPoupaPelaRaca(next[i], magia.key))).forEach((exIdx) => {
       nomesAlvosExtras.push(next[exIdx].nome);
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
@@ -17687,7 +17814,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     });
     // A ÁREA DA MAGIA DIRETA (01/12/2026): quem está ao redor do alvo leva o mesmo golpe — ver alvosNaAreaDoGolpe.
     if (tipo === 'magia' && magia && Number(magia.area) > 0) {
-      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras).forEach((arIdx) => {
+      alvosNaAreaDoGolpe(next, atorIdx, alvoIdx, Number(magia.area), instAlvosExtras)
+        .filter((i) => !(tipo === 'magia' && magia && magiaPoupaPelaRaca(next[i], magia.key))).forEach((arIdx) => {
         nomesAlvosExtras.push(next[arIdx].nome);
         if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
         const arAntes = next[arIdx];
@@ -18936,7 +19064,8 @@ Object.assign(window, {
     acordarPelaCura, efeitoNegativo, purificarParticipante, processarCuraPorRodada, extrasDoApoio,
     efeitoDaMagiaNoGolpe,
     nivelComOferenda, consumirOferenda,
-    alvoPermitidoParaMagia, efeitoInverteNoAlvo, tetoDeAlvosMagia, motivoAlvoMagiaOfensiva,
+    alvoPermitidoParaMagia, efeitoInverteNoAlvo, tetoDeAlvosMagia, motivoAlvoMagiaOfensiva, magiaPoupaPelaRaca, motivoAlvoMagiaLabel,
+    alcanceDaTecnica, tecnicaDeVariosAlvos,
     alvosDeArea, alvosDeAura, alvosNoRaio, comAuraAtiva, aplicarAurasAtivas,
     resumoEfeitoMagia, textoEfeitoMagia, efeitosDosCamposDaMagia, regrasDoGolpeDaMagia, magiaPorCampos, fragmentosNoNivel, statusPulaVirada, jaAgiuNaRodada, armaParaTecnica, tecnicaPropriaDoAutomatico, naturezaDaTecnicaPropria, aplicarCurasDaMagia, aplicarCondicoesDaMagia,
     curaNaturalDaMagia, textoCuraNatural,

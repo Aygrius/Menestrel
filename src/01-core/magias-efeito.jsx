@@ -991,7 +991,12 @@ const MAGIA_EFEITO_MAP = {
                         efeitos: [{ tipo: 'dano', unidade: 'dano', ignora_eh: true }] },
   // "Causa 24 de dano elemental de luz" — elemento sai do texto (elementoDoNivel),
   // então Fotoproteção do alvo corta esta e não corta as outras.
+  /* SÓ DEMÔNIOS E MORTOS-VIVOS (05/12/2026, "Aprovo todas."): o texto da
+     Lâmina de Luz e o da Flecha Divina dizem que só ferem demônios e
+     mortos-vivos, e as duas atingiam qualquer alvo. `so_racas` passa a valer
+     também na aba Magia (motivoAlvoMagiaOfensiva, 12-batalha). */
   lamina_de_luz:      { alvo: 'inimigo', alvos: 1, icone: '⚔️',
+                        so_racas: ['Infernal', 'Morto'],
                         efeitos: [{ tipo: 'dano', unidade: 'dano' }] },
   // "25% do dano é convertido em energia heroica para você, podendo
   // ultrapassar seu limite" — o dreno é o único efeito que passa do teto.
@@ -1280,7 +1285,9 @@ const MAGIA_EFEITO_MAP = {
                            efeitos: [{ tipo: 'dano', unidade: 'dano' }] },
   feixes_incandescentes: { alvo: 'inimigo', alvos: 1, icone: '☀️',
                            efeitos: [{ tipo: 'dano', unidade: 'dano' }] },
+  // Só demônios e mortos-vivos (05/12/2026) — ver lamina_de_luz.
   flecha_divina:         { alvo: 'inimigo', alvos: 1, icone: '🏹',
+                           so_racas: ['Infernal', 'Morto'],
                            efeitos: [{ tipo: 'dano', unidade: 'dano' }] },
   fogo_divino:           { alvo: 'inimigo', alvos: 1, icone: '🔥',
                            efeitos: [{ tipo: 'dano', unidade: 'dano' }] },
@@ -1717,6 +1724,25 @@ function magiaEfeitoDe(key) {
   return MAGIA_EFEITO_MAP[key] || null;
 }
 
+/* ── A RAÇA DO ALVO, PARA A MAGIA POR CAMPOS (05/12/2026) ───────────
+   Usuário, sobre a lista de sugestões de magias e técnicas: "Aprovo todas."
+   Acalmar Fera e Instigar Fera só têm ANIMAL como alvo. As duas são magias
+   POR CAMPOS (Forma e condições no banco): o que fazem, em quem miram e por
+   quanto tempo vem da linha, e uma entrada no registro acima passaria a
+   responder por isso no lugar dela (o `alvo` do registro vence o dos campos).
+   Aqui mora só o que os campos não sabem dizer — quem pode ser o alvo.
+   `racasDaMagia` responde pelas duas fontes: o `so_racas` do registro, ou
+   esta lista. Os nomes são os de criaturas.tipo. */
+const MAGIA_SO_RACAS = {
+  acalmar_fera:  ['Animal'],
+  instigar_fera: ['Animal'],
+};
+function racasDaMagia(key) {
+  if (!key || typeof key !== 'string') return null;
+  const reg = MAGIA_EFEITO_MAP[key];
+  return (reg && reg.so_racas) || MAGIA_SO_RACAS[key] || null;
+}
+
 // A sub-raça em que a magia transforma o alvo, ou null. Hoje só a
 // Licantropia Lupina (→ Lobisomem); consumida por subracaEfetiva.
 function subracaDaMagia(key) {
@@ -1752,7 +1778,7 @@ Object.assign(window, {
   magiaCausaDanoNoNivel, karmaTotalDaEvocacao,
   pedidoDeMagiaPendente, metaDeEvocacao, pedidosDeMagiaAbertos,
   duracaoEmDiasDeJogo, magiaAtivaDaEvocacao, magiasAtivasVigentes,
-  MAGIA_EFEITO_MAP, magiaEfeitoDe, subracaDaMagia, tetoEstagioNoNivel,
+  MAGIA_EFEITO_MAP, magiaEfeitoDe, subracaDaMagia, tetoEstagioNoNivel, MAGIA_SO_RACAS, racasDaMagia,
   DIFICULDADE_ORDEM, habilidadesDaDificuldade, passosDeDificuldade, deslocarDificuldade,
   efeitosDeDificuldade, magiaConsumidaNoTeste, passosDasMagiasAtivas, consumirMagiasDoTeste,
   aplicarMagiaNoEstado,

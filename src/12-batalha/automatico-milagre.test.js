@@ -45,9 +45,16 @@ describe('o automático contra quem não recebe milagre', () => {
     expect(M.decidirJogadaAutomatica(depois, [vampiro, depois, yuldrous], CAT, [], []))
       .toMatchObject({ tipo: 'acao', aba: 'arma', armaNome: 'Toque', alvoId: 'cri:119' });
   });
+  /* A Flecha Divina só fere demônios e mortos-vivos (05/12/2026): o alvo
+     que a recebe passou de um goblin para um diabrete (tipo Infernal). */
   it('contra quem recebe milagre, a Flecha Divina continua valendo', () => {
-    const goblin = { ...vampiro, nome: 'Goblin', subtipo: 'Goblin', raca: 'Humanoide' };
-    expect(M.decidirJogadaAutomatica(enviado, [goblin, enviado, yuldrous], CAT, [], []))
+    const diabrete = { ...vampiro, nome: 'Diabrete', subtipo: 'Diabrete', raca: 'Infernal' };
+    expect(M.decidirJogadaAutomatica(enviado, [diabrete, enviado, yuldrous], CAT, [], []))
       .toMatchObject({ aba: 'magia', magiaKey: 'flecha_divina' });
+  });
+  it('contra o vivo que não é demônio, o Enviado não escolhe a Flecha Divina', () => {
+    const goblin = { ...vampiro, nome: 'Goblin', subtipo: 'Goblin', raca: 'Civilizado' };
+    const j = M.decidirJogadaAutomatica(enviado, [goblin, enviado, yuldrous], CAT, [], []);
+    expect(j.aba).not.toBe('magia');
   });
 });

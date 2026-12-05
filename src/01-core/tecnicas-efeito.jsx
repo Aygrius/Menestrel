@@ -21,7 +21,8 @@
      rodadas     duração CONTANDO a rodada da ativação.
      efeitos[]   { tipo, sinal }  no modo total
                  { tipo, valor }  no modo teste
-     maxAlvos?   teto de alvos quando alvo === 'aliados'.
+     maxAlvos?   teto de alvos quando alvo === 'aliados' — e, desde
+                 05/12/2026, quando alvo === 'inimigo' (Intimidar: 2).
      parcial?    metade do efeito que a Fase 1 não automatiza (só aviso na UI).
 
    A restrição por arma/armadura NÃO mora aqui: vem das colunas
@@ -216,8 +217,9 @@ const TECNICA_EFEITO_MAP = {
   inibir_ataque:      { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '🚫',
                       dificuldade: 'medio',
                       efeitos: [{ tipo: 'sem_atacar', valor: true }] },
+  // "2 alvos" no texto (05/12/2026): a aba Técnica deixa escolher os dois.
   intimidar:          { modo: 'teste', alvo: 'inimigo', rodadas: 1, icone: '👹',
-                      dificuldade: 'dificil',
+                      dificuldade: 'dificil', maxAlvos: 2,
                       efeitos: [{ tipo: 'sem_atacar', valor: true }] },
   leitura_de_batalha: { modo: 'teste', alvo: 'inimigo', rodadas: 2, icone: '📖',
                       dificuldade: 'facil',
@@ -351,9 +353,11 @@ const TECNICA_EFEITO_MAP = {
                       efeitos: [{ tipo: 'mod_ataque', sinal: 1 },
                                 { tipo: 'ao_acertar_ef', valor: true, rodadas: 5, prefixo: 'veneno',
                                   aplica: { tipo: 'dano_por_rodada', valor: 1 } }] },
+  /* CORTE DE EQUILÍBRIO (05/12/2026, "Aprovo todas."): o Bote Selvagem
+     deixava o alvo 5 rodadas sem ação nenhuma — a luta acabava ali. 2. */
   bote_selvagem:      { modo: 'total', alvo: 'self', rodadas: 1, icone: '🐅',
                       efeitos: [{ tipo: 'mod_ataque', sinal: 1 },
-                                { tipo: 'ao_acertar_ef', valor: true, rodadas: 5, prefixo: 'bote_selvagem',
+                                { tipo: 'ao_acertar_ef', valor: true, rodadas: 2, prefixo: 'bote_selvagem',
                                   aplica: { tipo: 'sem_acoes', valor: true } }] },
   /* O texto no banco diz "Um teste de Carga SELVAGEM (Médio)…" — o nome da
      irmã. A dificuldade e as rodadas batem; só o nome está trocado. */
@@ -364,8 +368,10 @@ const TECNICA_EFEITO_MAP = {
                       efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] },
   /* "impede o alvo de agir e causa 2 de dano na energia física por 5
      rodadas" — sem_acoes (a bandeira de Medo e Sono) e o dano_por_rodada do
-     Sangramento, no mesmo status. */
-  hipnose:            { modo: 'teste', alvo: 'inimigo', rodadas: 5, icone: '🌀',
+     Sangramento, no mesmo status.
+     CORTE DE EQUILÍBRIO (05/12/2026, "Aprovo todas."): 5 rodadas sem agir
+     era a luta inteira. Passa a 2 rodadas (e, no banco, a uso Único). */
+  hipnose:            { modo: 'teste', alvo: 'inimigo', rodadas: 2, icone: '🌀',
                       dificuldade: 'dificil',
                       efeitos: [{ tipo: 'sem_acoes', valor: true },
                                 { tipo: 'dano_por_rodada', valor: 2 }] },

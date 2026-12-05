@@ -634,6 +634,9 @@ function ModalShell({
   onConfirm,
   confirmLabel,
   confirmDisabled = false,
+  /* A confirmação que APAGA (05/12/2026, padrão de botões): vermelho, não o
+     ouro de "Salvar". Sete janelas de exclusão confirmavam em ouro. */
+  confirmPerigo = false,
   size = 'md',
   headerExtra = null,
   footerCenter = null,
@@ -747,7 +750,7 @@ function ModalShell({
             <div className="ms-footer-right">
               {footerBeforeConfirm}
               {onConfirm && (
-                <button type="button" className="btn-primary btn-md" onClick={onConfirm} disabled={confirmDisabled}>
+                <button type="button" className={(confirmPerigo ? 'btn-danger' : 'btn-primary') + ' btn-md'} onClick={onConfirm} disabled={confirmDisabled}>
                   {finalConfirmLabel}
                 </button>
               )}

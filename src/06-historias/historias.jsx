@@ -956,7 +956,7 @@ function ConfirmarExclusaoHistoriaModal({ historia, t, lang, error, onCancel, on
       onClose={onCancel}
       onCancel={onCancel}
       onConfirm={onConfirm}
-      confirmLabel={th.excluirModal.confirmar}
+      confirmLabel={th.excluirModal.confirmar} confirmPerigo
     >
       <p className="subhead">
         {interpolate(th.excluirModal.aviso, { titulo: historia.titulo })}
@@ -1570,7 +1570,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
               onClose={() => setConfirmRemoverComercio(null)}
               onCancel={() => setConfirmRemoverComercio(null)}
               onConfirm={() => removerComercio(confirmRemoverComercio)}
-              confirmLabel={en ? 'Delete' : 'Excluir'}>
+              confirmLabel={en ? 'Delete' : 'Excluir'} confirmPerigo>
               <p className="subhead">
                 {en
                   ? `"${c?.nome}" and all its items will be permanently removed.`

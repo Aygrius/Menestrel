@@ -7,10 +7,10 @@
 
      Ataques Múltiplos    teste Difícil → ataca 3 vezes (ataque_extra 2)
      Bote Venenoso        total no ataque; SE ACERTAR a EF, envenena 1 × 5
-     Bote Selvagem        total no ataque; SE ACERTAR a EF, sem ações × 5
+     Bote Selvagem        total no ataque; SE ACERTAR a EF, sem ações × 2 (corte de 05/12/2026; era 5)
      Carga de Quadrúpede  teste Fácil → ignora a EH do alvo por 2 rodadas
      Carga Selvagem       total na coluna de ataque por 4 rodadas
-     Hipnose              teste Difícil (05/12/2026, o texto de 01/12) → sem ações e 2 de dano na EF × 5
+     Hipnose              teste Difícil (05/12/2026, o texto de 01/12) → sem ações e 2 de dano na EF × 2 (corte de 05/12/2026; era 5)
      Prender              teste Fácil → sem ações × 3
 
    Os dois Botes pedem uma peça que o motor não tinha: um efeito que fica no
@@ -40,13 +40,13 @@ const NO_BANCO = [
   { key: 'bote', nome: 'Bote Venenoso',
     efeito: 'Seu total de Bote Venenoso é adicionado à sua coluna de ataque por 1 rodada, se acertar a energia física do alvo, ele será envenenado e sofrerá 1 de dano na energia física por 5 rodadas.' },
   { key: 'bote_selvagem', nome: 'Bote Selvagem',
-    efeito: 'Seu total de Bote Selvagem é adicionado à sua coluna de ataque por 1 rodada, se acertar a energia física do alvo, ele ficará sem ações por 5 rodadas.' },
+    efeito: 'Seu total de Bote Selvagem é adicionado à sua coluna de ataque por 1 rodada, se acertar a energia física do alvo, ele ficará sem ações por 2 rodadas.' },
   { key: 'carga_de_quadrupede', nome: 'Carga de Quadrúpede',
     efeito: 'Um teste de Carga Selvagem (Fácil) ignora a energia heroica do alvo por 2 rodadas.' },
   { key: 'carga_selvagem', nome: 'Carga Selvagem',
     efeito: 'Seu total de Carga Selvagem é adicionado à sua coluna de ataque por 4 rodadas.' },
   { key: 'hipnose', nome: 'Hipnose',
-    efeito: 'Um teste de Hipnose (Difícil) impede o alvo de agir e causa 2 de dano na energia física por 5 rodadas.' },
+    efeito: 'Um teste de Hipnose (Difícil) impede o alvo de agir e causa 2 de dano na energia física por 2 rodadas.' },
   { key: 'prender', nome: 'Prender',
     efeito: 'Um teste de Prender (Fácil) impede o alvo de realizar ações por 3 rodadas.' },
 ];
@@ -73,7 +73,8 @@ describe('as 7 estão no registro, e a verificação concorda com o texto', () =
       efeitos: [{ tipo: 'ignora_eh', valor: true }] });
     expect(MAP.carga_selvagem).toMatchObject({ modo: 'total', alvo: 'self', rodadas: 4,
       efeitos: [{ tipo: 'mod_ataque', sinal: 1 }] });
-    expect(MAP.hipnose).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 5, dificuldade: 'dificil' });
+    // Corte de equilíbrio de 05/12/2026 ("Aprovo todas."): 2 rodadas; eram 5.
+    expect(MAP.hipnose).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 2, dificuldade: 'dificil' });
     expect(MAP.hipnose.efeitos.map((e) => e.tipo).sort()).toEqual(['dano_por_rodada', 'sem_acoes']);
     expect(MAP.hipnose.efeitos.find((e) => e.tipo === 'dano_por_rodada').valor).toBe(2);
     expect(MAP.prender).toMatchObject({ modo: 'teste', alvo: 'inimigo', rodadas: 3, dificuldade: 'facil',
@@ -137,11 +138,12 @@ describe('os Botes — o efeito dispara SE o golpe chegar à energia física', (
     expect(M.processarDanoPorRodada(arr[1]).total).toBe(1);
   });
 
-  it('Bote Selvagem: golpe que chega à EF deixa o alvo sem ações por 5 rodadas', () => {
+  // Corte de equilíbrio de 05/12/2026 ("Aprovo todas."): 2 rodadas; eram 5.
+  it('Bote Selvagem: golpe que chega à EF deixa o alvo sem ações por 2 rodadas', () => {
     let arr = [comBote(NO_BANCO[2]), lutador()];
     arr = M.aplicarGolpeEmAlvo(arr, 0, 1, 8, false);
     expect(M.statusTemEfeito(arr[1], 'sem_acoes')).toBe(true);
-    expect(arr[1].status_temp.find((s) => s.efeito.tipo === 'sem_acoes').rodadas_rest).toBe(5);
+    expect(arr[1].status_temp.find((s) => s.efeito.tipo === 'sem_acoes').rodadas_rest).toBe(2);
   });
 
   it('golpe que a energia heroica segura inteiro NÃO envenena', () => {

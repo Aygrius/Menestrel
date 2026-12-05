@@ -249,7 +249,7 @@ function ForumConfirmar({ en, titulo, texto, onConfirmar, onClose }) {
   if (!Janela) return null;
   return (
     <Janela title={titulo} lang={en ? 'en' : 'pt'} size="sm" onClose={onClose} onCancel={onClose}
-      confirmLabel={en ? 'Delete' : 'Apagar'} confirmDisabled={gravando}
+      confirmLabel={en ? 'Delete' : 'Excluir'} confirmPerigo confirmDisabled={gravando}
       onConfirm={async () => {
         setGravando(true);
         const r = await onConfirmar();

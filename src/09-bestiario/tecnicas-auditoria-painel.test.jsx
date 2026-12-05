@@ -94,6 +94,32 @@ describe('acende quando o texto foi editado e o motor não', () => {
   });
 });
 
+/* A COLUNA, NÃO O TEXTO (05/12/2026): auditarTecnicas passou a conferir as
+   colunas `rodadas` e `dificuldade` da linha (fonte: 'coluna'), e o painel
+   escrevia "o texto diz…" para elas também — mandava procurar no lugar errado. */
+describe('a divergência de COLUNA diz que é a coluna', () => {
+  const PROVOCAR_COLUNA = { key: 'provocar', nome: 'Provocar', rodadas: 5, dificuldade: 'Difícil',
+    efeito: 'Um teste de Provocar (Médio) atrai a atenção do alvo por 3 rodadas.' };
+  it('pt: "a coluna da linha diz…"', () => {
+    montar([PROVOCAR_COLUNA]);
+    fireEvent.click(cabecalho());
+    expect(screen.getByText(/a coluna da linha diz rodadas 5, o motor usa 3; a coluna da linha diz dificuldade dificil, o motor usa medio/)).toBeTruthy();
+    expect(screen.queryByText(/o texto diz/)).toBeNull();
+  });
+  it('en: "the row\'s column says…"', () => {
+    montar([PROVOCAR_COLUNA], { lang: 'en' });
+    fireEvent.click(cabecalho());
+    expect(screen.getByText(/the row's column says rodadas 5, engine uses 3/)).toBeTruthy();
+    expect(screen.queryByText(/text says/)).toBeNull();
+  });
+  it('a do texto segue dizendo "o texto diz"', () => {
+    montar([MIRA_DIVERGENTE]);
+    fireEvent.click(cabecalho());
+    expect(screen.getByText(/o texto diz rodadas 5, o motor usa 1/)).toBeTruthy();
+    expect(screen.queryByText(/a coluna da linha diz/)).toBeNull();
+  });
+});
+
 describe('as que estão fora do motor vêm com o MOTIVO', () => {
   /* Em 12/09/2026 o usuário reclassificou Provocar e Conduzir Oponente: as
      duas são sobre o que o ADVERSÁRIO faz, e quem conduz o adversário é o

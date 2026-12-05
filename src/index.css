@@ -23628,3 +23628,71 @@ html, body,
   letter-spacing: .06em !important; line-height: 1 !important; text-transform: none !important;
   color: var(--tinta-2) !important; margin: 0 0 10px !important;
 }
+
+/* ══ O PADRÃO DE BOTÕES — FASE 1 (05/12/2026) ═════════════════════════════════
+   Usuário, sobre a proposta de padronização (navegação, janelas, botões e
+   modernização): "Pode aplicar as sugestões."
+
+   O levantamento do dia mediu 60 desenhos de botão em 12 alturas, seis
+   primárias, sete destrutivas (cinco confirmações de exclusão em OURO) e os
+   tamanhos "médio" e "pequeno" com os mesmos 34px. Esta fase acerta o que é
+   pele, sem mudar onde nada está:
+
+   · TRÊS TAMANHOS, e o "médio" passa a existir: pequeno 34px (o do trilho,
+     que já era o padrão desde 16/11 — "padronize os botões"), médio 40px
+     (.btn-md e o rodapé das janelas) e grande 48px (.btn-lg). A proposta
+     dizia 32 para o pequeno; ficou 34 para casar com os trilhos (.mc-acao),
+     que são 34 em toda página.
+   · NO TOQUE, NADA MENOR QUE 40px: tablet apoiado na mesa é o uso declarado
+     (PRODUCT.md), e 34px é alvo pequeno para o dedo.
+   · UMA PRIMÁRIA: ouro chapado em todo lugar (era a decisão de dezembro para
+     o .btn-primary; a ação principal da barra do item, o filtro e a página
+     ativos ainda estavam em degradê) e que RESPONDE ao cursor.
+   · O PERIGO TEM COR: vermelho com texto e contorno legíveis, cheio na
+     passagem. A confirmação de exclusão das janelas usa esta pele
+     (ModalShell, prop confirmPerigo) em vez do ouro de "Salvar".
+   Os botões de estado da ficha (Batalha em brasa, Evoluir em verde) ficam
+   como estão: foram pedidos assim. */
+#root .menestrel-ui { --btn-p: 34px; --btn-m: 40px; --btn-g: 48px; }
+
+/* Os tamanhos, fora dos rodapés (que já têm a sua regra). */
+#root .menestrel-ui :is(.btn-ghost, .btn-primary, .btn-danger).btn-md:not(.btn-icon):not(:is(.ms-footer, .wiz-actions, .det-act-row, .det-act-confirm-btns) *) {
+  height: var(--btn-m); padding: 0 18px 0 16px;
+}
+#root .menestrel-ui :is(.btn-ghost, .btn-primary, .btn-danger).btn-lg:not(.btn-icon) {
+  height: var(--btn-g); padding: 0 24px 0 20px; font-size: var(--fs-md); font-weight: 700; gap: 8px;
+}
+#root .menestrel-ui .btn-icon.btn-lg { width: var(--btn-g); height: var(--btn-g); min-width: var(--btn-g); }
+
+/* No toque, o alvo mínimo é o médio. */
+@media (pointer: coarse) {
+  #root .menestrel-ui :is(.btn-ghost, .btn-primary, .btn-danger, .mc-acao, .mn-acao, .mn-janela-pilula, .best-chip, .best-page-btn, .cdj-bar, .select-pill-btn, .estoque-sim-nao-op) { min-height: var(--btn-m); }
+  #root .menestrel-ui :is(.btn-icon, .ms-close, .fp-step-btn, .best-botao-novo) { min-width: var(--btn-m); min-height: var(--btn-m); }
+}
+
+/* A primária responde ao cursor: clareia (antes só um brilho de 6%, que não se via). */
+#root .menestrel-ui .btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--vivo) 76%, #fff) !important; filter: none;
+}
+/* Uma primária só: a ação principal da barra, o filtro e a página ativos em ouro chapado. */
+#root .menestrel-ui .mn-acao--principal,
+#root .menestrel-ui .best-chip.is-active,
+#root .menestrel-ui .best-page-btn.is-active { background: var(--vivo); color: var(--sobre-vivo); }
+#root .menestrel-ui .mn-acao--principal:hover:not(:disabled),
+#root .menestrel-ui .best-chip.is-active:hover,
+#root .menestrel-ui .best-page-btn.is-active:hover { background: color-mix(in srgb, var(--vivo) 76%, #fff); filter: none; }
+#root .menestrel-ui [data-lamina] .best-page-btn.is-active { background: transparent; }
+
+/* O perigo. --sangue* moram aqui para as três paletas lerem o mesmo vermelho. */
+#root .menestrel-ui { --sangue: #F0A6A0; --sangue-fundo: rgba(176, 58, 48, 0.22); --sangue-aro: rgba(176, 58, 48, 0.5); --sangue-cheio: #B03A30; }
+#root .menestrel-ui .btn-danger,
+#root .menestrel-ui .btn-icon.btn-danger {
+  color: var(--sangue); background: var(--sangue-fundo); border: 1px solid var(--sangue-aro);
+}
+#root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger) > :is(i, .ti) { color: currentColor; }
+#root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger):hover:not(:disabled),
+#root .menestrel-ui :is(.btn-danger, .mp-acao.perigo):not([data-lamina] *):hover:not(:disabled) {
+  color: #FFF1EE; background: var(--sangue-cheio); border-color: var(--sangue-cheio); box-shadow: none;
+}
+#root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger):hover:not(:disabled) > :is(i, .ti) { color: currentColor; }
+#root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger):disabled { opacity: 1; color: var(--tinta-3); background: rgba(var(--bronze-rgb), 0.10); border-color: transparent; }

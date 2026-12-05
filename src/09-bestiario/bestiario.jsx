@@ -2807,9 +2807,13 @@ function TecnicasAuditoriaPainel({ tecnicas, lang, onRecarregar }) {
               <ul className="best-aud-lista">
                 {r.divergente.map((x) => (
                   <li key={x.key}><strong>{x.nome}</strong>
+                    {/* fonte 'coluna' (05/12/2026): quem diverge é a coluna da linha, não a prosa. */}
                     <span className="best-aud-det"> — {x.avisos.map((a) => (
-                      en ? `text says ${a.campo} ${a.texto}, engine uses ${a.motor}`
-                         : `o texto diz ${a.campo} ${a.texto}, o motor usa ${a.motor}`
+                      a.fonte === 'coluna'
+                        ? (en ? `the row's column says ${a.campo} ${a.texto}, engine uses ${a.motor}`
+                              : `a coluna da linha diz ${a.campo} ${a.texto}, o motor usa ${a.motor}`)
+                        : (en ? `text says ${a.campo} ${a.texto}, engine uses ${a.motor}`
+                              : `o texto diz ${a.campo} ${a.texto}, o motor usa ${a.motor}`)
                     )).join('; ')}</span>
                   </li>
                 ))}
