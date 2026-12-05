@@ -2747,8 +2747,17 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
 
   // Definir a data atual da aventura (mestre) a partir do dia focado no calendário
   const [definindoData, setDefinindoData] = useState(false);
-  const definirComoDataAtual = async () => {
+  /* PULAR A DATA PERGUNTA ANTES (05/12/2026): um clique no dia errado cobrava
+     centenas de horas de fome, sede e sono, comia a comida da mochila e
+     concluía a fila de treino — sem volta. Acima de 24 horas a janela diz
+     quantas são e espera o "Avançar". */
+  const [confirmarSalto, setConfirmarSalto] = useState(null);   // as horas, ou null
+  const definirComoDataAtual = async (confirmado) => {
     if (!onDefinirDataAtual || diaFoco == null) return;
+    const horas = typeof window.horasDoSaltoDeData === 'function'
+      ? window.horasDoSaltoDeData(dataAtual, { dia: diaFoco, mes: mesFoco, ano: anoFoco }, dataAtual ? horaDoJogo(dataAtual) : null) : 0;
+    if (confirmado !== true && horas > 24) { setConfirmarSalto(horas); return; }
+    setConfirmarSalto(null);
     setDefinindoData(true);
     try { await onDefinirDataAtual({ dia: diaFoco, mes: mesFoco, ano: anoFoco }); } catch (_) {}
     setDefinindoData(false);
@@ -2946,6 +2955,22 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
                   <span>{definindoData ? (en ? 'Setting…' : 'Definindo…') : (en ? 'Set as current date' : 'Definir como data atual')}</span>
                 </button>
               )
+            )}
+
+            {confirmarSalto != null && (
+              <ModalShell lang={lang} size="sm"
+                title={en ? 'Advance the date' : 'Avançar a data'}
+                onClose={() => setConfirmarSalto(null)}
+                onCancel={() => setConfirmarSalto(null)}
+                onConfirm={() => definirComoDataAtual(true)}
+                confirmLabel={en ? 'Advance' : 'Avançar'}
+                confirmDisabled={definindoData}>
+                <p className="acao-efeito-texto">
+                  {en
+                    ? <>That is <strong>{confirmarSalto} hours</strong> ({Math.round(confirmarSalto / 24)} days). Hunger, thirst, sleep, training and crafting are charged to every character at the table at once, and it cannot be undone.</>
+                    : <>São <strong>{confirmarSalto} horas</strong> ({Math.round(confirmarSalto / 24)} dias). Fome, sede, sono, treino e fabricação de todos os personagens da mesa são cobrados de uma vez, e não há como desfazer.</>}
+                </p>
+              </ModalShell>
             )}
 
             {/* Aniversário */}
@@ -3379,6 +3404,14 @@ async function catalogoDosAnimais() {
 /* `soNoRodape` (02/11/2026): na ficha a faixa só existe dentro do trilho de
    baixo (#pg-rodape-slot); sem o espaço — a lista de personagens do Mestre,
    o instante antes de a ficha montar —, não aparece no alto da tela. */
+// Quem o relógio não conseguiu cobrar — vai para a mesa, não só para o console.
+function textoHorasNaoCobradas(nomes, en) {
+  const lista = (nomes || []).join(', ');
+  return en
+    ? `The clock could not charge the hours of ${lista}. Adjust the conditions on the sheet.`
+    : `O relógio não conseguiu cobrar as horas de ${lista}. Ajuste as condições na ficha.`;
+}
+
 function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistorias, mesaAtivaId, setMesaAtivaId, profile, onNovaHistoria, esconderSeletorEBotaoNovo, sidebarLargura = 208, onNovoPersonagem, esconderBotaoPersonagem, dataNascPjAtivo = null, onDataAtual = null, soNoRodape = false }) {
   /* A ALTURA REAL DA PÍLULA (revisão, 22/10/2026): no celular e no tablet ela
      quebra em linhas — e "Novo personagem" pode abrir mais uma. Um número fixo
@@ -3702,18 +3735,22 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
     if (r && !r.ok) console.error('[desgaste] tique nos animais do PJ', pjId, r.error);
   };
 
+  /* Devolve { nadaCobrado } quando não conseguiu LER (nada foi cobrado de
+     ninguém — a âncora pode voltar) ou { falhas: [nomes] } com quem ficou sem
+     gravar (05/12/2026). */
   const aplicarDesgasteNosPJs = async (horas, horaInicial, tempo, instanteNovo) => {
-    if (horas <= 0) return;
+    if (horas <= 0) return { falhas: [] };
     const { data: hist, error } = await supabaseClient
       .from('historias').select('protagonista_ids').eq('id', historiaId).maybeSingle();
-    if (error || !hist) { console.error('[desgaste] não consegui ler os protagonistas:', error); return; }
+    if (error || !hist) { console.error('[desgaste] não consegui ler os protagonistas:', error); return { nadaCobrado: true }; }
     const ids = Array.isArray(hist.protagonista_ids) ? hist.protagonista_ids : [];
-    if (ids.length === 0) return;
+    if (ids.length === 0) return { falhas: [] };
+    const falhas = [];
     // A linha INTEIRA: a atividade (dormir, meditar…) recupera energia até o
     // máximo da ficha e soma atributo, e os dois saem de calcularFicha.
     const { data: pjs, error: erroPjs } = await supabaseClient
       .from('personagens').select('*').in('id', ids);
-    if (erroPjs || !pjs) { console.error('[desgaste] não consegui ler os PJs:', erroPjs); return; }
+    if (erroPjs || !pjs) { console.error('[desgaste] não consegui ler os PJs:', erroPjs); return { nadaCobrado: true }; }
     const semKarma = window.SEM_KARMA || new Set();   // vazio desde 23/10/2026: todos podem ter Karma
     /* A CARGA ACELERA FOME, SEDE E SONO (07/11/2026): o catálogo só dos itens
        que eles carregam, para a faixa de cada um (faixaDeCarga). */
@@ -3800,8 +3837,16 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
             [pj.nome, pj.sobrenome].filter(Boolean).join(' '))
         : [];
       return Promise.all([
-        supabaseClient.from('personagens').update({ estado_atual: novo }).eq('id', pj.id)
-          .then(({ error: e }) => { if (e) console.error('[desgaste] PJ', pj.id, e); }),
+        /* SÓ O QUE A HORA MUDOU (05/12/2026), sobre a linha de AGORA: entre a
+           leitura lá em cima e esta gravação há várias idas ao banco, e gravar
+           o estado inteiro apagava o que o jogador salvou nesse meio (poção,
+           atividade, status, magia ativa). */
+        gravarEstadoAtual(pj.id, patchDeEstadoComRemocoes(pj.estado_atual || {}, novo))
+          .then(({ error: e }) => {
+            if (!e) return;
+            console.error('[desgaste] PJ', pj.id, e);
+            falhas.push([pj.nome, pj.sobrenome].filter(Boolean).join(' ') || ('#' + pj.id));
+          }),
         ...avisos.map((a) => Promise.resolve(supabaseClient.rpc('registrar_evento_mesa', {
           p_historia_id: historiaId, p_tipo: 'aviso', p_texto: a.texto,
           p_meta: { pj_id: pj.id, condicao: a.condicao },
@@ -3814,6 +3859,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
           .then(() => fabrica && avancarBancadaDoPj(pj.id, horas)),
       ]);
     }));
+    return { falhas };
   };
 
   /* Chuva coletada. A entrada da água é somada à que existir — e nasce com
@@ -3856,20 +3902,45 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
       const est = pj.estado_atual || {};
       const novo = { ...est, condicoes: tiqueDeClima(est.condicoes, trilhaChave, degrauId) };
       return Promise.all([
-        supabaseClient.from('personagens').update({ estado_atual: novo }).eq('id', pj.id)
+        gravarEstadoAtual(pj.id, patchDeEstadoComRemocoes(est, novo))
           .then(({ error: e }) => { if (e) console.error('[desgaste] tique PJ', pj.id, e); }),
         tiqueNosAnimaisDoPj(pj.id, trilhaChave, degrauId),
       ]);
     }));
   };
 
-  const cobrarHoras = async (ancora, instanteNovo, tempo) => {
+  /* NADA FOI COBRADO: A ÂNCORA VOLTA (05/12/2026). A âncora é gravada junto
+     com o relógio, antes da cobrança; se a cobrança nem conseguiu ler os
+     personagens (rede fora), ela volta para onde estava e as horas ficam
+     DEVENDO de verdade — entram no próximo movimento do relógio. */
+  const devolverAncora = async (ancora) => {
+    const { data: h, error } = await supabaseClient
+      .from('historias').select('data_jogo_atual').eq('id', historiaId).maybeSingle();
+    if (error || !h || !h.data_jogo_atual) { console.error('[desgaste] não consegui devolver a âncora:', error); return; }
+    const { error: erroUp } = await supabaseClient.from('historias')
+      .update({ data_jogo_atual: { ...h.data_jogo_atual, decaimento_em: ancora } }).eq('id', historiaId);
+    if (erroUp) { console.error('[desgaste] não consegui devolver a âncora:', erroUp); return; }
+    setDataAtual((d) => (d ? { ...d, decaimento_em: ancora } : d));
+  };
+  const cobrarAgora = async (ancora, instanteNovo, tempo) => {
     const horas = horasEntre(ancora, instanteNovo);
     if (horas <= 0) return;
-    await Promise.all([
-      aplicarDesgasteNosPJs(horas, horaDoJogo(ancora), tempo, instanteNovo),
-      aplicarChuvaNaLoja(horas, tempo),
-    ]);
+    const r = await aplicarDesgasteNosPJs(horas, horaDoJogo(ancora), tempo, instanteNovo);
+    if (r && r.nadaCobrado) await devolverAncora(ancora);
+    if (r && r.nadaCobrado) return;   // a chuva dessas horas entra junto, na próxima
+    await aplicarChuvaNaLoja(horas, tempo);
+    if (r && r.falhas && r.falhas.length) {
+      registrarEventoMesa(textoHorasNaoCobradas(r.falhas, lang === "en"), { horas_nao_cobradas: r.falhas });
+    }
+  };
+  /* UMA COBRANÇA DE CADA VEZ (05/12/2026): avançar a hora duas vezes seguidas
+     rodava duas cobranças em paralelo, as duas sobre a mesma leitura dos
+     personagens — uma hora de fome sumia e a refeição podia sair em dobro. */
+  const filaDaCobranca = useRef(Promise.resolve());
+  const cobrarHoras = (ancora, instanteNovo, tempo) => {
+    const p = filaDaCobranca.current.then(() => cobrarAgora(ancora, instanteNovo, tempo));
+    filaDaCobranca.current = p.catch((e) => { console.error('[desgaste] a cobrança falhou:', e); });
+    return filaDaCobranca.current;
   };
 
   const salvar = async (sobrepor) => {

@@ -18,7 +18,9 @@ describe('laço do relógio', () => {
     expect(fonte).toMatch(/const treina = tipoAtividade && !morto && Array\.isArray\(pj\.treinos\) && pj\.treinos\.length > 0;/);
   });
   it('o update do estado NÃO regrava treinos, tecnicas nem magias', () => {
-    expect(fonte).toMatch(/update\(\{ estado_atual: novo \}\)\.eq\('id', pj\.id\)/);
+    // 05/12/2026: a gravação virou patch sobre a linha de agora (gravarEstadoAtual),
+    // que só escreve estado_atual — a intenção deste teste é a mesma.
+    expect(fonte).toMatch(/gravarEstadoAtual\(pj\.id, patchDeEstadoComRemocoes\(pj\.estado_atual \|\| \{\}, novo\)\)/);
     expect(fonte).not.toMatch(/aplicarTreinoNoPj\(pj/);
   });
 });

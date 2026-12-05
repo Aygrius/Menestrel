@@ -266,6 +266,16 @@ function horasEntre(de, para) {
   return Math.max(0, b - a);
 }
 
+/* Quantas horas o calendário vai cobrar se o Mestre escolher este dia
+   (05/12/2026): da ÂNCORA (até onde já foi cobrado) ao dia escolhido, na hora
+   em que a mesa está. É o número que a confirmação mostra antes do salto. */
+function horasDoSaltoDeData(dataAtual, alvo, horaAtual) {
+  if (!dataAtual || !alvo || dataAtual.dia == null || dataAtual.mes == null || dataAtual.ano == null) return 0;
+  const hora = horaAtual != null ? horaAtual : (Number(dataAtual.hora) || 0);
+  const ancora = dataAtual.decaimento_em || { ano: dataAtual.ano, mes: dataAtual.mes, dia: dataAtual.dia, hora };
+  return horasEntre(ancora, { ano: alvo.ano, mes: alvo.mes, dia: alvo.dia, hora });
+}
+
 /* A hora escolhida na lista cai em que dia?
 
    O tempo só anda para frente: escolher uma hora MENOR que a atual significa
@@ -765,7 +775,7 @@ Object.assign(window, {
   ATIVIDADES, ATIVIDADE_EFEITO, ATIVIDADE_VERBO, explicacaoDaAtividade,
   recuperacaoPorAtividade, textoEventoAtividade,
   avancarTreinos, aplicarTreinoNoPj,
-  noiteDeSono, decaimentoPorHoras, horasEntre, proximoInstante,
+  noiteDeSono, decaimentoPorHoras, horasEntre, horasDoSaltoDeData, proximoInstante,
   desgasteComRefeicoes, fatorDeFomeESede, instanteAbsoluto: _instanteAbsoluto,
   FOME_POR_DIA, SEDE_POR_DIA,
   tiqueDeClima, penalidadeVentoVB, aguaPorHoraDeChuva, somarAguaNaLoja,

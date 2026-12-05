@@ -1261,6 +1261,17 @@ function patchDeEstado(antes, depois) {
   return patch;
 }
 
+/* O patch MAIS as chaves que saíram (05/12/2026, relógio da mesa). patchDeEstado
+   só olha as chaves do "depois"; o relógio também TIRA chave (a transformação
+   que venceu, o peso que voltou ao normal). A que saiu vai como `undefined`:
+   mesclarEstado a põe na linha e o JSON da gravação a derruba. */
+function patchDeEstadoComRemocoes(antes, depois) {
+  const patch = patchDeEstado(antes, depois);
+  const d = depois || {};
+  Object.keys(antes || {}).forEach((k) => { if (!(k in d)) patch[k] = undefined; });
+  return patch;
+}
+
 function mesclarEstado(base, patch) {
   const b = base || {};
   const p = patch || {};
@@ -2206,7 +2217,7 @@ Object.assign(window, {
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
   BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,
   AJUSTE_POR_GRAU, ajusteDeFabrica, defesaDaPeca, nomeDaPecaFabricada,
-  patchDeEstado, mesclarEstado, gravarEstadoAtual,
+  patchDeEstado, patchDeEstadoComRemocoes, mesclarEstado, gravarEstadoAtual,
   LOJA_EDICAO_TTL_MS, lojaEmEdicao,
   calcResistenciaArmadura, resistenciaDeCriatura, FATOR_RESISTENCIA_CRIATURA,
   pecasDeArmadura, distribuirResistencia, inventarioComDesgaste,
