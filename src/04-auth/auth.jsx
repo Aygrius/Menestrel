@@ -128,6 +128,12 @@ function LoginPage({ lang = 'pt', setLang, authCopy, shader = true, shaderKind =
 function PrimeiraEntrada({ lang = 'pt', setLang, userId, nome, shader = true, shaderKind = 'mesh', mode = 'grimoire', onEscolhido, onSair }) {
   const en = lang === 'en';
   const [salvando, setSalvando] = useState(null);   // 'master' | 'player' | null
+  /* A PORTA DO MESTRE TEM CAMINHO (05/12/2026): "Vou mestrar" segue fechado
+     para a conta Plebeu, dizendo o porquê — mas a tela não mostrava por onde
+     se chega lá, e ainda prometia "dá para trocar depois" a quem não pode. A
+     Assinatura (10-shell/assinatura.jsx) abre daqui. */
+  const [assinaturaAberta, setAssinaturaAberta] = useState(false);
+  const Assinatura = typeof window !== 'undefined' && typeof window.AssinaturaModal === 'function' ? window.AssinaturaModal : null;
   const [error, setError] = useState(null);
 
   const escolher = async (papel) => {
@@ -178,7 +184,8 @@ function PrimeiraEntrada({ lang = 'pt', setLang, userId, nome, shader = true, sh
       )}>
       <h2 className="entrada-titulo">{en ? 'How do you come to the table?' : 'Como você chega à mesa?'}</h2>
       <p className="entrada-sub">
-        {en ? 'You can switch later in your account menu.' : 'Dá para trocar depois, no menu da sua conta.'}
+        {en ? 'Running a table takes a subscription. After that, you switch in your account menu.'
+            : 'Para mestrar é preciso assinar. Depois, a troca é no menu da sua conta.'}
       </p>
       <div className="entrada-papeis">
         {papeis.map((p) => (
@@ -193,7 +200,17 @@ function PrimeiraEntrada({ lang = 'pt', setLang, userId, nome, shader = true, sh
           </button>
         ))}
       </div>
+      {Assinatura && (
+        <button type="button" className="entrada-outra-conta entrada-assinatura" onClick={() => setAssinaturaAberta(true)}>
+          {en ? 'See the subscription' : 'Ver a assinatura'}
+        </button>
+      )}
       {error && <div className="err-msg" role="alert" style={{ marginTop: 14 }}>{error}</div>}
+      {assinaturaAberta && Assinatura && (
+        <div className="menestrel-ui">
+          <Assinatura lang={lang} userId={userId} onClose={() => setAssinaturaAberta(false)} />
+        </div>
+      )}
     </CenaDeEntrada>
   );
 }

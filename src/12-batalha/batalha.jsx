@@ -10689,7 +10689,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     }
     setSalvando(false);
     if (err) {
-      setError(err.message);
+      console.error('[batalha] gravação recusada:', err);
+      setError(window.traduzirErro(err, isEn));
       if (efeitos.length) console.warn('[batalha] gravação recusada: ' + efeitos.length + ' efeito(s) da ação descartado(s)');
       return false;
     }
@@ -17244,7 +17245,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
         cortina_aguardando: isEn ? 'Waiting for the Master to reveal the turn.' : 'Aguardando o Mestre revelar a vez.',
         batalha_nao_ativa: isEn ? 'The battle is over.' : 'A batalha já terminou.',
       };
-      setErro(MOTIVOS_GRAVACAO[motivo] || motivo);
+      setErro(MOTIVOS_GRAVACAO[motivo] || window.traduzirErro({ message: motivo }, isEn));
       // A ação não foi aplicada: a rolagem feita continua valendo — e a
       // flecha, o item e o aviso à mesa também não saem (auditoria item 9).
       if (zeraMinhaRolagem) setRolagemOtimista(ecoAntes);

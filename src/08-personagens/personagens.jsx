@@ -635,7 +635,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
     const { error } = await supabaseClient.from('personagens').delete().eq('id', id);
     if (error) {
       console.error('[personagens] delete falhou:', error);
-      alert((lang === 'en' ? 'Failed to delete: ' : 'Falha ao excluir: ') + error.message);
+      window.avisarNaTela((lang === 'en' ? 'The character was not deleted. ' : 'O personagem não foi excluído. ') + window.traduzirErro(error, lang === 'en'), 'erro');
       return; // ← faltava o return aqui também
     }
     // ← isso estava faltando:

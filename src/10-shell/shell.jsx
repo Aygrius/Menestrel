@@ -2154,6 +2154,27 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
 
   // Escondeu com cards à vista: saem junto, sem esperar o tempo deles.
   useEffect(() => { if (escondido) setCards([]); }, [escondido]);
+  /* O AVISO DE AÇÃO (05/12/2026): avisarNaTela (01-core/helpers) manda o
+     texto para cá, e ele sai no cartão das notificações — erro como aviso
+     (brasa), o resto como informativo. É local: não entra no histórico do
+     sino nem conta como não lida, e aparece mesmo com as notificações da
+     mesa escondidas, porque responde a um clique de quem está olhando. */
+  const mostrarCardRef = useRef(null);
+  mostrarCardRef.current = mostrarCard;
+  useEffect(() => {
+    let n = 0;
+    const aoAvisar = (ev) => {
+      const d = (ev && ev.detail) || {};
+      if (!d.texto || !mostrarCardRef.current) return;
+      n += 1;
+      mostrarCardRef.current(linhaParaMensagem({
+        id: 'local-' + Date.now() + '-' + n, tipo: d.tipo === 'ok' ? 'sistema' : 'aviso',
+        texto: d.texto, created_at: new Date().toISOString(), meta: {},
+      }, lang), true);
+    };
+    window.addEventListener('menestrel:aviso-local', aoAvisar);
+    return () => window.removeEventListener('menestrel:aviso-local', aoAvisar);
+  }, [lang]);
 
   if (!historiaId) return null; // sem mesa resolvida — nada pra acompanhar
 
@@ -4008,7 +4029,11 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
     };
     const { error } = await supabaseClient
       .from('historias').update({ data_jogo_atual: payload }).eq('id', historiaId);
-    if (error) { console.error('[data-jogo-atual] definir data falhou:', error); return { error }; }
+    if (error) {
+      console.error('[data-jogo-atual] definir data falhou:', error);
+      window.avisarNaTela(window.traduzirErro(error, lang === "en"), 'erro');
+      return { error };
+    }
     setDataAtual(payload);
     /* Avançar três dias no calendário são 72 horas de desgaste — data e
        relógio contam igual. Para TRÁS não cobra nada (horasEntre devolve 0) e
@@ -4040,6 +4065,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
       .from('historias').update({ data_jogo_atual: payload }).eq('id', historiaId);
     if (error) {
       console.error('[data-jogo-atual] definir tempo falhou:', error);
+      window.avisarNaTela(window.traduzirErro(error, lang === "en"), 'erro');
       setDataAtual(anterior);
       return;   // desfeito na tela, não anuncia no log o que não aconteceu
     }
@@ -4099,6 +4125,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
       .from('historias').update({ data_jogo_atual: payload }).eq('id', historiaId);
     if (error) {
       console.error('[data-jogo-atual] definir hora falhou:', error);
+      window.avisarNaTela(window.traduzirErro(error, lang === "en"), 'erro');
       setDataAtual(anterior);
       return;   // desfeito na tela, não anuncia no log o que não aconteceu
     }
@@ -4837,6 +4864,11 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     /* A porta antiga vira a nova (22/10/2026): quem parou em Histórias entra
        na Cena; quem parou em Meus Personagens, na Ficha. */
     const MIGRA = { historias: 'cena', personagens_j: 'ficha' };
+    /* O ENDEREÇO vence a memória (05/12/2026): quem abre um link com
+       ?pagina=… cai nela; a guarda logo abaixo devolve à primeira se a página
+       não existir para este perfil. */
+    const daUrl = typeof window.telaDaUrl === 'function' ? window.telaDaUrl(window.location.search).pagina : '';
+    if (daUrl) return MIGRA[daUrl] || daUrl;
     try { const v = localStorage.getItem('menestrel.section'); return (v && (MIGRA[v] || v)) || sections[0].id; }
     catch (e) { return sections[0].id; }
   });
@@ -4890,9 +4922,39 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      `magias` com filtro 'Básica'. Vazio = a lista inteira. Persiste como a
      seção, para o F5 voltar à mesma página. */
   const [secaoFiltro, setSecaoFiltro] = useState(() => {
+    const daUrl = typeof window.telaDaUrl === 'function' ? window.telaDaUrl(window.location.search) : null;
+    if (daUrl && daUrl.pagina) return daUrl.folha;
     try { return localStorage.getItem('menestrel.sectionFiltro') || ''; }
     catch (e) { return ''; }
   });
+  /* A TELA NA URL (05/12/2026). Navegar empilha uma entrada no histórico; o
+     Voltar do navegador a lê de volta — antes ele saía do app. A primeira
+     gravação SUBSTITUI a entrada (não cria um degrau a mais), e a que veio do
+     próprio Voltar não é empilhada de novo. */
+  const urlEscrita = useRef(false);
+  const veioDoHistorico = useRef(false);
+  useEffect(() => {
+    if (typeof window.urlDaTela !== 'function' || !window.history || !window.history.pushState) return;
+    const alvo = window.urlDaTela(window.location.href, currentId, secaoFiltro);
+    const atual = window.location.pathname + window.location.search + window.location.hash;
+    if (veioDoHistorico.current) { veioDoHistorico.current = false; urlEscrita.current = true; return; }
+    if (alvo === atual) { urlEscrita.current = true; return; }
+    if (urlEscrita.current) window.history.pushState(null, '', alvo);
+    else window.history.replaceState(null, '', alvo);
+    urlEscrita.current = true;
+  }, [currentId, secaoFiltro]);
+  useEffect(() => {
+    if (typeof window.telaDaUrl !== 'function') return undefined;
+    const aoVoltarNoHistorico = () => {
+      const t = window.telaDaUrl(window.location.search);
+      if (!t.pagina) return;
+      veioDoHistorico.current = true;
+      setCurrentId(t.pagina);
+      setSecaoFiltro(t.folha);
+    };
+    window.addEventListener('popstate', aoVoltarNoHistorico);
+    return () => window.removeEventListener('popstate', aoVoltarNoHistorico);
+  }, []);
   useEffect(() => {
     try { localStorage.setItem('menestrel.sectionFiltro', secaoFiltro); } catch (e) {}
   }, [secaoFiltro]);

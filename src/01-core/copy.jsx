@@ -67,7 +67,7 @@ const COPY = {
     historias: {
       lista: {
         carregando: 'Abrindo os pergaminhos…',
-        erroTabela: "Confira se a tabela 'historias' existe no Supabase.",
+        erroTabela: 'Recarregue a página para tentar de novo.',
         comecarAventura: 'Comece uma nova aventura quando estiver pronto',
         primeiraMesaTitulo: 'Sua primeira mesa',
         primeiraMesaTexto: 'A mesa guarda a história, a data e o lugar da cena, a loja e os jogadores. Crie a sua e depois convide quem vai jogar.',
@@ -645,7 +645,7 @@ const COPY = {
     historias: {
       lista: {
         carregando: 'Loading stories…',
-        erroTabela: "Make sure the 'historias' table exists in Supabase.",
+        erroTabela: 'Reload the page to try again.',
         comecarAventura: 'Start a new adventure when you are ready',
         primeiraMesaTitulo: 'Your first table',
         primeiraMesaTexto: 'A table holds the story, the date and place of the scene, the shop and the players. Create yours, then invite who will play.',

@@ -518,7 +518,74 @@ if (typeof document !== 'undefined' && !window.__menestrelVigiaDeVolta) {
   window.__menestrelVigiaDeVolta = instalarVigiaDeVolta(document, window);
 }
 
-Object.assign(window, { interpolate, instalarVigiaDeVolta, aoVoltar });
+/* ── O ERRO EM FRASE DE GENTE (05/12/2026) ─────────────────────────────────
+   O erro do banco ia cru para a tela ("permission denied for table…",
+   "Failed to fetch", "nao_e_sua_vez"). traduzirErro devolve a frase para
+   mostrar; o texto original continua indo para o console de quem chama.
+     · rede, sessão e permissão têm frase própria;
+     · os motivos das RPCs do jogo (códigos como nao_e_sua_vez), também;
+     · a DICA do banco (hint) e a mensagem que já é prosa em português passam
+       inteiras — foram escritas para o usuário;
+     · o resto vira a frase padrão. Nunca o texto técnico. */
+const ERROS_CONHECIDOS = [
+  [/failed to fetch|networkerror|load failed|network request failed|fetch failed/i,
+    'Sem conexão com o servidor. Confira a internet e tente de novo.', 'No connection to the server. Check your internet and try again.'],
+  [/jwt expired|invalid jwt|nao_autenticado|not authenticated/i,
+    'Sua sessão expirou. Entre de novo para continuar.', 'Your session expired. Sign in again to continue.'],
+  [/row-level security|permission denied|sem_permissao|nao_autorizado/i,
+    'Você não tem permissão para fazer isso.', 'You do not have permission to do that.'],
+  [/duplicate key/i, 'Já existe um registro igual a este.', 'A record like this already exists.'],
+  [/statement timeout|canceling statement/i,
+    'O servidor demorou demais para responder. Tente de novo.', 'The server took too long to answer. Try again.'],
+];
+const MOTIVOS_DO_JOGO = {
+  nao_e_sua_vez: ['Ainda não é a sua vez.', 'It is not your turn yet.'],
+  cortina_aguardando: ['Aguarde o Mestre revelar a vez.', 'Wait for the Game Master to reveal the turn.'],
+  batalha_nao_ativa: ['A batalha não está ativa.', 'The battle is not active.'],
+  batalha_nao_encontrada: ['Esta batalha não existe mais.', 'This battle no longer exists.'],
+  nao_encontrada: ['Esta batalha não existe mais.', 'This battle no longer exists.'],
+  nao_participante: ['Seu personagem não está nesta batalha.', 'Your character is not in this battle.'],
+  rodada_invalida: ['A rodada mudou. Tente de novo.', 'The round changed. Try again.'],
+};
+function traduzirErro(err, en) {
+  if (!err) return '';
+  const bruto = typeof err === 'string' ? err : String(err.message || err.motivo || '');
+  const dica = typeof err === 'object' && typeof err.hint === 'string' ? err.hint.trim() : '';
+  const motivo = MOTIVOS_DO_JOGO[bruto.trim()];
+  if (motivo) return motivo[en ? 1 : 0];
+  // A dica do banco é frase escrita para o usuário (com espaço; não um código).
+  if (dica && /\s/.test(dica)) return dica;
+  const conhecido = ERROS_CONHECIDOS.find(([re]) => re.test(bruto));
+  if (conhecido) return conhecido[en ? 2 : 1];
+  // Prosa em português (acento ou palavra comum): já é para gente.
+  if (/[áàâãéêíóôõúç]/i.test(bruto) && /\s/.test(bruto)) return bruto;
+  return en ? 'Something went wrong. Try again.' : 'Não foi possível concluir. Tente de novo.';
+}
+/* O AVISO DE AÇÃO (05/12/2026): quem desenha é a central de mensagens
+   (10-shell), no MESMO cartão das notificações da mesa — um desenho só.
+   tipo 'erro' (brasa) ou 'ok'. Sem a central montada (login, primeira
+   entrada), não aparece nada: essas telas têm o erro delas na página. */
+function avisarNaTela(texto, tipo) {
+  if (!texto || typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('menestrel:aviso-local', { detail: { texto: String(texto), tipo: tipo === 'ok' ? 'ok' : 'erro' } }));
+}
+/* O ENDEREÇO DA TELA (05/12/2026): a página e a folha do menu vão para a URL
+   (?pagina=…&folha=…) — o Voltar do navegador volta de tela em vez de sair do
+   app, e o link de uma página pode ser mandado. Os outros parâmetros e a
+   âncora ficam como estavam. */
+function telaDaUrl(search) {
+  let p;
+  try { p = new URLSearchParams(search || ''); } catch (e) { return { pagina: '', folha: '' }; }
+  return { pagina: p.get('pagina') || '', folha: p.get('folha') || '' };
+}
+function urlDaTela(href, pagina, folha) {
+  const u = new URL(href, 'https://menestrel.local');
+  if (pagina) u.searchParams.set('pagina', pagina); else u.searchParams.delete('pagina');
+  if (pagina && folha) u.searchParams.set('folha', folha); else u.searchParams.delete('folha');
+  return u.pathname + u.search + u.hash;
+}
+
+Object.assign(window, { interpolate, instalarVigiaDeVolta, aoVoltar, traduzirErro, avisarNaTela, telaDaUrl, urlDaTela });
 
 // ── corCondicao / COND_LIMITE ─────────────────────────────────────────────
 // Sistema de condições (Saúde, Sono, Hidratação, Alimentação, Temperatura,
