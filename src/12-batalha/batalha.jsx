@@ -455,6 +455,7 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
 
         {abrindo ? (
           <ConduzirBatalhaView
+            key={abrindo.id}
             batalha={abrindo}
             historia={historia}
             personagens={personagens}
@@ -2394,6 +2395,10 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo, o
     fetchCatalogoCompleto(),
     criIds.length ? supabaseClient.from('criaturas').select('*').in('id', criIds)  : Promise.resolve({ data: [] }),
   ]);
+  /* Leitura que falhou NÃO vira combatente zerado (05/12/2026): sem a ficha,
+     todos entravam como ausentes, com as energias em zero, e a luta começava. */
+  const leituraFalhou = [pjRes, criRes].find((r) => r && r.error);
+  if (leituraFalhou) throw new Error(leituraFalhou.error.message || 'Não foi possível carregar as fichas da batalha.');
   const catalogoBySlug = {};
   (itRes.data || []).forEach((it) => { catalogoBySlug[it.slug] = it; });
   const pjById = {};  (pjRes.data  || []).forEach((p) => { pjById[p.id] = comRouboNaBatalha(emForma ? pjEmForma(p) : p, dataJogo); });
@@ -5649,6 +5654,19 @@ function resultadoQueSolta(p, folga) {
    dele, de preferência o que não for da sua própria raça e espécie"). O
    terceiro lado: é inimigo de todos, inclusive de outro neutro (saoInimigos);
    no automático, prefere quem está perto e é de outra raça/espécie. */
+/* A LUTA ESTÁ DECIDIDA (05/12/2026): só um lado tem gente de pé. O automático
+   devolvia 'sem_alvo', passava a vez, a rodada virava e recomeçava — para
+   sempre, uma gravação a cada 2 s (na Arena, com o personagem do jogador
+   caído). Com a luta decidida ele para e a tela pede o encerramento. */
+function lutaDecidida(participantes) {
+  const lados = new Set();
+  (participantes || []).forEach((p) => {
+    if (!p || p.ausente || p.fugiu) return;
+    if ((p.status || 'ativo') !== 'ativo') return;
+    lados.add(ladoNaBatalha(p));
+  });
+  return lados.size < 2;
+}
 function ladoNaBatalha(p) {
   if (p && (p.lado === 'aliados' || p.lado === 'inimigos' || p.lado === 'neutros')) return p.lado;
   return p && (p.tipo === 'pj' || p.dono_pj != null) ? 'aliados' : 'inimigos';
@@ -6431,9 +6449,16 @@ function danoFinal(danoBase, atacante, alvo, elemento) {
 
      `elemento` ausente = golpe não elemental (arma, ou magia de "dano base"),
      e aí danoAposReducao devolve o número intacto. */
+  /* SEMPRE (05/12/2026): o `elemento ? … : aposMaximo` daqui pulava a função
+     no golpe de arma, e a metade "dano base" dela (Parede de Cristal,
+     Proteção Natural — `base: true`) nunca era alcançada. Quem decide o que
+     vale para golpe sem elemento é danoAposReducao. */
+  const reduzido = danoAposReducao(aposMaximo, alvo, elemento);
+  /* No golpe sem elemento só o CORTE entra: danoAposReducao arredonda para
+     baixo, e 10 + 15% de vantagem (11,5) tem de chegar inteiro ao teto final. */
   const aposElemento = elemento
-    ? danoAposReducao(aposMaximo, alvo, elemento)
-    : aposMaximo;
+    ? reduzido
+    : Math.max(0, aposMaximo - (Math.floor(aposMaximo) - reduzido));
   const aposReducao = aposElemento * (1 + somaDanoRecebidoPct(alvo) / 100);
   return Math.max(0, Math.ceil(aposReducao - 1e-9));
 }
@@ -8725,9 +8750,12 @@ function aplicarCuraPool(p, pool, valor, opcoes) {
      o sangue que ela oferece. */
   if (!inverter && pool === 'ef' && statusTemEfeito(p, 'sem_cura_ef')) return p;
   const atual = Number(p[pool]) || 0;
-  const teto  = Number(p[pool + '_max']) || 0;
+  /* A cura não BAIXA ninguém (05/12/2026): quem está acima do máximo (Toque
+     Gélido "pode ultrapassar o limite") fica onde está; e o custo invertido
+     não levanta para zero quem já está com a EF negativa. */
+  const teto  = Math.max(Number(p[pool + '_max']) || 0, atual);
   const novo = inverter
-    ? Math.max(0, atual - v)
+    ? Math.min(atual, Math.max(0, atual - v))
     : Math.min(teto, atual + v);
   const curado = { ...p, [pool]: novo };
   return statusPorPools(!inverter && novo > atual ? acordarPelaCura(curado) : curado);
@@ -10824,9 +10852,16 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const primeiro = [...ordenados].sort((a, b) => a.ordem - b.ordem)
         .find((p) => p.status === 'ativo' && !ehMontariaEmUso(p, ordenados));
       ordenados = ordenados.map((p) => ({ ...p, atual: !!(primeiro && mesmoParticipante(p, primeiro)) }));
-      await persistir({ estado: 'ativa', rodada: 1, participantes: ordenados }, () => {
+      const gravou = await persistir({ estado: 'ativa', rodada: 1, participantes: ordenados }, () => {
         setParticipantes(ordenados); setRodada(1); setEstado('ativa');
       });
+      /* A gravação falhou (05/12/2026): a tela volta ao preparo. Seguir como
+         "ativa" deixava o Mestre conduzir uma luta que o banco não tinha — as
+         gravações seguintes voltavam ok sem gravar nada. */
+      if (!gravou) {
+        setParticipantes(participantes); setRodada(rodada); setEstado('setup');
+        return;
+      }
       // Os obstáculos: sorteados uma vez, longe de quem já está no campo.
       if (!(Array.isArray(obstaculos) && obstaculos.length) && typeof window.gerarObstaculos === 'function') {
         const novos = window.gerarObstaculos(ordenados);
@@ -10992,8 +11027,13 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   /* arenaDorAuto (01/12/2026): na Arena ninguém responde pelo combatente do
      automático — ele usa a Resistência à Dor e segue lutando. */
   useEffect(() => {
-    if (!batalha.arena || estado !== 'ativa' || salvando || !catalogos) return;
-    const idx = participantes.findIndex((x) => x && x.escolha_dor && !x.dor_decisao && x.auto);
+    if (estado !== 'ativa' || salvando || !catalogos) return;
+    /* Fora da Arena também (05/12/2026), para o personagem (ou o animal dele)
+       que o Mestre pôs no automático: ninguém responderia por ele — a janela
+       do Mestre é só da criatura sem dono — e ele seguia de pé com a EF
+       negativa. A criatura sem dono continua com o Mestre. */
+    const idx = participantes.findIndex((x) => x && x.escolha_dor && !x.dor_decisao
+      && x.auto && (batalha.arena || x.tipo === 'pj' || x.dono_pj != null));
     if (idx < 0) return;
     const next = participantes.map((q, k) => (k === idx ? usarResistenciaADor(q, catalogos) : q));
     persistir({ participantes: next }, () => setParticipantes(next));
@@ -12381,6 +12421,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const j = decidirJogadaAutomatica(current, participantes, catalogos, at.tecnicas, log);
       if (j.tipo === 'passar') {
         if (j.motivo === 'sem_acoes' && semAcaoNaVez) return;   // a outra rede passa
+        if (j.motivo === 'sem_alvo' && lutaDecidida(participantes)) {
+          setError(isEn ? 'No opponents left standing. End the battle.' : 'Não há mais oponentes de pé. Encerre a batalha.');
+          return;
+        }
         passarVez(); return;
       }
       if (j.tipo === 'mover') {
@@ -12663,18 +12707,23 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   //
   // O que é gravado por participante sai de estadoAoEncerrar (puro), que
   // também barra PJ ausente e snapshot legado sem condições.
+  /* Uma exceção no meio (05/12/2026) deixava `salvando` preso: todos os
+     botões apagados e o modal de encerrar sem fechar. O try abraça o corpo
+     inteiro; o recuo dele ficou como estava, para não mexer em 140 linhas. */
   const finalizarEncerramento = async () => {
     setSalvando(true); setError(null);
-
+    try {
     // Desmonta todos antes: a EH emprestada volta ao animal (desmontarTodos).
     const participantesFinais = participantesDoEncerramento(desmontarTodos(participantes), retirados);
     const pjsDaBatalha = participantesFinais.filter((p) => p.tipo === 'pj');
-    // O tempo da luta conta só quem está no campo.
-    const noCampo = participantesFinais.filter((p) => !retirados.some((r) => r && r.inst_id === p.inst_id));
+    const noCampo = desmontarTodos(participantes);   // o tempo da luta: só quem está no campo
     /* AS ESTATÍSTICAS (29/11/2026): do log, AGORA — o RPC abaixo apaga a linha
        da batalha. Ver 12-batalha/estatisticas-batalha.jsx. */
-    const _est = typeof window.estatisticasDaBatalha === 'function'
-      ? window.estatisticasDaBatalha(log, participantesFinais, { rodadas: rodada }) : null;
+    let _est = null;
+    try {
+      _est = typeof window.estatisticasDaBatalha === 'function'
+        ? window.estatisticasDaBatalha(log, participantesFinais, { rodadas: rodada }) : null;
+    } catch (e) { console.error(e); }
     if (_est) _est.gerado_em = Date.now();
     // TREINO (07/11/2026): nenhum dos passos 0 a 3 roda — a ficha, o
     // inventário e as pools ficam como estavam antes da luta. Só o RPC, que
@@ -12707,7 +12756,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
 
         // Volta do combate pra ficha — ver estadoAoEncerrar. null = este
         // participante não deve escrever nada (PJ ausente/não carregado).
-        // Segunda tentativa de encerrar: esta ficha já recebeu a luta.
+        // 2ª tentativa: a ficha já recebeu esta luta.
         if (fichaJaRecebeuABatalha(estadoAtual, batalha.id)) return { ok: true };
         const novoEstado = estadoAoEncerrar(estadoAtual, p, dataJogoFim, segRodadaFim);
         if (!novoEstado) return { ok: true };
@@ -12804,6 +12853,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     }
     onAtualizado && onAtualizado();
     onVoltar && onVoltar();
+    } catch (e) { setSalvando(false); setError((e && e.message) || String(e)); }
   };
 
 
@@ -18708,7 +18758,7 @@ Object.assign(window, {
     // segura o fim de turno mesmo com pa_rest 0.
     temAcaoRestante,
     // Modo automático (08/11/2026).
-    decidirJogadaAutomatica, ladoNaBatalha, saoInimigos, atualizarDaFicha, comResistenciaEditada, ultimoAtacanteDe, ultimaAcaoDeAtaque,
+    decidirJogadaAutomatica, ladoNaBatalha, lutaDecidida, saoInimigos, atualizarDaFicha, comResistenciaEditada, ultimoAtacanteDe, ultimaAcaoDeAtaque,
     destinoDeRecuo, querRecuarDepoisDoAtaque,
     desgastarArmadura,
     criticoPermitido,

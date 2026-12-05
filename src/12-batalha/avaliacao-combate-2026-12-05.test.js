@@ -134,3 +134,63 @@ describe('4. encerrar de novo não soma a luta outra vez na ficha', () => {
     expect(fonte).toContain('update({ estado_atual: comMarcaDaBatalha(novoEstado, batalha.id) })');
   });
 });
+
+/* ── OS RESTOS DO COMBATE (05/12/2026, usuário: "Pode seguir pelo 3.") ──── */
+describe('5. Parede de Cristal e Proteção Natural seguram golpe de arma', () => {
+  const comParede = { status_temp: [{ id: 's', efeito: { tipo: 'reducao_dano', valor: 8, base: true } }] };
+  const comPiro = { status_temp: [{ id: 's', efeito: { tipo: 'reducao_dano', valor: 8, elemento: 'fogo' } }] };
+  it('a redução de dano base entra no golpe sem elemento', () => {
+    expect(M.danoFinal(20, {}, comParede, null)).toBe(12);
+  });
+  it('a proteção elemental segue sem alcançar a maça', () => {
+    expect(M.danoFinal(20, {}, comPiro, null)).toBe(20);
+    expect(M.danoFinal(20, {}, comPiro, 'fogo')).toBe(12);
+  });
+});
+
+describe('6. a cura não baixa a energia de ninguém', () => {
+  it('quem está acima do máximo (Toque Gélido) fica onde está', () => {
+    expect(M.aplicarCuraPool({ eh: 30, eh_max: 25, ef: 10, ef_max: 10, status: 'ativo' }, 'eh', 5).eh).toBe(30);
+  });
+  it('o custo invertido não levanta quem está com a EF negativa', () => {
+    const p = M.aplicarCuraPool({ eh: 0, eh_max: 20, ef: -6, ef_max: 10, status: 'desmaiado' }, 'ef', 4, { inverter: true });
+    expect(p.ef).toBeLessThanOrEqual(-6);
+  });
+});
+
+describe('7. o automático para quando a luta está decidida', () => {
+  it('lutaDecidida: só um lado de pé', () => {
+    expect(M.lutaDecidida).toBeTypeOf('function');
+    const pj = { tipo: 'pj', ref_id: 1, status: 'ativo' };
+    const orc = { tipo: 'criatura', ref_id: 2, status: 'ativo' };
+    expect(M.lutaDecidida([pj, orc])).toBe(false);
+    expect(M.lutaDecidida([pj, { ...orc, status: 'morto' }])).toBe(true);
+    expect(M.lutaDecidida([pj, { ...orc, fugiu: true }])).toBe(true);
+    expect(M.lutaDecidida([{ ...pj, status: 'desmaiado' }, { ...orc, lado: 'aliados' }])).toBe(true);
+  });
+  it('sem alvo e com a luta decidida, o automático não passa a vez', () => {
+    expect(fonte).toContain("if (j.motivo === 'sem_alvo' && lutaDecidida(participantes)) {");
+  });
+});
+
+describe('8. a tela do Mestre', () => {
+  it('abrir outra batalha remonta a condução (não mistura as duas)', () => {
+    expect(fonte).toMatch(/<ConduzirBatalhaView\r?\n\s+key=\{abrindo\.id\}/);
+  });
+  it('iniciar só vale se a gravação entrou', () => {
+    expect(fonte).toContain("const gravou = await persistir({ estado: 'ativa', rodada: 1, participantes: ordenados }");
+    expect(fonte).toContain('if (!gravou) {');
+  });
+  it('ficha que não carregou não vira combatente zerado', () => {
+    expect(fonte).toContain('const leituraFalhou = [pjRes, criRes].find((r) => r && r.error);');
+  });
+  it('uma exceção no encerramento não trava a tela', () => {
+    const ini = fonte.indexOf('const finalizarEncerramento = async () => {');
+    const corpo = fonte.slice(ini, fonte.indexOf('// ── SETUP ──', ini));
+    expect(corpo).toContain('    try {');
+    expect(corpo).toContain('} catch (e) { setSalvando(false); setError((e && e.message) || String(e)); }');
+  });
+  it('o PJ no automático responde à Resistência à Dor também fora da Arena', () => {
+    expect(fonte).toContain("&& x.auto && (batalha.arena || x.tipo === 'pj' || x.dono_pj != null));");
+  });
+});
