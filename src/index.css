@@ -21728,10 +21728,15 @@ html, body,
 #root .menestrel-ui .fp-casa--energia > .fp-liquido::before { top: calc(var(--g-falta) - 3px); }
 #root .menestrel-ui .fp-casa--energia > .fp-liquido::after { top: var(--g-falta); }
 #root .menestrel-ui .fp-casa-gotas > i { top: var(--g-falta, 0%); }
-/* O fundo da pintura das gemas é preto puro; com a gema a 72%, ele aparecia
-   como um quadrado sobre o fundo da casa. A casa de energia fica preta — como
-   as de Condições, que a pintura cobre inteira. */
-#root .menestrel-ui .fp-casa.fp-casa--energia { background-color: #000; }
+/* A casa de energia era preta (29/11/2026) porque a gema tinha fundo preto
+   puro. Os símbolos de 04/12/2026 têm o fundo recortado, então a casa volta à
+   cor das demais (usuário: "O fundo das imagens de energia ficou preto? Será
+   que dá pra ficar igual às demais casas?"). O véu da parte vazia passa a
+   ter o recorte do símbolo: sobre o fundo marrom ele desenharia um retângulo
+   escuro, e agora escurece só o desenho. */
+#root .menestrel-ui .fp-casa--energia > .fp-casa-vazio {
+  -webkit-mask: var(--arte) center / auto 76% no-repeat; mask: var(--arte) center / auto 76% no-repeat;
+}
 
 /* ── A CASA DE ENERGIA MAIS ALTA (04/12/2026) ──────────────────────────────
    "As casas de EF, EH e KA podem ser mais compridas, mais altas, pelo menos
