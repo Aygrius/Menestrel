@@ -32,6 +32,7 @@ import './conhecido-jogador.jsx';
 import './catalogo-descritores.jsx';
 import './catalogo-editor.jsx';
 import './bestiario.jsx';
+import { nomesDeTodosOsGrupos } from '../test/compendio-tabela.js';
 
 const MAGIAS = [
   { key: 'bola_de_fogo', nome: 'Bola de Fogo', tipo: 'Básica',
@@ -110,15 +111,16 @@ const montar = async (Componente, props) => {
   // A lista busca os dados num useEffect; espera a primeira linha aparecer
   // ou a mensagem de vazio, o que vier.
   await vi.waitFor(() => {
-    const temLinha = document.querySelector('.mn-linha');
+    const temLinha = document.querySelector('.mn-tabela tbody tr');
     const temVazio = document.querySelector('.best-empty');
     expect(temLinha || temVazio).toBeTruthy();
   });
   return r;
 };
 
-const nomesNaTela = () => Array.from(document.querySelectorAll('.mn-linha-nome'))
-  .map((el) => (el.textContent || '').replace('›', '').trim());
+/* A tabela do Compêndio mostra um grupo por vez (05/12/2026): os nomes são
+   os de todos os grupos. */
+const nomesNaTela = () => nomesDeTodosOsGrupos();
 
 describe('MagiasList em modo jogador', () => {
   it('mostra só as magias que os personagens dele conhecem', async () => {

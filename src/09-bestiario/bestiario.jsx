@@ -1167,12 +1167,23 @@ function BestBuscaENovo({ ac, placeholder, query, setQuery, podeCriar, onNovo, d
    clique abre. 48 por folha = 8 fileiras de 6, como as 8 da Nova batalha.
    `cartoes`: [{ chave, nome, rotulo, numero, canto, titulo }]. */
 const LIVRO_POR_PAGINA = 48;
-function LivroCartoes({ cartoes, onAbrir, wrapRef, pagina, setPagina, lang }) {
-  /* Uma coluna por grupo (03/12/2026, usuário: "Eu quero 6 colunas, uma para
-     cada grupo, não para os itens"): `grupo` de cada cartão. */
-  const Quadro = (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo);
-  return <Quadro className="livro-linhas" wrapRef={wrapRef} onAbrir={onAbrir} linhas={cartoes} grupoDe={(c) => c.grupo}
-    pagina={pagina} setPagina={setPagina} lang={lang} />;
+/* A TABELA DO COMPÊNDIO (05/12/2026, usuário: "Troque pelo artifact."). As
+   cinco listas deixam o quadro de 6 colunas de 03/12 (acima) e passam à
+   tabela da proposta — QuadroTabela, 01-core/quadro-tabela.jsx: um grupo por
+   vez nos filtros do alto, as colunas do grupo, ordenar no cabeçalho, o nome
+   inteiro. O usuário sabia que a proposta desfazia os pedidos de 03/12 e a
+   escolheu; a Ambientação e a Ficha seguem no quadro de linhas.
+   `lista` nomeia a memória do último grupo visto. `?grupo=Armas` no
+   endereço abre aquele grupo (vale mais que a memória). */
+function grupoDoEndereco() {
+  try { return new URLSearchParams(window.location.search).get('grupo') || null; } catch (e) { return null; }
+}
+function LivroTabela({ lista, linhas, chaveDe, grupoDe, ordemGrupos = null, colunasDe, cantoDe = null, onAbrir, sel = null,
+  grupoPadrao = null, buscando = false, versao = null, lang }) {
+  const Tabela = (typeof QuadroTabela === 'function' ? QuadroTabela : window.QuadroTabela);
+  return <Tabela linhas={linhas} chaveDe={chaveDe} nomeDe={(l) => l.nome} cantoDe={cantoDe} grupoDe={grupoDe} ordemGrupos={ordemGrupos}
+    colunasDe={colunasDe} onAbrir={onAbrir} sel={sel} grupoPadrao={grupoPadrao} grupoInicial={grupoDoEndereco()}
+    memoria={'menestrel.compendio.grupo.' + lista} buscando={buscando} versao={versao} lang={lang} />;
 }
 /* O preço do item na casinha: a moeda maior que ele alcança, com a fração
    das menores (2 300 latões = 2,3 ouro). O valor inteiro fica no title. */
@@ -1184,6 +1195,180 @@ function precoNaCasinha(latoes, en) {
   return { rotulo: rot, numero: (v / div).toLocaleString(en ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }) };
 }
 const _partes = (...xs) => xs.filter((x) => x != null && String(x).trim() !== '' && x !== '—');
+
+/* ── AS COLUNAS DE CADA LISTA (05/12/2026) ──────────────────────────────────
+   As da tabela "Colunas propostas" do artifact, só com o que o banco tem.
+   Cada coluna diz o `valor` (o que ordena e o que conta como dado) e, quando
+   o desenho é outro, o `mostra`. A coluna sem dado em nenhuma linha do grupo
+   some sozinha (colunasVisiveis, 01-core); a `soSeVaria` some quando todas as
+   linhas dizem o mesmo — é o caso do Tipo dentro do grupo que já é o tipo.
+   Os rótulos de valor vêm dos tradutores que já existiam: SLOT_LABELS,
+   CLASSE_ARMADURA_NOME, gruposDeArmaPorExtenso, atributoPorExtenso,
+   efeitosEmCelulas, precoNaCasinha. */
+const _numOuNada = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const _numTela = (v, en) => (en ? String(v) : String(v).replace('.', ','));
+// O menos tipográfico (−), como no resto da ficha; `mais` põe o + no positivo.
+const _comSinal = (v, en, mais = false) => (v < 0 ? '−' + _numTela(Math.abs(v), en) : (mais && v > 0 ? '+' : '') + _numTela(v, en));
+const _iniciarMaiuscula = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+/* O PREÇO: o valor e a moeda pequena ao lado ("4 prata", "1,2 ouro"), para os
+   números alinharem à direita — era "PRATA 4" na casinha. A conta é a mesma
+   (precoNaCasinha); só a apresentação muda. */
+function precoNaTabela(latoes, en) {
+  const p = precoNaCasinha(latoes, en);
+  if (!p) return null;
+  return <>{p.numero}<span className="mn-tabela-moeda">{p.rotulo.toLocaleLowerCase(en ? 'en-US' : 'pt-BR')}</span></>;
+}
+/* O efeito do consumível numa linha: a magia que ele carrega e as barras que
+   mexe, com o sinal ("Fome −20, Doença +5"). Os números são os de
+   efeitosEmCelulas, os mesmos da janela do item. */
+function efeitoNaTabela(it, en) {
+  const partes = efeitosEmCelulas(it, en, (v) => _numTela(v, en)).map((c) => c.rotulo + ' ' + c.valor);
+  if (it.magia) {
+    const nv = it.nivel_magia != null && it.nivel_magia !== '' ? Number(it.nivel_magia) : null;
+    partes.unshift(it.magia + (nv != null ? ' · ' + (en ? 'Level' : 'Nível') + ' ' + nv : ''));
+  }
+  return partes.join(', ') || null;
+}
+// O prazo do efeito em horas (para ordenar); a tela diz "6 horas", "2 dias".
+function prazoDoEfeitoEmHoras(it) {
+  const h = _numOuNada(it.efeito_duracao_horas), d = _numOuNada(it.efeito_duracao_dias);
+  return h > 0 ? h : d > 0 ? d * 24 : null;
+}
+function prazoDoEfeitoNaTela(it, en) {
+  const h = _numOuNada(it.efeito_duracao_horas), d = _numOuNada(it.efeito_duracao_dias);
+  if (h > 0) return en ? `${h} hour${h === 1 ? '' : 's'}` : `${h} hora${h === 1 ? '' : 's'}`;
+  return en ? `${d} day${d === 1 ? '' : 's'}` : `${d} dia${d === 1 ? '' : 's'}`;
+}
+const GRUPOS_DE_RECIPIENTE = ['Recipientes', 'Transportes', 'Propriedades'];
+function colunasDoItem(grupo, linhas, en, criaturasPorId) {
+  const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor, ...(extra || {}) });
+  const num = (chave, rotulo, valor, extra) => ({ chave, rotulo, tipo: 'n', valor, mostra: (l, v) => _numTela(v, en), ...(extra || {}) });
+  const carga = num('ocupa', en ? 'Load' : 'Carga', (l) => _numOuNada(l.ocupa));
+  const preco = { chave: 'preco', rotulo: en ? 'Price' : 'Preço', tipo: 'n', noCelular: '',
+    valor: (l) => (_numOuNada(l.valor_latao) > 0 ? Number(l.valor_latao) : null), mostra: (l, v) => precoNaTabela(v, en) };
+  const slots = ((typeof SLOT_LABELS !== 'undefined' ? SLOT_LABELS : window.SLOT_LABELS) || {})[en ? 'en' : 'pt'] || {};
+  const regiao = txt('regiao', en ? 'Region' : 'Região', (l) => (l.slot_equip ? slots[l.slot_equip] || l.slot_equip : null));
+  if (grupo === 'Armas') {
+    const lmp = (l) => ['dano_l', 'dano_m', 'dano_p'].map((k) => _numOuNada(l[k]));
+    return [
+      txt('grupo', en ? 'Group' : 'Grupo', (l) => gruposDeArmaPorExtenso(l.grupo_armas, en)),
+      num('dano', en ? 'Damage' : 'Dano', (l) => _numOuNada(l.dano), { tipo: 'lider' }),
+      /* Contra armadura leve, média e pesada — os três modificadores, nessa ordem. */
+      { chave: 'lmp', rotulo: en ? 'Light / Medium / Heavy' : 'Leve / Média / Pesada', tipo: 'n', noCelular: en ? 'L/M/H' : 'L/M/P',
+        valor: (l) => (lmp(l).every((v) => v == null) ? null : lmp(l).reduce((a, v) => a + (v || 0), 0)),
+        mostra: (l) => lmp(l).map((v) => (v == null ? '—' : _comSinal(v, en, true))).join(' / ') },
+      /* Sem alcance é corpo a corpo: é como o tabuleiro lê o 0 e o vazio da arma. */
+      { chave: 'alcance', rotulo: en ? 'Range' : 'Alcance', tipo: 'n', noCelular: '',
+        valor: (l) => _numOuNada(l.alcance) || 0,
+        mostra: (l, v) => (v > 0 ? _numTela(v, en) + ' m' : (en ? 'melee' : 'corpo a corpo')) },
+      num('maos', en ? 'Hands' : 'Mãos', (l) => _numOuNada(l.maos_outras)),
+      num('forca', en ? 'Strength' : 'Força', (l) => _numOuNada(l.forca_req), { mostra: (l, v) => _comSinal(v, en, true) }),
+      carga, preco,
+    ];
+  }
+  if (grupo === 'Armaduras') {
+    const classes = (typeof CLASSE_ARMADURA_NOME !== 'undefined' ? CLASSE_ARMADURA_NOME : window.CLASSE_ARMADURA_NOME) || {};
+    return [
+      regiao,
+      txt('classe', en ? 'Class' : 'Classe', (l) => {
+        const par = classes[String(l.tipo_armadura || '').toUpperCase()];
+        return par ? _iniciarMaiuscula(par[en ? 1 : 0]) : (l.tipo_armadura || null);
+      }),
+      num('defesa', en ? 'Defense' : 'Defesa', (l) => _numOuNada(l.defesa), { tipo: 'lider' }),
+      num('absorcao', en ? 'Absorption' : 'Absorção', (l) => _numOuNada(l.absorcao)),
+      num('resistencia', en ? 'Durability' : 'Resistência', (l) => _numOuNada(l.resistencia)),
+      carga, preco,
+    ];
+  }
+  if (grupo === 'Vestimentas') {
+    /* A proteção (frio, calor…): uma coluna por barra que alguma peça do grupo protege. */
+    const emTetos = (typeof window !== 'undefined' && window.protecoesEmNumeros) || (() => ({}));
+    const barras = [];
+    (linhas || []).forEach((l) => Object.entries(emTetos(l) || {}).forEach(([rot, v]) => { if (Number(v) > 0 && !barras.includes(rot)) barras.push(rot); }));
+    return [
+      regiao,
+      ...barras.map((rot) => num('protege-' + stSemAcento(rot), (en ? 'Protects ' : 'Protege ') + String(rot).toLocaleLowerCase(en ? 'en-US' : 'pt-BR'),
+        (l) => { const v = Number((emTetos(l) || {})[rot]); return v > 0 ? v : null; })),
+      carga, preco,
+    ];
+  }
+  if (grupo === 'Consumíveis') {
+    return [
+      txt('efeito', en ? 'Effect' : 'Efeito', (l) => efeitoNaTabela(l, en), { larga: true }),
+      { chave: 'duracao', rotulo: en ? 'Duration' : 'Duração', tipo: 'n', noCelular: '', valor: (l) => prazoDoEfeitoEmHoras(l), mostra: (l) => prazoDoEfeitoNaTela(l, en) },
+      carga, preco,
+    ];
+  }
+  if (GRUPOS_DE_RECIPIENTE.includes(grupo)) {
+    return [
+      num('armazena', en ? 'Capacity' : 'Capacidade', (l) => (_numOuNada(l.armazena) > 0 ? Number(l.armazena) : null), { tipo: 'lider' }),
+      txt('aceita', en ? 'Accepts' : 'O que aceita', (l) => (l.tipo_item ? String(l.tipo_item).split(',').map((p) => p.trim()).filter(Boolean).join(', ') : null)),
+      carga, preco,
+    ];
+  }
+  if (grupo === 'Animais') {
+    /* Do bicho quem sabe é a criatura do item (criatura_id): o subtipo, a
+       velocidade e o corpo — a carga é a fração do peso que o lombo leva
+       (CARGA_ANIMAL_FRACAO, 07-inventario), a mesma conta da ficha do animal. */
+    const bicho = (l) => (criaturasPorId || {})[l.criatura_id] || null;
+    const fracao = (typeof window !== 'undefined' && Number(window.CARGA_ANIMAL_FRACAO)) || 0;
+    return [
+      txt('subtipo', en ? 'Subtype' : 'Subtipo', (l) => (bicho(l) && bicho(l).subtipo) || null),
+      num('carga', en ? 'Load' : 'Carga', (l) => { const p = bicho(l) ? _numOuNada(bicho(l).peso) : null; return p > 0 && fracao ? Math.round(p * fracao * 10) / 10 : null; }),
+      num('velocidade', en ? 'Speed' : 'Velocidade', (l) => (bicho(l) ? _numOuNada(bicho(l).velocidade) : null)),
+      preco,
+    ];
+  }
+  return [
+    txt('tipo', en ? 'Type' : 'Tipo', (l) => (l.tipo === 'S' ? (en ? 'Solid' : 'Sólido') : l.tipo === 'L' ? (en ? 'Liquid' : 'Líquido') : (l.tipo || null)), { soSeVaria: true }),
+    carga, preco,
+  ];
+}
+function colunasDaCriatura(en) {
+  const num = (chave, rotulo, extra) => ({ chave, rotulo, tipo: 'n', valor: (l) => _numOuNada(l[chave]), mostra: (l, v) => _comSinal(v, en), ...(extra || {}) });
+  return [
+    { chave: 'tipo', rotulo: en ? 'Type' : 'Tipo', soSeVaria: true, valor: (l) => l.tipo || null },
+    num('estagio', en ? 'Stage' : 'Estágio', { tipo: 'lider' }),
+    num('energia_fisica', en ? 'Physical energy' : 'Energia física', { noCelular: 'EF' }),
+    num('energia_heroica', en ? 'Heroic energy' : 'Energia heroica', { noCelular: 'EH' }),
+    num('defesa', en ? 'Defense' : 'Defesa'),
+    num('velocidade', en ? 'Speed' : 'Velocidade'),
+  ];
+}
+/* `custo` de magia e de técnica é o custo de APRENDER, nunca o karma gasto. */
+function colunasDaMagia(en) {
+  const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor: valor || ((l) => l[chave] || null), ...(extra || {}) });
+  return [
+    txt('classe', en ? 'Class' : 'Classe'),
+    txt('tipo', en ? 'Type' : 'Tipo', (l) => l.tipo || 'Básica', { soSeVaria: true }),
+    txt('evocacao', en ? 'Evocation' : 'Evocação'),
+    txt('alcance', en ? 'Range' : 'Alcance', (l) => abreviarAlcance(l.alcance) || null),
+    txt('duracao', en ? 'Duration' : 'Duração'),
+    { chave: 'custo', rotulo: en ? 'Learn' : 'Aprender', tipo: 'n', valor: (l) => _numOuNada(l.custo) },
+  ];
+}
+function colunasDaTecnica(en) {
+  const txt = (chave, rotulo, valor) => ({ chave, rotulo, valor });
+  return [
+    txt('grupo_armas', en ? 'Weapon group' : 'Grupo de arma', (l) => siglasDeArma(l.grupo_armas)),
+    txt('grupo_armaduras', en ? 'Armor' : 'Armadura', (l) => siglasDeArmadura(l.grupo_armaduras)),
+    txt('uso', en ? 'Use' : 'Uso', (l) => l.uso || null),
+    txt('dificuldade', en ? 'Difficulty' : 'Dificuldade', (l) => l.dificuldade || null),
+    { chave: 'custo', rotulo: en ? 'Learn' : 'Aprender', tipo: 'n', valor: (l) => _numOuNada(l.custo) },
+  ];
+}
+function colunasDaHabilidade(en) {
+  const restricao = (typeof window !== 'undefined' && window.restricaoDaHabilidade) || null;
+  const classes = (typeof CLASSE_ARMADURA_NOME !== 'undefined' ? CLASSE_ARMADURA_NOME : window.CLASSE_ARMADURA_NOME) || {};
+  return [
+    { chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', soSeVaria: true, valor: (l) => l.grupo || null },
+    { chave: 'ajuste', rotulo: en ? 'Attribute' : 'Atributo', valor: (l) => atributoPorExtenso(l.ajuste, en) },
+    /* Só as classes de armadura que dificultam (M, P): o "N" da coluna é outra
+       regra — exige ter comprado — e não é restrição de armadura. */
+    { chave: 'restricao', rotulo: en ? 'Armor restriction' : 'Restrição de armadura',
+      valor: (l) => { const r = restricao ? restricao(l).armaduras : []; return r.length ? r.map((s) => _iniciarMaiuscula((classes[s] || [s, s])[en ? 1 : 0])).join(', ') : null; } },
+  ];
+}
 /* O OLHO e o LÁPIS de cada linha (BestBotaoPermissao, BestBotaoEditar)
    saíram em 26/09/2026: "remove o ícone de lápis da tabela, o ícone de lápis
    deve aparecer do lado do x de fechar o modal, com a mesma aparência do x".
@@ -1721,29 +1906,23 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador, lang, oQue: 'criaturas', oQueEn: 'creature' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
-            cartoes={pageSlice.map((row) => {
-              /* O olho de QUEM PODE VER na mesa ativa, no canto do nome — onde
-                 o cartão de Reinos o põe. */
+          {/* A tabela do Compêndio (05/12/2026): os grupos são os tipos — a
+              criatura de dois tipos ("Místico, Dragão") aparece nos dois. */}
+          <LivroTabela lista="criaturas" linhas={filtered} chaveDe={(row) => row.id} onAbrir={setExpandida} sel={expandida} lang={lang}
+            buscando={!!q} versao={lang} colunasDe={() => colunasDaCriatura(lang === 'en')}
+            grupoDe={(row) => String(row.tipo || '').split(',').map((p) => p.trim()).filter(Boolean)}
+            cantoDe={(row) => {
+              /* O olho de QUEM PODE VER na mesa ativa, ao lado do nome. */
               const vis = visibilidadeDaCriatura(row);
-              return {
-                chave: row.id, nome: row.nome, icone: iconeTipoCriatura(row.tipo) || 'ti-paw',
-                /* O rosto pintado do tipo (arteDaCriatura, 28/11/2026); sem
-                   ele, o ícone do tipo. */
-                imagem: (typeof window !== 'undefined' && typeof window.arteDaCriatura === 'function' && window.arteDaCriatura(row)) || null,
-                linha1: _partes(row.tipo, row.subtipo),
-                linha2: row.estagio != null && row.estagio !== '' ? (lang === 'en' ? 'Stage ' : 'Estágio ') + row.estagio : null,
-                rotulo: lang === 'en' ? 'St.' : 'Est.', numero: row.estagio != null && row.estagio !== '' ? row.estagio : null, grupo: row.tipo,
-                canto: vis ? (
-                  <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + vis.modo}
-                    role="img" aria-label={vis.rotulo}
-                    onMouseEnter={(e) => mostrarTipStat(e, vis.rotulo)}
-                    onMouseLeave={esconderTipStat}>
-                    <i className={'ti ' + ({ todos: 'ti-eye', ninguem: 'ti-eye-off' }[vis.modo] || 'ti-eye-exclamation')} aria-hidden="true" />
-                  </span>
-                ) : null,
-              };
-            })} />
+              return vis ? (
+                <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + vis.modo}
+                  role="img" aria-label={vis.rotulo}
+                  onMouseEnter={(e) => mostrarTipStat(e, vis.rotulo)}
+                  onMouseLeave={esconderTipStat}>
+                  <i className={'ti ' + ({ todos: 'ti-eye', ninguem: 'ti-eye-off' }[vis.modo] || 'ti-eye-exclamation')} aria-hidden="true" />
+                </span>
+              ) : null;
+            }} />
                 {pageSlice.map((row) => {
                   const isOpen = expandida === row.id;
                   if (!isOpen) return null;
@@ -2579,15 +2758,11 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'magias', oQueEn: 'spell' })}</div>
       ) : (
         <>
-          {/* Classe e tipo na primeira linha; Evocação, Alcance e Duração
-              (as colunas de 22/10/2026) na segunda. */}
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
-            cartoes={pageSlice.map((m) => ({
-              chave: m.key, nome: m.nome, icone: ICONE_TIPO_MAGIA[m.tipo] || 'ti-sparkles',
-              linha1: _partes(m.classe, m.tipo),
-              linha2: _partes(m.evocacao, abreviarAlcance(m.alcance), m.duracao).join(' · ') || null,
-              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: m.custo != null ? m.custo : null, grupo: m.tipo || 'Básica',
-            }))} />
+          {/* A tabela do Compêndio (05/12/2026): Classe, Evocação, Alcance,
+              Duração e o custo de aprender; os grupos são os tipos. */}
+          <LivroTabela lista="magias" linhas={filtered} chaveDe={(m) => m.key} onAbrir={setExpandida} sel={expandida} lang={lang}
+            buscando={!!q} versao={lang} colunasDe={() => colunasDaMagia(lang === 'en')}
+            grupoDe={(m) => m.tipo || 'Básica'} ordemGrupos={['Básica', 'Perdida', 'Ancestral']} />
                 {pageSlice.map((m) => {
                   const isOpen = expandida === m.key;
                   if (!isOpen) return null;
@@ -2697,12 +2872,9 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'habilidades', oQueEn: 'skill' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
-            cartoes={pageSlice.map((h) => ({
-              chave: h.key, nome: h.nome, icone: CHIP_ICON[h.grupo] || 'ti-bolt',
-              linha1: _partes(h.grupo),
-              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: h.custo != null ? h.custo : null, grupo: h.grupo,
-            }))} />
+          <LivroTabela lista="habilidades" linhas={filtered} chaveDe={(h) => h.key} onAbrir={setExpandida} sel={expandida} lang={lang}
+            buscando={!!q} versao={lang} colunasDe={() => colunasDaHabilidade(lang === 'en')}
+            grupoDe={(h) => h.grupo} ordemGrupos={window.GRUPOS_HABILIDADES_ORDEM || null} />
                 {pageSlice.map((h) => {
                   const isOpen = expandida === h.key;
                   if (!isOpen) return null;
@@ -2930,12 +3102,9 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'técnicas', oQueEn: 'technique' })}</div>
       ) : (
         <>
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
-            cartoes={pageSlice.map((t) => ({
-              chave: t.key, nome: t.nome, icone: CHIP_ICON[t.uso] || 'ti-swords',
-              linha1: _partes(t.tipo), linha2: t.uso || null,
-              rotulo: lang === 'en' ? 'Cost' : 'Custo', numero: t.custo != null ? t.custo : null, grupo: t.tipo || 'Básica',
-            }))} />
+          <LivroTabela lista="tecnicas" linhas={filtered} chaveDe={(t) => t.key} onAbrir={setExpandida} sel={expandida} lang={lang}
+            buscando={!!q} versao={lang} colunasDe={() => colunasDaTecnica(lang === 'en')}
+            grupoDe={(t) => t.tipo || 'Básica'} ordemGrupos={['Básica', 'Especializada', 'Especial']} />
                 {pageSlice.map((t) => {
                   const isOpen = expandida === t.key;
                   if (!isOpen) return null;
@@ -3006,7 +3175,7 @@ function useCriaturasPorId() {
   const [mapa, setMapa] = useState({});
   useEffect(() => {
     let cancelado = false;
-    fetchTabelaPaginada('criaturas', { colunas: 'id, nome, montaria', ordem: ['nome'] })
+    fetchTabelaPaginada('criaturas', { colunas: 'id, nome, montaria, subtipo, velocidade, peso', ordem: ['nome'] })
       .then(({ data }) => {
         if (cancelado) return;
         const m = {};
@@ -3889,16 +4058,13 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
         <div className="best-empty diario-empty-lg">{textoListaVazia({ query, modoJogador: modoJogador, lang, oQue: 'itens', oQueEn: 'item' })}</div>
       ) : (
         <>
-          {/* O retrato é a pintura do item (arteDoItem, a mesma do
-              inventário); sem ela, o ícone do item ou do grupo (CHIP_ICON). */}
-          <LivroCartoes wrapRef={wrapRef} onAbrir={setExpandida} pagina={page} setPagina={setPage} lang={lang}
-            cartoes={pageSlice.map((it) => ({
-              chave: it.slug, nome: it.nome,
-              imagem: (typeof window !== 'undefined' && typeof window.arteDoItem === 'function' && window.arteDoItem(it)) || null,
-              icone: it.icone || CHIP_ICON[it.grupo] || 'ti-box',
-              linha1: _partes(it.grupo, it.tipo_item || it.tipo),
-              ...(precoNaCasinha(it.valor_latao, lang === 'en') || {}), grupo: it.grupo,
-            }))} />
+          {/* A tabela do Compêndio (05/12/2026): os 13 grupos nos filtros, cada
+              um com as suas colunas. O Mestre abre em Armas; depois, no último
+              grupo que viu. */}
+          <LivroTabela lista="itens" linhas={filtered} chaveDe={(it) => it.slug} onAbrir={setExpandida} sel={expandida} lang={lang}
+            buscando={!!query.trim()} versao={lang + ':' + Object.keys(criaturasPorId || {}).length}
+            grupoPadrao={modoJogador ? null : 'Armas'} grupoDe={(it) => it.grupo}
+            colunasDe={(grupo, doGrupo) => colunasDoItem(grupo, doGrupo, lang === 'en', criaturasPorId)} />
                 {pageSlice.map((it) => {
                   const isOpen = expandida === it.slug;
                   if (!isOpen) return null;

@@ -31,6 +31,7 @@ import '../09-bestiario/conhecido-jogador.jsx';
 import '../09-bestiario/catalogo-descritores.jsx';
 import '../09-bestiario/catalogo-editor.jsx';
 import '../09-bestiario/bestiario.jsx';
+import { nomesDeTodosOsGrupos } from '../test/compendio-tabela.js';
 
 // Classe (22/10/2026) no lugar da permissão: o menu de Magias é por classe.
 const MAGIAS = [
@@ -206,9 +207,10 @@ describe('categoriaTecnica — pelo tipo', () => {
 /* ── O filtro nas listas ──────────────────────────────────────────────── */
 const montar = async (Componente, props) => {
   render(<div className="menestrel-ui"><Componente ac={{}} lang="pt" {...props} /></div>);
-  await vi.waitFor(() => expect(document.querySelector('.mn-linha') || document.querySelector('.best-empty')).toBeTruthy());
+  await vi.waitFor(() => expect(document.querySelector('.mn-tabela tbody tr') || document.querySelector('.best-empty')).toBeTruthy());
 };
-const nomes = () => [...document.querySelectorAll('.mn-linha-nome')].map((el) => el.textContent.replace('›', '').trim()).sort();
+/* A tabela do Compêndio mostra um grupo por vez (05/12/2026): os nomes de todos. */
+const nomes = () => nomesDeTodosOsGrupos().sort();
 const titulo = () => document.querySelector('.fp-card-top h2').textContent;
 
 describe('cada folha filtra a lista', () => {

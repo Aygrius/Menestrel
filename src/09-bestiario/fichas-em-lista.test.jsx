@@ -27,6 +27,7 @@ import './conhecido-jogador.jsx';
 import './catalogo-descritores.jsx';
 import './catalogo-editor.jsx';
 import './bestiario.jsx';
+import { linhaEmQualquerGrupo } from '../test/compendio-tabela.js';
 import '../13-diario/diario.jsx';
 
 const TABELAS = {
@@ -82,7 +83,7 @@ afterEach(() => { cleanup(); });
 const abrir = async (Lista, nome) => {
   render(<div className="menestrel-ui"><Lista ac={{}} lang="pt" /></div>);
   const linha = await vi.waitFor(() => {
-    const tr = [...document.querySelectorAll('.mn-linha')].find((t) => t.textContent.includes(nome));
+    const tr = linhaEmQualquerGrupo(nome);   // um grupo por vez (05/12/2026)
     expect(tr).toBeTruthy();
     return tr;
   });
@@ -339,15 +340,18 @@ describe('itens: ícone na tabela e efeitos na janela', () => {
   /* A linha da tabela (03/12/2026, usuário: "Quero esse mesmo padrão [da
      Nova batalha] substituindo os cards"): sem pintura nem ícone; a casinha
      antes do nome leva o preço na moeda maior. */
-  it('a linha leva o preço do item na casinha, sem ícone', async () => {
+  /* 05/12/2026 ("Troque pelo artifact."): a casinha saiu; o preço é a coluna
+     Preço, o valor com a moeda pequena ao lado. Continua sem pintura nem ícone. */
+  it('a linha leva o preço do item na coluna Preço, sem ícone', async () => {
     render(<div className="menestrel-ui"><window.ItensList ac={{}} lang="pt" /></div>);
     const tr = await vi.waitFor(() => {
-      const t = [...document.querySelectorAll('.mn-linha')].find((x) => x.textContent.includes('Diária em Estalagem'));
+      const t = linhaEmQualquerGrupo('Diária em Estalagem');
       expect(t).toBeTruthy();
       return t;
     });
     expect(tr.querySelector('i.ti')).toBeNull();
-    expect(tr.querySelector('.part-estagio-rot')).toBeTruthy();
+    expect(tr.querySelector('[data-col="preco"] .mn-tabela-moeda')).toBeTruthy();
+    expect(tr.querySelector('.part-estagio-rot')).toBeNull();
   });
 
   it('o serviço sem descrição mostra o efeito positivo', async () => {
@@ -393,16 +397,20 @@ describe('arma: eficácia contra cada armadura', () => {
 
 /* O ÍCONE AO LADO DO NOME SAIU (03/12/2026): a linha da tabela é só a
    casinha do número e o nome — o custo, na magia, na técnica e na habilidade. */
+/* 05/12/2026 ("Troque pelo artifact."): a casinha virou coluna — "Aprender"
+   na magia e na técnica (o custo é o de aprendizado). A habilidade não tem
+   coluna de custo na proposta: a linha dela é o nome e o atributo. */
 describe('a casinha do número, em cada tabela', () => {
   const casinhaDe = async (Lista, nome) => {
     render(<div className="menestrel-ui"><Lista ac={{}} lang="pt" /></div>);
     const tr = await vi.waitFor(() => {
-      const t = [...document.querySelectorAll('.mn-linha')].find((x) => x.textContent.includes(nome));
+      const t = linhaEmQualquerGrupo(nome);
       expect(t).toBeTruthy();
       return t;
     });
     expect(tr.querySelector('i.ti')).toBeNull();
-    return tr.querySelector('.mn-linha-num');
+    expect(tr.querySelector('.mn-linha-num')).toBeNull();
+    return tr.querySelector('[data-col="custo"]') || tr.querySelector('[data-col="ajuste"]');
   };
   it('magia', async () => { expect(await casinhaDe(window.MagiasList, 'Bola de Fogo')).toBeTruthy(); });
   it('técnica', async () => { expect(await casinhaDe(window.TecnicasList, 'Carga de Lança')).toBeTruthy(); });

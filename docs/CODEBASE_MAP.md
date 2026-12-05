@@ -73,7 +73,7 @@ graph TB
 01-core/copy · constants · helpers · inventario-helpers
 01-core/bases-item · fabricacao · forca-minima · efeito-temporario · grupo-afetado
 01-core/animal-condicao · animal-experiencia · forma-raca   ← registra Vampiro/Lobisomem
-01-core/select-pill · quadro-linhas · abas-formulario · supabase · clima-desgaste · game-data
+01-core/select-pill · quadro-linhas · quadro-tabela · abas-formulario · supabase · clima-desgaste · game-data
 01-core/tecnicas-efeito · magias-efeito · status-efeito
 09-bestiario/ataques-criatura · criatura-formulas · catalogo-descritores · catalogo-editor
 02-shell/shaders · dado-3d · dado-d20 · dado-d10 · tweaks-panel
@@ -153,7 +153,8 @@ arquivo daqui conhece tela.
 | `forca-minima.jsx` | Quem limita a arma é a Força, não a linhagem. |
 | `grupo-afetado.jsx` | Qual recorte de PJs o relógio e o seletor de local alcançam. |
 | `select-pill.jsx` | O dropdown único do sistema (lista por portal). |
-| `quadro-linhas.jsx` | A tabela de linhas da Nova batalha em toda página (03/12/2026): `QuadroDeLinhas` (casinha do número + nome), `QuadroPorGrupo`/`GradeDeGrupos` (6 colunas, uma por grupo) e `ordenarPorGrupo`. Compêndio, Ambientação e as páginas da Ficha a usam; o clique abre a janela, sem cartão lateral. |
+| `quadro-linhas.jsx` | A tabela de linhas da Nova batalha em toda página (03/12/2026): `QuadroDeLinhas` (casinha do número + nome), `QuadroPorGrupo`/`GradeDeGrupos` (6 colunas, uma por grupo) e `ordenarPorGrupo`. Ambientação e as páginas da Ficha a usam (o Compêndio saiu para a tabela em 05/12/2026); o clique abre a janela, sem cartão lateral. |
+| `quadro-tabela.jsx` | A tabela do Compêndio (05/12/2026, "Troque pelo artifact."): `QuadroTabela` — o grupo é um filtro (chip com a contagem, lembrado no localStorage), as colunas são as do grupo (`colunasDe`; a coluna sem dado some), o cabeçalho ordena, o nome quebra em duas linhas, página só acima de 100 linhas; abaixo de 900px vira lista. Supera, nas cinco listas do Compêndio, as 6 colunas de 03/12. As colunas de cada lista moram em `09-bestiario/bestiario.jsx` (`colunasDoItem`, `colunasDaCriatura`…). |
 | `abas-formulario.jsx` | As abas dos editores longos (`AbasDoFormulario`, `useAbaDoFormulario`): Compêndio, Entidades/Grupos, Lugares/Pessoas. |
 | `supabase.jsx` + `sessao-retry.js` | O cliente, com renovação de JWT e um retry. |
 
@@ -178,7 +179,7 @@ Físico⌉`, EH = `(12+Aura)×Estágio`, VB = `(Físico+Agilidade)×Estágio`, R
 `Estágio + Físico/Aura` — e o editor as recalcula a cada tecla: o Mestre nunca
 escreve um derivado à mão.
 
-`bestiario.jsx` (~55 k tokens) tem as cinco listas paginadas, a busca global do
+`bestiario.jsx` (~55 k tokens) tem as cinco listas (em tabela, um grupo por vez — `QuadroTabela`), a busca global do
 Livro de Regras e a **ficha de item** (`BestDetalheModal` + `BestItemFicha`) que
 o inventário e a loja reaproveitam — mudar o desenho dela aqui muda nas três.
 

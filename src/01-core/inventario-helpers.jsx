@@ -2245,7 +2245,7 @@ Object.assign(window, {
   pecasDeArmadura, distribuirResistencia, inventarioComDesgaste,
   resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, ehKitDeArmadura, pecasDosConjuntos,
   bonusDeConjunto, pecasDoKit, desmontarKit,
-  restricaoDaHabilidade, classeDaArmaduraVestida, passosDaArmaduraNaHabilidade,
+  restricaoDaHabilidade, classeDaArmaduraVestida, passosDaArmaduraNaHabilidade, CLASSE_ARMADURA_NOME,
   ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
   bloqueioDaHabilidade, textoDaRestricao,
   EFEITO_CONDICAO_MAP, parseEfeito, efeitosDoItem, aplicarDeltaCondicao,

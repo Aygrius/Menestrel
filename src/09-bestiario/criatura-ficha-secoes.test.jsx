@@ -57,6 +57,7 @@ import './conhecido-jogador.jsx';
 import './catalogo-descritores.jsx';
 import './catalogo-editor.jsx';
 import './bestiario.jsx';
+import { linhaEmQualquerGrupo } from '../test/compendio-tabela.js';
 import '../12-batalha/batalha.jsx';
 import '../12-batalha/tabuleiro.jsx';
 import '../13-diario/diario.jsx';
@@ -174,11 +175,12 @@ const montar = (props = {}) => render(
   <CriaturasList ac={window.ADMIN_COPY.pt} lang="pt" modoJogador={false} historiaId={13} {...props} />
 );
 
-const pronta = () => waitFor(() => expect(document.querySelector('.mn-linha')).toBeTruthy());
+const pronta = () => waitFor(() => expect(document.querySelector('.mn-tabela tbody tr')).toBeTruthy());
 const cabecalho = () => [...document.querySelectorAll('thead th')]
   .map((th) => (th.textContent || '').replace(/[▲▼›]/g, '').trim()).filter(Boolean);
-const linhas = () => [...document.querySelectorAll('.mn-linha')];
-const linhaDe = (nome) => linhas().find((tr) => (tr.textContent || '').includes(nome));
+const linhas = () => [...document.querySelectorAll('.mn-tabela tbody tr')];
+/* Um tipo por vez (05/12/2026): a linha pode estar em outro grupo. */
+const linhaDe = (nome) => linhaEmQualquerGrupo(nome);
 
 const abrir = async (nome) => {
   fireEvent.click(linhaDe(nome));
@@ -223,7 +225,7 @@ describe('o submenu de classe filtra a tabela', () => {
   it('com filtro Animal, só as criaturas da classe — e o título diz a classe', async () => {
     stubBanco(); montar({ filtro: 'Místico', titulo: 'Místicos' });
     await pronta();
-    const nomes = linhas().map((tr) => tr.querySelector('.mn-linha-nome').textContent.trim());
+    const nomes = linhas().map((tr) => tr.querySelector('.mn-tabela-nome').textContent.trim());
     expect(nomes).toEqual(['Águia Real']);
     expect(document.querySelector('.fp-card-top h2').textContent).toBe('Místicos');
   });
@@ -236,7 +238,7 @@ describe('a ficha abre numa janela', () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Águia');
-    expect(det.closest('.livro-linhas'), 'a ficha não pode morar dentro da grade').toBeNull();
+    expect(det.closest('.mn-tabela-quadro'), 'a ficha não pode morar dentro da grade').toBeNull();
     const janela = det.closest('[role="dialog"]');
     expect(janela).toBeTruthy();
     expect(document.querySelector('.livro-painel')).toBeNull();
@@ -306,13 +308,19 @@ describe('a tabela guarda só o mínimo', () => {
      remova as colunas e deixe apenas o nome e o botão de editar". Classe virou
      o submenu; subtipo, elemento, plano e estágio foram para a janela. */
   /* 15/11/2026: sem tabela — cartões, como na Ambientação. */
-  it('sem tabela: cartões com o nome', async () => {
+  /* 05/12/2026 ("Troque pelo artifact."): a tabela voltou, a do Compêndio —
+     uma só, com o nome inteiro na primeira coluna. */
+  it('uma tabela, com o nome na primeira coluna', async () => {
     stubBanco(); montar();
     await pronta();
-    expect(document.querySelector('table')).toBeNull();
-    expect(linhaDe('Águia').querySelector('.mn-linha-nome').textContent.trim()).toBe('Águia');
+    expect(document.querySelectorAll('table.mn-tabela')).toHaveLength(1);
+    expect(linhaDe('Águia').querySelector('.mn-tabela-nome').textContent.trim()).toBe('Águia');
   });
 
+  /* 05/12/2026 ("Troque pelo artifact."): os números VOLTARAM à lista, por
+     extenso (Estágio, Energia física, Energia heroica, Defesa, Velocidade) —
+     ver compendio-tabela-2026-12-05.test.jsx. O que segue valendo daqui é que
+     nenhuma sigla serve de cabeçalho. */
   it('as colunas de números saíram', async () => {
     stubBanco(); montar();
     await pronta();
@@ -741,7 +749,7 @@ describe('a tabela não mostra mais a patente', () => {
    montaria e plano." (usuário, 26/09/2026) — sem acento e sem caixa. */
 describe('a busca de criaturas olha além do nome', () => {
   const buscar = (txt) => fireEvent.change(document.querySelector('.fp-card-top input[type="search"]'), { target: { value: txt } });
-  const nomes = () => linhas().map((tr) => tr.querySelector('.mn-linha-nome').textContent.trim()).sort();
+  const nomes = () => linhas().map((tr) => tr.querySelector('.mn-tabela-nome').textContent.trim()).sort();
 
   it('pela classe, sem acento', async () => {
     stubBanco(); montar();

@@ -35,6 +35,7 @@ import './conhecido-jogador.jsx';
 import './catalogo-descritores.jsx';
 import './catalogo-editor.jsx';
 import './bestiario.jsx';
+import { linhaEmQualquerGrupo } from '../test/compendio-tabela.js';
 /* Depois do bestiário: é de 13-diario que vem o PermissaoEntradaModal, o
    mesmo que as tabelas de NPCs e Lugares abrem. A CriaturasList o referencia
    em tempo de RENDER, não de carga, então a ordem invertida (13 depois de 09)
@@ -115,9 +116,10 @@ const montar = (props = {}) => render(
   <CriaturasList ac={ac()} lang="pt" modoJogador={false} {...props} />
 );
 
-const pronta = () => waitFor(() => expect(document.querySelector('.mn-linha')).toBeTruthy());
-const linhas = () => [...document.querySelectorAll('.mn-linha')];
-const linhaDe = (nome) => linhas().find((tr) => (tr.textContent || '').includes(nome));
+const pronta = () => waitFor(() => expect(document.querySelector('.mn-tabela tbody tr')).toBeTruthy());
+const linhas = () => [...document.querySelectorAll('.mn-tabela tbody tr')];
+/* Um tipo por vez (05/12/2026): a linha pode estar em outro grupo. */
+const linhaDe = (nome) => linhaEmQualquerGrupo(nome);
 /* O olho e o lápis moram no CABEÇALHO DA JANELA desde 26/09/2026 ("o ícone de
    lápis deve aparecer do lado do x de fechar o modal"): abre a ficha pela
    linha e acha o ícone ao lado do X. */
@@ -195,7 +197,7 @@ describe('o ícone de quem pode ver, ao lado do nome', () => {
   it('com mesa: olho na liberada, olho riscado na que ninguém vê', async () => {
     stubBanco(); montar({ historiaId: 13 });
     await pronta();
-    await waitFor(() => expect(linhaDe('Lobisomem').querySelector('.mn-linha .diario-vis-ic')).toBeTruthy());
+    await waitFor(() => expect(linhaDe('Lobisomem').querySelector('.diario-vis-ic')).toBeTruthy());
     expect(linhaDe('Lobisomem').querySelector('.diario-vis-ic i').className).toBe('ti ti-eye');
     expect(linhaDe('Balor').querySelector('.diario-vis-ic i').className).toBe('ti ti-eye-off');
   });
@@ -203,7 +205,7 @@ describe('o ícone de quem pode ver, ao lado do nome', () => {
   it('sem mesa, não há ícone', async () => {
     stubBanco(); montar({ historiaId: null });
     await pronta();
-    expect(document.querySelector('.mn-linha .diario-vis-ic')).toBeNull();
+    expect(document.querySelector('.mn-tabela tbody tr .diario-vis-ic')).toBeNull();
   });
 });
 

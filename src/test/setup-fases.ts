@@ -59,3 +59,7 @@ import '../01-core/condicoes.jsx';
 /* A tabela de linhas (03/12/2026) — Compêndio, Ambientação e Ficha a leem
    pelo window, como no app (main.tsx). Só define. */
 import '../01-core/quadro-linhas.jsx';
+
+/* A tabela do Compêndio (05/12/2026) — as cinco listas a leem pelo window,
+   como no app (main.tsx). Só define. */
+import '../01-core/quadro-tabela.jsx';
