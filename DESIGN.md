@@ -349,7 +349,7 @@ Carregadas pelo Google Fonts: Spectral SC 500/600/700, Spectral 500/600 e itáli
 
 ## Layout
 
-Modal é a unidade de trabalho: larguras sm 400px, md 500px, lg 800px, full até 960px; o Estudar usa 620px. Backdrop com respiro maior no topo (60px) do que nos lados (20px). Cabeçalho e rodapé com 20px de respiro; corpo com 20px × 24px.
+Modal é a unidade de trabalho. Desde 05/12/2026 as larguras saem de três tokens — `--janela-p` 440px (confirmar, escolher, rolar: `sm`), `--janela-m` 680px (detalhe e formulário curto: janela de item, janela de ação) e `--janela-g` 980px (editor e detalhe com abas: `lg` e `full`) — mais a tela cheia de toda janela com trilho. Ainda fora dos tokens: `md` 500px, o detalhe de catálogo em 728px (a grade de 13 casas), os editores de técnica e magia (1140–1240px) e as janelas de leitura em 800px. Backdrop com respiro maior no topo (60px) do que nos lados (20px). Cabeçalho e rodapé com 20px de respiro; corpo com 20px × 24px.
 
 Ritmo: 6px entre rótulo e valor na célula; 8px × 12px de padding na linha do quadro; 12px × 16px na célula do passe; 16px entre colunas; 18px entre grupos do quadro; 22px entre o passe e o quadro; 10px entre botões do rodapé.
 
@@ -365,7 +365,7 @@ Responsivo do console: até 1280px a data da cena encurta. Entre 769px e 1280px 
 
 ## Elevation & Depth
 
-Sistema plano em camadas tonais. Profundidade vem do couro mais escuro do painel sobre o fundo desfocado, e das réguas — não de sombras. A única sombra estrutural é a do modal sobre o backdrop (desfoque de 6px, véu a 72%); o painel flutuante de seleção tem a sua versão menor. Botões não sobem com sombra; o clique afunda 1px.
+Sistema plano em camadas tonais. Profundidade vem do couro mais escuro do painel sobre o fundo desfocado, e das réguas — não de sombras. A única sombra estrutural é a do modal sobre o backdrop (véu sólido `--veu-janela`: couro a 88%, sem desfoque, desde 05/12/2026 — o mesmo para janela, calendário, busca e dado); o painel flutuante de seleção tem a sua versão menor. Botões não sobem com sombra; o clique afunda 1px.
 
 ### Shadow Vocabulary
 - **Modal** (`box-shadow: 0 30px 80px -24px rgba(8,6,2,0.82)`): painel de modal sobre o backdrop.
@@ -407,7 +407,7 @@ Um único sistema de botões no console inteiro: quatro variantes, dois tamanhos
 O único seletor de quantidade do sistema. Pílula de 40px em couro de painel com aro de bronze a 35% e desfoque; botões − e + em círculos de 30px nas pontas, ícones em ouro claro, hover com ouro a 16%; valor central em 15px tabular, tinta. O complemento "de N" usa a mesma fonte e cor do número.
 
 ### Modal (ModalShell)
-Toda janela usa o mesmo esqueleto: cabeçalho (título em Cinzel à esquerda, fechar à direita) / corpo com rolagem própria / rodapé. Painel de couro a 90%, aro de bronze a 30%, canto 6px, entrada com subida curta de 6px em 180ms. Réguas de bronze separam cabeçalho e rodapé do corpo.
+Toda janela usa o mesmo esqueleto: cabeçalho (título em Cinzel à esquerda, fechar à direita) / corpo com rolagem própria / rodapé. Painel de couro a 90%, aro de bronze a 30%, canto 6px, entrada com subida curta de 6px em 180ms. Réguas de bronze separam cabeçalho e rodapé do corpo. Ao abrir, o foco entra na janela (no `autoFocus`, senão no primeiro campo ou botão do corpo, senão no painel), Tab circula dentro da janela da frente e, ao fechar, o foco volta para quem abriu (`useFocoDaJanela`, 01-core). O nome acessível é o título (`aria-labelledby`); título sem texto pede a prop `rotulo`.
 
 ### Rodapé de confirmação
 Botões de confirmação vivem no rodapé do modal: Cancelar/Fechar à esquerda (ghost), ação primária à direita. No celular, empilha em largura total com a primária em cima.

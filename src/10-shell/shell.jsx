@@ -573,6 +573,8 @@ function AdminEmpty({ ac, sectionLabel }) {
    - Clique no backdrop NÃO fecha o modal (decisão do produto — evita fechar sem querer
      no meio de um formulário). Só fecha via "x", via Cancelar, ou via Escape.
    - Escape fecha (chama onClose). Scroll do body trancado enquanto o modal está aberto.
+   - O foco entra na janela ao abrir, circula nela (Tab) e volta para quem abriu
+     (05/12/2026 — useFocoDaJanela, 01-core/helpers.jsx).
 
    Props:
      title          — string ou node, vai no header
@@ -596,6 +598,8 @@ function AdminEmpty({ ac, sectionLabel }) {
      footerBeforeConfirm — opcional: node inserido no lado direito do footer, ANTES do
                       botão de ação primária (ex.: botão "Voltar" de um wizard)
      extraClass     — opcional: classe extra no .ms-modal, para overrides pontuais
+     rotulo         — opcional: o nome acessível da janela quando o título NÃO tem texto
+                      (só ícone ou retrato). Com texto no título, o nome é o título.
      lang           — 'pt' | 'en', default 'pt' — só usado pros rótulos default dos botões
      children       — conteúdo do body
 
@@ -645,6 +649,11 @@ function ModalShell({
   extraClass = '',
   lang = 'pt',
   trilho = null,
+  /* O NOME DA JANELA (05/12/2026, fase 2 do padrão: "Pode aplicar as
+     sugestões."). O nome acessível é o próprio título (aria-labelledby). Só
+     quando o título não tem texto nenhum — um ícone, um retrato — a janela
+     precisa de `rotulo`. */
+  rotulo = null,
   children,
 }) {
   const en = lang === 'en';
@@ -655,6 +664,16 @@ function ModalShell({
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   const backdropRef = useRef(null);   // usado pra saber quem é o modal mais interno
+  /* O título dá o nome; se ele não tiver texto (só ícone), vale `rotulo` e,
+     na falta dele, "Janela" — sem nome a janela não fica. */
+  const idTitulo = React.useId();
+  const tituloRef = useRef(null);
+  const [tituloMudo, setTituloMudo] = useState(false);
+  useEffect(() => {
+    const mudo = !((tituloRef.current && tituloRef.current.textContent) || '').trim();
+    if (mudo !== tituloMudo) setTituloMudo(mudo);
+  });
+  const nomeAvulso = rotulo || (tituloMudo ? (en ? 'Dialog' : 'Janela') : null);
 
   useEffect(() => {
     // Sem onClose, o modal é bloqueante de propósito (ex.: o antigo PlanoEscolhaModal —
@@ -690,6 +709,9 @@ function ModalShell({
       document.body.style.overflow = prevOverflow;
     };
   }, []);
+  /* O foco entra, circula e volta (05/12/2026) — DEPOIS do efeito acima, que
+     põe a janela na pilha: o hook pergunta quem é a da frente. */
+  (typeof useFocoDaJanela === 'function' ? useFocoDaJanela : window.useFocoDaJanela)(backdropRef);
 
   return (
     <div className="menestrel-ui ms-backdrop" ref={backdropRef}>
@@ -700,11 +722,13 @@ function ModalShell({
         className={['ms-modal', `ms-${size}`, trilho ? 'ms-com-trilho' : '', extraClass].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-labelledby={nomeAvulso ? undefined : idTitulo}
+        aria-label={nomeAvulso || undefined}
+        tabIndex={-1}
       >
         {/* ── Header ── */}
         <div className="ms-header">
-          <h3 className="ms-title">{title}</h3>
+          <h3 className="ms-title" id={idTitulo} ref={tituloRef}>{title}</h3>
           {headerExtra && <div className="ms-header-extra">{headerExtra}</div>}
           {/* O TRILHO NA LINHA DO TÍTULO E DO X (29/11/2026, usuário: "No modal, o
               trilho vai ficar inline com o nome e x [...] Aumente o modal e
@@ -2805,7 +2829,9 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
       className="cal-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="menestrel-ui">
+      {/* O calendário é um diálogo (05/12/2026, fase 2 do padrão): não tinha
+          papel nem nome para o leitor de tela. */}
+      <div className="menestrel-ui" role="dialog" aria-modal="true" aria-label={en ? 'Calendar' : 'Calendário'}>
       <div className="cal-modal" ref={modalRef} style={medidaTravada || undefined}>
 
         {/* O CALENDÁRIO NO NOVO PADRÃO (23/10/2026): "Quero algo bonito,

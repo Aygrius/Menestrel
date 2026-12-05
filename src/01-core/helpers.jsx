@@ -406,6 +406,69 @@ function ehJanelaDaFrente(el) {
   });
 }
 
+// ── O foco da janela: entra, circula e volta ─────────────────────────────────
+/* 05/12/2026, fase 2 do padrão ("Pode aplicar as sugestões."): o inventário
+   das 92 janelas mostrou que nenhuma movia o foco. Quem abria pelo teclado
+   continuava com o foco no botão de trás, e o Tab passeava pela página
+   coberta pelo véu.
+   - ENTRA: no elemento com autoFocus (o React já o focou antes deste efeito),
+     senão no primeiro campo ou botão do CORPO (.ms-body), senão no próprio
+     painel (tabIndex -1) — nunca no X, que fecharia no primeiro Enter.
+   - CIRCULA: Tab e Shift+Tab dão a volta dentro da janela DA FRENTE (a pilha
+     acima); as de trás não respondem.
+   - VOLTA: ao fechar, para quem abriu, se ainda estiver no documento.
+   Mora aqui, e não no shell, porque o BestPainelModal (09) carrega antes dele. */
+const FOCAVEIS_DA_JANELA = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function focaveisDaJanela(raiz) {
+  if (!raiz) return [];
+  return [...raiz.querySelectorAll(FOCAVEIS_DA_JANELA)].filter((el) => {
+    if (el.closest('[hidden], [inert]')) return false;
+    const st = (typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;
+    return !st || (st.display !== 'none' && st.visibility !== 'hidden');
+  });
+}
+function focarSemRolar(el) {
+  if (!el || typeof el.focus !== 'function') return;
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+}
+function useFocoDaJanela(fundoRef, ativo = true) {
+  /* Quem abriu é lido no primeiro render: quando o efeito roda, um autoFocus
+     de dentro da janela já tomou o foco. */
+  const quemAbriuRef = useRef(undefined);
+  if (ativo && quemAbriuRef.current === undefined) {
+    quemAbriuRef.current = (typeof document !== 'undefined' && document.activeElement) || null;
+  }
+  if (!ativo) quemAbriuRef.current = undefined;
+  useEffect(() => {
+    if (!ativo) return undefined;
+    const fundo = fundoRef.current;
+    if (!fundo) return undefined;
+    const painel = fundo.querySelector('.ms-modal, [role="dialog"]') || fundo;
+    const quemAbriu = quemAbriuRef.current;
+    if (!painel.contains(document.activeElement) && ehJanelaDaFrente(fundo)) {
+      const corpo = painel.querySelector('.ms-body');
+      focarSemRolar(focaveisDaJanela(corpo)[0] || painel);
+    }
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || !ehJanelaDaFrente(fundo)) return;
+      const lista = focaveisDaJanela(painel);
+      const atual = document.activeElement;
+      if (!lista.length) { e.preventDefault(); focarSemRolar(painel); return; }
+      const primeiro = lista[0];
+      const ultimo = lista[lista.length - 1];
+      const fora = !painel.contains(atual);
+      if (e.shiftKey) {
+        if (fora || atual === primeiro || atual === painel) { e.preventDefault(); focarSemRolar(ultimo); }
+      } else if (fora || atual === ultimo) { e.preventDefault(); focarSemRolar(primeiro); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (quemAbriu && quemAbriu !== document.body && quemAbriu.isConnected) focarSemRolar(quemAbriu);
+    };
+  }, [ativo]);
+}
+
 // ── DicaNoAlvo — um tooltip que aparece SOZINHO sobre um elemento ────────────
 /* 26/09/2026: "Ao selecionar um card e ele ficar vermelho, mostre um tooltip
    dizendo 'clique aqui novamente para usar'." Não depende de hover: aparece
@@ -462,7 +525,7 @@ function propsTip(abrirTip, fecharTip, content) {
   return { onMouseEnter: abrir, onMouseLeave: fecharTip, onFocus: abrir, onBlur: fecharTip };
 }
 
-Object.assign(window, { aplicarAlturaDaFicha, guardarAlturaDaFicha, calcDiaSemanaFantasy, useTweaks, useTooltip, Tooltip, DicaNoAlvo, empilharJanela, ehJanelaDaFrente, propsTip, Carregando, SeloMenestrel, useAlvoPortal,
+Object.assign(window, { aplicarAlturaDaFicha, guardarAlturaDaFicha, calcDiaSemanaFantasy, useTweaks, useTooltip, Tooltip, DicaNoAlvo, empilharJanela, ehJanelaDaFrente, useFocoDaJanela, focaveisDaJanela, propsTip, Carregando, SeloMenestrel, useAlvoPortal,
   somarDiasFantasy, dataFantasyParaAbsoluto, absolutoParaDataFantasy, formatarDataFantasy,
   instanteEmMinutos, minutosParaInstante, somarMinutosAoInstante,
   FANTASY_DIAS_ANO });

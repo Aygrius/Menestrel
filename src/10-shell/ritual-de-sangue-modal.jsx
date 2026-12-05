@@ -87,7 +87,7 @@ function RitualDeSangueModal({ lang = 'pt', conjurador = '', nivelEvocado = 1, a
         ? <Paginacao page={folhaOk} safePage={folhaOk} totalPages={folhas} setPage={setFolha} lang={lang} />
         : null}
       onConfirm={confirmar}
-      confirmLabel={salvando ? (en ? 'Saving…' : 'Gravando…') : (en ? 'Give the knowledge' : 'Dar o conhecimento')}
+      confirmLabel={salvando ? (en ? 'Giving the knowledge…' : 'Dando o conhecimento…') : (en ? 'Give the knowledge' : 'Dar o conhecimento')}
       confirmDisabled={!escolhido || salvando}>
       <div className="rs-corpo">
         <p className="rs-intro">

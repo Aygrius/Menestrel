@@ -237,7 +237,7 @@ function DarFichaModal({ pj, historiaId, jogadores, lang, onClose, onDado }) {
   return (
     <ModalShell
       title={en ? `Give ${nomePj} to` : `Dar ${nomePj} para`}
-      lang={lang}
+      lang={lang} size="sm"
       onClose={onClose}
       onCancel={onClose}
       cancelLabel={en ? 'Later' : 'Depois'}
@@ -1928,7 +1928,7 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
       }}
       confirmLabel={isUltimoStep
         ? (saving
-          ? (lang === 'en' ? 'Saving…' : 'Salvando…')
+          ? (personagemExistente ? (lang === 'en' ? 'Saving…' : 'Salvando…') : (lang === 'en' ? 'Creating…' : 'Criando…'))
           : (personagemExistente ? (lang === 'en' ? 'Save' : 'Salvar') : (lang === 'en' ? 'Create' : 'Criar')))
         : (lang === 'en' ? 'Next' : 'Avançar')}
       confirmDisabled={isUltimoStep ? saving : !podeAvancar}

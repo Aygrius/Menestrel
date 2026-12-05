@@ -480,7 +480,7 @@ function ConviteModal({ t, lang, currentUserId, onClose, onAccepted }) {
     return (
       <ModalShell
         title={tc.jogador.conviteAceito}
-        lang={lang}
+        lang={lang} size="sm"
         onClose={onClose}
         onConfirm={onClose}
         confirmLabel={lang === 'en' ? 'Done' : 'Concluir'}
@@ -504,7 +504,7 @@ function ConviteModal({ t, lang, currentUserId, onClose, onAccepted }) {
     return (
       <ModalShell
         title={lang === 'en' ? 'Choose your character' : 'Escolher personagem'}
-        lang={lang}
+        lang={lang} size="sm"
         onClose={onClose}
         onCancel={() => setStep('input')}
         cancelLabel={tc.jogador.voltar}
@@ -540,7 +540,7 @@ function ConviteModal({ t, lang, currentUserId, onClose, onAccepted }) {
   return (
     <ModalShell
       title={lang === 'en' ? 'Enter invite code' : 'Inserir código de convite'}
-      lang={lang}
+      lang={lang} size="sm"
       onClose={onClose}
       onCancel={onClose}
       cancelLabel={lang === 'en' ? 'Cancel' : 'Cancelar'}
@@ -809,7 +809,7 @@ function AceitarConviteModal({ pj, t, lang, onClose, onAccepted }) {
     return (
       <ModalShell
         title={tc.jogador.conviteAceito}
-        lang={lang}
+        lang={lang} size="sm"
         onClose={onClose}
         onConfirm={onClose}
         confirmLabel={tc.aceitarModal.concluir}>
@@ -828,7 +828,7 @@ function AceitarConviteModal({ pj, t, lang, onClose, onAccepted }) {
   return (
     <ModalShell
       title={tc.aceitarModal.entrarMesa}
-      lang={lang}
+      lang={lang} size="sm"
       onClose={onClose}
       onCancel={onClose}
       cancelLabel={tc.aceitarModal.depois}

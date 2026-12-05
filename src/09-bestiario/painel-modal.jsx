@@ -29,14 +29,25 @@ function BestPainelModal({ lang, rotulo, titulo, alerta, aberto, onAbrir, onFech
   React.useEffect(() => { fecharRef.current = onFechar; }, [onFechar]);
 
   // Escape fecha e o fundo não rola — o mesmo trato do ModalShell.
+  /* …e a mesma PILHA (05/12/2026, fase 2 do padrão: "Pode aplicar as
+     sugestões."): o Esc daqui não consultava a pilha, e fechava este painel
+     mesmo com outra janela aberta por cima dele. */
+  const fundoRef = React.useRef(null);
   React.useEffect(() => {
     if (!aberto) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape' && fecharRef.current) fecharRef.current(); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || !fecharRef.current) return;
+      if (window.ehJanelaDaFrente && !window.ehJanelaDaFrente(fundoRef.current)) return;
+      fecharRef.current();
+    };
+    if (window.empilharJanela) window.empilharJanela(fundoRef.current);
     window.addEventListener('keydown', onKey);
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = antes; };
   }, [aberto]);
+  // O foco entra, circula e volta — o mesmo do ModalShell (01-core/helpers.jsx).
+  (typeof useFocoDaJanela === 'function' ? useFocoDaJanela : window.useFocoDaJanela)(fundoRef, !!aberto);
 
   const alvo = (typeof document !== 'undefined') && (document.getElementById('root') || document.body);
 
@@ -51,8 +62,8 @@ function BestPainelModal({ lang, rotulo, titulo, alerta, aberto, onAbrir, onFech
       </button>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
       {aberto && alvo && ReactDOM.createPortal(
-        <div className="menestrel-ui ms-backdrop">
-          <div className="ms-modal ms-lg modal-best-painel" role="dialog" aria-modal="true" aria-label={titulo}>
+        <div className="menestrel-ui ms-backdrop" ref={fundoRef}>
+          <div className="ms-modal ms-lg modal-best-painel" role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1}>
             <div className="ms-header">
               <h3 className="ms-title">{titulo}</h3>
               {acoesTopo && <div className="ms-header-extra">{acoesTopo}</div>}

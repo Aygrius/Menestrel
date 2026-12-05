@@ -319,10 +319,12 @@
      Vale para todo tooltip desenhado dentro de um ModalShell. */
   animation: ms-rise .18s ease backwards;
 }
-#root .menestrel-ui.ms-modal.ms-sm, #root .menestrel-ui .ms-modal.ms-sm   { max-width: 400px; }
+/* As larguras saem de tokens desde 05/12/2026 (--janela-p/m/g, no bloco "O
+   PADRÃO DE JANELAS — FASE 2", no fim do arquivo): eram 400, 800 e 960. */
+#root .menestrel-ui.ms-modal.ms-sm, #root .menestrel-ui .ms-modal.ms-sm   { max-width: var(--janela-p); }
 #root .menestrel-ui.ms-modal.ms-md, #root .menestrel-ui .ms-modal.ms-md   { max-width: 500px; }
-#root .menestrel-ui.ms-modal.ms-lg, #root .menestrel-ui .ms-modal.ms-lg   { max-width: 800px; }
-#root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { max-width: 100%; width: min(960px, calc(calc(100vw / var(--uz, 1)) - 32px)); height: calc(calc(100vh / var(--uz, 1)) - 80px); height: calc(calc(100dvh / var(--uz, 1)) - 80px); }
+#root .menestrel-ui.ms-modal.ms-lg, #root .menestrel-ui .ms-modal.ms-lg   { max-width: var(--janela-g); }
+#root .menestrel-ui.ms-modal.ms-full, #root .menestrel-ui .ms-modal.ms-full { max-width: 100%; width: min(var(--janela-g), calc(calc(100vw / var(--uz, 1)) - 32px)); height: calc(calc(100vh / var(--uz, 1)) - 80px); height: calc(calc(100dvh / var(--uz, 1)) - 80px); }
 #root .menestrel-ui.ms-modal .subhead, #root .menestrel-ui .ms-modal .subhead { font-size: var(--fs-sm); font-family: var(--font-body); color: var(--parchment-muted, var(--tinta-2)); line-height: 1.55; }
 .ms-modal.ms-confirm .ms-body {
   font-size: var(--fs-sm);
@@ -7665,7 +7667,8 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 /* 800px desde 26/09/2026 ("padronize o tamanho dos modais de diário, itens,
    magias, etc."): a mesma largura das janelas de detalhe e do Diário. A grade
    do formulário é em frações (repeat(8, 1fr)), então não sobra faixa vazia. */
-#root .menestrel-ui .ms-modal.modal-catalogo { max-width: 800px; width: 100%; }
+/* 980 desde 05/12/2026 (--janela-g): acompanha a janela grande, como pediu o "padronize" acima. */
+#root .menestrel-ui .ms-modal.modal-catalogo { max-width: var(--janela-g); width: 100%; }
 /* A barra de rolagem do corpo (8px, o formulário de criatura sempre rola)
    come da DIREITA — era parte da sobra que o usuário via. `both-edges` reserva
    o mesmo espaço dos dois lados, role ou não. */
@@ -18413,7 +18416,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
         dos campos; o resultado vira um selo grande na cor da qualidade.
 
    Ouro só no que age (o dado, o confirmar); brasa só no que bloqueia. */
-#root .menestrel-ui .ms-modal.acao-modal { width: min(640px, calc(calc(100vw / var(--uz, 1)) - 32px)); }
+#root .menestrel-ui .ms-modal.acao-modal { width: min(var(--janela-m), calc(calc(100vw / var(--uz, 1)) - 32px)); }
 #root .menestrel-ui .ms-modal.acao-modal .atacar { padding: 18px 22px 20px; gap: 16px; }
 
 /* 1. o passe */
@@ -23696,3 +23699,60 @@ html, body,
 }
 #root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger):hover:not(:disabled) > :is(i, .ti) { color: currentColor; }
 #root .menestrel-ui :is(.btn-danger, .btn-icon.btn-danger):disabled { opacity: 1; color: var(--tinta-3); background: rgba(var(--bronze-rgb), 0.10); border-color: transparent; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O PADRÃO DE JANELAS — FASE 2 (05/12/2026)
+   Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
+   O inventário do dia contou 92 usos de janela, cinco esqueletos, nove
+   larguras e um véu translúcido com desfoque. Esta fase acerta o que não
+   tinha dono; o que o usuário já fixou (trilho em tela cheia, a largura da
+   ambientação, os editores largos) fica como está.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── O VÉU SÓLIDO ──────────────────────────────────────────────────────────
+   "Decidimos que nosso sistema não terá fundo transparente, apenas sólido"
+   (28/11/2026) valia para o painel; faltava o véu, que ainda desfocava a
+   página de trás a 66–72%. Agora é o couro a 88%, sem desfoque: a página
+   some o bastante para não competir com a janela, e o painel (chão, mais
+   escuro, com a régua forte) continua destacado dele. Um token para os
+   cinco véus: janela, calendário, busca e dado. */
+#root .menestrel-ui, .cal-overlay { --veu-janela: rgba(var(--couro-rgb, 37,26,12), 0.88); }
+#root .menestrel-ui.ms-backdrop, #root .menestrel-ui .ms-backdrop,
+#root .menestrel-ui.modal-backdrop, #root .menestrel-ui .modal-backdrop,
+#root .menestrel-ui.busca-livro-veu, #root .menestrel-ui .busca-livro-veu,
+#root .menestrel-ui .dado-overlay-backdrop,
+.cal-overlay {
+  background: var(--veu-janela);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* O painel recebe o foco quando a janela não tem campo nem botão no corpo
+   (tabIndex -1): não é um controle, não ganha contorno. */
+#root .menestrel-ui .ms-modal:focus { outline: none; }
+
+/* ── QUATRO LARGURAS ───────────────────────────────────────────────────────
+   Eram nove (400, 500, 640, 680, 728, 800, 960–980, 1140–1240 e a tela).
+   A meta da proposta: P 440 (confirmar, escolher, rolar), M 680 (detalhe e
+   formulário curto), G 980 (editor e detalhe com abas) e a tela cheia (o que
+   é uma página). Os tamanhos do ModalShell leem daqui (.ms-sm = P, .ms-lg e
+   .ms-full = G; ver a regra junto do .ms-modal, no alto do arquivo).
+   O QUE MUDOU: as janelas pequenas de 400 → 440; as de confirmar e escolher
+   que estavam em 500 passaram a `size="sm"` no JSX (convites, dar a ficha);
+   a janela de ação de 640 → 680; os editores de 800 e a janela grande de 960
+   → 980 — a largura que o editor do mundo e a ficha de ambientação já tinham.
+   O QUE NÃO MUDOU, por ter dono: a janela com trilho na tela inteira
+   (29/11/2026), a ficha de ambientação na largura da página (15/11/2026), a
+   janela de detalhe do catálogo em 728 (26/09/2026, a grade de 13 casas), os
+   editores de técnica e magia (1140–1240) e a leitura de livro (13/09/2026).
+   No celular nada muda: a largura é teto (max-width), e a janela já vira
+   cartão de borda a borda. */
+#root .menestrel-ui { --janela-p: 440px; --janela-m: 680px; --janela-g: 980px; }
+/* As regras que leem estes tokens ficaram ONDE JÁ ESTAVAM, para a cascata não
+   mudar de ordem: .ms-sm/.ms-lg/.ms-full junto do .ms-modal; .acao-modal (era
+   640, agora M); .modal-catalogo (era 800, agora G — 26/09/2026: "padronize o
+   tamanho dos modais de diário, itens, magias, etc.": seguem iguais aos do
+   Diário). Técnica, magia e habilidade têm regra própria, mais específica. */
+/* FICARAM EM 800, fora desta rodada: não são editor nem detalhe com abas, e a
+   proposta as poria em M (680) — decisão que espera o usuário. A leitura de
+   capítulo e de memória (.janela-leitura), a Assinatura e os painéis de
+   verificação do catálogo. (Dar item e o recipiente seguem no .modal-detalhes.) */
+#root .menestrel-ui .ms-modal.ms-lg:is(.janela-leitura, .ass-modal, .modal-best-painel) { max-width: 800px; }

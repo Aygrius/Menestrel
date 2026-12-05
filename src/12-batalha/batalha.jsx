@@ -13368,17 +13368,25 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           (p.karma || 0) < (p.karma_max || 0)
         );
         const fecharModal = () => { if (!salvando) setEncerrarOpen(false); };
+        /* NO ESQUELETO DE TODA JANELA (05/12/2026, fase 2 do padrão: "Pode
+           aplicar as sugestões."). Era o último .modal-backdrop com as classes
+           ms-* montadas à mão: camada 100, fechava no clique fora e o X era um
+           "×" de texto. O conteúdo é o mesmo — aviso, resumo, o relógio — e o
+           botão que encerra segue vermelho, com a dica dele (por isso entra
+           por footerBeforeConfirm, e não por onConfirm). */
         return ReactDOM.createPortal((
-          <div className="modal-backdrop batalha-encerrar-modal"
-            onClick={(e) => { if (e.target === e.currentTarget) fecharModal(); }}>
-          <div className="ms-modal ms-sm" role="dialog" aria-modal="true"
-            aria-label={batalha.arena ? (isEn ? 'Leave the arena' : 'Sair da arena') : (tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha'))}>
-            <div className="ms-header">
-              <h3 className="ms-title">{batalha.arena ? (isEn ? 'Leave the arena' : 'Sair da arena') : (tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha'))}</h3>
-              <button className="ms-close" onClick={fecharModal} disabled={salvando}
-                aria-label={isEn ? 'Close' : 'Fechar'}>×</button>
-            </div>
-            <div className="ms-body batalha-encerrar-corpo">
+          <ModalShell lang={lang} size="sm" extraClass="batalha-encerrar-modal"
+            title={batalha.arena ? (isEn ? 'Leave the arena' : 'Sair da arena') : (tb.encerrarBatalha || (isEn ? 'End battle' : 'Encerrar batalha'))}
+            onClose={fecharModal}
+            onCancel={fecharModal} cancelLabel={tb.cancelar} cancelDisabled={salvando}
+            footerBeforeConfirm={(
+              <button type="button" className="btn-danger btn-md" onClick={() => { fecharTip(); finalizarEncerramento(); }} disabled={salvando}
+                onMouseEnter={(e) => !batalha.treinamento && abrirTip(e, tb.pjsFeridosMantemAs)}
+                onMouseLeave={fecharTip}>
+                {batalha.arena ? (isEn ? 'Leave' : 'Sair') : tb.encerrar}
+              </button>
+            )}>
+            <div className="batalha-encerrar-corpo">
             <div className="batalha-encerrar-aviso">
               {batalha.arena
                 ? (isEn ? 'When you leave, no damage, effect or item will be applied to your character.'
@@ -13423,22 +13431,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             {/* Um caminho só: encerrar leva o estado do combate pra ficha.
                 O "Restaurar e encerrar" saiu em 01/09/2026 — ver o comentário
                 de finalizarEncerramento. */}
-            <div className="ms-footer">
-              <div className="ms-footer-left">
-                <button className="btn-ghost" onClick={fecharModal} disabled={salvando}>
-                  {tb.cancelar}
-                </button>
-              </div>
-              <div className="ms-footer-right">
-                <button className="btn-danger" onClick={() => { fecharTip(); finalizarEncerramento(); }} disabled={salvando}
-                  onMouseEnter={(e) => !batalha.treinamento && abrirTip(e, tb.pjsFeridosMantemAs)}
-                  onMouseLeave={fecharTip}>
-                  {batalha.arena ? (isEn ? 'Leave' : 'Sair') : tb.encerrar}
-                </button>
-              </div>
-            </div>
-          </div>
-          </div>
+          </ModalShell>
         ), document.querySelector('.menestrel-ui') || document.body);
       })()}
 

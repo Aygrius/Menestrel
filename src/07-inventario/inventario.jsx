@@ -5397,7 +5397,7 @@ function DetalhesItemModal({
       centro: (
         <span className="det-venda-acoes">
           <button type="button" className="btn-primary btn-md" data-publicar disabled={publicando || !precoValido} onClick={publicar}>
-            {publicando ? (en ? 'Sending…' : 'Enviando…') : (en ? 'Offer to the merchant' : 'Propor ao comerciante')}
+            {publicando ? (en ? 'Offering…' : 'Propondo…') : (en ? 'Offer to the merchant' : 'Propor ao comerciante')}
           </button>
         </span>
       ),

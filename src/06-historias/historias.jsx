@@ -777,7 +777,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
         <ModalShell
           title={tituloDe(capAberto.c)}
           lang={lang}
-          size="lg"
+          size="lg" extraClass="janela-leitura"
           onClose={() => setAberto(null)}
           onCancel={() => setAberto(null)}
           cancelLabel={en ? 'Close' : 'Fechar'}
@@ -2096,7 +2096,7 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
         </button>
       ) : null}
       onConfirm={salvar}
-      confirmLabel={saving ? tn.salvando : (isEdit ? tn.salvar : tn.criar)}
+      confirmLabel={saving ? (isEdit ? tn.salvando : (tn.criando || tn.salvando)) : (isEdit ? tn.salvar : tn.criar)}
       confirmDisabled={saving || !valido}
     >
       {/* ── Tabs de navegação. O trilho de toda janela (17/11/2026): a pílula dos editores

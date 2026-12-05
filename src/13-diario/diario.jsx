@@ -1235,7 +1235,7 @@ function MemoriaModal({ memoria, lang, pjId, onClose, onSaved, onExcluir = null,
   if (alheia && memoria) {
     const texto = String(memoria.comentario ?? memoria.conteudo ?? '');
     return (
-      <ModalShell title={memoria.titulo || (en ? '(untitled)' : '(sem título)')} lang={lang} size="lg" onClose={onClose}>
+      <ModalShell title={memoria.titulo || (en ? '(untitled)' : '(sem título)')} lang={lang} size="lg" extraClass="janela-leitura" onClose={onClose}>
         {memoria.autor_nome && <p className="mn-janela-frase diario-memoria-autor">{en ? 'Written by ' : 'Escrita por '}{memoria.autor_nome}</p>}
         {memoria.vinculo_nome && <p className="mn-janela-frase diario-memoria-autor">{rotuloTipoMemoria(memoria.vinculo_tipo, lang)} · {memoria.vinculo_nome}</p>}
         {texto.split(/\n{2,}/).filter((p) => p.trim()).map((p, i) => <p key={i} className="diario-memoria-texto">{p}</p>)}

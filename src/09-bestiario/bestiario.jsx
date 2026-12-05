@@ -451,6 +451,19 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
     if (!alvoPainel) document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); if (!alvoPainel) document.body.style.overflow = antes; };
   }, []);
+  /* O FOCO E O NOME (05/12/2026, fase 2 do padrão: "Pode aplicar as
+     sugestões.") — como no ModalShell: o foco entra na janela, circula nela e
+     volta para quem abriu; o nome acessível é o próprio título. No PAINEL ao
+     lado da lista não: ali a ficha é uma região da página, não uma janela. */
+  (typeof useFocoDaJanela === 'function' ? useFocoDaJanela : window.useFocoDaJanela)(fundoRef, !alvoPainel);
+  const idTitulo = React.useId();
+  const [tituloMudo, setTituloMudo] = React.useState(false);
+  React.useEffect(() => {
+    const h = fundoRef.current && fundoRef.current.querySelector('.ms-header .ms-title');
+    const mudo = !((h && h.textContent) || '').trim();
+    if (mudo !== tituloMudo) setTituloMudo(mudo);
+  });
+  const nomePeloTitulo = !alvoPainel && !tituloMudo;
 
   /* A JANELA DA AMBIENTAÇÃO NA LARGURA DA PÁGINA (15/11/2026, usuário: "eu
      quero a mesma largura da página"). A página muda de largura com a tela
@@ -481,7 +494,9 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
     <div className={'menestrel-ui ' + (alvoPainel ? 'ms-painel' : 'ms-backdrop')} ref={fundoRef} onClick={(e) => e.stopPropagation()}>
       <div className={"ms-modal ms-lg modal-best-detalhe" + (abas.titulos.length > 1 && !alvoPainel ? " ms-com-trilho" : "") + ((topo || acoesEmBarra) ? " modal-item" : "") + (alvoPainel ? " modal-em-painel" : "") + (extraClass ? " " + extraClass : "")} role={alvoPainel ? 'region' : 'dialog'} aria-modal={alvoPainel ? undefined : 'true'}
         style={largura ? { maxWidth: largura } : undefined}
-        aria-label={typeof title === 'string' ? title : undefined}>
+        tabIndex={alvoPainel ? undefined : -1}
+        aria-labelledby={nomePeloTitulo ? idTitulo : undefined}
+        aria-label={nomePeloTitulo ? undefined : (typeof title === 'string' ? title : (alvoPainel ? undefined : (en ? 'Dialog' : 'Janela')))}>
         {/* A pintura antes do título. Nasceu no painel do inventário
             (25/10/2026) e passou a valer também na JANELA em 26/10/2026, a
             pedido do usuário: "ao clicar no menu de livro de regras e abrir um
@@ -498,10 +513,10 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
               descrição. Apenas o grupo abaixo do nome."). */}
           {sub ? (
             <div className="ms-titulo-bloco">
-              <h3 className="ms-title">{title}</h3>
+              <h3 className="ms-title" id={idTitulo}>{title}</h3>
               <p className="loja-painel-sub">{sub}</p>
             </div>
-          ) : <h3 className="ms-title">{title}</h3>}
+          ) : <h3 className="ms-title" id={idTitulo}>{title}</h3>}
           {/* O TRILHO NA LINHA DO TÍTULO E DO X (29/11/2026, usuário: "No modal de
               criaturas, o trilho ainda não está na mesma linha de nome e botão
               com x"). Como no ModalShell: entre o título e as ações. */}

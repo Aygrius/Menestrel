@@ -222,14 +222,11 @@ function ItemCampanhaModal({ item, historiaId, lang, onClose, onSaved }) {
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !saving) onClose(); };
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-  }, [onClose, saving]);
+  /* O Esc, a trava de rolagem, o foco e a pilha são do ModalShell desde
+     05/12/2026 (ver o return). */
 
   const ehMagico = (form.magia || '').trim() !== '';
+  const Janela = (typeof ModalShell === 'function' ? ModalShell : window.ModalShell);
 
   const salvar = async () => {
     if (!form.nome.trim()) { setError(en ? 'The name is required.' : 'O nome é obrigatório.'); return; }
@@ -256,17 +253,19 @@ function ItemCampanhaModal({ item, historiaId, lang, onClose, onSaved }) {
   const optEmpty = <option value="">{en ? '— none —' : '— nenhum —'}</option>;
 
   return (
-    <div className="modal-backdrop" onClick={(e) => { if (e.target.classList.contains('modal-backdrop') && !saving) onClose(); }}>
-      <div className="ms-modal ms-lg" role="dialog" aria-modal="true">
-        <div className="ms-header">
-          <h3 className="ms-title">
-            {isEdit ? (en ? 'Edit item' : 'Editar item') : (en ? 'New item' : 'Novo item')}
-          </h3>
-          {ehMagico && <span className="det-title-badge">{en ? 'Magic' : 'Mágico'}</span>}
-          <button className="ms-close" onClick={onClose} disabled={saving} aria-label={en ? 'Close' : 'Fechar'}>×</button>
-        </div>
-
-        <div className="ms-body">
+    /* O MODAL LEGADO ENTROU NO ESQUELETO (05/12/2026, fase 2 do padrão: "Pode
+       aplicar as sugestões."). Era um .modal-backdrop com as classes ms-*
+       montadas à mão: camada 100 (entrava por baixo da faixa do topo), fechava
+       no clique fora — no meio de um formulário de 30 campos — e o X era um
+       "×" de texto. Agora é o ModalShell de toda janela: mesmos campos, mesmos
+       textos, Cancelar à esquerda e Salvar à direita no rodapé. */
+    <Janela lang={lang} size="lg"
+      title={isEdit ? (en ? 'Edit item' : 'Editar item') : (en ? 'New item' : 'Novo item')}
+      headerExtra={ehMagico ? <span className="det-title-badge">{en ? 'Magic' : 'Mágico'}</span> : null}
+      onClose={() => { if (!saving) onClose(); }}
+      onCancel={onClose} cancelDisabled={saving}
+      onConfirm={salvar} confirmDisabled={saving}
+      confirmLabel={saving ? (en ? 'Saving…' : 'Salvando…') : (en ? 'Save' : 'Salvar')}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 14, alignItems: 'start' }}>
 
             <IcSecao>{en ? 'Basics' : 'Básico'}</IcSecao>
@@ -382,20 +381,7 @@ function ItemCampanhaModal({ item, historiaId, lang, onClose, onSaved }) {
           </div>
 
           {error && <div className="err-msg" style={{ marginTop: 16, color: '#F0A6A0' }}>{error}</div>}
-        </div>
-
-        <div className="ms-footer">
-          <div className="ms-footer-left">
-            <button className="btn-ghost" onClick={onClose} disabled={saving}>{en ? 'Cancel' : 'Cancelar'}</button>
-          </div>
-          <div className="ms-footer-right">
-            <button className="btn-primary" onClick={salvar} disabled={saving}>
-              {saving ? (en ? 'Saving…' : 'Salvando…') : (en ? 'Save' : 'Salvar')}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </Janela>
   );
 }
 
@@ -405,13 +391,7 @@ function ConfirmarExclusaoItemModal({ item, lang, onClose, onDeleted }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !saving) onClose(); };
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-  }, [onClose, saving]);
-
+  const Janela = (typeof ModalShell === 'function' ? ModalShell : window.ModalShell);
   const excluir = async () => {
     setSaving(true); setError(null);
     try {
@@ -426,32 +406,21 @@ function ConfirmarExclusaoItemModal({ item, lang, onClose, onDeleted }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={(e) => { if (e.target.classList.contains('modal-backdrop') && !saving) onClose(); }}>
-      <div className="ms-modal ms-sm" role="dialog" aria-modal="true">
-        <div className="ms-header">
-          <h3 className="ms-title">{en ? 'Delete item' : 'Excluir item'}</h3>
-          <button className="ms-close" onClick={onClose} disabled={saving} aria-label={en ? 'Close' : 'Fechar'}>×</button>
-        </div>
-        <div className="ms-body">
+    /* No esqueleto de toda janela desde 05/12/2026 (ver o editor do item
+       acima); a confirmação que apaga é a vermelha (confirmPerigo). */
+    <Janela lang={lang} size="sm"
+      title={en ? 'Delete item' : 'Excluir item'}
+      onClose={() => { if (!saving) onClose(); }}
+      onCancel={onClose} cancelDisabled={saving}
+      onConfirm={excluir} confirmDisabled={saving} confirmPerigo
+      confirmLabel={saving ? (en ? 'Deleting…' : 'Excluindo…') : (en ? 'Delete' : 'Excluir')}>
           <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: 'var(--fs-md)', lineHeight: 1.5, color: 'var(--parchment)' }}>
             {en
               ? <>Delete <strong>{item.nome}</strong> from this campaign? This can’t be undone.</>
               : <>Excluir <strong>{item.nome}</strong> desta campanha? Isso não pode ser desfeito.</>}
           </p>
           {error && <div className="err-msg" style={{ marginTop: 14, color: '#F0A6A0' }}>{error}</div>}
-        </div>
-        <div className="ms-footer">
-          <div className="ms-footer-left">
-            <button className="btn-ghost" onClick={onClose} disabled={saving}>{en ? 'Cancel' : 'Cancelar'}</button>
-          </div>
-          <div className="ms-footer-right">
-            <button className="btn-danger" onClick={excluir} disabled={saving}>
-              {saving ? (en ? 'Deleting…' : 'Excluindo…') : (en ? 'Delete' : 'Excluir')}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </Janela>
   );
 }
 

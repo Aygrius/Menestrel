@@ -642,7 +642,7 @@ function ForumView({ lang = 'pt' }) {
               value={resposta} onChange={(e) => setResposta(e.target.value)} />
             <div className="forum-responder-acoes">
               <button type="button" className="btn-primary" disabled={!resposta.trim() || enviando} onClick={responder}>
-                {enviando ? (en ? 'Sending…' : 'Enviando…') : (en ? 'Reply' : 'Responder')}
+                {enviando ? (en ? 'Replying…' : 'Respondendo…') : (en ? 'Reply' : 'Responder')}
               </button>
             </div>
           </div>

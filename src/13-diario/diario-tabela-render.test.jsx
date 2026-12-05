@@ -129,8 +129,14 @@ describe('Lugares mistura Reino e Cidade e as duas origens', () => {
     // O + saiu da busca (02/12/2026): quem pede é o "Nova ambientação" do menu.
     expect(document.querySelectorAll('.cartoes-barra [aria-label="Novo"]')).toHaveLength(0);
     act(() => window.pedirNovo('lugares'));
-    expect(document.querySelector('[role="dialog"][aria-label="Novo lugar"]')).toBeNull();
-    const form = document.querySelector('[role="dialog"][aria-label="Novo Reino"]');
+    /* O nome da janela vem do título (aria-labelledby) desde 05/12/2026 —
+       antes era um aria-label com o mesmo texto. */
+    const janelaDeNome = (nome) => [...document.querySelectorAll('[role="dialog"]')].find((d) => {
+      const t = document.getElementById(d.getAttribute('aria-labelledby') || '');
+      return ((t && t.textContent) || d.getAttribute('aria-label') || '').trim() === nome;
+    }) || null;
+    expect(janelaDeNome('Novo lugar')).toBeNull();
+    const form = janelaDeNome('Novo Reino');
     expect(form).toBeTruthy();
     expect([...form.querySelectorAll('.diario-lugar-tipo input')].map((i) => i.value))
       .toEqual(['reino', 'cidade']);
