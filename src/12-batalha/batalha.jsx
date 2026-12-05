@@ -10511,6 +10511,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   };
   const MC = window.MotorCortina;
   const [cortina, setCortina] = useState(batalha.cortina || null);
+  // Quem o Mestre tirou do campo — volta no encerramento (05/12/2026).
+  const [retirados, setRetirados] = useState(Array.isArray(batalha.retirados) ? batalha.retirados : []);
   /* OS OBSTÁCULOS DO CAMPO (29/11/2026): sorteados ao iniciar, gravados na
      linha da batalha. O registro do tabuleiro (definirObstaculos) é o que o
      movimento e o alcance leem; ver tabuleiro.jsx. */
@@ -10732,6 +10734,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           if (nova.rodada != null)        setRodada(nova.rodada);
           if (nova.log != null)           setLog(nova.log);
           if (nova.cortina !== undefined) setCortina(nova.cortina);
+          if (nova.retirados !== undefined) setRetirados(Array.isArray(nova.retirados) ? nova.retirados : []);
           if (nova.dados_reais !== undefined) setDadosReais(!!nova.dados_reais);
         })
       .on('postgres_changes',
@@ -11113,6 +11116,21 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveResistAuto, salvando]);
+  /* A RESPOSTA DO JOGADOR NA RESISTÊNCIA (05/12/2026): ele a anota pela RPC
+     responder_resistencia; só esta tela aplica, como na Resistência à Dor.
+     A marca dura 10 s: segura o eco de uma gravação antiga sem prender a
+     pendência para sempre se a gravação falhar. */
+  const resistAplicadas = useRef(new Map());
+  useEffect(() => {
+    if (estado !== 'ativa' || salvando || !catalogos) return;
+    const recentes = { has: (id) => Date.now() - (resistAplicadas.current.get(id) || 0) < 10000 };
+    const r = resistenciaRespondida(participantes, recentes);
+    if (!r) return;
+    resistAplicadas.current.set(r.pend.id, Date.now());
+    if (r.pend.resposta.aceitou) aceitarResistenciaDoAlvo(r.alvo, r.pend.id);
+    else resolverResistenciaDoAlvo(r.alvo, r.pend.id, Number(r.pend.resposta.soma));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [participantes, estado, salvando, !!catalogos]);
   /* DADO REAL NO REFORÇO (18/11/2026): com a batalha em dado real, o Mestre
      informa o d10 de cada um que chega (um por tipo de criatura, um por
      personagem), um de cada vez; depois o reforço entra como sempre. */
@@ -12210,7 +12228,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       base = r.participantes; viraRodada = !!r.viraRodada;
     }
     const nomes = participantes.filter((p) => p && ids.has(p.inst_id)).map((p) => p.nome);
-    const next = base.filter((p) => !(p && ids.has(p.inst_id)));
+    const { ficam: next, retirados: foraDoCampo } = separarRetirados(base, ids, retirados);
     if (historia && historia.id && nomes.length) {
       const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
       const texto = isEn
@@ -12221,8 +12239,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         p_meta: { batalha_id: batalha.id, removidos: [...ids] },
       }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha] registrar_evento_mesa (remover) falhou:', rpcErr); }));
     }
-    if (viraRodada) { novaRodada(next); return; }
-    persistir({ participantes: next }, () => setParticipantes(next));
+    if (viraRodada) {
+      persistir({ retirados: foraDoCampo }, () => setRetirados(foraDoCampo));
+      novaRodada(next);
+      return;
+    }
+    persistir({ participantes: next, retirados: foraDoCampo }, () => { setParticipantes(next); setRetirados(foraDoCampo); });
   };
   const mortosNoCampo = participantes.filter((p) => p && p.status === 'morto');
 
@@ -12645,8 +12667,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     setSalvando(true); setError(null);
 
     // Desmonta todos antes: a EH emprestada volta ao animal (desmontarTodos).
-    const participantesFinais = desmontarTodos(participantes);
+    const participantesFinais = participantesDoEncerramento(desmontarTodos(participantes), retirados);
     const pjsDaBatalha = participantesFinais.filter((p) => p.tipo === 'pj');
+    // O tempo da luta conta só quem está no campo.
+    const noCampo = participantesFinais.filter((p) => !retirados.some((r) => r && r.inst_id === p.inst_id));
     /* AS ESTATÍSTICAS (29/11/2026): do log, AGORA — o RPC abaixo apaga a linha
        da batalha. Ver 12-batalha/estatisticas-batalha.jsx. */
     const _est = typeof window.estatisticasDaBatalha === 'function'
@@ -12665,11 +12689,11 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     /* O TEMPO DA LUTA (14/11/2026): 30 s × combatentes por rodada. Se o Mestre
        deixou "Avançar" marcado, o fim da luta é o relógio de agora + a duração,
        e é dele que o status que sobrou conta o prazo novo. */
-    const minutosDaLuta = minutosDaBatalha(participantesFinais);
+    const minutosDaLuta = minutosDaBatalha(noCampo);
     const avanca = !treino && avancarRelogio && minutosDaLuta > 0
       && typeof window.relogioDepoisDe === 'function';
     const dataJogoFim = (avanca && window.relogioDepoisDe(dataJogoAgora, minutosDaLuta)) || dataJogoAgora;
-    const segRodadaFim = segundosDaRodada(participantesFinais);
+    const segRodadaFim = segundosDaRodada(noCampo);
 
     // 0) Condições + Vitalidade. Persiste TANTO condicoes (Saúde/Sono/etc.)
     // QUANTO vitalidade (EF/EH/AR/Karma) em estado_atual, que é o que a ficha
@@ -12683,10 +12707,12 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
 
         // Volta do combate pra ficha — ver estadoAoEncerrar. null = este
         // participante não deve escrever nada (PJ ausente/não carregado).
+        // Segunda tentativa de encerrar: esta ficha já recebeu a luta.
+        if (fichaJaRecebeuABatalha(estadoAtual, batalha.id)) return { ok: true };
         const novoEstado = estadoAoEncerrar(estadoAtual, p, dataJogoFim, segRodadaFim);
         if (!novoEstado) return { ok: true };
         const { error: condErr } = await supabaseClient
-          .from('personagens').update({ estado_atual: novoEstado }).eq('id', p.ref_id);
+          .from('personagens').update({ estado_atual: comMarcaDaBatalha(novoEstado, batalha.id) }).eq('id', p.ref_id);
         if (condErr) return { ok: false, error: condErr };
         return { ok: true };
       }));
@@ -14014,12 +14040,57 @@ function ValorDoDadoReal({ faces, isEn, onInformar, desativado = false, semBotao
    no preparo, o Mestre pelos inimigos ou por um jogador ausente) informa o
    número. Informar no rodapé, como toda confirmação de janela. */
 /* A próxima resistência que ESTA tela rola: { alvo, pend } ou null. */
-function proximaResistencia(participantes, ehMinha) {
+function proximaResistencia(participantes, ehMinha, soSemResposta) {
   for (const p of (participantes || [])) {
     const l = resistenciasPendentes(p);
-    if (l.length && ehMinha(p)) return { alvo: p, pend: l[0] };
+    // soSemResposta (05/12/2026): a tela do Jogador pula a que ele já respondeu.
+    const pend = soSemResposta ? l.find((x) => x && !x.resposta) : l[0];
+    if (pend && ehMinha(p)) return { alvo: p, pend };
   }
   return null;
+}
+/* A RESPOSTA DO JOGADOR (05/12/2026): fora da vez ele não grava a batalha,
+   então anota a resposta na pendência pela RPC responder_resistencia
+   ({ soma } ou { aceitou: true }) e a tela do Mestre a aplica — como na
+   Resistência à Dor. `jaAplicadas` (qualquer coisa com .has) segura o eco de
+   uma gravação antiga, que traria a pendência de volta. */
+function resistenciaRespondida(participantes, jaAplicadas) {
+  for (const p of (participantes || [])) {
+    const pend = resistenciasPendentes(p).find((x) => x && x.resposta && !(jaAplicadas && jaAplicadas.has(x.id)));
+    if (pend) return { alvo: p, pend };
+  }
+  return null;
+}
+/* QUEM SAI DO CAMPO VOLTA NO ENCERRAMENTO (05/12/2026). Tirar um combatente
+   da lista tirava-o também do encerramento: o PJ morto ficava com as energias
+   de antes da luta e a carne da criatura não era anunciada. Quem sai fica em
+   batalhas.retirados, como estava ao sair. */
+function separarRetirados(base, ids, retiradosAntes) {
+  const saem = (base || []).filter((p) => p && ids.has(p.inst_id));
+  const idsSaem = new Set(saem.map((p) => p.inst_id));
+  const antigos = (Array.isArray(retiradosAntes) ? retiradosAntes : []).filter((p) => p && !idsSaem.has(p.inst_id));
+  return { ficam: (base || []).filter((p) => !(p && ids.has(p.inst_id))), retirados: [...antigos, ...saem] };
+}
+function participantesDoEncerramento(participantes, retirados) {
+  const campo = participantes || [];
+  if (!Array.isArray(retirados) || !retirados.length) return campo;
+  const noCampo = new Set(campo.map((p) => p && p.inst_id));
+  // O PJ que voltou ao campo (reforço) entra com outro inst_id: vale o do campo.
+  const pjsNoCampo = new Set(campo.filter((p) => p && p.tipo === 'pj').map((p) => String(p.ref_id)));
+  const fora = retirados.filter((p) => p && !noCampo.has(p.inst_id)
+    && !(p.tipo === 'pj' && pjsNoCampo.has(String(p.ref_id))));
+  return [...campo, ...fora];
+}
+/* ENCERRAR DE NOVO NÃO SOMA A LUTA OUTRA VEZ (05/12/2026): a ficha leva a
+   marca da batalha que já gravou nela. Se um passo seguinte do encerramento
+   falhar e o Mestre encerrar de novo, a ficha marcada é pulada — as condições
+   são um DELTA da luta e os efeitos temporários são linhas acrescentadas. */
+function comMarcaDaBatalha(estado, batalhaId) {
+  return { ...(estado || {}), batalha_encerrada: batalhaId };
+}
+function fichaJaRecebeuABatalha(estado, batalhaId) {
+  return !!estado && estado.batalha_encerrada != null && batalhaId != null
+    && String(estado.batalha_encerrada) === String(batalhaId);
 }
 // O Mestre rola pelas criaturas, e por quem está no automático ou ausente.
 function resistenciaDoMestre(p) {
@@ -15488,6 +15559,10 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
            TypeError e o clique morria calado — "não consigo clicar para usar
            PA" (usuário, 13/09/2026, Relâmpago da Espada Sagae). aplicarAcao e
            handleAcao já tratam a largada sem dado. */
+        /* O BRUTO, como a arma (05/12/2026): o motor finaliza contra cada alvo
+           (aplicarGolpeEmAlvo). Sem ele o `dano` já finalizado aqui passava de
+           novo por danoFinal — magia de 20 contra Aparar dava 2 em vez de 5. */
+        dano_bruto: danoBruto,
         coluna: colunaClamped, coluna_base: colunaBase, d20: res ? res.d20 : null, resultado: res, dano,
         custo_karma: custoKarma,
         // Segundo dado de FALHA CRÍTICA (magia só entra no fluxo com q=0).
@@ -16875,6 +16950,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
   const [rolagemOtimista, setRolagemOtimista] = useState(undefined);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState(null);
+  // As resistências que já mandei (05/12/2026): a janela some sem esperar o realtime.
+  const [resistEnviadas, setResistEnviadas] = useState({});
 
   const participantes = (batalha && batalha.participantes) || [];
   // Quem chegou depois do começo (reforço, invocado) ganha a ficha — ver o hook.
@@ -17675,36 +17752,29 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
   /* A RESISTÊNCIA DO ALVO (18/11/2026): o jogador rola pelo personagem e pelo
      animal dele — depois do "Revelar", para não adiantar o resultado. */
   const resolverResistenciaDoAlvo = (alvo, pendId, soma) => {
-    const idx = participantes.findIndex((q) => mesmoParticipante(q, alvo));
-    if (idx < 0) return;
-    const antes = participantes[idx];
-    const r = resolverResistenciaPendente(antes, pendId, soma, catalogos);
-    if (!r.pend || r.desfecho === 'empate') return;
-    const next = participantes.map((q, i) => (i === idx ? r.participante : q));
-    const historiaId = batalha && batalha.historia_id;
-    if (historiaId) {
-      aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
-        p_historia_id: historiaId, p_tipo: 'teste', p_texto: textoResistenciaNaMesa(antes, r.pend, soma, r.desfecho),
-        p_meta: { batalha_id: batalha.id, rodada, resistencia_tipo: r.pend.tipo, resultado: r.desfecho, soma },
-      }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha-jogador] registrar_evento_mesa (resistência) falhou:', rpcErr); }));
-    }
-    persistJogador({ participantes: next, log: [...log, entradaLogResistencia(antes, r.pend, soma, r.desfecho, rodada)] /* a rolagem é de quem está agindo */ });
+    responderResistencia(alvo, pendId, soma, false);
   };
   const aceitarResistenciaDoAlvo = (alvo, pendId) => {
-    const idx = participantes.findIndex((q) => mesmoParticipante(q, alvo));
-    if (idx < 0) return;
-    const antes = participantes[idx];
-    const r = aceitarResistenciaPendente(antes, pendId, catalogos);
-    if (!r.pend) return;
-    const next = participantes.map((q, i) => (i === idx ? r.participante : q));
-    const historiaId = batalha && batalha.historia_id;
-    if (historiaId) {
-      aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
-        p_historia_id: historiaId, p_tipo: 'teste', p_texto: textoResistenciaNaMesa(antes, r.pend, null, 'falhou'),
-        p_meta: { batalha_id: batalha.id, rodada, resistencia_tipo: r.pend.tipo, resultado: 'falhou', aceitou: true },
-      }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha-jogador] registrar_evento_mesa (resistência) falhou:', rpcErr); }));
-    }
-    persistJogador({ participantes: next, log: [...log, entradaLogAceitou(antes, r.pend, rodada)] /* a rolagem é de quem está agindo */ });
+    responderResistencia(alvo, pendId, null, true);
+  };
+  /* FORA DA VEZ (05/12/2026): a pendência nasce quase sempre na vez de outro,
+     e atualizar_batalha_jogador só aceita gravação na vez de quem chama — a
+     rolagem era recusada e a janela ficava na tela. A resposta vai pela RPC
+     responder_resistencia, e a tela do Mestre aplica o efeito, escreve o log
+     e avisa a mesa (como em escolher_resistencia_dor). */
+  const responderResistencia = (alvo, pendId, soma, aceitar) => {
+    if (!alvo || !alvo.inst_id || !batalha) return;
+    setSalvando(true); setErro(null);
+    supabaseClient.rpc('responder_resistencia', {
+      p_batalha_id: batalha.id, p_inst_id: alvo.inst_id, p_pend_id: pendId,
+      p_soma: aceitar ? null : soma, p_aceitar: !!aceitar,
+    }).then(({ data, error: e }) => {
+      setSalvando(false);
+      const motivo = (e && e.message) || (data && data.ok === false ? data.motivo : null);
+      // 'ja_respondida': o clique repetido — a primeira resposta é a que vale.
+      if (motivo && motivo !== 'ja_respondida') { setErro(motivo); return; }
+      setResistEnviadas((m) => ({ ...m, [pendId]: true }));
+    });
   };
 
   // ── Item — espelha aplicarItem (inclui baixa no PRÓPRIO inventário, RLS ok) ──
@@ -18386,8 +18456,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       )}
       {(() => {
         if (aguardandoRevelar || !catalogos || pjAtivoId == null) return null;
-        const r = proximaResistencia(participantes, (p) => !resistenciaDoMestre(p) && quemRolaResistencia(p) === String(pjAtivoId));
-        return r ? (
+        const r = proximaResistencia(participantes, (p) => !resistenciaDoMestre(p) && quemRolaResistencia(p) === String(pjAtivoId), true);
+        return r && !resistEnviadas[r.pend.id] ? (
           <RolagemResistencia key={r.pend.id} alvo={r.alvo} pend={r.pend} lang={lang} ocupado={salvando}
             onResultado={(soma) => resolverResistenciaDoAlvo(r.alvo, r.pend.id, soma)}
             onAceitar={() => aceitarResistenciaDoAlvo(r.alvo, r.pend.id)} />
@@ -18648,6 +18718,7 @@ Object.assign(window, {
     debitarCustoAtaque, paParaAtaque,
     resistenciasPendentes, criarResistenciaPendente, comResistenciaPendente, desfechoDaResistencia, aplicarEfeitoNaoResistido,
     resolverResistenciaPendente, entradaLogResistencia, quemRolaResistencia, aceitarResistenciaPendente, pendenciaDoApoio, entradaLogAceitou, proximaResistencia, resistenciaDoMestre,
+    resistenciaRespondida, separarRetirados, participantesDoEncerramento, comMarcaDaBatalha, fichaJaRecebeuABatalha,
     somaAutomaticaDaResistencia, textoResistenciaNaMesa, RolagemResistencia, RESIST_DADOS, RESIST_FACES, PERFIS_AUTO, perfilAutoDe, rotuloPerfilAuto, ehMagiaDeCura, apoioMiraEm, ultimoQueAtacouUmAliado, itemJaUsado, acaoExtraPorFalhaCritica, entradaLogAcaoExtraFc, TETO_ACOES_RODADA, rolarIniciativaDosReforcos, pedidosDeIniciativaDosReforcos, ehMagiaInstantanea, temInstantaneaLivre, nivelQueOKarmaPaga, instantaneaJaUsada, debitarAcaoDaMagia, acoesDaRodadaNova, criarTravaDeAcao, rodarEfeitosDaAcao, cortinaIndisponivel, condicoesAoEncerrar,
     itemAindaNaMochila,
     // O tempo da batalha (14/11/2026): 30 s × combatentes por rodada.
