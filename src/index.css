@@ -23756,3 +23756,34 @@ html, body,
    capítulo e de memória (.janela-leitura), a Assinatura e os painéis de
    verificação do catálogo. (Dar item e o recipiente seguem no .modal-detalhes.) */
 #root .menestrel-ui .ms-modal.ms-lg:is(.janela-leitura, .ass-modal, .modal-best-painel) { max-width: 800px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O PADRÃO DE NAVEGAÇÃO — FASE 4 (05/12/2026)
+   Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
+   Como nas fases 1 e 2, esta acerta o que não tinha dono. Quase tudo o que a
+   proposta mudaria na navegação o usuário já tinha fixado, e fica como está:
+     · o olho na busca (23/10/2026: "Esse é o botão de 'busca' e
+       'pesquisar'") e a busca do topo só em ícone (28/11/2026: "será apenas
+       um ícone igual de notificações");
+     · Capítulos, Batalhas e Personagens como lista suspensa com o "Novo" no
+       fim (02/12/2026), e "Nova ambientação" / "Novo compêndio" na lista, sem
+       o + da busca (02/12/2026);
+     · Jogadores no menu da conta (29/11/2026: "deve ficar no menu entre
+       'configurações' e 'fórum'");
+     · a Loja do Mestre só pelo Mapa (15/11/2026: "agora ele só deve aparecer
+       no mapa ao clicar na cidade").
+   O QUE ENTROU: o Inventário na barra inferior do Jogador, no celular
+   (destinosDaBarraInferior, 10-shell) — do menu ele segue fora, como pedido
+   em 30/10/2026; o nome da Busca e do Mapa no próprio botão, para o leitor
+   de tela (aria-label); e o vazio dos Capítulos, que ainda mandava usar o +.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CINCO NA BARRA INFERIOR ───────────────────────────────────────────────
+   Com o Inventário a barra do Jogador tem cinco casas. Em 390px cada uma tem
+   76px e os nomes cabem inteiros; em 320px a casa cai para 62px e
+   "Compêndio" (61px) perdia a última letra para os 2px de respiro de cada
+   lado. Na tela mais estreita o respiro sai — o vão entre os nomes continua
+   vindo da largura da casa. */
+@media (max-width: 359px) {
+  #root .menestrel-ui .mc-barra-item { padding: 0; }
+}

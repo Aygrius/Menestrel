@@ -4737,6 +4737,24 @@ function devePersistirPerfil(noServidor, local) {
   return noServidor !== local;
 }
 
+/* ── A BARRA INFERIOR DO CELULAR (padrão de navegação, 05/12/2026) ──────────
+   Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
+   Os quatro primeiros destinos da faixa e, no Jogador, o INVENTÁRIO logo
+   depois da Ficha: é o que ele abre o tempo todo numa cena, e no celular só
+   existia dentro do trilho da ficha. Já era a intenção de 23/10/2026 ("os
+   quatro atalhos do Jogador são Ficha, Inventário, Loja e Mesa"); o
+   Inventário caiu da barra de carona quando saiu do MENU, em 30/10/2026
+   ("vai sair do menu lateral esquerdo e vai ficar no trilho") — e do menu
+   ele continua fora: entra só aqui, na barra.
+   O Diário fica no "Mais" (várias folhas de mesmo peso), como antes. */
+function destinosDaBarraInferior(nos, profile) {
+  return (nos || [])
+    .filter((n) => n.id !== 'diario' && !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha'))
+    .flatMap((n) => (profile === 'player' && n.secao === 'ficha' ? [n, { secao: 'inventario' }] : [n]))
+    .slice(0, 4);
+}
+Object.assign(window, { destinosDaBarraInferior });
+
 function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const ac = ADMIN_COPY[lang] || ADMIN_COPY.pt;
   const [navTip, abrirNavTip, fecharNavTip, manterNavTip] = useNavTooltip(60);
@@ -6141,7 +6159,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               Magias, Técnicas e Habilidades saíram do menu — a busca (Ctrl K)
               acha qualquer entrada e o "Ver todos" de cada tipo abre a lista. */}
           <button type="button" className="mc-navbusca mc-navbusca--topo" onClick={() => { fecharNavTip(); setNavAberta(false); setBuscaAberta(true); }}
-            aria-keyshortcuts="Control+K">
+            aria-keyshortcuts="Control+K"
+            /* O NOME NO BOTÃO (05/12/2026): abaixo de 1440px o <span> some com
+               `display: none`, e o leitor de tela lia só "botão". */
+            aria-label={lang === 'en' ? 'Search' : 'Buscar'}>
             <i className="ti ti-eye" aria-hidden="true" />
             <span>{lang === 'en' ? 'Search' : 'Buscar'}</span>
             <kbd>Ctrl K</kbd>
@@ -6151,6 +6172,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           {temMapa && (
             <button type="button" className={'mc-navbusca mc-navbusca--topo mc-mapa-topo' + (currentId === 'mapa' ? ' is-active' : '')}
               aria-current={currentId === 'mapa' ? 'page' : undefined}
+              aria-label={lang === 'en' ? 'Map' : 'Mapa'}
               {...propsTip(abrirNavTip, fecharNavTip, lang === 'en' ? 'Map' : 'Mapa')}
               onClick={() => { fecharNavTip(); setNavAberta(false); setCurrentId('mapa'); }}>
               <i className="ti ti-map" aria-hidden="true" />
@@ -6433,13 +6455,17 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               Conhecimento, Companheiros) ficam no Mais — os quatro atalhos do
               Jogador são Ficha, Inventário, Loja e Mesa —, e o destaque segue a
               aba da ficha, como no menu lateral (antes as quatro acendiam juntas). */}
-          {navTopo.filter((n) => n.id !== 'diario' && !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha')).slice(0, 4).map((no) => {
+          {/* O Inventário do Jogador entra aqui, e só aqui (05/12/2026): ver
+              destinosDaBarraInferior. */}
+          {destinosDaBarraInferior(navTopo, profile).map((no) => {
             const d = destinoDe(no);
             const ativo = no.filhos ? contemSecao(no) : (no.secao === secaoMarcada
               && (no.secao !== 'ficha' || !no.filtro || no.filtro === (abaFichaAtual || 'ficha')));
             return (
               <button key={no.secao || no.id} type="button" className={'mc-barra-item' + (ativo ? ' is-active' : '')}
-                aria-current={ativo ? 'page' : undefined} onClick={() => ir(d.secao, d.filtro)}>
+                /* Sem personagem não há inventário: o toque leva à Ficha, que
+                   é a porta do Jogador (cria ou escolhe o personagem). */
+                aria-current={ativo ? 'page' : undefined} onClick={() => ir(d.secao === 'inventario' && !pjAtivo ? 'ficha' : d.secao, d.filtro)}>
                 <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
                 <span>{rotuloDe(no)}</span>
               </button>

@@ -675,7 +675,8 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
       {caps.length === 0 ? (
         <div className="best-empty">{somenteLeitura
           ? (en ? 'No chapters yet. The chronicle begins when the Master writes it.' : 'Nenhum capítulo ainda. A crônica começa quando o Mestre escrever.')
-          : (en ? 'No chapters yet. Start the chronicle of this table with the +.' : 'Nenhum capítulo ainda. Comece a crônica desta mesa pelo +.')}</div>
+          /* O + saiu desta página em 02/12/2026; o vazio ainda mandava usá-lo (05/12/2026). */
+          : (en ? 'No chapters yet. Start the chronicle of this table with "New chapter", in the Chapters list of the menu.' : 'Nenhum capítulo ainda. Comece a crônica desta mesa por "Novo capítulo", na lista Capítulos do menu.')}</div>
       ) : pagina.length === 0 ? (
         <div className="best-empty">{en ? `No chapter matches "${busca.trim()}".` : `Nenhum capítulo com "${busca.trim()}".`}</div>
       ) : folha ? (
