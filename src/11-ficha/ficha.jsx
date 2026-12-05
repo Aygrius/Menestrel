@@ -4761,11 +4761,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   useEffect(() => {
     if (!pjAtivoId || typeof supabaseClient.channel !== 'function') return undefined;
     let cancel = false;
-    const channel = supabaseClient
-      .channel('ficha_pj_' + pjAtivoId + '_' + Math.random().toString(36).slice(2))
-      .on('postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'personagens', filter: 'id=eq.' + pjAtivoId },
-        async () => {
+    // A cada UPDATE da linha e a cada volta da rede ou da aba (aoVoltar, 05/12/2026).
+    const relerPersonagem = async () => {
           /* O que se aprende também (05/11/2026): o relógio do Mestre conclui
              a fila de treino (avancar_treinos) e o "Subir nível" grava por
              RPC — magias, técnicas, habilidades e treinos só mudam por RPC,
@@ -4781,9 +4778,15 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             ...(data.habilidades !== undefined ? { habilidades: data.habilidades } : {}),
             ...(data.treinos !== undefined ? { treinos: data.treinos } : {}),
           } : prev));
-        })
+    };
+    const channel = supabaseClient
+      .channel('ficha_pj_' + pjAtivoId + '_' + Math.random().toString(36).slice(2))
+      .on('postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'personagens', filter: 'id=eq.' + pjAtivoId },
+        relerPersonagem)
       .subscribe();
-    return () => { cancel = true; supabaseClient.removeChannel(channel); };
+    const pararDeVoltar = window.aoVoltar(relerPersonagem);
+    return () => { cancel = true; pararDeVoltar(); supabaseClient.removeChannel(channel); };
   }, [pjAtivoId]);
 
   /* A ficha ABERTA acompanha a MESA (revisão de 24/09/2026). historiaPj era

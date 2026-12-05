@@ -480,7 +480,45 @@ function interpolate(str, vars) {
   return str.replace(/\{(\w+)\}/g, (_, key) => (vars && vars[key] !== undefined ? vars[key] : ''));
 }
 
-Object.assign(window, { interpolate });
+/* ── AO VOLTAR (05/12/2026) ─────────────────────────────────────────────────
+   Nenhuma tela relia o banco depois de uma queda de rede, do notebook
+   suspenso ou da aba em segundo plano. O tempo real reentra nos canais
+   sozinho, mas o que aconteceu no intervalo se perde — a hora da mesa, a
+   ficha e a batalha ficavam velhas até o próximo evento. Um vigia só avisa
+   ('menestrel:voltei') quando a aba volta depois de 30 s oculta ou quando a
+   rede volta; a tela que precisa se registra com aoVoltar(fn) e relê. */
+const VOLTA_MIN_OCULTO_MS = 30000;
+function instalarVigiaDeVolta(doc, win, agora) {
+  const relogio = agora || (() => Date.now());
+  let ocultoDesde = null;
+  const Evento = win.CustomEvent || (typeof CustomEvent !== 'undefined' ? CustomEvent : null);
+  const avisar = () => { if (Evento) win.dispatchEvent(new Evento('menestrel:voltei')); };
+  const aoMudar = () => {
+    if (doc.hidden) { ocultoDesde = relogio(); return; }
+    const voltou = ocultoDesde != null && relogio() - ocultoDesde >= VOLTA_MIN_OCULTO_MS;
+    ocultoDesde = null;
+    if (voltou) avisar();
+  };
+  doc.addEventListener('visibilitychange', aoMudar);
+  win.addEventListener('online', avisar);
+  return () => { doc.removeEventListener('visibilitychange', aoMudar); win.removeEventListener('online', avisar); };
+}
+// Registra `fn` para rodar a cada volta; devolve quem desfaz (para o cleanup do efeito).
+function aoVoltar(fn) {
+  const rodar = () => {
+    try {
+      const r = fn();
+      if (r && typeof r.catch === 'function') r.catch((e) => console.error('[voltei]', e));
+    } catch (e) { console.error('[voltei]', e); }
+  };
+  window.addEventListener('menestrel:voltei', rodar);
+  return () => window.removeEventListener('menestrel:voltei', rodar);
+}
+if (typeof document !== 'undefined' && !window.__menestrelVigiaDeVolta) {
+  window.__menestrelVigiaDeVolta = instalarVigiaDeVolta(document, window);
+}
+
+Object.assign(window, { interpolate, instalarVigiaDeVolta, aoVoltar });
 
 // ── corCondicao / COND_LIMITE ─────────────────────────────────────────────
 // Sistema de condições (Saúde, Sono, Hidratação, Alimentação, Temperatura,

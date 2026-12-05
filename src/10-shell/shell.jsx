@@ -2033,7 +2033,8 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     if (!historiaId) return undefined;
 
     let cancel = false;
-    (async () => {
+    // Na montagem e a cada volta da rede ou da aba (aoVoltar, 05/12/2026).
+    const carregarEventosDaMesa = async () => {
       const { data, error } = await supabaseClient.rpc('listar_eventos_mesa', { p_historia_id: historiaId });
       if (cancel || error || !data) return;
       // O modal do sino mostra as últimas 100 (antes a gaveta mostrava 20).
@@ -2045,10 +2046,12 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
          as 20 da janela: um pedido feito há meia hora continua esperando, e
          sumir da lista não o resolve. Ver pedidosDeMagiaAbertos. */
       setLinhasCruas(data);
-    })();
+    };
+    carregarEventosDaMesa();
+    const pararDeVoltar = window.aoVoltar(carregarEventosDaMesa);
 
     const channel = supabaseClient
-      .channel('mesa_log_' + historiaId)
+      .channel('mesa_log_' + historiaId + '_' + Math.random().toString(36).slice(2))
       .on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'mesa_log',
         filter: 'historia_id=eq.' + historiaId,
@@ -2117,7 +2120,7 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     }
 
     return () => {
-      cancel = true; supabaseClient.removeChannel(channel);
+      cancel = true; pararDeVoltar(); supabaseClient.removeChannel(channel);
       window.removeEventListener('menestrel:revelacao', soltar);
       seguradosRef.current = [];
     };
@@ -3581,14 +3584,20 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
     if (!historiaId) { setDataAtual(null); setCarregando(false); return undefined; }
     let cancel = false;
     setCarregando(true);
-    (async () => {
+    /* Na montagem e a cada volta da rede ou da aba (aoVoltar, 05/12/2026): o
+       tempo real só traz o que muda DEPOIS de reconectar. Na volta, quem está
+       com o formulário aberto não perde o que digitou. */
+    const carregarDataDaMesa = async (primeira) => {
       const { data, error } = await supabaseClient
         .from('historias').select('data_jogo_atual').eq('id', historiaId).maybeSingle();
       if (cancel) return;
       setCarregando(false);
       if (error) { console.error('[data-jogo-atual] carga falhou:', error); return; }
-      setDataAtual(data && data.data_jogo_atual ? data.data_jogo_atual : null);
-    })();
+      const nova = data && data.data_jogo_atual ? data.data_jogo_atual : null;
+      setDataAtual((atual) => (primeira !== true && editandoRef.current ? atual : nova));
+    };
+    carregarDataDaMesa(true);
+    const pararDeVoltar = window.aoVoltar(carregarDataDaMesa);
 
     /* A data é DA MESA, não de quem olha (15/09/2026): o Mestre avança o dia e
        todo mundo tem que ver o mesmo dia, sem recarregar a página.
@@ -3602,7 +3611,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
        traz o que MUDA, não o que já estava lá. */
     const canal = (typeof supabaseClient.channel === 'function')
       ? supabaseClient
-        .channel('historia_data_' + historiaId)
+        .channel('historia_data_' + historiaId + '_' + Math.random().toString(36).slice(2))
         .on('postgres_changes', {
           event: 'UPDATE', schema: 'public', table: 'historias', filter: 'id=eq.' + historiaId,
         }, (payload) => {
@@ -3616,6 +3625,7 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
 
     return () => {
       cancel = true;
+      pararDeVoltar();
       if (canal) supabaseClient.removeChannel(canal);
     };
   }, [historiaId]);

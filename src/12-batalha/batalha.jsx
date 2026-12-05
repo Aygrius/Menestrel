@@ -10750,6 +10750,25 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
        em outra aba (encerrar_batalha apaga a linha), esta tela seguia mostrando
        uma batalha que não existe mais. O filtro do realtime não vale para
        DELETE, então ele é conferido pelo id da linha antiga. */
+    /* RELER AO VOLTAR (05/12/2026): esta tela nunca relia a batalha. Com o
+       notebook suspenso ou a rede fora enquanto um jogador agia, os eventos
+       do intervalo se perdiam e o Mestre conduzia sobre estado velho. Espera
+       a gravação em curso para não pisar no que ele acabou de fazer. */
+    let saiu = false;
+    const relerBatalha = async () => {
+      await filaGravacao.current;
+      const { data: nova, error: e } = await supabaseClient
+        .from('batalhas').select('*').eq('id', batalha.id).maybeSingle();
+      if (saiu || e || !nova) return;
+      if (nova.estado != null)        setEstado(nova.estado);
+      if (nova.participantes != null) setParticipantes(nova.participantes);
+      if (nova.rodada != null)        setRodada(nova.rodada);
+      if (nova.log != null)           setLog(nova.log);
+      if (nova.cortina !== undefined) setCortina(nova.cortina);
+      if (nova.retirados !== undefined) setRetirados(Array.isArray(nova.retirados) ? nova.retirados : []);
+      if (nova.dados_reais !== undefined) setDadosReais(!!nova.dados_reais);
+    };
+    const pararDeVoltar = window.aoVoltar(relerBatalha);
     const ch = supabaseClient
       .channel('batalha_mestre_' + batalha.id + '_' + Math.random().toString(36).slice(2))
       .on('postgres_changes',
@@ -10774,7 +10793,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           onVoltar && onVoltar();
         })
       .subscribe();
-    return () => { supabaseClient.removeChannel(ch); };
+    return () => { saiu = true; pararDeVoltar(); supabaseClient.removeChannel(ch); };
     // eslint-disable-next-line
   }, [batalha && batalha.id]);
 

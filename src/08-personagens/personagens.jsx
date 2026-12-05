@@ -94,6 +94,28 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       setCarregando(false);
     })();
 
+    // A busca do tempo real, que também roda a cada volta da rede ou da aba
+    // (aoVoltar, 05/12/2026): sem ela, a tela ficava em "vez de X" e a mesa parava.
+    const buscarBatalhaDoPj = async () => {
+        const { data } = await supabaseClient
+          .from('batalhas')
+          .select('*')
+          .in('estado', ['setup', 'ativa'])
+          .order('created_at', { ascending: false });
+        if (cancel) return;
+        const b = (data || []).find((b2) => !b2.arena &&
+          (b2.participantes || []).some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)
+        );
+        /* Snapshot ATRASADO não substitui o novo (13/09/2026). Cada evento
+           dispara uma busca; duas buscas quase juntas podem voltar fora de
+           ordem, e a mais velha chegando por último trazia de volta uma
+           rolagem já aplicada — o Adrian atacou duas vezes com o mesmo d20.
+           updated_at vem do trigger trg_batalhas_touch. */
+        setBatalhaAtiva((atual) => (maisNovaOuIgual(b, atual) ? (b || null) : atual));
+        // Se a batalha encerrou, volta para a ficha
+        if (!b && viewBatalha) setViewBatalha(false);
+    };
+    const pararDeVoltar = window.aoVoltar(buscarBatalhaDoPj);
     // Realtime: atualiza quando a batalha muda
     const channel = supabaseClient
       // Nome único por aba (14/11/2026, auditoria item 42): duas abas do mesmo PJ disputavam o canal.
@@ -113,27 +135,11 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         const lista = linha && linha.participantes;
         if (Array.isArray(lista)
             && !lista.some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)) return;
-        const { data } = await supabaseClient
-          .from('batalhas')
-          .select('*')
-          .in('estado', ['setup', 'ativa'])
-          .order('created_at', { ascending: false });
-        if (cancel) return;
-        const b = (data || []).find((b2) => !b2.arena &&
-          (b2.participantes || []).some((p) => p.tipo === 'pj' && p.ref_id === pjAtivoId)
-        );
-        /* Snapshot ATRASADO não substitui o novo (13/09/2026). Cada evento
-           dispara uma busca; duas buscas quase juntas podem voltar fora de
-           ordem, e a mais velha chegando por último trazia de volta uma
-           rolagem já aplicada — o Adrian atacou duas vezes com o mesmo d20.
-           updated_at vem do trigger trg_batalhas_touch. */
-        setBatalhaAtiva((atual) => (maisNovaOuIgual(b, atual) ? (b || null) : atual));
-        // Se a batalha encerrou, volta para a ficha
-        if (!b && viewBatalha) setViewBatalha(false);
+        await buscarBatalhaDoPj();
       })
       .subscribe();
 
-    return () => { cancel = true; supabaseClient.removeChannel(channel); };
+    return () => { cancel = true; pararDeVoltar(); supabaseClient.removeChannel(channel); };
   }, [pjAtivoId]);
 
   // View de batalha do jogador — delega pro motor da fase 12 (batalha.jsx),

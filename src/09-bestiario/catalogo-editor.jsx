@@ -926,9 +926,14 @@ function linhaParaForm(linha, descritor) {
 
    Devolve null ou a mensagem de erro. A criatura já está salva quando isto
    roda; erro aqui não pode fingir que a criatura falhou. */
+function largarCatalogoGuardado() {
+  if (typeof window.invalidarCatalogo === 'function') window.invalidarCatalogo();
+}
 async function sincronizarAnimalDaCriatura(criatura) {
   if (!criatura || criatura.id == null || !criatura.nome) return null;
-  const itens = () => supabaseClient.from('itens');
+  /* O catálogo guardado (fetchCatalogoCompleto, 05/12/2026) cai a cada
+     gravação daqui — senão a ficha aberta ao lado seguiria com o item velho. */
+  const itens = () => { largarCatalogoGuardado(); return supabaseClient.from('itens'); };
   const { data: ligados, error: e1 } = await itens().select('slug, nome').eq('criatura_id', criatura.id);
   if (e1) return e1.message;
   if (ligados && ligados.length) {
@@ -1326,6 +1331,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, to
       : supabaseClient.from(descritor.tabela).insert(payload).select().single();
     const { data, error: err } = await query;
     if (err) { setSaving(false); setError(err.message); return; }
+    largarCatalogoGuardado();
     // Vínculos: troca a lista inteira do dono (delete + insert). Só quando a
     // lista atual chegou e o campo vale para o grupo deste item.
     for (const c of camposVinculo) {
@@ -1383,6 +1389,7 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, to
     const idCol = descritor.chave || 'id';
     const { data, error: err } = await supabaseClient
       .from(descritor.tabela).delete().eq(idCol, linha[idCol]).select();
+    largarCatalogoGuardado();
     setExcluindo(false);
     if (err) { setError(err.message); setConfirmandoExcluir(false); return; }
     if (!data || data.length === 0) {

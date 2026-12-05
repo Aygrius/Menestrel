@@ -126,9 +126,31 @@ async function fetchTabelaPaginada(tabela, opcoes) {
   return { data: all, error: null };
 }
 
-// Catálogo de itens completo, na ordem canônica de exibição.
+/* Catálogo de itens completo, na ordem canônica de exibição.
+
+   GUARDADO POR 5 MINUTOS (05/12/2026). São ~1.900 linhas e 2,5 MB de JSON em
+   duas páginas, e cada tela que usa o catálogo (ficha, inventário, loja,
+   batalha, estoque, bestiário) o baixava de novo: abrir a ficha e ir à Loja
+   eram duas cargas inteiras. Agora as telas dividem a mesma carga.
+     · cada chamada recebe a SUA lista (cópia rasa): ordenar ou filtrar numa
+       tela não mexe na da outra;
+     · carga que falhou não fica guardada;
+     · o editor de catálogo chama invalidarCatalogo() ao gravar; quem edita
+       em outra máquina aparece em até 5 minutos (antes, na próxima tela);
+     · a carga é do CLIENTE que a fez — outra sessão não a herda. */
+const CATALOGO_TTL_MS = 5 * 60 * 1000;
+let _catalogoGuardado = null;   // { cliente, em, promessa }
+function invalidarCatalogo() { _catalogoGuardado = null; }
 function fetchCatalogoCompleto() {
-  return fetchTabelaPaginada('itens', { ordem: ['grupo', 'nome'] });
+  const cliente = typeof supabaseClient !== 'undefined' ? supabaseClient : null;
+  const copia = (r) => ({ data: Array.isArray(r && r.data) ? r.data.slice() : (r ? r.data : null), error: r ? r.error : null });
+  const g = _catalogoGuardado;
+  if (g && g.cliente === cliente && Date.now() - g.em < CATALOGO_TTL_MS) return g.promessa.then(copia);
+  const entrada = { cliente, em: Date.now(), promessa: fetchTabelaPaginada('itens', { ordem: ['grupo', 'nome'] }) };
+  _catalogoGuardado = entrada;
+  const largar = () => { if (_catalogoGuardado === entrada) _catalogoGuardado = null; };
+  entrada.promessa.then((r) => { if (!r || r.error) largar(); }, largar);
+  return entrada.promessa.then(copia);
 }
 
 // ── Slots de equipamento ────────────────────────────────────────────────────
@@ -2217,7 +2239,7 @@ Object.assign(window, {
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
   BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,
   AJUSTE_POR_GRAU, ajusteDeFabrica, defesaDaPeca, nomeDaPecaFabricada,
-  patchDeEstado, patchDeEstadoComRemocoes, mesclarEstado, gravarEstadoAtual,
+  patchDeEstado, patchDeEstadoComRemocoes, mesclarEstado, gravarEstadoAtual, invalidarCatalogo,
   LOJA_EDICAO_TTL_MS, lojaEmEdicao,
   calcResistenciaArmadura, resistenciaDeCriatura, FATOR_RESISTENCIA_CRIATURA,
   pecasDeArmadura, distribuirResistencia, inventarioComDesgaste,

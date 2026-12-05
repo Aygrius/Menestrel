@@ -668,7 +668,7 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     })();
     const canal = (typeof supabaseClient.channel === 'function')
       ? supabaseClient
-        .channel('loja_edicao_' + historiaDaLoja)
+        .channel('loja_edicao_' + historiaDaLoja + '_' + Math.random().toString(36).slice(2))
         .on('postgres_changes', {
           event: 'UPDATE', schema: 'public', table: 'historias', filter: 'id=eq.' + historiaDaLoja,
         }, (payload) => {
