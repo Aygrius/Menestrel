@@ -24380,3 +24380,9 @@ html, body,
 #root .menestrel-ui .fp-page.fp-ficha .fp-invtab .inv:has(.inv-baus) {
   --inv-casa: clamp(40px, calc((100cqh - 6 * var(--inv-casa-vao, 6px) - 8px) / 7), 78px);
 }
+
+/* O imóvel longe (06/12/2026): a frase acima das casas do recipiente. */
+#root .menestrel-ui .modal-recipiente .cont-longe {
+  margin: 0 0 12px; font-size: var(--fs-sm, 14px); color: var(--tinta-2);
+}
+#root .menestrel-ui .modal-dar-item .dar-item-cidade { flex: 0 1 220px; min-width: 160px; }

@@ -1147,7 +1147,31 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
      localização: a casa em Tronum abria para quem estava em Farzelo. Vazio
      ('') é "não sei onde estou", e a Casa fica fechada; sem PJ carregado,
      undefined desliga a checagem, como antes. */
-  const localDoPj = pjSelecionado ? String(pjSelecionado.localizacao || '') : undefined;
+  /* ONDE O PERSONAGEM ESTÁ (06/12/2026, usuário: "O personagem só poderá
+     interagir com o imóvel quando estiver na mesma cidade do imóvel"): o
+     lugar atual da mesa (o do trilho do topo, que o Mestre muda e a Loja
+     já usa); sem ele, a localização da ficha, como antes. */
+  const localDoPj = pjSelecionado ? String(lugarAtual || pjSelecionado.localizacao || '') : undefined;
+  /* O imóvel longe (06/12/2026, "Mas poderá ver seu conteúdo"): o imóvel, ou
+     o imóvel onde o item está guardado, fora da cidade do personagem.
+     Devolve { cidade, motivo } — a janela mostra e trava as ações — ou null. */
+  const imovelLonge = (inst) => {
+    if (!inv || !inst || localDoPj === undefined) return null;
+    const porId = new Map(inv.itens.map((x) => [x.instanceId, x]));
+    for (let x = inst, passos = 0; x && passos < 20; x = x.containerId ? porId.get(x.containerId) : null, passos++) {
+      const c = catalogoBySlug[x.slug];
+      if (ehPropriedade(c)) {
+        const r = acessoAPropriedade(x, c, localDoPj);
+        return r.ok ? null : { cidade: r.cidade, motivo: r.motivo, nome: c.nome };
+      }
+    }
+    return null;
+  };
+  /* A cidade do imóvel, que só o Mestre define (06/12/2026). */
+  const definirCidade = (instanceId, cidade) => {
+    setInv((cur) => (cur ? { ...cur, itens: cur.itens.map((x) => (x.instanceId === instanceId ? { ...x, cidade: cidade || null } : x)) } : cur));
+  };
+  const cidadesDaMesa = useCidadesDaMesa(historiaId, isMestre);
 
   const slotsState = useMemo(
     () => inv ? getSlotsState(inv.itens, catalogoBySlug, racaPj) : null,
@@ -1557,10 +1581,12 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
      com espaço) depois de a tela já ter dito "Entregue" e contado à mesa.
      Agora o aviso e o registro esperam a gravação. */
   const darPendenteRef = useRef(null);
-  const darItem = (slug, qtd) => {
+  const darItem = (slug, qtd, extra) => {
     const cat = catalogoBySlug[slug];
     const pedido = Math.max(1, Math.round(Number(qtd) || 1));
     if (!cat) return;
+    // O imóvel nasce com a cidade que o Mestre escolheu (06/12/2026).
+    const somar = (cur, k) => (extra ? adicionarAoInventario(cur, slug, k, undefined, extra) : adicionarAoInventario(cur, slug, k));
     /* SÓ O QUE CABE (04/12/2026, usuário: "Se eu tenho 3 frascos, e a soma de
        espaço vazio deles dá 0,9 peso. E eu adicionar 10 águas, as 9 águas vão
        ser adicionadas e 1 não será."). O banco divide a pilha entre os
@@ -1575,7 +1601,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       if (cabem > 0 && cabem < pedido) n = cabem;
     }
     const sobra = pedido - n;
-    if (inv && bauEstourou(inv.itens, adicionarAoInventario(inv, slug, n).itens, (it) => (catalogoBySlug[it.slug] || {}).grupo)) {
+    if (inv && bauEstourou(inv.itens, somar(inv, n).itens, (it) => (catalogoBySlug[it.slug] || {}).grupo)) {
       setDarAberto(false);
       avisar(textoInventarioCheio(lang === 'en'), 'recusa');
       return;
@@ -1585,7 +1611,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
        Mestre" já teriam saído. */
     if (inv && typeof window.cargaEstourouCom === 'function') {
       const atr = pjSelecionado ? atributosEfetivosPJ(pjSelecionado) : {};
-      if (window.cargaEstourouCom(inv.itens, adicionarAoInventario(inv, slug, n).itens, catalogoBySlug, atr.forca, atr.fisico)) {
+      if (window.cargaEstourouCom(inv.itens, somar(inv, n).itens, catalogoBySlug, atr.forca, atr.fisico)) {
         setDarAberto(false);
         avisar(textoCargaMaxima(lang === 'en'), 'recusa');
         return;
@@ -1605,7 +1631,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           { item: cat.nome, quantidade: n, acao: 'dar' });
       }
     } };
-    setInv((cur) => (cur ? adicionarAoInventario(cur, slug, n) : cur));
+    setInv((cur) => (cur ? somar(cur, n) : cur));
     setDarAberto(false);
   };
 
@@ -2107,6 +2133,9 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       onDestruir={solicitarDestruir}
       onBonus={isMestre ? ajustarBonus : undefined}
       onResistencia={isMestre ? ajustarResistencia : undefined}
+      imovelLonge={imovelLonge(inst)}
+      onDefinirCidade={isMestre ? definirCidade : undefined}
+      cidadesDaMesa={cidadesDaMesa}
       onDesmontarKit={authUserIsOwner || isMestre ? desmontarOKit : undefined}
       onRetirarDaLoja={authUserIsOwner || isMestre ? retirarDaLoja : undefined}
       onMoverParaContainer={solicitarMover}
@@ -2234,7 +2263,8 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           todosItens={inv.itens}
           lang={lang}
           onClose={() => setContainerAberto(null)}
-          onRemoverDoContainer={(id) => solicitarMover(id, null)}
+          longe={imovelLonge(instanceContainer)}
+          onRemoverDoContainer={imovelLonge(instanceContainer) ? null : (id) => solicitarMover(id, null)}
           onAbrirDetalhes={(id) => {
             setVoltarPara({ tipo: 'container', id: containerAberto });
             setContainerAberto(null);
@@ -2249,7 +2279,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             setDetalhesId(id);
           }}
           lequeId={leque ? leque.id : null}
-          onMoverCasa={moverCasa}
+          onMoverCasa={imovelLonge(instanceContainer) ? null : moverCasa}
         />
       )}
 
@@ -2257,6 +2287,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       {darAberto && isMestre && (
         <DarItemModal
           catalogo={catalogo}
+          cidades={cidadesDaMesa}
           lang={lang}
           onDar={darItem}
           onClose={() => setDarAberto(false)}
@@ -4698,6 +4729,9 @@ function DetalhesItemModal({
   /* (instanceId, valor) → grava a resistência da peça. Só o Mestre recebe
      (30/10/2026): é ele quem ajusta, pela bolha Resistência do leque. */
   onResistencia = null,
+  /* O imóvel longe (06/12/2026): { cidade, motivo, nome } trava as ações; o
+     Mestre define a cidade do imóvel (onDefinirCidade, só ele recebe). */
+  imovelLonge = null, onDefinirCidade = null, cidadesDaMesa = null,
   /* (instanceId) → o kit de armadura vira as peças (desmontarKit, 30/10/2026). */
   onDesmontarKit = null,
   /* (instance) → retira o anúncio da loja e devolve a peça (31/10/2026). */
@@ -5112,12 +5146,24 @@ function DetalhesItemModal({
     ..._acoes.filter((a) => a !== _principal && a.chave !== 'descartar'),
     ..._acoes.filter((a) => a.chave === 'descartar'),
   ];
+  /* LONGE DO IMÓVEL (06/12/2026, usuário: "O personagem só poderá interagir
+     com o imóvel quando estiver na mesma cidade do imóvel. Mas poderá ver seu
+     conteúdo."): o imóvel e o que está guardado nele ficam à vista, com as
+     ações apagadas e o motivo na dica. Ler continua. */
+  const dicaLonge = imovelLonge && (imovelLonge.motivo === 'sem_cidade'
+    ? (en ? 'This property has no city yet — the Game Master sets it.' : 'Este imóvel ainda não tem cidade — quem define é o Mestre.')
+    : (en ? `The property is in ${imovelLonge.cidade} — you can only look at it from here.` : `O imóvel fica em ${imovelLonge.cidade} — daqui você só pode ver.`));
   const acoesDaJanela = aVenda
     ? acoesOrdenadas.map((a) => ((a.chave === 'ler' || a.chave === 'retirar-da-loja') ? a : {
       ...a, ativo: false, armado: false, desativado: true, onClick: () => {},
       dica: { title: a.rotulo, desc: dicaAVenda },
     }))
-    : acoesOrdenadas;
+    : imovelLonge
+      ? acoesOrdenadas.map((a) => (a.chave === 'ler' ? a : {
+        ...a, ativo: false, armado: false, desativado: true, onClick: () => {},
+        dica: { title: a.rotulo, desc: dicaLonge },
+      }))
+      : acoesOrdenadas;
 
   // A lista que o efeito da etapa inicial lê (ver acoesDaJanelaRef, antes do return).
   acoesDaJanelaRef.current = acoesDaJanela;
@@ -5140,6 +5186,17 @@ function DetalhesItemModal({
       {void ondeEsta}
       {/* Ferramenta da bancada (31/10/2026): "podem ser usados 10 vezes antes
           de sumir". Só aparece depois do primeiro uso, quando há o que contar. */}
+      {/* A CIDADE DO IMÓVEL (06/12/2026): o Mestre escolhe aqui; o jogador lê. */}
+      {ehPropriedade(cat) && (onDefinirCidade
+        ? <Linha rotulo={en ? 'City' : 'Cidade'} controle
+            valor={<SelectPill options={(() => {
+              const atual = String(instance.cidade || '').trim();
+              const ops = cidadesDaMesa || [];
+              return atual && !ops.some((o) => o.value === atual) ? [{ value: atual, label: atual }, ...ops] : ops;
+            })()} value={instance.cidade || ''} onChange={(v) => onDefinirCidade(instance.instanceId, v)}
+              placeholder={cidadesDaMesa === null ? (en ? 'Loading…' : 'Carregando…') : (en ? 'Choose' : 'Escolher')} />} />
+        : <Linha rotulo={en ? 'City' : 'Cidade'}
+            valor={String(instance.cidade || '').trim() || (en ? 'Set by the Game Master' : 'A definir pelo Mestre')} />)}
       {instance.usos != null && (
         <Linha rotulo={en ? 'Uses left' : 'Usos restantes'}
           valor={`${instance.usos}/${window.USOS_FERRAMENTA || 10}`} />
@@ -5960,9 +6017,39 @@ function used(usado, cap) { return `${fmtNum(usado)}/${fmtNum(cap)}`; }
    agora são todos os achados, DAR_ITEM_POR_PAGINA por folha, e a paginação
    do sistema (BestPagination) no centro do rodapé. A busca volta à folha 1. */
 const DAR_ITEM_POR_PAGINA = 8;
-function DarItemModal({ catalogo, lang, onDar, onClose }) {
+/* AS CIDADES DA MESA (06/12/2026): as do mundo e as desta aventura, pelo
+   nome — o imóvel guarda a cidade como texto, como o lugar da mesa. Só
+   carrega para o Mestre (`ativo`); null enquanto carrega. */
+function useCidadesDaMesa(historiaId, ativo) {
+  const [lista, setLista] = useState(null);
+  useEffect(() => {
+    if (!ativo || typeof supabaseClient === 'undefined' || !supabaseClient) return undefined;
+    let cancel = false;
+    (async () => {
+      const filtro = historiaId ? `historia_id.is.null,historia_id.eq.${historiaId}` : 'historia_id.is.null';
+      let data = null;
+      try { ({ data } = await supabaseClient.from('cidades').select('slug,nome,reino,historia_id').or(filtro)); } catch (_) { data = null; }
+      if (cancel) return;
+      const vistos = new Set();
+      const ops = [];
+      (data || []).forEach((c) => {
+        const n = String(c.nome || '').trim();
+        if (!n || c.slug === 'nova-cidade' || vistos.has(n.toLowerCase())) return;
+        vistos.add(n.toLowerCase());
+        ops.push({ value: n, label: n, labelBotao: n });
+      });
+      ops.sort((a, b) => a.value.localeCompare(b.value, 'pt'));
+      setLista(ops);
+    })();
+    return () => { cancel = true; };
+  }, [historiaId, ativo]);
+  return lista;
+}
+
+function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
+  const [cidade, setCidade] = useState('');
   const [slug, setSlug] = useState(null);
   const [qtd, setQtd] = useState(1);
   const [pagina, setPagina] = useState(1);
@@ -6015,8 +6102,18 @@ function DarItemModal({ catalogo, lang, onDar, onClose }) {
         </div>
         <QuantidadeStepper className="dar-item-qtd" value={qtd} min={1} onChange={setQtd}
           label={en ? 'Quantity' : 'Quantidade'} />
+        {/* O IMÓVEL PEDE A CIDADE (06/12/2026, usuário: "Quando um personagem
+            compra ou adquire um imóvel, ou ganha, o mestre deve definir o
+            local daquele imóvel, nomeando a cidade"). */}
+        {escolhido && ehPropriedade(escolhido) && (
+          <div className="dar-item-cidade">
+            <SelectPill options={cidades || []} value={cidade} onChange={setCidade}
+              placeholder={cidades === null ? (en ? 'Loading…' : 'Carregando…') : (en ? 'City' : 'Cidade')} />
+          </div>
+        )}
         <button type="button" className="btn-primary btn-md dar-item-dar" data-confirmar="dar"
-          disabled={!escolhido} onClick={() => escolhido && onDar(escolhido.slug, qtd)}>
+          disabled={!escolhido || (ehPropriedade(escolhido) && !cidade)}
+          onClick={() => escolhido && onDar(escolhido.slug, qtd, ehPropriedade(escolhido) ? { cidade } : undefined)}>
           {en ? 'Give' : 'Dar'}
         </button>
       </div>
@@ -6042,7 +6139,7 @@ function DarItemModal({ catalogo, lang, onDar, onClose }) {
 }
 
 // ── ContainerModal (Fase 3) ──────────────────────────────────────────────────
-function ContainerModal({ containerInst, catalogoBySlug, todosItens, lang, onClose, onRemoverDoContainer, onAbrirDetalhes, onMoverCasa, onAbrirLeque = null, lequeId = null }) {
+function ContainerModal({ containerInst, catalogoBySlug, todosItens, lang, onClose, longe = null, onRemoverDoContainer, onAbrirDetalhes, onMoverCasa, onAbrirLeque = null, lequeId = null }) {
   const [tip, abrirTip, fecharTip, manterTip] = usePortalTooltip(60);
   const en = lang === 'en';
   const cat = catalogoBySlug[containerInst?.slug];
@@ -6074,6 +6171,14 @@ function ContainerModal({ containerInst, catalogoBySlug, todosItens, lang, onClo
             jogador espalha os itens pela grade da mochila. Só mover aqui
             dentro (decisão do usuário) — tirar continua pelo botão da janela
             do item. Clicar no item abre essa janela. */}
+        {/* Longe do imóvel (06/12/2026): o conteúdo à vista, sem mexer. */}
+        {longe && (
+          <p className="cont-longe" role="note">
+            {longe.motivo === 'sem_cidade'
+              ? (en ? 'This property has no city yet — the Game Master sets it. You can look, but not use it.' : 'Este imóvel ainda não tem cidade — quem define é o Mestre. Dá para ver, não para usar.')
+              : (en ? `This property is in ${longe.cidade}. From here you can only look at what is inside.` : `Este imóvel fica em ${longe.cidade}. Daqui você só vê o que há nele.`)}
+          </p>
+        )}
         <div className="cont-grade">
           <InvItemsTable
             itens={todosItens}

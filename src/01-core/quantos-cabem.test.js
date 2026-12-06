@@ -40,7 +40,7 @@ describe('quantosCabemNosRecipientes', () => {
 
 describe('darItem entrega só o que cabe (fonte)', () => {
   const fonte = fs.readFileSync(path.resolve(__dirname, '../07-inventario/inventario.jsx'), 'utf8');
-  const c = fonte.slice(fonte.indexOf('const darItem = (slug, qtd) => {'), fonte.indexOf('const darItem = (slug, qtd) => {') + 3600);
+  const c = fonte.slice(fonte.indexOf('const darItem = (slug, qtd, extra) => {'), fonte.indexOf('const darItem = (slug, qtd, extra) => {') + 3600);
   it('confere quantos cabem e avisa a sobra', () => {
     expect(c).toMatch(/quantosCabemNosRecipientes/);
     expect(c).toMatch(/if \(cabem > 0 && cabem < pedido\) n = cabem;/);

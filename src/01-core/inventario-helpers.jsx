@@ -2074,10 +2074,20 @@ function gastarAcaoDoVeneno(itens, instanceId) {
    instância — a mesma regra do preparar animal e do preparar carne. Nasceu
    para o saque da batalha, que grava no PJ de fora do InventarioList.
    Preserva o resto do jsonb (moedas etc.). */
-function adicionarAoInventario(inventario, slug, qtd, novoId) {
+/* `extra` (06/12/2026): campos da instância nova — o imóvel nasce com a
+   `cidade` que o Mestre escolheu. Com `extra` não há pilha: cada unidade é
+   uma instância (duas casas não viram "Casa ×2" num endereço só). */
+function adicionarAoInventario(inventario, slug, qtd, novoId, extra) {
   const inv = inventario || {};
   const itens = Array.isArray(inv.itens) ? inv.itens : [];
   const n = Math.max(1, Math.trunc(Number(qtd) || 1));
+  if (extra && typeof extra === 'object') {
+    const novos = Array.from({ length: n }, () => ({
+      instanceId: (novoId || novoInstanceId)(), slug, quantidade: 1,
+      equipado: false, slot: null, containerId: null, observacao: null, ...extra,
+    }));
+    return { ...inv, itens: [...itens, ...novos] };
+  }
   /* A PILHA LIVRE E COMUM (14/11/2026, auditoria item 33). Somava em qualquer
      pilha solta do slug — inclusive a À VENDA (o saque entrava no anúncio da
      loja) e a que está no LOMBO do animal (o item novo ia para o bicho). É a
