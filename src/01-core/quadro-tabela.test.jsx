@@ -254,3 +254,59 @@ describe('página só quando o grupo passa de 100 linhas', () => {
     expect(document.querySelector('.best-pag').getAttribute('data-pagina')).toBe('1');
   });
 });
+
+/* "na tela pequena os cards de filtros ficam cortando. E a linha fica gigante,
+    fazendo com que use uma barra de rolagem, ao invés de usar o menu de
+    navegação." (usuário, 05/12/2026) */
+describe('na tela pequena: grupos num seletor e a lista em páginas', () => {
+  const muitas = (n) => Array.from({ length: n }, (_, i) => ({ slug: 'i' + i, nome: 'Item ' + String(i).padStart(3, '0'), grupo: i % 2 ? 'Itens' : 'Armas', valor: i }));
+  const tela = (largura) => {
+    window.matchMedia = (q) => {
+      const max = Number((/max-width:\s*(\d+)px/.exec(q) || [])[1]);
+      return { matches: largura <= max, media: q, addEventListener() {}, removeEventListener() {} };
+    };
+  };
+  let antes;
+  beforeEach(() => {
+    antes = window.matchMedia;
+    window.BestPagination = ({ totalPages, safePage, setPage }) => (
+      <div className="best-pag" data-total={totalPages} data-pagina={safePage}><button type="button" className="proxima" onClick={() => setPage(safePage + 1)}>›</button></div>);
+    window.SelectPill = ({ options, value, onChange }) => (
+      <select className="falso-select" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>);
+  });
+  afterEach(() => { window.matchMedia = antes; delete window.BestPagination; delete window.SelectPill; });
+
+  it('no celular, 5 linhas por página e a paginação aparece', () => {
+    tela(390);
+    montar({ linhas: muitas(40) });
+    expect(nomes()).toHaveLength(5);
+    expect(document.querySelector('.best-pag').getAttribute('data-total')).toBe('4');
+  });
+
+  it('no tablet, 10 linhas por página', () => {
+    tela(768);
+    montar({ linhas: muitas(40) });
+    expect(nomes()).toHaveLength(10);
+    expect(document.querySelector('.best-pag').getAttribute('data-total')).toBe('2');
+  });
+
+  it('na tela larga nada muda: a lista inteira, sem paginação', () => {
+    tela(1440);
+    montar({ linhas: muitas(40) });
+    expect(nomes()).toHaveLength(20);
+    expect(document.querySelector('.best-pag')).toBeNull();
+    expect(document.querySelector('.mn-tabela-seletor')).toBeNull();
+  });
+
+  it('no celular os grupos vêm num seletor, com a contagem, e ele troca o grupo', () => {
+    tela(390);
+    montar({ linhas: muitas(40) });
+    const sel = document.querySelector('.mn-tabela-seletor select');
+    expect([...sel.options].map((o) => o.textContent)).toEqual(['Armas · 20', 'Itens · 20']);
+    fireEvent.change(sel, { target: { value: 'Itens' } });
+    expect(nomes()[0]).toBe('Item 001');
+    expect(document.querySelector('.mn-tabela-chips')).toBeNull();
+  });
+});

@@ -24118,3 +24118,25 @@ html, body,
 #root .menestrel-ui .mn-indice-nome {
   transition: background-color var(--mov) var(--mov-saida), color var(--mov) var(--mov-saida);
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O QUADRO DE TABELA NA TELA PEQUENA (05/12/2026)
+   Usuário: "na tela pequena os cards de filtros ficam cortando. E a linha
+   fica gigante, fazendo com que use uma barra de rolagem, ao invés de usar o
+   menu de navegação."
+     · no celular os grupos vêm no seletor do sistema (SelectPill), de ponta
+       a ponta do cartão, e não na fileira que a borda cortava;
+     · se a fileira de chips aparecer (sem o seletor), ela quebra de linha:
+       nenhum chip sai pela borda;
+     · abaixo de 900px a lista vem em páginas curtas (01-core/quadro-tabela.jsx)
+       e a paginação fica no pé, depois de uma régua.
+   ══════════════════════════════════════════════════════════════════════════ */
+#root .menestrel-ui .mn-tabela-seletor { position: relative; z-index: 3; padding: 2px 16px 12px; }
+#root .menestrel-ui .mn-tabela-seletor .motor-field { display: block; }
+#root .menestrel-ui .mn-tabela-seletor .select-pill-btn { width: 100%; min-height: 44px; }
+@media (max-width: 639px) {
+  #root .menestrel-ui .mn-tabela-chips { flex-wrap: wrap; overflow-x: visible; }
+}
+@media (max-width: 899px) {
+  #root .menestrel-ui .mn-tabela-quadro > .best-pag { margin: 0; padding: 12px 16px 4px; border-top: 1px solid var(--regua-forte); }
+}

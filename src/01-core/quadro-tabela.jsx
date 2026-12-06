@@ -48,6 +48,33 @@
                  que chegam depois)
    ============================================================ */
 const TABELA_POR_FOLHA = 100;
+/* NA TELA PEQUENA (05/12/2026) — "na tela pequena os cards de filtros ficam
+   cortando. E a linha fica gigante, fazendo com que use uma barra de rolagem,
+   ao invés de usar o menu de navegação." (usuário)
+   Abaixo de 900px a tabela vira lista e cada linha tem duas ou três linhas de
+   texto: cem delas eram oito telas de rolagem. Ali a lista vem em páginas
+   curtas — 10 linhas ("eu quero 10 itens por página", 20/09/2026), 5 no
+   celular, onde dez linhas altas ainda passavam da tela. Número fixo de
+   propósito: a página medida pela altura já deu defeito (ver useFitPageSize,
+   09-bestiario/bestiario.jsx).
+   E no celular os grupos deixam a fileira que saía cortada pela borda e vêm
+   no seletor do sistema (SelectPill), com a contagem. */
+const TABELA_POR_FOLHA_ESTREITA = 10;
+const TABELA_POR_FOLHA_CELULAR = 5;
+function useTelaAte(px) {
+  const consulta = '(max-width: ' + px + 'px)';
+  const ler = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? !!window.matchMedia(consulta).matches : false);
+  const [cabe, setCabe] = React.useState(ler);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const m = window.matchMedia(consulta);
+    const ouvir = () => setCabe(!!m.matches);
+    ouvir();
+    if (m.addEventListener) m.addEventListener('change', ouvir); else if (m.addListener) m.addListener(ouvir);
+    return () => { if (m.removeEventListener) m.removeEventListener('change', ouvir); else if (m.removeListener) m.removeListener(ouvir); };
+  }, [consulta]);
+  return cabe;
+}
 const _colador = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('pt', { sensitivity: 'base', numeric: true }) : null;
 const _compararTexto = (a, b) => (_colador ? _colador.compare(String(a), String(b)) : String(a).localeCompare(String(b), 'pt'));
 const _vazio = (v) => v == null || v === '';
@@ -147,9 +174,12 @@ function QuadroTabela({ linhas = [], chaveDe, nomeDe, cantoDe = null, grupoDe, o
     () => ordenarLinhas(doGrupo, colOrdem ? colOrdem.valor : (l) => fns.current.nomeDe(l), colOrdem ? ordem.sentido : (ordem.col === 'nome' ? ordem.sentido : 1), (l) => fns.current.nomeDe(l)),
     [doGrupo, colOrdem, ordem.col, ordem.sentido]);
 
-  const folhas = Math.max(1, Math.ceil(ordenadas.length / TABELA_POR_FOLHA));
+  const celular = useTelaAte(639);
+  const estreita = useTelaAte(899);
+  const porFolha = celular ? TABELA_POR_FOLHA_CELULAR : estreita ? TABELA_POR_FOLHA_ESTREITA : TABELA_POR_FOLHA;
+  const folhas = Math.max(1, Math.ceil(ordenadas.length / porFolha));
   const naFolha = Math.min(folha, folhas);
-  const visiveis = folhas > 1 ? ordenadas.slice((naFolha - 1) * TABELA_POR_FOLHA, naFolha * TABELA_POR_FOLHA) : ordenadas;
+  const visiveis = folhas > 1 ? ordenadas.slice((naFolha - 1) * porFolha, naFolha * porFolha) : ordenadas;
 
   const trocarGrupo = (g) => {
     setEscolhido(g); setOrdem({ col: 'nome', sentido: 1 }); setFolha(1); setUltima(null);
@@ -175,9 +205,17 @@ function QuadroTabela({ linhas = [], chaveDe, nomeDe, cantoDe = null, grupoDe, o
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || (typeof window !== 'undefined' && window.BestPagination) || null;
   const numero = (n) => n.toLocaleString(en ? 'en-US' : 'pt-BR');
 
+  const Seletor = celular ? ((typeof SelectPill !== 'undefined' && SelectPill) || (typeof window !== 'undefined' && window.SelectPill) || null) : null;
+
   if (!grupos.length) return null;
   return (
     <div className="mn-tabela-quadro" ref={quadro}>
+      {Seletor ? (
+        <div className="mn-tabela-seletor" role="group" aria-label={rotuloGrupos || (en ? 'Groups' : 'Grupos')}>
+          <Seletor value={atual || ''} onChange={(g) => trocarGrupo(g)}
+            options={grupos.map((g) => ({ value: g.nome, label: g.nome + ' · ' + numero(g.linhas.length) }))} />
+        </div>
+      ) : (
       <div className="mn-tabela-chips" role="group" aria-label={rotuloGrupos || (en ? 'Groups' : 'Grupos')}>
         {grupos.map((g) => (
           <button key={g.nome} type="button" className="mn-tabela-chip" aria-pressed={g.nome === atual ? 'true' : 'false'}
@@ -186,6 +224,7 @@ function QuadroTabela({ linhas = [], chaveDe, nomeDe, cantoDe = null, grupoDe, o
           </button>
         ))}
       </div>
+      )}
       <table className="mn-tabela">
         <caption className="mn-so-leitor">{atual}</caption>
         <thead>
