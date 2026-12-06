@@ -7,6 +7,10 @@
    (03/12) e passam à tabela: o grupo é um filtro, as colunas são as do grupo,
    o cabeçalho ordena e a linha abre a mesma janela.
 
+   06/12/2026 (usuário): "porque não usamos o filtro dentro do buscar, apenas
+   digitando o grupo que queremos filtrar?" — os chips saíram; o grupo é o que
+   se digita na busca, e sem ele a lista mostra todos os grupos.
+
    O componente sozinho está em 01-core/quadro-tabela.test.jsx; aqui é o que
    cada lista entrega com os dados do catálogo.
    ============================================================ */
@@ -95,54 +99,59 @@ const montar = async (Lista, props = {}) => {
   render(<div className="menestrel-ui"><Lista ac={{}} lang="pt" {...props} /></div>);
   await vi.waitFor(() => expect(document.querySelector('.mn-tabela tbody tr') || document.querySelector('.best-empty')).toBeTruthy());
 };
-const chips = () => [...document.querySelectorAll('.mn-tabela-chip')];
-const chip = (nome) => chips().find((c) => c.textContent.startsWith(nome));
-const rotulosDosChips = () => chips().map((c) => c.textContent.replace(/\s+/g, ' ').trim());
-const escolhido = () => chips().find((c) => c.getAttribute('aria-pressed') === 'true').textContent.replace(/\s*\d+$/, '').trim();
 const cabecalho = () => [...document.querySelectorAll('.mn-tabela thead th')].map((t) => t.textContent.trim());
 const nomes = () => [...document.querySelectorAll('.mn-tabela-nome')].map((n) => n.textContent.trim());
 const linha = (nome) => [...document.querySelectorAll('.mn-tabela tbody tr')].find((t) => t.querySelector('.mn-tabela-nome').textContent.trim() === nome);
 const celula = (nome, col) => linha(nome).querySelector('[data-col="' + col + '"]');
 const th = (rotulo) => [...document.querySelectorAll('.mn-tabela thead th')].find((t) => t.textContent.trim() === rotulo);
 const buscar = (texto) => fireEvent.change(document.querySelector('.best-search input'), { target: { value: texto } });
+/* Digitar o grupo na busca e esperar a tabela dele. */
+const grupo = async (texto, primeiro) => { buscar(texto); await vi.waitFor(() => expect(nomes()).toContain(primeiro)); };
 
-describe('Itens: o grupo no lugar da página', () => {
-  it('os grupos são chips com a contagem, em ordem alfabética', async () => {
+describe('Itens: o grupo vem da busca', () => {
+  it('sem chips; sem busca, todos os grupos, com a coluna Grupo', async () => {
     await montar(window.ItensList);
-    expect(rotulosDosChips()).toEqual(['Animais 1', 'Armaduras 2', 'Armas 3', 'Consumíveis 2', 'Itens 2', 'Recipientes 2']);
+    expect(document.querySelector('.mn-tabela-chip, .mn-tabela-seletor')).toBeNull();
+    expect(nomes()).toHaveLength(TABELAS.itens.length);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Carga', 'Preço']);
+    expect(celula('Adaga', '_grupo').textContent).toBe('Armas');
   });
 
-  it('o Mestre abre em Armas, e vê só as armas', async () => {
+  it('digitar o grupo mostra só ele, com as colunas dele', async () => {
     await montar(window.ItensList);
-    expect(escolhido()).toBe('Armas');
+    await grupo('armas', 'Adaga');
     expect(nomes()).toEqual(['Adaga', 'Espada Longa', 'Montante']);
   });
 
-  it('o Jogador abre no primeiro grupo do que conhece', async () => {
+  it('no singular, e com o resto do texto buscando dentro do grupo', async () => {
+    await montar(window.ItensList);
+    buscar('arma longa');
+    await vi.waitFor(() => expect(nomes()).toEqual(['Espada Longa']));
+    expect(cabecalho()).toContain('Dano');
+  });
+
+  it('o Jogador vê só o que conhece', async () => {
     conhecidoDuble.conhecido.itens = new Set(['agua', 'corda']);
     await montar(window.ItensList, { modoJogador: true });
-    expect(rotulosDosChips()).toEqual(['Consumíveis 1', 'Itens 1']);
-    expect(escolhido()).toBe('Consumíveis');
+    expect(nomes()).toEqual(['Água', 'Corda']);
   });
 
-  it('lembra o último grupo visto', async () => {
+  it('a busca sem grupo procura em todos', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Recipientes'));
-    cleanup();
-    await montar(window.ItensList);
-    expect(escolhido()).toBe('Recipientes');
+    buscar('mochila');
+    await vi.waitFor(() => expect(nomes()).toEqual(['Mochila']));
   });
 
-  it('sem paginação nem grade de 6 colunas', async () => {
+  it('sem a grade de 6 colunas', async () => {
     await montar(window.ItensList);
     expect(document.querySelector('.mn-grupos')).toBeNull();
-    expect(document.querySelector('.best-pag')).toBeNull();
   });
 });
 
 describe('Itens: as colunas de cada grupo', () => {
   it('Armas', async () => {
     await montar(window.ItensList);
+    await grupo('armas', 'Adaga');
     expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Dano', 'Leve / Média / Pesada', 'Alcance', 'Mãos', 'Força', 'Carga', 'Preço']);
     expect(celula('Adaga', 'grupo').textContent).toBe('Corte Leve');
     expect(celula('Adaga', 'dano').classList.contains('is-lider')).toBe(true);
@@ -156,7 +165,7 @@ describe('Itens: as colunas de cada grupo', () => {
 
   it('Armaduras: região e classe por extenso, a defesa é o número maior', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Armaduras'));
+    await grupo('armaduras', 'Avambraço');
     expect(cabecalho()).toEqual(['Nome', 'Região', 'Classe', 'Defesa', 'Absorção', 'Resistência', 'Carga', 'Preço']);
     expect(celula('Avambraço', 'regiao').textContent).toBe('Braço');
     expect(celula('Avambraço', 'classe').textContent).toBe('Média');
@@ -167,7 +176,7 @@ describe('Itens: as colunas de cada grupo', () => {
 
   it('Consumíveis: o efeito numa linha e a duração', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Consumíveis'));
+    await grupo('consumíveis', 'Água');
     expect(cabecalho()).toEqual(['Nome', 'Efeito', 'Duração', 'Carga', 'Preço']);
     expect(celula('Água', 'efeito').textContent).toBe('Sede −35');
     expect(celula('Elixir da Euforia', 'efeito').textContent).toBe('—');
@@ -177,7 +186,7 @@ describe('Itens: as colunas de cada grupo', () => {
 
   it('Recipientes: a capacidade é o número maior; sem carga gravada, a coluna some', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Recipientes'));
+    await grupo('recipientes', 'Mochila');
     expect(cabecalho()).toEqual(['Nome', 'Capacidade', 'O que aceita', 'Preço']);
     expect(celula('Mochila', 'armazena').classList.contains('is-lider')).toBe(true);
     expect(celula('Mochila', 'aceita').textContent).toBe('—');
@@ -186,7 +195,7 @@ describe('Itens: as colunas de cada grupo', () => {
 
   it('Animais: o subtipo, a velocidade e a carga vêm da criatura do item', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Animais'));
+    await grupo('animais', 'Andaluz');
     await vi.waitFor(() => expect(cabecalho()).toContain('Subtipo'));
     expect(celula('Andaluz', 'subtipo').textContent).toBe('Cavalo');
     expect(celula('Andaluz', 'velocidade').textContent).toBe('20');
@@ -194,7 +203,7 @@ describe('Itens: as colunas de cada grupo', () => {
 
   it('demais grupos: o Tipo que é igual em todas as linhas não vira coluna', async () => {
     await montar(window.ItensList);
-    fireEvent.click(chip('Itens'));
+    await grupo('itens', 'Corda');
     expect(cabecalho()).toEqual(['Nome', 'Carga', 'Preço']);
   });
 
@@ -210,6 +219,7 @@ describe('Itens: as colunas de cada grupo', () => {
 describe('Itens: ordenar, buscar e abrir', () => {
   it('ordena pelo dano no cabeçalho; o segundo clique inverte', async () => {
     await montar(window.ItensList);
+    await grupo('armas', 'Adaga');
     fireEvent.click(th('Dano').querySelector('button'));
     expect(nomes()).toEqual(['Adaga', 'Espada Longa', 'Montante']);
     fireEvent.click(th('Dano').querySelector('button'));
@@ -219,25 +229,9 @@ describe('Itens: ordenar, buscar e abrir', () => {
 
   it('o preço ordena pelo valor, não pelo texto', async () => {
     await montar(window.ItensList);
+    await grupo('armas', 'Adaga');
     fireEvent.click(th('Preço').querySelector('button'));
     expect(nomes()).toEqual(['Adaga', 'Espada Longa', 'Montante']); // 400, 1200, 2800 latões
-  });
-
-  it('a busca procura em todos os grupos e os chips mostram a contagem filtrada', async () => {
-    await montar(window.ItensList);
-    buscar('mochila');
-    await vi.waitFor(() => expect(rotulosDosChips()).toEqual(['Recipientes 1']));
-    expect(nomes()).toEqual(['Mochila']);
-    // A busca é passageira: apagou, volta o grupo de antes.
-    buscar('');
-    await vi.waitFor(() => expect(escolhido()).toBe('Armas'));
-  });
-
-  it('a busca que casa com mais de um grupo deixa os chips para escolher', async () => {
-    await montar(window.ItensList);
-    buscar('a');   // Adaga, Espada Longa, Avambraço, Água…
-    await vi.waitFor(() => expect(chips().length).toBeGreaterThan(1));
-    expect(escolhido()).toBe('Armas');
   });
 
   it('o clique na linha abre a janela do item', async () => {
@@ -259,16 +253,18 @@ describe('Itens: ordenar, buscar e abrir', () => {
 describe('Criaturas', () => {
   it('os grupos são os tipos; a criatura de dois tipos aparece nos dois', async () => {
     await montar(window.CriaturasList);
-    expect(rotulosDosChips()).toEqual(['Animal 1', 'Dragão 1', 'Místico 1', 'Morto 1']);
-    fireEvent.click(chip('Dragão'));
+    expect(nomes()).toEqual(['Abominação', 'Andaluz', 'Dragão Feérico']);
+    expect(celula('Dragão Feérico', 'tipo').textContent).toBe('Místico, Dragão');
+    await grupo('dragão', 'Dragão Feérico');
     expect(nomes()).toEqual(['Dragão Feérico']);
-    fireEvent.click(chip('Místico'));
+    await grupo('mistico', 'Dragão Feérico');
     expect(nomes()).toEqual(['Dragão Feérico']);
   });
 
   it('as colunas: o estágio maior, as energias, a defesa e a velocidade', async () => {
     await montar(window.CriaturasList);
-    fireEvent.click(chip('Morto'));
+    buscar('morto');
+    await vi.waitFor(() => expect(nomes()).toEqual(['Abominação']));
     expect(cabecalho()).toEqual(['Nome', 'Estágio', 'Energia física', 'Energia heroica', 'Defesa', 'Velocidade']);
     expect(celula('Abominação', 'estagio').classList.contains('is-lider')).toBe(true);
     expect(celula('Abominação', 'energia_heroica').textContent).toBe('130');
@@ -279,7 +275,8 @@ describe('Criaturas', () => {
 describe('Magias, Técnicas e Habilidades', () => {
   it('magias: os grupos são os tipos, na ordem do livro; o custo é "Aprender"', async () => {
     await montar(window.MagiasList);
-    expect(rotulosDosChips()).toEqual(['Básica 2', 'Perdida 1']);
+    expect(cabecalho()).toEqual(['Nome', 'Classe', 'Tipo', 'Evocação', 'Alcance', 'Duração', 'Aprender']);
+    await grupo('básica', 'Cura');
     expect(cabecalho()).toEqual(['Nome', 'Classe', 'Evocação', 'Alcance', 'Duração', 'Aprender']);
     expect(celula('Bola de Fogo', 'alcance').textContent).toBe('20 m');
     expect(celula('Bola de Fogo', 'custo').textContent).toBe('2');
@@ -287,10 +284,12 @@ describe('Magias, Técnicas e Habilidades', () => {
 
   it('técnicas: grupo de arma, armadura, uso, dificuldade e "Aprender"', async () => {
     await montar(window.TecnicasList);
-    expect(rotulosDosChips()).toEqual(['Básica 1', 'Especializada 1']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Grupo de arma', 'Armadura', 'Uso', 'Dificuldade', 'Aprender']);
+    await grupo('básica', 'Aparar');
     expect(cabecalho()).toEqual(['Nome', 'Grupo de arma', 'Armadura', 'Uso', 'Dificuldade', 'Aprender']);
     expect(celula('Aparar', 'grupo_armaduras').textContent).toBe('AL, AM');
-    fireEvent.click(chip('Especializada'));
+    buscar('especializada');
+    await vi.waitFor(() => expect(nomes()).toEqual(['Carga de Lança']));
     expect(cabecalho(), 'sem dificuldade no grupo, a coluna some').toEqual(['Nome', 'Grupo de arma', 'Armadura', 'Uso', 'Aprender']);
   });
 
@@ -301,13 +300,13 @@ describe('Magias, Técnicas e Habilidades', () => {
 
   it('habilidades: o atributo por extenso e as armaduras que dificultam', async () => {
     await montar(window.HabilidadesList);
-    expect(rotulosDosChips()).toEqual(['Profissional 1', 'Subterfúgio 1']);
-    fireEvent.click(chip('Subterfúgio'));
+    await grupo('subterfúgio', 'Furtividade');
     expect(cabecalho()).toEqual(['Nome', 'Atributo', 'Restrição de armadura']);
     expect(celula('Furtividade', 'ajuste').textContent).toBe('Agilidade');
     expect(celula('Furtividade', 'restricao').textContent).toBe('Média, Pesada');
     // "N" (exige ter comprado) não é restrição de armadura: no grupo em que só há N, a coluna some.
-    fireEvent.click(chip('Profissional'));
+    buscar('profissional');
+    await vi.waitFor(() => expect(nomes()).toEqual(['Alquimia']));
     expect(cabecalho()).toEqual(['Nome', 'Atributo']);
   });
 });

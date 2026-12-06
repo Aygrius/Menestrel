@@ -5,95 +5,95 @@
    respondem à pergunta", seção "Compêndio: de lista de nomes a tabela".
 
    NAS LISTAS DO COMPÊNDIO esta tabela SUPERA as 6 colunas de 03/12/2026
-   (QuadroPorGrupo/GradeQueCabe, 01-core/quadro-linhas.jsx): o usuário viu que
-   a proposta desfazia aqueles pedidos (uma coluna por grupo, sem rolagem,
-   páginas) e a escolheu. O quadro de linhas continua valendo onde nasceu e
-   onde ainda é usado: Nova batalha e as páginas da Ficha (a Ambientação
-   passou ao índice, quadro-indice.jsx, na segunda etapa).
+   (QuadroPorGrupo/GradeQueCabe, 01-core/quadro-linhas.jsx). O quadro de
+   linhas continua valendo onde ainda é usado: Nova batalha e as janelas.
 
-   O que muda:
-     · GRUPO NO LUGAR DE PÁGINA — uma fileira de filtros com o nome do grupo e
-       a contagem; um grupo por vez; a lista rola na página. Página só quando
-       o grupo passa de 100 linhas.
-     · COLUNAS DO GRUPO — cada grupo mostra o que se compara nele. A coluna
-       sem dado em nenhuma linha do grupo não aparece; a célula vazia é "—".
-     · O NÚMERO QUE DEFINE o item vem maior (tipo 'lider').
-     · NOME INTEIRO — a coluna do nome fica com a sobra e quebra em duas
-       linhas; sem reticências.
-     · ORDENAR por qualquer coluna, no cabeçalho. O padrão é o nome.
-     · A LINHA ABRE a mesma janela de antes (clique, Enter, Espaço).
+   O GRUPO VEM DA BUSCA (06/12/2026) — "A tabela ainda está usando barra
+   vertical de rolagem, o botão de filtro não está bom, ao invés dele, porque
+   não usamos o filtro dentro do buscar, apenas digitando o grupo que queremos
+   filtrar?" (usuário)
+     · saíram os chips de grupo (e o seletor do celular): quem digita o nome de
+       um grupo na busca ("armas", "arma", "armas longa") vê só aquele grupo,
+       com as colunas dele; o resto do texto busca dentro dele
+       (grupoNaBusca, abaixo, que as listas chamam antes de filtrar);
+     · sem grupo na busca, a tabela mostra todos, com a coluna Grupo;
+     · SEM ROLAGEM — a página tem as linhas que cabem na tela, medidas de
+       verdade (useLinhasQueCabem), e a paginação no pé. É o pedido de
+       03/12/2026 ("o menu de navegação inferior deve aparecer sem uso de
+       barra de rolagem vertical"), que a troca de 05/12 tinha deixado de lado.
+
+   O resto segue: colunas do grupo, o número que define o item maior, nome
+   inteiro, ordenar no cabeçalho, a linha abre a mesma janela de antes.
 
    Props:
-     linhas      as entradas, já filtradas pela busca e pela permissão
+     linhas      as entradas, já filtradas pela busca, pelo grupo e pela permissão
+     grupo       o grupo pedido na busca (null: todos)
      chaveDe     (l) => chave da linha (a que o onAbrir recebe)
      nomeDe      (l) => nome
      cantoDe     (l) => nó ao lado do nome (o olho de quem vê a criatura)
-     grupoDe     (l) => grupo, ou lista de grupos (a linha aparece em cada um)
-     ordemGrupos ordem dos grupos; os de fora dela vão depois, em ordem alfabética
-     colunasDe   (grupo, linhasDoGrupo) => [{ chave, rotulo, valor, mostra?, tipo?, soSeVaria?, noCelular? }]
+     grupoDe     (l) => grupo, ou lista de grupos
+     colunasDe   (grupo, linhas) => [{ chave, rotulo, valor, mostra?, tipo?, soSeVaria?, noCelular?, ehGrupo? }]
                    valor(l)      número ou texto — é o que ordena e o que diz se há dado
                    mostra(l, v)  o que se desenha (padrão: o próprio valor)
                    tipo          'texto' (padrão) | 'n' (número, à direita) | 'lider'
                    soSeVaria     a coluna some quando todas as linhas dizem o mesmo
                    noCelular     o rótulo curto que acompanha o valor na lista do celular
-                                 (padrão: o rótulo nas colunas de número; nada nas de texto)
+                   ehGrupo       a coluna já diz o grupo: a tabela não acrescenta a dela
+                 Com `grupo` null, colunasDe recebe null.
      onAbrir     (chave) => void
      sel         chave da linha aberta
-     grupoPadrao o grupo em que a lista abre (sem ele, o primeiro)
-     grupoInicial o grupo pedido de fora (o endereço): vale mais que a memória
-     memoria     chave do localStorage que lembra o último grupo visto
-     buscando    há texto na busca: o grupo sem resultado cede a vez, sem
-                 mexer no grupo lembrado
-     versao      qualquer valor que, mudando, refaz as colunas (idioma, dados
-                 que chegam depois)
+     versao      qualquer valor que, mudando, refaz as colunas
    ============================================================ */
-const TABELA_POR_FOLHA = 100;
-/* NA TELA PEQUENA (05/12/2026) — "na tela pequena os cards de filtros ficam
-   cortando. E a linha fica gigante, fazendo com que use uma barra de rolagem,
-   ao invés de usar o menu de navegação." (usuário)
-   Abaixo de 900px a tabela vira lista e cada linha tem duas ou três linhas de
-   texto: cem delas eram oito telas de rolagem. Ali a lista vem em páginas
-   curtas — 10 linhas ("eu quero 10 itens por página", 20/09/2026), 5 no
-   celular, onde dez linhas altas ainda passavam da tela. Número fixo de
-   propósito: a página medida pela altura já deu defeito (ver useFitPageSize,
-   09-bestiario/bestiario.jsx).
-   E no celular os grupos deixam a fileira que saía cortada pela borda e vêm
-   no seletor do sistema (SelectPill), com a contagem. */
-const TABELA_POR_FOLHA_ESTREITA = 10;
-const TABELA_POR_FOLHA_CELULAR = 5;
-function useTelaAte(px) {
-  const consulta = '(max-width: ' + px + 'px)';
-  const ler = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? !!window.matchMedia(consulta).matches : false);
-  const [cabe, setCabe] = React.useState(ler);
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const m = window.matchMedia(consulta);
-    const ouvir = () => setCabe(!!m.matches);
-    ouvir();
-    if (m.addEventListener) m.addEventListener('change', ouvir); else if (m.addListener) m.addListener(ouvir);
-    return () => { if (m.removeEventListener) m.removeEventListener('change', ouvir); else if (m.removeListener) m.removeListener(ouvir); };
-  }, [consulta]);
-  return cabe;
-}
 const _colador = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('pt', { sensitivity: 'base', numeric: true }) : null;
 const _compararTexto = (a, b) => (_colador ? _colador.compare(String(a), String(b)) : String(a).localeCompare(String(b), 'pt'));
 const _vazio = (v) => v == null || v === '';
+const _normal = (t) => String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const _gruposDaLinha = (grupoDe, l) => {
+  const g = grupoDe ? grupoDe(l) : null;
+  return (Array.isArray(g) ? g : [g]).map((x) => (x == null ? '' : String(x).trim())).filter(Boolean);
+};
 
-function lerGrupoLembrado(memoria) {
-  if (!memoria) return null;
-  try { return window.localStorage.getItem(memoria) || null; } catch (e) { return null; }
+/* O GRUPO DENTRO DA BUSCA. Acha, no texto digitado, o nome de um dos grupos
+   da lista — inteiro, sem acento nem caixa, no singular ou no plural ("arma",
+   "armas", "Armaduras") — e devolve o grupo e o texto que sobra para a busca
+   comum. O nome mais longo vence ("armaduras" não é "armas"). Sem grupo no
+   texto, `grupo` é null e o texto volta inteiro. */
+function grupoNaBusca(busca, linhas, grupoDe) {
+  const texto = _normal(busca);
+  if (!texto) return { grupo: null, resto: '' };
+  const nomes = new Map();
+  (linhas || []).forEach((l) => _gruposDaLinha(grupoDe, l).forEach((g) => { if (!nomes.has(_normal(g))) nomes.set(_normal(g), g); }));
+  const formas = (n) => {
+    const f = new Set([n]);
+    // O plural do português: armas → arma, consumiveis → consumivel, dragoes → dragao.
+    [['oes', 'ao'], ['aes', 'ao'], ['eis', 'el'], ['ais', 'al'], ['ois', 'ol'], ['es', ''], ['s', '']].forEach(([fim, troca]) => {
+      if (n.endsWith(fim) && n.length > fim.length + 2) f.add(n.slice(0, -fim.length) + troca);
+    });
+    return [...f];
+  };
+  const candidatos = [...nomes.entries()]
+    .flatMap(([n, original]) => formas(n).map((forma) => ({ forma, original })))
+    .sort((a, b) => b.forma.length - a.forma.length);
+  const palavras = ' ' + texto + ' ';
+  for (const { forma, original } of candidatos) {
+    const i = palavras.indexOf(' ' + forma + ' ');
+    if (i < 0) continue;
+    const resto = (palavras.slice(0, i) + ' ' + palavras.slice(i + forma.length + 2)).replace(/\s+/g, ' ').trim();
+    return { grupo: original, resto };
+  }
+  return { grupo: null, resto: String(busca || '').trim() };
 }
-function gravarGrupoLembrado(memoria, grupo) {
-  if (!memoria) return;
-  try { window.localStorage.setItem(memoria, grupo); } catch (e) { /* sem storage: a página segue */ }
+/* A linha está no grupo? (a de vários grupos está em cada um) */
+function linhaNoGrupo(l, grupoDe, grupo) {
+  if (!grupo) return true;
+  return _gruposDaLinha(grupoDe, l).some((g) => _normal(g) === _normal(grupo));
 }
 
 /* Os grupos e as suas linhas. A linha de vários grupos entra em cada um. */
 function gruposDaTabela(linhas, grupoDe, ordemGrupos) {
   const mapa = new Map();
   (linhas || []).forEach((l) => {
-    const g = grupoDe ? grupoDe(l) : null;
-    const lista = (Array.isArray(g) ? g : [g]).map((x) => (x == null ? '' : String(x).trim())).filter(Boolean);
+    const lista = _gruposDaLinha(grupoDe, l);
     (lista.length ? lista : ['—']).forEach((nome) => {
       if (!mapa.has(nome)) mapa.set(nome, []);
       mapa.get(nome).push(l);
@@ -127,9 +127,8 @@ function ordenarLinhas(linhas, valorDe, sentido, nomeDe) {
   }).map((o) => o.l);
 }
 
-/* A mesma lista com outra identidade a cada render (a página filtra de novo
-   quando redesenha) não pode refazer grupos e ordenação: se os itens são os
-   mesmos, na mesma ordem, vale a lista de antes. */
+/* A mesma lista com outra identidade a cada render não pode refazer a
+   ordenação: se os itens são os mesmos, na mesma ordem, vale a de antes. */
 function useListaEstavel(lista) {
   const guardada = React.useRef(lista);
   const antes = guardada.current;
@@ -137,96 +136,114 @@ function useListaEstavel(lista) {
   return guardada.current;
 }
 
-function QuadroTabela({ linhas = [], chaveDe, nomeDe, cantoDe = null, grupoDe, ordemGrupos = null, colunasDe,
-  onAbrir, sel = null, grupoPadrao = null, grupoInicial = null, memoria = null, buscando = false, versao = null, lang = 'pt',
-  rotuloNome = null, rotuloGrupos = null }) {
+/* QUANTAS LINHAS CABEM, MEDIDAS NA TELA (06/12/2026). A página começa com
+   muitas linhas e, antes de pintar, corta na última que termina acima do
+   limite: a altura da janela menos a barra de baixo do celular, a paginação
+   e o pé do cartão. Só encolhe; volta a crescer quando muda o que se mede
+   (tamanho da janela, grupo, busca, ordem). Sem layout (os testes), não
+   mede, e a página tem TABELA_SEM_MEDIDA linhas.
+   O defeito antigo da página medida (useFitPageSize, 11/09/2026) era medir
+   com a página rolada; aqui a conta soma o quanto a caixa rolou. */
+const TABELA_SEM_MEDIDA = 100;
+const TABELA_MINIMO = 3;
+const TABELA_PAG_H = 60;   // a paginação, quando ainda não está na tela
+function useLinhasQueCabem(quadroRef, chave) {
+  const [tela, setTela] = React.useState(0);
+  const [cabem, setCabem] = React.useState(null);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mudou = () => setTela((t) => t + 1);
+    window.addEventListener('resize', mudou);
+    return () => window.removeEventListener('resize', mudou);
+  }, []);
+  // O que muda a medida devolve a página ao tamanho grande; o efeito abaixo corta.
+  const marca = chave + '|' + tela;
+  const ultima = React.useRef(marca);
+  let atual = cabem;
+  if (ultima.current !== marca) { ultima.current = marca; atual = null; }
+  React.useLayoutEffect(() => {
+    if (atual !== cabem) setCabem(atual);
+  });
+  React.useLayoutEffect(() => {
+    const el = quadroRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const linhas = [...el.querySelectorAll('.mn-tabela tbody > tr')];
+    if (!linhas.length) return;
+    if (!linhas[0].getBoundingClientRect().height) return; // sem layout
+    const rolador = el.closest('.mc-main');
+    const rolou = rolador ? rolador.scrollTop : 0;
+    const barra = document.querySelector('.mc-barra-inferior');
+    const barraH = barra && window.getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
+    const px = (n, p) => (n ? parseFloat(window.getComputedStyle(n)[p]) || 0 : 0);
+    const cartao = el.closest('.pjs');
+    const pe = px(cartao, 'paddingBottom') + px(cartao, 'borderBottomWidth') + px(rolador, 'paddingBottom');
+    const pag = el.querySelector(':scope > .best-pag');
+    const pagMede = pag ? pag.getBoundingClientRect().height : 0;
+    const pagH = pagMede ? pagMede + px(pag, 'marginTop') + px(pag, 'marginBottom') : TABELA_PAG_H;
+    const limite = window.innerHeight - barraH - pe - pagH;
+    const fora = linhas.findIndex((tr) => tr.getBoundingClientRect().bottom + rolou > limite + 0.5);
+    if (fora < 0) return;
+    const n = Math.max(TABELA_MINIMO, fora);
+    if (n < linhas.length && n !== cabem) setCabem(n);
+  });
+  return atual || TABELA_SEM_MEDIDA;
+}
+
+function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
+  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null }) {
   const en = lang === 'en';
   const estaveis = useListaEstavel(linhas);
-  /* As funções de quem chama nascem de novo a cada render; a conta guardada
-     lê sempre as de agora, e `versao` diz quando refazer por causa delas. */
   const fns = React.useRef({});
   fns.current = { chaveDe, nomeDe, grupoDe, colunasDe };
-  const ordemTxt = (ordemGrupos || []).join('|');
 
-  const grupos = React.useMemo(
-    () => gruposDaTabela(estaveis, (l) => fns.current.grupoDe(l), ordemGrupos),
-    [estaveis, ordemTxt, versao]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [escolhido, setEscolhido] = React.useState(() => grupoInicial || lerGrupoLembrado(memoria) || grupoPadrao || null);
   const [ordem, setOrdem] = React.useState({ col: 'nome', sentido: 1 });
   const [folha, setFolha] = React.useState(1);
   const [ultima, setUltima] = React.useState(null);
 
-  /* O grupo à vista: o escolhido, se existe; senão o padrão; senão o primeiro.
-     Na busca o escolhido pode não ter resultado — cede a vez sem ser esquecido. */
-  const existe = (g) => g != null && grupos.some((x) => x.nome === g);
-  const atual = existe(escolhido) ? escolhido : existe(grupoPadrao) ? grupoPadrao : (grupos[0] ? grupos[0].nome : null);
-  const doGrupo = React.useMemo(() => (grupos.find((g) => g.nome === atual) || { linhas: [] }).linhas, [grupos, atual]);
+  /* Grupo trocado na busca: a ordem volta ao nome e a folha à primeira. */
+  const grupoAntes = React.useRef(grupo);
+  if (grupoAntes.current !== grupo) { grupoAntes.current = grupo; if (ordem.col !== 'nome' || ordem.sentido !== 1) setOrdem({ col: 'nome', sentido: 1 }); }
+  React.useEffect(() => { setFolha(1); }, [estaveis, grupo]);
 
-  const colunas = React.useMemo(
-    () => colunasVisiveis(fns.current.colunasDe ? fns.current.colunasDe(atual, doGrupo) : [], doGrupo),
-    [doGrupo, atual, versao]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Sem grupo, a coluna Grupo entra primeiro — a não ser que a lista já tenha
+     uma que diga o grupo (o Tipo da criatura, da magia). */
+  const colunas = React.useMemo(() => {
+    const doGrupo = fns.current.colunasDe ? fns.current.colunasDe(grupo, estaveis) : [];
+    const lista = (!grupo && !doGrupo.some((c) => c.ehGrupo))
+      ? [{ chave: '_grupo', rotulo: en ? 'Group' : 'Grupo', soSeVaria: true,
+          valor: (l) => _gruposDaLinha(fns.current.grupoDe, l).join(', ') || null }, ...doGrupo]
+      : doGrupo;
+    return colunasVisiveis(lista, estaveis);
+  }, [estaveis, grupo, versao, en]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* A coluna de ordenação que saiu de cena (grupo trocado, coluna que ficou
-     vazia na busca) devolve a ordem ao nome. */
   const colOrdem = ordem.col === 'nome' ? null : colunas.find((c) => c.chave === ordem.col) || null;
   const ordenadas = React.useMemo(
-    () => ordenarLinhas(doGrupo, colOrdem ? colOrdem.valor : (l) => fns.current.nomeDe(l), colOrdem ? ordem.sentido : (ordem.col === 'nome' ? ordem.sentido : 1), (l) => fns.current.nomeDe(l)),
-    [doGrupo, colOrdem, ordem.col, ordem.sentido]);
+    () => ordenarLinhas(estaveis, colOrdem ? colOrdem.valor : (l) => fns.current.nomeDe(l), colOrdem ? ordem.sentido : (ordem.col === 'nome' ? ordem.sentido : 1), (l) => fns.current.nomeDe(l)),
+    [estaveis, colOrdem, ordem.col, ordem.sentido]);
 
-  const celular = useTelaAte(639);
-  const estreita = useTelaAte(899);
-  const porFolha = celular ? TABELA_POR_FOLHA_CELULAR : estreita ? TABELA_POR_FOLHA_ESTREITA : TABELA_POR_FOLHA;
+  const quadro = React.useRef(null);
+  const porFolha = useLinhasQueCabem(quadro, [estaveis.length, grupo || '', ordem.col, ordem.sentido, versao].join('|'));
   const folhas = Math.max(1, Math.ceil(ordenadas.length / porFolha));
   const naFolha = Math.min(folha, folhas);
   const visiveis = folhas > 1 ? ordenadas.slice((naFolha - 1) * porFolha, naFolha * porFolha) : ordenadas;
 
-  const trocarGrupo = (g) => {
-    setEscolhido(g); setOrdem({ col: 'nome', sentido: 1 }); setFolha(1); setUltima(null);
-    gravarGrupoLembrado(memoria, g);
-  };
   const ordenarPor = (col) => {
     setOrdem((o) => ({ col, sentido: o.col === col ? -o.sentido : 1 }));
     setFolha(1);
   };
   const abrir = (chave) => { setUltima(chave); if (onAbrir) onAbrir(chave); };
-  /* Trocar de folha no pé da lista devolve o olho ao alto dela. */
-  const quadro = React.useRef(null);
-  const irParaFolha = (p) => {
-    setFolha(typeof p === 'function' ? p(naFolha) : p);
-    const el = quadro.current;
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' });
-  };
 
   const ordemAtiva = colOrdem ? ordem.col : 'nome';
   const sentidoAtivo = colOrdem || ordem.col === 'nome' ? ordem.sentido : 1;
   const ariaSort = (col) => (ordemAtiva === col ? (sentidoAtivo > 0 ? 'ascending' : 'descending') : undefined);
   const marcada = sel != null ? sel : ultima;
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || (typeof window !== 'undefined' && window.BestPagination) || null;
-  const numero = (n) => n.toLocaleString(en ? 'en-US' : 'pt-BR');
 
-  const Seletor = celular ? ((typeof SelectPill !== 'undefined' && SelectPill) || (typeof window !== 'undefined' && window.SelectPill) || null) : null;
-
-  if (!grupos.length) return null;
+  if (!estaveis.length) return null;
   return (
     <div className="mn-tabela-quadro" ref={quadro}>
-      {Seletor ? (
-        <div className="mn-tabela-seletor" role="group" aria-label={rotuloGrupos || (en ? 'Groups' : 'Grupos')}>
-          <Seletor value={atual || ''} onChange={(g) => trocarGrupo(g)}
-            options={grupos.map((g) => ({ value: g.nome, label: g.nome + ' · ' + numero(g.linhas.length) }))} />
-        </div>
-      ) : (
-      <div className="mn-tabela-chips" role="group" aria-label={rotuloGrupos || (en ? 'Groups' : 'Grupos')}>
-        {grupos.map((g) => (
-          <button key={g.nome} type="button" className="mn-tabela-chip" aria-pressed={g.nome === atual ? 'true' : 'false'}
-            onClick={() => trocarGrupo(g.nome)}>
-            {g.nome} <span className="mn-tabela-chip-n">{numero(g.linhas.length)}</span>
-          </button>
-        ))}
-      </div>
-      )}
       <table className="mn-tabela">
-        <caption className="mn-so-leitor">{atual}</caption>
+        <caption className="mn-so-leitor">{grupo || (en ? 'All' : 'Todos')}</caption>
         <thead>
           <tr>
             <th scope="col" className="mn-tabela-th-nome" aria-sort={ariaSort('nome')}>
@@ -270,9 +287,9 @@ function QuadroTabela({ linhas = [], chaveDe, nomeDe, cantoDe = null, grupoDe, o
           })}
         </tbody>
       </table>
-      {Paginas && folhas > 1 && <Paginas page={naFolha} safePage={naFolha} totalPages={folhas} lang={lang} setPage={irParaFolha} />}
+      {Paginas && folhas > 1 && <Paginas page={naFolha} safePage={naFolha} totalPages={folhas} lang={lang} setPage={(p) => setFolha(typeof p === 'function' ? p(naFolha) : p)} />}
     </div>
   );
 }
 
-if (typeof window !== 'undefined') Object.assign(window, { QuadroTabela, gruposDaTabela, colunasVisiveis, ordenarLinhas });
+if (typeof window !== 'undefined') Object.assign(window, { QuadroTabela, grupoNaBusca, linhaNoGrupo, gruposDaTabela, colunasVisiveis, ordenarLinhas });

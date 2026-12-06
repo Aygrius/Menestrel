@@ -1173,17 +1173,23 @@ const LIVRO_POR_PAGINA = 48;
    vez nos filtros do alto, as colunas do grupo, ordenar no cabeçalho, o nome
    inteiro. O usuário sabia que a proposta desfazia os pedidos de 03/12 e a
    escolheu; a Ambientação e a Ficha seguem no quadro de linhas.
-   `lista` nomeia a memória do último grupo visto. `?grupo=Armas` no
-   endereço abre aquele grupo (vale mais que a memória). */
-function grupoDoEndereco() {
-  try { return new URLSearchParams(window.location.search).get('grupo') || null; } catch (e) { return null; }
+   O GRUPO VEM DA BUSCA (06/12/2026, usuário: "ao invés dele [o botão de
+   filtro], porque não usamos o filtro dentro do buscar, apenas digitando o
+   grupo que queremos filtrar?"): os chips saíram. Cada lista passa o texto
+   por buscaDoLivro antes de filtrar — o nome do grupo digitado vira o grupo,
+   o resto busca dentro dele. */
+function buscaDoLivro(query, linhas, grupoDe) {
+  const f = (typeof grupoNaBusca === 'function' ? grupoNaBusca : window.grupoNaBusca);
+  return f ? f(query, linhas, grupoDe) : { grupo: null, resto: String(query || '').trim() };
 }
-function LivroTabela({ lista, linhas, chaveDe, grupoDe, ordemGrupos = null, colunasDe, cantoDe = null, onAbrir, sel = null,
-  grupoPadrao = null, buscando = false, versao = null, lang }) {
+function soDoGrupo(linhas, grupoDe, grupo) {
+  const f = (typeof linhaNoGrupo === 'function' ? linhaNoGrupo : window.linhaNoGrupo);
+  return grupo && f ? (linhas || []).filter((l) => f(l, grupoDe, grupo)) : (linhas || []);
+}
+function LivroTabela({ linhas, grupo = null, chaveDe, grupoDe, colunasDe, cantoDe = null, onAbrir, sel = null, versao = null, lang }) {
   const Tabela = (typeof QuadroTabela === 'function' ? QuadroTabela : window.QuadroTabela);
-  return <Tabela linhas={linhas} chaveDe={chaveDe} nomeDe={(l) => l.nome} cantoDe={cantoDe} grupoDe={grupoDe} ordemGrupos={ordemGrupos}
-    colunasDe={colunasDe} onAbrir={onAbrir} sel={sel} grupoPadrao={grupoPadrao} grupoInicial={grupoDoEndereco()}
-    memoria={'menestrel.compendio.grupo.' + lista} buscando={buscando} versao={versao} lang={lang} />;
+  return <Tabela linhas={linhas} grupo={grupo} chaveDe={chaveDe} nomeDe={(l) => l.nome} cantoDe={cantoDe} grupoDe={grupoDe}
+    colunasDe={colunasDe} onAbrir={onAbrir} sel={sel} versao={versao} lang={lang} />;
 }
 /* O preço do item na casinha: a moeda maior que ele alcança, com a fração
    das menores (2 300 latões = 2,3 ouro). O valor inteiro fica no title. */
@@ -1319,6 +1325,9 @@ function colunasDoItem(grupo, linhas, en, criaturasPorId) {
       preco,
     ];
   }
+  /* Todos os grupos juntos (sem grupo na busca, 06/12/2026): o que vale para
+     qualquer item — o grupo (a tabela põe), a carga e o preço. */
+  if (!grupo) return [carga, preco];
   return [
     txt('tipo', en ? 'Type' : 'Tipo', (l) => (l.tipo === 'S' ? (en ? 'Solid' : 'Sólido') : l.tipo === 'L' ? (en ? 'Liquid' : 'Líquido') : (l.tipo || null)), { soSeVaria: true }),
     carga, preco,
@@ -1327,7 +1336,7 @@ function colunasDoItem(grupo, linhas, en, criaturasPorId) {
 function colunasDaCriatura(en) {
   const num = (chave, rotulo, extra) => ({ chave, rotulo, tipo: 'n', valor: (l) => _numOuNada(l[chave]), mostra: (l, v) => _comSinal(v, en), ...(extra || {}) });
   return [
-    { chave: 'tipo', rotulo: en ? 'Type' : 'Tipo', soSeVaria: true, valor: (l) => l.tipo || null },
+    { chave: 'tipo', rotulo: en ? 'Type' : 'Tipo', soSeVaria: true, ehGrupo: true, valor: (l) => l.tipo || null },
     num('estagio', en ? 'Stage' : 'Estágio', { tipo: 'lider' }),
     num('energia_fisica', en ? 'Physical energy' : 'Energia física', { noCelular: 'EF' }),
     num('energia_heroica', en ? 'Heroic energy' : 'Energia heroica', { noCelular: 'EH' }),
@@ -1340,7 +1349,7 @@ function colunasDaMagia(en) {
   const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor: valor || ((l) => l[chave] || null), ...(extra || {}) });
   return [
     txt('classe', en ? 'Class' : 'Classe'),
-    txt('tipo', en ? 'Type' : 'Tipo', (l) => l.tipo || 'Básica', { soSeVaria: true }),
+    txt('tipo', en ? 'Type' : 'Tipo', (l) => l.tipo || 'Básica', { soSeVaria: true, ehGrupo: true }),
     txt('evocacao', en ? 'Evocation' : 'Evocação'),
     txt('alcance', en ? 'Range' : 'Alcance', (l) => abreviarAlcance(l.alcance) || null),
     txt('duracao', en ? 'Duration' : 'Duração'),
@@ -1361,7 +1370,7 @@ function colunasDaHabilidade(en) {
   const restricao = (typeof window !== 'undefined' && window.restricaoDaHabilidade) || null;
   const classes = (typeof CLASSE_ARMADURA_NOME !== 'undefined' ? CLASSE_ARMADURA_NOME : window.CLASSE_ARMADURA_NOME) || {};
   return [
-    { chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', soSeVaria: true, valor: (l) => l.grupo || null },
+    { chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', soSeVaria: true, ehGrupo: true, valor: (l) => l.grupo || null },
     { chave: 'ajuste', rotulo: en ? 'Attribute' : 'Atributo', valor: (l) => atributoPorExtenso(l.ajuste, en) },
     /* Só as classes de armadura que dificultam (M, P): o "N" da coluna é outra
        regra — exige ter comprado — e não é restrição de armadura. */
@@ -1563,12 +1572,14 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
      "Dragão". Montaria entra como palavra: "montaria" acha as que podem ser
      montadas. */
   const semAcento = (v) => String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const q = semAcento(query.trim());
+  const grupoDaCriatura = (c) => String(c.tipo || '').split(',').map((p) => p.trim()).filter(Boolean);
+  const buscaC = buscaDoLivro(query, criaturasSorted, grupoDaCriatura);
+  const q = semAcento(buscaC.resto);
   const textoDaBusca = (c) => semAcento([
     c.nome, c.tipo, c.subtipo, c.elemento, c.plano,
     c.montaria === true ? (lang === 'en' ? 'mount' : 'montaria') : '',
   ].filter(Boolean).join(' '));
-  let filtered = (criaturasSorted || []).filter((c) => {
+  let filtered = soDoGrupo(criaturasSorted, grupoDaCriatura, buscaC.grupo).filter((c) => {
     if (q && !textoDaBusca(c).includes(q)) return false;
     return true;
   });
@@ -1909,8 +1920,8 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
           {/* A tabela do Compêndio (05/12/2026): os grupos são os tipos — a
               criatura de dois tipos ("Místico, Dragão") aparece nos dois. */}
           <LivroTabela lista="criaturas" linhas={filtered} chaveDe={(row) => row.id} onAbrir={setExpandida} sel={expandida} lang={lang}
-            buscando={!!q} versao={lang} colunasDe={() => colunasDaCriatura(lang === 'en')}
-            grupoDe={(row) => String(row.tipo || '').split(',').map((p) => p.trim()).filter(Boolean)}
+            grupo={buscaC.grupo} versao={lang} colunasDe={() => colunasDaCriatura(lang === 'en')}
+            grupoDe={grupoDaCriatura}
             cantoDe={(row) => {
               /* O olho de QUEM PODE VER na mesa ativa, ao lado do nome. */
               const vis = visibilidadeDaCriatura(row);
@@ -2727,8 +2738,10 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
   if (error) return <BestErrorBox error={error} hint={lang === 'en' ? "Make sure the 'magias' table exists in Supabase." : "Confira se a tabela 'magias' existe no Supabase."} />;
   if (modoJogador && carregandoConhecido) return <BestLoading lang={lang} />;
 
-  const q = query.trim().toLowerCase();
-  let filtered = (magiasSorted || []).filter((m) => {
+  const grupoDaMagia = (m) => m.tipo || 'Básica';
+  const buscaM = buscaDoLivro(query, magiasSorted, grupoDaMagia);
+  const q = buscaM.resto.toLowerCase();
+  let filtered = soDoGrupo(magiasSorted, grupoDaMagia, buscaM.grupo).filter((m) => {
     if (q && !(m.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -2761,8 +2774,8 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
           {/* A tabela do Compêndio (05/12/2026): Classe, Evocação, Alcance,
               Duração e o custo de aprender; os grupos são os tipos. */}
           <LivroTabela lista="magias" linhas={filtered} chaveDe={(m) => m.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            buscando={!!q} versao={lang} colunasDe={() => colunasDaMagia(lang === 'en')}
-            grupoDe={(m) => m.tipo || 'Básica'} ordemGrupos={['Básica', 'Perdida', 'Ancestral']} />
+            grupo={buscaM.grupo} versao={lang} colunasDe={() => colunasDaMagia(lang === 'en')}
+            grupoDe={grupoDaMagia} />
                 {pageSlice.map((m) => {
                   const isOpen = expandida === m.key;
                   if (!isOpen) return null;
@@ -2845,8 +2858,10 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
 
   const todasHabilidades = habSorted || [];
 
-  const q = query.trim().toLowerCase();
-  let filtered = todasHabilidades.filter((h) => {
+  const grupoDaHab = (h) => h.grupo;
+  const buscaH = buscaDoLivro(query, todasHabilidades, grupoDaHab);
+  const q = buscaH.resto.toLowerCase();
+  let filtered = soDoGrupo(todasHabilidades, grupoDaHab, buscaH.grupo).filter((h) => {
     if (q && !(h.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -2873,8 +2888,8 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
       ) : (
         <>
           <LivroTabela lista="habilidades" linhas={filtered} chaveDe={(h) => h.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            buscando={!!q} versao={lang} colunasDe={() => colunasDaHabilidade(lang === 'en')}
-            grupoDe={(h) => h.grupo} ordemGrupos={window.GRUPOS_HABILIDADES_ORDEM || null} />
+            grupo={buscaH.grupo} versao={lang} colunasDe={() => colunasDaHabilidade(lang === 'en')}
+            grupoDe={grupoDaHab} />
                 {pageSlice.map((h) => {
                   const isOpen = expandida === h.key;
                   if (!isOpen) return null;
@@ -3072,8 +3087,10 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
   if (error) return <BestErrorBox error={error} hint={lang === 'en' ? "Make sure the 'tecnicas' table exists in Supabase." : "Confira se a tabela 'tecnicas' existe no Supabase."} />;
   if (modoJogador && carregandoConhecido) return <BestLoading lang={lang} />;
 
-  const q = query.trim().toLowerCase();
-  let filtered = (tecnicasSorted || []).filter((t) => {
+  const grupoDaTec = (t) => t.tipo || 'Básica';
+  const buscaT = buscaDoLivro(query, tecnicasSorted, grupoDaTec);
+  const q = buscaT.resto.toLowerCase();
+  let filtered = soDoGrupo(tecnicasSorted, grupoDaTec, buscaT.grupo).filter((t) => {
     if (q && !(t.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -3103,8 +3120,8 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
       ) : (
         <>
           <LivroTabela lista="tecnicas" linhas={filtered} chaveDe={(t) => t.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            buscando={!!q} versao={lang} colunasDe={() => colunasDaTecnica(lang === 'en')}
-            grupoDe={(t) => t.tipo || 'Básica'} ordemGrupos={['Básica', 'Especializada', 'Especial']} />
+            grupo={buscaT.grupo} versao={lang} colunasDe={() => colunasDaTecnica(lang === 'en')}
+            grupoDe={grupoDaTec} />
                 {pageSlice.map((t) => {
                   const isOpen = expandida === t.key;
                   if (!isOpen) return null;
@@ -4031,8 +4048,10 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
   if (modoJogador && carregandoConhecido) return <BestLoading lang={lang} />;
 
   // Nome E descrição (24/09/2026) — ver itemCasaBusca (01-core/inventario-helpers.jsx).
-  let filtered = (itensSorted || []).filter((it) => {
-    if (!itemCasaBusca(it, query)) return false;
+  const grupoDoItem = (it) => it.grupo;
+  const buscaI = buscaDoLivro(query, itensSorted, grupoDoItem);
+  let filtered = soDoGrupo(itensSorted, grupoDoItem, buscaI.grupo).filter((it) => {
+    if (!itemCasaBusca(it, buscaI.resto)) return false;
     return true;
   });
   if (modoJogador) filtered = filtered.filter((it) => conhecido.itens.has(it.slug));
@@ -4062,8 +4081,8 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
               um com as suas colunas. O Mestre abre em Armas; depois, no último
               grupo que viu. */}
           <LivroTabela lista="itens" linhas={filtered} chaveDe={(it) => it.slug} onAbrir={setExpandida} sel={expandida} lang={lang}
-            buscando={!!query.trim()} versao={lang + ':' + Object.keys(criaturasPorId || {}).length}
-            grupoPadrao={modoJogador ? null : 'Armas'} grupoDe={(it) => it.grupo}
+            grupo={buscaI.grupo} versao={lang + ':' + Object.keys(criaturasPorId || {}).length}
+            grupoDe={grupoDoItem}
             colunasDe={(grupo, doGrupo) => colunasDoItem(grupo, doGrupo, lang === 'en', criaturasPorId)} />
                 {pageSlice.map((it) => {
                   const isOpen = expandida === it.slug;

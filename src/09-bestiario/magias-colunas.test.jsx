@@ -14,7 +14,7 @@
    valores voltam a ser colunas, com Classe e o custo de aprender.
    ============================================================ */
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import '../01-core/copy.jsx';
 import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
@@ -89,9 +89,12 @@ describe('tabela de magias', () => {
     expect(celula('Cura', 'custo')).toBe('—');
   });
 
+  /* 06/12/2026: o grupo vem da busca — "perdida" mostra só esse grupo. */
   it('o que está vazio no grupo inteiro não vira coluna', async () => {
     await montar();
-    cartao('Vôo');   // grupo Perdida: só a evocação tem dado
+    fireEvent.change(document.querySelector('.best-search input'), { target: { value: 'perdida' } });
+    await vi.waitFor(() => expect(cartao('Bola de Fogo')).toBeFalsy());
+    expect(cartao('Vôo')).toBeTruthy();   // grupo Perdida: só a evocação tem dado
     expect(cabecalho()).toEqual(['Nome', 'Evocação']);
   });
 });

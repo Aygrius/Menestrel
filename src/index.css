@@ -23805,21 +23805,9 @@ html, body,
      · o nome fica com a sobra e quebra em duas linhas, sem reticências;
      · números à direita, tabulares; o que define o item vem maior;
      · linha de 44px; cursor e teclado acendem; a escolhida em ouro;
-     · abaixo de 640px a tabela vira lista e os chips rolam na própria fileira.
+     · abaixo de 900px a tabela vira lista; o grupo vem da busca (06/12/2026).
    ══════════════════════════════════════════════════════════════════════════ */
 #root .menestrel-ui .mn-tabela-quadro { margin: 0 -16px; min-width: 0; }
-#root .menestrel-ui .mn-tabela-chips { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 16px 14px; }
-#root .menestrel-ui .mn-tabela-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
-  border: 1px solid var(--regua-forte); border-radius: 999px; background: none; cursor: pointer;
-  font: 700 var(--fs-sm) var(--font-body); color: var(--tinta-2); white-space: nowrap;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-#root .menestrel-ui .mn-tabela-chip-n { font-weight: 600; color: var(--tinta-3); }
-#root .menestrel-ui .mn-tabela-chip:hover { color: var(--tinta); background: var(--chao-celula); }
-#root .menestrel-ui .mn-tabela-chip[aria-pressed="true"] { border-color: var(--vivo); background: var(--vivo-fundo); color: var(--vivo); }
-#root .menestrel-ui .mn-tabela-chip[aria-pressed="true"] .mn-tabela-chip-n { color: var(--vivo); }
-#root .menestrel-ui .mn-tabela-chip:focus-visible,
 #root .menestrel-ui .mn-tabela th button:focus-visible,
 #root .menestrel-ui .mn-tabela tbody tr:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
 
@@ -23894,11 +23882,6 @@ html, body,
    A proposta punha a virada em 640px; as nove colunas de Armas só cabem a
    partir de ~900px de cartão (tablet deitado), e entre uma medida e outra a
    tabela estouraria para o lado. A lista vale até 899px. */
-@media (max-width: 639px) {
-  #root .menestrel-ui .mn-tabela-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  #root .menestrel-ui .mn-tabela-chips::-webkit-scrollbar { display: none; }
-  #root .menestrel-ui .mn-tabela-chip { height: 40px; }
-}
 @media (max-width: 899px) {
   #root .menestrel-ui .mn-tabela,
   #root .menestrel-ui .mn-tabela tbody { display: block; }
@@ -24131,12 +24114,6 @@ html, body,
      · abaixo de 900px a lista vem em páginas curtas (01-core/quadro-tabela.jsx)
        e a paginação fica no pé, depois de uma régua.
    ══════════════════════════════════════════════════════════════════════════ */
-#root .menestrel-ui .mn-tabela-seletor { position: relative; z-index: 3; padding: 2px 16px 12px; }
-#root .menestrel-ui .mn-tabela-seletor .motor-field { display: block; }
-#root .menestrel-ui .mn-tabela-seletor .select-pill-btn { width: 100%; min-height: 44px; }
-@media (max-width: 639px) {
-  #root .menestrel-ui .mn-tabela-chips { flex-wrap: wrap; overflow-x: visible; }
-}
 @media (max-width: 899px) {
   #root .menestrel-ui .mn-tabela-quadro > .best-pag { margin: 0; padding: 12px 16px 4px; border-top: 1px solid var(--regua-forte); }
 }
