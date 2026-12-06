@@ -38,6 +38,8 @@ import '../09-bestiario/catalogo-descritores.jsx';
 import '../09-bestiario/catalogo-editor.jsx';
 import '../09-bestiario/bestiario.jsx';
 import { fakeSupabase } from '../test/fake-supabase.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 window.UI = { ...window.UI, Input: (props) => <input {...props} /> };
 if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -133,13 +135,35 @@ async function arrastarParaAmigo(container, amigo) {
   expect(amigo.classList.contains('is-alvo')).toBe(false);
 }
 
-/* SEM AMIGOS, SEM TRANSFERIR (06/12/2026, usuário: "Remove o sistema de
-   amigos."): transferir era só para quem tinha pacto selado. */
-describe('transferir saiu com os amigos', () => {
-  it('o modal do item não tem mais o botão Transferir', async () => {
-    const { container } = montar(5, []);
+/* TRANSFERIR NA MESMA MESA E NA MESMA CIDADE (06/12/2026, usuário: "O
+   jogador só pode passar item para outros jogadores da mesma mesa que estão
+   na mesma cidade."). Sem amigos, a lista vem de get_pjs_historia, que já
+   filtra mesa e cidade no banco. */
+describe('transferir: para quem está na mesma mesa e na mesma cidade', () => {
+  it('a etapa lista get_pjs_historia, pergunta a quantidade e envia', async () => {
+    const chamadasRpc = [];
+    const { container } = montar(5, chamadasRpc);
     await abrirPocao(container);
-    expect(document.querySelector('[data-acao="transferir"]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-acao="transferir"]'));
+    await screen.findByText('Transferir para quem?');
+    fireEvent.click(await screen.findByText('Ana'));
+
+    await screen.findByText('Enviar Poção para Ana');
+    expect(chamadasRpc).toHaveLength(0);
+    fireEvent.click(document.querySelector('.fp-pop-stepper [aria-label="+"]'));
+    fireEvent.click(screen.getByText('Confirmar'));
+
+    await waitFor(() => expect(chamadasRpc.length).toBe(1));
+    expect(chamadasRpc[0].p_quantidade).toBe(2);
+    expect(chamadasRpc[0].p_instance_id).toBe('corda-1');
+    expect(Number(chamadasRpc[0].p_to_pj_id)).toBe(PJ_DESTINO_ID);
+  });
+
+  it('o texto não fala mais de amigos nem de pacto', () => {
+    const fonte = fs.readFileSync(path.resolve(__dirname, 'inventario.jsx'), 'utf8');
+    expect(fonte).not.toMatch(/listar_amizades/);
+    expect(fonte).toMatch(/cidade_diferente:/);
+    expect(fonte).toMatch(/Ninguém da sua mesa está nesta cidade\./);
   });
 });
 

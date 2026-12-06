@@ -2129,9 +2129,11 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         return { ok: true };
       } : null}
       /* TRANSFERIR de volta à janela do item (23/10/2026): "Eu não vi o
-         botão de ação de transferir item de personagem." Arrastar até o
-         card do amigo continua valendo; o botão é o caminho à vista. */
+         botão de ação de transferir item de personagem." Sem amigos
+         (06/12/2026), o destino é quem está na mesma mesa e na mesma cidade
+         (usuário, 06/12/2026: "O jogador só pode passar item para outros jogadores da mesma mesa que estão na mesma cidade."). */
       pjOrigemId={authUserIsOwner ? selectedId : null}
+      onTransferir={authUserIsOwner ? (inst, destino) => { setDetalhesId(null); soltarNoAmigo(inst, destino); } : null}
       onEnvenenar={envenenar}
       onDestruir={solicitarDestruir}
       onBonus={isMestre ? ajustarBonus : undefined}
@@ -4783,14 +4785,16 @@ function DetalhesItemModal({
       .eq('id', instance.anuncio_id).maybeSingle().then(({ data }) => { if (vivo) setProposta(data || null); });
     return () => { vivo = false; };
   }, [instance && instance.anuncio_id]);
-  // Transferir: a etapa com os amigos de pacto selado (listar_amizades).
+  /* Transferir: a etapa com quem está na MESMA MESA e na MESMA CIDADE
+     (usuário, 06/12/2026: "O jogador só pode passar item para outros jogadores da mesma mesa que estão na mesma cidade."). get_pjs_historia já filtra as duas coisas no banco, e a
+     transfer_item recusa o resto (aventura_diferente, cidade_diferente). */
   const [mostrarTransferir, setMostrarTransferir] = useState(false);
   const [amigos, setAmigos] = useState(null);
   useEffect(() => {
     if (!mostrarTransferir || !pjOrigemId || amigos) return;
     let vivo = true;
-    supabaseClient.rpc('listar_amizades', { p_pj_id: pjOrigemId }).then(({ data }) => {
-      if (vivo) setAmigos((data || []).filter((p) => p.estado === 'selado'));
+    supabaseClient.rpc('get_pjs_historia', { p_pj_id: pjOrigemId }).then(({ data }) => {
+      if (vivo) setAmigos(data || []);
     });
     return () => { vivo = false; };
   }, [mostrarTransferir, pjOrigemId, amigos]);
@@ -5551,9 +5555,9 @@ function DetalhesItemModal({
       ),
     };
   } else if (mostrarTransferir) {
-    corpoEtapa = etapa(en ? 'Transfer to which friend?' : 'Transferir para qual amigo?', (
+    corpoEtapa = etapa(en ? 'Transfer to whom?' : 'Transferir para quem?', (
       amigos === null ? <p className="det-transf-vazio">{en ? 'Loading…' : 'Carregando…'}</p>
-      : amigos.length === 0 ? <p className="det-transf-vazio">{en ? 'No friend yet. Seal a friendship pact in Friends.' : 'Nenhum amigo ainda. Sele um pacto de amizade em Amigos.'}</p>
+      : amigos.length === 0 ? <p className="det-transf-vazio">{en ? 'No one from your table is in this city.' : 'Ninguém da sua mesa está nesta cidade.'}</p>
       : (
         <ul className="det-transf-lista">
           {amigos.map((a) => (
@@ -6216,7 +6220,8 @@ function motivoTransferenciaLabel(motivo, en) {
     mesmo_personagem:   en ? 'Pick another character.'                                 : 'Escolha outro personagem.',
     quantidade_invalida: en ? 'Invalid quantity.'                                      : 'Quantidade inválida.',
     sem_bolsa_destino:  en ? 'The recipient has no purse for coins.'                   : 'O destinatário não tem bolsa para as moedas.',
-    sem_pacto:          en ? 'You have not sealed a friendship pact with this character.' : 'Vocês ainda não selaram um pacto de amizade.',
+    // Mesma cidade (06/10/2026): só entrega a quem está junto.
+    cidade_diferente:   en ? 'This character is in another city.'                     : 'Este personagem está em outra cidade.',
     item_a_venda:       en ? 'This item is for sale in the shop. Withdraw it first.'    : 'Este item está à venda na loja. Retire o anúncio antes.',
     // O banco recusa o 81º item de quem RECEBE (30/10/2026).
     inventario_cheio:   en ? 'The recipient’s inventory is full (70 slots).'           : 'O inventário de quem recebe está cheio (70 casas).',

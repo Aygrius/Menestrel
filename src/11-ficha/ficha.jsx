@@ -7832,6 +7832,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
          lista de amigos a janela busca sozinha a partir dele. Só o DONO
          transfere — o Mestre olhando a ficha não tira item de ninguém. */
       pjOrigemId={podeEditarFoto ? pj.id : null}
+      /* Transferir volta (06/12/2026), para a mesma mesa e a mesma cidade. */
+      onTransferir={podeEditarFoto ? solicitarTransferirFicha : null}
       pjsHistoria={pjsDaHistoria}
       transferError={transferErroFicha}
       onTransferReset={() => setTransferErroFicha(null)}
