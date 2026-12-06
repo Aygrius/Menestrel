@@ -748,3 +748,61 @@ function primeiroNome(nome) {
   return partes.length > 1 && /^\d+$/.test(ultimo) ? `${primeiro} ${ultimo}` : primeiro;
 }
 Object.assign(window, { primeiroNome });
+
+/* O BALÃO NUNCA SAI DA TELA (06/12/2026, usuário: "Cuidado para os tooltips
+   no modo celular não ficarem cortados"). Há seis balões .mn-tip no app
+   (helpers, inventário, batalha, bestiário, diário, mapa), cada um com a sua
+   conta de posição; em vez de seis remendos, um vigia só: quando um balão
+   aparece ou muda, mede e, se passou da borda, desliza para dentro pela
+   propriedade `translate` (que soma ao `transform` do flip sem brigar com
+   ele). A seta continua sobre a âncora por --tip-guarda-dx. */
+const BALAO_MARGEM = 8;
+function guardarBalao(el) {
+  if (!el || !el.isConnected) return;
+  const antesX = Number(el.dataset.guardaDx) || 0;
+  const antesY = Number(el.dataset.guardaDy) || 0;
+  const b = el.getBoundingClientRect();
+  if (!b.width) return;
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const esq = b.left - antesX, dir = b.right - antesX, topo = b.top - antesY, pe = b.bottom - antesY;
+  let dx = 0, dy = 0;
+  if (esq < BALAO_MARGEM) dx = BALAO_MARGEM - esq;
+  else if (dir > vw - BALAO_MARGEM) dx = Math.max(BALAO_MARGEM - esq, (vw - BALAO_MARGEM) - dir);
+  if (topo < BALAO_MARGEM) dy = BALAO_MARGEM - topo;
+  else if (pe > vh - BALAO_MARGEM) dy = Math.max(BALAO_MARGEM - topo, (vh - BALAO_MARGEM) - pe);
+  dx = Math.round(dx); dy = Math.round(dy);
+  if (dx === antesX && dy === antesY) return;
+  el.dataset.guardaDx = String(dx);
+  el.dataset.guardaDy = String(dy);
+  el.style.setProperty('--tip-guarda-dx', dx + 'px');
+  el.style.translate = dx || dy ? `${dx}px ${dy}px` : '';
+  // Deslocado na vertical, a seta apontaria para o lugar errado: some.
+  if (dy) el.setAttribute('data-tip-sem-seta', ''); else el.removeAttribute('data-tip-sem-seta');
+}
+function instalarGuardaDeBaloes() {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || window.__guardaDeBaloes) return;
+  window.__guardaDeBaloes = true;
+  const SEL = '.mn-tip, .fp-item-tip';
+  const pendentes = new Set();
+  let agendado = false;
+  const rodar = () => { agendado = false; pendentes.forEach(guardarBalao); pendentes.clear(); };
+  const marcar = (el) => { pendentes.add(el); if (!agendado) { agendado = true; requestAnimationFrame(rodar); } };
+  const obs = new MutationObserver((lista) => {
+    for (const m of lista) {
+      if (m.type === 'attributes') {
+        if (m.target.matches && m.target.matches(SEL)) marcar(m.target);
+        continue;
+      }
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.matches(SEL)) marcar(n);
+        n.querySelectorAll && n.querySelectorAll(SEL).forEach(marcar);
+      });
+    }
+  });
+  const ligar = () => obs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'data-tip-flip', 'class'] });
+  if (document.body) ligar(); else document.addEventListener('DOMContentLoaded', ligar, { once: true });
+}
+instalarGuardaDeBaloes();
+Object.assign(window, { guardarBalao, instalarGuardaDeBaloes });

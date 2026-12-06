@@ -63,7 +63,7 @@ describe('EstudarMagiaModal', () => {
     abrir();
     expect(linhas().map((l) => l.querySelector('.estudar-nome').textContent)).toEqual(['Bola de Fogo', 'Luz']);
     const bola = linhas()[0];
-    expect(bola.querySelector('.estudar-nivel').textContent).toMatch(/—\s*→\s*1/);
+    expect(bola.querySelector('.estudar-nivel').textContent).toMatch(/Novo\s*→\s*1/);
     expect(bola.querySelector('.estudar-custo').textContent).toMatch(/2/);
     // Tipo e classe juntos (22/10/2026).
     expect(bola.querySelector('.estudar-tipo').textContent).toBe('Básica · Feitiço');

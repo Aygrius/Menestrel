@@ -2642,7 +2642,7 @@
 /* O balão que deslizou para dentro da tela (PortalTooltip da batalha) leva a
    seta de volta para cima da âncora. Sem a variável, 50% como sempre. */
 #root .menestrel-ui .mn-tip::before,
-#root .menestrel-ui .mn-tip::after { left: calc(50% - var(--tip-seta-dx, 0px)); }
+#root .menestrel-ui .mn-tip::after { left: calc(50% - var(--tip-seta-dx, 0px) - var(--tip-guarda-dx, 0px)); }
 #root .menestrel-ui .mn-tip::before,
 #root .menestrel-ui .fp-item-tip::before {
   border-width: 7px; border-top-color: var(--tip-aro);
@@ -24053,6 +24053,58 @@ html, body,
 #root .menestrel-ui .mc-sidebar .mc-ident[data-lamina]:hover { background: transparent; }
 #root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
 
+/* ── A JANELA DE APRENDER EM DUAS COLUNAS (06/12/2026) ─────────────────────
+   Usuário: "Vamos melhorar o modal de 'aprender' magia, técnica, etc. Tanto
+   na versão celular quanto versão de computador." O corpo não rola (uma barra
+   só, 07/11/2026): cada coluna rola por si. Computador: a lista à esquerda, a
+   regra e a ficha do escolhido à direita, separadas pela régua forte.
+   Celular: a regra em cima, a lista embaixo, e o escolhido aberto na linha. */
+#root .menestrel-ui .ms-modal.modal-estudar .ms-body > .estudar-corpo { flex: 1 1 auto; min-height: 0; flex-shrink: 1; }
+#root .menestrel-ui .modal-estudar .estudar-corpo {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+  grid-template-areas: "escolha leitura"; gap: 0 28px; min-height: 0;
+}
+#root .menestrel-ui .modal-estudar .estudar-escolha { grid-area: escolha; display: flex; flex-direction: column; min-height: 0; }
+#root .menestrel-ui .modal-estudar .estudar-escolha > .estudar-quadro { flex: 1 1 auto; min-height: 120px; max-height: none; overflow-y: auto; }
+#root .menestrel-ui .modal-estudar .estudar-leitura {
+  grid-area: leitura; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding-left: 28px; border-left: 1px solid var(--regua-forte);
+  scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+}
+#root .menestrel-ui .modal-estudar .estudar-leitura .estudar-topo { margin-bottom: 20px; }
+#root .menestrel-ui .modal-estudar .estudar-detalhe--painel .estudar-passe { margin-bottom: 16px; }
+#root .menestrel-ui .modal-estudar .estudar-detalhe--painel .estudar-descricao { margin: 0; }
+/* A ficha embutida na linha é só do celular. */
+#root .menestrel-ui .modal-estudar .estudar-detalhe--linha { display: none; }
+#root .menestrel-ui .modal-estudar .estudar-novo { color: var(--tinta-3); }
+#root .menestrel-ui .modal-estudar .estudar-linha.on .estudar-novo { color: inherit; }
+
+@media (max-width: 900px) {
+  #root .menestrel-ui .modal-estudar .estudar-corpo { display: flex; flex-direction: column; gap: 0; }
+  #root .menestrel-ui .modal-estudar .estudar-leitura { flex: none; overflow: visible; padding-left: 0; border-left: none; }
+  #root .menestrel-ui .modal-estudar .estudar-leitura .estudar-topo { margin-bottom: 14px; }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe--painel { display: none; }
+  #root .menestrel-ui .modal-estudar .estudar-escolha { flex: 1 1 auto; }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe--linha {
+    display: block; grid-column: 1 / -1; margin-top: 12px; cursor: default;
+  }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe-tempo { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe-tempo .estudar-aprendizado { font-size: var(--fs-sm); font-weight: 700; color: var(--tinta); }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe--linha .estudar-descricao { margin: 8px 0 2px; }
+  #root .menestrel-ui .modal-estudar .estudar-detalhe--linha .estudar-aprendizado { white-space: normal; }
+}
+/* As abas no celular: ícone e saldo, de largura igual, sem quebrar o número
+   (o "291 → 289/300" estourava a pílula e escondia o nome). */
+@media (max-width: 640px) {
+  #root .menestrel-ui .modal-estudar .ms-header-trilho > .form-abas-barra,
+  #root .menestrel-ui .modal-estudar .ms-header-trilho .estudar-abas { width: 100%; display: flex; }
+  #root .menestrel-ui .modal-estudar .ms-header-trilho .estudar-abas > .mc-acao {
+    flex: 1 1 0; width: auto; min-width: 0; justify-content: center; gap: 6px; padding: 0 8px;
+  }
+  #root .menestrel-ui .modal-estudar .estudar-abas .mc-acao-rotulo { display: none; }
+  #root .menestrel-ui .modal-estudar .estudar-abas .form-aba-contador { white-space: nowrap; font-variant-numeric: tabular-nums; }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
    Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
@@ -24398,3 +24450,13 @@ html, body,
 #root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape.fp3-rodape-tres { grid-template-columns: minmax(0, 1fr); }
 #root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape-tres > .fp3-rodape-trilho:first-child,
 #root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape-tres > .fp3-rodape-dados { display: none; }
+
+/* O balão nunca mais largo que a tela (06/12/2026, "os tooltips no modo
+   celular não ficarem cortados"); o vigia guardarBalao (01-core/helpers.jsx)
+   desliza para dentro o que passou da borda. */
+#root .menestrel-ui :is(.mn-tip, .fp-item-tip) { max-width: min(300px, calc(100vw - 16px)); }
+#root .menestrel-ui .fp-item-tip::before,
+#root .menestrel-ui .fp-item-tip::after { left: calc(50% - var(--tip-guarda-dx, 0px)); }
+#root .menestrel-ui :is(.mn-tip, .fp-item-tip)[data-tip-sem-seta]::before,
+#root .menestrel-ui :is(.mn-tip, .fp-item-tip)[data-tip-sem-seta]::after { display: none; }
+

@@ -50,7 +50,7 @@ describe('janela Estudar com técnica', () => {
       magiasDb={[]} tecnicasDb={[GOLPE]} opcoes={OP} lang="pt" onAprender={onAprender} onClose={() => {}} />);
     const l = linhas()[0];
     expect(l.querySelector('.estudar-nome').textContent).toBe('Golpe Duplo');
-    expect(l.querySelector('.estudar-nivel').textContent).toMatch(/—\s*→\s*1/);
+    expect(l.querySelector('.estudar-nivel').textContent).toMatch(/Novo\s*→\s*1/);
     expect(l.querySelector('.estudar-custo').textContent).toMatch(/2/);
     fireEvent.click(confirmar());
     await waitFor(() => expect(onAprender).toHaveBeenCalledWith({ tipo: 'tecnica', key: 'golpe' }));

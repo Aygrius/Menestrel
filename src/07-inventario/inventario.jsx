@@ -6456,8 +6456,11 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
   /* Nível que não existe no catálogo: não se oferece nível nem custo — a
      linha diria "→ 1, custa 6" ao lado de "esse nível não existe". */
   const semNivel = (l) => !!(l && l.bloqueio && l.bloqueio.motivo === 'nivel_sem_texto');
+  /* "Novo → 1" (06/12/2026, usuário: "Vamos melhorar o modal de 'aprender'"):
+     o travessão de "— → 1" não dizia nada a quem lê; o que ainda não se sabe
+     é novo. */
   const nivelTexto = (l) => (semNivel(l) ? '—'
-    : <>{l.atual != null ? l.atual : '—'} → {l.proximo != null ? l.proximo : (en ? 'max' : 'máx.')}</>);
+    : <>{l.atual != null ? l.atual : <span className="estudar-novo">{en ? 'New' : 'Novo'}</span>} → {l.proximo != null ? l.proximo : (en ? 'max' : 'máx.')}</>);
   const custoTexto = (l) => (semNivel(l) || l.custoPasso == null ? '—' : String(l.custoPasso));
 
   const celulaPontos = (tipo) => {
@@ -6493,6 +6496,46 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
     if (alvoEl) alvoEl.focus();
   };
 
+  /* A ficha do escolhido: o nome (só no painel — na linha ele já está), o
+     nível, o custo, o tempo e a descrição. Os valores trocam com um deslize
+     curto (.mn-troca): o único momento animado desta janela. A descrição é a
+     do catálogo (08/11/2026). */
+  const ROTULO_TIPO = { tecnica: en ? 'Technique' : 'Técnica', habilidade: en ? 'Skill' : 'Habilidade', magia: en ? 'Spell' : 'Magia' };
+  const detalheDe = (l, comNome) => (!comNome ? (
+    /* Na linha (celular), só o que a linha não mostra: o tempo e o texto. */
+    <>
+      <p className="estudar-detalhe-tempo">
+        <span className="mn-rotulo">{en ? 'Time' : 'Tempo'}</span>
+        <span className="estudar-aprendizado">{aprendizadoTexto(l.aprendizado)}</span>
+      </p>
+      {l.m.descricao && <p className="estudar-descricao">{l.m.descricao}</p>}
+    </>
+  ) : (
+    <>
+      <div className="mn-passe estudar-passe estudar-passe--escolha">
+        {(
+          <div className="mn-celula estudar-passe-ident">
+            <span className={'mn-rotulo' + (l.tipo === 'magia' ? ' estudar-rotulo-magia' : '')}>{ROTULO_TIPO[l.tipo]}</span>
+            <span key={l.id} className="mn-celula-valor mn-troca">{l.m.nome}</span>
+          </div>
+        )}
+        <div className="mn-celula">
+          <span className="mn-rotulo">{en ? 'Level' : 'Nível'}</span>
+          <span key={l.id} className="mn-celula-valor mn-troca">{nivelTexto(l)}</span>
+        </div>
+        <div className="mn-celula">
+          <span className="mn-rotulo">{en ? 'Cost' : 'Custo'}</span>
+          <span key={l.id} className={'mn-celula-valor mn-troca' + (custoTexto(l) !== '—' ? ' mn-celula-valor--vivo' : '')}>{custoTexto(l)}</span>
+        </div>
+        <div className="mn-celula">
+          <span className="mn-rotulo">{en ? 'Time' : 'Tempo'}</span>
+          <span key={l.id} className="mn-celula-valor mn-troca estudar-aprendizado">{aprendizadoTexto(l.aprendizado)}</span>
+        </div>
+      </div>
+      {l.m.descricao && <p key={l.id} className="estudar-descricao mn-troca">{l.m.descricao}</p>}
+    </>
+  ));
+
   const linhaDoQuadro = (l) => {
     const { id, tipo, m, bloqueio, rotuloTipo, treino } = l;
     return (
@@ -6511,6 +6554,9 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
         </span>
         <span className="mn-quadro-num estudar-nivel">{nivelTexto(l)}</span>
         <span className="mn-quadro-num estudar-custo">{custoTexto(l)}</span>
+        {/* No celular, o escolhido se abre na própria linha (06/12/2026): a
+            ficha dele em cima da lista empurrava a escolha para fora da tela. */}
+        {escolhida === id && <div className="estudar-detalhe estudar-detalhe--linha">{detalheDe(l, false)}</div>}
       </li>
     );
   };
@@ -6576,56 +6622,30 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
         confirmDisabled={!sel || !!sel.bloqueio || enviando}
         trilho={abasEl}
       >
-        {/* O SALDO À ESQUERDA, A REGRA À DIREITA (07/11/2026). Com abas, o saldo
-            mora nelas e o card sai (17/11/2026); com um tipo só, sem abas, ele
-            continua — é o único lugar dos pontos. */}
-        <div className="estudar-topo">
-          {tiposPresentes.length <= 1 && <div className="mn-passe estudar-saldo" aria-live="polite">{celulaPontos(aba)}</div>}
-          <p className="mn-janela-frase estudar-como">{fraseDaAba}</p>
-        </div>
-        {/* A escolha embaixo: nome, nível, custo e o tempo de aprender ("Escolha
-            no quadro" saiu em 07/11/2026). Os valores trocam com um deslize
-            curto (.mn-troca): o único momento animado desta janela. */}
-        {sel && (
-        <div className="mn-passe estudar-passe estudar-passe--escolha" aria-live="polite">
-          {sel && (
-            <div className="mn-celula estudar-passe-ident">
-              <span className={'mn-rotulo' + (sel.tipo === 'magia' ? ' estudar-rotulo-magia' : '')}>
-                {{ tecnica: en ? 'Technique' : 'Técnica', habilidade: en ? 'Skill' : 'Habilidade' }[sel.tipo] || (en ? 'Spell' : 'Magia')}
-              </span>
-              <span key={sel.id} className="mn-celula-valor mn-troca">{sel.m.nome}</span>
+        {/* DUAS COLUNAS (06/12/2026, usuário: "Vamos melhorar o modal de
+            'aprender' magia, técnica, etc. Tanto na versão celular quanto versão
+            de computador"). A janela ocupa a tela (29/11/2026), e numa faixa só
+            o nome ficava a 1.300px do custo. No computador, a lista à esquerda
+            e, à direita, a regra e a ficha do escolhido; no celular, a regra em
+            cima, a lista embaixo e o escolhido aberto na própria linha. */}
+        <div className="estudar-corpo">
+          <div className="estudar-leitura">
+            {/* O SALDO À ESQUERDA, A REGRA À DIREITA (07/11/2026). Com abas, o
+                saldo mora nelas e o card sai (17/11/2026); com um tipo só, sem
+                abas, ele continua — é o único lugar dos pontos. */}
+            <div className="estudar-topo">
+              {tiposPresentes.length <= 1 && <div className="mn-passe estudar-saldo" aria-live="polite">{celulaPontos(aba)}</div>}
+              <p className="mn-janela-frase estudar-como">{fraseDaAba}</p>
             </div>
-          )}
-          {sel && (
-            <div className="mn-celula">
-              <span className="mn-rotulo">{en ? 'Level' : 'Nível'}</span>
-              <span key={sel.id} className="mn-celula-valor mn-troca">{nivelTexto(sel)}</span>
+            {sel && <div className="estudar-detalhe estudar-detalhe--painel" aria-live="polite">{detalheDe(sel, true)}</div>}
+          </div>
+          <div className="estudar-escolha">
+            {erro && <p className="estudar-motivo" role="alert">{erro}</p>}
+            <div className="mn-quadro estudar-quadro" role="radiogroup" aria-label={NOME_ABA[aba]}>
+              {grupo(en ? 'Learn now' : 'Aprender agora', livres, 'estudar-grupo--livres')}
+              {grupo(en ? 'Blocked' : 'Bloqueadas', bloqueadas, 'estudar-grupo--bloqueadas')}
             </div>
-          )}
-          {sel && (
-            <div className="mn-celula">
-              <span className="mn-rotulo">{en ? 'Cost' : 'Custo'}</span>
-              <span key={sel.id} className={'mn-celula-valor mn-troca' + (custoTexto(sel) !== '—' ? ' mn-celula-valor--vivo' : '')}>{custoTexto(sel)}</span>
-            </div>
-          )}
-          {sel && (
-            <div className="mn-celula">
-              <span className="mn-rotulo">{en ? 'Learning' : 'Aprendizado'}</span>
-              <span key={sel.id} className="mn-celula-valor mn-troca estudar-aprendizado">{aprendizadoTexto(sel.aprendizado)}</span>
-            </div>
-          )}
-        </div>
-        )}
-        {/* A DESCRIÇÃO DO QUE SE ESCOLHEU (08/11/2026, usuário: "Adicionar a
-            descrição da magia, técnica, habilidade na hora de aprender no
-            livro"). O texto do catálogo, logo abaixo da escolha. */}
-        {sel && sel.m.descricao && (
-          <p key={sel.id} className="estudar-descricao mn-troca">{sel.m.descricao}</p>
-        )}
-        {erro && <p className="estudar-motivo" role="alert">{erro}</p>}
-        <div className="mn-quadro estudar-quadro" role="radiogroup" aria-label={NOME_ABA[aba]}>
-          {grupo(en ? 'Learn now' : 'Aprender agora', livres, 'estudar-grupo--livres')}
-          {grupo(en ? 'Blocked' : 'Bloqueadas', bloqueadas, 'estudar-grupo--bloqueadas')}
+          </div>
         </div>
       </ModalShell>
     </div>
