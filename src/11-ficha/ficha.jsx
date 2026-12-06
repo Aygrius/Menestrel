@@ -5743,15 +5743,19 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        usuário): o RolagemD20Overlay entrega só o dado final, com o crítico
        do primeiro em res.criticoAntes (e res.emSerie quando os dois primeiros
        foram do mesmo tipo: épico ou catástrofe). */
+    /* O épico e a catástrofe saem do SEGUNDO dado (06/12/2026: ele só
+       qualifica o primeiro), então o primeiro é sempre "um crítico" ou "uma
+       falha crítica", e o em série vai no fim da frase. */
     const rotuloCrit = res.criticoAntes
-      ? (res.criticoAntes === 'falha'
-        ? (res.emSerie ? (en ? 'a catastrophe' : 'uma catástrofe') : (en ? 'a critical failure' : 'uma falha crítica'))
-        : (res.emSerie ? (en ? 'an epic' : 'um épico') : (en ? 'a critical' : 'um crítico')))
+      ? (res.criticoAntes === 'falha' ? (en ? 'a critical failure' : 'uma falha crítica') : (en ? 'a critical' : 'um crítico'))
       : null;
+    const serieTxt = res.emSerie
+      ? (res.criticoAntes === 'falha' ? (en ? ': a catastrophe' : ': uma catástrofe') : (en ? ': an epic' : ': um épico'))
+      : '';
     const texto = rotuloCrit
       ? (en
-        ? `${nomePj} rolled ${rotuloCrit} on ${hab}${dif}, rolled again and ${res.sucesso ? 'succeeded' : 'failed'}.`
-        : `${nomePj} tirou ${rotuloCrit} em ${hab}${dif}, rolou novamente e ${res.sucesso ? 'teve sucesso' : 'falhou'}.`)
+        ? `${nomePj} rolled ${rotuloCrit} on ${hab}${dif}, rolled again and ${res.sucesso ? 'succeeded' : 'failed'}${serieTxt}.`
+        : `${nomePj} tirou ${rotuloCrit} em ${hab}${dif}, rolou novamente e ${res.sucesso ? 'teve sucesso' : 'falhou'}${serieTxt}.`)
       : en
       ? (res.sucesso ? `${nomePj} used ${hab}${dif} and succeeded.` : `${nomePj} used ${hab}${dif}, but failed.`)
       : (res.sucesso ? `${nomePj} usou ${hab}${dif} e teve sucesso.` : `${nomePj} usou ${hab}${dif}, mas falhou.`);

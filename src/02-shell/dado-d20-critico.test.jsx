@@ -123,12 +123,38 @@ describe('críticos em série: Épico e Catástrofe', () => {
     deNovo();
     expect(texto()).toMatch(/Catástrofe/);
   });
-  it('crítico e depois falha crítica: só Falha Crítica', () => {
+  /* 06/12/2026, usuário: "Um resultado 20 no dado é um crítico, se eu rolar
+     depois e tirar um 1, o resultado final não é uma falha. Só diz que meu
+     sucesso não foi tão bom. [...] Mesma coisa se eu tirar um 1 como falha
+     crítica depois tirar um 20, isso quer dizer que minha falha não foi tão
+     ruim". O segundo dado só qualifica o primeiro e não pede um terceiro. */
+  it('20 e depois 1: Sucesso (não vira falha) e não rola de novo', () => {
     rolar(0.99);
     Math.random.mockReturnValue(0);
     deNovo();
-    expect(texto()).toMatch(/Falha Crítica/);
-    expect(texto()).not.toMatch(/Catástrofe|Épico/);
+    expect(texto()).toMatch(/Sucesso/);
+    expect(texto()).not.toMatch(/Falha|Catástrofe|Épico/);
+    expect(botao()).toBeNull();
+  });
+  it('1 e depois 20: Falha (não vira sucesso) e não rola de novo', () => {
+    rolar(0);
+    Math.random.mockReturnValue(0.99);
+    deNovo();
+    expect(texto()).toMatch(/Falha/);
+    expect(texto()).not.toMatch(/Sucesso|Crítica|Épico|Catástrofe/);
+    expect(botao()).toBeNull();
+  });
+  it('20 e depois um comum: o Crítico fica', () => {
+    rolar(0.99);
+    Math.random.mockReturnValue(0.5);
+    deNovo();
+    expect(texto()).toMatch(/Crítico/);
+    expect(botao()).toBeNull();
+  });
+  it('dois 20 não pedem um terceiro dado', () => {
+    rolar(0.99);
+    deNovo();
+    expect(botao()).toBeNull();
   });
 });
 
@@ -145,14 +171,27 @@ describe('crítico + rolar novamente = uma entrega só', () => {
     expect(onResultado).toHaveBeenCalledTimes(1);
     expect(onResultado.mock.calls[0][0]).toMatchObject({ d20: 11, criticoAntes: 'sucesso', emSerie: false, dadosAntes: [20] });
   });
-  it('duas falhas críticas e o final: emSerie', () => {
+  it('duas falhas críticas: entrega no segundo dado, em série (Catástrofe)', () => {
     const onResultado = vi.fn();
     rolar(0, { onResultado });
-    deNovo(0);
     expect(onResultado).not.toHaveBeenCalled();
-    deNovo(0.5);
+    deNovo(0);
     expect(onResultado).toHaveBeenCalledTimes(1);
-    expect(onResultado.mock.calls[0][0]).toMatchObject({ criticoAntes: 'falha', emSerie: true, dadosAntes: [1, 1] });
+    expect(onResultado.mock.calls[0][0]).toMatchObject({ criticoAntes: 'falha', emSerie: true, confirmacao: 'serie', sucesso: false, dadosAntes: [1] });
+  });
+  it('20 e depois 1: entregue como sucesso, atenuado', () => {
+    const onResultado = vi.fn();
+    rolar(0.99, { onResultado });
+    deNovo(0);
+    expect(onResultado).toHaveBeenCalledTimes(1);
+    expect(onResultado.mock.calls[0][0]).toMatchObject({ d20: 1, criticoAntes: 'sucesso', confirmacao: 'atenuado', sucesso: true });
+  });
+  it('1 e depois 20: entregue como falha, atenuada', () => {
+    const onResultado = vi.fn();
+    rolar(0, { onResultado });
+    deNovo(0.99);
+    expect(onResultado).toHaveBeenCalledTimes(1);
+    expect(onResultado.mock.calls[0][0]).toMatchObject({ d20: 20, criticoAntes: 'falha', confirmacao: 'atenuado', sucesso: false });
   });
   it('sem crítico, a entrega de sempre (sem criticoAntes)', () => {
     const onResultado = vi.fn();

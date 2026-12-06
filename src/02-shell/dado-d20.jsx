@@ -404,9 +404,7 @@ function RolagemD20Overlay(props) {
     // (`resultado.sucesso != null`) já fica escondido sozinho, sem precisar
     // de mais um if separado.
     if (livre) {
-      var rLivre = { d20: d20 };
-      setResultado(rLivre);
-      entregar(rLivre);
+      fechar({ d20: d20 });
       return;
     }
     var res = (typeof resolverAcao === "function")
@@ -414,31 +412,48 @@ function RolagemD20Overlay(props) {
       : { q: 0, pt: "—", en: "—", cor: "var(--gold)", d20: d20, coluna: total };
     var reqQ = D20_QUALIDADE_MINIMA[dificuldade];
     var sucesso = (typeof reqQ === "number") ? res.q >= reqQ : null;
-    var r = Object.assign({}, res, { sucesso: sucesso });
-    setResultado(r);
-    entregar(r);
+    fechar(Object.assign({}, res, { sucesso: sucesso }));
   }
 
   /* UMA AÇÃO SÓ (17/11/2026, usuário: "Quando rolar dois dados assim, ele é
      considerado uma ação só, ou seja, na barra de notificação vai mostrar
-     apenas uma notificação mostrando que o primeiro dado foi crítico"). O
-     crítico obriga a rolar de novo, então quem ouve (onResultado: a
-     notificação da mesa, a bancada) só recebe o dado FINAL, com o que veio
-     antes: criticoAntes ("sucesso" | "falha", o do primeiro dado), emSerie
-     (os dois primeiros do mesmo tipo: Épico/Catástrofe) e dadosAntes. */
-  var cadeiaRef = useRef([]);   // [{ tipo, d20 }] dos críticos que mandaram rolar de novo
-  function entregar(r) {
-    if (ehCritico(r)) return;
+     apenas uma notificação mostrando que o primeiro dado foi crítico"). Quem
+     ouve (onResultado: a notificação da mesa, a bancada) só recebe o dado
+     FINAL, com o que veio antes: criticoAntes ("sucesso" | "falha", o do
+     primeiro dado), confirmacao, emSerie e dadosAntes.
+
+     O SEGUNDO DADO SÓ QUALIFICA O PRIMEIRO (06/12/2026, usuário: "Um
+     resultado 20 no dado é um crítico, se eu rolar depois e tirar um 1, o
+     resultado final não é uma falha. Só diz que meu sucesso não foi tão bom.
+     Pois o sucesso absoluto são dois 20. Mesma coisa se eu tirar um 1 como
+     falha crítica depois tirar um 20, isso quer dizer que minha falha não foi
+     tão ruim, pois a falha máximo são dois 1."). O crítico do primeiro dado
+     decide sucesso ou falha; o segundo só diz o quanto, e não pede um
+     terceiro:
+       · do mesmo tipo  → 'serie'     (Épico / Catástrofe — o 17/11)
+       · comum          → 'mantido'   (Crítico / Falha Crítica)
+       · do tipo oposto → 'atenuado'  (Sucesso / Falha, sem o crítico)
+     Antes o crítico no segundo dado pedia outro, e o resultado final era o
+     do último dado comum — um 20 seguido de 1 podia virar falha. */
+  var cadeiaRef = useRef([]);   // [{ tipo, d20 }] do crítico que mandou rolar de novo
+  function fechar(r) {
     var cadeia = cadeiaRef.current;
-    cadeiaRef.current = [];
-    var final = cadeia.length
-      ? Object.assign({}, r, {
-          criticoAntes: cadeia[0].tipo,
-          emSerie: cadeia.length > 1 && cadeia[1].tipo === cadeia[0].tipo,
-          dadosAntes: cadeia.map(function (c) { return c.d20; }),
-        })
-      : r;
-    if (props.onResultado) props.onResultado(final);
+    if (cadeia.length) {
+      var antes = cadeia[0].tipo;
+      var agora = tipoCritico(r);
+      var conf = agora === antes ? "serie" : (agora ? "atenuado" : "mantido");
+      r = Object.assign({}, r, {
+        criticoAntes: antes,
+        confirmacao: conf,
+        emSerie: conf === "serie",
+        dadosAntes: cadeia.map(function (c) { return c.d20; }),
+      });
+      if (!livre) r.sucesso = antes === "sucesso";
+      cadeiaRef.current = [];
+    }
+    setResultado(r);
+    if (pedeConfirmacao(r)) return;   // falta o segundo dado
+    if (props.onResultado) props.onResultado(r);
   }
 
   // O crítico dá direito a rolar de novo (ver o botão no fim).
@@ -447,32 +462,40 @@ function RolagemD20Overlay(props) {
     if (livre) return r.d20 === 1 || r.d20 === 20;
     return r.codigo === "FC" || !!r.critico;
   }
+  // Só o primeiro crítico pede o segundo dado; o segundo nunca pede um terceiro.
+  function pedeConfirmacao(r) { return !!r && !r.criticoAntes && ehCritico(r); }
   // A falha crítica: a FC da tabela (o 1 sempre é); no modo livre, o 1.
   function falhaCritica(r) {
     if (!r) return false;
     return livre ? r.d20 === 1 : r.codigo === "FC";
   }
-  /* EM SÉRIE (17/11/2026, usuário: "duas falhas críticas seguidas vira uma
-     catástrofe, dois críticos seguidos vira épico. É apenas texto para
-     mostrar, os critérios de cálculo já foram definidos"). Guarda o tipo do
-     crítico que mandou rolar de novo; se o novo for do mesmo tipo, o nome
-     muda. Só o texto: a regra (rolar de novo) continua a mesma. */
-  var anteriorState = useState(null);   // "falha" | "sucesso" | null
-  var anterior = anteriorState[0];
-  var setAnterior = anteriorState[1];
   function tipoCritico(r) {
     if (!ehCritico(r)) return null;
     return falhaCritica(r) ? "falha" : "sucesso";
   }
-  var emSerie = !!resultado && !!anterior && tipoCritico(resultado) === anterior;
+  /* O nome do resultado: o do primeiro crítico (à espera do segundo dado) ou
+     o da confirmação. A escada: Épico > Crítico > Sucesso | Falha > Falha
+     Crítica > Catástrofe (os nomes do 17/11). */
+  function tituloCritico(r) {
+    if (!r) return null;
+    var tipo = r.criticoAntes || (pedeConfirmacao(r) ? tipoCritico(r) : null);
+    if (!tipo) return null;
+    var falha = tipo === "falha";
+    var conf = r.criticoAntes ? r.confirmacao : "mantido";
+    var txt = conf === "serie"
+      ? (falha ? (en ? "Catastrophe" : "Catástrofe") : (en ? "Epic" : "Épico"))
+      : conf === "atenuado"
+        ? (falha ? (en ? "Failure" : "Falha") : (en ? "Success" : "Sucesso"))
+        : (falha ? (en ? "Critical Failure" : "Falha Crítica") : (en ? "Critical" : "Crítico"));
+    return { txt: txt, falha: falha };
+  }
   function rolarDeNovo() {
-    if (resultado) cadeiaRef.current = cadeiaRef.current.concat([{ tipo: tipoCritico(resultado), d20: resultado.d20 }]);
-    setAnterior(tipoCritico(resultado));
+    if (resultado) cadeiaRef.current = [{ tipo: tipoCritico(resultado), d20: resultado.d20 }];
     setResultado(null);
     if (dadoRef.current) dadoRef.current.roll();
   }
 
-  criticoPendenteRef.current = ehCritico(resultado);
+  criticoPendenteRef.current = pedeConfirmacao(resultado);
 
   // Os textos só aparecem quando o dado para (17/11/2026, usuário): enquanto
   // ele rola, a janela é só o dado; o lugar deles continua reservado.
@@ -542,11 +565,9 @@ function RolagemD20Overlay(props) {
             >
               {/* No crítico, o nome dele: "Crítico" no sucesso e "Falha Crítica" na
                   falha (17/11/2026, usuário). Fora dele, Sucesso ou Falha. */}
-              {ehCritico(resultado) ? (
-                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: falhaCritica(resultado) ? "var(--ember-bright, #B8472F)" : "var(--gold)", letterSpacing: ".01em" }}>
-                  {falhaCritica(resultado)
-                    ? (emSerie ? (en ? "Catastrophe" : "Catástrofe") : (en ? "Critical Failure" : "Falha Crítica"))
-                    : (emSerie ? (en ? "Epic" : "Épico") : (en ? "Critical" : "Crítico"))}
+              {tituloCritico(resultado) ? (
+                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: tituloCritico(resultado).falha ? "var(--ember-bright, #B8472F)" : "var(--gold)", letterSpacing: ".01em" }}>
+                  {tituloCritico(resultado).txt}
                 </div>
               ) : resultado.sucesso != null && (
                 <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: resultado.sucesso ? "var(--gold)" : "var(--ember-bright, #B8472F)", letterSpacing: ".01em" }}>
@@ -569,7 +590,7 @@ function RolagemD20Overlay(props) {
               jogador deve clicar para rolar"). No crítico o único botão é o de
               rolar — sem Concluir, e o Esc não fecha —, e o dado só rola no
               clique. */}
-          {ehCritico(resultado) ? (
+          {pedeConfirmacao(resultado) ? (
             <button type="button" className="btn-primary" data-rolar-de-novo="1" onClick={rolarDeNovo}>
               <i className="ti ti-refresh" aria-hidden="true" style={{ marginRight: 6, verticalAlign: "-2px" }} />
               {en ? "Roll again" : "Rolar novamente"}

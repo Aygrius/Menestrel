@@ -4587,15 +4587,19 @@ function RolagemLivreFab({ lang, historiaId, nomeUsuario }) {
     /* "Lirael fez um rolamento livre e obteve 17 de 20." (27/09/2026)
        Com crítico, uma notificação só para os dois dados (17/11/2026): o
        RolagemD20Overlay entrega o final com o do primeiro em res.criticoAntes. */
+    /* O épico e a catástrofe saem do SEGUNDO dado (06/12/2026: ele só
+       qualifica o primeiro), então o primeiro é sempre "um crítico" ou "uma
+       falha crítica", e o em série vai no fim da frase. */
     const rotuloCrit = res.criticoAntes
-      ? (res.criticoAntes === 'falha'
-        ? (res.emSerie ? (en ? 'a catastrophe' : 'uma catástrofe') : (en ? 'a critical failure' : 'uma falha crítica'))
-        : (res.emSerie ? (en ? 'an epic' : 'um épico') : (en ? 'a critical' : 'um crítico')))
+      ? (res.criticoAntes === 'falha' ? (en ? 'a critical failure' : 'uma falha crítica') : (en ? 'a critical' : 'um crítico'))
       : null;
+    const serieTxt = res.emSerie
+      ? (res.criticoAntes === 'falha' ? (en ? ': a catastrophe' : ': uma catástrofe') : (en ? ': an epic' : ': um épico'))
+      : '';
     const texto = rotuloCrit
       ? (en
-        ? `${nome} made a free roll, got ${rotuloCrit}, rolled again and got ${valor} out of ${faces}.`
-        : `${nome} fez um rolamento livre, tirou ${rotuloCrit}, rolou novamente e obteve ${valor} de ${faces}.`)
+        ? `${nome} made a free roll, got ${rotuloCrit}, rolled again and got ${valor} out of ${faces}${serieTxt}.`
+        : `${nome} fez um rolamento livre, tirou ${rotuloCrit}, rolou novamente e obteve ${valor} de ${faces}${serieTxt}.`)
       : en
       ? `${nome} made a free roll and got ${valor} out of ${faces}.`
       : `${nome} fez um rolamento livre e obteve ${valor} de ${faces}.`;
