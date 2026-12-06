@@ -24386,3 +24386,10 @@ html, body,
   margin: 0 0 12px; font-size: var(--fs-sm, 14px); color: var(--tinta-2);
 }
 #root .menestrel-ui .modal-dar-item .dar-item-cidade { flex: 0 1 220px; min-width: 160px; }
+
+/* O PÉ DA FICHA SEM O VÃO A MAIS (06/12/2026, usuário: "O espaçamento do
+   rodapé está igual? Na visão de celular parece grande demais e diferente do
+   bot para top"): sem a faixa da mesa, o terceiro bloco do pé (vazio, altura
+   0) ainda somava um vão de 8px embaixo — Peso a 17px da borda, Experiência a
+   9px. Vazio, ele sai da grade. */
+#root .menestrel-ui .fp3-rodape-tres > .fp3-rodape-dados:empty { display: none; }

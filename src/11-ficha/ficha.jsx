@@ -7082,15 +7082,18 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      mesmo sem nenhuma" de 05/11/2026. Vazia = nada aprendido nem na fila de
      treino (comFila, a mesma conta da página); o botão apaga como o da Loja
      sem itens, e o balão diz por quê. */
-  const semConhecer = (campo, tipo) => {
-    const filaFn = window.comFila;
-    const pagas = filaFn ? filaFn(pj[campo] || {}, pj.treinos, tipo) : (pj[campo] || {});
-    return Object.keys(pagas || {}).length === 0;
+  /* SÓ O APRENDIDO CONTA (06/12/2026, usuário: 'O personagem "Aygrius de
+     Aloe" não possui técnica de combate, e eu consigo abrir o menu'): ele
+     tinha nove técnicas só na fila de treino, e a fila abria a página. Agora
+     vazia = nada aprendido; o que está em treino aparece em Atividades. */
+  const semConhecer = (campo) => {
+    const aprendidas = pj[campo] || {};
+    return Object.keys(aprendidas).length === 0;
   };
   const botaoPagina = (aba, icone, pt, enRot) => {
     const lojaVazia = aba === 'loja' && lojaTemItens === false && fpTab !== 'loja';
-    const tecVazia = aba === 'tecnicas' && fpTab !== 'tecnicas' && semConhecer('tecnicas', 'tecnica');
-    const magVazia = aba === 'magias' && fpTab !== 'magias' && semConhecer('magias', 'magia');
+    const tecVazia = aba === 'tecnicas' && fpTab !== 'tecnicas' && semConhecer('tecnicas');
+    const magVazia = aba === 'magias' && fpTab !== 'magias' && semConhecer('magias');
     const vazia = lojaVazia || tecVazia || magVazia;
     const dica = lojaVazia ? (en ? 'No items for sale' : 'Nenhum item à venda')
       : tecVazia ? (en ? 'Your character does not know any technique yet' : 'Seu personagem ainda não conhece nenhuma técnica')

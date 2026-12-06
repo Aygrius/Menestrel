@@ -1167,9 +1167,13 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     }
     return null;
   };
-  /* A cidade do imóvel, que só o Mestre define (06/12/2026). */
+  /* A cidade do imóvel, que só o Mestre define, UMA VEZ (06/12/2026, usuário:
+     "Uma vez que o mestre escolhe a cidade do imóvel, ela não pode ser
+     alterada. O jogador nunca pode alterar a cidade."). O banco recusa a troca
+     também (scripts/sql/imovel-cidade-fixa-2026-12-06.sql). */
   const definirCidade = (instanceId, cidade) => {
-    setInv((cur) => (cur ? { ...cur, itens: cur.itens.map((x) => (x.instanceId === instanceId ? { ...x, cidade: cidade || null } : x)) } : cur));
+    if (!cidade) return;
+    setInv((cur) => (cur ? { ...cur, itens: cur.itens.map((x) => (x.instanceId === instanceId && !String(x.cidade || '').trim() ? { ...x, cidade } : x)) } : cur));
   };
   const cidadesDaMesa = useCidadesDaMesa(historiaId, isMestre);
 
@@ -5186,8 +5190,9 @@ function DetalhesItemModal({
       {void ondeEsta}
       {/* Ferramenta da bancada (31/10/2026): "podem ser usados 10 vezes antes
           de sumir". Só aparece depois do primeiro uso, quando há o que contar. */}
-      {/* A CIDADE DO IMÓVEL (06/12/2026): o Mestre escolhe aqui; o jogador lê. */}
-      {ehPropriedade(cat) && (onDefinirCidade
+      {/* A CIDADE DO IMÓVEL (06/12/2026): o Mestre escolhe aqui, uma vez; depois
+          dela, e para o jogador, é só leitura. */}
+      {ehPropriedade(cat) && (onDefinirCidade && !String(instance.cidade || '').trim()
         ? <Linha rotulo={en ? 'City' : 'Cidade'} controle
             valor={<SelectPill options={(() => {
               const atual = String(instance.cidade || '').trim();

@@ -45,3 +45,19 @@ describe('a tela (fonte)', () => {
     expect(fonte).toMatch(/disabled=\{!escolhido \|\| \(ehPropriedade\(escolhido\) && !cidade\)\}/);
   });
 });
+
+/* 06/12/2026: "Uma vez que o mestre escolhe a cidade do imóvel, ela não pode
+   ser alterada. O jogador nunca pode alterar a cidade." */
+describe('a cidade escolhida é fixa', () => {
+  const fonte = fs.readFileSync(path.resolve(__dirname, 'inventario.jsx'), 'utf8');
+  it('o seletor só aparece para o Mestre e só enquanto não há cidade', () => {
+    expect(fonte).toContain("onDefinirCidade && !String(instance.cidade || '').trim()");
+  });
+  it('a gravação só preenche a cidade vazia', () => {
+    expect(fonte).toContain("x.instanceId === instanceId && !String(x.cidade || '').trim() ? { ...x, cidade }");
+  });
+  it('o banco recusa a troca', () => {
+    const sql = fs.readFileSync(path.resolve(__dirname, '../../scripts/sql/imovel-cidade-fixa-2026-12-06.sql'), 'utf8');
+    expect(sql).toMatch(/cidade_imovel_fixa/);
+  });
+});
