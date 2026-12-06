@@ -783,7 +783,13 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   const [error, setError] = useState(null);
   const [detalhesId, setDetalhesId] = useState(null);
   // Baú com painel (22/10/2026): na tela larga o item abre ao lado da grade.
-  const bauLargo = useBauLargo();
+  /* SEM O PAINEL À DIREITA (06/12/2026, usuário: "No menu loja/inventário,
+     não teremos mais a visualização lateral direita, ao clicar deve abrir um
+     modal com as opções em forma de botão, assim como o texto, descrição,
+     características, etc."). O clique na casa abre direto a janela do item
+     (as ações em botões, a descrição e as características), em toda largura,
+     no lugar do leque. */
+  const bauLargo = false;
   const [painelEl, setPainelEl] = useState(null);
   // Fase 3
   const [pjsHistoria, setPjsHistoria] = useState([]);
@@ -2106,16 +2112,9 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       /* O LEQUE NO CONTEÚDO DO RECIPIENTE (07/11/2026, usuário: "Ainda não
          estou vendo o leque dos itens dentro das bolsas"): a grade de
          Conteúdo da janela/painel do recipiente abre o leque da peça. */
-      onAbrirLequeFilho={(id, ancora) => {
-        /* Primeiro a peça sobe para o painel; o leque abre no quadro
-           seguinte, medindo a casa onde ela foi parar (o painel mudou de
-           altura acima da grade). */
-        setFilhoSel({ pai: inst.instanceId, id });
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const aqui = (typeof document !== 'undefined' && document.querySelector('[data-filho="' + id + '"]')) || ancora;
-          setLeque({ id, ancora: aqui, deItem: inst.instanceId });
-        }));
-      }}
+      /* O clique numa peça do Conteúdo abre a janela dela (06/12/2026: o
+         leque saiu do inventário); o Voltar devolve ao recipiente. */
+      onAbrirLequeFilho={(id) => { setLeque(null); setVoltarPara({ tipo: 'item', id: inst.instanceId }); setAcaoInicial(null); setDetalhesId(id); }}
       filhoEmFoco={filhoEmFocoDe(inst)}
       {...extra}
     />
@@ -2146,10 +2145,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             onAbrirDetalhes={(id) => { setVoltarPara(null); setAcaoInicial(null); setDetalhesId(id); }}
             /* No inventário largo, o clique também mostra o item no painel
                (30/10/2026, usuário: "Apenas na loja e inventário"). */
-            onAbrirLeque={(id, ancora) => {
-              setLeque({ id, ancora });
-              if (bauLargo) { setVoltarPara(null); setAcaoInicial(null); setDetalhesId(id); }
-            }}
+            onAbrirLeque={(id) => { setLeque(null); setVoltarPara(null); setAcaoInicial(null); setDetalhesId(id); }}
             lequeId={leque ? leque.id : null}
             onAbrirContainer={(id) => setContainerAberto(id)}
             onSoltarNoAmigo={authUserIsOwner ? soltarNoAmigo : null}
@@ -2243,7 +2239,11 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           /* O LEQUE TAMBÉM DENTRO DA BOLSA (07/11/2026, usuário: "Está faltando
              o leque dos itens quando estão dentro de alguma bolsa, mochila,
              etc."). O mesmo leque do baú, sobre a janela do recipiente. */
-          onAbrirLeque={(id, ancora) => setLeque({ id, ancora })}
+          onAbrirLeque={(id) => {
+            setVoltarPara({ tipo: 'container', id: containerAberto });
+            setContainerAberto(null);
+            setDetalhesId(id);
+          }}
           lequeId={leque ? leque.id : null}
           onMoverCasa={moverCasa}
         />
@@ -2540,18 +2540,6 @@ function BauTopo({ carga, moedas, lang, semBolsa = false }) {
 }
 
 /* O painel ao lado só cabe a partir desta largura de janela. */
-function useBauLargo() {
-  const q = '(min-width: 1180px)';
-  const [largo, setLargo] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(q).matches);
-  React.useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const m = window.matchMedia(q);
-    const f = () => setLargo(m.matches);
-    m.addEventListener ? m.addEventListener('change', f) : m.addListener(f);
-    return () => { m.removeEventListener ? m.removeEventListener('change', f) : m.removeListener(f); };
-  }, []);
-  return largo;
-}
 
 function CabecalhoInvLoja({ carga, lang }) {
   const en = lang === 'en';
@@ -4727,6 +4715,10 @@ function DetalhesItemModal({
   // O leque trocado pelo dos degraus do Bônus (30/10/2026) — ver o modo leque.
   const [lequeBonus, setLequeBonus] = useState(false);
   const [lequeRes, setLequeRes] = useState(false);
+  /* Os degraus do Bônus e da Resistência NA JANELA (06/12/2026): o leque saiu
+     do inventário, e o botão da janela abre o mesmo menu circular de degraus
+     junto dele. { tipo: 'bonus' | 'res', ancora }. */
+  const [degrausJanela, setDegrausJanela] = useState(null);
   const acaoInicialFeita = React.useRef(null);
   const acoesDaJanelaRef = React.useRef([]);
   useEffect(() => {
@@ -5007,6 +4999,28 @@ function DetalhesItemModal({
       chave: 'ler', icone: 'ti-book', rotulo: en ? 'Read' : 'Ler',
       onClick: () => setLendo(true),
     },
+    /* O QUE SÓ O LEQUE TINHA, AGORA NA JANELA (06/12/2026, usuário: "ao
+       clicar deve abrir um modal com as opções em forma de botão"): o kit
+       que se desmonta, o Bônus e a Resistência do Mestre (os degraus abrem
+       em leque junto do botão, como pedido em 30/10/2026) e o Retirar da
+       loja do item à venda. */
+    onDesmontarKit && ehKitDeArmadura(cat) && {
+      chave: 'desmontar-kit', icone: 'ti-box-multiple', rotulo: en ? 'Take apart' : 'Desmontar',
+      onClick: () => { onClose(); onDesmontarKit(instance.instanceId); },
+    },
+    onBonus && destinoBonus && {
+      chave: 'bonus', icone: 'ti-sparkles', rotulo: (en ? 'Bonus' : 'Bônus') + (bonusItem > 0 ? ` +${bonusItem}` : ''),
+      onClick: (e) => setDegrausJanela({ tipo: 'bonus', ancora: e.currentTarget }),
+    },
+    onResistencia && (durItem.max > 0 || durItem.quebrada) && !instance.vestido && {
+      chave: 'resistencia', icone: 'ti-tool',
+      rotulo: durItem.quebrada ? (en ? 'Broken' : 'Quebrada') : (en ? 'Durability ' : 'Resistência ') + durItem.atual + '/' + durItem.max,
+      onClick: (e) => setDegrausJanela({ tipo: 'res', ancora: e.currentTarget }),
+    },
+    onRetirarDaLoja && estaAVenda(instance) && instance.anuncio_id && {
+      chave: 'retirar-da-loja', icone: 'ti-tag', rotulo: en ? 'Withdraw from shop' : 'Retirar da loja',
+      onClick: () => { onClose(); onRetirarDaLoja(instance); },
+    },
   ];
   /* À VENDA NA LOJA (02/10/2026): travado até retirar o anúncio — decisão do
      usuário. Toda ação fica desativada com o motivo na dica; ler um livro
@@ -5027,7 +5041,7 @@ function DetalhesItemModal({
     ..._acoes.filter((a) => a.chave === 'descartar'),
   ];
   const acoesDaJanela = aVenda
-    ? acoesOrdenadas.map((a) => (a.chave === 'ler' ? a : {
+    ? acoesOrdenadas.map((a) => ((a.chave === 'ler' || a.chave === 'retirar-da-loja') ? a : {
       ...a, ativo: false, armado: false, desativado: true, onClick: () => {},
       dica: { title: a.rotulo, desc: dicaAVenda },
     }))
@@ -5717,6 +5731,33 @@ function DetalhesItemModal({
           </>
         )}
       </Janela>
+      {degrausJanela && (() => {
+        if (degrausJanela.tipo === 'bonus') {
+          const BONUS = (typeof BONUS_ITEM_VALORES !== 'undefined' && BONUS_ITEM_VALORES) || window.BONUS_ITEM_VALORES || [0, 1, 3, 5, 7, 9];
+          const atual = Math.max(0, BONUS.indexOf(bonusItem));
+          return (
+            <LequeDoItem key="janela-bonus" ancora={degrausJanela.ancora}
+              acoes={BONUS.map((v) => ({ chave: 'bonus-' + v, texto: '+' + v, ativo: v === bonusItem, rotulo: (en ? 'Bonus +' : 'Bônus +') + v }))}
+              rotulo={(en ? 'Bonus · ' : 'Bônus · ') + cat.nome}
+              onEscolher={(a) => {
+                const passos = BONUS.indexOf(Number(a.texto.slice(1))) - atual;
+                for (let k = 0; k < Math.abs(passos); k++) onBonus(instance.instanceId, passos > 0 ? 1 : -1);
+                setDegrausJanela(null);
+              }}
+              onClose={() => setDegrausJanela(null)} />
+          );
+        }
+        return (
+          <LequeDoItem key="janela-res" ancora={degrausJanela.ancora}
+            acoes={Array.from({ length: durItem.max + 1 }, (_, v) => ({
+              chave: 'res-' + v, texto: String(v), ativo: !durItem.quebrada && v === durItem.atual,
+              rotulo: (en ? 'Durability ' : 'Resistência ') + v + '/' + durItem.max,
+            }))}
+            rotulo={(en ? 'Durability · ' : 'Resistência · ') + cat.nome}
+            onEscolher={(a) => { setDegrausJanela(null); onResistencia(instance.instanceId, Number(a.texto)); }}
+            onClose={() => setDegrausJanela(null)} />
+        );
+      })()}
       {lendo && cat.doc_url && (
         <LeituraDocModal titulo={cat.nome} docUrl={cat.doc_url} lang={lang} onClose={() => setLendo(false)} />
       )}

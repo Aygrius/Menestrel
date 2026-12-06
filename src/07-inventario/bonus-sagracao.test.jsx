@@ -146,13 +146,16 @@ describe('no inventário de verdade: o Mestre ajusta, o banco grava', () => {
       return c;
     });
     fireEvent.click(card);
-    await vi.waitFor(() => expect(bolha('detalhes')).toBeTruthy());
+    // O clique abre a janela do item (06/12/2026: o leque saiu do inventário).
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
     return pjs;
   };
 
-  it('Mestre: Bônus no leque, +5 nos degraus, e o banco grava bonus 5', async () => {
+  // O botão Bônus da janela abre os degraus em leque junto dele (06/12/2026).
+  const botaoBonus = () => document.querySelector('[role="dialog"] [data-acao="bonus"]');
+  it('Mestre: Bônus na janela, +5 nos degraus, e o banco grava bonus 5', async () => {
     const pjs = await montar(true);
-    fireEvent.click(bolha('bonus'));
+    fireEvent.click(await vi.waitFor(() => { const b = botaoBonus(); expect(b).toBeTruthy(); return b; }));
     const cinco = await vi.waitFor(() => { const b = bolha('bonus-5'); expect(b).toBeTruthy(); return b; });
     // O degrau atual (+0) é o aceso.
     expect(bolha('bonus-0').getAttribute('aria-current')).toBe('true');
@@ -160,9 +163,9 @@ describe('no inventário de verdade: o Mestre ajusta, o banco grava', () => {
     await vi.waitFor(() => expect(pjs[0].inventario.itens[0].bonus).toBe(5), { timeout: 2000 });
   });
 
-  it('jogador: sem a bolha Bônus', async () => {
+  it('jogador: sem o botão Bônus', async () => {
     await montar(false);
-    expect(bolha('bonus')).toBeNull();
+    expect(botaoBonus()).toBeNull();
   });
 });
 

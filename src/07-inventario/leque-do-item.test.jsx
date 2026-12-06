@@ -64,53 +64,30 @@ function montar(quantidade) {
   );
 }
 
-async function abrirLeque(container) {
-  await waitFor(() => expect(container.querySelector('.inv-grid-wrap .inv-card')).toBeTruthy());
-  fireEvent.click(container.querySelector('.inv-grid-wrap .inv-card'));
-  await waitFor(() => expect(document.querySelector('.inv-leque-roda')).toBeTruthy());
-}
 const bolha = (chave) => document.querySelector(`[data-acao-leque="${chave}"]`);
 
-describe('o leque do item', () => {
-  it('o clique abre as bolhas, e não a janela', async () => {
+/* O CLIQUE ABRE A JANELA (06/12/2026, usuário: "No menu loja/inventário, não
+   teremos mais a visualização lateral direita, ao clicar deve abrir um modal
+   com as opções em forma de botão, assim como o texto, descrição,
+   características, etc."). O leque saiu do inventário. */
+describe('o clique no item do inventário', () => {
+  const abrir = async (container) => {
+    await waitFor(() => expect(container.querySelector('.inv-grid-wrap .inv-card')).toBeTruthy());
+    fireEvent.click(container.querySelector('.inv-grid-wrap .inv-card'));
+  };
+  it('abre a janela do item, e não o leque', async () => {
     const { container } = montar(3);
-    await abrirLeque(container);
-    expect(screen.queryByText('Poção')).toBeNull();
-    const chaves = [...document.querySelectorAll('.inv-leque-bolha')].map((b) => b.dataset.acaoLeque);
-    expect(chaves[0]).toBe('detalhes');
-    expect(chaves).toContain('usar');
-    expect(chaves).toContain('descartar');
-    // Descartar é a destrutiva: vai por último e pinta em brasa.
-    expect(chaves[chaves.length - 1]).toBe('descartar');
-    expect(bolha('descartar').classList.contains('is-perigo')).toBe(true);
-    // A casa escolhida fica marcada.
-    expect(container.querySelector('.inv-card--leque')).toBeTruthy();
-  });
-
-  it('Detalhes abre a janela de sempre', async () => {
-    const { container } = montar(3);
-    await abrirLeque(container);
-    fireEvent.click(bolha('detalhes'));
+    await abrir(container);
     await screen.findByText('Poção');
     expect(document.querySelector('.inv-leque-roda')).toBeNull();
   });
-
-  it('Descartar abre a janela já na etapa de descartar', async () => {
+  it('a janela traz as ações em botões, com Descartar por último', async () => {
     const { container } = montar(3);
-    await abrirLeque(container);
-    fireEvent.click(bolha('descartar'));
+    await abrir(container);
     await screen.findByText('Poção');
-    // A etapa põe o seletor de quantidade no rodapé — sem clicar em nada.
-    await waitFor(() => expect(document.querySelector('.ms-footer-center .fp-pop-stepper')).toBeTruthy());
-    expect(document.querySelector('.ms-footer-center .fp-pop-stepper').textContent).toMatch(/1\s*de 3/);
-  });
-
-  it('Esc fecha o leque sem abrir nada', async () => {
-    const { container } = montar(3);
-    await abrirLeque(container);
-    fireEvent.keyDown(window, { key: 'Escape' });
-    await waitFor(() => expect(document.querySelector('.inv-leque-roda')).toBeNull());
-    expect(screen.queryByText('Poção')).toBeNull();
+    const chaves = [...document.querySelectorAll('[role="dialog"] [data-acao]')].map((b) => b.dataset.acao);
+    expect(chaves).toContain('descartar');
+    expect(chaves[chaves.length - 1]).toBe('descartar');
   });
 });
 

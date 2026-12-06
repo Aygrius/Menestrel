@@ -584,14 +584,12 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
      ele pede vai para a janela por `acaoLoja`. */
   const [lequeLoja, setLequeLoja] = useState(null);
   const [acaoLoja, setAcaoLoja] = useState(null);
-  const [lojaLarga, setLojaLarga] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(min-width: 1180px)').matches);
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const m = window.matchMedia('(min-width: 1180px)');
-    const f = () => setLojaLarga(m.matches);
-    m.addEventListener ? m.addEventListener('change', f) : m.addListener(f);
-    return () => { m.removeEventListener ? m.removeEventListener('change', f) : m.removeListener(f); };
-  }, []);
+  /* SEM O PAINEL À DIREITA (06/12/2026, usuário: "No menu loja/inventário,
+     não teremos mais a visualização lateral direita, ao clicar deve abrir um
+     modal com as opções em forma de botão, assim como o texto, descrição,
+     características, etc."). Em toda largura a vitrine é a da tela estreita:
+     o clique na casa abre a janela do item (compra ou anúncio). */
+  const lojaLarga = false;
   const [comprando, setComprando] = useState(null); // entryId em compra (loading)
   const [compraAberta, setCompraAberta] = useState(null); // entryId do popup de compra
   const [erroCompra, setErroCompra] = useState(null);
@@ -1175,6 +1173,13 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                     })}
                   </div>
                 </div>
+                {/* Sem o painel (06/12/2026), o aviso da vitrine vazia que ele
+                    mostrava vem abaixo da grade. */}
+                {!lojaLarga && vitrine.length === 0 && (
+                  <div className="loja-warn-empty"><span>{(semHistoria || (estoqueLoja.length === 0 && anuncios.length === 0))
+                    ? (en ? 'The Game Master has not listed any items yet' : 'O mestre ainda não disponibilizou itens à venda')
+                    : (en ? 'Nothing in the shop matches the search.' : 'Nada na loja combina com a busca.')}</span></div>
+                )}
                 {lojaLarga && (
                   <aside className="bau-painel loja-painel" aria-label={en ? 'Item' : 'Item'}>
                     {!sel ? (
