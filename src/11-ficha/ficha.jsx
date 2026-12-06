@@ -7072,9 +7072,26 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      (31/10/2026: "Adicione no trilho superior, companheiros (quando houver),
      e a tela de criar itens"). Fabricar só com receitas; Companheiros só com
      bicho. */
+  /* SEM TÉCNICA, SEM MAGIA, A PÁGINA NÃO ABRE (06/12/2026, usuário: "A página
+     sem técnica, sem magia continua abrindo, não precisa abrir a página se não
+     tiver nada, mostre um tooltip no menu avisando"). Substitui o "aberta
+     mesmo sem nenhuma" de 05/11/2026. Vazia = nada aprendido nem na fila de
+     treino (comFila, a mesma conta da página); o botão apaga como o da Loja
+     sem itens, e o balão diz por quê. */
+  const semConhecer = (campo, tipo) => {
+    const filaFn = window.comFila;
+    const pagas = filaFn ? filaFn(pj[campo] || {}, pj.treinos, tipo) : (pj[campo] || {});
+    return Object.keys(pagas || {}).length === 0;
+  };
   const botaoPagina = (aba, icone, pt, enRot) => {
-    const vazia = aba === 'loja' && lojaTemItens === false && fpTab !== 'loja';
-    const dica = vazia ? (en ? 'No items for sale' : 'Nenhum item à venda') : (en ? enRot : pt);
+    const lojaVazia = aba === 'loja' && lojaTemItens === false && fpTab !== 'loja';
+    const tecVazia = aba === 'tecnicas' && fpTab !== 'tecnicas' && semConhecer('tecnicas', 'tecnica');
+    const magVazia = aba === 'magias' && fpTab !== 'magias' && semConhecer('magias', 'magia');
+    const vazia = lojaVazia || tecVazia || magVazia;
+    const dica = lojaVazia ? (en ? 'No items for sale' : 'Nenhum item à venda')
+      : tecVazia ? (en ? 'Your character does not know any technique yet' : 'Seu personagem ainda não conhece nenhuma técnica')
+      : magVazia ? (en ? 'Your character does not know any spell yet' : 'Seu personagem ainda não conhece nenhuma magia')
+      : (en ? enRot : pt);
     return (
     <button type="button" className={'mc-acao' + (fpTab === aba ? ' is-ativo' : '') + (vazia ? ' is-inativo' : '')} data-acao-ficha={aba}
       aria-label={en ? enRot : pt} {...propsTip(abrirTabTip, fecharTabTip, dica)}

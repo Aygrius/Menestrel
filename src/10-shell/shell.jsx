@@ -6461,11 +6461,19 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             const d = destinoDe(no);
             const ativo = no.filhos ? contemSecao(no) : (no.secao === secaoMarcada
               && (no.secao !== 'ficha' || !no.filtro || no.filtro === (abaFichaAtual || 'ficha')));
+            // Apaga o que o menu apaga; o balão abre no toque (06/12/2026).
+            const bloqueio = bloqueioJogador(no);
             return (
-              <button key={no.secao || no.id} type="button" className={'mc-barra-item' + (ativo ? ' is-active' : '')}
+              <button key={no.secao || no.id} type="button" className={'mc-barra-item' + (ativo ? ' is-active' : '') + (bloqueio ? ' is-inativo' : '')}
+                aria-disabled={bloqueio ? true : undefined}
+                {...propsTip(abrirNavTip, fecharNavTip, bloqueio)}
                 /* Sem personagem não há inventário: o toque leva à Ficha, que
                    é a porta do Jogador (cria ou escolhe o personagem). */
-                aria-current={ativo ? 'page' : undefined} onClick={() => ir(d.secao === 'inventario' && !pjAtivo ? 'ficha' : d.secao, d.filtro)}>
+                aria-current={ativo ? 'page' : undefined}
+                onClick={(e) => {
+                  if (bloqueio) { abrirNavTip(e, bloqueio); return; }
+                  ir(d.secao === 'inventario' && !pjAtivo ? 'ficha' : d.secao, d.filtro);
+                }}>
                 <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
                 <span>{rotuloDe(no)}</span>
               </button>

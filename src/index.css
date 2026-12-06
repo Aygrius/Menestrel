@@ -24162,3 +24162,7 @@ html, body,
     --fp3-casa: min(110px, calc((100vw / var(--uz, 1) - 98px) / 4));
   }
 }
+
+/* O item apagado da barra de baixo do celular (06/12/2026): o mesmo tom dos
+   itens apagados do menu (.mc-navitem.is-inativo). */
+#root .menestrel-ui .mc-barra-item.is-inativo { opacity: .45; cursor: not-allowed; }

@@ -519,7 +519,10 @@ function propsTip(abrirTip, fecharTip, content) {
        (.is-compacto, 02/11/2026) as páginas fechadas ficam só no ícone. */
     const rot = el && el.querySelector ? el.querySelector('.mc-acao-rotulo') : null;
     const nomeAVista = !rot || rot.offsetParent !== null;
-    if (el && el.closest && el.closest('.mc-acoes-ficha, .fp-abas-trilho') && nomeAVista) return;
+    /* …nem quando o botão está apagado (06/12/2026): aí o balão é o porquê
+       ("Seu personagem ainda não conhece nenhuma técnica"), não o nome. */
+    const apagado = el && el.getAttribute && el.getAttribute('aria-disabled') === 'true';
+    if (el && el.closest && el.closest('.mc-acoes-ficha, .fp-abas-trilho') && nomeAVista && !apagado) return;
     abrirTip(e, content);
   };
   return { onMouseEnter: abrir, onMouseLeave: fecharTip, onFocus: abrir, onBlur: fecharTip };
