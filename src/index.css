@@ -24202,3 +24202,10 @@ html, body,
    espaçamento para baixo no final do card."): a última fileira encostava na
    borda de baixo do cartão. Ganha o mesmo respiro dos lados do baú (18px). */
 #root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) { margin-bottom: 18px; }
+
+/* O TRILHO DA FICHA CENTRADO NO CELULAR (06/12/2026, usuário: 'o trilho
+   "ficha, magias, técnicas" não está centralizado verticalmente ainda'). No
+   celular o trilho deixa de grudar no topo (position: relative), mas o
+   `top: 8px` da regra que o grudava continuava valendo e o descia 8px:
+   22px acima dos botões e 6px abaixo. */
+#root .menestrel-ui .fp3-heroi-acoes.mc-acoes-ficha { top: 0; }
