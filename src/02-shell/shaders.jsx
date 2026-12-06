@@ -78,7 +78,16 @@ function ShaderAnimation({ tint = 'amber', opacity = 0.5, blend = 'screen' }) {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // Sem WebGL (GPU desligada pelo navegador, máquina sem aceleração) o
+    // fundo animado some, mas o app abre: a exceção aqui derrubava a página.
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (e) {
+      geometry.dispose();
+      material.dispose();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -270,7 +279,15 @@ function MeshGradientShader({ opacity = 1.0, dots = true, paused = false }) {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // Mesma proteção do ShaderAnimation: sem WebGL, a página abre sem o fundo.
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (e) {
+      geometry.dispose();
+      material.dispose();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
