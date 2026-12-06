@@ -24186,3 +24186,19 @@ html, body,
     border: 1px solid transparent; border-radius: 999px; background: var(--chao-celula-opaco);
   }
 }
+
+/* ── A RÉGUA FICA NA PASSAGEM (06/12/2026) ────────────────────────────────
+   Usuário: "Quando eu passo o mouse sob uma casa do inventário/loja, a borda
+   some." A régua forte das casas (03/12) valia só fora da passagem, e a regra
+   de 16/11 ("Remova a borda ao passar o mouse", que tirava o filete de OURO
+   da passagem) zerava a borda sob o mouse. Agora a casa sob o mouse mantém a
+   mesma régua do repouso e só clareia o chão; a escolhida, o foco e as marcas
+   de arrastar seguem com o contorno deles. */
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) :is(.inv-card, .inv-slot-ghost, .loja-it):hover:not(:focus-visible):not(.inv-card--escolhido):not(.is-sel):not(.inv-card--guardar):not(.inv-card--drop-target) {
+  border-color: var(--regua-forte) !important;
+}
+
+/* O respiro no pé da grade (06/12/2026, usuário: "As casas estão sem
+   espaçamento para baixo no final do card."): a última fileira encostava na
+   borda de baixo do cartão. Ganha o mesmo respiro dos lados do baú (18px). */
+#root .menestrel-ui .fp-page.is-inventario :is(.inv-bag-grid--slots, .loja-grid--slots) { margin-bottom: 18px; }
