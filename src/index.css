@@ -24116,4 +24116,9 @@ html, body,
    ══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 899px) {
   #root .menestrel-ui .mn-tabela-quadro > .best-pag { margin: 0; padding: 12px 16px 4px; border-top: 1px solid var(--regua-forte); }
+  /* A paginação no pé do cartão (06/12/2026, usuário: "O menu de navegação na
+     tela de celular não está no bottom do card"): o quadro ocupa o resto do
+     cartão e ela desce até o fim dele, na última folha também. */
+  #root .menestrel-ui .pjs > .mn-tabela-quadro { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #root .menestrel-ui .pjs > .mn-tabela-quadro > .best-pag { margin-top: auto; }
 }

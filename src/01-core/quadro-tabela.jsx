@@ -172,15 +172,28 @@ function useLinhasQueCabem(quadroRef, chave) {
     if (!linhas[0].getBoundingClientRect().height) return; // sem layout
     const rolador = el.closest('.mc-main');
     const rolou = rolador ? rolador.scrollTop : 0;
-    const barra = document.querySelector('.mc-barra-inferior');
-    const barraH = barra && window.getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
     const px = (n, p) => (n ? parseFloat(window.getComputedStyle(n)[p]) || 0 : 0);
     const cartao = el.closest('.pjs');
-    const pe = px(cartao, 'paddingBottom') + px(cartao, 'borderBottomWidth') + px(rolador, 'paddingBottom');
     const pag = el.querySelector(':scope > .best-pag');
     const pagMede = pag ? pag.getBoundingClientRect().height : 0;
     const pagH = pagMede ? pagMede + px(pag, 'marginTop') + px(pag, 'marginBottom') : TABELA_PAG_H;
-    const limite = window.innerHeight - barraH - pe - pagH;
+    /* O PÉ DO CARTÃO (06/12/2026, usuário: "O menu de navegação na tela de
+       celular não está no bottom do card, só aparece 5 itens por página").
+       O cartão já tem a altura que cabe na janela (min-height --pg-cabe, que
+       desconta a barra de baixo do celular). A conta pela janela descontava
+       essa barra duas vezes — a altura dela e o padding-bottom do .mc-main,
+       que existe para ela —, perdia uma linha e deixava o vão embaixo da
+       paginação. Com piso no cartão, o limite é o pé dele; sem piso, a janela. */
+    const piso = px(cartao, 'minHeight');
+    const peCartao = px(cartao, 'paddingBottom') + px(cartao, 'borderBottomWidth');
+    let limite;
+    if (piso > 0) {
+      limite = cartao.getBoundingClientRect().top + rolou + piso - peCartao - pagH;
+    } else {
+      const barra = document.querySelector('.mc-barra-inferior');
+      const barraH = barra && window.getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
+      limite = window.innerHeight - barraH - peCartao - px(rolador, 'paddingBottom') - pagH;
+    }
     const fora = linhas.findIndex((tr) => tr.getBoundingClientRect().bottom + rolou > limite + 0.5);
     if (fora < 0) return;
     const n = Math.max(TABELA_MINIMO, fora);
