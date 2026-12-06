@@ -24345,3 +24345,10 @@ html, body,
   font-variant-numeric: lining-nums tabular-nums;
 }
 #root .menestrel-ui .mn-linha.is-apagada .mn-linha-valor { color: var(--tinta-3); }
+
+/* O Mapa no celular: o trilho de plano à esquerda e o das ferramentas (Rota
+   etc.) à direita (06/12/2026, usuário: "O trilho de plano fica à esquerda,
+   e o trilho de rota, etc à direita"). */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mp-barra > .mp-planos { margin-right: auto; }
+}

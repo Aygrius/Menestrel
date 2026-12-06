@@ -2155,14 +2155,67 @@ function BestErrorBox({ error, hint }) {
     </div>
   );
 }
+/* ROLAR VIRA A PÁGINA (06/12/2026, usuário: "Nas tabelas, quando rolar a tela
+   para baixo eu quero que as páginas rolem também"). As tabelas cabem na tela
+   e não rolam; a roda do mouse (ou o dedo deslizando) sobre o cartão passa
+   para a página seguinte ou volta à anterior. Só quando nada no caminho ainda
+   rola naquela direção — lista longa ou página que rola seguem rolando. */
+const PAG_ROLA_LIMIAR = 60, PAG_ROLA_PAUSA = 450, PAG_DEDO_LIMIAR = 50;
+function pagAindaRola(alvo, ate, dir) {
+  const pode = (el) => {
+    if (!el || el.scrollHeight <= el.clientHeight + 1) return false;
+    const oy = getComputedStyle(el).overflowY;
+    if (el !== document.scrollingElement && oy !== 'auto' && oy !== 'scroll') return false;
+    return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+  };
+  for (let el = alvo; el && el !== document.body; el = el.parentElement) if (pode(el)) return true;
+  return pode(document.scrollingElement);
+}
+function usePaginaQueRola(ref, safePage, totalPages, setPage, close) {
+  const vivo = React.useRef({}); vivo.current = { safePage, totalPages, setPage, close };
+  React.useEffect(() => {
+    const pag = ref.current; if (!pag) return undefined;
+    const cartao = pag.closest('.pjs, [role="dialog"], .fp-card, .mc-content') || pag.parentElement;
+    if (!cartao) return undefined;
+    let soma = 0, ate = 0, dedo = null;
+    const virar = (dir) => {
+      const v = vivo.current; const nova = v.safePage + dir;
+      if (nova < 1 || nova > v.totalPages) return;
+      v.setPage(nova); if (v.close) v.close(); ate = Date.now() + PAG_ROLA_PAUSA; soma = 0;
+    };
+    const roda = (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      if (pagAindaRola(e.target, cartao, dir)) { soma = 0; return; }
+      if (Date.now() < ate) return;
+      soma = (Math.sign(soma) === dir ? soma : 0) + e.deltaY;
+      if (Math.abs(soma) >= PAG_ROLA_LIMIAR) virar(dir);
+    };
+    const toca = (e) => { const t = e.touches[0]; dedo = t ? { x: t.clientX, y: t.clientY, alvo: e.target } : null; };
+    const solta = (e) => {
+      const t = e.changedTouches[0]; if (!dedo || !t) return;
+      const dx = t.clientX - dedo.x, dy = t.clientY - dedo.y; const alvo = dedo.alvo; dedo = null;
+      if (Math.abs(dy) < PAG_DEDO_LIMIAR || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+      const dir = dy < 0 ? 1 : -1;   // o dedo sobe = a página seguinte
+      if (pagAindaRola(alvo, cartao, dir)) return;
+      virar(dir);
+    };
+    cartao.addEventListener('wheel', roda, { passive: true });
+    cartao.addEventListener('touchstart', toca, { passive: true });
+    cartao.addEventListener('touchend', solta, { passive: true });
+    return () => { cartao.removeEventListener('wheel', roda); cartao.removeEventListener('touchstart', toca); cartao.removeEventListener('touchend', solta); };
+  }, [ref]);
+}
 function BestPagination({ page, safePage, totalPages, setPage, setExpandida, lang }) {
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
+  const pagRef = React.useRef(null);
+  usePaginaQueRola(pagRef, safePage, totalPages, setPage, setExpandida ? () => setExpandida(null) : null);
   const items = Array.from({ length: totalPages }, (_, i) => i + 1)
     .filter((p) => p === 1 || p === totalPages || Math.abs(p - safePage) <= 1)
     .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push('…'); acc.push(p); return acc; }, []);
   const close = () => setExpandida && setExpandida(null);
   return (
-    <div className="best-pag">
+    <div className="best-pag" ref={pagRef}>
       <button className="best-page-btn" onClick={() => { setPage((p) => Math.max(1, p - 1)); close(); }} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Previous' : 'Anterior')}>‹</button>
       {items.map((p, idx) => p === '…'
         ? <span key={`ell-${idx}`} className="best-page-ellipsis">…</span>

@@ -514,7 +514,8 @@ function mapaAguaDe(j) {
 /* Os ícones dos planos (06/12/2026, usuário: "no trilho de plano, teremos
    apenas os ícones ti-world-map para material, ti-cloud para celestial,
    ti-flame para infernal"). No celular o trilho mostra só o ícone; o nome
-   segue no aria-label. */
+   segue no aria-label e no balão do sistema (data-dica), como as ferramentas
+   (06/12/2026, usuário: "O tooltip dos menus não está aparecendo padronizados"). */
 const MAPA_PLANOS = [
   { id: 'material', pt: 'Material', en: 'Material', ic: 'ti-world-map' },
   { id: 'celestial', pt: 'Celestial', en: 'Celestial', ic: 'ti-cloud' },
@@ -1368,7 +1369,7 @@ function criarMotorMapa(raiz, cfg) {
     const quais = mestre ? ['rota', ...doMundo] : (cfg.aoMudarMarcas ? ['rota', 'marcar'] : ['rota']);
     $('ferramentas').innerHTML = quais.map((k) =>
       // As peças do trilho do topo (.livro-trilho .mc-acao), não uma cópia delas (15/11/2026).
-      `<button type="button" class="mc-acao mp-ferr${modo === k ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${modo === k}" aria-label="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
+      `<button type="button" class="mc-acao mp-ferr${modo === k ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${modo === k}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
     $('barra').classList.toggle('cheia', mestre);
     elMapa.classList.toggle('ferramenta', !!modo);
     elMapa.classList.toggle('editando-nomes', ehTextos());
@@ -1835,7 +1836,10 @@ function criarMotorMapa(raiz, cfg) {
     balao.style.top = r.top + 'px';
     balao.style.display = '';
   };
-  const dicaDe = (alvo) => { const el = alvo && alvo.closest ? alvo.closest('[data-dica]') : null; return el && raiz.contains(el) ? el : null; };
+  /* Botão com o rótulo à vista não repete o nome no balão (06/12/2026): o
+     balão só fala quando o rótulo está escondido (celular, só o ícone). */
+  const rotuloAVista = (el) => { const r = el.querySelector(':scope > span'); return !!r && r.getClientRects().length > 0 && r.textContent.trim() === el.getAttribute('data-dica'); };
+  const dicaDe = (alvo) => { const el = alvo && alvo.closest ? alvo.closest('[data-dica]') : null; return el && raiz.contains(el) && !rotuloAVista(el) ? el : null; };
   ouvir(raiz, 'pointerover', (e) => { const el = dicaDe(e.target); if (el) mostrarBalao(el); else esconderBalao(); });
   ouvir(raiz, 'pointerleave', esconderBalao);
   ouvir(raiz, 'focusin', (e) => { const el = dicaDe(e.target); let teclado = false; try { teclado = !!el && el.matches(':focus-visible'); } catch (_) {} if (teclado) mostrarBalao(el); });
@@ -2189,7 +2193,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
                 <div className="mp-grupo mp-planos" role="group" aria-label={en ? 'Plane' : 'Plano'}>
                   {MAPA_PLANOS.map((p) => (
                     <button key={p.id} type="button" className={'mc-acao mp-ferr mp-plano' + (p.id === plano ? ' is-ativo' : '')}
-                      aria-pressed={p.id === plano} aria-label={en ? p.en : p.pt} onClick={() => { if (p.id !== plano) { setQuery(''); setPlano(p.id); } }}>
+                      aria-pressed={p.id === plano} aria-label={en ? p.en : p.pt} data-dica={en ? p.en : p.pt} onClick={() => { if (p.id !== plano) { setQuery(''); setPlano(p.id); } }}>
                       <i className={'ti ' + p.ic} aria-hidden="true" /><span>{en ? p.en : p.pt}</span>
                     </button>
                   ))}
