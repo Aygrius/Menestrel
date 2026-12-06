@@ -20929,7 +20929,7 @@ html, body,
   #root .menestrel-ui .mc-sidebar .mc-ident { gap: 6px; padding: 0 10px 0 14px; }
   #root .menestrel-ui .mc-sidebar .mc-ident:has(.mc-ident-retrato) { padding-left: 4px; gap: 9px; }
   #root .menestrel-ui .mc-sidebar .mc-ident-nome { font-size: 15px; font-weight: 700; color: var(--tinta-2); transition: color .15s ease; }
-  #root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
+  #root .menestrel-ui .mc-sidebar .mc-ident:hover .mc-ident-nome { color: var(--tinta); }
   #root .menestrel-ui .mc-sidebar .mc-ident .mc-navseta { margin-left: 0; font-size: 14px !important; color: var(--tinta-3); }
   #root .menestrel-ui .mc-grupo-menu .mc-menu-item.is-inativo { opacity: .45; cursor: not-allowed; }
 }
@@ -24209,3 +24209,13 @@ html, body,
    `top: 8px` da regra que o grudava continuava valendo e o descia 8px:
    22px acima dos botões e 6px abaixo. */
 #root .menestrel-ui .fp3-heroi-acoes.mc-acoes-ficha { top: 0; }
+
+/* O SELETOR DE AVENTURA SEM FUNDO NO CELULAR (06/12/2026, usuário: "No modo
+   celular, o seletor de aventura está com um fundo claro ao passar o
+   mouse."): a regra de 01/12 ("sem cor de fundo ao passar o mouse") valia só
+   acima de 768px; no celular a lâmina (.mc-ident[data-lamina]:hover) e o
+   :hover genérico seguiam pintando o chão. Agora vale em toda largura: só o
+   nome clareia. */
+#root .menestrel-ui .mc-sidebar .mc-ident:hover,
+#root .menestrel-ui .mc-sidebar .mc-ident[data-lamina]:hover { background: transparent; }
+#root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
