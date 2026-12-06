@@ -24393,3 +24393,8 @@ html, body,
    0) ainda somava um vão de 8px embaixo — Peso a 17px da borda, Experiência a
    9px. Vazio, ele sai da grade. */
 #root .menestrel-ui .fp3-rodape-tres > .fp3-rodape-dados:empty { display: none; }
+
+/* O pé do Inventário: só o Peso, de ponta a ponta (06/12/2026). */
+#root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape.fp3-rodape-tres { grid-template-columns: minmax(0, 1fr); }
+#root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape-tres > .fp3-rodape-trilho:first-child,
+#root .menestrel-ui .fp3-rodape-pagina--peso .fp3-rodape-tres > .fp3-rodape-dados { display: none; }

@@ -95,6 +95,9 @@ const INV_BLOCOS = [
   { chave: 'animais', grupo: 'Animais', pt: 'Animais', en: 'Animals' },
   { chave: 'imoveis', grupo: 'Propriedades', pt: 'Imóveis', en: 'Property' },
   { chave: 'transportes', grupo: 'Transportes', pt: 'Transportes', en: 'Transport' },
+  /* 06/12/2026, usuário: "Adicione mais uma coluna no inventário para
+     instrumentos musicais." (scripts/sql/inventario-bloco-instrumentos-2026-12-06.sql) */
+  { chave: 'instrumentos', grupo: 'Instrumentos', pt: 'Instrumentos', en: 'Instruments' },
 ];
 const INV_CHEIO = 'inventario_cheio';
 

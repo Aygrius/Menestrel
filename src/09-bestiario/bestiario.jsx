@@ -1249,7 +1249,7 @@ const GRUPOS_DE_RECIPIENTE = ['Recipientes', 'Transportes', 'Propriedades'];
 function colunasDoItem(grupo, linhas, en, criaturasPorId) {
   const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor, ...(extra || {}) });
   const num = (chave, rotulo, valor, extra) => ({ chave, rotulo, tipo: 'n', valor, mostra: (l, v) => _numTela(v, en), ...(extra || {}) });
-  const carga = num('ocupa', en ? 'Load' : 'Carga', (l) => _numOuNada(l.ocupa));
+  const carga = num('ocupa', en ? 'Weight' : 'Peso', (l) => _numOuNada(l.ocupa));
   const preco = { chave: 'preco', rotulo: en ? 'Price' : 'Preço', tipo: 'n', noCelular: '',
     valor: (l) => (_numOuNada(l.valor_latao) > 0 ? Number(l.valor_latao) : null), mostra: (l, v) => precoNaTabela(v, en) };
   const slots = ((typeof SLOT_LABELS !== 'undefined' ? SLOT_LABELS : window.SLOT_LABELS) || {})[en ? 'en' : 'pt'] || {};
@@ -3616,9 +3616,9 @@ function fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNume
      rodada (30/10/2026, usuário: "Para carregar este item é necessário 5
      carga livre por unidade."): a casa é sempre uma, e a grade já mostra. */
   const carga = !sai('ocupa') && tem(it.ocupa)
-    ? <StatusNoTexto status="peso">{en ? `${num(it.ocupa)} load` : `${num(it.ocupa)} carga`}</StatusNoTexto> : null;
+    ? <StatusNoTexto status="peso">{en ? `${num(it.ocupa)} weight` : `${num(it.ocupa)} de peso`}</StatusNoTexto> : null;
   const guarda = !sai('armazena') && Number(it.armazena) > 0
-    ? <StatusNoTexto tom="forte">{en ? `${num(it.armazena)} load` : `${num(it.armazena)} carga`}</StatusNoTexto> : null;
+    ? <StatusNoTexto tom="forte">{en ? `${num(it.armazena)} weight` : `${num(it.armazena)} de peso`}</StatusNoTexto> : null;
   if (carga) {
     frases.push(<React.Fragment key="carregar">{en ? 'To carry this item you need ' : 'Para carregar este item é necessário '}
       {carga}{en ? ' free per unit' : ' livre por unidade'}
@@ -3791,7 +3791,7 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   const tem = (v) => v != null && v !== '' && Number(v) !== 0 && Number.isFinite(Number(v));
   const sinal = (v) => (Number(v) > 0 ? '+' + num(v) : num(v));
   const c = [];
-  if (!sai('ocupa') && tem(it.ocupa)) c.push({ chave: 'ocupa', rotulo: en ? 'Load' : 'Carga', valor: num(it.ocupa), tom: 'forte' });
+  if (!sai('ocupa') && tem(it.ocupa)) c.push({ chave: 'ocupa', rotulo: en ? 'Weight' : 'Peso', valor: num(it.ocupa), tom: 'forte' });
   if (!sai('armazena') && Number(it.armazena) > 0) c.push({ chave: 'armazena', rotulo: en ? 'Stores' : 'Armazena', valor: num(it.armazena), tom: 'forte' });
   if (!sai('defesa') && tem(it.defesa)) c.push({ chave: 'defesa', rotulo: en ? 'Defense' : 'Defesa', valor: num(it.defesa), tom: 'ciano' });
   if (!sai('absorcao') && tem(it.absorcao)) c.push({ chave: 'absorcao', rotulo: en ? 'Absorption' : 'Absorção', valor: num(it.absorcao), tom: 'ciano' });

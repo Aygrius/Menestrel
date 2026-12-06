@@ -141,7 +141,7 @@ describe('o baú', () => {
     await waitFor(() => expect(container.querySelector('.inv-grid-wrap .inv-card')).toBeTruthy());
     expect(container.querySelectorAll('.inv-baus > .inv-bag-grid--slots:not(.inv-bloco) > [data-slot-idx]').length).toBe(70);
     const blocos = [...container.querySelectorAll('.inv-bloco')];
-    expect(blocos.map((b) => b.getAttribute('data-bloco'))).toEqual(['animais', 'imoveis', 'transportes']);
+    expect(blocos.map((b) => b.getAttribute('data-bloco'))).toEqual(['animais', 'imoveis', 'transportes', 'instrumentos']);
     blocos.forEach((b) => expect(b.querySelectorAll(':scope > [data-slot-idx]').length).toBe(7));
     expect(container.querySelector('.inv-bloco .ti')).toBeNull();
   });

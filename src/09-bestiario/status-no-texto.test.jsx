@@ -53,7 +53,7 @@ describe('a frase das Características', () => {
     expect(m).toMatchObject({ ouro: 2, prata: 3 });
     expect(frase(ARMA).textContent).toBe(
       // Sem a casa desde a terceira rodada: "Para carregar este item é necessário 5 carga livre por unidade."
-      'Para carregar este item é necessário 3 carga livre por unidade. '
+      'Para carregar este item é necessário 3 de peso livre por unidade. '
       + 'Possui 3 resistência. '
       + 'Para equipá-lo, é necessário -2 força. '
       + 'Seu preço original de comércio é 2 moedas de ouro e 3 moedas de prata. '
@@ -67,7 +67,7 @@ describe('a frase das Características', () => {
   // 9 moedas de prata." (usuário, itens do tipo recipiente)
   it('o recipiente diz o que armazena na frase de carregar', () => {
     expect(frase({ slug: 'mochila', nome: 'Mochila', armazena: 15, valor_latao: 900 }).textContent).toBe(
-      'Pode armazenar 15 carga. '
+      'Pode armazenar 15 de peso. '
       + 'Seu preço original de comércio é 9 moedas de prata.',
     );
   });
@@ -78,7 +78,7 @@ describe('a frase das Características', () => {
     expect(tom('3 defesa')).toMatch(/st-tom--ciano/);
     expect(tom('1 absorção')).toMatch(/st-tom--ciano/);
     expect(tom('1 resistência')).toMatch(/st-tom--ciano/);
-    expect(tom('1 carga')).toMatch(/st-tom--forte/);
+    expect(tom('1 de peso')).toMatch(/st-tom--forte/);
     expect(tom('-1 força')).toMatch(/st-tom--forte/);
     expect(tom('2 moedas de prata')).toMatch(/st-tom--forte/);
     // O atributo da arma saiu da frase (03/12/2026): é a célula Ajuste.

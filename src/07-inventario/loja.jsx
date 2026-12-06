@@ -117,7 +117,7 @@ function motivoCompraLabel(motivo, info, lang) {
     inventario_cheio: 'Inventário cheio — ele tem 84 casas',
     // Nenhum item solto (03/12/2026): o gatilho do banco recusa o que não coube.
     sem_recipiente: 'Nenhum recipiente tem espaço para este item — libere espaço ou equipe',
-    carga_maxima: 'Carga máxima: largue algo antes',
+    carga_maxima: 'Peso máximo: largue algo antes',
   };
   return m[motivo] || motivo;
 }

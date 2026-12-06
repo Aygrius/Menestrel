@@ -8113,7 +8113,14 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           escondido: o peso do Inventário e a data da mesa entram nele por
           portal, e sem o espaço a faixa da data voltaria a se fixar no alto da
           tela (CardDataJogoAtual) e o Inventário desenharia o peso por conta. */}
-      {fpTab !== 'ficha' && (
+      {/* O PESO NO PÉ DO INVENTÁRIO (06/12/2026, usuário: "Você não adicionou a
+          barra de peso no rodapé do inventário?"): no Inventário o trilho de
+          baixo aparece, só com o Peso — a Experiência e a faixa da mesa
+          seguem só na Ficha (02/12/2026). */}
+      {fpTab === 'inventario' && (
+        <div className="fp3-rodape-pagina fp3-rodape-pagina--peso">{rodapeEl}</div>
+      )}
+      {fpTab !== 'ficha' && fpTab !== 'inventario' && (
         <div className="fp3-rodape-pagina" hidden style={{ display: 'none' }}>{rodapeEl}</div>
       )}
       </div>{/* /fp-card */}

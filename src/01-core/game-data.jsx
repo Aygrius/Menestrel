@@ -1903,7 +1903,7 @@ function cargaEstourouCom(antes, depois, catalogoBySlug, forca, fisico) {
   return cd.peso > ca.peso;
 }
 function textoCargaMaxima(en) {
-  return en ? 'Maximum load: drop something first.' : 'Carga máxima: largue algo antes.';
+  return en ? 'Maximum weight: drop something first.' : 'Peso máximo: largue algo antes.';
 }
 
 /* ============================== [15] Helpers de CARACTERIZAÇÃO ============================== */

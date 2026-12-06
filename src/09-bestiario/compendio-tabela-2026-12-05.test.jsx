@@ -113,7 +113,7 @@ describe('Itens: o grupo vem da busca', () => {
     await montar(window.ItensList);
     expect(document.querySelector('.mn-tabela-chip, .mn-tabela-seletor')).toBeNull();
     expect(nomes()).toHaveLength(TABELAS.itens.length);
-    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Carga', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Peso', 'Preço']);
     expect(celula('Adaga', '_grupo').textContent).toBe('Armas');
   });
 
@@ -152,7 +152,7 @@ describe('Itens: as colunas de cada grupo', () => {
   it('Armas', async () => {
     await montar(window.ItensList);
     await grupo('armas', 'Adaga');
-    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Dano', 'Leve / Média / Pesada', 'Alcance', 'Mãos', 'Força', 'Carga', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Dano', 'Leve / Média / Pesada', 'Alcance', 'Mãos', 'Força', 'Peso', 'Preço']);
     expect(celula('Adaga', 'grupo').textContent).toBe('Corte Leve');
     expect(celula('Adaga', 'dano').classList.contains('is-lider')).toBe(true);
     expect(celula('Adaga', 'lmp').textContent).toBe('0 / −2 / −4');
@@ -166,7 +166,7 @@ describe('Itens: as colunas de cada grupo', () => {
   it('Armaduras: região e classe por extenso, a defesa é o número maior', async () => {
     await montar(window.ItensList);
     await grupo('armaduras', 'Avambraço');
-    expect(cabecalho()).toEqual(['Nome', 'Região', 'Classe', 'Defesa', 'Absorção', 'Resistência', 'Carga', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Região', 'Classe', 'Defesa', 'Absorção', 'Resistência', 'Peso', 'Preço']);
     expect(celula('Avambraço', 'regiao').textContent).toBe('Braço');
     expect(celula('Avambraço', 'classe').textContent).toBe('Média');
     expect(celula('Peitoral de Placas', 'classe').textContent).toBe('Pesada');
@@ -177,7 +177,7 @@ describe('Itens: as colunas de cada grupo', () => {
   it('Consumíveis: o efeito numa linha e a duração', async () => {
     await montar(window.ItensList);
     await grupo('consumíveis', 'Água');
-    expect(cabecalho()).toEqual(['Nome', 'Efeito', 'Duração', 'Carga', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Efeito', 'Duração', 'Peso', 'Preço']);
     expect(celula('Água', 'efeito').textContent).toBe('Sede −35');
     expect(celula('Elixir da Euforia', 'efeito').textContent).toBe('—');
     expect(celula('Elixir da Euforia', 'duracao').textContent).toBe('6 horas');
@@ -204,7 +204,7 @@ describe('Itens: as colunas de cada grupo', () => {
   it('demais grupos: o Tipo que é igual em todas as linhas não vira coluna', async () => {
     await montar(window.ItensList);
     await grupo('itens', 'Corda');
-    expect(cabecalho()).toEqual(['Nome', 'Carga', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Peso', 'Preço']);
   });
 
   it('o preço é o valor com a moeda pequena ao lado', async () => {

@@ -390,7 +390,7 @@ describe('criarGravadorInventario — resposta perdida (02/10/2026)', () => {
 /* 84 desde 03/12/2026 (usuário: "aumente a quantidade de casas para 84").
    06/12/2026: o baú com 70 (10 × 7) e três blocos de 7 — Animais, Imóveis
    (Propriedades) e Transportes. Sem o catálogo (o gravador), a conta é o
-   total: 70 + 21 = 91. */
+   total: 70 + 21 = 91 (98 com o bloco de Instrumentos, 06/12/2026). */
 describe('o baú de 70 casas e os blocos de 7', () => {
   const soltos = (n, pre = 's') => Array.from({ length: n }, (_, i) => it_(pre + i));
   const grupoDe = (it) => (it.instanceId.startsWith('cav') ? 'Animais' : it.instanceId.startsWith('bar') ? 'Transportes' : 'Itens');
@@ -417,24 +417,24 @@ describe('o baú de 70 casas e os blocos de 7', () => {
     expect(window.bauEstourou(soltos(6, 'bar'), soltos(7, 'bar'), grupoDe)).toBe(false);
   });
 
-  it('sem o catálogo, o teto é o total (91)', () => {
-    expect(window.bauEstourou(soltos(91), soltos(92))).toBe(true);
-    expect(window.bauEstourou(soltos(90), soltos(91))).toBe(false);
-    expect(window.bauEstourou(soltos(93), soltos(92))).toBe(false);
+  it('sem o catálogo, o teto é o total (98)', () => {
+    expect(window.bauEstourou(soltos(98), soltos(99))).toBe(true);
+    expect(window.bauEstourou(soltos(97), soltos(98))).toBe(false);
+    expect(window.bauEstourou(soltos(100), soltos(99))).toBe(false);
   });
 
-  it('alterarInventario recusa o 92º e não grava', async () => {
-    const t = { personagens: [pj(soltos(91), 3)] };
+  it('alterarInventario recusa o 99º e não grava', async () => {
+    const t = { personagens: [pj(soltos(98), 3)] };
     globalThis.supabaseClient = fakeSupabase(t);
     const r = await window.alterarInventario(1, (i) => ({ ...i, itens: [...i.itens, it_('novo')] }));
     expect(r.ok).toBe(false);
     expect(r.error.message).toMatch(/Inventário cheio/);
     expect(r.error.motivo).toBe('inventario_cheio');
-    expect(t.personagens[0].inventario.itens).toHaveLength(91);
+    expect(t.personagens[0].inventario.itens).toHaveLength(98);
   });
 
-  it('gravarInventario recusa o 92º', async () => {
-    const t = { personagens: [pj(soltos(91), 3)] };
+  it('gravarInventario recusa o 99º', async () => {
+    const t = { personagens: [pj(soltos(98), 3)] };
     globalThis.supabaseClient = fakeSupabase(t);
     const base = t.personagens[0].inventario;
     const r = await window.gravarInventario(1, { base, local: { ...base, itens: [...base.itens, it_('novo')] }, versao: 3 });

@@ -1600,7 +1600,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
        não passam por aqui. */
     let n = pedido;
     const _cabem = (typeof quantosCabemNosRecipientes === 'function' ? quantosCabemNosRecipientes : window.quantosCabemNosRecipientes);
-    if (inv && _cabem && !ehContainer(cat) && !['Animais', 'Transportes', 'Propriedades'].includes(cat.grupo)) {
+    if (inv && _cabem && !ehContainer(cat) && !['Animais', 'Transportes', 'Propriedades', 'Instrumentos'].includes(cat.grupo)) {
       const cabem = _cabem(inv.itens, slug, catalogoBySlug);
       if (cabem > 0 && cabem < pedido) n = cabem;
     }
@@ -2479,8 +2479,8 @@ function BauCargaRodape({ carga, lang }) {
   return (
     <div className="bau-carga-rodape" {...balao.props}>
       <PortalTooltip tip={balao.tip} onEnter={() => {}} onLeave={balao.fecharTip} />
-      <span className="bau-carga-rot">{en ? 'Load' : 'Carga'}</span>
-      <span className="bau-carga-barra" role="meter" aria-label={en ? 'Load' : 'Carga'}
+      <span className="bau-carga-rot">{en ? 'Weight' : 'Peso'}</span>
+      <span className="bau-carga-barra" role="meter" aria-label={en ? 'Weight' : 'Peso'}
         aria-valuemin={0} aria-valuemax={Math.round(carga.capacidade)} aria-valuenow={Math.round(carga.peso)} data-nivel={nivel}>
         <span style={{ width: pct + '%' }} />
       </span>
@@ -2560,8 +2560,8 @@ function BauTopo({ carga, moedas, lang, semBolsa = false }) {
   return (
     <div className="bau-topo">
       <div className="bau-carga">
-        <span className="mn-rotulo">{en ? 'Load' : 'Carga'}</span>
-        <span className="bau-carga-barra" role="meter" aria-label={en ? 'Load' : 'Carga'}
+        <span className="mn-rotulo">{en ? 'Weight' : 'Peso'}</span>
+        <span className="bau-carga-barra" role="meter" aria-label={en ? 'Weight' : 'Peso'}
           aria-valuemin={0} aria-valuemax={Math.round(carga.capacidade)} aria-valuenow={Math.round(carga.peso)} data-nivel={nivel}>
           <span style={{ width: pct + '%' }} />
         </span>
@@ -2593,7 +2593,7 @@ function CabecalhoInvLoja({ carga, lang }) {
     desc: carga.over
       ? (en ? 'Overloaded!' : 'Sobrecarregado!')
       : carga.pct > 75
-        ? (en ? 'Heavy load' : 'Carga pesada')
+        ? (en ? 'Heavy' : 'Peso alto')
         : null,
   };
   // Cor da barra: vermelho (over) → ember/laranja (pesado) → musgo (normal)
@@ -2906,7 +2906,9 @@ function useGridDimensions() {
          fileiras (data-colunas/data-casas na grade). A Loja segue nas 14. */
       const fixas = Number(el.getAttribute('data-colunas')) || 0;
       if (fixas) {
-        cols = Math.min(fixas, cols);
+        /* No celular, 4 colunas (06/12/2026, usuário: "No modo celular, eu
+           quero que o inventário tenha 4 colunas"). */
+        cols = window.innerWidth <= 768 ? 4 : Math.min(fixas, cols);
         rows = Math.max(1, Math.ceil((Number(el.getAttribute('data-casas')) || CASAS_BAU) / cols));
       }
       void card; void livreH;
