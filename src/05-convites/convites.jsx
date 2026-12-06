@@ -269,9 +269,19 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
       {convites === null ? (
         <div className="cv-mng-loading">{tc.mng.carregando}</div>
       ) : lista.length === 0 ? (
-        <div className="best-empty">
-          {termo ? (en ? `No invite matches "${busca.trim()}".` : `Nenhum convite com "${busca.trim()}".`) : tc.mng.vazio}
-        </div>
+        termo ? (
+          <div className="best-empty">{en ? `No invite matches "${busca.trim()}".` : `Nenhum convite com "${busca.trim()}".`}</div>
+        ) : (
+          /* O VAZIO COM AÇÃO (05/12/2026, fase 3 do padrão de páginas): a página
+             já tem o "gerar" na própria barra; sem convite nenhum, o mesmo
+             gesto fica também junto da frase. */
+          <div className="best-empty best-empty--acao">
+            <p>{tc.mng.vazio}</p>
+            <button type="button" className="btn-primary btn-md" onClick={gerarConvite} disabled={loading}>
+              <i className="ti ti-plus" aria-hidden="true" /> {tc.mng.novoConvite}
+            </button>
+          </div>
+        )
       ) : (
         <div className="pjs-grid">
           {lista.map((c) => {
@@ -589,30 +599,23 @@ function AventurasJogador({ t, lang, currentUserId, reloadToken, mesaAtivaId = n
     /* eslint-disable-next-line */
   }, [currentUserId, reloadToken]);
 
-  // ── Carregando
-  if (mesas === null) {
-    return (
-      <div className="menestrel-ui" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 200, gap: 10, color: 'var(--tinta-2)' }}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ animation: 'spin 1s linear infinite' }}>
-          <path d="M12 2 A10 10 0 0 1 22 12" strokeLinecap="round" />
-        </svg>
-        <span style={{ fontFamily: "var(--font-body)", fontSize: 'var(--fs-md)' }}>
-          {lang === 'en' ? 'Loading adventures…' : 'Carregando aventuras…'}
-        </span>
-      </div>
-    );
-  }
+  /* CARREGANDO E VAZIO NO PADRÃO (05/12/2026, fase 3 do padrão de páginas): o
+     carregamento é o do sistema (o selo, 01-core/helpers.jsx) e o vazio é a
+     frase no cartão de toda página — eram dois blocos de estilo próprio, fora
+     do cartão, com um glifo dourado em cima. */
+  const Carga = (typeof Carregando === 'function' ? Carregando : window.Carregando);
+  if (mesas === null) return <Carga lang={lang} />;
 
-  // ── Sem mesas
   if (mesas.length === 0) {
     return (
-      <div className="menestrel-ui" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '64px 24px', minHeight: 260, gap: 14 }}>
-        <div style={{ fontSize: 40, color: 'var(--vivo)', lineHeight: 1 }}>✦</div>
-        <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: 'var(--fs-base)', color: 'var(--tinta-2)', lineHeight: 1.6, maxWidth: 400 }}>
-          {lang === 'en'
-            ? 'No adventures yet. Accept an invite using the Invites button in the menu.'
-            : 'Nenhuma aventura ainda. Aceite um convite pelo botão Convites no menu.'}
-        </p>
+      <div className="hist">
+        <div className="pjs mesa-jogador-pagina">
+          <div className="best-empty">
+            {lang === 'en'
+              ? 'No adventures yet. Accept an invite using the Invites button in the menu.'
+              : 'Nenhuma aventura ainda. Aceite um convite pelo botão Convites no menu.'}
+          </div>
+        </div>
       </div>
     );
   }

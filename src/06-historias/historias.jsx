@@ -2086,7 +2086,10 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
 
   return (
     <ModalShell
-      title={soNovo ? (en ? 'New chapter' : 'Novo capítulo') : (isEdit ? tn.editarTitulo : tn.novaTitulo)}
+      /* O TÍTULO DIZ O QUE A JANELA FAZ (05/12/2026, fase 3 do padrão de páginas):
+         aberta pelo "Escrever" (soCapitulo) ela só tem o texto de um capítulo,
+         e dizia "Editar mesa". */
+      title={soNovo ? (en ? 'New chapter' : 'Novo capítulo') : (soCapitulo ? tn.escreverTitulo : (isEdit ? tn.editarTitulo : tn.novaTitulo))}
       lang={lang}
       size="lg"
       onClose={onClose}

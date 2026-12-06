@@ -441,7 +441,12 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
   const [deleting, setDeleting] = useState(null);  // null | item-obj
 
   const wrapRef = React.useRef(null);
-  const PAGE_SIZE = useIcFitPageSize(wrapRef);
+  /* No celular o pé da página é a barra inferior, e o cartão das páginas
+     guarda 104px para ela (--pg-cabe, 05/12/2026: "no modo celular, impeça o
+     uso da barra de rolagem vertical"). Com a paginação no pé do cartão, a
+     conta de linhas reserva esse espaço — senão a tabela passava 8px da tela. */
+  const noCelular = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  const PAGE_SIZE = useIcFitPageSize(wrapRef, noCelular ? { reserved: 140 } : undefined);
   const { sorted: itensSorted, sortKey, sortDir, toggleSort } = useIcSort(itens);
 
   // itens da história escolhida
@@ -474,6 +479,9 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
   if (!Table) return <IcNoKit />;
 
   const onSaved = () => { setEditing(null); recarregar(); };
+  // Criar: o + da barra e o botão do vazio abrem o mesmo editor em branco.
+  const novoItem = () => setEditing('new');
+  const BuscaENovo = (typeof BestBuscaENovo === 'function' ? BestBuscaENovo : window.BestBuscaENovo);
   const onDeleted = () => { setDeleting(null); setExpandida(null); recarregar(); };
 
   const renderTabela = () => {
@@ -493,8 +501,8 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
 
     return (
       <>
+        {/* A busca subiu para a barra do cartão (05/12/2026); aqui ficam os grupos e a contagem. */}
         <div className="best-toolbar">
-          <div className="best-search"><i className="ti ti-eye busca-ic" aria-hidden="true" /><Input type="search" placeholder={en ? 'Search' : 'Buscar'} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           <div className="best-chips">
             <button className={'best-chip' + (grupoFiltro === 'all' ? ' is-active' : '')} onClick={() => setGrupoFiltro('all')}>{en ? 'All' : 'Todos'}</button>
             {gruposDisponiveis.map((g) => (
@@ -505,8 +513,16 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
         </div>
 
         {itens.length === 0 ? (
-          <div className="best-empty" style={{ justifyContent: 'flex-start', textAlign: 'left' }}>
-            {en ? 'No items in this campaign yet.' : 'Nenhum item nesta campanha ainda.'}
+          /* O VAZIO COM AÇÃO (05/12/2026, fase 3 do padrão de páginas): a página
+             já tem o "criar" na própria barra; sem item nenhum, o mesmo gesto
+             fica também junto da frase. */
+          <div className="best-empty best-empty--acao">
+            <p>{en ? 'No items in this campaign yet.' : 'Nenhum item nesta campanha ainda.'}</p>
+            {historiaId != null && (
+              <button type="button" className="btn-primary btn-md" onClick={novoItem}>
+                <i className="ti ti-plus" aria-hidden="true" /> {en ? 'New item' : 'Novo item'}
+              </button>
+            )}
           </div>
         ) : filtered.length === 0 ? (
           <div className="best-empty">{en ? `No item matches "${query}".` : `Nenhum item corresponde a "${query}".`}</div>
@@ -582,36 +598,25 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, paddingBottom: 24, boxSizing: 'border-box' }}>
-
-      {/* ── Cabeçalho de página — padrão lore-mng / batalha-mng / loja-mng-v3 ── */}
-      <div style={{ position: 'relative', paddingBottom: 10 }}>
-        <div className="ms-header">
-          {onBack && (
-            <button
-              type="button"
-              className="ms-close"
-              onClick={onBack}
-              aria-label={en ? 'Back' : 'Voltar'}
-              style={{ width: 32, height: 32, fontSize: 17, display: 'grid', placeItems: 'center', flexShrink: 0 }}
-            >
-              <i className="ti ti-arrow-left" />
-            </button>
-          )}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-rotulo)', fontWeight: 700, letterSpacing: 'var(--rotulo-espaco)', textTransform: 'uppercase', color: 'var(--gold-bright, var(--vivo))', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
-              <i className="ti ti-backpack" style={{ fontSize: 'var(--fs-xs)' }} />
-              {en ? 'Campaign Items' : 'Itens da Campanha'}
-            </div>
-            <h3 className="ms-title">{tituloHistoria || '—'}</h3>
-          </div>
-          {historiaId != null && (
-            <button className="btn-primary btn-sm" onClick={() => setEditing('new')}>
-              <i className="ti ti-plus" /> {en ? 'New item' : 'Novo item'}
-            </button>
-          )}
+    /* NO CARTÃO DE TODA PÁGINA (05/12/2026, fase 3 do padrão de páginas): a
+       moldura das listas (.pjs) com a barra dentro — a busca e o + de criar,
+       como em Jogadores. Era uma coluna solta com cabeçalho de janela
+       (.ms-header), o nome da página em rótulo dourado e o "Novo item" num
+       botão avulso. Como nas outras listas, o cartão não repete o nome da
+       página nem o da mesa. */
+    <div className="pjs itens-campanha-pagina">
+      {BuscaENovo && (
+        <div className="cartoes-barra">
+          <BuscaENovo
+            ac={ac}
+            placeholder={en ? 'Search' : 'Buscar'}
+            query={query}
+            setQuery={setQuery}
+            podeCriar={historiaId != null}
+            onNovo={novoItem}
+            dicaNovo={en ? 'New item' : 'Novo item'} />
         </div>
-      </div>
+      )}
 
       {/* ── Tabela de itens ── */}
       <div className="best best-auto">

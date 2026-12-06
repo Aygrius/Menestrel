@@ -130,6 +130,8 @@ const COPY = {
       },
       novaModal: {
         editarTitulo: 'Editar mesa',
+        // A janela aberta pelo "Escrever" da folha: só o texto de um capítulo (05/12/2026).
+        escreverTitulo: 'Escrever capítulo',
         novaTitulo: 'Nova mesa',
         salvando: 'Salvando…',
         salvar: 'Salvar',
@@ -710,6 +712,7 @@ const COPY = {
       },
       novaModal: {
         editarTitulo: 'Edit table',
+        escreverTitulo: 'Write chapter',
         novaTitulo: 'New table',
         salvando: 'Saving…',
         salvar: 'Save',

@@ -24039,3 +24039,82 @@ html, body,
   #root .menestrel-ui .fp-info-tabela,
   #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
+   Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
+   Como nas fases 1, 2 e 4, esta acerta o que não tinha dono. Ficam como
+   estão, porque foram pedidos: o vazio de Capítulos, Batalhas e Personagens
+   sem botão (02/12/2026 — o "Novo" mora na lista do menu), o do Fórum e o
+   Início sem rolagem (15/11 e 02/12/2026).
+   O QUE ENTROU:
+     · a altura do cartão em Jogadores e no Início sem mesa;
+     · Itens da Campanha e a Mesa do Jogador vazia no cartão de toda página;
+     · o vazio com ação, só onde o "criar" já mora na barra da página;
+     · um tempo e uma curva únicos para a janela que abre e a linha que acende.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── A ALTURA DO CARTÃO ────────────────────────────────────────────────────
+   Jogadores e o Início ficaram na regra de 03/12 ("Nenhum cartão mais alto
+   que a janela") com o piso min(--pg-altura, --pg-cabe) e 0px de reserva: sem
+   a Ficha medida nesta janela (o Mestre quase nunca a abre), o piso era 0 e o
+   cartão encolhia até o conteúdo — uma frase num cartão de 180px, com a tela
+   vazia embaixo. Cena, Diário e Batalha já usavam --pg-cabe como reserva.
+   Agora estes também: o cartão ocupa a altura da página e, por ser
+   min(…, --pg-cabe), nunca passa da janela (03/12). O Início segue sem
+   rolagem (15/11): a altura é a que cabe, e ele já recorta o que passa.
+   Itens da Campanha e a Mesa do Jogador vazia entram no mesmo piso. */
+#root .menestrel-ui .mc-content > .pjs.convites-cartoes-pagina,
+#root .menestrel-ui .mc-content > .hist > .pjs.convites-cartoes-pagina,
+#root .menestrel-ui .mc-content > .pjs.itens-campanha-pagina,
+#root .menestrel-ui .mc-content > .hist > .pjs.mesa-jogador-pagina,
+#root .menestrel-ui .mc-content > .hist > .inicio {
+  min-height: min(var(--pg-altura, var(--pg-cabe)), var(--pg-cabe)) !important;
+}
+
+/* ── O VAZIO COM AÇÃO ──────────────────────────────────────────────────────
+   Jogadores e Itens da Campanha têm o "criar" na própria barra; sem nada na
+   lista, a frase do estado ganha o mesmo gesto logo abaixo dela. Só nestas
+   duas: nas outras o "Novo" está no menu, e o vazio aponta para lá. */
+#root .menestrel-ui .best-empty.best-empty--acao {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+}
+#root .menestrel-ui .best-empty.best-empty--acao > p { margin: 0; }
+
+/* ── ITENS DA CAMPANHA NO CARTÃO ───────────────────────────────────────────
+   A página veste a moldura das listas (.pjs + .cartoes-barra). Dentro dela a
+   fileira dos grupos perde a margem de quando era uma coluna solta; o vazio
+   fica no alto, logo abaixo da barra, como em Jogadores (no .best ele se
+   centrava na altura toda); e a paginação desce para o pé do cartão, com a
+   régua de ponta a ponta, como a das outras listas. */
+#root .menestrel-ui .itens-campanha-pagina > .best { flex: 1 1 auto; }
+#root .menestrel-ui .itens-campanha-pagina .best-toolbar { margin: 0 0 calc(var(--pg-vao) * var(--fp-z)); }
+#root .menestrel-ui .itens-campanha-pagina .best-empty { flex: 0 0 auto; }
+#root .menestrel-ui .itens-campanha-pagina > .best > .best-pag {
+  margin: auto calc(-16px * var(--fp-z)) 0; padding: calc(var(--pg-vao) * var(--fp-z)) calc(16px * var(--fp-z)) 0;
+  border-top: var(--pg-regua);
+}
+
+/* ── UM TEMPO PARA O QUE RESPONDE ──────────────────────────────────────────
+   A janela abria em .18s ease e a linha dos quadros acendia em .15s ease (a
+   da tabela, sem transição nenhuma). Um token: 160ms, saindo depressa e
+   assentando devagar. Vale para a abertura de janela e para o cursor e a
+   marcação de linha dos quadros (.mn-quadro, .mn-tabela, .mn-indice) — e só.
+   A lâmina dos trilhos tem a curva dela; os laços (o selo que respira, o
+   medalhão que pulsa) e a troca de aba não entram aqui.
+   Quem pede menos movimento não tem nenhum: o token vai a zero. */
+#root .menestrel-ui { --mov: 160ms; --mov-saida: cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui { --mov: 0ms; }
+}
+#root .menestrel-ui.ms-backdrop, #root .menestrel-ui .ms-backdrop { animation-duration: var(--mov); animation-timing-function: var(--mov-saida); }
+#root .menestrel-ui.ms-modal, #root .menestrel-ui .ms-modal { animation-duration: var(--mov); animation-timing-function: var(--mov-saida); }
+#root .menestrel-ui .mn-quadro-linha {
+  transition: background-color var(--mov) var(--mov-saida), box-shadow var(--mov) var(--mov-saida);
+}
+#root .menestrel-ui .mn-tabela tbody tr,
+#root .menestrel-ui .mn-tabela tbody td,
+#root .menestrel-ui .mn-indice-linha,
+#root .menestrel-ui .mn-indice-nome {
+  transition: background-color var(--mov) var(--mov-saida), color var(--mov) var(--mov-saida);
+}
