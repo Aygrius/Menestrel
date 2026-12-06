@@ -5008,15 +5008,9 @@ function DetalhesItemModal({
       chave: 'desmontar-kit', icone: 'ti-box-multiple', rotulo: en ? 'Take apart' : 'Desmontar',
       onClick: () => { onClose(); onDesmontarKit(instance.instanceId); },
     },
-    onBonus && destinoBonus && {
-      chave: 'bonus', icone: 'ti-sparkles', rotulo: (en ? 'Bonus' : 'Bônus') + (bonusItem > 0 ? ` +${bonusItem}` : ''),
-      onClick: (e) => setDegrausJanela({ tipo: 'bonus', ancora: e.currentTarget }),
-    },
-    onResistencia && (durItem.max > 0 || durItem.quebrada) && !instance.vestido && {
-      chave: 'resistencia', icone: 'ti-tool',
-      rotulo: durItem.quebrada ? (en ? 'Broken' : 'Quebrada') : (en ? 'Durability ' : 'Resistência ') + durItem.atual + '/' + durItem.max,
-      onClick: (e) => setDegrausJanela({ tipo: 'res', ancora: e.currentTarget }),
-    },
+    /* Bônus e Resistência saíram do topo (06/12/2026, usuário: "o leque vai
+       abrir no texto que estará em 'características', ou seja, não será um
+       botão no topo"): ver numerosExtras/aoTocarNumero, mais abaixo. */
     onRetirarDaLoja && estaAVenda(instance) && instance.anuncio_id && {
       chave: 'retirar-da-loja', icone: 'ti-tag', rotulo: en ? 'Withdraw from shop' : 'Retirar da loja',
       onClick: () => { onClose(); onRetirarDaLoja(instance); },
@@ -5724,6 +5718,13 @@ function DetalhesItemModal({
             <Ficha it={catDoFilho || catDaPeca} lang={lang} magias={magiasDb}
               omitir={catDoFilho ? [] : passe.omitir}
               linhasDaInstancia={catDoFilho ? null : linhasDaInstancia}
+              numerosExtras={!catDoFilho && onBonus && destinoBonus
+                ? [{ chave: 'bonus', rotulo: en ? 'Bonus' : 'Bônus', valor: '+' + (bonusItem || 0) }] : null}
+              aoTocarNumero={catDoFilho ? null : {
+                ...(onBonus && destinoBonus ? { bonus: (e) => setDegrausJanela({ tipo: 'bonus', ancora: e.currentTarget }) } : {}),
+                ...(onResistencia && (durItem.max > 0 || durItem.quebrada) && !instance.vestido
+                  ? { resistencia: (e) => setDegrausJanela({ tipo: 'res', ancora: e.currentTarget }) } : {}),
+              }}
               resistenciaTexto={!catDoFilho && mostraResistencia
                 ? (durItem.quebrada ? (en ? 'Broken' : 'Quebrada') : `${resAtualItem}/${resMaxItem}`)
                 : null}

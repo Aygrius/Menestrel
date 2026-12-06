@@ -3840,6 +3840,9 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
    não fica melhor como lista?"): rótulo à esquerda, número à direita, uma
    régua entre as linhas — o mesmo quadro de Alcance e Duração no painel da
    magia (.mn-janela-quadro). */
+/* `aoTocar` (06/12/2026, usuário: 'Nos itens que precisam do botão "bônus" e
+   "resistência", o leque vai abrir no texto que estará em "características"'):
+   o valor vira um botão de texto que abre o leque do Mestre junto dele. */
 function ItemNumeros({ celulas }) {
   if (!celulas || !celulas.length) return null;
   return (
@@ -3847,7 +3850,12 @@ function ItemNumeros({ celulas }) {
       {celulas.map((c) => (
         <div key={c.chave} className="mn-janela-linha item-numero" data-numero={c.chave}>
           <dt>{c.rotulo}</dt>
-          <dd className={'item-numero-valor' + (c.tom ? ' st-tom st-tom--' + c.tom : '')}>{c.valor}</dd>
+          <dd className={'item-numero-valor' + (c.tom ? ' st-tom st-tom--' + c.tom : '')}>
+            {c.aoTocar
+              ? <button type="button" className="item-numero-botao" data-acao={c.chave} aria-haspopup="menu"
+                  aria-label={c.rotulo + ' ' + (typeof c.valor === 'string' ? c.valor : '')} onClick={c.aoTocar}>{c.valor}</button>
+              : c.valor}
+          </dd>
         </div>
       ))}
     </dl>
@@ -3917,12 +3925,14 @@ function fraseDosEfeitos(it, en, num) {
    'criaturas', etc."): os números viram linhas da lista de duas colunas —
    cada um um .best-stat--linha, como Alcance e Duração na janela da magia —
    em vez do quadro de largura inteira (ItemNumeros), que segue no inventário. */
-function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, resistenciaTexto, depois, omitir, emLinhas = false }) {
+function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, resistenciaTexto, depois, omitir, emLinhas = false, numerosExtras = null, aoTocarNumero = null }) {
   const fora = new Set(omitir || []);
   const se = (chave, linha) => (fora.has(chave) ? null : linha);
   // O que a frase das Características diz sai das linhas (30/10/2026).
   const frase = fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNumeros: true });
-  const numeros = numerosDoItem(it, lang, { fora, resistenciaTexto });
+  // Células a mais (o Bônus do Mestre) e valores que abrem um leque (06/12/2026).
+  const numeros = [...numerosDoItem(it, lang, { fora, resistenciaTexto }), ...(numerosExtras || [])]
+    .map((c) => (aoTocarNumero && aoTocarNumero[c.chave] ? { ...c, aoTocar: aoTocarNumero[c.chave] } : c));
   return (
     <>
       <BestDescricao texto={it.descricao} lang={lang} />

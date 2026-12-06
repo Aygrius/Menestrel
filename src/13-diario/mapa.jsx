@@ -1185,14 +1185,11 @@ function criarMotorMapa(raiz, cfg) {
         + cel(tr('Cidade', 'City'), cid ? `${esc(cid.nome)} <small>${fmtKm(km(dist(cid, EU)))} km</small>` : `— <small>${tr('nenhuma à vista', 'none in sight')}</small>`);
       nota = com.length ? tr(`Com você: ${esc(com.join(', '))}.`, `With you: ${esc(com.join(', '))}.`) : '';   // sem o 'Você está sozinho aqui.' (17/11/2026)
     } else if (f.tipo === 'gente') {
-      const juntos = postos().filter((g) => String(g.id) !== String(a.id) && dist(g, a) < .06).map((g) => g.nome);
       id = fixo(tr('Personagem', 'Character'));
       nums = cel(tr('Onde está', 'Where'), esc(onde(a)));
       if (mestre) {
         acoes = bt('repor', 'ti-map-pin', tr('Pôr em outro lugar', 'Place elsewhere')) + bt('tirar-gente', 'ti-trash', tr('Tirar do mapa', 'Remove from map'), true);
-        nota = juntos.length
-          ? tr(`Arraste no mapa para mover; ${esc(juntos.join(', '))} ${juntos.length > 1 ? 'vão' : 'vai'} junto.`, `Drag on the map to move; ${esc(juntos.join(', '))} will follow.`)
-          : tr('Arraste no mapa para mover.', 'Drag on the map to move.');
+        // O "Arraste no mapa para mover; Fulano vai junto." saiu (06/12/2026, a pedido do usuário).
       }
     } else if (f.tipo === 'linha') {
       const k = km(caminho(a.pts)), rot = tr('Caminho', 'Road');
