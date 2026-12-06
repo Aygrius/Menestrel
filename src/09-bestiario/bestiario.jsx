@@ -1337,7 +1337,9 @@ function colunasDaCriatura(en) {
   const num = (chave, rotulo, extra) => ({ chave, rotulo, tipo: 'n', valor: (l) => _numOuNada(l[chave]), mostra: (l, v) => _comSinal(v, en), ...(extra || {}) });
   return [
     { chave: 'tipo', rotulo: en ? 'Type' : 'Tipo', soSeVaria: true, ehGrupo: true, valor: (l) => l.tipo || null },
-    num('estagio', en ? 'Stage' : 'Estágio', { tipo: 'lider' }),
+    // O estágio no tamanho das outras colunas (06/12/2026, usuário: "porque o
+    // estágio está com a fonte maior? Padronize com a fonte do mesmo tamanho").
+    num('estagio', en ? 'Stage' : 'Estágio'),
     num('energia_fisica', en ? 'Physical energy' : 'Energia física', { noCelular: 'EF' }),
     num('energia_heroica', en ? 'Heroic energy' : 'Energia heroica', { noCelular: 'EH' }),
     num('defesa', en ? 'Defense' : 'Defesa'),

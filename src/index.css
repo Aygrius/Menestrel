@@ -15229,7 +15229,19 @@ body { background-color: var(--p-pagina); }
 
 /* o cabeçalho do cartão perde a faixa própria: a ficha é uma peça só */
 #root .menestrel-ui .fp-page:has(.fp2-columns--duas) .fp-card-top { background: transparent; }
-#root .menestrel-ui .fp-page:has(.fp2-columns--duas) .fp-card-top .ms-header { padding: 16px 18px 10px; }
+/* O trilho no meio da faixa (06/12/2026, usuário: "O trilho da ficha ainda
+   está descentralizado verticalmente"): eram 16px em cima e 10px embaixo, e
+   o nome e as abas ficavam 3px abaixo do meio. A mesma altura, repartida. */
+#root .menestrel-ui .fp-page:has(.fp2-columns--duas) .fp-card-top .ms-header { padding: 13px 18px; }
+/* A MESMA FAIXA EM TODA ABA DA FICHA (06/12/2026, usuário: 'A página
+   "identificação" está de um jeito, em habilidades muda, fica diferente').
+   Fora da aba Ficha o cabeçalho voltava aos 24/20/20 do .fp-card-top (79px
+   contra 61px: o nome e as abas pulavam ao trocar de aba), e o trilho de
+   baixo (.fp3-pagina-topo) aparecia vazio — uma tira de 19px com régua —
+   nas abas que não põem nada nele (Identificação). Agora a faixa é a da
+   Ficha em todas, e o trilho de baixo só aparece com algo dentro. */
+#root .menestrel-ui .fp-page.fp-ficha .fp-card-top .ms-header { padding: 13px 18px; }
+#root .menestrel-ui .fp-page.fp-ficha .fp3-pagina-topo:not(:has(#fp-acoes-ficha > *)) { display: none; }
 
 
 /* ══ A FICHA NOVA NÃO ENTRA NO ZOOM DAS TELAS GRANDES (26/10/2026) ══════════
@@ -22803,6 +22815,14 @@ html, body,
 #root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input::placeholder { color: var(--tinta-2); }
 #root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:focus,
 #root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:not(:placeholder-shown) { width: 200px; }
+/* O texto inteiro (06/12/2026, usuário: 'No "buscar" de compêndio o botão
+   buscar está cortado'). Desde que o grupo vem da busca ("armaduras
+   pesadas"), o texto passa dos 200px e o fim sumia. Aberto, o campo vai até
+   360px, sem passar da barra (no celular, a largura do cartão). */
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-header-acoes { max-width: 100%; }
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search { max-width: 100%; }
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:focus,
+#root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search input:not(:placeholder-shown) { width: min(360px, calc(100vw / var(--uz, 1) - 72px)); max-width: 100%; }
 #root .menestrel-ui .diario-pagina-barra.cartoes-barra .best-search > .busca-ic { left: 10px; font-size: 17px; color: var(--vivo); }
 
 /* ── O TRILHO DA BATALHA SÓ COM ÍCONES (03/12/2026) ──────────────────────────
@@ -24121,4 +24141,24 @@ html, body,
      cartão e ela desce até o fim dele, na última folha também. */
   #root .menestrel-ui .pjs > .mn-tabela-quadro { flex: 1 1 auto; display: flex; flex-direction: column; }
   #root .menestrel-ui .pjs > .mn-tabela-quadro > .best-pag { margin-top: auto; }
+}
+
+/* ══ A FICHA NO CELULAR PEQUENO OCUPA A TELA (06/12/2026) ══════════════════
+   Usuário: "Os cards da ficha podem ocupar a tela de uma maneira mais
+   proveitosa, há muito espaço não preenchido" — "eu quero que aproveite melhor
+   na versão para celular de tela pequena!". A 390px o conteúdo usava 302px:
+   três recuos empilhados (página 12, moldura 16, painel 14) e casas de tamanho
+   fixo no meio (energias e condições em 88px, equipamento em 58px), com a
+   sobra dos lados. Aqui os recuos laterais encolhem e as casas crescem até a
+   largura que sobra: três por fileira nas energias e condições, quatro no
+   equipamento (os dois trilhos de duas e as mãos de duas casas, como antes). */
+@media (max-width: 560px) {
+  #root .menestrel-ui .fp-page.fp-ficha > .fp-card .fp2-frame { padding-left: 8px; padding-right: 8px; }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-panel { padding-left: 10px; padding-right: 10px; }
+  #root .menestrel-ui .fp-page.fp-ficha {
+    --fp-casa-med: min(130px, calc((100vw / var(--uz, 1) - 86px) / 3));
+  }
+  #root .menestrel-ui .fp-page.fp-ficha .fp2-equip-wrap {
+    --fp3-casa: min(110px, calc((100vw / var(--uz, 1) - 98px) / 4));
+  }
 }

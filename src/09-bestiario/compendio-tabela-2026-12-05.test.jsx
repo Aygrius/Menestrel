@@ -261,12 +261,12 @@ describe('Criaturas', () => {
     expect(nomes()).toEqual(['Dragão Feérico']);
   });
 
-  it('as colunas: o estágio maior, as energias, a defesa e a velocidade', async () => {
+  it('as colunas: o estágio no tamanho das outras, as energias, a defesa e a velocidade', async () => {
     await montar(window.CriaturasList);
     buscar('morto');
     await vi.waitFor(() => expect(nomes()).toEqual(['Abominação']));
     expect(cabecalho()).toEqual(['Nome', 'Estágio', 'Energia física', 'Energia heroica', 'Defesa', 'Velocidade']);
-    expect(celula('Abominação', 'estagio').classList.contains('is-lider')).toBe(true);
+    expect(celula('Abominação', 'estagio').classList.contains('is-lider')).toBe(false);
     expect(celula('Abominação', 'energia_heroica').textContent).toBe('130');
     expect(celula('Abominação', 'defesa').textContent).toBe('−1');
   });

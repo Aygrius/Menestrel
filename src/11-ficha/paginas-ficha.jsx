@@ -183,7 +183,8 @@ function PaginaCasas({
           <div className="cartoes-barra inv-trilho"><div className="best-header-acoes">{noTrilho}</div></div>, alvoTrilho)
         : <div className="pc-trilho-solto">{noTrilho}</div>)}
       {noPainel && !larga && <div className="pc-painel-topo pc-painel-topo--solto">{noPainel}</div>}
-      {(casas || []).length === 0 && !larga && vazioTxt && <div className="loja-warn-empty"><span>{vazioTxt}</span></div>}
+      {/* No modo lista a tabela já diz o vazio (pc-lista-vazia): a frase saía duas vezes. */}
+      {(casas || []).length === 0 && !larga && vazioTxt && modo !== 'lista' && <div className="loja-warn-empty"><span>{vazioTxt}</span></div>}
       <div className={'bau-corpo loja-bau pc-bau' + (larga ? ' bau-corpo--painel' : '') + (modo === 'lista' ? ' pc-bau--lista' : '')}>
         {lequeC && Leque && (
           <Leque
