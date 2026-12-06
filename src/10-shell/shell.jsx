@@ -3465,6 +3465,74 @@ function textoHorasNaoCobradas(nomes, en) {
     : `O relógio não conseguiu cobrar as horas de ${lista}. Ajuste as condições na ficha.`;
 }
 
+/* ── MesaNoTopo — a mesa num ícone (06/12/2026) ─────────────────────────
+   Usuário: 'O trilho de "localização, temperatura, etc" vai ficar no topo, ao
+   lado de mapa, notificação como ícone único.' O círculo do topo (o mesmo da
+   busca e do Mapa) abre um painel com a faixa da mesa (CardDataJogoAtual,
+   que entra por portal em #mc-mesa-pop-slot). O painel fica montado e só
+   escondido: a faixa carrega a data e o relógio da mesa mesmo fechada.
+   Fecha no clique fora, no Esc e ao mudar o tamanho da janela; as listas
+   da faixa (lugar, hora, clima) e o calendário contam como dentro. */
+function MesaNoTopo({ lang, tipProps, fecharTip }) {
+  const en = lang === 'en';
+  const [aberto, setAberto] = useState(false);
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const popRef = useRef(null);
+  const posicionar = React.useCallback(() => {
+    const b = btnRef.current, p = popRef.current;
+    if (!b || !p) return;
+    const r = b.getBoundingClientRect();
+    const w = p.offsetWidth || 0;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    setPos({ top: Math.round(r.bottom + 8), left: Math.round(Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8))) });
+  }, []);
+  React.useLayoutEffect(() => { if (aberto) posicionar(); }, [aberto, posicionar]);
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const dentro = (el) => !!(el && el.closest && el.closest('.mc-mesa-pop, .select-pill-drop-portal, .cal-overlay, .ms-overlay, .mn-tip'));
+    const fora = (e) => {
+      if (btnRef.current && btnRef.current.contains(e.target)) return;
+      if (!dentro(e.target)) setAberto(false);
+    };
+    const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.ms-overlay, .cal-overlay')) setAberto(false); };
+    const fechar = () => setAberto(false);
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    window.addEventListener('resize', fechar);
+    // A faixa muda de largura (abriu uma lista, trocou o texto): recentra.
+    const ro = typeof ResizeObserver !== 'undefined' && popRef.current ? new ResizeObserver(posicionar) : null;
+    if (ro) ro.observe(popRef.current);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', fechar);
+      if (ro) ro.disconnect();
+    };
+  }, [aberto, posicionar]);
+  const rotulo = en ? 'Date, place and weather' : 'Data, local e clima';
+  const raiz = typeof document !== 'undefined' ? (document.getElementById('root') || document.body) : null;
+  return (
+    <>
+      <button ref={btnRef} type="button"
+        className={'mc-navbusca mc-navbusca--topo mc-mesa-topo' + (aberto ? ' is-active' : '')}
+        aria-haspopup="dialog" aria-expanded={aberto} aria-label={rotulo}
+        {...(aberto ? {} : tipProps(rotulo))}
+        onClick={() => { fecharTip(); setAberto((v) => !v); }}>
+        <i className="ti ti-map-pin" aria-hidden="true" />
+      </button>
+      {raiz && ReactDOM.createPortal(
+        <div ref={popRef} className="menestrel-ui mc-mesa-pop" role="dialog" aria-label={rotulo}
+          hidden={!aberto}
+          style={pos ? { top: pos.top, left: pos.left } : undefined}>
+          <div id="mc-mesa-pop-slot" className="mc-mesa-pop-slot" />
+        </div>,
+        raiz,
+      )}
+    </>
+  );
+}
+
 function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistorias, mesaAtivaId, setMesaAtivaId, profile, onNovaHistoria, esconderSeletorEBotaoNovo, sidebarLargura = 208, onNovoPersonagem, esconderBotaoPersonagem, dataNascPjAtivo = null, onDataAtual = null, soNoRodape = false }) {
   /* A ALTURA REAL DA PÍLULA (revisão, 22/10/2026): no celular e no tablet ela
      quebra em linhas — e "Novo personagem" pode abrir mais uma. Um número fixo
@@ -3488,7 +3556,14 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
      o lugar, a hora e o tempo descem para o pé dele, no lugar da Experiência
      da Ficha. A Cena abre o espaço (#pg-rodape-slot, 06-historias); nas
      outras telas a faixa segue fixa no alto, como antes. */
-  const alvoRodape = (typeof useAlvoPortal === 'function' ? useAlvoPortal : window.useAlvoPortal || (() => null))('pg-rodape-slot');
+  const _usarAlvo = (typeof useAlvoPortal === 'function' ? useAlvoPortal : window.useAlvoPortal || (() => null));
+  const alvoDoPe = _usarAlvo('pg-rodape-slot');
+  /* NO TOPO, NUM ÍCONE (06/12/2026, usuário: 'O trilho de "localização,
+     temperatura, etc" vai ficar no topo, ao lado de mapa, notificação como
+     ícone único'): com mesa, a faixa mora no painel do ícone (MesaNoTopo);
+     o pé das páginas fica para o que é delas. */
+  const alvoTopo = _usarAlvo('mc-mesa-pop-slot');
+  const alvoRodape = (historiaId && alvoTopo) || alvoDoPe;
   // No pé da Cena, a faixa não ocupa o alto da tela: a altura dela é zero.
   React.useEffect(() => {
     if (!alvoRodape && !soNoRodape) return;
@@ -6194,6 +6269,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               apenas um ícone, entre "notificação" e "mapa"'). A ficha põe aqui,
               por portal, o botão dela (FichaAtividadesMenu, noTopo); fora da
               ficha a vaga fica vazia e some. */}
+          {mesaAtivaId && <MesaNoTopo lang={lang} tipProps={(t) => propsTip(abrirNavTip, fecharNavTip, t)} fecharTip={fecharNavTip} />}
           <div id="mc-atividades-topo" className="mc-atividades-topo" />
           <nav className="mc-nav">
             {/* O rótulo "Personagem"/"Mesa" saiu (23/10/2026): só aparecia com
@@ -6675,10 +6751,33 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             'Data, Localização, Clima, etc'" (usuário). Lá a faixa só existe
             dentro do trilho (soNoRodape) — nunca fixa no alto, pelo motivo
             acima. */}
-        {(telaDaMesa || rodapeDaMesa || current.id === 'personagens_j' || current.id === 'historias' || fichaNaTela) && (
+        {/* A MESA NO ÍCONE DO TOPO (06/12/2026): data, lugar, hora e clima em
+            toda página com mesa, dentro do painel de MesaNoTopo (soNoRodape:
+            nunca fixa no alto). Os botões de criar seguem na montagem de baixo. */}
+        {mesaAtivaId && current.id !== 'historias' && (
         <CardDataJogoAtual
           lang={lang}
-          soNoRodape={rodapeDaMesa || (fichaNaTela && !telaDaMesa && current.id !== 'personagens_j' && current.id !== 'historias')}
+          soNoRodape
+          historiaId={mesaAtivaId}
+          podeEditar={profile === 'master'}
+          userId={user.id}
+          minhasHistorias={minhasHistorias}
+          mesaAtivaId={mesaAtivaId}
+          setMesaAtivaId={setMesaAtivaId}
+          profile={profile}
+          onNovaHistoria={null}
+          esconderSeletorEBotaoNovo
+          sidebarLargura={SIDEBAR_LARGURA}
+          onNovoPersonagem={null}
+          esconderBotaoPersonagem
+          dataNascPjAtivo={dataNascPjAtivo}
+          onDataAtual={receberDataMesa}
+        />
+        )}
+        {(current.id === 'personagens_j' || current.id === 'historias' || (current.id === 'cena' && !mesaAtivaId)) && (
+        <CardDataJogoAtual
+          lang={lang}
+          soNoRodape={false}
           /* A Mesa do jogador mostra a mesa ativa desde 23/10/2026 — o trilho
              de data, clima e hora volta a aparecer nela. */
           /* ── O TRILHO SÓ NA PÁGINA DA MESA (26/10/2026, pedido do usuário)
@@ -6690,7 +6789,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
              cima do Livro de Regras, do inventário ou da ficha, era uma barra
              de comando de outra coisa pairando sobre a tela que se está
              lendo. Sem `historiaId` o card não monta nada (contrato dele). */
-          historiaId={(telaDaMesa || rodapeDaMesa || fichaNaTela) ? mesaAtivaId : null}
+          historiaId={null}
           podeEditar={profile === 'master'}
           userId={user.id}
           minhasHistorias={minhasHistorias}
@@ -6705,7 +6804,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           onNovoPersonagem={current.id === 'personagens_j' ? () => abrirNovoPersonagemRef.current && abrirNovoPersonagemRef.current() : null}
           esconderBotaoPersonagem={current.id === 'personagens_j' && personagensDentroDeMenu}
           dataNascPjAtivo={dataNascPjAtivo}
-          onDataAtual={receberDataMesa}
         />
         )}
 
@@ -7118,7 +7216,7 @@ function App() {
 Object.assign(window, {
   ModalShell, NavMenuPainel,
   FantasyDatePicker, CampoData, AdminEmpty, AdminConsole, App,
-  CentralMensagens, CardDataJogoAtual, RolagemLivreFab,
+  CentralMensagens, CardDataJogoAtual, MesaNoTopo, RolagemLivreFab,
   // A linha do feed e o conversor de evento — expostos para o teste do
   // destaque (log-eventos.test.jsx) montar só eles.
   LOG_CATEGORIAS, categoriaDoLog, LogCard, MensagemEvento, linhaParaMensagem,

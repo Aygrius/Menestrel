@@ -29,14 +29,18 @@ describe('o trilho da cena', () => {
     // 02/11/2026: e na ficha, mas SÓ dentro do trilho de baixo (soNoRodape).
     // 04/11/2026: e em Batalha e Loja do Mestre (rodapeDaMesa), também só no
     // trilho de baixo — as três páginas da Mesa dividem o mesmo rodapé.
+    // 06/12/2026: os dados da mesa foram para o ícone do topo; aqui, só a
+    // montagem dos botões de criar (Personagens do Jogador, Histórias).
     expect(shell).toMatch(
-      /\{\(telaDaMesa \|\| rodapeDaMesa \|\| current\.id === 'personagens_j' \|\| current\.id === 'historias' \|\| fichaNaTela\) && \(\r?\n\s*<CardDataJogoAtual/
+      /\{\(current\.id === 'personagens_j' \|\| current\.id === 'historias' \|\| \(current\.id === 'cena' && !mesaAtivaId\)\) && \(\r?\n\s*<CardDataJogoAtual/
     );
   });
 
   it('na ficha a faixa só existe no trilho de baixo, nunca fixa no alto', () => {
     expect(shell).toMatch(/if \(soNoRodape && !alvoRodape\) return null;/);
-    expect(shell).toMatch(/useAlvoPortal : window\.useAlvoPortal \|\| \(\(\) => null\)\)\('pg-rodape-slot'\)/);
+    // 06/12/2026: com mesa, o alvo é o painel do ícone do topo.
+    expect(shell).toMatch(/const alvoRodape = \(historiaId && alvoTopo\) \|\| alvoDoPe;/);
+    expect(shell).toMatch(/_usarAlvo\('mc-mesa-pop-slot'\)/);
   });
 
   it('não é mais ligado pela ficha do Jogador', () => {

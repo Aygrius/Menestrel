@@ -7889,7 +7889,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     })()
     : null;
   const rodapeEl = (
-    <div className="fp3-rodape fp3-rodape-tres">
+    <div className={'fp3-rodape fp3-rodape-tres' + (fpTab === 'ficha' ? ' fp3-rodape--so-xp' : '')}>
       <div className="fp3-rodape-trilho">
         <span className="fp3-rodape-rot">
           <i className="ti ti-star" aria-hidden="true" />
@@ -7900,13 +7900,15 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
               onEdit={podeEditarEstado ? abrirEdicaoBarra : undefined} />
           : elEstagio}
       </div>
-      <div id="fp-rodape-slot" className="fp3-rodape-trilho">
+      {/* SÓ A EXPERIÊNCIA NO PÉ DA FICHA (06/12/2026, usuário: "No rodapé da
+          ficha, vai ficar apenas a barra de experiência"). O Peso segue no pé
+          do Inventário; a data e o clima foram para o ícone do topo. */}
+      {fpTab !== 'ficha' && <div id="fp-rodape-slot" className="fp3-rodape-trilho">
         {animalDoRodape ? (
           <AnimalPesoRodape instancia={animalDoRodape.instancia} criatura={animalDoRodape.criatura}
             itens={itensPj} catalogoBySlug={catalogoBySlug} pesoDoCavaleiro={ficha.peso} lang={lang} />
         ) : cargaPj && _PesoNoRodape && <_PesoNoRodape carga={cargaPj} lang={lang} />}
-      </div>
-      <div id="pg-rodape-slot" className="fp3-rodape-dados" />
+      </div>}
     </div>
   );
 

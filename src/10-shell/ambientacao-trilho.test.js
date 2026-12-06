@@ -125,10 +125,13 @@ describe('a Mesa do Mestre', () => {
    data, localização, etc que tem na página cena, se repete em batalha, loja,
    etc."). Sempre dentro da página (soNoRodape), nunca fixo no alto. */
 describe('o rodapé da Mesa nas três páginas', () => {
-  it('o shell monta a faixa em Batalha e Loja, só no rodapé', () => {
-    expect(shell).toMatch(/const rodapeDaMesa = profile === 'master' && \['batalha', 'loja_mesa'\]\.includes\(currentId\);/);
-    expect(shell).toMatch(/soNoRodape=\{rodapeDaMesa \|\| /);
-    expect(shell).toMatch(/historiaId=\{\(telaDaMesa \|\| rodapeDaMesa \|\| fichaNaTela\) \? mesaAtivaId : null\}/);
+  /* 06/12/2026, usuário: 'O trilho de "localização, temperatura, etc" vai
+     ficar no topo, ao lado de mapa, notificação como ícone único.' A faixa da
+     mesa mora no painel do ícone do topo, em toda página com mesa. */
+  it('o shell monta a faixa da mesa no ícone do topo', () => {
+    expect(shell).toMatch(/\{mesaAtivaId && current\.id !== 'historias' && \(\n\s*<CardDataJogoAtual\n\s*lang=\{lang\}\n\s*soNoRodape\n\s*historiaId=\{mesaAtivaId\}/);
+    expect(shell).toMatch(/\{mesaAtivaId && <MesaNoTopo /);
+    expect(shell).toMatch(/<div id="mc-mesa-pop-slot" className="mc-mesa-pop-slot" \/>/);
   });
   /* Sempre aberto desde 28/11/2026: era o trilho das páginas que dizia
      'estou na Mesa', e ele saiu. Vazio, o .pg-rodape some sozinho. */

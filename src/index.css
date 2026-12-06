@@ -24460,3 +24460,51 @@ html, body,
 #root .menestrel-ui :is(.mn-tip, .fp-item-tip)[data-tip-sem-seta]::before,
 #root .menestrel-ui :is(.mn-tip, .fp-item-tip)[data-tip-sem-seta]::after { display: none; }
 
+
+/* ── A MESA NUM ÍCONE DO TOPO (06/12/2026) ─────────────────────────────────
+   Usuário: 'O trilho de "localização, temperatura, etc" vai ficar no topo, ao
+   lado de mapa, notificação como ícone único.' O ícone veste o círculo do
+   Mapa; o painel tem o chão e o aro da lista suspensa (.mc-ident-menu--solto)
+   e leva a faixa da mesa de sempre. Ali dentro as listas da faixa (lugar,
+   hora, clima) abrem PARA BAIXO — a regra do rodapé as fazia subir. */
+#root .menestrel-ui .mc-sidebar > .mc-navbusca.mc-mesa-topo { margin-left: 0; }
+#root .menestrel-ui .mc-sidebar .mc-navbusca.mc-mesa-topo.is-active { background: rgba(var(--vivo-rgb), 0.14); }
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-sidebar .mc-mesa-topo.is-active,
+  #root .menestrel-ui .mc-sidebar .mc-mesa-topo.is-active:is(:hover, :focus-visible) { background: var(--vivo) !important; color: var(--sobre-vivo); }
+  #root .menestrel-ui .mc-sidebar .mc-mesa-topo.is-active .ti { color: var(--sobre-vivo) !important; }
+}
+#root .menestrel-ui.mc-mesa-pop {
+  position: fixed; z-index: 9400; top: calc(var(--barra-h, 60px) + 8px); left: 8px;
+  max-width: calc(100vw - 16px); width: max-content; box-sizing: border-box;
+  padding: 6px 10px; border-radius: 16px;
+  background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+}
+#root .menestrel-ui.mc-mesa-pop[hidden] { display: none; }
+#root .menestrel-ui.mc-mesa-pop .cdj-root--rodape { position: static; height: auto; }
+#root .menestrel-ui.mc-mesa-pop .cdj-trilho {
+  height: auto; min-height: 44px; padding: 0; flex-wrap: wrap; justify-content: center; row-gap: 2px;
+  background: transparent; border: none; box-shadow: none;
+}
+.menestrel-ui.mc-mesa-pop .menestrel-ui.cdj-root.cdj-root--rodape :is(.cdj-tempo-lista, .cdj-hora-lista, .cdj-local-lista) {
+  top: calc(100% + 6px); bottom: auto; box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+}
+.menestrel-ui.mc-mesa-pop .menestrel-ui.cdj-root.cdj-root--rodape .cdj-local-lista { left: 0; right: auto; }
+
+/* SÓ A EXPERIÊNCIA NO PÉ DA FICHA (06/12/2026, usuário: "No rodapé da ficha,
+   vai ficar apenas a barra de experiência"): uma coluna, de ponta a ponta. */
+#root .menestrel-ui .fp3-rodape.fp3-rodape-tres.fp3-rodape--so-xp { grid-template-columns: minmax(0, 1fr); }
+/* No celular, o painel na largura da tela e as linhas centradas, com menos
+   folga entre os botões, para nada encostar na borda. */
+@media (max-width: 640px) {
+  #root .menestrel-ui.mc-mesa-pop { width: calc(100vw - 16px); padding: 6px 0; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho { column-gap: 0; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho { justify-content: space-evenly; }
+  #root .menestrel-ui.mc-mesa-pop :is(.cdj-root, .cdj-trilho) { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-tempo-grupo { flex-wrap: wrap; min-width: 0; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-bar { padding-inline: 6px; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-tempo-grupo .cdj-bar { padding-inline: 2px; gap: 4px; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-tempo-grupo .mc-navseta { margin-left: -3px; }
+  #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-tempo-grupo { flex: 1 1 100%; justify-content: space-evenly; gap: 0; }
+}

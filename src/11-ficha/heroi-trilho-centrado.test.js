@@ -227,9 +227,11 @@ describe('os dois trilhos da ficha', () => {
 
   it('a Experiência mora no trilho de baixo, com ícone e rótulo como os itens de cima', () => {
     // 02/11/2026: o trilho de baixo em três — Experiência, Peso e a data.
-    expect(ficha).toMatch(/<div className="fp3-rodape fp3-rodape-tres">\s*<div className="fp3-rodape-trilho">\s*<span className="fp3-rodape-rot">\s*<i className="ti ti-star"/);
-    expect(ficha).toMatch(/<div id="fp-rodape-slot" className="fp3-rodape-trilho">/);
-    expect(ficha).toMatch(/<div id="pg-rodape-slot" className="fp3-rodape-dados" \/>/);
+    // 06/12/2026 ("No rodapé da ficha, vai ficar apenas a barra de
+    // experiência"): na Ficha só a Experiência; o Peso fica para o Inventário.
+    expect(ficha).toMatch(/<div className=\{'fp3-rodape fp3-rodape-tres' \+ \(fpTab === 'ficha' \? ' fp3-rodape--so-xp' : ''\)\}>\s*<div className="fp3-rodape-trilho">\s*<span className="fp3-rodape-rot">\s*<i className="ti ti-star"/);
+    expect(ficha).toMatch(/\{fpTab !== 'ficha' && <div id="fp-rodape-slot" className="fp3-rodape-trilho">/);
+    expect(ficha).not.toMatch(/id="pg-rodape-slot"/);
     expect(regra('#root .menestrel-ui .fp3-rodape-trilho')).toMatch(/width: 100%/);
     expect(regra('#root .menestrel-ui .fp3-rodape-trilho')).toMatch(/border-radius: 999px/);
   });
