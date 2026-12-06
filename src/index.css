@@ -24508,3 +24508,12 @@ html, body,
   #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-tempo-grupo .mc-navseta { margin-left: -3px; }
   #root .menestrel-ui.mc-mesa-pop .cdj-trilho .cdj-tempo-grupo { flex: 1 1 100%; justify-content: space-evenly; gap: 0; }
 }
+
+/* OS NOMES EM CAIXA ALTA, COMO NA IDENTIFICAÇÃO (06/12/2026, usuário: "Eu
+   quero que o nome das habilidades, técnicas e magias, sejam em caixa alta
+   igual é na aba 'identificação'"). A mesma voz do .mn-linha-rot: miúda,
+   negrito, espaçada, na tinta-3; a linha escolhida segue acesa em ouro. */
+#root .menestrel-ui .pc-tabela .mn-linha-nome {
+  font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase; color: var(--tinta-3);
+}

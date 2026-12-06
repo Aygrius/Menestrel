@@ -11,7 +11,9 @@ const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
 
 describe('a janela de leitura em páginas', () => {
   it('só nas janelas da Ambientação e do Compêndio, fora do painel', () => {
-    expect(fonte).toContain("const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao')");
+    // 06/12/2026: no celular (até 640px), só rolando — sem as páginas.
+    expect(fonte).toContain("const paginar = !celular && !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao')");
+    expect(fonte).toContain("window.matchMedia('(max-width: 640px)')");
     // 30/11/2026: a ficha única também pagina — sem barra de rolagem.
     expect(fonte).not.toContain("!extraClass.split(' ').includes('modal-ficha-unica')");
   });

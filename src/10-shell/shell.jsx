@@ -7389,7 +7389,7 @@ function instalarLaminaDosTrilhos() {
       _laminaRepousar(t);
     });
   };
-  const agendar = () => { if (!pedido) pedido = requestAnimationFrame(repousarTodos); };
+  const agendar = () => { if (!pedido) pedido = (typeof requestAnimationFrame === "function" ? requestAnimationFrame : (f) => setTimeout(f, 16))(repousarTodos); };
   if (typeof MutationObserver === 'function') {
     new MutationObserver(agendar).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   }

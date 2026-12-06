@@ -33,11 +33,14 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#120D08',
         theme_color: '#120D08',
+        /* O ?v= no endereço (06/12/2026, usuário: "Atualize o ícone do aplicativo
+           PWA"): o celular só busca o ícone de novo quando o endereço muda, e o
+           app instalado seguia com o selo antigo. Trocou o ícone, suba o número. */
         icons: [
-          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'pwa-64x64.png?v=2', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png?v=2', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png?v=2', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

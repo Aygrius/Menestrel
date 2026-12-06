@@ -66,6 +66,10 @@ function PaginaCasas({
      cartão é um grupo, mesmo vazio (Magias: Básica, Perdida, Ancestral). */
   colunas = null,
   colunaVaziaTxt = null,
+  /* SEM A COLUNA VAZIA (06/12/2026, usuário: "Quando não houver técnica ou
+     magia especializada, nem precisa mostrar a coluna"): a coluna fixa sem
+     nenhuma casa (contando todas, não só as da busca) não aparece. */
+  esconderColunasVazias = false,
   /* O MODO LISTA (28/11/2026, usuário: "As páginas atividades, habilidades,
      técnicas e magias vão ser metade card lateral direito com as informações do
      item selecionado, e à esquerda, duas colunas com a lista dos itens separados
@@ -226,7 +230,12 @@ function PaginaCasas({
             {(() => {
               const Quadro = (typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas);
               const grupos = colunas
-                ? colunas.map(([v, rotulo]) => ({ g: rotulo, k: String(v), itens: visiveis.filter((c) => grupoDe && grupoDe(c) === v) }))
+                ? colunas
+                  .filter(([v], i, todas) => !esconderColunasVazias
+                    || (casas || []).some((c) => grupoDe && grupoDe(c) === v)
+                    // Sem nada em coluna nenhuma, fica a primeira, para a página não sumir.
+                    || (i === 0 && !todas.some(([w]) => (casas || []).some((c) => grupoDe && grupoDe(c) === w))))
+                  .map(([v, rotulo]) => ({ g: rotulo, k: String(v), itens: visiveis.filter((c) => grupoDe && grupoDe(c) === v) }))
                 : visiveis.reduce((acc, c) => {
                   const g = grupoDe ? (grupoDe(c) || '') : '';
                   const ult = acc[acc.length - 1];
@@ -487,6 +496,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
     <PaginaCasas lang={lang} casas={casas} classe="pc-tecnicas" noTrilho={<SeloPontos compacto pontos={pontos} disponiveis={en ? 'Available' : 'Disponíveis'} rotulo={en ? 'Technique points' : 'Pontos de técnica'} />} modo="lista" largura={2} grupoDe={(c) => c.t.tipo || 'Básica'}
       colunas={[['Básica', en ? 'Basic Technique' : 'Técnica Básica'], ['Especializada', en ? 'Specialized Technique' : 'Técnica Especializada'], ['Especial', en ? 'Special Technique' : 'Técnica Especial']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
+      esconderColunasVazias
       buscaRotulo={en ? 'Search technique' : 'Buscar técnica'}
       painelRotulo={en ? 'Technique' : 'Técnica'}
       vazioTxt={en ? 'No techniques learned.' : 'Nenhuma técnica aprendida.'}
@@ -612,6 +622,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
       abrirDireto={onEvocar ? (c) => onEvocar(c.m.key) : null}
       colunas={[['Básica', en ? 'Basic Spell' : 'Magia Básica'], ['Perdida', en ? 'Lost Spell' : 'Magia Perdida'], ['Ancestral', en ? 'Ancestral Spell' : 'Magia Ancestral']]}
       colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
+      esconderColunasVazias
       /* Só o saldo, sem a conta por extenso (07/11/2026, usuário: 'Remova o texto
          "Por estágio: 8 de Mago + 4 de Intelecto = 12..."'). */
       buscaRotulo={en ? 'Search spell' : 'Buscar magia'}

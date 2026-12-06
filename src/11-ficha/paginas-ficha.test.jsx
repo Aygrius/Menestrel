@@ -343,14 +343,19 @@ describe('Magias e Técnicas: uma coluna por tipo', () => {
       { key: 'eco', nome: 'Eco Antigo', nivel: 2, tipo: 'Ancestral' },
       { key: 'bola', nome: 'Bola de Fogo', nivel: 3 },
     ]} />);
-    expect(titulos()).toEqual([['Magia Básica', ['bola', 'luz']], ['Magia Perdida', []], ['Magia Ancestral', ['eco']]]);
-    expect(document.querySelectorAll('.pc-tabela-grupo')[1].textContent).toContain('Nenhuma.');
+    // 06/12/2026 ("Quando não houver técnica ou magia especializada, nem
+    // precisa mostrar a coluna"): a Perdida, vazia, não aparece.
+    expect(titulos()).toEqual([['Magia Básica', ['bola', 'luz']], ['Magia Ancestral', ['eco']]]);
   });
   it('Técnicas: Básica, Especializada e Especial', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={[
       { key: 'desviar', nome: 'Desviar', tipo: 'Básica', total: 3 },
       { key: 'furia', nome: 'Fúria', tipo: 'Especializada', total: 1 },
     ]} />);
-    expect(titulos()).toEqual([['Técnica Básica', ['desviar']], ['Técnica Especializada', ['furia']], ['Técnica Especial', []]]);
+    expect(titulos()).toEqual([['Técnica Básica', ['desviar']], ['Técnica Especializada', ['furia']]]);
+  });
+  it('sem nada em coluna nenhuma, fica só a primeira', () => {
+    render(<window.PaginaTecnicas lang="pt" tecnicas={[]} />);
+    expect(titulos()).toEqual([['Técnica Básica', []]]);
   });
 });

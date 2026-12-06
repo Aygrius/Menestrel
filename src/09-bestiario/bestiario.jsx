@@ -343,7 +343,9 @@ function usePaginasDoCorpo(corpoRef, ligado, chave) {
   const soltar = (el) => { if (!el) return; el.classList.remove('em-paginas'); el.style.columnWidth = ''; el.style.columnGap = ''; el.style.height = ''; };
   const medir = React.useCallback(() => {
     const corpo = corpoRef.current;
-    if (!ligado || !corpo) return;
+    // Desligou (a tela ficou estreita): o texto volta a correr inteiro.
+    if (!ligado) { soltar(alvoRef.current); alvoRef.current = null; setTotal(1); setPagina(0); return; }
+    if (!corpo) return;
     const alvo = corpo.querySelector('.best-secao:not([hidden]) .grp-epigrafe--com-imagem .grp-epigrafe-texto') || corpo;
     if (alvoRef.current && alvoRef.current !== alvo) soltar(alvoRef.current);
     alvoRef.current = alvo;
@@ -430,7 +432,21 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
   const abas = useAbasDoCorpo(corpoRef, !semAbas);
   // A ficha única também pagina (30/11/2026, usuário: "saiu o rodapé com os
   // botões de navegação, eu não quero barra de rolagem").
-  const paginar = !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao');
+  /* NO CELULAR, SÓ ROLANDO (06/12/2026, usuário: "No modal de criaturas, etc,
+     não precisa mostrar menu de navegação inferior na versão para celular.
+     Deixe apenas rolando para baixo."): até 640px a janela não pagina — sem o
+     rodapé das páginas, o corpo rola na vertical. O computador segue com as
+     páginas de 17/11/2026. */
+  const [celular, setCelular] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const mudar = () => setCelular(mq.matches);
+    mudar();
+    if (mq.addEventListener) mq.addEventListener('change', mudar); else if (mq.addListener) mq.addListener(mudar);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudar); else if (mq.removeListener) mq.removeListener(mudar); };
+  }, []);
+  const paginar = !celular && !alvoPainelProp && !!extraClass && extraClass.split(' ').includes('modal-ambientacao');
   const paginas = usePaginasDoCorpo(corpoRef, paginar && !alvoPainel, abas.ativa + ':' + abas.titulos.length);
   const fecharRef = React.useRef(onClose);
   React.useEffect(() => { fecharRef.current = onClose; }, [onClose]);
