@@ -762,7 +762,10 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   const setInv = React.useCallback((v) => {
     setInvBruto((cur) => {
       const novo = typeof v === 'function' ? v(cur) : v;
-      if (cur && novo && novo !== cur && bauEstourou(cur.itens, novo.itens)) {
+      // O grupo do catálogo separa o baú dos blocos (06/12/2026).
+      const catB = cargaCtxRef.current.cat;
+      const grupoDeB = catB ? (it) => (catB[it.slug] || {}).grupo : undefined;
+      if (cur && novo && novo !== cur && bauEstourou(cur.itens, novo.itens, grupoDeB)) {
         queueMicrotask(() => avisoCheioRef.current && avisoCheioRef.current());
         return cur;
       }
@@ -1572,7 +1575,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       if (cabem > 0 && cabem < pedido) n = cabem;
     }
     const sobra = pedido - n;
-    if (inv && bauEstourou(inv.itens, adicionarAoInventario(inv, slug, n).itens)) {
+    if (inv && bauEstourou(inv.itens, adicionarAoInventario(inv, slug, n).itens, (it) => (catalogoBySlug[it.slug] || {}).grupo)) {
       setDarAberto(false);
       avisar(textoInventarioCheio(lang === 'en'), 'recusa');
       return;
@@ -2153,6 +2156,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             onMoverCasa={moverCasa}
             onGuardarEm={guardarArrastando}
             compacta
+            comBlocos
             selecionadoId={bauLargo ? detalhesId : null}
             moedasNoTrilho={<MoedaPills moedas={inv.moedas} lang={lang} mostrarZeros tamanho="sm" />}
             acaoNoTrilho={isMestre ? (
@@ -2719,6 +2723,11 @@ const MAX_GRID_COLS = 10;
    14 colunas). A Loja solta e o Estoque seguem no teto de 10. */
 const MAX_GRID_COLS_INVENTARIO = 14;
 const CASAS_BAU = 84;
+/* A faixa de casas de cada bloco do baú (06/12/2026): o bloco n ocupa
+   BLOCO_PASSO × (n + 1) em diante; abaixo de BLOCO_PASSO é o baú. */
+const BLOCO_PASSO = 10000;
+const faixaDaCasa = (c) => (Number.isInteger(c) && c >= BLOCO_PASSO ? Math.floor(c / BLOCO_PASSO) - 1 : -1);
+const lugarDeItem = (it) => (it && it.containerId) || null;
 // offsetExtra: altura extra a descontar dentro do ref antes do grid
 // (ex: toolbar de busca ~48px na loja).
 // Teto de linhas da grade: o preenchimento com slots fantasmas para em
@@ -2858,6 +2867,13 @@ function useGridDimensions() {
       const livreH = containerH - topoGrade - 20 - 48 - 16;
       /* As fileiras fecham as 84 casas (03/12/2026); a altura livre não manda mais. */
       rows = Math.max(1, Math.ceil(CASAS_BAU / cols));
+      /* O baú do Inventário com os blocos (06/12/2026): 10 colunas × 7
+         fileiras (data-colunas/data-casas na grade). A Loja segue nas 14. */
+      const fixas = Number(el.getAttribute('data-colunas')) || 0;
+      if (fixas) {
+        cols = Math.min(fixas, cols);
+        rows = Math.max(1, Math.ceil((Number(el.getAttribute('data-casas')) || CASAS_BAU) / cols));
+      }
       void card; void livreH;
     }
     /* NO CELULAR (23/10/2026) a página rola, então medir pela altura da tela
@@ -2919,7 +2935,7 @@ function useGridDimensions() {
 /* `compacta` (22/10/2026, "Baú com painel"): a grade tem só as linhas que os
    itens ocupam e mais uma livre, em vez de encher a altura da tela de casas
    vazias. `selecionadoId`: o item aberto no painel ao lado fica marcado. */
-function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbrirLeque = null, lequeId = null, onAbrirContainer, lang, onMoverCasa, onGuardarEm, onSoltarNoAmigo, lugar = null, semFerramentas = false, compacta = false, selecionadoId = null, moedasNoTrilho = null, acaoNoTrilho = null }) {
+function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbrirLeque = null, lequeId = null, onAbrirContainer, lang, onMoverCasa, onGuardarEm, onSoltarNoAmigo, lugar = null, semFerramentas = false, compacta = false, selecionadoId = null, moedasNoTrilho = null, acaoNoTrilho = null, comBlocos = false }) {
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
@@ -2948,6 +2964,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
   // Casa→item e id→item da grade, e o catálogo, lidos pelos listeners do arraste.
   const porCasaRef = React.useRef(new Map());
   const porIdRef = React.useRef(new Map());
+  const faixaDoItemRef = React.useRef(() => -1);
   const catalogoBySlugRef = React.useRef(catalogoBySlug);
   catalogoBySlugRef.current = catalogoBySlug;
   // Guarda o ponto onde o ponteiro desceu + se o limiar de arraste foi cruzado.
@@ -2987,6 +3004,8 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
     if (targetIdx === null || targetIdx === undefined) return;
     const arrastado = porIdRef.current.get(instanceId);
     if (!arrastado || arrastado.casa === targetIdx) return;
+    // O item de bloco fica no bloco dele; o do baú, no baú (06/12/2026).
+    if (faixaDaCasa(targetIdx) !== faixaDoItemRef.current(arrastado)) return;
     const alvo = porCasaRef.current.get(targetIdx);
     const catAlvo = alvo && catalogoBySlugRef.current[alvo.slug];
     const catArr = catalogoBySlugRef.current[arrastado.slug];
@@ -3171,11 +3190,40 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
      enchia de fileiras vazias até o item. Lá os itens seguem a ordem das
      casas, sem os buracos — só na exibição; as casas salvas não mudam. */
   const celular = typeof window !== 'undefined' && window.innerWidth <= 640;
+  /* OS BLOCOS DO BAÚ (06/12/2026, usuário: "Teremos um segundo bloco de
+     casas, destinado à animais, com 7 casas, sendo 1 casa por linha", e um
+     para imóveis e outro para transportes). O item de Animais, Propriedades e
+     Transportes mora no bloco do seu grupo; cada bloco tem a sua faixa de
+     casas (BLOCO_PASSO × (n + 1) + k), para o arraste não misturar com o baú.
+     Quem ainda tem casa do baú (dado antigo) aparece na primeira livre do
+     bloco — só na exibição; a casa salva muda quando ele for arrastado. */
+  const _blocoDoGrupo = (typeof blocoDoGrupo === 'function' ? blocoDoGrupo : window.blocoDoGrupo);
+  const blocosDef = comBlocos ? ((typeof INV_BLOCOS !== 'undefined' && INV_BLOCOS) || window.INV_BLOCOS || []) : [];
+  const faixaDoItem = (it) => {
+    if (!blocosDef.length || !it || lugarDeItem(it)) return -1;
+    const ch = _blocoDoGrupo && _blocoDoGrupo((catalogoBySlug[it.slug] || {}).grupo);
+    return ch ? blocosDef.findIndex((b) => b.chave === ch) : -1;
+  };
+  faixaDoItemRef.current = faixaDoItem;
+  const casasPorBloco = (typeof INV_CASAS_BLOCO !== 'undefined' && INV_CASAS_BLOCO) || window.INV_CASAS_BLOCO || 7;
   const posicionados = useMemo(() => {
     const p = posicionarCasas(itensVisiveis);
-    if (!celular) return p;
-    return [...p].sort((a, b) => a.casa - b.casa).map((it, i) => ({ ...it, casa: i }));
-  }, [itensVisiveis, celular]);
+    const doBau = p.filter((it) => faixaDoItem(it) < 0);
+    const bau = celular ? [...doBau].sort((a, b) => a.casa - b.casa).map((it, i) => ({ ...it, casa: i })) : doBau;
+    const dosBlocos = [];
+    blocosDef.forEach((_, b) => {
+      const base = BLOCO_PASSO * (b + 1);
+      const deste = p.filter((it) => faixaDoItem(it) === b).sort((x, y) => x.casa - y.casa);
+      const usadas = new Set();
+      const fixos = deste.filter((it) => it.casa >= base && it.casa < base + BLOCO_PASSO && !usadas.has(it.casa) && usadas.add(it.casa));
+      const soltosB = deste.filter((it) => !fixos.includes(it));
+      let k = base;
+      soltosB.forEach((it) => { while (usadas.has(k)) k++; usadas.add(k); dosBlocos.push({ ...it, casa: k }); });
+      fixos.forEach((it) => dosBlocos.push(it));
+    });
+    return [...bau, ...dosBlocos];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itensVisiveis, celular, catalogoBySlug, comBlocos]);
   const porCasa = useMemo(() => new Map(posicionados.map((it) => [it.casa, it])), [posicionados]);
   porCasaRef.current = porCasa;
   porIdRef.current = new Map(posicionados.map((it) => [it.instanceId, it]));
@@ -3465,7 +3513,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         // queria dizer "o fim da lista"). A grade cobre pelo menos a área
         // visível (totalSlots) e cresce até a casa mais alta ocupada; com
         // tudo cheio, ganha mais uma linha para sempre haver onde soltar.
-        const maiorCasa = posicionados.reduce((m, it) => Math.max(m, it.casa), -1);
+        const maiorCasa = posicionados.reduce((m, it) => (it.casa >= BLOCO_PASSO ? m : Math.max(m, it.casa)), -1);
         let total = compacta
           /* A grade ocupa a altura visível (totalSlots), a mesma regra da vitrine da Loja (23/10/2026). */
           ? Math.max(totalSlots || cols * LINHAS_BAU, Math.ceil((maiorCasa + 1) / cols) * cols + cols)
@@ -3478,10 +3526,39 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
            computador; com menos colunas, mais fileiras. Item gravado numa
            casa além da 80ª (dado antigo) ainda aparece, para nada sumir. */
         if (!lugar) total = Math.max(INV_CASAS_MAX, maiorCasa + 1);
-        return (
+        /* Os três blocos à direita do baú: uma coluna de 7 casas cada. A casa
+           vazia é igual à do baú, sem ícone (06/12/2026, usuário: "Não teremos
+           ícone de animal, transporte, etc dentro das casas"). */
+        const blocos = blocosDef.length ? (
+          <div className="inv-blocos">
+            {blocosDef.map((b, bi) => {
+              const base = BLOCO_PASSO * (bi + 1);
+              const maior = posicionados.reduce((m, it) => (it.casa >= base && it.casa < base + BLOCO_PASSO ? Math.max(m, it.casa - base) : m), -1);
+              const n = Math.max(casasPorBloco, maior + 1);
+              return (
+                <div key={b.chave} className="inv-bag-grid inv-bag-grid--slots inv-bloco" data-bloco={b.chave}
+                  role="group" aria-label={en ? b.en : b.pt}>
+                  {Array.from({ length: n }, (_, k) => {
+                    const i = base + k;
+                    const it = porCasa.get(i);
+                    if (it) return renderCard(it, i);
+                    const alvo = overIdx === i && drag;
+                    return (
+                      <span key={'casa-' + i} data-slot-idx={i} aria-hidden="true"
+                        className={'inv-slot-ghost' + (alvo ? ' inv-slot-ghost--drop-target' : '')} />
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        ) : null;
+        const grade = (
           <div
             ref={setGridEl}
             className="inv-bag-grid inv-bag-grid--slots"
+            data-colunas={blocosDef.length ? 10 : undefined}
+            data-casas={blocosDef.length ? INV_CASAS_MAX : undefined}
             style={{ gridTemplateColumns: `repeat(${cols}, var(--inv-casa))` }}>
             {Array.from({ length: total }, (_, i) => {
               const it = porCasa.get(i);
@@ -3498,6 +3575,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
             })}
           </div>
         );
+        return blocos ? <div className="inv-baus">{grade}{blocos}</div> : grade;
       })()}
 
       {/* ── Fantasma que segue o cursor durante o arraste ──

@@ -134,9 +134,15 @@ describe('itemEhMagico', () => {
 /* O BAÚ TEM 80 CASAS, FIXAS (30/10/2026, usuário: "O inventário do
    personagem deve ter 80 casas fixas no máximo"). */
 describe('o baú', () => {
-  it('a grade de fora tem 84 casas, nem mais nem menos', async () => {
+  /* 06/12/2026: o baú com 70 (10 × 7) e três blocos de 7 — Animais, Imóveis
+     e Transportes —, uma casa por linha. */
+  it('o baú tem 70 casas e cada bloco tem 7', async () => {
     const { container } = montar(1);
     await waitFor(() => expect(container.querySelector('.inv-grid-wrap .inv-card')).toBeTruthy());
-    expect(container.querySelectorAll('.inv-bag-grid--slots > [data-slot-idx]').length).toBe(84);
+    expect(container.querySelectorAll('.inv-baus > .inv-bag-grid--slots:not(.inv-bloco) > [data-slot-idx]').length).toBe(70);
+    const blocos = [...container.querySelectorAll('.inv-bloco')];
+    expect(blocos.map((b) => b.getAttribute('data-bloco'))).toEqual(['animais', 'imoveis', 'transportes']);
+    blocos.forEach((b) => expect(b.querySelectorAll(':scope > [data-slot-idx]').length).toBe(7));
+    expect(container.querySelector('.inv-bloco .ti')).toBeNull();
   });
 });

@@ -24360,3 +24360,23 @@ html, body,
 }
 #root .menestrel-ui .item-numero-botao:hover { color: var(--vivo); }
 #root .menestrel-ui .item-numero-botao:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; border-radius: 2px; }
+
+/* O BAÚ E OS BLOCOS (06/12/2026, usuário: um bloco de 7 casas, 1 por linha,
+   para animais, outro para imóveis e outro para transportes, ao lado do baú
+   de 10 × 7). Os blocos à direita do baú, no mesmo passo de casa; no
+   celular, embaixo dele, lado a lado. A casa vazia é igual à do baú. */
+#root .menestrel-ui .inv-baus {
+  display: flex; align-items: flex-start; gap: calc(var(--inv-casa-vao, 6px) * 4); flex-wrap: wrap;
+}
+#root .menestrel-ui .inv-baus { justify-content: center; flex-wrap: nowrap; }
+#root .menestrel-ui .inv-baus > .inv-bag-grid--slots:not(.inv-bloco) { flex: none; width: max-content !important; max-width: none; }
+#root .menestrel-ui .inv-blocos > .inv-bloco { width: max-content !important; margin-bottom: 18px; }
+@media (max-width: 768px) {
+  #root .menestrel-ui .inv-baus { flex-wrap: wrap; }
+}
+#root .menestrel-ui .inv-blocos { display: flex; gap: calc(var(--inv-casa-vao, 6px) * 2); flex: none; }
+#root .menestrel-ui .inv-bag-grid--slots.inv-bloco { grid-template-columns: var(--inv-casa); }
+/* O baú com blocos tem 7 fileiras, não 8 (06/12/2026). */
+#root .menestrel-ui .fp-page.fp-ficha .fp-invtab .inv:has(.inv-baus) {
+  --inv-casa: clamp(40px, calc((100cqh - 6 * var(--inv-casa-vao, 6px) - 8px) / 7), 78px);
+}

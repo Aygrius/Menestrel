@@ -387,33 +387,54 @@ describe('criarGravadorInventario — resposta perdida (02/10/2026)', () => {
    casas fixas no máximo" · "Isso, 'Inventário cheio'"). A trava de verdade é
    o gatilho do banco (scripts/sql/inventario-80-casas-2026-10-30.sql); esta
    recusa antes, sem ida ao servidor, e devolve a frase, não a chave. */
-/* 84 desde 03/12/2026 (usuário: "aumente a quantidade de casas para 84"). */
-describe('84 casas no inventário', () => {
-  const soltos = (n) => Array.from({ length: n }, (_, i) => it_('s' + i));
+/* 84 desde 03/12/2026 (usuário: "aumente a quantidade de casas para 84").
+   06/12/2026: o baú com 70 (10 × 7) e três blocos de 7 — Animais, Imóveis
+   (Propriedades) e Transportes. Sem o catálogo (o gravador), a conta é o
+   total: 70 + 21 = 91. */
+describe('o baú de 70 casas e os blocos de 7', () => {
+  const soltos = (n, pre = 's') => Array.from({ length: n }, (_, i) => it_(pre + i));
+  const grupoDe = (it) => (it.instanceId.startsWith('cav') ? 'Animais' : it.instanceId.startsWith('bar') ? 'Transportes' : 'Itens');
 
   it('conta só o que está fora de recipiente', () => {
     expect(window.casasNoBau([...soltos(3), it_('d', { containerId: 'mochila' })])).toBe(3);
   });
 
-  it('estoura só o que AUMENTA acima de 84', () => {
-    expect(window.bauEstourou(soltos(84), soltos(85))).toBe(true);
-    expect(window.bauEstourou(soltos(83), soltos(84))).toBe(false);
-    // Dado antigo já acima: o que não piora continua gravando.
-    expect(window.bauEstourou(soltos(86), soltos(85))).toBe(false);
+  it('com o catálogo, o item de bloco não ocupa casa do baú', () => {
+    expect(window.casasNoBau([...soltos(3), ...soltos(2, 'cav')], grupoDe)).toBe(3);
+    expect(window.casasNoBloco([...soltos(3), ...soltos(2, 'cav')], 'animais', grupoDe)).toBe(2);
   });
 
-  it('alterarInventario recusa o 85º e não grava', async () => {
-    const t = { personagens: [pj(soltos(84), 3)] };
+  it('o baú estoura só o que AUMENTA acima de 70', () => {
+    expect(window.bauEstourou(soltos(70), soltos(71), grupoDe)).toBe(true);
+    expect(window.bauEstourou(soltos(69), soltos(70), grupoDe)).toBe(false);
+    expect(window.bauEstourou(soltos(72), soltos(71), grupoDe)).toBe(false);
+    // 70 no baú e um cavalo: o cavalo vai para o bloco dele.
+    expect(window.bauEstourou(soltos(70), [...soltos(70), it_('cav0')], grupoDe)).toBe(false);
+  });
+
+  it('cada bloco tem 7 casas', () => {
+    expect(window.bauEstourou(soltos(7, 'cav'), soltos(8, 'cav'), grupoDe)).toBe(true);
+    expect(window.bauEstourou(soltos(6, 'bar'), soltos(7, 'bar'), grupoDe)).toBe(false);
+  });
+
+  it('sem o catálogo, o teto é o total (91)', () => {
+    expect(window.bauEstourou(soltos(91), soltos(92))).toBe(true);
+    expect(window.bauEstourou(soltos(90), soltos(91))).toBe(false);
+    expect(window.bauEstourou(soltos(93), soltos(92))).toBe(false);
+  });
+
+  it('alterarInventario recusa o 92º e não grava', async () => {
+    const t = { personagens: [pj(soltos(91), 3)] };
     globalThis.supabaseClient = fakeSupabase(t);
     const r = await window.alterarInventario(1, (i) => ({ ...i, itens: [...i.itens, it_('novo')] }));
     expect(r.ok).toBe(false);
     expect(r.error.message).toMatch(/Inventário cheio/);
     expect(r.error.motivo).toBe('inventario_cheio');
-    expect(t.personagens[0].inventario.itens).toHaveLength(84);
+    expect(t.personagens[0].inventario.itens).toHaveLength(91);
   });
 
-  it('gravarInventario recusa o 85º', async () => {
-    const t = { personagens: [pj(soltos(84), 3)] };
+  it('gravarInventario recusa o 92º', async () => {
+    const t = { personagens: [pj(soltos(91), 3)] };
     globalThis.supabaseClient = fakeSupabase(t);
     const base = t.personagens[0].inventario;
     const r = await window.gravarInventario(1, { base, local: { ...base, itens: [...base.itens, it_('novo')] }, versao: 3 });
@@ -423,6 +444,6 @@ describe('84 casas no inventário', () => {
 
   it('o erro do banco vira a frase', () => {
     expect(window.ehInventarioCheio(new Error('inventario_cheio'))).toBe(true);
-    expect(window.textoInventarioCheio(false)).toMatch(/84 casas/);
+    expect(window.textoInventarioCheio(false)).toMatch(/70 casas/);
   });
 });

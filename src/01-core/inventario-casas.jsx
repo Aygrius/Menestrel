@@ -82,18 +82,54 @@ function moverParaCasa(itens, instanceId, casa) {
    tela, sem ida ao servidor. */
 /* 84 desde 03/12/2026 (usuário: "aumente a quantidade de casas para 84"):
    14 colunas × 6 fileiras. O banco subiu junto (inventario-84-casas-2026-12-03.sql). */
-const INV_CASAS_MAX = 84;
+/* O BAÚ E OS TRÊS BLOCOS (06/12/2026, usuário: "Teremos um segundo bloco de
+   casas, destinado à animais, com 7 casas, sendo 1 casa por linha", e o mesmo
+   para imóveis e transportes; "O número de casas do inventário será 10
+   colunas com 7 linhas"). O baú passa a 70 casas (substitui as 84 de
+   03/12/2026); o item dos grupos Animais, Propriedades e Transportes mora no
+   bloco dele, de 7 casas, e não ocupa casa do baú. O banco tem a mesma conta
+   (scripts/sql/inventario-blocos-2026-12-06.sql). */
+const INV_CASAS_MAX = 70;
+const INV_CASAS_BLOCO = 7;
+const INV_BLOCOS = [
+  { chave: 'animais', grupo: 'Animais', pt: 'Animais', en: 'Animals' },
+  { chave: 'imoveis', grupo: 'Propriedades', pt: 'Imóveis', en: 'Property' },
+  { chave: 'transportes', grupo: 'Transportes', pt: 'Transportes', en: 'Transport' },
+];
 const INV_CHEIO = 'inventario_cheio';
 
-function casasNoBau(itens) {
-  return (Array.isArray(itens) ? itens : []).filter((it) => it && !lugarDe(it)).length;
+/* O bloco do grupo do catálogo ('animais' | 'imoveis' | 'transportes'), ou null. */
+function blocoDoGrupo(grupo) {
+  const b = INV_BLOCOS.find((x) => x.grupo === grupo);
+  return b ? b.chave : null;
 }
 
-/* A mudança de `antes` para `depois` passa das 80? Só o que AUMENTA conta:
+/* `grupoDe(it)` devolve o grupo do catálogo do item. Com ele, o baú conta só
+   quem não é de bloco; sem ele (quem não tem o catálogo à mão), conta todos
+   os soltos, contra o total — o baú e os três blocos. */
+function casasNoBau(itens, grupoDe) {
+  const soltos = (Array.isArray(itens) ? itens : []).filter((it) => it && !lugarDe(it));
+  return grupoDe ? soltos.filter((it) => !blocoDoGrupo(grupoDe(it))).length : soltos.length;
+}
+function casasNoBloco(itens, chave, grupoDe) {
+  if (!grupoDe) return 0;
+  return (Array.isArray(itens) ? itens : []).filter((it) => it && !lugarDe(it) && blocoDoGrupo(grupoDe(it)) === chave).length;
+}
+
+/* A mudança de `antes` para `depois` passa do teto? Só o que AUMENTA conta:
    um inventário já acima (dado antigo) ainda grava o que não piora. */
-function bauEstourou(antes, depois) {
-  const n = casasNoBau(depois);
-  return n > INV_CASAS_MAX && n > casasNoBau(antes);
+function bauEstourou(antes, depois, grupoDe) {
+  if (!grupoDe) {
+    const total = INV_CASAS_MAX + INV_BLOCOS.length * INV_CASAS_BLOCO;
+    const n = casasNoBau(depois);
+    return n > total && n > casasNoBau(antes);
+  }
+  const n = casasNoBau(depois, grupoDe);
+  if (n > INV_CASAS_MAX && n > casasNoBau(antes, grupoDe)) return true;
+  return INV_BLOCOS.some(({ chave }) => {
+    const m = casasNoBloco(depois, chave, grupoDe);
+    return m > INV_CASAS_BLOCO && m > casasNoBloco(antes, chave, grupoDe);
+  });
 }
 
 /* O erro do banco (ou o da tela), em texto de gente. */
@@ -124,5 +160,6 @@ function ehSemRecipiente(erro) {
 Object.assign(window, {
   SEM_RECIPIENTE, textoSemRecipiente, ehSemRecipiente,
   posicionarCasas, moverParaCasa,
-  INV_CASAS_MAX, INV_CHEIO, casasNoBau, bauEstourou, textoInventarioCheio, ehInventarioCheio,
+  INV_CASAS_MAX, INV_CASAS_BLOCO, INV_BLOCOS, blocoDoGrupo, casasNoBloco,
+  INV_CHEIO, casasNoBau, bauEstourou, textoInventarioCheio, ehInventarioCheio,
 });
