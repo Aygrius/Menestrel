@@ -24043,6 +24043,16 @@ html, body,
   #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* O SELETOR DE AVENTURA SEM FUNDO NO CELULAR (06/12/2026, usuário: "No modo
+   celular, o seletor de aventura está com um fundo claro ao passar o
+   mouse."): a regra de 01/12 ("sem cor de fundo ao passar o mouse") valia só
+   acima de 768px; no celular a lâmina (.mc-ident[data-lamina]:hover) e o
+   :hover genérico seguiam pintando o chão. Agora vale em toda largura: só o
+   nome clareia. */
+#root .menestrel-ui .mc-sidebar .mc-ident:hover,
+#root .menestrel-ui .mc-sidebar .mc-ident[data-lamina]:hover { background: transparent; }
+#root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
+
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
    Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
@@ -24210,12 +24220,50 @@ html, body,
    22px acima dos botões e 6px abaixo. */
 #root .menestrel-ui .fp3-heroi-acoes.mc-acoes-ficha { top: 0; }
 
-/* O SELETOR DE AVENTURA SEM FUNDO NO CELULAR (06/12/2026, usuário: "No modo
-   celular, o seletor de aventura está com um fundo claro ao passar o
-   mouse."): a regra de 01/12 ("sem cor de fundo ao passar o mouse") valia só
-   acima de 768px; no celular a lâmina (.mc-ident[data-lamina]:hover) e o
-   :hover genérico seguiam pintando o chão. Agora vale em toda largura: só o
-   nome clareia. */
-#root .menestrel-ui .mc-sidebar .mc-ident:hover,
-#root .menestrel-ui .mc-sidebar .mc-ident[data-lamina]:hover { background: transparent; }
-#root .menestrel-ui .mc-sidebar .mc-ident:is(:hover, [aria-expanded="true"]) .mc-ident-nome { color: var(--tinta); }
+
+/* ══ A BATALHA NO CELULAR: AS AÇÕES NO PÉ, OS CONTROLES NO TOPO (06/12/2026) ══
+   Usuário: 'No modo celular, os botões "magia, técnica, encerrar a vez, etc"
+   ficam no rodapé e os botões que estão no rodapé hoje ficam no topo. Quero
+   evitar uso de barra de rolagem.' Substitui a faixa de baixo de 03/12/2026
+   (o trilho da luta no pé): o trilho sobe para o topo, com o mesmo desenho,
+   e a fileira do turno (e a de consulta, fora da vez) desce da gaveta para o
+   pé, no desenho da barra do app — ícone em cima, nome embaixo, repartindo a
+   largura sem rolar. O campo fica entre as duas faixas. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho {
+    top: 0 !important; bottom: auto !important;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) 6px 4px !important;
+    border-top: 0 !important; border-bottom: 1px solid var(--regua-forte) !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,.45) !important;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mng-page-body,
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-conduzir {
+    inset: calc(64px + env(safe-area-inset-top, 0px)) 0 env(safe-area-inset-bottom, 0px) 0 !important;
+  }
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa):has(:is(.batalha-turno, .batalha-consulta)) .batalha-mng-page-body,
+  #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa):has(:is(.batalha-turno, .batalha-consulta)) > .batalha-conduzir {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* A fileira do turno, presa no pé. */
+  #root .menestrel-ui .batalha-mesa :is(.batalha-turno, .batalha-consulta) {
+    position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 70; margin: 0 !important;
+    min-height: 64px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important; flex-wrap: nowrap !important; align-items: stretch; gap: 2px !important;
+    background: var(--pg-fundo, #15110c); border-top: 1px solid var(--regua-forte);
+    box-shadow: 0 -8px 20px rgba(0,0,0,.45);
+  }
+  #root .menestrel-ui .batalha-mesa :is(.batalha-turno, .batalha-consulta) > .batalha-acao-nomeada {
+    flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; height: auto !important; min-height: 54px;
+    padding: 4px 0 !important; border-radius: 8px !important; overflow: visible !important;
+    display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px !important;
+  }
+  #root .menestrel-ui .batalha-mesa :is(.batalha-turno, .batalha-consulta) > .batalha-acao-nomeada > .ti { font-size: 20px; margin: 0 !important; }
+  #root .menestrel-ui .batalha-mesa :is(.batalha-turno, .batalha-consulta) > .batalha-acao-nomeada > .batalha-acao-rotulo {
+    display: block; font: 700 10.5px/1.1 var(--font-body); letter-spacing: 0; text-align: center; white-space: normal;
+    overflow-wrap: normal; word-break: keep-all; hyphens: none; max-width: none; overflow: visible; text-overflow: clip;
+  }
+  /* Sem contorno, como na barra do app; só Encerrar a vez, a principal, em ouro. */
+  #root .menestrel-ui .batalha-mesa :is(.batalha-turno, .batalha-consulta) > .batalha-acao-nomeada.btn-ghost {
+    border-color: transparent !important; background: transparent !important; box-shadow: none !important;
+  }
+}
