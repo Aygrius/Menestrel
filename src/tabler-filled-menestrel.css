@@ -234,5 +234,6 @@
 .ti.ti-wind::before{font-family:"menestrel-filled"!important;content:"\e0d9"}
 .ti.ti-wind-off::before{font-family:"menestrel-filled"!important;content:"\e0da"}
 .ti.ti-wood::before{font-family:"menestrel-filled"!important;content:"\e0db"}
-.ti.ti-yoga::before{font-family:"menestrel-filled"!important;content:"\e0dc"}
-.ti.ti-zzz::before{font-family:"menestrel-filled"!important;content:"\e0dd"}
+.ti.ti-world-map::before{font-family:"menestrel-filled"!important;content:"\e0dc"}
+.ti.ti-yoga::before{font-family:"menestrel-filled"!important;content:"\e0dd"}
+.ti.ti-zzz::before{font-family:"menestrel-filled"!important;content:"\e0de"}
