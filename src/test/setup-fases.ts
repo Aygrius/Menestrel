@@ -63,3 +63,7 @@ import '../01-core/quadro-linhas.jsx';
 /* A tabela do Compêndio (05/12/2026) — as cinco listas a leem pelo window,
    como no app (main.tsx). Só define. */
 import '../01-core/quadro-tabela.jsx';
+
+/* O índice da Ambientação (05/12/2026) — as páginas do Diário o leem pelo
+   window, como no app (main.tsx). Só define. */
+import '../01-core/quadro-indice.jsx';

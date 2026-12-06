@@ -23928,3 +23928,114 @@ html, body,
   #root .menestrel-ui .mn-tabela tbody tr[aria-selected="true"] { background: var(--vivo-fundo); }
   #root .menestrel-ui .mn-tabela tbody tr[aria-selected="true"] td { background: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O QUADRO DE ÍNDICE E A FICHA SEM CAIXA (05/12/2026)
+   Usuário, sobre a proposta "Quadros que respondem à pergunta": "Troque pelo
+   artifact." Esta é a segunda etapa (a primeira foi a tabela do Compêndio,
+   acima): as seções "Ambientação: um índice que usa o cartão" e "Ficha e
+   celular".
+   SUPERA, NA AMBIENTAÇÃO E NAS PÁGINAS DA FICHA, as 6 colunas de 03/12/2026
+   (.mn-grupos, uma coluna por grupo, sem rolagem, com páginas; a grade fixa
+   de .pc-tabela/.fp-info-tabela): o usuário viu que a proposta desfazia
+   aqueles pedidos e a escolheu. O quadro de linhas (.mn-linhas) segue como
+   está na Nova batalha e nas janelas.
+
+   O ÍNDICE (QuadroIndice, 01-core/quadro-indice.jsx):
+     · o título do grupo uma vez, com a contagem à direita e a régua forte
+       embaixo; os grupos em sequência, a página rola;
+     · os nomes em colunas que se ajustam ao cartão, sem caixa em volta: só a
+       régua fina sob cada linha. A proposta escreve auto-fill de 190px e
+       "cinco em 1440 px" — no cartão dela, de 1180px. O cartão do app tem
+       1392px em 1440, onde 190px dariam seis colunas apertadas para nome e
+       dado; com 220px são as cinco da proposta (três em 1024, duas no celular);
+     · nome inteiro, em até duas linhas; à direita um dado miúdo, ou "oculto
+       da mesa" em quem está oculto;
+     · linha de 44px; cursor e teclado acendem; a escolhida em ouro.
+   ══════════════════════════════════════════════════════════════════════════ */
+#root .menestrel-ui .mn-indice { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+#root .menestrel-ui .mn-indice-grupo { min-width: 0; }
+#root .menestrel-ui .mn-indice-tit {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin: 0; padding: 2px 6px 9px; border-bottom: 1px solid var(--regua-forte);
+  font-family: var(--font-title); font-weight: 400; font-size: 18px; line-height: 1.2; letter-spacing: .06em;
+  text-transform: none; color: var(--tinta-2); text-wrap: balance;
+}
+#root .menestrel-ui .mn-indice-n {
+  flex: none; font: 700 var(--fs-xs)/1 var(--font-body); letter-spacing: 0; color: var(--tinta-3);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#root .menestrel-ui .mn-indice-lista {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 28px;
+}
+#root .menestrel-ui .mn-indice-casa { min-width: 0; border-bottom: 1px solid var(--regua); }
+#root .menestrel-ui .mn-indice-linha {
+  box-sizing: border-box; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  width: 100%; min-height: 44px; margin: 0; padding: 11px 6px; border: 0; border-radius: 0; background: none;
+  text-align: left; cursor: pointer;
+  font: 600 var(--fs-md)/1.3 var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta);
+  transition: background-color .15s ease;
+}
+/* O nome fica com a sobra e nunca parte uma palavra ao meio; o dado ocupa o
+   que diz, até pouco mais da metade da linha, e quebra antes de espremer o nome. */
+#root .menestrel-ui .mn-indice-nome { flex: 1 1 auto; min-width: min-content; text-wrap: pretty; }
+#root .menestrel-ui .mn-indice-dado {
+  flex: 0 0 auto; max-width: 50%; text-align: right; font-weight: 600; font-size: var(--fs-xs); line-height: 1.3; color: var(--tinta-3);
+  text-wrap: balance;
+}
+#root .menestrel-ui .mn-indice-dado.is-oculto { flex: none; max-width: none; white-space: nowrap; }
+/* A marca do diário do Jogador (pena, marcador, amigos), entre o nome e o dado. */
+#root .menestrel-ui .mn-indice-linha .mn-indice-marca {
+  position: static; flex: none; align-self: center; margin: 0; font-size: 16px; line-height: 1; color: var(--tinta-3);
+}
+#root .menestrel-ui .mn-indice-linha:hover { background: var(--chao-celula); }
+#root .menestrel-ui .mn-indice-linha:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+#root .menestrel-ui .mn-indice-linha.is-sel { background: var(--vivo-fundo); }
+#root .menestrel-ui .mn-indice-linha.is-sel .mn-indice-nome { color: var(--vivo); }
+/* O que o personagem não conhece (Entidades, Grupos): apagado, não abre. */
+#root .menestrel-ui .mn-indice-linha.is-apagada { cursor: default; }
+#root .menestrel-ui .mn-indice-linha.is-apagada:hover { background: none; }
+#root .menestrel-ui .mn-indice-linha.is-apagada .mn-indice-nome { color: var(--tinta-3); font-weight: 400; font-style: italic; }
+#root .menestrel-ui .mn-indice > .best-pag { margin: 0 0 8px; }
+/* No celular, duas colunas; o dado desce para baixo do nome, para o nome não
+   se espremer ao lado de "oculto da mesa". */
+@media (max-width: 480px) {
+  #root .menestrel-ui .mn-indice { gap: 22px; }
+  #root .menestrel-ui .mn-indice-lista { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 16px; }
+  #root .menestrel-ui .mn-indice-linha { flex-wrap: wrap; row-gap: 1px; padding: 10px 4px; }
+  #root .menestrel-ui .mn-indice-nome { flex-basis: 100%; }
+  #root .menestrel-ui .mn-indice-dado { max-width: none; text-align: left; text-wrap: wrap; }
+  #root .menestrel-ui .mn-indice-linha .mn-indice-marca { order: 3; margin-left: auto; }
+}
+
+/* ── A FICHA SEM CAIXA ──────────────────────────────────────────────────────
+   "As páginas da ficha (Identificação, Habilidades, Técnicas, Magias) já são
+   pares de rótulo e valor e funcionam. Mudam duas coisas: perdem a caixa de
+   raio 8 em volta de cada bloco, ficando só as réguas, e as colunas passam a
+   dividir a largura do cartão em vez de deixar 40% dele vazio."
+     1. o bloco perde a borda, o canto e o chão de célula: fica o título de
+        cartão entre os filetes (régua forte) e a régua fina sob cada linha;
+     2. a grade deixa de ter 6 (ou 5) colunas fixas: os blocos que existem
+        dividem a largura (auto-fit); no celular, uma coluna.
+   O conteúdo, os rótulos, a ordem e o que cada linha abre não mudam. As duas
+   colunas por tipo de Magias e Técnicas (03/12/2026) e o último item de
+   ponta a ponta (03/12/2026) seguem valendo. */
+#root .menestrel-ui .pc-tabela,
+#root .menestrel-ui .fp-info-tabela { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px 28px; }
+#root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+#root .menestrel-ui .pc-tabela-grupo--2 { grid-column: auto; }
+#root .menestrel-ui .pc-tabela .mn-linhas,
+#root .menestrel-ui .fp-info-tabela .mn-linhas {
+  border: 0; border-radius: 0; background: none; overflow: visible;
+}
+#root .menestrel-ui .pc-tabela .mn-linhas.is-colunas-2 { column-gap: 28px; }
+#root .menestrel-ui .pc-tabela .mn-linha-casa,
+#root .menestrel-ui .fp-info-tabela .mn-linha-casa { box-shadow: none; border-bottom: 1px solid var(--regua); }
+#root .menestrel-ui .pc-tabela .mn-linhas .mn-linha,
+#root .menestrel-ui .fp-info-tabela .mn-linhas .mn-linha { padding-left: 6px; padding-right: 6px; }
+@media (max-width: 480px) {
+  #root .menestrel-ui .pc-tabela,
+  #root .menestrel-ui .fp-info-tabela,
+  #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: minmax(0, 1fr); }
+}

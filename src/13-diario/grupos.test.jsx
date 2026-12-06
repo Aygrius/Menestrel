@@ -53,7 +53,7 @@ describe('a página', () => {
     const { container, getByText } = render(
       <div className="menestrel-ui"><window.GruposView lang="pt" grupos={GRUPOS} /></div>,
     );
-    expect(container.querySelectorAll('.mn-linha')).toHaveLength(2);
+    expect(container.querySelectorAll('.mn-indice-linha')).toHaveLength(2);
     fireEvent.click(getByText('Colégio Alquímico'));
     const titulos = [...document.querySelectorAll('.best-secao-titulo')].map((h) => h.textContent);
     // Os sete tópicos de 15/11/2026, nesta ordem.
@@ -63,7 +63,7 @@ describe('a página', () => {
   it('a busca filtra pelo nome', () => {
     const { container } = render(<div className="menestrel-ui"><window.GruposView lang="pt" grupos={GRUPOS} /></div>);
     fireEvent.change(container.querySelector('input'), { target: { value: 'necro' } });
-    const nomes = [...container.querySelectorAll('.mn-linha-nome')].map((n) => n.textContent);
+    const nomes = [...container.querySelectorAll('.mn-indice-nome')].map((n) => n.textContent);
     expect(nomes).toEqual(['Colégio Necromântico']);
   });
 });
@@ -73,7 +73,7 @@ describe('a página', () => {
 describe('conhece', () => {
   it('o desconhecido não abre e não mostra o tipo', () => {
     render(<div className="menestrel-ui"><window.GruposView lang="pt" grupos={GRUPOS} conhece={() => false} /></div>);
-    const cartao = document.querySelector('.mn-linha');
+    const cartao = document.querySelector('.mn-indice-linha');
     expect(cartao.classList.contains('is-apagada')).toBe(true);
     expect(cartao.getAttribute('aria-disabled')).toBe('true');
     expect(cartao.textContent).toMatch(/Seu personagem não conhece/);

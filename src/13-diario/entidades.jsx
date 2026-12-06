@@ -143,8 +143,8 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
-  // Uma coluna por classe (03/12/2026): Deus, Titã, Príncipe…
-  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, (e) => classeDe(e, lang));   // a folha é da grade
+  // O grupo é a classe (03/12/2026): Deus, Titã, Príncipe… Desde 05/12 é o título do índice.
+  const pagina = lista;   // por nome; o QuadroIndice separa os grupos e a página rola
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _ent('BestPagination');
 
   return (
@@ -168,16 +168,20 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
         </div>
       ) : (
         <>
-        {/* A TABELA NO LUGAR DOS CARTÕES (03/12/2026): a linha do QuadroDeLinhas
-            (01-core), como no Compêndio e na Ambientação. SÓ O QUE O PERSONAGEM
-            CONHECE (17/11/2026): o desconhecido fica apagado e não abre. */}
+        {/* O ÍNDICE (05/12/2026, "Troque pelo artifact."): o QuadroIndice
+            (01-core) no lugar das 6 colunas de 03/12 — a classe uma vez, com a
+            contagem, e ao lado do nome o domínio da entidade ("Guerra"). A
+            classe não se repete na linha: já é o título do grupo. SÓ O QUE O
+            PERSONAGEM CONHECE (17/11/2026): o desconhecido fica apagado, não
+            abre e não mostra o domínio. */}
         {React.createElement(
-          (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
+          (typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice),
           {
-            grupoDe: (l) => l.grupo, grupoPorColuna: true, pagina: page, setPagina: setPage, lang,
+            className: 'diario-indice', grupoDe: (l) => l.grupo, titulo: en ? 'Entities' : 'Entidades', sel: aberta, lang,
             linhas: pagina.map((e) => {
               const sabe = !conhece || conhece(e);
               return { chave: e.slug, nome: e.nome, apagada: !sabe, grupo: classeDe(e, lang),
+                dado: sabe && e.titulo ? e.titulo : null,
                 titulo: sabe ? null : (lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece') };
             }),
             onAbrir: (slug) => {

@@ -1363,6 +1363,60 @@ function linhasDoCartaoLore(e, lang) {
   if (e.tipo === 'criatura') return [so(e.tipo_criatura || e.raca), e.estagio != null ? (en ? `Stage ${e.estagio}` : `Estágio ${e.estagio}`) : null];
   return [[], null];
 }
+/* ---------- O ÍNDICE DA AMBIENTAÇÃO (05/12/2026) ------------------------------
+   "Troque pelo artifact." (usuário) — a proposta "Quadros que respondem à
+   pergunta", seção "Ambientação: um índice que usa o cartão". As listas do
+   Mestre (GerenciarLoreView) e do Jogador (DiarioView) saem da grade de 6
+   colunas de 03/12 e passam ao QuadroIndice (01-core/quadro-indice.jsx): o
+   título do grupo uma vez, com a contagem, e à direita de cada nome UM dado
+   que ajuda a escolher — só o que a página já tem em memória:
+
+     reino    quantas cidades ele tem, entre as que esta página enxerga
+     cidade   "capital", quando é a do reino (o reino já é o título do grupo)
+     pessoa   onde ela está (a Localização), quando gravada
+     criatura o estágio
+     local    nada: o reino é o título do grupo, e não há outro campo curto
+
+   Sem dado, nada — o índice não escreve travessão. */
+const TITULO_INDICE_LORE = {
+  pt: { reino: 'Reinos', lugar: 'Reinos', cidade: 'Cidades', local: 'Locais', npc: 'Pessoas', criatura: 'Criaturas', memoria: 'Memórias' },
+  en: { reino: 'Kingdoms', lugar: 'Kingdoms', cidade: 'Cities', local: 'Places', npc: 'People', criatura: 'Creatures', memoria: 'Memories' },
+};
+function tituloIndiceLore(tipo, lang) {
+  return TITULO_INDICE_LORE[lang === 'en' ? 'en' : 'pt'][tipo] || diarioTipoLabel(tipo, lang);
+}
+/* Cidades por reino, pelo NOME do reino: o campo guarda o slug, e a cópia da
+   mesa e a entrada do mundo têm slugs diferentes para o mesmo reino. */
+function cidadesPorReinoLore(cidades, nomePorSlug = {}) {
+  const conta = new Map();
+  (cidades || []).forEach((c) => {
+    const v = attrLore(c, 'reino');
+    if (v === '—') return;
+    const nome = String(nomePorSlug[v] || v).toLowerCase();
+    conta.set(nome, (conta.get(nome) || 0) + 1);
+  });
+  return conta;
+}
+function dadoDaEntradaLore(e, lang, { cidadesPorReino = null, nomePorSlug = {} } = {}) {
+  const en = lang === 'en';
+  if (!e) return null;
+  if (e.tipo === 'reino') {
+    const n = cidadesPorReino ? (cidadesPorReino.get(String(e.nome || '').toLowerCase()) || 0) : 0;
+    if (!n) return null;
+    return en ? `${n} ${n === 1 ? 'city' : 'cities'}` : `${n} ${n === 1 ? 'cidade' : 'cidades'}`;
+  }
+  if (e.tipo === 'cidade') return attrLore(e, 'capital') === 'true' ? 'capital' : null;
+  if (e.tipo === 'npc') {
+    const v = attrLore(e, 'cidade');
+    if (v === '—') return null;
+    const nome = String(nomePorSlug[v] || v);
+    return nome.charAt(0).toUpperCase() + nome.slice(1);
+  }
+  if (e.tipo === 'criatura') return e.estagio != null && e.estagio !== '' ? (en ? `stage ${e.estagio}` : `estágio ${e.estagio}`) : null;
+  return null;
+}
+/* SEM USO DESDE 05/12/2026: as listas passaram ao QuadroIndice (ver "O ÍNDICE
+   DA AMBIENTAÇÃO", acima). Fica até a limpeza ser decidida. */
 /* A LINHA NO LUGAR DO CARTÃO (03/12/2026, usuário: "Quero esse mesmo padrão
    [a tabela da Nova batalha] substituindo os cards de compêndio, ambientação
    [...] Teremos 6 colunas na página"). Uma casa do QuadroDeLinhas (01-core,
@@ -2210,32 +2264,51 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
   const POR_PAGINA_CARTOES = 48;
   const totalCartoes = Math.max(1, Math.ceil(linhas.length / POR_PAGINA_CARTOES));
   const paginaCartoes = Math.min(page, totalCartoes);
-  /* Uma coluna por grupo (03/12/2026): a criatura pelo tipo, a memória pelo
-     vínculo, o lore pelo reino (grupoDaEntradaLore). */
+  /* O grupo de cada entrada (03/12/2026; desde 05/12 é o título do índice):
+     a criatura pelo tipo, a memória pelo vínculo, o lore pelo reino
+     (grupoDaEntradaLore). */
   const grupoDoCartao = tipoAba === 'criatura' ? (c) => c.tipo || null
     : tipoAba === 'memoria' ? (m) => (m.vinculo_tipo ? rotuloTipoMemoria(m.vinculo_tipo, lang) : (en ? 'Unlinked' : 'Sem vínculo'))
     : (e) => grupoDaEntradaLore(e, lang, tipoAba === 'lugar');
-  const cartoes = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(linhas, grupoDoCartao);   // a folha é da grade (GradeQueCabe), quantos couberem
+  /* A ordem é a do nome (useSort sem coluna escolhida devolve a lista como
+     veio, já por nome); o QuadroIndice separa os grupos. */
+  const cartoes = linhas;
+  const grupoPorChave = new Map(cartoes.map((x) => [
+    (tipoAba === 'criatura' || tipoAba === 'memoria' ? String(x.id) : `${x.tipo}:${String(x.slug || x.id)}`), grupoDoCartao(x)]));
   const naColecao = (e) => importados.has(`${e.tipo}:${String(e.slug || e.id)}`);
   const abrirCriatura = async (c) => {
     const { data } = await supabaseClient.from('criaturas').select('*').eq('id', c.id).maybeSingle();
     setViewingLore(data ? { ...data, tipo: 'criatura', ref_id: data.id } : { ...c, tipo: 'criatura', ref_id: c.id });
   };
-  const cartaoDe = tipoAba === 'criatura'
-    ? (c) => (
-      <CartaoDiario key={c.id} nome={c.nome}
-        rotulo={en ? 'St.' : 'Est.'} numero={c.estagio}
-        onAbrir={() => abrirCriatura(c)} />
-    )
+  /* O ÍNDICE (05/12/2026, "Troque pelo artifact."): cada entrada é uma linha
+     do QuadroIndice — o nome, a marca do diário (pena, marcador, amigos: de
+     quem é a entrada, com o texto no tooltip) e o dado ao lado. O Jogador só
+     recebe o que pode ver (`linhas` já vem filtrada pelo banco): aqui não há
+     "oculto". */
+  const marcaDoDiario = (canto) => (canto ? (
+    <span className="pj-card-status diario-vis-ic mn-indice-marca" role="img" aria-label={canto.rotulo}
+      onMouseEnter={(ev) => abrirTip(ev, { desc: canto.rotulo })}
+      onMouseLeave={fecharTip}>
+      <i className={'ti ' + canto.icone} aria-hidden="true" />
+    </span>
+  ) : null);
+  const ctxDadoJogador = {
+    nomePorSlug: Object.fromEntries([...(lore || []), ...Object.values(disponibilizados).flat()]
+      .map((x) => [x && (x.slug || x.id), x && x.nome]).filter(([id]) => id != null)),
+    cidadesPorReino: null,
+  };
+  ctxDadoJogador.cidadesPorReino = cidadesPorReinoLore(
+    [...new Map([...(lore || []), ...(disponibilizados.cidade || [])].filter((x) => x && x.tipo === 'cidade')
+      .map((x) => [String(x.slug || x.id), x])).values()],
+    ctxDadoJogador.nomePorSlug);
+  const chaveDoCartao = (x) => (tipoAba === 'criatura' || tipoAba === 'memoria' ? String(x.id) : `${x.tipo}:${String(x.slug || x.id)}`);
+  const linhaDoIndice = tipoAba === 'criatura'
+    ? (c) => ({ chave: chaveDoCartao(c), nome: c.nome, dado: dadoDaEntradaLore({ ...c, tipo: 'criatura' }, lang) })
     : tipoAba === 'memoria'
-    ? (m) => (
-      <CartaoDiario key={m.id} nome={m.titulo || (en ? '(untitled)' : '(sem título)')}
-        abrirTip={abrirTip} fecharTip={fecharTip}
-        canto={memoriaDeAmigo(m)
+    ? (m) => ({ chave: chaveDoCartao(m), nome: m.titulo || (en ? '(untitled)' : '(sem título)'),
+        canto: marcaDoDiario(memoriaDeAmigo(m)
           ? { icone: 'ti-heart-handshake', rotulo: en ? 'Shared by a friend' : 'Compartilhada por um amigo' }
-          : (m.compartilhado ? { icone: 'ti-users', rotulo: en ? 'Shared with friends' : 'Compartilhada com amigos' } : null)}
-        onAbrir={() => setMemoriaAberta(m)} />
-    )
+          : (m.compartilhado ? { icone: 'ti-users', rotulo: en ? 'Shared with friends' : 'Compartilhada com amigos' } : null)) })
     : (e) => {
       const meu = souDono && e.origem === 'pessoal';
       const canto = meu
@@ -2243,12 +2316,22 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
           ? { icone: 'ti-users', rotulo: en ? 'Written by you · shared with friends' : 'Escrito por você · compartilhado com amigos' }
           : { icone: 'ti-feather', rotulo: en ? 'Written by you' : 'Escrito por você' })
         : (souDono && naColecao(e) ? { icone: 'ti-bookmark', rotulo: en ? 'In your journal' : 'No seu diário' } : null);
-      return (
-        <CartaoDiario key={`${e.tipo}:${String(e.slug || e.id)}`}
-          nome={e.nome} rotulo={e.tipo === 'criatura' ? (en ? 'St.' : 'Est.') : null} numero={e.tipo === 'criatura' ? e.estagio : null} canto={canto} abrirTip={abrirTip} fecharTip={fecharTip}
-          onAbrir={() => { setLixeiraArmada(false); setViewingLore(e); }} />
-      );
+      return { chave: chaveDoCartao(e), nome: e.nome, canto: marcaDoDiario(canto), dado: dadoDaEntradaLore(e, lang, ctxDadoJogador) };
     };
+  const abrirDoIndice = (chave) => {
+    const x = cartoes.find((c) => chaveDoCartao(c) === chave);
+    if (!x) return;
+    if (tipoAba === 'criatura') abrirCriatura(x);
+    else if (tipoAba === 'memoria') setMemoriaAberta(x);
+    else { setLixeiraArmada(false); setViewingLore(x); }
+  };
+  const abertaNoIndice = tipoAba === 'memoria'
+    ? (memoriaAberta && memoriaAberta.id != null ? String(memoriaAberta.id) : null)
+    : (viewingLore ? (tipoAba === 'criatura' ? String(viewingLore.id) : chaveDoCartao(viewingLore)) : null);
+  const indice = () => React.createElement((typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice), {
+    className: 'diario-indice', linhas: cartoes.map(linhaDoIndice), grupoDe: (l) => grupoPorChave.get(l.chave),
+    titulo: tituloIndiceLore(tipoAba, lang), ultimo: en ? 'No kingdom' : 'Sem reino',
+    onAbrir: abrirDoIndice, sel: abertaNoIndice, lang });
 
   /* As ações da janela da entrada — o que eram os botões da linha. */
   const acoesDaEntrada = (e) => {
@@ -2279,7 +2362,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     <div className="best-empty diario-empty-lg">{textoVazio}</div>
   ) : (
     <>
-      {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
+      {indice()}
     </>
   );
   const janelas = (
@@ -2355,7 +2438,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
         <div className="best-empty diario-empty-lg">{textoVazio}</div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', itens: cartoes, grupoDe: grupoDoCartao, render: cartaoDe, pagina: page, setPagina: setPage, lang })}
+          {indice()}
         </>
       )}
       {viewingLore && (
@@ -3394,9 +3477,9 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   const porPagina = PAGE_SIZE_FALLBACK;
   const totalPages = Math.max(1, Math.ceil(lista.length / porPagina));
   const safePage = Math.min(page, totalPages);
-  // Uma coluna por grupo (03/12/2026): grupoDaEntradaLore.
+  // O grupo da entrada (03/12/2026; desde 05/12 é o título do índice): grupoDaEntradaLore.
   const grupoDaLinha = (e) => (tipoAba === 'criatura' ? (e.tipo_criatura || null) : grupoDaEntradaLore(e, lang));
-  const pagina = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo)(lista, grupoDaLinha);   // a folha é da grade (GradeQueCabe), quantos couberem
+  const pagina = lista;   // por nome; o QuadroIndice separa os grupos e a página rola
 
   /* As colunas da tabela viraram as linhas do cartão em 23/10/2026 — ver
      linhasDoCartao. COLUNAS_LORE continua sendo a fonte dos valores. */
@@ -3409,7 +3492,26 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
      resumo; Cidades e Locais = reino (· capital) / população. */
   const linhasDoCartao = (e) => linhasDoCartaoLore(e, lang);
 
-  const linhaDe = (e) => {
+  /* O ÍNDICE (05/12/2026, "Troque pelo artifact."): a linha é do QuadroIndice
+     (01-core) — o nome e, à direita, um dado que ajuda a escolher
+     (dadoDaEntradaLore). QUEM PODE VER só aparece em quem está oculto, por
+     extenso e no lugar do dado: "oculto da mesa" (ninguém vê) ou "visível a
+     1 de 4" (só alguns). Quem todos veem não leva sinal. O olho da linha
+     nunca foi botão — era só leitura, com o texto no tooltip; quem muda a
+     visibilidade segue sendo o olho no alto da janela da entrada
+     (PermissaoEntradaModal). Sem mesa não há visibilidade nenhuma. */
+  const ctxDado = { nomePorSlug, cidadesPorReino: cidadesPorReinoLore(cidadesDaHistoria, nomePorSlug) };
+  const ocultoDa = (e) => {
+    if (semMesa || e._visModo === 'todos') return null;
+    if (e._visModo === 'ninguem') return true;
+    const [veem, de] = String(e._visibilidade || '').split('/');
+    return en ? `visible to ${veem} of ${de}` : `visível a ${veem} de ${de}`;
+  };
+  const linhaDoIndice = (e) => ({ chave: chaveDa(e), nome: e.nome, dado: dadoDaEntradaLore(e, lang, ctxDado), oculto: ocultoDa(e) });
+  const grupoPorChave = new Map(pagina.map((e) => [chaveDa(e), grupoDaLinha(e)]));
+  const entradaAberta = expandida ? pagina.find((e) => chaveDa(e) === expandida) || null : null;
+
+  const janelaDe = (e) => {
     const chave = chaveDa(e);
     const aberta = expandida === chave;
     /* EDITAR vale para os dois, global incluído (17/09/2026). A pergunta do
@@ -3432,24 +3534,8 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
     // Sem aventura, só o ADMIN edita — e edita o mundo (26/09/2026).
     const editavel = tipoAba !== 'criatura' && (!semMesa || ehAdmin);
     const excluivel = editavel && !e._global;
-    const abrir = () => setExpandida(aberta ? null : chave);
     return (
       <React.Fragment key={chave}>
-        {/* A LINHA (03/12/2026): a casa do QuadroDeLinhas no lugar do cartão
-            (ver CartaoDiario). Quem pode ver fica na ponta: olho = todos,
-            riscado = ninguém, com exclamação = alguns; o texto no tooltip. */}
-        <CartaoDiario nome={e.nome}
-          rotulo={tipoAba === 'criatura' ? (en ? 'St.' : 'Est.') : null}
-          numero={tipoAba === 'criatura' ? e.estagio : null}
-          onAbrir={abrir}
-          cantoEl={!semMesa ? (
-            <span className={'pj-card-status diario-vis-ic diario-vis-ic--' + e._visModo}
-              role="img" aria-label={e._visibilidade}
-              onMouseEnter={(ev) => abrirTip(ev, { desc: e._visibilidade })}
-              onMouseLeave={fecharTip}>
-              <i className={'ti ' + ({ todos: 'ti-eye', ninguem: 'ti-eye-off' }[e._visModo] || 'ti-eye-exclamation')} aria-hidden="true" />
-            </span>
-          ) : null} />
         {/* Janela, não linha expandida, desde 26/09/2026 ("ao clicar no item
             da tabela, vai abrir um modal ao invés de expandir"). É a MESMA
             ficha do modal do Jogador — DetalheMoldura cuida do portal. */}
@@ -3555,7 +3641,11 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
         </div>
       ) : (
         <>
-          {React.createElement((typeof GradeDeGrupos === 'function' ? GradeDeGrupos : window.GradeDeGrupos), { grupoPorColuna: true, className: 'diario-linhas', wrapRef, itens: pagina, grupoDe: grupoDaLinha, render: linhaDe, pagina: page, setPagina: setPage, lang })}
+          {React.createElement((typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice), {
+            className: 'diario-indice', linhas: pagina.map(linhaDoIndice), grupoDe: (l) => grupoPorChave.get(l.chave),
+            titulo: tituloIndiceLore(tipoAba, lang), ultimo: en ? 'No kingdom' : 'Sem reino',
+            onAbrir: (chave) => setExpandida(chave), sel: expandida, lang })}
+          {entradaAberta && janelaDe(entradaAberta)}
         </>
       )}
 

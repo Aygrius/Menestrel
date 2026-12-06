@@ -49,6 +49,7 @@ import './01-core/nomes-criatura.jsx'    // o nome próprio da criatura na batal
 import './01-core/select-pill.jsx'       // o dropdown único do sistema (25/09/2026)
 import './01-core/quadro-linhas.jsx'     // a tabela de linhas da Nova batalha, em toda página (03/12/2026)
 import './01-core/quadro-tabela.jsx'     // a tabela do Compêndio: grupos, colunas e ordenação (05/12/2026)
+import './01-core/quadro-indice.jsx'     // o índice da Ambientação: título com contagem, nome e um dado (05/12/2026)
 import './01-core/abas-formulario.jsx'   // as abas dos editores longos (17/11/2026)
 import './01-core/supabase.jsx'
 import './01-core/dado-quantico.jsx'     // os dados saem do gerador quântico da ANU (29/11/2026)

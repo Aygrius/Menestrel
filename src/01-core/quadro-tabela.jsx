@@ -8,7 +8,8 @@
    (QuadroPorGrupo/GradeQueCabe, 01-core/quadro-linhas.jsx): o usuário viu que
    a proposta desfazia aqueles pedidos (uma coluna por grupo, sem rolagem,
    páginas) e a escolheu. O quadro de linhas continua valendo onde nasceu e
-   onde ainda é usado: Nova batalha, Ambientação, as páginas da Ficha.
+   onde ainda é usado: Nova batalha e as páginas da Ficha (a Ambientação
+   passou ao índice, quadro-indice.jsx, na segunda etapa).
 
    O que muda:
      · GRUPO NO LUGAR DE PÁGINA — uma fileira de filtros com o nome do grupo e

@@ -150,6 +150,12 @@ function useGradeQueCabe(ref) {
   }, [ref]);
   return medida;
 }
+/* SEM TELA DESDE 05/12/2026 ("Troque pelo artifact."): o Compêndio passou à
+   tabela (quadro-tabela.jsx) e a Ambientação ao índice (quadro-indice.jsx).
+   GradeQueCabe, GradeDeGrupos, QuadroPorGrupo, paginasDaGrade e gruposDosItens
+   ficaram sem quem os chame; seguem aqui até a limpeza ser decidida. O
+   QuadroDeLinhas continua em uso (Nova batalha, páginas da Ficha, janelas do
+   Inventário), e o ordenarPorGrupo, nas listas do Compêndio. */
 /* A grade em si. `render(item)` desenha a casa (a Ambientação desenha a sua,
    CartaoDiario); sem ele, as linhas vão para o QuadroDeLinhas com `onAbrir`.
    `pagina`/`setPagina` vêm de quem lista (a busca volta à folha 1). */

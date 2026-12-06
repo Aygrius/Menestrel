@@ -116,11 +116,11 @@ const montar = (tipoFixo, extra = {}) => render(
 /* CARTÕES desde 23/10/2026 ("O menu Diário [...] vai transformar cada item em
    um card, igual em Personagens"): cada entrada é um .diario-cartao, e
    "células" são o nome e as duas linhas do cartão. */
-const pronta = () => waitFor(() => expect(document.querySelector('.mn-linhas')).toBeTruthy());
+const pronta = () => waitFor(() => expect(document.querySelector('.mn-indice')).toBeTruthy());
 /* Sem as setas de ordenação que o SortHead injeta, e sem a coluna de ações,
    que não tem rótulo — mesmo helper de diario-tabela-render.test.jsx. */
-const linhas = () => [...document.querySelectorAll('.mn-linha')];
-const celulas = (c) => [...c.querySelectorAll('.mn-linha-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
+const linhas = () => [...document.querySelectorAll('.mn-indice-linha')];
+const celulas = (c) => [...c.querySelectorAll('.mn-indice-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
 const linhaDe = (nome) => linhas().find((tr) => celulas(tr)[0] === nome);
 const acao = (tr, classe) => tr.querySelector(`.diario-td-acoes .${classe}`);
 /* Olho e lápis moram no CABEÇALHO DA FICHA desde 26/09/2026 ("o ícone de lápis
@@ -135,7 +135,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
   it('tem a moldura, o cabeçalho e a busca do catálogo', async () => {
     stubBanco(); montar('npc');
     await pronta();
-    expect(document.querySelector('.mn-linhas')).toBeTruthy();
+    expect(document.querySelector('.mn-indice')).toBeTruthy();
     expect(document.querySelector('table'), 'a tabela saiu').toBeNull();
     // A busca e o + na barra acima dos cartões (23/10/2026).
     expect(document.querySelector('.diario-pagina-barra .best-search')).toBeTruthy();
@@ -148,7 +148,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     await pronta();
     expect(document.querySelector('.diario-vinculo-list')).toBeNull();
     // Nenhum checkbox na tabela: disponibilizar virou assunto do olho.
-    expect(document.querySelectorAll('.mn-linha input[type="checkbox"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.mn-indice-linha input[type="checkbox"]')).toHaveLength(0);
   });
 
   /* 26/09/2026: "na tabela de conhecidos, remova a coluna fonte e
@@ -200,42 +200,43 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
 
 });
 
-/* Em Conhecidos a coluna é só ÍCONE desde 26/09/2026: olho = todos, olho
-   riscado = ninguém, olho com exclamação = alguns. O texto de antes continua
-   no aria-label (e no tooltip). */
+/* Em Conhecidos a coluna era só ÍCONE desde 26/09/2026 (olho = todos, olho
+   riscado = ninguém, olho com exclamação = alguns, o texto no tooltip).
+   DESDE 05/12/2026 ("Troque pelo artifact."): a visibilidade só aparece em
+   quem está oculto, POR EXTENSO e no lugar do dado; quem todos veem não leva
+   sinal. O que estes testes guardam segue igual — a linha lê o estado real
+   das DUAS colunas do banco (npc_ids e lore_acesso_pj). */
 describe('a coluna Visibilidade lê o estado real das duas colunas do banco', () => {
-  const vis = (nome) => linhaDe(nome).querySelector('.diario-vis-ic');
+  const vis = (nome) => linhaDe(nome).querySelector('.mn-indice-dado.is-oculto');
 
-  it('liberada só pra um PJ: olho com exclamação, e a proporção no rótulo', async () => {
+  it('liberada só pra um PJ: a proporção por extenso, sem ícone', async () => {
     stubBanco(); montar('npc');
     await pronta();
     // npc_ids tem Arissia E lore_acesso_pj lista só a Thalia → 1 de 2.
-    expect(vis('Arissia').querySelector('i').className).toBe('ti ti-eye-exclamation');
-    expect(vis('Arissia').getAttribute('aria-label')).toBe('1/2');
-    expect(vis('Arissia').textContent.trim(), 'só o ícone, sem texto').toBe('');
+    expect(vis('Arissia').textContent).toBe('visível a 1 de 2');
+    expect(linhaDe('Arissia').querySelector('.diario-vis-ic, i.ti'), 'sem olho na linha').toBeNull();
   });
 
-  it('não disponibilizada: olho riscado, "Ninguém" no rótulo', async () => {
+  it('não disponibilizada: "oculto da mesa"', async () => {
     stubBanco(); montar('npc');
     await pronta();
-    expect(vis('Gorm').querySelector('i').className).toBe('ti ti-eye-off');
-    expect(vis('Gorm').getAttribute('aria-label')).toBe('Ninguém');
+    expect(vis('Gorm').textContent).toBe('oculto da mesa');
   });
 
-  it('disponibilizada sem lista: olho, "Todos os protagonistas" no rótulo', async () => {
+  it('disponibilizada sem lista: todos veem, e a linha não leva sinal', async () => {
     const semLista = { ...HISTORIA, lore_acesso_pj: {} };
     stubBanco({ historia: semLista });
     montar('npc', { historia: semLista });
     await pronta();
-    expect(vis('Arissia').querySelector('i').className).toBe('ti ti-eye');
-    expect(vis('Arissia').getAttribute('aria-label')).toBe('Todos os protagonistas');
+    expect(vis('Arissia')).toBeNull();
+    expect(linhaDe('Arissia').textContent).not.toMatch(/ocult|visível/);
   });
 
-  it('Reinos também: o olho no cartão', async () => {
+  it('Reinos também: o estado na linha, por extenso', async () => {
     stubBanco(); montar('reino');
     await pronta();
     expect(linhaDe('Verrogar').querySelector('.diario-vis-chip')).toBeNull();
-    expect(linhaDe('Verrogar').querySelector('.diario-vis-ic i.ti')).toBeTruthy();
+    expect(vis('Verrogar').textContent).toBe('oculto da mesa');   // reino_ids está vazio
   });
 });
 
@@ -256,7 +257,7 @@ describe('a ficha abre numa janela', () => {
     fireEvent.click(linhaDe('Arissia'));
     const janela = ficha();
     expect(janela).toBeTruthy();
-    expect(janela.closest('.mn-linhas'), 'a janela não pode morar dentro da grade').toBeNull();
+    expect(janela.closest('.mn-indice'), 'a janela não pode morar dentro da grade').toBeNull();
     expect(document.querySelector('.diario-det-inline')).toBeNull();
     expect(janela.textContent).toMatch(/A alquimista/);
   });

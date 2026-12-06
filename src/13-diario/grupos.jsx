@@ -105,7 +105,7 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   const [page, setPage] = React.useState(1);
   const totalPages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   const safePage = Math.min(page, totalPages);
-  const pagina = _ordG(lista, (g) => profDe(g, lang));   // a folha é da grade (GradeQueCabe), quantos couberem
+  const pagina = lista;   // por nome; o QuadroIndice separa os grupos e a página rola
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || _grp('BestPagination');
   /* O monograma do cartão: "Colégio Alquímico" daria seis "C" seguidos; vale
      a primeira letra do nome próprio, depois de "Colégio", "do", "das". */
@@ -136,16 +136,19 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
         </div>
       ) : (
         <>
-        {/* A TABELA NO LUGAR DOS CARTÕES (03/12/2026): a linha do QuadroDeLinhas
-            (01-core), como no Compêndio e na Ambientação. SÓ O QUE O PERSONAGEM
-            CONHECE (17/11/2026): o desconhecido fica apagado e não abre. */}
+        {/* O ÍNDICE (05/12/2026, "Troque pelo artifact."): o QuadroIndice
+            (01-core) no lugar das 6 colunas de 03/12 — a profissão uma vez,
+            com a contagem, e ao lado do nome o tema do grupo ("Transformação").
+            SÓ O QUE O PERSONAGEM CONHECE (17/11/2026): o desconhecido fica
+            apagado, não abre e não mostra o tema. */}
         {React.createElement(
-          (typeof QuadroPorGrupo === 'function' ? QuadroPorGrupo : window.QuadroPorGrupo),
+          (typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice),
           {
-            grupoDe: (l) => l.grupo || null, grupoPorColuna: true, pagina: page, setPagina: setPage, lang,
+            className: 'diario-indice', grupoDe: (l) => l.grupo || null, titulo: en ? 'Groups' : 'Grupos', sel: aberto, lang,
             linhas: pagina.map((g) => {
               const sabe = !conhece || conhece(g);
               return { chave: g.slug, nome: g.nome, apagada: !sabe, grupo: profDe(g, lang),
+                dado: sabe && g.titulo ? g.titulo : null,
                 titulo: sabe ? null : (lang === 'en' ? 'Unknown to your character' : 'Seu personagem não conhece') };
             }),
             onAbrir: (slug) => {
