@@ -23,7 +23,11 @@
      className classes a mais no quadro
    Com alguma linha numerada, todas reservam a casinha, e os nomes alinham.
    ============================================================ */
-function QuadroDeLinhas({ linhas = [], onAbrir, sel = null, wrapRef, className = '', rotuloLista }) {
+/* `numeroADireita` (06/12/2026, usuário: 'Na aba "Habilidades" remova o texto
+   "Tot." e coloque o número do total à direita. Igual é em "identificação"'):
+   o número sai da pastilha à esquerda e vem depois do nome, encostado à
+   direita, como o valor das linhas da Identificação. */
+function QuadroDeLinhas({ linhas = [], onAbrir, sel = null, wrapRef, className = '', rotuloLista, numeroADireita = false }) {
   const comNumero = linhas.some((l) => l && l.numero != null && l.numero !== '');
   return (
     <div className={'mn-linhas' + (className ? ' ' + className : '')} ref={wrapRef} role="list" aria-label={rotuloLista}>
@@ -32,7 +36,7 @@ function QuadroDeLinhas({ linhas = [], onAbrir, sel = null, wrapRef, className =
           + (l.apagada ? ' is-apagada' : '') + (onAbrir ? ' is-clicavel' : '') + (l.classe ? ' ' + l.classe : '');
         const miolo = (
           <>
-            {comNumero && (
+            {comNumero && !numeroADireita && (
               <span className="part-estagio mn-linha-num">
                 {l.numero != null && l.numero !== '' && <>
                   {l.rotulo && <span className="part-estagio-rot">{l.rotulo}</span>}
@@ -41,6 +45,7 @@ function QuadroDeLinhas({ linhas = [], onAbrir, sel = null, wrapRef, className =
               </span>
             )}
             <span className="mn-linha-nome">{l.nome}</span>
+            {numeroADireita && l.numero != null && l.numero !== '' && <span className="mn-linha-valor">{l.numero}</span>}
             {l.canto}
             {l.titulo && <span className="mn-linha-sr">{l.titulo}</span>}
           </>

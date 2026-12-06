@@ -24289,3 +24289,59 @@ html, body,
   border: 1px solid var(--regua-forte) !important; border-radius: inherit !important; box-shadow: none !important;
 }
 #root .menestrel-ui .det-grade-recipiente .inv-card:has(.inv-card-arte):is(:hover, :focus-visible, .inv-card--escolhido, .is-sel)::after { border-color: var(--vivo) !important; }
+
+/* ── A FICHA NO CELULAR: CONDIÇÕES POR ÚLTIMO (06/12/2026) ──────────────────
+   Usuário: "No modo celular, na aba Ficha: Condições vai ficar por último,
+   depois de equipamentos." Com a ficha numa coluna só, a coluna das energias
+   se desfaz (display: contents) para os painéis entrarem direto na grade, e
+   a ordem fica Energias → Equipamentos → Condições. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .fp2-columns--duas > .fp2-col-vit,
+  #root .menestrel-ui .fp2-columns--duas .fp2-vitcond-col { display: contents; }
+  #root .menestrel-ui .fp2-columns--duas > .fp2-col-main { order: 1; }
+  #root .menestrel-ui .fp2-columns--duas .fp2-vitcond-col > .fp2-panel:not(.fp2-vit-section) { order: 2; }
+}
+
+/* Os ícones do topo sem fundo no celular (06/12/2026, usuário: 'O menu com
+   ícones no topo "mapa, atividades, etc" não precisa ter o fundo claro').
+   Busca, Mapa, Atividades, o sino e o círculo do estágio perdem o chão
+   --chao-celula-opaco; seguem iguais entre si, como pedido mais cedo. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-sidebar :is(.mc-navbusca.mc-navbusca--topo, .mc-sino-lateral .cm-nav, .mc-ident-brasao.mc-ident-brasao--estagio):not(.is-active):not(.is-aberto) {
+    background: transparent !important; box-shadow: none !important;
+  }
+}
+
+/* O trilho de plano do Mapa no celular: só os ícones (06/12/2026) — o nome
+   fica no aria-label e no balão do botão. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mp-planos .mp-plano > span { display: none; }
+  #root .menestrel-ui .mp-planos .mp-plano { padding-inline: 0; width: 40px; justify-content: center; }
+}
+
+/* O RESPIRO DE CIMA E DE BAIXO IGUAL AO DOS LADOS NO CELULAR (06/12/2026,
+   usuário: "Ainda no modo celular, é possível diminuir o espaçamento top e
+   bottom para ficar mais próximo do espaçamento das laterais?"). Os lados
+   são 12px; em cima eram 20px abaixo da barra do topo, e embaixo 19px acima
+   da barra de baixo (84px reservados para uma barra de 65px). Agora 12px nos
+   dois, e a altura útil do cartão (--pg-cabe) desconta 12 + 77 = 89px. */
+@media (max-width: 768px) {
+  #root:not(:has(.cdj-root:not(.cdj-root--rodape))) .menestrel-ui .mc-main:not(:has(.pjs)) { padding-top: 12px !important; }
+  #root .menestrel-ui .mc-main:has(> .mc-content > .pjs),
+  #root .menestrel-ui .mc-main:has(> .mc-content > .hist > .pjs) { padding-top: 12px !important; }
+  #root .menestrel-ui .mc-main { padding-bottom: calc(77px + env(safe-area-inset-bottom)); }
+  #root .menestrel-ui .mc-content {
+    --pg-cabe: calc(calc(100dvh / var(--uz, 1)) - var(--barra-h, 0px) - 89px - env(safe-area-inset-bottom));
+  }
+}
+
+/* O número à direita nas linhas de Habilidades, Técnicas e Magias
+   (06/12/2026, usuário: 'remova o texto "Tot." e coloque o número do total à
+   direita. Igual é em "identificação"'): o valor como o da Identificação —
+   na tinta clara, 600, algarismos tabulares, encostado à direita. */
+#root .menestrel-ui .mn-linha .mn-linha-valor {
+  flex: none; margin-left: auto; padding-left: 12px;
+  font-size: var(--fs-base, 16px); font-weight: 600; color: var(--tinta);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#root .menestrel-ui .mn-linha.is-apagada .mn-linha-valor { color: var(--tinta-3); }

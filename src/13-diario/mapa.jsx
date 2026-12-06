@@ -511,9 +511,13 @@ function mapaAguaDe(j) {
    mesmas quatro chaves. A camada do mundo de cada plano é uma linha de
    catalogo_mundo (tipo 'mapa'): 'mundo', 'mundo-celestial', 'mundo-infernal'.
    Cada personagem está num plano só: pô-lo num plano o tira dos outros. */
+/* Os ícones dos planos (06/12/2026, usuário: "no trilho de plano, teremos
+   apenas os ícones ti-world-map para material, ti-cloud para celestial,
+   ti-flame para infernal"). No celular o trilho mostra só o ícone; o nome
+   segue no aria-label. */
 const MAPA_PLANOS = [
-  { id: 'material', pt: 'Material', en: 'Material', ic: 'ti-world' },
-  { id: 'celestial', pt: 'Celestial', en: 'Celestial', ic: 'ti-sun' },
+  { id: 'material', pt: 'Material', en: 'Material', ic: 'ti-world-map' },
+  { id: 'celestial', pt: 'Celestial', en: 'Celestial', ic: 'ti-cloud' },
   { id: 'infernal', pt: 'Infernal', en: 'Infernal', ic: 'ti-flame' },
 ];
 const mapaSlugMundo = (plano) => (!plano || plano === 'material' ? 'mundo' : 'mundo-' + plano);
@@ -2184,8 +2188,8 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
               {podeTrocarPlano && (
                 <div className="mp-grupo mp-planos" role="group" aria-label={en ? 'Plane' : 'Plano'}>
                   {MAPA_PLANOS.map((p) => (
-                    <button key={p.id} type="button" className={'mc-acao mp-ferr' + (p.id === plano ? ' is-ativo' : '')}
-                      aria-pressed={p.id === plano} onClick={() => { if (p.id !== plano) { setQuery(''); setPlano(p.id); } }}>
+                    <button key={p.id} type="button" className={'mc-acao mp-ferr mp-plano' + (p.id === plano ? ' is-ativo' : '')}
+                      aria-pressed={p.id === plano} aria-label={en ? p.en : p.pt} onClick={() => { if (p.id !== plano) { setQuery(''); setPlano(p.id); } }}>
                       <i className={'ti ' + p.ic} aria-hidden="true" /><span>{en ? p.en : p.pt}</span>
                     </button>
                   ))}

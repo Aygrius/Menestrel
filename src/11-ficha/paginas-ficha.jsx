@@ -239,7 +239,7 @@ function PaginaCasas({
                   {g && <h3 className="pc-tabela-tit">{g}</h3>}
                   {!itens.length
                     ? <p className="pc-lista-vazia">{colunaVaziaTxt || vazioTxt}</p>
-                    : <Quadro className={largura > 1 ? 'is-colunas-' + largura : 'is-coluna'} rotuloLista={g || painelRotulo} sel={sel}
+                    : <Quadro className={largura > 1 ? 'is-colunas-' + largura : 'is-coluna'} rotuloLista={g || painelRotulo} sel={sel} numeroADireita
                         linhas={itens.map((c) => ({ chave: c.id, nome: c.nome, rotulo: c.rotulo || null,
                           numero: c.marca != null ? c.marca : null, apagada: false, acesa: !!c.acesa,
                           classe: c.apagada ? 'is-apagada is-bloqueada' : '', attrs: { 'data-casa': c.id } }))}
@@ -320,7 +320,7 @@ function PaginaHabilidades({ lang, habilidades, onUsar = null, onSubir = null, p
   const casas = (habilidades || []).map((h) => ({
     id: h.key, nome: h.nome, sub: h.grupo, busca: h.grupo, h,
     icone: <NomeNaCasa nome={h.nome} />,
-    marca: h.total != null ? String(h.total) : null, rotulo: 'Tot.',   // "Tot.", não "Total" (03/12/2026, usuário)
+    marca: h.total != null ? String(h.total) : null, rotulo: null,   // sem "Tot.": o número à direita, como na Identificação (06/12/2026, usuário)
     apagada: !!h.bloqueio,
   }));
   /* Por grupo, na ordem do jogo (Profissional na primeira linha), e por nome
@@ -473,7 +473,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
       id: t.key, nome: t.nome, t, categoria,
       sub: categoria, busca: categoria,
       icone: <NomeNaCasa nome={t.nome} />,
-      marca: t.total != null ? String(t.total) : null, rotulo: 'Tot.',   // "Tot.", não "Total" (03/12/2026, usuário)
+      marca: t.total != null ? String(t.total) : null, rotulo: null,   // sem "Tot.": o número à direita, como na Identificação (06/12/2026, usuário)
     };
   }).sort((a, b) => (a.t.tipo === 'Especializada') - (b.t.tipo === 'Especializada')
     || String(a.nome).localeCompare(String(b.nome), 'pt'));
@@ -599,7 +599,7 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
     // Sem o 'Nível N' embaixo do nome no painel (07/11/2026, usuário): a casa já diz.
     id: m.key, nome: m.nome, m,
     icone: <NomeNaCasa nome={m.nome} />,
-    marca: m.nivel != null ? String(m.nivel) : null, rotulo: en ? 'Lv.' : 'Nív.',
+    marca: m.nivel != null ? String(m.nivel) : null, rotulo: null,   // sem "Nív.", como em Habilidades (06/12/2026)
     // O grupo da magia na lista: a classe dela (Evocação, Ilusionismo…), ou a do item que a empresta.
     grupo: m.item ? (en ? 'From items' : 'De itens') : (m.classe || m.colegio || (en ? 'Spells' : 'Magias')),
   })).map((c) => ({ ...c, sub: c.grupo }))   // o grupo abaixo do nome no cartão (02/12/2026, usuário)

@@ -167,11 +167,15 @@ describe('Técnicas: casas e painel, sem leque', () => {
     { key: 'esquiva', nome: 'Esquiva', tipo: 'Básica', total: 7, nivel: 2, descricao: 'Desvia do golpe.', uso: '1 por rodada', custo: 2 },
     { key: 'furia', nome: 'Fúria', tipo: 'Especializada', total: 3, nivel: 1 },
   ];
-  it('uma linha por técnica, com o total na casinha ("Tot.")', () => {
+  /* 06/12/2026, usuário: 'remova o texto "Tot." e coloque o número do total à
+     direita. Igual é em "identificação"'. */
+  it('uma linha por técnica, com o total à direita e sem "Tot."', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={TECS} />);
     expect(casas()).toEqual(['esquiva', 'furia']);
-    expect(document.querySelector('button[data-casa="esquiva"] .part-estagio-n').textContent).toBe('7');
-    expect(document.querySelector('button[data-casa="esquiva"] .part-estagio-rot').textContent).toBe('Tot.');
+    const linha = document.querySelector('button[data-casa="esquiva"]');
+    expect(linha.querySelector('.mn-linha-valor').textContent).toBe('7');
+    expect(linha.lastElementChild.className).toBe('mn-linha-valor');
+    expect(linha.textContent).not.toMatch(/Tot./);
     // Duas colunas por tipo (03/12/2026).
     expect(document.querySelector('.pc-tabela-grupo--2 .mn-linhas.is-colunas-2')).toBeTruthy();
   });
