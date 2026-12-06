@@ -24166,3 +24166,23 @@ html, body,
 /* O item apagado da barra de baixo do celular (06/12/2026): o mesmo tom dos
    itens apagados do menu (.mc-navitem.is-inativo). */
 #root .menestrel-ui .mc-barra-item.is-inativo { opacity: .45; cursor: not-allowed; }
+
+/* ── O SELETOR E O SINO COM O CÍRCULO DO MAPA (06/12/2026) ────────────────
+   Usuário: "No botão de seletor de personagem, remova a inicial, e coloque o
+   número do estágio ali, a cor do círculo deve ser a mesma cor do círculo de
+   'mapa'. Porque o botão notificação está sem cor do círculo?" O círculo do
+   Mapa no celular é o chão --chao-celula-opaco, sem régua (no computador ele
+   não tem chão). O brasão do estágio e o sino vestem o mesmo: o número na
+   fonte do corpo, algarismos tabulares, em ouro como o ícone do Mapa. */
+#root .menestrel-ui .mc-ident-brasao.mc-ident-brasao--estagio {
+  border-radius: 50%; border: 1px solid transparent; background: transparent; color: var(--vivo);
+  font: 800 15px/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums;
+}
+#root .menestrel-ui .mc-ident-brasao.mc-ident-brasao--estagio .ti { font-size: 17px; }
+@media (max-width: 768px) {
+  #root .menestrel-ui .mc-ident-brasao.mc-ident-brasao--estagio { background: var(--chao-celula-opaco); }
+  #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav {
+    width: 40px; height: 40px; min-height: 40px; padding: 0; justify-content: center;
+    border: 1px solid transparent; border-radius: 999px; background: var(--chao-celula-opaco);
+  }
+}

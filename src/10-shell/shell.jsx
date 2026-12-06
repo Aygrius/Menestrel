@@ -6056,22 +6056,29 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               {/* SEM O CÍRCULO DA INICIAL NA MESA (28/11/2026, usuário: "Remova o círculo
                   com a letra inicial do seletor de aventuras"): o Mestre vê só o nome
                   da mesa. O Jogador segue com o retrato e o estágio do personagem. */}
-              {profile === 'player' && (
-                <span className="mc-ident-retrato">
-                {profile === 'player' && pjAtivo && typeof calcEstagio === 'function' && (
-                  <span className="mc-ident-estagio" aria-label={(lang === 'en' ? 'Stage ' : 'Estágio ') + calcEstagio(Number(pjAtivo.experiencia) || 0)}>
-                    {calcEstagio(Number(pjAtivo.experiencia) || 0)}
+              {/* O ESTÁGIO NO CÍRCULO (06/12/2026, usuário: "No botão de seletor de
+                  personagem, remova a inicial, e coloque o número do estágio ali, a
+                  cor do círculo deve ser a mesma cor do círculo de 'mapa'"). Sem
+                  foto, o círculo é o do Mapa (só a régua) com o estágio dentro, e
+                  o medalhão do canto sai — o número já está à vista. Com foto,
+                  segue a foto com o medalhão. */}
+              {profile === 'player' && (() => {
+                const estagio = pjAtivo && typeof calcEstagio === 'function' ? calcEstagio(Number(pjAtivo.experiencia) || 0) : null;
+                const rotEstagio = estagio != null ? (lang === 'en' ? 'Stage ' : 'Estágio ') + estagio : null;
+                const comFoto = !!(pjAtivo && pjAtivo.foto_url);
+                return (
+                  <span className="mc-ident-retrato">
+                    {comFoto && estagio != null && (
+                      <span className="mc-ident-estagio" aria-label={rotEstagio}>{estagio}</span>
+                    )}
+                    {comFoto
+                      ? <span className="mc-ident-brasao" aria-hidden="true"><img src={pjAtivo.foto_url} alt="" /></span>
+                      : estagio != null
+                        ? <span className="mc-ident-brasao mc-ident-brasao--estagio" aria-label={rotEstagio}>{estagio}</span>
+                        : <span className="mc-ident-brasao mc-ident-brasao--estagio" aria-hidden="true"><i className="ti ti-user" /></span>}
                   </span>
-                )}
-                <span className="mc-ident-brasao" aria-hidden="true">
-                  {profile === 'player' && pjAtivo && pjAtivo.foto_url
-                    ? <img src={pjAtivo.foto_url} alt="" />
-                    : profile === 'player'
-                      ? (nomePersonagem ? nomePersonagem.charAt(0).toUpperCase() : <i className="ti ti-user" />)
-                      : (mesaAtiva ? mesaAtiva.titulo.trim().charAt(0).toUpperCase() : <i className="ti ti-shield" />)}
-                </span>
-                </span>
-                )}
+                );
+              })()}
               <span className="mc-ident-txt">
                 <span className="mc-ident-nome">
                   {profile === 'master'
