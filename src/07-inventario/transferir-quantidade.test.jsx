@@ -133,41 +133,13 @@ async function arrastarParaAmigo(container, amigo) {
   expect(amigo.classList.contains('is-alvo')).toBe(false);
 }
 
-describe('transferir: arrastar o item até o card do amigo', () => {
-  afterEach(() => document.querySelectorAll('[data-amigo-pj-id]').forEach((el) => el.remove()));
-
-  /* 23/10/2026: o botão voltou ("Eu não vi o botão de ação de transferir
-     item"); arrastar até o amigo continua valendo. */
-  it('o modal do item tem o botão Transferir para o dono', async () => {
+/* SEM AMIGOS, SEM TRANSFERIR (06/12/2026, usuário: "Remove o sistema de
+   amigos."): transferir era só para quem tinha pacto selado. */
+describe('transferir saiu com os amigos', () => {
+  it('o modal do item não tem mais o botão Transferir', async () => {
     const { container } = montar(5, []);
     await abrirPocao(container);
-    expect(document.querySelector('[data-acao="transferir"]')).toBeTruthy();
-  });
-
-  it('soltar no amigo pergunta a quantidade e envia o escolhido', async () => {
-    const chamadasRpc = [];
-    const { container } = montar(5, chamadasRpc);
-    await arrastarParaAmigo(container, cardDoAmigo());
-
-    await screen.findByText('Enviar Poção para Ana');
-    expect(chamadasRpc).toHaveLength(0);
-    fireEvent.click(document.querySelector('.fp-pop-stepper [aria-label="+"]'));
-    fireEvent.click(screen.getByText('Confirmar'));
-
-    await waitFor(() => expect(chamadasRpc.length).toBe(1));
-    expect(chamadasRpc[0].p_quantidade).toBe(2);
-    expect(chamadasRpc[0].p_instance_id).toBe('corda-1');
-    expect(Number(chamadasRpc[0].p_to_pj_id)).toBe(PJ_DESTINO_ID);
-    await waitFor(() => expect(screen.queryByText('Enviar Poção para Ana')).toBeFalsy());
-  });
-
-  it('item único também pergunta — é a confirmação do soltar', async () => {
-    const chamadasRpc = [];
-    const { container } = montar(1, chamadasRpc);
-    await arrastarParaAmigo(container, cardDoAmigo());
-    await screen.findByText('Enviar Poção para Ana');
-    fireEvent.click(screen.getByText('Cancelar'));
-    expect(chamadasRpc).toHaveLength(0);
+    expect(document.querySelector('[data-acao="transferir"]')).toBeNull();
   });
 });
 

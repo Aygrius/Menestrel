@@ -2132,7 +2132,6 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
          botão de ação de transferir item de personagem." Arrastar até o
          card do amigo continua valendo; o botão é o caminho à vista. */
       pjOrigemId={authUserIsOwner ? selectedId : null}
-      onTransferir={authUserIsOwner ? (inst, destino) => { setDetalhesId(null); soltarNoAmigo(inst, destino); } : null}
       onEnvenenar={envenenar}
       onDestruir={solicitarDestruir}
       onBonus={isMestre ? ajustarBonus : undefined}
@@ -2184,7 +2183,6 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             onAbrirLeque={(id) => { setLeque(null); setVoltarPara(null); setAcaoInicial(null); setDetalhesId(id); }}
             lequeId={leque ? leque.id : null}
             onAbrirContainer={(id) => setContainerAberto(id)}
-            onSoltarNoAmigo={authUserIsOwner ? soltarNoAmigo : null}
             lang={lang}
             onMoverCasa={moverCasa}
             onGuardarEm={guardarArrastando}

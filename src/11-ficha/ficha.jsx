@@ -4561,15 +4561,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fpTab, cardEl]);
-  /* Amigos é página (02/11/2026): o menu lateral pede pelo mesmo evento de
-     antes, e o carimbo serve a primeira vez, quando a ficha ainda nem montou. */
-  useEffect(() => {
-    const abrir = () => setFpTab('amigos');
-    window.addEventListener('menestrel:amigos', abrir);
-    const pedido = Number(window.__amigosPedido) || 0;
-    if (pedido && Date.now() - pedido < 3000) { window.__amigosPedido = 0; setFpTab('amigos'); }
-    return () => window.removeEventListener('menestrel:amigos', abrir);
-  }, []);
   const [fotoUploading, setFotoUploading] = useState(false);
   const [fotoErro, setFotoErro] = useState(null);
   const [editBar, setEditBar] = useState(null); // { item, scope, anchor } — popover de edição de barra
@@ -7255,7 +7246,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       {verPaginasDoPj && botaoPagina('magias', 'ti-comet', 'Magias', 'Spells')}
       {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
-      {podeEditarFoto && pjAtivoId && botaoPagina('amigos', 'ti-heart-handshake', 'Amigos', 'Friends')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}
     </>
   );
@@ -7263,7 +7253,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* As páginas desenhadas como o Inventário (02/11/2026): grade de casas,
      painel à direita, busca no trilho. Companheiros só enquanto mostra a
      grade — com a ficha do bicho aberta, é a página dele. */
-  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias', 'amigos'].includes(fpTab)
+  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias'].includes(fpTab)
     || (fpTab === 'animais' && !compAberto)
     // O Inventário do companheiro também é de casas (04/11/2026).
     || (fpTab === 'animais' && compAberto && compParte === 'inventario');
@@ -7843,7 +7833,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
          transfere — o Mestre olhando a ficha não tira item de ninguém. */
       pjOrigemId={podeEditarFoto ? pj.id : null}
       pjsHistoria={pjsDaHistoria}
-      onTransferir={podeEditarFoto ? solicitarTransferirFicha : null}
       transferError={transferErroFicha}
       onTransferReset={() => setTransferErroFicha(null)}
       onRemoverDoContainer={() => {}}
@@ -8032,10 +8021,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={(key) => setAtalhoDireto({ tipo: 'magia', id: key })}
             onSubir={podeEditarFoto ? (key) => pedirSubir('magia', key) : null} />
         </div>
-      ) : fpTab === 'amigos' ? (
-        <div className="fp-invtab">
-          <PaginaAmigos lang={lang} pjId={pjAtivoId} />
-        </div>
       ) : fpTab === 'inventario' ? (
         <div className="fp-invtab">
           {/* Mestre visualiza inventário de outro usuário: currentUserId = Mestre, pj.user_id = dono do PJ.
@@ -8150,10 +8135,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         continua aqui são os CARDS dos amigos, na borda esquerda: eles são o
         destino do arraste de item do inventário, não um menu. Por isso o
         portal volta para a raiz do app, e não para a barra de ações. */}
-    {podeEditarFoto && pjAtivoId && typeof AmigosFab !== 'undefined' && ReactDOM.createPortal(
-      <AmigosFab lang={lang} pjId={pjAtivoId} semBotao />,
-      document.getElementById('root') || document.body
-    )}
+    {/* SEM O SISTEMA DE AMIGOS (06/12/2026, usuário: "Remove o sistema de amigos."): sem a página
+        Amigos, sem os cards dos amigos na borda e sem transferir item por
+        pacto. As tabelas e RPCs do pacto seguem no banco, sem quem as chame. */}
 
     {/* Atalhos flutuantes — Habilidade, Magia e Item, na coluna dos dados.
         Portal em #root pelo mesmo motivo dos tooltips: .fp-page.is-full é

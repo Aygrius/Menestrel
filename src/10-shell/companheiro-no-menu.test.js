@@ -86,12 +86,9 @@ describe('a ficha do bicho responde às quatro páginas', () => {
    "Ficha"). O glifo é o do próprio pacto, o mesmo do AmigosFab. */
 describe('todo item do menu tem ícone próprio', () => {
   const constantes = readFileSync(resolve(__dirname, '../01-core/constants.jsx'), 'utf8');
-  const fab = readFileSync(resolve(__dirname, '../11-ficha/amigos-fab.jsx'), 'utf8');
-
-  it('Amigos tem o ícone do pacto, e não o pontinho do recuo', () => {
-    expect(shell).toMatch(/ficha_amigos: 'ti-heart-handshake',/);
-    // É o mesmo símbolo da janela que o item abre.
-    expect(fab).toMatch(/ti-heart-handshake/);
+  // 06/12/2026 ("Remove o sistema de amigos."): o item Amigos saiu do menu.
+  it('Amigos não existe mais no menu', () => {
+    expect(shell).not.toMatch(/ficha_amigos:/);
   });
 
   it('e nenhum outro item do NAV_MESA ficou sem o seu', () => {
@@ -133,10 +130,10 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
   });
 
   // 04/11/2026: Conhecimento saiu do trilho; Técnicas entrou como página.
-  it('Identificação, Loja e Amigos moram no trilho da ficha', () => {
+  it('Identificação e Loja moram no trilho da ficha; Amigos saiu (06/12/2026)', () => {
     expect(ficha).toMatch(/botaoPagina\('info', 'ti-user', 'Identificação', 'Identity'\)/);
     expect(ficha).toMatch(/botaoPagina\('loja', 'ti-building-store', 'Loja', 'Shop'\)/);
-    expect(ficha).toMatch(/botaoPagina\('amigos', 'ti-heart-handshake', 'Amigos', 'Friends'\)/);
+    expect(ficha).not.toMatch(/botaoPagina\('amigos'/);
     expect(ficha).not.toMatch(/botaoPagina\('conhecimento'/);
   });
 

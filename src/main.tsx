@@ -95,7 +95,6 @@ import './10-shell/assinatura.jsx'            // o Pix das contas, QR estático 
 // Atalhos flutuantes (Habilidade/Magia/Item) ANTES da ficha, que os monta.
 import './11-ficha/atalhos-ficha.jsx'
 import './11-ficha/paginas-ficha.jsx'       // Status, Atividades, Habilidades… em casas (02/11/2026)
-import './11-ficha/amigos-fab.jsx'
 import './11-ficha/ficha.jsx'
 import '../app.jsx'
 // A aprovação do Mestre entre as vezes e os efeitos da revelação (10/11/2026).

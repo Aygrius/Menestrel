@@ -68,8 +68,8 @@ function FichaComBatalha({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [amigoAberto, setAmigoAberto] = useState(null);
   useEffect(() => {
     const abrir = (e) => { const id = e && e.detail && e.detail.id; if (id && id !== pjAtivoId) setAmigoAberto(id); };
-    window.addEventListener('menestrel:ver-ficha-amigo', abrir);
-    return () => window.removeEventListener('menestrel:ver-ficha-amigo', abrir);
+    // SEM O SISTEMA DE AMIGOS (06/12/2026, usuário: "Remove o sistema de amigos."): ninguém mais pede a ficha do amigo.
+    return undefined;
   }, [pjAtivoId]);
   useEffect(() => { setAmigoAberto(null); }, [pjAtivoId, abaToken]);
 

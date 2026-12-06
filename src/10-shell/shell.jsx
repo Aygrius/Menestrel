@@ -5724,7 +5724,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
        acender junto com "Ficha"), então nem pelo segundo caminho do mapa ele
        achava um. O glifo é o do próprio pacto, o mesmo do AmigosFab: o item
        do menu e a janela que ele abre passam a ser o mesmo símbolo. */
-    ficha_amigos: 'ti-heart-handshake',
     aventuras: 'ti-map-2', criaturas: 'ti-skull', itens: 'ti-backpack', magias: 'ti-sparkles',
     tecnicas: 'ti-sword', habilidades: 'ti-bolt', itens_campanha: 'ti-box', diario: 'ti-notebook',
     bestiario: 'ti-skull', comercio: 'ti-backpack', historias: 'ti-books',

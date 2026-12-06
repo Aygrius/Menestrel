@@ -842,83 +842,8 @@ function PaginaCompanheiros({ lang, animais, onAbrir }) {
   );
 }
 
-/* ── AMIGOS ────────────────────────────────────────────────────────────────
-   Os protagonistas da história, cada um com o pacto em que está. O leque é
-   o passo seguinte do pacto (selar, aceitar, recusar, romper, retirar). As
-   RPCs são as mesmas da janela antiga (AmigosFab, amigos-fab.jsx). */
-function PaginaAmigos({ lang, pjId }) {
-  const en = lang === 'en';
-  const [lista, setLista] = useState([]);
-  const [erro, setErro] = useState(null);
-  const carregar = React.useCallback(async () => {
-    if (!pjId || typeof supabaseClient === 'undefined') { setLista([]); return; }
-    const { data, error } = await supabaseClient.rpc('listar_amizades', { p_pj_id: pjId });
-    if (!error) setLista(data || []);
-  }, [pjId]);
-  useEffect(() => {
-    carregar();
-    const t = setInterval(carregar, 30000);
-    return () => clearInterval(t);
-  }, [carregar]);
-  const agir = async (rpc, outroId) => {
-    setErro(null);
-    const { data, error } = await supabaseClient.rpc(rpc, { p_pj_id: pjId, p_outro_id: outroId });
-    if (error || !data || !data.ok) {
-      setErro(en ? 'Could not update the pact. Try again.' : 'Não foi possível atualizar o pacto. Tente de novo.');
-      return;
-    }
-    carregar();
-  };
-  const nomeDe = (p) => [p && p.nome, p && p.sobrenome].filter(Boolean).join(' ');
-  const ESTADO = {
-    selado: en ? 'Friends' : 'Amigos',
-    recebido: en ? 'Offers you a pact' : 'Propõe um pacto',
-    enviado: en ? 'Pact offered' : 'Pacto proposto',
-    nenhum: en ? 'No pact' : 'Sem pacto',
-  };
-  const casas = lista.map((p) => ({
-    id: String(p.id), nome: nomeDe(p), p,
-    sub: ESTADO[p.estado] || null,
-    icone: p.foto_url
-      ? <img className="inv-card-arte pc-retrato" src={p.foto_url} alt="" draggable="false" />
-      : <span className="pc-inicial" aria-hidden="true">{(nomeDe(p) || '?').trim().slice(0, 1).toUpperCase()}</span>,
-    acesa: p.estado === 'selado' || p.estado === 'recebido',
-  }));
-  return (
-    <>
-      <PaginaCasas lang={lang} casas={casas} classe="pc-amigos"
-        buscaRotulo={en ? 'Search friend' : 'Buscar amigo'}
-        painelRotulo={en ? 'Friend' : 'Amigo'}
-        vazioTxt={en ? 'Nobody else in this story yet.' : 'Ninguém mais nesta história ainda.'}
-        escolhaTxt={en ? 'Select a character to see the pact here.' : 'Selecione um personagem para ver o pacto aqui.'}
-        acoesDe={(c) => ({
-          selado: [{ chave: 'desfazer_pacto', icone: 'ti-heart-broken', rotulo: en ? 'Break' : 'Romper', perigo: true }],
-          recebido: [
-            { chave: 'propor_pacto', icone: 'ti-heart-handshake', rotulo: en ? 'Accept' : 'Aceitar' },
-            { chave: 'desfazer_pacto', icone: 'ti-x', rotulo: en ? 'Decline' : 'Recusar', perigo: true },
-          ],
-          enviado: [{ chave: 'desfazer_pacto', icone: 'ti-hourglass-off', rotulo: en ? 'Cancel offer' : 'Cancelar proposta' }],
-        })[c.p.estado] || [{ chave: 'propor_pacto', icone: 'ti-heart-handshake', rotulo: en ? 'Seal pact' : 'Selar pacto' }]}
-        onAcao={(c, chave) => agir(chave, c.p.id)}
-        painelDe={(c) => (
-          <div className="mn-janela-corpo pc-corpo">
-            <dl className="mn-janela-quadro">
-              <div className="mn-janela-linha is-texto"><dt>{en ? 'Pact' : 'Pacto'}</dt><dd>{ESTADO[c.p.estado] || ESTADO.nenhum}</dd></div>
-            </dl>
-            {c.p.estado === 'selado' && (
-              <p className="mn-janela-detalhe">
-                {en ? 'Drag an item from your inventory to their card to send it.'
-                    : 'Arraste um item do inventário até o card dele para enviar.'}
-              </p>
-            )}
-          </div>
-        )} />
-      {erro && <p className="amg-erro" role="alert">{erro}</p>}
-    </>
-  );
-}
 
 Object.assign(window, {
   PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
-  PaginaCompanheiros, PaginaAmigos, ICONE_GRUPO_HAB,
+  PaginaCompanheiros, ICONE_GRUPO_HAB,
 });

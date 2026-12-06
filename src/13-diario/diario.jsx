@@ -1679,7 +1679,8 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     let impsMap = new Map();
     if (!dispErr && disp && disp.ok !== false) {
       setCriaturas(disp.criaturas || []);
-      setMemorias(disp.memorias   || []);
+      // SEM O SISTEMA DE AMIGOS (06/12/2026, usuário: "Remove o sistema de amigos."): só as memórias do próprio personagem.
+      setMemorias((disp.memorias || []).filter((m) => m.autor_id == null || pjId == null || String(m.autor_id) === String(pjId)));
       // Distribui entradas disponibilizadas por tipo
       const loreDisp = disp.lore || [];
       setDisponibilizados({
@@ -2306,15 +2307,11 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     ? (c) => ({ chave: chaveDoCartao(c), nome: c.nome, dado: dadoDaEntradaLore({ ...c, tipo: 'criatura' }, lang) })
     : tipoAba === 'memoria'
     ? (m) => ({ chave: chaveDoCartao(m), nome: m.titulo || (en ? '(untitled)' : '(sem título)'),
-        canto: marcaDoDiario(memoriaDeAmigo(m)
-          ? { icone: 'ti-heart-handshake', rotulo: en ? 'Shared by a friend' : 'Compartilhada por um amigo' }
-          : (m.compartilhado ? { icone: 'ti-users', rotulo: en ? 'Shared with friends' : 'Compartilhada com amigos' } : null)) })
+        canto: marcaDoDiario(null) })
     : (e) => {
       const meu = souDono && e.origem === 'pessoal';
       const canto = meu
-        ? (e.compartilhado
-          ? { icone: 'ti-users', rotulo: en ? 'Written by you · shared with friends' : 'Escrito por você · compartilhado com amigos' }
-          : { icone: 'ti-feather', rotulo: en ? 'Written by you' : 'Escrito por você' })
+        ? { icone: 'ti-feather', rotulo: en ? 'Written by you' : 'Escrito por você' }
         : (souDono && naColecao(e) ? { icone: 'ti-bookmark', rotulo: en ? 'In your journal' : 'No seu diário' } : null);
       return { chave: chaveDoCartao(e), nome: e.nome, canto: marcaDoDiario(canto), dado: dadoDaEntradaLore(e, lang, ctxDadoJogador) };
     };
@@ -2340,9 +2337,6 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     const meu = e.origem === 'pessoal';
     if (meu) {
       return [
-        { icone: e.compartilhado ? 'ti-users' : 'ti-share',
-          rotulo: e.compartilhado ? (en ? 'Stop sharing with friends' : 'Parar de compartilhar com amigos') : (en ? 'Share with friends' : 'Compartilhar com amigos'),
-          onClick: () => { const ligar = !e.compartilhado; toggleCompartilhar(e.tipo, refId, ligar); setViewingLore({ ...e, compartilhado: ligar }); } },
         { icone: 'ti-pencil', rotulo: en ? 'Edit' : 'Editar',
           onClick: () => { setViewingLore(null); setTipoNovo(e.tipo); setEditando({ ...e }); } },
         lixeiraArmada
@@ -2388,7 +2382,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
           onSaved={() => { setMemoriaAberta(null); carregar(); }}
           onExcluir={souDono && !memoriaDeAmigo(memoriaAberta) ? (m) => { setMemoriaAberta(null); supabaseClient.rpc('excluir_entrada_diario', { p_id: m.id }).then(carregar); } : null}
           alheia={memoriaDeAmigo(memoriaAberta)}
-          onCompartilhar={souDono && !memoriaDeAmigo(memoriaAberta) ? compartilharMemoria : null}
+          onCompartilhar={null}
         />
       )}
       <PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
@@ -2462,7 +2456,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
           onSaved={() => { setMemoriaAberta(null); carregar(); }}
           onExcluir={souDono && !memoriaDeAmigo(memoriaAberta) ? (m) => { setMemoriaAberta(null); supabaseClient.rpc('excluir_entrada_diario', { p_id: m.id }).then(carregar); } : null}
           alheia={memoriaDeAmigo(memoriaAberta)}
-          onCompartilhar={souDono && !memoriaDeAmigo(memoriaAberta) ? compartilharMemoria : null}
+          onCompartilhar={null}
         />
       )}
       <PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />

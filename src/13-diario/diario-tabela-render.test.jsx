@@ -179,12 +179,13 @@ describe('as mesmas peças de Personagens', () => {
     expect(document.querySelector('[role="dialog"]')).toBeTruthy();
   });
 
-  it('as ações moram na janela da entrada: a própria compartilha, edita e exclui', async () => {
+  it('as ações moram na janela da entrada: a própria edita e exclui', async () => {
     await montar('npc');
     fireEvent.click(document.querySelector('.mn-indice-linha'));
     const rotulos = [...document.querySelectorAll('[role="dialog"] button[aria-label]')].map((b) => b.getAttribute('aria-label'));
-    // Desde 17/11/2026 o compartilhar vale só para amigos (pacto selado).
-    expect(rotulos).toEqual(expect.arrayContaining(['Compartilhar com amigos', 'Editar', 'Excluir']));
+    expect(rotulos).toEqual(expect.arrayContaining(['Editar', 'Excluir']));
+    // 06/12/2026 ("Remove o sistema de amigos."): sem compartilhar com amigos.
+    expect(rotulos).not.toContain('Compartilhar com amigos');
   });
 
   /* O TIPO E O VÍNCULO DA MEMÓRIA (17/11/2026): os tipos só aparecem quando o
