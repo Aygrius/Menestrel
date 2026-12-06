@@ -4874,7 +4874,7 @@ function DetalhesItemModal({
   const acoesTopo = [
     acoesPesadas && onVender && cat.grupo !== 'Moedas' && {
       chave: 'vender', icone: 'ti-coins', ativo: mostrarVender,
-      rotulo: en ? 'Sell in the shop' : 'Vender na loja',
+      rotulo: en ? 'Sell' : 'Vender',   // 06/12/2026, usuário: 'Botão "Vender na loja" será "Vender"'
       dica: motivoVenda ? { title: en ? 'Sell' : 'Vender', desc: motivoVendaLabel(motivoVenda, en) } : null,
       desativado: !!motivoVenda,
       // Começa pela pilha inteira e pelo valor de tabela; clicar de novo fecha.

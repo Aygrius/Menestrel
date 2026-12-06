@@ -84,7 +84,7 @@ describe('o modal do item do inventário', () => {
     const equipar = document.querySelector('[data-acao="equipar"]');
     expect(equipar.classList.contains('mn-acao--principal')).toBe(true);
     // O nome está escrito no botão, não só no tooltip.
-    expect(document.querySelector('[data-acao="vender"]').textContent).toBe('Vender na loja');
+    expect(document.querySelector('[data-acao="vender"]').textContent).toBe('Vender');
     expect(document.querySelector('[data-acao="vender"] i').className).toContain('ti-coins');
     // Nada de ação no cabeçalho além do X.
     expect(document.querySelector('.ms-header [data-acao]')).toBeNull();

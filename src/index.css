@@ -24267,3 +24267,25 @@ html, body,
     border-color: transparent !important; background: transparent !important; box-shadow: none !important;
   }
 }
+
+/* ── A JANELA DO ITEM, PADRONIZADA (06/12/2026) ─────────────────────────────
+   Usuário: 'O texto "Sandália feita de algodão." é diferente de "Carga 1".
+   Padronize.' A descrição tinha a tinta apagada (--tinta-2) e 2px a menos de
+   recuo que as linhas das Características: agora a mesma tinta e o mesmo
+   recuo. Só nas janelas de item (.modal-item); o Livro de Regras segue. */
+#root .menestrel-ui .modal-best-detalhe.modal-item .best-desc { color: var(--tinta); padding-inline: 2px; }
+
+/* "As casas dos itens tipo que armazena estão diferentes do inventário/loja,
+   sem borda. Padronize." (usuário, 06/12/2026) — o Conteúdo do recipiente
+   (.det-grade-recipiente) ganha a régua forte das casas do baú (03/12), a
+   mesma na passagem do mouse; com pintura, o contorno vai por cima dela
+   (::after), em ouro na passagem e na escolhida, como no baú. */
+#root .menestrel-ui .det-grade-recipiente :is(.inv-card:not(:has(.inv-card-arte)), .inv-slot-ghost):not(:focus-visible):not(.inv-card--escolhido):not(.is-sel):not(.inv-card--drop-target) {
+  border: 1px solid var(--regua-forte) !important;
+}
+#root .menestrel-ui .det-grade-recipiente .inv-card:has(.inv-card-arte) { position: relative; }
+#root .menestrel-ui .det-grade-recipiente .inv-card:has(.inv-card-arte)::after {
+  content: '' !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; background: none !important; opacity: 1 !important; transform: none !important; z-index: 3 !important; pointer-events: none;
+  border: 1px solid var(--regua-forte) !important; border-radius: inherit !important; box-shadow: none !important;
+}
+#root .menestrel-ui .det-grade-recipiente .inv-card:has(.inv-card-arte):is(:hover, :focus-visible, .inv-card--escolhido, .is-sel)::after { border-color: var(--vivo) !important; }
