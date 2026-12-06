@@ -82,7 +82,7 @@ graph TB
 08-personagens/personagens · guia_personagem
 09-bestiario/conhecido-jogador · painel-modal · bestiario · sugestoes-magias · itens-campanha
 10-shell/shell · novo-padrao · galeria-imagens · testes-combate · contas · assinatura
-11-ficha/atalhos-ficha · paginas-ficha · amigos-fab · ficha   →   ../app.jsx (raiz do repo)
+11-ficha/atalhos-ficha · paginas-ficha · ficha   →   ../app.jsx (raiz do repo)
 12-batalha/batalha · tabuleiro · arena       →   13-diario/diario
 data/bridge   →   mount com <QueryClientProvider><App/></QueryClientProvider>
 ```
