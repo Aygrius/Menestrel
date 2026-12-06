@@ -94,7 +94,9 @@ function motivoCompraLabel(motivo, info, lang) {
       pj_nao_encontrado: 'Character not found',
       quantidade_invalida: 'Invalid quantity',
       // O banco recusa o 81º item (30/10/2026, trigger personagens_inventario_80).
-      inventario_cheio: 'Inventory full — it has 84 slots',
+      inventario_cheio: 'Inventory full — it has 70 slots',
+      // O servidor trava o imóvel longe (06/12/2026).
+      imovel_longe: 'Your property is in another city — you can only look at it from here',
       sem_recipiente: 'No container has room for this item — free some space or equip it',
       carga_maxima: 'Maximum load: drop something first',
     };
@@ -114,7 +116,9 @@ function motivoCompraLabel(motivo, info, lang) {
     tipo_incompativel: 'O recipiente não aceita esse tipo de item',
     pj_nao_encontrado: 'Personagem não encontrado',
     quantidade_invalida: 'Quantidade inválida',
-    inventario_cheio: 'Inventário cheio — ele tem 84 casas',
+    inventario_cheio: 'Inventário cheio — ele tem 70 casas',
+    // O servidor trava o imóvel longe (06/12/2026): pagar com moedas guardadas nele, por exemplo.
+    imovel_longe: 'Seu imóvel fica em outra cidade — daqui você só pode ver',
     // Nenhum item solto (03/12/2026): o gatilho do banco recusa o que não coube.
     sem_recipiente: 'Nenhum recipiente tem espaço para este item — libere espaço ou equipe',
     carga_maxima: 'Peso máximo: largue algo antes',
@@ -543,7 +547,8 @@ function motivoAnuncioLabel(motivo, lang) {
   const en = lang === 'en';
   const m = {
     item_indisponivel:          en ? 'The seller no longer has this item.'                     : 'O vendedor não tem mais este item.',
-    inventario_cheio:           en ? 'Inventory full — it has 84 slots.'                       : 'Inventário cheio — ele tem 84 casas.',
+    inventario_cheio:           en ? 'Inventory full — it has 70 slots.'                       : 'Inventário cheio — ele tem 70 casas.',
+    imovel_longe:               en ? 'The property is in another city — you can only look at it from here.' : 'O imóvel fica em outra cidade — daqui você só pode ver.',
     sem_recipiente:             en ? 'No container has room for this item.'                    : 'Nenhum recipiente tem espaço para este item.',
     anuncio_encerrado:          en ? 'Someone got there first — this item is no longer for sale.' : 'Alguém chegou antes — este item não está mais à venda.',
     anuncio_nao_encontrado:     en ? 'Listing not found.'                                     : 'Anúncio não encontrado.',

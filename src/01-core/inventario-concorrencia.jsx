@@ -156,6 +156,16 @@ const erroDe = (e) => {
   /* O banco recusa o 81º item com 'inventario_cheio' (30/10/2026): quem
      mostra err.message mostra a frase, não a chave. */
   if (window.ehInventarioCheio && window.ehInventarioCheio(err)) return erroCheio();
+  /* O IMÓVEL LONGE (06/12/2026, usuário: "Faça o servidor impedir usar o
+     imóvel longe"): o gatilho personagens_inventario_imovel_longe recusa com
+     'imovel_longe' e a frase no hint (scripts/sql/imovel-cidade-na-loja-e-
+     trava-2026-12-06.sql). */
+  if (/imovel_longe/.test(String((e && e.message) || ''))) {
+    const e2 = new Error((e && e.hint) || 'O imóvel fica em outra cidade — daqui você só pode ver.');
+    e2.motivo = 'imovel_longe';
+    e2.hint = e && e.hint;
+    return e2;
+  }
   // Nenhum item solto (03/12/2026): a frase, com o item que não coube.
   if (window.ehSemRecipiente && window.ehSemRecipiente(err)) {
     const e2 = new Error(window.textoSemRecipiente(false, e && e.hint));
@@ -291,7 +301,7 @@ async function alterarInventario(pjId, fn) {
 // A recusa que não muda tentando de novo: carga máxima, inventário cheio e o
 // gasto de moeda que não cabe mais (item 46).
 function recusaDefinitiva(err) {
-  return !!err && (err.motivo === 'carga_maxima' || err.motivo === 'inventario_cheio' || err.motivo === 'sem_recipiente'
+  return !!err && (err.motivo === 'carga_maxima' || err.motivo === 'inventario_cheio' || err.motivo === 'sem_recipiente' || err.motivo === 'imovel_longe'
     || err.motivo === 'moedas_insuficientes');
 }
 

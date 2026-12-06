@@ -6221,7 +6221,9 @@ function motivoTransferenciaLabel(motivo, en) {
     sem_pacto:          en ? 'You have not sealed a friendship pact with this character.' : 'Vocês ainda não selaram um pacto de amizade.',
     item_a_venda:       en ? 'This item is for sale in the shop. Withdraw it first.'    : 'Este item está à venda na loja. Retire o anúncio antes.',
     // O banco recusa o 81º item de quem RECEBE (30/10/2026).
-    inventario_cheio:   en ? 'The recipient’s inventory is full (84 slots).'           : 'O inventário de quem recebe está cheio (84 casas).',
+    inventario_cheio:   en ? 'The recipient’s inventory is full (70 slots).'           : 'O inventário de quem recebe está cheio (70 casas).',
+    // O servidor trava o imóvel longe (06/12/2026).
+    imovel_longe:       en ? 'The property is in another city — you can only look at it from here.' : 'O imóvel fica em outra cidade — daqui você só pode ver.',
     // Nenhum item solto (03/12/2026): quem recebe não tem recipiente com espaço.
     sem_recipiente:     en ? 'The recipient has no container with room for it.'        : 'Quem recebe não tem recipiente com espaço para o item.',
     // Peso (08/11/2026): o banco recusa quem passaria de 100% da carga.

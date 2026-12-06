@@ -61,3 +61,18 @@ describe('a cidade escolhida é fixa', () => {
     expect(sql).toMatch(/cidade_imovel_fixa/);
   });
 });
+
+/* 06/12/2026, usuário: "Coloque a cidade do imóvel já na loja. Faça o
+   servidor impedir usar o imóvel longe." A recusa do banco vira a frase. */
+describe('o servidor trava o imóvel longe', () => {
+  const fonte = require('fs').readFileSync(require('path').resolve(__dirname, '../01-core/inventario-concorrencia.jsx'), 'utf8');
+  it('a recusa imovel_longe é traduzida e definitiva', () => {
+    expect(fonte).toMatch(/imovel_longe/);
+    expect(fonte).toMatch(/err\.motivo === 'imovel_longe'/);
+  });
+  it('o script do banco carimba a cidade na compra e liga a trava', () => {
+    const sql = require('fs').readFileSync(require('path').resolve(__dirname, '../../scripts/sql/imovel-cidade-na-loja-e-trava-2026-12-06.sql'), 'utf8');
+    expect(sql).toMatch(/jsonb_build_object\(''cidade'', v_cidade\)/);
+    expect(sql).toMatch(/create trigger personagens_inventario_imovel_longe/);
+  });
+});
