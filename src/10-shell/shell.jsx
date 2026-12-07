@@ -6369,7 +6369,11 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width) }}>
                 {grupo.filhos.filter(podeMostrarFilho).map((f) => {
                   const atual = f.secao === secaoMarcada;
-                  const vazia = !atual && motivoPaginaVazia(f.secao);
+                  /* O BLOQUEIO DO JOGADOR NA LISTA (06/12/2026, usuário: "Quando
+                     não houver capítulo escrito, o menu ficará desativado"): a
+                     Mesa sem capítulo (bloqueioJogador) apaga aqui também, não
+                     só no menu lateral. */
+                  const vazia = (!atual && motivoPaginaVazia(f.secao)) || bloqueioJogador(f);
                   return (
                     <button key={f.secao} type="button" role="menuitemradio" aria-checked={atual}
                       aria-disabled={vazia ? true : undefined}

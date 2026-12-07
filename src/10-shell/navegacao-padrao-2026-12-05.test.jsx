@@ -106,10 +106,11 @@ describe('3. o vazio dos capítulos aponta um caminho que existe', () => {
     expect(vazio).toContain('Capítulos');
     expect(vazio).not.toMatch(/\+/);
   });
-  it('Jogador: a frase dele não muda', () => {
+  // 06/12/2026 ("não terá a mensagem 'Nenhum capítulo ainda...'"): o Jogador não vê frase.
+  it('Jogador: sem capítulo, sem frase', () => {
     const { container } = montar({ somenteLeitura: true });
-    expect(container.querySelector('.best-empty').textContent)
-      .toBe('Nenhum capítulo ainda. A crônica começa quando o Mestre escrever.');
+    expect(container.querySelector('.best-empty')).toBeNull();
+    expect(container.textContent).not.toMatch(/A crônica começa quando o Mestre/);
   });
 });
 
@@ -139,5 +140,14 @@ describe('o que ficou como o usuário fixou', () => {
     const folhas = window.folhasDoMenu(window.NAV_MESA.player.mesa).map((f) => f.secao);
     expect(folhas).not.toContain('inventario');
     expect(folhas).not.toContain('loja');
+  });
+});
+
+/* 06/12/2026, usuário: "Quando não houver capítulo escrito, o menu ficará
+   desativado". A lista suspensa da Mesa também consulta bloqueioJogador. */
+describe('a Mesa sem capítulo apaga também na lista suspensa', () => {
+  it('a lista do grupo usa bloqueioJogador', () => {
+    const shell = readFileSync(resolve(__dirname, 'shell.jsx'), 'utf8');
+    expect(shell).toMatch(/const vazia = \(!atual && motivoPaginaVazia\(f\.secao\)\) \|\| bloqueioJogador\(f\);/);
   });
 });
