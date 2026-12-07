@@ -614,3 +614,15 @@ describe('os textos do mapa são locais', () => {
     expect(css).toContain('transform: scale(calc(var(--geo-tam, 1) / var(--s, 1)))');
   });
 });
+
+/* 06/12/2026, usuário: "O mapa fullscreen no celular não ta bom, os menus
+   abaixo estão obstruídos." A barra de baixo do app some na tela cheia. */
+describe('mapa em tela cheia no celular', () => {
+  const css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
+  it('a barra de navegação do app some, como na batalha', () => {
+    expect(css).toMatch(/\.mc-root:has\(\.mp-pagina\.mp-cheia\) \.mc-barra-inferior \{ display: none !important; \}/);
+  });
+  it('o pé respeita a área segura do aparelho', () => {
+    expect(css).toMatch(/\.mp-pagina\.mp-cheia \.mp-painel \{ bottom: calc\(8px \+ env\(safe-area-inset-bottom/);
+  });
+});
