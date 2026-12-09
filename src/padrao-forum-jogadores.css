@@ -1,0 +1,73 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   O PADRÃO NOVO NO FÓRUM E EM JOGADORES (09/12/2026)
+   Usuário: "Na página 'Configurações, Jogadores, Fórum, Assinatura, Ajuda,
+   etc' aplica nosso padrão novo de tabela, texto, cores, e modo celular."
+   As listas viram a tabela do Compêndio (QuadroTabela, .mn-tabela): o nome,
+   as colunas de dado, o cabeçalho que ordena; até 899px, a lista de linhas
+   da ficha. Aqui só o que é destas duas páginas: o que fica ao lado do nome
+   (o ícone da sala, o estado do tópico, o retrato do personagem) e os botões
+   que vivem na linha (lápis, coração, copiar, lixeira), que no celular ficam
+   na linha do nome, com 44px de toque.
+   Carregado logo depois de index.css (src/main.tsx).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── o que fica antes e ao lado do nome ── */
+#root .menestrel-ui :is(.forum-tabela, .jog-tabela) .mn-tabela-td-nome > :first-child:not(.mn-tabela-nome) {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 10px;
+}
+#root .menestrel-ui .forum-tabela .mn-tabela-nome,
+#root .menestrel-ui .jog-tabela .mn-tabela-nome { vertical-align: middle; }
+#root .menestrel-ui .forum-tabela .forum-sala-ic {
+  width: 28px; height: 28px; font-size: 16px; color: var(--tinta-2); background: var(--chao-celula);
+}
+#root .menestrel-ui .forum-tabela .forum-estado { width: 22px; height: 22px; }
+#root .menestrel-ui .forum-tabela .forum-estado .ti { font-size: 18px; }
+#root .menestrel-ui .forum-tab-canto { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; vertical-align: middle; }
+#root .menestrel-ui .forum-tab-canto .forum-fechada { font-size: 15px; color: var(--tinta-3); }
+
+/* ── os dados ── */
+#root .menestrel-ui .forum-tabela td[data-col="descricao"] { white-space: normal; width: 28%; }
+#root .menestrel-ui .forum-tabela td[data-col="ultimo"] { width: 26%; }
+#root .menestrel-ui .forum-tabela .forum-ultimo { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 280px; }
+#root .menestrel-ui .forum-tabela .forum-ultimo-titulo { font-weight: 600; }
+#root .menestrel-ui .forum-tabela .forum-ultimo-meta { font-size: var(--fs-xs); color: var(--tinta-3); }
+#root .menestrel-ui .forum-autor-linha { color: var(--tinta-2); }
+
+/* Os botões da linha: na coluna deles, encostados à direita, sem rótulo no
+   cabeçalho (o nome fica para o leitor de tela). */
+#root .menestrel-ui :is(.forum-tabela, .jog-tabela) td:is([data-col="editar"], [data-col="curtir"], [data-col="acoes"]) { text-align: right; }
+#root .menestrel-ui :is(.forum-tabela, .jog-tabela) td:is([data-col="editar"], [data-col="curtir"], [data-col="acoes"]) .btn-icon { position: relative; z-index: 1; }
+/* O cabeçalho gruda com uma faixa de 24px acima de si (.mn-tabela thead th::before):
+   o que vem antes da tabela (a descrição da sala, o aviso, a outra tabela) fica fora dela. */
+@media (min-width: 900px) { #root .menestrel-ui .forum-tabela:not(:first-child) { margin-top: 24px; } }
+#root .menestrel-ui .forum-tabela > .forum-legenda { margin-top: 12px; }
+
+/* ── Jogadores ── */
+#root .menestrel-ui .jog-retrato {
+  width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none;
+  display: inline-grid; place-items: center; background: var(--chao-celula); color: var(--tinta-2);
+  font: 700 var(--fs-sm)/1 var(--font-body);
+}
+#root .menestrel-ui .jog-tabela .jog-codigo { font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: var(--tinta); font-weight: 600; }
+#root .menestrel-ui .jog-tabela .jog-acoes { display: inline-flex; gap: 4px; justify-content: flex-end; }
+/* A linha sem botão nenhum (o convite usado: a ficha vai pelo leque) fica sem o traço do vazio. */
+#root .menestrel-ui .jog-tabela td.is-vazia[data-col="acoes"] { font-size: 0; }
+#root .menestrel-ui .jog-tabela .jog-lixeira.is-armada { color: var(--alerta); box-shadow: inset 0 0 0 1px var(--alerta); }
+
+/* ── no celular: um passe por linha, os botões na linha do nome ── */
+@media (max-width: 899px) {
+  #root .menestrel-ui :is(.forum-tabela, .jog-tabela) .mn-tabela tbody td:is([data-col="editar"], [data-col="curtir"], [data-col="acoes"]) {
+    order: 1; flex: none; margin: -6px -8px -6px 0;
+  }
+  #root .menestrel-ui :is(.forum-tabela, .jog-tabela) td:is([data-col="editar"], [data-col="curtir"], [data-col="acoes"]) .btn-icon {
+    min-width: 44px; min-height: 44px;
+  }
+  /* A descrição, o último post e o código ocupam a linha de baixo inteira. */
+  #root .menestrel-ui .forum-tabela .mn-tabela tbody td:is([data-col="descricao"], [data-col="ultimo"]) { flex: 0 0 100%; min-width: 0; }
+  #root .menestrel-ui .forum-tabela .forum-ultimo { max-width: none; }
+  #root .menestrel-ui .forum-tabela .forum-ultimo-titulo { font-size: var(--fs-xs); }
+  #root .menestrel-ui :is(.forum-tabela, .jog-tabela) .mn-tabela tbody td.mn-tabela-td-nome { display: flex; align-items: center; }
+  #root .menestrel-ui :is(.forum-tabela, .jog-tabela) .mn-tabela-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #root .menestrel-ui .forum-tabela .forum-sala-ic { width: 24px; height: 24px; font-size: 14px; }
+  #root .menestrel-ui .jog-retrato { width: 28px; height: 28px; }
+}

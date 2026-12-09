@@ -80,6 +80,7 @@ beforeAll(async () => {
   await import('../10-shell/shell.jsx');
   await import('../09-bestiario/bestiario.jsx');
   await import('../10-shell/contas.jsx');
+  await import('../01-core/quadro-tabela.jsx');
   await import('./forum.jsx');
 });
 
@@ -209,9 +210,10 @@ describe('salas dentro de salas e os números', () => {
   it('no primeiro nível só as salas sem pai; a linha diz tópicos, salas e o último tópico', async () => {
     await abrir();
     expect(screen.queryByText('Magias')).toBeNull();
-    const linha = screen.getByText('Regras').closest('.forum-linha');
-    expect(linha.textContent).toMatch(/3 tópicos/);
-    expect(linha.textContent).toMatch(/1 sala/);
+    const linha = screen.getByText('Regras').closest('tr');
+    // 09/12/2026: a tabela do Compêndio — cada número na sua coluna.
+    expect(linha.querySelector('td[data-col="topicos"]').textContent).toBe('3');
+    expect(linha.querySelector('td[data-col="salas"]').textContent).toBe('1');
     expect(within(linha).getByText('Como funciona a cascata?')).toBeTruthy();
     expect(linha.querySelector('.forum-ultimo-meta').textContent).toMatch(/^Bia · /);
   });
@@ -251,9 +253,9 @@ describe('salas dentro de salas e os números', () => {
     await abrir();
     fireEvent.click(screen.getByText('Regras'));
     await waitFor(() => expect(screen.getByText('Como funciona a cascata?')).toBeTruthy());
-    const linha = screen.getByText('Como funciona a cascata?').closest('.forum-linha');
-    expect(linha.textContent).toMatch(/7 visualizações/);
-    expect(linha.textContent).toMatch(/1 comentário/);
+    const linha = screen.getByText('Como funciona a cascata?').closest('tr');
+    expect(linha.querySelector('td[data-col="vistas"]').textContent).toBe('7');
+    expect(linha.querySelector('td[data-col="comentarios"]').textContent).toBe('1');
     expect(within(linha).getByText('A EF por último.')).toBeTruthy();
     expect(linha.querySelector('.forum-ultimo-meta').textContent).toMatch(/^Eu · /);
   });
@@ -266,7 +268,7 @@ describe('salas dentro de salas e os números', () => {
 });
 
 describe('os ícones do tópico', () => {
-  const estado = (titulo) => screen.getByText(titulo).closest('.forum-linha').querySelector('.forum-estado');
+  const estado = (titulo) => screen.getByText(titulo).closest('tr').querySelector('.forum-estado');
   it('novo, lido e fechado — o fechado vale mais que o novo', async () => {
     await abrir();
     fireEvent.click(screen.getByText('Regras'));
@@ -277,8 +279,8 @@ describe('os ícones do tópico', () => {
     expect(estado('Já lido').querySelector('.ti-mail-opened')).toBeTruthy();
     expect(estado('Encerrado').getAttribute('aria-label')).toBe('Tópico fechado');
     expect(estado('Encerrado').querySelector('.ti-lock')).toBeTruthy();
-    expect(screen.getByText('Como funciona a cascata?').closest('.forum-linha').classList.contains('is-novo')).toBe(true);
-    expect(screen.getByText('Encerrado').closest('.forum-linha').classList.contains('is-novo')).toBe(false);
+    expect(screen.getByText('Como funciona a cascata?').closest('tr').classList.contains('is-novo')).toBe(true);
+    expect(screen.getByText('Encerrado').closest('tr').classList.contains('is-novo')).toBe(false);
   });
   it('a legenda explica os três', async () => {
     await abrir();

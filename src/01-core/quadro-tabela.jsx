@@ -43,6 +43,10 @@
      onAbrir     (chave) => void
      sel         chave da linha aberta
      versao      qualquer valor que, mudando, refaz as colunas
+     antesDe     (l) => nó antes do nome (o estado do tópico do Fórum)
+     classeDe    (l) => classe a mais da linha (o is-novo do Fórum)
+     ordemDada   começa na ordem em que as linhas chegam (as salas do Fórum, na
+                 ordem do Imperador); o cabeçalho ordena quando clicado
    ============================================================ */
 const _colador = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('pt', { sensitivity: 'base', numeric: true }) : null;
 const _compararTexto = (a, b) => (_colador ? _colador.compare(String(a), String(b)) : String(a).localeCompare(String(b), 'pt'));
@@ -203,13 +207,14 @@ function useLinhasQueCabem(quadroRef, chave) {
 }
 
 function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
-  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null, semFolhas = false }) {
+  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null, semFolhas = false,
+  antesDe = null, classeDe = null, ordemDada = false }) {
   const en = lang === 'en';
   const estaveis = useListaEstavel(linhas);
   const fns = React.useRef({});
   fns.current = { chaveDe, nomeDe, grupoDe, colunasDe };
 
-  const [ordem, setOrdem] = React.useState({ col: 'nome', sentido: 1 });
+  const [ordem, setOrdem] = React.useState({ col: ordemDada ? null : 'nome', sentido: 1 });
   const [folha, setFolha] = React.useState(1);
   const [ultima, setUltima] = React.useState(null);
 
@@ -231,7 +236,7 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
 
   const colOrdem = ordem.col === 'nome' ? null : colunas.find((c) => c.chave === ordem.col) || null;
   const ordenadas = React.useMemo(
-    () => ordenarLinhas(estaveis, colOrdem ? colOrdem.valor : (l) => fns.current.nomeDe(l), colOrdem ? ordem.sentido : (ordem.col === 'nome' ? ordem.sentido : 1), (l) => fns.current.nomeDe(l)),
+    () => (ordem.col == null ? estaveis : ordenarLinhas(estaveis, colOrdem ? colOrdem.valor : (l) => fns.current.nomeDe(l), colOrdem ? ordem.sentido : (ordem.col === 'nome' ? ordem.sentido : 1), (l) => fns.current.nomeDe(l))),
     [estaveis, colOrdem, ordem.col, ordem.sentido]);
 
   const quadro = React.useRef(null);
@@ -250,7 +255,7 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
      passou a desenhar esta tabela, tem a Mesa sem capítulo apagada. */
   const abrir = (chave, l) => { if (l && apagadaDe && apagadaDe(l)) return; setUltima(chave); if (onAbrir) onAbrir(chave); };
 
-  const ordemAtiva = colOrdem ? ordem.col : 'nome';
+  const ordemAtiva = colOrdem ? ordem.col : (ordem.col == null ? null : 'nome');
   const sentidoAtivo = colOrdem || ordem.col === 'nome' ? ordem.sentido : 1;
   const ariaSort = (col) => (ordemAtiva === col ? (sentidoAtivo > 0 ? 'ascending' : 'descending') : undefined);
   const marcada = sel != null ? sel : ultima;
@@ -279,7 +284,7 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
             const escolhida = marcada != null && String(marcada) === String(chave);
             return (
               <tr key={chave} tabIndex={0} aria-selected={escolhida ? 'true' : 'false'}
-                className={apagadaDe && apagadaDe(l) ? 'is-apagada' : undefined}
+                className={[apagadaDe && apagadaDe(l) ? 'is-apagada' : '', classeDe ? classeDe(l) : ''].filter(Boolean).join(' ') || undefined}
                 aria-disabled={apagadaDe && apagadaDe(l) ? 'true' : undefined}
                 onClick={() => abrir(chave, l)}
                 onKeyDown={(e) => {
@@ -287,6 +292,7 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
                   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(chave, l); }
                 }}>
                 <td className="mn-tabela-td-nome" data-col="nome">
+                  {antesDe ? antesDe(l) : null}
                   <span className="mn-tabela-nome">{nomeDe(l)}</span>
                   {cantoDe ? cantoDe(l) : null}
                 </td>

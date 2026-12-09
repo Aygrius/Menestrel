@@ -236,7 +236,7 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
 
   const fechar = () => { onChanged?.(); onClose(); };
 
-  /* JOGADORES EM CARTÕES (23/10/2026): "A página de jogadores terá cards
+  /* JOGADORES EM CARTÕES (23/10/2026, superado em 09/12/2026 — abaixo): "A página de jogadores terá cards
      também, igual em personagens e diário." Cada convite é um cartão de
      Personagens (.pjs-grid / .pj-card): o retrato é o do personagem que
      entrou por ele; sem uso, o envelope. O nome é o do jogador (ou o código,
@@ -248,6 +248,17 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
     || semAcentoC([c.codigo, c.usado_por_nome, c.personagem_nome].join(' ')).includes(termo));
   const BuscaENovo = window.BestBuscaENovo;
   const en = lang === 'en';
+  /* JOGADORES NA TABELA DO COMPÊNDIO (09/12/2026, usuário: "Na página
+     'Configurações, Jogadores, Fórum, Assinatura, Ajuda, etc' aplica nosso
+     padrão novo de tabela, texto, cores, e modo celular"). SUPERA os cartões
+     de 23/10/2026: cada convite é uma linha do QuadroTabela — o retrato e o
+     jogador (ou o código, enquanto ninguém usou), o personagem, o código, a
+     situação e a data. O resto segue: a linha com personagem abre o leque da
+     ficha, a do convite ativo copia o código; vencido ou revogado não abre
+     (a linha apagada); reativar e a lixeira em dois cliques na ponta. */
+  const Tabela = window.QuadroTabela;
+  const nomeDoConvite = (c) => (c.usado_por ? (c.usado_por_nome || c.usado_por.slice(0, 8)) : c.codigo);
+  const clicavelC = (c) => c.personagem_id != null || (c.status_real || c.status) === 'ativo';
 
   return (
     <div className="pjs convites-cartoes-pagina">
@@ -283,102 +294,83 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
           </div>
         )
       ) : (
-        <div className="pjs-grid">
-          {lista.map((c) => {
-            const st = c.status_real || c.status;
-            const ativo = st === 'ativo';
-            const foto = c.personagem_id != null ? fotos[c.personagem_id] : null;
-            const nome = c.usado_por ? (c.usado_por_nome || c.usado_por.slice(0, 8)) : c.codigo;
-            const armada = lixeira === c.id;
-            /* Com personagem, o card abre o leque da ficha; convite ativo
-               (ainda sem ninguém) segue copiando o código. */
-            const temPj = c.personagem_id != null;
-            const clicavel = ativo || temPj;
-            const acionar = (ev) => {
-              if (temPj) { fecharTip(); setLequePj({ id: c.personagem_id, nome: c.personagem_nome || nome, ancora: ev.currentTarget }); return; }
-              if (ativo) copiarCodigo(c.id, c.codigo);
-            };
-            return (
-              <div key={c.id} className="pj-card-wrap">
-                <article className={'pj-card convite-cartao' + (clicavel ? ' is-clickable' : '')}
-                  data-pj={temPj ? c.personagem_id : undefined}
-                  role={clicavel ? 'button' : undefined} tabIndex={clicavel ? 0 : undefined}
-                  aria-haspopup={temPj ? 'menu' : undefined}
-                  onClick={acionar}
-                  onKeyDown={(ev) => { if (clicavel && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); acionar(ev); } }}
-                  onMouseEnter={(ev) => { if (ativo && !temPj) abrirTip(ev, tc.mng.copiar); }}
-                  onMouseLeave={fecharTip}>
-                  <div className="pj-card-body">
-                    <div className={'pj-card-portrait' + (foto ? '' : ' is-empty')}>
-                      {foto
-                        ? <img src={foto} alt="" className="pj-card-portrait-img" />
-                        : c.usado_por
-                          ? <span className="pj-card-portrait-mono" aria-hidden="true">{String(nome).charAt(0).toUpperCase()}</span>
-                          : <i className="ti ti-mail convite-cartao-envelope" aria-hidden="true" />}
-                    </div>
-                    <div className="pj-card-info">
-                      <header className="pj-card-head">
-                        <div className="pj-name-linha">
-                          <div className="pj-name">{nome}</div>
-                          <div className="convite-cartao-acoes" onClick={(ev) => ev.stopPropagation()}>
-                            {st === 'revogado' && (
-                              <button type="button" className="convite-cartao-botao" onClick={() => reativarConvite(c.id)} disabled={loading}
-                                aria-label={tc.mng.reativar}>
-                                <i className="ti ti-refresh" aria-hidden="true" />
-                              </button>
-                            )}
-                            {/* Excluir em dois cliques, como no Diário e em Batalhas.
-                                COM PERSONAGEM, A LIXEIRA EXCLUI A FICHA (08/11/2026,
-                                usuário: "Essa mensagem está aparecendo em Jogadores:
-                                'Convite usado não se exclui — ele some junto com o
-                                personagem.' eu quero excluir o personagem"). O convite
-                                usado o banco recusa apagar; o personagem leva o convite
-                                junto (FK com ON DELETE CASCADE). Abre a mesma
-                                confirmação do "Excluir ficha" do leque. */}
-                            {/* SEM A LIXEIRA NO CARTÃO COM PERSONAGEM (28/11/2026, usuário: "Na página
-                                'jogadores', não precisa do botão de excluir no card, pois já está no
-                                leque"). O convite ainda sem ninguém não tem leque: ali ela fica. */}
-                            {!temPj && (
-                              <button type="button" className={'convite-cartao-botao is-perigo' + (armada ? ' is-armada' : '')}
-                                disabled={loading}
-                                aria-label={temPj ? (en ? 'Delete sheet' : 'Excluir ficha')
-                                  : armada ? (en ? 'Click again to delete' : 'Clique de novo para excluir') : tc.mng.remover}
-                                onClick={() => {
-                                  if (temPj) { setLixeira(null); acaoNoPj('excluir', c.personagem_id); return; }
-                                  if (armada) { setLixeira(null); excluirConvite(c.id); } else setLixeira(c.id);
-                                }}
-                                onMouseLeave={() => { if (armada) setLixeira(null); }}>
-                                <i className={'ti ' + (armada ? 'ti-trash-x' : 'ti-trash')} aria-hidden="true" />
-                              </button>
-                              )}
-                          </div>
-                        </div>
-                      </header>
-                      <div className="pj-meta-linhas">
-                        <div className="pj-meta pj-meta--quem">
-                          {c.personagem_nome && (
-                            <>
-                              <span>{c.personagem_nome}</span>
-                              <span className="sep" aria-hidden="true">·</span>
-                            </>
-                          )}
-                          {c.usado_por && <span className="convite-cartao-codigo">{c.codigo}</span>}
-                          {!c.usado_por && <span>{statusLabel(st)}</span>}
-                          {copiouId === c.id && <span className="convite-cartao-copiado">{tc.mng.copiado}</span>}
-                        </div>
-                        <div className="pj-meta pj-meta--estagio">
-                          {c.usado_por
-                            ? (en ? 'Joined on ' : 'Entrou em ') + fmtData(c.usado_em)
-                            : (ativo ? (en ? 'Expires on ' : 'Vale até ') : (en ? 'Expired on ' : 'Venceu em ')) + fmtData(c.expira_em)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            );
-          })}
-        </div>
+        <div className="jog-tabela">{Tabela && (
+          <Tabela linhas={lista} lang={lang} ordemDada semFolhas versao={[copiouId, lixeira, loading].join('|')}
+            rotuloNome={en ? 'Player' : 'Jogador'}
+            chaveDe={(c) => c.id} nomeDe={nomeDoConvite}
+            apagadaDe={(c) => !clicavelC(c)}
+            antesDe={(c) => {
+              const foto = c.personagem_id != null ? fotos[c.personagem_id] : null;
+              return (
+                <span className="jog-retrato convite-cartao" data-pj={c.personagem_id != null ? c.personagem_id : undefined} aria-hidden="true">
+                  {foto
+                    ? <img src={foto} alt="" className="jog-retrato" />
+                    : c.usado_por
+                      ? String(nomeDoConvite(c)).charAt(0).toUpperCase()
+                      : <i className="ti ti-mail" />}
+                </span>
+              );
+            }}
+            cantoDe={(c) => copiouId === c.id && <span className="convite-cartao-copiado">{tc.mng.copiado}</span>}
+            onAbrir={(id) => {
+              const c = lista.find((x) => x.id === id);
+              if (!c) return;
+              if (c.personagem_id != null) {
+                fecharTip();
+                const alvo = document.querySelector('.jog-tabela [data-pj="' + c.personagem_id + '"]');
+                setLequePj({ id: c.personagem_id, nome: c.personagem_nome || nomeDoConvite(c), ancora: (alvo && alvo.closest('tr')) || alvo });
+                return;
+              }
+              if ((c.status_real || c.status) === 'ativo') copiarCodigo(c.id, c.codigo);
+            }}
+            colunasDe={() => [
+              { chave: 'personagem', rotulo: en ? 'Character' : 'Personagem', valor: (c) => c.personagem_nome || null },
+              { chave: 'codigo', rotulo: en ? 'Code' : 'Código', valor: (c) => (c.usado_por ? c.codigo : null),
+                mostra: (c, v) => <span className="jog-codigo">{v}</span> },
+              { chave: 'situacao', rotulo: en ? 'Status' : 'Situação', soSeVaria: true, valor: (c) => statusLabel(c.status_real || c.status) },
+              { chave: 'data', rotulo: en ? 'Date' : 'Data', valor: (c) => (c.usado_por ? c.usado_em : c.expira_em) || null,
+                mostra: (c) => (c.usado_por
+                  ? (en ? 'Joined on ' : 'Entrou em ') + fmtData(c.usado_em)
+                  : ((c.status_real || c.status) === 'ativo' ? (en ? 'Expires on ' : 'Vale até ') : (en ? 'Expired on ' : 'Venceu em ')) + fmtData(c.expira_em)) },
+              { chave: 'acoes', rotulo: <span className="mn-so-leitor">{en ? 'Actions' : 'Ações'}</span>,
+                valor: (c) => ((c.status_real || c.status) === 'revogado' || c.personagem_id == null ? 1 : null),
+                mostra: (c) => {
+                  const st = c.status_real || c.status;
+                  const armada = lixeira === c.id;
+                  return (
+                    <span className="jog-acoes" onClick={(ev) => ev.stopPropagation()}>
+                      {/* O convite ativo copia o código pela linha; o botão diz isso à vista. */}
+                      {st === 'ativo' && c.personagem_id == null && (
+                        <button type="button" className="btn-icon btn-sm convite-cartao-botao" aria-label={tc.mng.copiar}
+                          onClick={() => copiarCodigo(c.id, c.codigo)}
+                          onMouseEnter={(ev) => abrirTip(ev, tc.mng.copiar)} onMouseLeave={fecharTip}>
+                          <i className="ti ti-copy" aria-hidden="true" />
+                        </button>
+                      )}
+                      {st === 'revogado' && (
+                        <button type="button" className="btn-icon btn-sm convite-cartao-botao" onClick={() => reativarConvite(c.id)} disabled={loading}
+                          aria-label={tc.mng.reativar}>
+                          <i className="ti ti-refresh" aria-hidden="true" />
+                        </button>
+                      )}
+                      {/* Excluir em dois cliques, como no Diário e em Batalhas. Só o
+                          convite ainda sem ninguém: o com personagem exclui a ficha
+                          pelo leque (28/11/2026, usuário: "não precisa do botão de
+                          excluir no card, pois já está no leque"). */}
+                      {c.personagem_id == null && (
+                        <button type="button" className={'btn-icon btn-sm convite-cartao-botao jog-lixeira is-perigo' + (armada ? ' is-armada' : '')}
+                          disabled={loading}
+                          aria-label={armada ? (en ? 'Click again to delete' : 'Clique de novo para excluir') : tc.mng.remover}
+                          onClick={() => { if (armada) { setLixeira(null); excluirConvite(c.id); } else setLixeira(c.id); }}
+                          onMouseLeave={() => { if (armada) setLixeira(null); }}>
+                          <i className={'ti ' + (armada ? 'ti-trash-x' : 'ti-trash')} aria-hidden="true" />
+                        </button>
+                      )}
+                    </span>
+                  );
+                } },
+            ]} />
+        )}</div>
       )}
       {window.PortalTooltip
         ? <window.PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />

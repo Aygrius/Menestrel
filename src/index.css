@@ -24833,3 +24833,24 @@ html, body,
   #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela-quadro { margin-left: -18px; margin-right: -18px; }
   #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela tbody tr { padding-left: 18px; padding-right: 18px; }
 }
+
+/* CONFIGURAÇÕES E ASSINATURA NO PADRÃO NOVO (09/12/2026, usuário: "Na página
+   'Configurações, Jogadores, Fórum, Assinatura, Ajuda, etc' aplica nosso
+   padrão novo de tabela, texto, cores, e modo celular"). O cabeçalho de cada
+   grupo é o título de seção em ouro (o .best-secao-titulo), sem a régua de
+   cima; as linhas são as da ficha (46px, régua fina). No celular, a paleta
+   (quatro opções) não cabe numa faixa: vira uma grade de 2×2. */
+#root .menestrel-ui .cfg-grupo-cab,
+#root .menestrel-ui .ass-pix-txt > .mn-rotulo {
+  color: var(--gold, var(--vivo)); font-family: var(--font-body); font-size: var(--fs-2xs);
+  font-weight: 700; letter-spacing: var(--rotulo-espaco); text-transform: uppercase;
+}
+#root .menestrel-ui .cfg-grupo-cab { padding-bottom: 8px; border-bottom: 1px solid var(--regua); }
+#root .menestrel-ui .cfg-linha { min-height: 46px; }
+#root .menestrel-ui .cfg-linha-nome { font-size: var(--fs-base); }
+@media (max-width: 640px) {
+  #root .menestrel-ui .cfg-pilula:has(.mc-um-paleta-amostra) {
+    display: grid; grid-template-columns: 1fr 1fr; height: auto; border-radius: 20px; gap: 2px; padding: 2px;
+  }
+  #root .menestrel-ui .cfg-pilula:has(.mc-um-paleta-amostra) .estoque-sim-nao-op { height: 40px; padding: 0 10px; }
+}

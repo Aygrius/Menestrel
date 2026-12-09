@@ -411,90 +411,79 @@ function ForumView({ lang = 'pt' }) {
      tópico postado, e o nome do usuário"): o nome e a descrição; quantos
      tópicos e quantas salas há dentro; o último tópico (dela ou das de
      dentro), com quem postou e quando. */
-  /* A LINHA NÃO É UM BOTÃO COM BOTÕES DENTRO (revisão de 15/11/2026): o título
-     é o botão que abre, e a área dele se estende pela linha inteira
-     (.forum-linha-abrir::after) — o coração e o lápis ficam por cima, como
-     botões irmãos. Antes a linha era role="button" com botões dentro, o que
-     confunde leitor de tela e teclado. */
-  /* AS LISTAS MAIS ELEGANTES (16/11/2026, usuário aprovou as cinco sugestões):
-     o ícone da sala num círculo; os números em colunas, grandes, alinhados sob
-     o cabeçalho (o rótulo de cada número fica para o leitor de tela e para o
-     celular, onde não há cabeçalho); o retrato de quem postou por último; o
-     ponto de ouro e o título forte no que tem novidade. */
-  const numero = (n, um, varios) => (
-    <span className="forum-num"><b>{n}</b>{' '}<small>{n === 1 ? um : varios}</small></span>
+  /* A TABELA DO COMPÊNDIO (09/12/2026, usuário: "Na página 'Configurações,
+     Jogadores, Fórum, Assinatura, Ajuda, etc' aplica nosso padrão novo de
+     tabela, texto, cores, e modo celular"). SUPERA as linhas em grade de
+     16/11/2026: as salas e os tópicos são o QuadroTabela — o nome e as
+     colunas de dado, ordenar no cabeçalho, a linha inteira abre. Fica o que
+     a grade dizia: o ícone da sala, o ponto de ouro do que tem novidade, o
+     cadeado, o estado do tópico, as contagens, o último post com o retrato,
+     o lápis do Imperador e o coração. A ordem de chegada (a do Imperador,
+     nas salas) vale até alguém clicar num cabeçalho (ordemDada). */
+  const ultimo = (titulo, autor, avatar, quando) => (
+    <span className="forum-ultimo">
+      <ForumRetrato nome={autor} avatar={avatar} />
+      <span className="forum-ultimo-txt">
+        <span className="forum-ultimo-titulo">{titulo}</span>
+        <span className="forum-ultimo-meta">{(autor || (en ? 'Someone' : 'Alguém')) + ' · ' + forumQuando(quando, en)}</span>
+      </span>
+    </span>
   );
-  const ultimo = (titulo, autor, avatar, quando, vazio) => (
-    <div className="forum-ultimo">
-      {titulo ? (
-        <>
-          <ForumRetrato nome={autor} avatar={avatar} />
-          <span className="forum-ultimo-txt">
-            <span className="forum-ultimo-titulo">{titulo}</span>
-            <span className="forum-ultimo-meta">{(autor || (en ? 'Someone' : 'Alguém')) + ' · ' + forumQuando(quando, en)}</span>
-          </span>
-        </>
-      ) : <span className="forum-ultimo-meta">{vazio}</span>}
-    </div>
-  );
-  const linhaSala = (s) => (
-    <li key={s.id} className={'mn-quadro-linha forum-linha forum-linha--sala' + (s.novas ? ' is-novo' : '')}>
-      <span className="forum-sala-ic" aria-hidden="true"><i className={'ti ' + (s.icone || FORUM_ICONE_PADRAO)} /></span>
-      <button type="button" className="forum-linha-txt forum-linha-abrir" onClick={() => irSala(s.id)}>
-        <span className="forum-linha-titulo">
-          {s.novas && <span className="forum-novo-ponto" aria-label={en ? 'New' : 'Novidade'} />}
-          {s.fechada && <i className="ti ti-lock forum-fechada" aria-label={en ? 'Closed' : 'Fechada'} />}
-          {s.nome}
-        </span>
-        {s.descricao && <span className="forum-linha-meta">{s.descricao}</span>}
-      </button>
-      {numero(s.topicos, en ? 'topic' : 'tópico', en ? 'topics' : 'tópicos')}
-      {numero(s.salas, en ? 'room' : 'sala', en ? 'rooms' : 'salas')}
-      {ultimo(s.ultimo_topico_titulo, s.ultimo_topico_autor, s.ultimo_topico_avatar, s.ultimo_topico_em, en ? 'No topics yet' : 'Nenhum tópico ainda')}
-      {papel.ehImperador ? (
+  /* As colunas são guardadas pela tabela; o que muda a cada render (quem é
+     o Imperador, o recarregar da sala aberta) elas leem daqui. */
+  const agoraForum = React.useRef({});
+  agoraForum.current = { ehImperador: papel.ehImperador, curtir: curtirTopico, editar: (s) => setJanela({ tipo: 'sala', sala: s }) };
+  const soLeitor = (t) => <span className="mn-so-leitor">{t}</span>;
+  const colunasSala = () => [
+    { chave: 'descricao', rotulo: en ? 'Description' : 'Descrição', valor: (s) => s.descricao || null },
+    { chave: 'topicos', rotulo: en ? 'Topics' : 'Tópicos', tipo: 'n', valor: (s) => s.topicos || 0 },
+    { chave: 'salas', rotulo: en ? 'Rooms' : 'Salas', tipo: 'n', valor: (s) => s.salas || 0 },
+    { chave: 'ultimo', rotulo: en ? 'Last topic' : 'Último tópico',
+      valor: (s) => (s.ultimo_topico_titulo ? (s.ultimo_topico_em || '') : null),
+      mostra: (s) => ultimo(s.ultimo_topico_titulo, s.ultimo_topico_autor, s.ultimo_topico_avatar, s.ultimo_topico_em) },
+    { chave: 'editar', rotulo: soLeitor(en ? 'Edit' : 'Editar'), valor: () => (agoraForum.current.ehImperador ? 1 : null),
+      mostra: (s) => (
         <button type="button" className="btn-icon btn-sm forum-acao" aria-label={en ? 'Edit room' : 'Editar sala'}
-          onClick={(e) => { e.stopPropagation(); setJanela({ tipo: 'sala', sala: s }); }}>
+          onClick={(e) => { e.stopPropagation(); agoraForum.current.editar(s); }}>
           <i className="ti ti-pencil" aria-hidden="true" />
         </button>
-      ) : <span aria-hidden="true" />}
-    </li>
+      ) },
+  ];
+  const colunasTopico = () => [
+    { chave: 'autor', rotulo: en ? 'Author' : 'Autor', valor: (t) => t.autor_nome || (en ? 'Someone' : 'Alguém'),
+      mostra: (t, v) => <span className="forum-autor-linha">{v + ' · ' + forumQuando(t.criado_em, en)}</span> },
+    { chave: 'vistas', rotulo: en ? 'Views' : 'Vistas', tipo: 'n', valor: (t) => t.visualizacoes || 0 },
+    { chave: 'comentarios', rotulo: en ? 'Comments' : 'Comentários', tipo: 'n', valor: (t) => t.respostas || 0 },
+    /* Sem resposta, o último post é o próprio tópico, e o título já está ao lado. */
+    { chave: 'ultimo', rotulo: en ? 'Last post' : 'Último post', valor: (t) => t.ultima_resposta_em || null,
+      mostra: (t) => ultimo(t.ultima_resposta_trecho, t.ultima_resposta_autor, t.ultima_resposta_avatar, t.ultima_resposta_em) },
+    { chave: 'curtir', rotulo: soLeitor(en ? 'Like' : 'Curtir'), valor: () => 1,
+      mostra: (t) => <ForumCurtir curtidas={t.curtidas} curtido={t.eu_curti} en={en} onAlternar={() => agoraForum.current.curtir(t)} /> },
+  ];
+  const Tabela = _f('QuadroTabela');
+  const tabelaSalas = (lista) => Tabela && (
+    <div className="forum-tabela">
+      <Tabela linhas={lista} lang={lang} ordemDada semFolhas versao={papel.ehImperador ? 'imperador' : 'leitor'}
+        rotuloNome={en ? 'Room' : 'Sala'} chaveDe={(s) => s.id} nomeDe={(s) => s.nome} onAbrir={(id) => irSala(id)}
+        classeDe={(s) => 'forum-tab-linha forum-tab-linha--sala' + (s.novas ? ' is-novo' : '')}
+        antesDe={(s) => <span className="forum-sala-ic" aria-hidden="true"><i className={'ti ' + (s.icone || FORUM_ICONE_PADRAO)} /></span>}
+        cantoDe={(s) => (s.novas || s.fechada) && (
+          <span className="forum-tab-canto">
+            {s.novas && <span className="forum-novo-ponto" role="img" aria-label={en ? 'New' : 'Novidade'} />}
+            {s.fechada && <i className="ti ti-lock forum-fechada" role="img" aria-label={en ? 'Closed' : 'Fechada'} />}
+          </span>
+        )}
+        colunasDe={colunasSala} />
+    </div>
   );
-  const linhaTopico = (t) => (
-    <li key={t.id} className={'mn-quadro-linha forum-linha forum-linha--topico' + (t.novas && !t.fechado ? ' is-novo' : '')}>
-      <ForumEstado estado={estadoDoTopico(t)} en={en} />
-      <button type="button" className="forum-linha-txt forum-linha-abrir" onClick={() => setTopicoId(t.id)}>
-        <span className="forum-linha-titulo">{t.titulo}</span>
-        <span className="forum-linha-meta">{(t.autor_nome || (en ? 'Someone' : 'Alguém')) + ' · ' + forumQuando(t.criado_em, en)}</span>
-      </button>
-      {numero(t.visualizacoes || 0, en ? 'view' : 'visualização', en ? 'views' : 'visualizações')}
-      {numero(t.respostas, en ? 'comment' : 'comentário', en ? 'comments' : 'comentários')}
-      {/* Sem resposta, o último post é o próprio tópico, e o título já está ao lado. */}
-      {ultimo(t.ultima_resposta_em ? t.ultima_resposta_trecho : null, t.ultima_resposta_autor, t.ultima_resposta_avatar, t.ultima_resposta_em, en ? 'No comments yet' : 'Sem comentários ainda')}
-      <ForumCurtir curtidas={t.curtidas} curtido={t.eu_curti} en={en} onAlternar={() => curtirTopico(t)} />
-    </li>
-  );
-  /* O cabeçalho das colunas, alinhado à grade das linhas (16/11/2026). */
-  const colunas = (tipo) => (
-    <div className={'forum-colunas forum-linha--' + tipo} aria-hidden="true">
-      {tipo === 'sala' ? (
-        <>
-          <span />
-          <span className="mn-rotulo">{en ? 'Room' : 'Sala'}</span>
-          <span className="mn-rotulo forum-col-num">{en ? 'Topics' : 'Tópicos'}</span>
-          <span className="mn-rotulo forum-col-num">{en ? 'Rooms' : 'Salas'}</span>
-          <span className="mn-rotulo">{en ? 'Last topic' : 'Último tópico'}</span>
-          <span />
-        </>
-      ) : (
-        <>
-          <span />
-          <span className="mn-rotulo">{en ? 'Topic' : 'Tópico'}</span>
-          <span className="mn-rotulo forum-col-num">{en ? 'Views' : 'Vistas'}</span>
-          <span className="mn-rotulo forum-col-num">{en ? 'Comments' : 'Comentários'}</span>
-          <span className="mn-rotulo">{en ? 'Last post' : 'Último post'}</span>
-          <span />
-        </>
-      )}
+  const tabelaTopicos = (lista) => Tabela && (
+    <div className="forum-tabela">
+      <Tabela linhas={lista} lang={lang} ordemDada semFolhas
+        rotuloNome={en ? 'Topic' : 'Tópico'} chaveDe={(t) => t.id} nomeDe={(t) => t.titulo} onAbrir={(id) => setTopicoId(id)}
+        classeDe={(t) => 'forum-tab-linha forum-tab-linha--topico' + (t.novas && !t.fechado ? ' is-novo' : '')}
+        antesDe={(t) => <ForumEstado estado={estadoDoTopico(t)} en={en} />}
+        colunasDe={colunasTopico} />
+      <ForumLegenda en={en} />
     </div>
   );
 
@@ -509,12 +498,7 @@ function ForumView({ lang = 'pt' }) {
         <p className="forum-vazio">{q ? (en ? `No room with “${query.trim()}”.` : `Nenhuma sala com “${query.trim()}”.`)
           : papel.ehImperador ? (en ? 'No rooms yet. Open the first one with +.' : 'Nenhuma sala ainda. Abra a primeira no +.')
           : (en ? 'No rooms yet.' : 'Nenhuma sala ainda.')}</p>
-      ) : (
-        <div className="mn-quadro-grupo forum-quadro">
-          {colunas('sala')}
-          <ul className="forum-linhas" aria-label={en ? 'Rooms' : 'Salas'}>{lista.map(linhaSala)}</ul>
-        </div>
-      );
+      ) : tabelaSalas(lista);
   } else if (naSala) {
     const lista = (topicos || []).filter((t) => !q || forumSemAcento(t.titulo + ' ' + (t.autor_nome || '')).includes(q));
     const subsalas = filhas(salaId).filter((s) => !q || forumSemAcento(s.nome + ' ' + (s.descricao || '')).includes(q));
@@ -525,24 +509,13 @@ function ForumView({ lang = 'pt' }) {
         {/* As salas de dentro (15/11/2026): primeiro elas, depois os tópicos.
             O Imperador abre uma nova aqui mesmo. */}
         {/* Nova sala dentro desta: pelo + do trilho, que oferece tópico ou sala (ForumMenuNovo). */}
-        {subsalas.length > 0 && (
-          <div className="mn-quadro-grupo forum-quadro">
-            {colunas('sala')}
-            <ul className="forum-linhas" aria-label={en ? 'Rooms' : 'Salas'}>{subsalas.map(linhaSala)}</ul>
-          </div>
-        )}
+        {subsalas.length > 0 && tabelaSalas(subsalas)}
         {/* Sem tópicos e sem busca, nada (15/11/2026, usuário: "Remova esse
             texto 'Nenhum tópico ainda. Comece um no +.'"): o + está no trilho. */}
         {topicos === null ? <p className="forum-vazio">{en ? 'Loading topics…' : 'Carregando os tópicos…'}</p>
           : lista.length === 0 ? (q ? (
             <p className="forum-vazio">{en ? `No topic with “${query.trim()}”.` : `Nenhum tópico com “${query.trim()}”.`}</p>
-          ) : null) : (
-            <div className="mn-quadro-grupo forum-quadro">
-              {colunas('topico')}
-              <ul className="forum-linhas" aria-label={en ? 'Topics' : 'Tópicos'}>{lista.map(linhaTopico)}</ul>
-              <ForumLegenda en={en} />
-            </div>
-          )}
+          ) : null) : tabelaTopicos(lista)}
       </>
     );
   } else {

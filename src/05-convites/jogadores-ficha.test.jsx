@@ -13,6 +13,7 @@ import '../01-core/constants.jsx';
 import '../01-core/helpers.jsx';
 import '../01-core/inventario-helpers.jsx';
 import '../01-core/game-data.jsx';
+import '../01-core/quadro-tabela.jsx';
 import '../10-shell/shell.jsx';
 import '../07-inventario/inventario.jsx';
 import '../05-convites/convites.jsx';
@@ -54,7 +55,7 @@ describe('Jogadores: a ficha pelo card', () => {
     const { container } = montar();
     await waitFor(() => expect(container.querySelectorAll('.convite-cartao').length).toBe(2));
     const semPj = [...container.querySelectorAll('.convite-cartao')].find((a) => !a.dataset.pj);
-    fireEvent.click(semPj);
+    fireEvent.click(semPj.closest('tr'));
     expect(document.querySelector('[data-acao-leque]')).toBeNull();
   });
 });
@@ -67,6 +68,9 @@ describe('Jogadores: a lixeira do card', () => {
   it('o card com personagem não tem lixeira: excluir é pelo leque', async () => {
     const { container } = montar();
     await waitFor(() => expect(container.querySelector('[data-pj="7"]')).toBeTruthy());
-    expect(container.querySelector('[data-pj="7"] .convite-cartao-botao.is-perigo')).toBeNull();
+    // 09/12/2026: o cartão virou linha da tabela; a lixeira, na coluna de ações.
+    expect(container.querySelector('[data-pj="7"]').closest('tr').querySelector('.convite-cartao-botao.is-perigo')).toBeNull();
+    const semPj = [...container.querySelectorAll('.convite-cartao')].find((a) => !a.dataset.pj).closest('tr');
+    expect(semPj.querySelector('.convite-cartao-botao.is-perigo')).toBeTruthy();
   });
 });

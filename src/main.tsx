@@ -15,6 +15,7 @@ import { queryClient } from './data/queryClient'
 import './zoom-ui'                // 0º: a ampliação dos monitores muito grandes, antes de qualquer medida (03/12/2026)
 import './bootstrap-globals'      // 1º: popula os globais antes das fases
 import './index.css'              // Tailwind v4 + tokens + re-skins "Grimório" (ESSENCIAL)
+import './padrao-forum-jogadores.css'  // Fórum e Jogadores na tabela do Compêndio (09/12/2026)
 import './tabler-filled.css'      // ícones Tabler PREENCHIDOS onde houver (27/09/2026)
 import './tabler-filled-menestrel.css' // e os que o Tabler não tem preenchido, desenhados aqui (02/12/2026)
 import './components/ui-bridge'   // expõe o kit shadcn no window.UI (depois do bootstrap)
