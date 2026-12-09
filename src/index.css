@@ -24726,3 +24726,24 @@ html, body,
 #root .menestrel-ui .inv-linha-marcas { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 #root .menestrel-ui .loja-linhas .mn-linha.is-esgotado .mn-linha-nome { color: var(--tinta-3); }
 #root .menestrel-ui .inv-linhas-vazia { margin: 24px 0; }
+
+/* ── O RODAPÉ DAS JANELAS NO CELULAR, LADO A LADO (09/12/2026) ───────────────
+   Usuário: 'No modo de editar criaturas ... os botões "salvar, excluir" não
+   estão inline' (e antes, do Editar personagem: "dividem a tela inline"). Até
+   560px o rodapé do ModalShell empilhava os botões (column-reverse, ~linha
+   615). Agora, em toda janela, até 768px: o que fica no centro (quantidade,
+   saldo, páginas) ocupa a linha de cima; a ação secundária (Cancelar,
+   Excluir) e a principal (Salvar, Avançar, Dar) dividem a de baixo ao meio.
+   Sem secundária, a principal ocupa a linha inteira. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-modal .ms-footer {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+  }
+  #root .menestrel-ui .ms-modal .ms-footer > .ms-footer-center { grid-column: 1 / -1; order: -1; }
+  #root .menestrel-ui .ms-modal .ms-footer > :is(.ms-footer-left, .ms-footer-right) { width: auto; min-width: 0; }
+  #root .menestrel-ui .ms-modal .ms-footer > .ms-footer-left:empty { display: none; }
+  #root .menestrel-ui .ms-modal .ms-footer:has(> .ms-footer-left:empty) > .ms-footer-right { grid-column: 1 / -1; }
+  #root .menestrel-ui .ms-modal .ms-footer > .ms-footer-right:empty { display: none; }
+  #root .menestrel-ui .ms-modal .ms-footer:has(> .ms-footer-right:empty) > .ms-footer-left { grid-column: 1 / -1; }
+  #root .menestrel-ui .ms-modal .ms-footer > :is(.ms-footer-left, .ms-footer-right) > :is(button, .btn-primary, .btn-ghost, .btn-danger) { flex: 1 1 0; width: 100%; min-width: 0; }
+}

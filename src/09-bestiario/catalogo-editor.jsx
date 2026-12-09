@@ -1015,8 +1015,10 @@ const ABAS_CATALOGO = {
   /* ATRIBUTOS E DESCRIÇÃO NA GERAL (29/11/2026, usuário: "No modal de
      criar/editar criatura, descrição e atributos fica na aba geral"). Ficam
      três abas; o que não está no mapa cai na primeira. */
-  criaturas: { abas: [['geral', 'Geral', 'General'], ['equipamento', 'Equipamento', 'Equipment'], ['poderes', 'Poderes', 'Powers']],
-    mapa: { equipamento: 'equipamento', magia: 'poderes', tecnicas_especiais: 'poderes', habilidades: 'poderes', perfil_auto: 'poderes' } },
+  /* A CRIATURA SEM ABAS (09/12/2026, usuário: "No modo de editar criaturas
+     ainda há um trilho 'geral, equipamento, poderes'"): como o item, a magia,
+     a técnica e a habilidade, todos os campos numa página só, na mesma ordem
+     (Geral, depois Equipamento, depois Poderes). Desfaz as três abas de 29/11. */
   /* O ITEM SEM ABAS (29/11/2026, usuário: "nesse tipo de modal não teremos
      trilho, geral, efeitos e magia, descrição ficam no mesmo modal"). Sem
      entrada aqui, todos os campos do item ficam numa página só. */
