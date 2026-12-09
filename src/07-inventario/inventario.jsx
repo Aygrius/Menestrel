@@ -5060,7 +5060,10 @@ function DetalhesItemModal({
       desativado: estaAVenda(instance),
       onClick: () => { if (mostrarTransferir) { fecharEtapas(); return; } abrirEtapa(setMostrarTransferir); },
     },
-    {
+    /* SÓ NO INVENTÁRIO (09/12/2026, usuário: "Na página 'Ficha', ao clicar sob
+       um item, não mostre o botão 'descartar', isso será possível apenas no
+       inventário"). */
+    contexto !== 'ficha' && {
       chave: 'descartar', icone: 'ti-trash', perigo: true, armado: confirmandoDestruir,
       rotulo: en ? 'Discard' : 'Descartar',
       // Pilha: vai direto pra janela de quantidade (a padrão).
