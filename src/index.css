@@ -24900,3 +24900,28 @@ html, body,
 @media (max-width: 480px) {
   #root .menestrel-ui .mn-linhas.is-colunas-3 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* NO HOVER, SÓ O TEXTO (09/12/2026, usuário: "Nas páginas 'Identificação,
+   Habilidades, Combate', quando passar o mouse sob um item, o fundo não muda
+   de cor, apenas o texto muda de cor"). O nome sai da tinta apagada para a
+   tinta cheia; o fundo fica parado. A linha escolhida segue em ouro. */
+#root .menestrel-ui :is(.pc-tabela, .fp-info-tabela) .mn-linha.is-clicavel:hover,
+#root .menestrel-ui :is(.pc-tabela, .fp-info-tabela) .mn-linha.is-sel:hover { background: transparent; }
+#root .menestrel-ui :is(.pc-tabela, .fp-info-tabela) .mn-linha.is-clicavel:not(.is-sel):hover :is(.mn-linha-nome, .mn-linha-rot, .mn-linha-valor, .mn-linha-num) { color: var(--tinta); }
+
+/* A IMAGEM À ESQUERDA, A DESCRIÇÃO À DIREITA (09/12/2026, usuário: "Como no
+   modal de itens, magias, etc, a imagem é quadrada, coloque a imagem do lado
+   esquerdo e o texto de descrição do lado direito, inline"). A pintura vira um
+   quadrado; a descrição, quando vem logo depois dela, sobe para o lado. O resto
+   da janela segue de ponta a ponta, embaixo. */
+#root .menestrel-ui .ms-pintura { width: 200px; height: 200px; flex: none; }
+#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; align-content: start;
+}
+#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) > * { grid-column: 1 / -1; min-width: 0; }
+#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) > .ms-pintura { grid-column: 1; align-self: start; }
+#root .menestrel-ui .ms-body > .ms-pintura + .best-secao--descricao { grid-column: 2; margin-top: 0; }
+@media (max-width: 640px) {
+  #root .menestrel-ui .ms-pintura { width: 120px; height: 120px; }
+  #root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
+}
