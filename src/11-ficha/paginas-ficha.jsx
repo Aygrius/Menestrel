@@ -287,7 +287,7 @@ function PaginaCasas({
         )}
       </div>
       {abertaC && Shell && (
-        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao" onClose={() => setAberta(null)}
+        <Shell title={abertaC.nome} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao modal-compendio" onClose={() => setAberta(null)}
           footerLeft={botoes(abertaC).some((b) => !b.primario)
             ? botoes(abertaC).filter((b) => !b.primario).map((b) => botaoEl(abertaC, b, 'btn-ghost btn-md')) : null}
           {...(() => {
@@ -310,7 +310,10 @@ function PaginaCasas({
 // O mesmo Subir como botão do rodapé do cartão (02/12/2026).
 function botaoSubir(subir, onSubir) {
   if (!subir || !onSubir) return null;
-  return { chave: '__subir', rotulo: subir.rotulo, desativado: !!subir.desativado, dica: subir.dica || null };
+  /* "Evoluir" no botão; o rótulo inteiro (nível, horas, pontos) e o porquê
+     do bloqueio no balão (09/12/2026, usuário). */
+  return { chave: '__subir', rotulo: subir.curto || subir.rotulo, desativado: !!subir.desativado,
+    dica: [subir.curto ? subir.rotulo : null, subir.dica].filter(Boolean).join(' — ') || null };
 }
 function acaoSubir(subir, onSubir) {
   if (!subir || !onSubir) return null;
@@ -508,6 +511,15 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
         <div className="mn-janela-corpo pc-corpo">
           {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
           {c.t.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {c.t.roubado}</p>}
+          {/* AS CARACTERÍSTICAS DO COMPÊNDIO (09/12/2026, usuário: "Ao abrir
+              habilidade, magia, item, técnica no personagem, mostre as
+              características. Padronização."): a mesma BestTecnicaFicha da janela
+              do Compêndio, com o Total do personagem na primeira linha. O quadro
+              de duas colunas abaixo fica só de reserva, sem o 09-bestiario. */}
+          {c.t.cat && window.BestTecnicaFicha && window.BestLinha ? (
+            <window.BestTecnicaFicha t={c.t.cat} lang={lang}
+              linhasExtras={c.t.total != null ? <window.BestLinha rotulo="Total" valor={String(c.t.total)} /> : null} />
+          ) : (<>
           {c.t.descricao && <p className="mn-janela-frase">{c.t.descricao}</p>}
           {/* O efeito saiu (01/12/2026): "todos os efeitos vão ser informados nos campos". */}
           {/* Duas colunas, como na magia (03/12/2026, usuário). */}
@@ -525,13 +537,14 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
             {linhaTexto(en ? 'Execution' : 'Execução', c.t.execucao)}
             {/* "Duração · 1 rodada" (03/12/2026, usuário), não "Rodadas · 1". */}
             {linhaTexto(en ? 'Duration' : 'Duração', (window.textoDeRodadas || ((v) => v))(c.t.rodadas, en))}
-            {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? (Number(c.t.alvos) === 1 ? (en ? '1 target' : '1 alvo') : (en ? `Up to ${c.t.alvos} targets` : `Até ${c.t.alvos} alvos`)) : null)}
+            {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? String(c.t.alvos) : null   /* só o número (09/12/2026, usuário) */)}
             {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
             {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}
             {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
             {window.temCondicoes && window.temCondicoes(c.t) && window.CondicoesLista
               && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={window.condicoesDaTecnica(c.t)} max={3} semRodadas lang={lang} />)}
           </dl>
+          </>)}
         </div>
       )} />
   );
@@ -551,7 +564,9 @@ function tipoDasCriaturas(txt) {
    vai aparecer ao selecionar qual nível quer usar"): a janela de evocar passa
    o nível escolhido, e só a linha dele aparece — nenhuma antes da escolha.
    Sem a prop (undefined), a lista dos níveis aprendidos, como antes. */
-function QuadroDaMagia({ m, lang, nivelSel }) {
+/* `soNivel` (09/12/2026): a janela de uso mostra as Características do
+   Compêndio (BestMagiaFicha); daqui ela só quer as notas e a linha do nível. */
+function QuadroDaMagia({ m, lang, nivelSel, soNivel = false }) {
   const en = lang === 'en';
   if (!m) return null;
   return (
@@ -565,7 +580,7 @@ function QuadroDaMagia({ m, lang, nivelSel }) {
                   : `Vem de ${m.item} enquanto ele estiver em uso. Evocar não gasta karma.`}
             </p>
           )}
-          <dl className="mn-janela-quadro pc-quadro-duas">
+          {!soNivel && <dl className="mn-janela-quadro pc-quadro-duas">
             {/* Evocação (03/12/2026, usuário: 'Falta adicionar "Evocação" nas características'). */}
             {m.evocacao && <div className="mn-janela-linha is-texto"><dt>{en ? 'Casting' : 'Evocação'}</dt><dd>{m.evocacao}</dd></div>}
             {m.alcance && <div className="mn-janela-linha is-texto"><dt>{en ? 'Range' : 'Alcance'}</dt><dd>{m.alcance}</dd></div>}
@@ -584,7 +599,7 @@ function QuadroDaMagia({ m, lang, nivelSel }) {
             {window.temCondicoes && window.temCondicoes(m) && window.CondicoesLista && (
               <div className="mn-janela-linha is-texto"><dt>{en ? 'Conditions' : 'Condições'}</dt><dd><window.CondicoesLista lista={m.condicoes} semRodadas={!!m.forma} lang={lang} /></dd></div>
             )}
-          </dl>
+          </dl>}
           {!m.forma && !!(m.niveis || []).length && (nivelSel === undefined || nivelSel != null) && (
             <dl className="mn-janela-quadro pc-niveis">
               {m.niveis.filter((nv) => nivelSel === undefined || nv.n === nivelSel).map((nv) => (

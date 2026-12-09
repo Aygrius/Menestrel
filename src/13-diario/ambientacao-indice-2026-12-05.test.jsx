@@ -88,12 +88,18 @@ beforeAll(() => {
   window.UI = { ...window.UI, Table: 'table', TableHeader: 'thead', TableBody: 'tbody', TableRow: 'tr', TableHead: 'th', TableCell: 'td', Badge: 'span', Input: (p) => <input {...p} /> };
 });
 
+/* A MESMA LISTA DO COMPÊNDIO (09/12/2026, usuário: "No compêndio e diário, a
+   lista de entradas deve ser igual"): o índice desenha a tabela do Compêndio —
+   Nome e Grupo (a coluna some quando todos são do mesmo grupo). O título de
+   grupo com a contagem e o dado ao lado do nome, de 05/12, saíram; fica ao lado
+   do nome só o "oculto da mesa" e a marca do diário. */
 const pronta = () => waitFor(() => expect(document.querySelector('.mn-indice') || document.querySelector('.best-empty')).toBeTruthy());
-const titulos = () => [...document.querySelectorAll('.mn-indice-tit')].map((t) => t.textContent.replace(/\s+/g, ' ').trim());
-const linhas = () => [...document.querySelectorAll('.mn-indice-linha')];
-const linha = (nome) => linhas().find((l) => l.querySelector('.mn-indice-nome').textContent === nome);
-const dado = (nome) => { const d = linha(nome).querySelector('.mn-indice-dado'); return d ? d.textContent : null; };
-const nomes = () => linhas().map((l) => l.querySelector('.mn-indice-nome').textContent);
+const linhas = () => [...document.querySelectorAll('.mn-indice .mn-tabela tbody tr')];
+const linha = (nome) => linhas().find((l) => l.querySelector('.mn-tabela-nome').textContent === nome);
+const oculto = (nome) => { const d = linha(nome).querySelector('.mn-indice-dado.is-oculto'); return d ? d.textContent : null; };
+const grupoDe = (nome) => { const td = linha(nome).querySelector('td[data-col="_grupo"]'); return td ? td.textContent : null; };
+const cabecalho = () => [...document.querySelectorAll('.mn-indice .mn-tabela thead th')].map((t) => t.textContent.trim());
+const nomes = () => linhas().map((l) => l.querySelector('.mn-tabela-nome').textContent);
 const montarMestre = async (tipoFixo, historia = HISTORIA) => {
   stubMestre();
   render(<window.GerenciarLoreView historia={historia} lang="pt" tipoFixo={tipoFixo} />);
@@ -102,86 +108,86 @@ const montarMestre = async (tipoFixo, historia = HISTORIA) => {
 };
 const buscar = (texto) => fireEvent.change(document.querySelector('.cartoes-barra input'), { target: { value: texto } });
 
-describe('Mestre — Reinos: um título só, com a contagem', () => {
-  it('sem grupo: "Reinos" e o total; nada de 6 colunas nem de páginas', async () => {
+describe('Mestre — Reinos: a tabela do Compêndio, só o nome', () => {
+  it('sem grupo: só a coluna Nome; nada de título, 6 colunas nem páginas', async () => {
     await montarMestre('reino');
-    expect(titulos()).toEqual(['Reinos 4']);
+    expect(cabecalho()).toEqual(['Nome']);
+    expect(document.querySelector('.mn-indice-tit')).toBeNull();
     expect(document.querySelector('.mn-grupos')).toBeNull();
     expect(document.querySelector('.mn-linhas')).toBeNull();
-    expect(document.querySelector('.best-pag')).toBeNull();
+    expect(nomes().length).toBe(4);
   });
 
-  it('ao lado do nome, quantas cidades o reino tem; sem cidade, nada', async () => {
+  // 05/12 punha "2 cidades" ao lado do nome; o pedido de 09/12/2026 (só nome e grupo) o tirou.
+  it('sem o dado ao lado do nome', async () => {
     await montarMestre('reino');
-    expect(dado('Verrogar das Montanhas Geladas')).toBe('2 cidades');
-    expect(dado('Lar')).toBeNull();
+    expect(linha('Verrogar das Montanhas Geladas').textContent).not.toMatch(/cidade/);
     expect(linha('Lar').textContent).toBe('Lar');
   });
 
-  it('a visibilidade só em quem está oculto, por extenso, no lugar do dado', async () => {
+  it('a visibilidade só em quem está oculto, por extenso, ao lado do nome', async () => {
     await montarMestre('reino');
-    expect(dado('Portis')).toBe('oculto da mesa');          // tem 1 cidade, mas está oculto
-    expect(dado('Calco')).toBe('visível a 1 de 2');         // só a Thalia vê
-    expect(dado('Verrogar das Montanhas Geladas')).not.toMatch(/ocult|visível/);
+    expect(oculto('Portis')).toBe('oculto da mesa');
+    expect(oculto('Calco')).toBe('visível a 1 de 2');         // só a Thalia vê
+    expect(oculto('Verrogar das Montanhas Geladas')).toBeNull();
     expect(document.querySelector('.mn-indice .diario-vis-ic')).toBeNull();
     expect(document.querySelector('.mn-indice .ti-eye, .mn-indice .ti-eye-off')).toBeNull();
   });
 
-  it('sem mesa não há visibilidade: volta o dado', async () => {
+  it('sem mesa não há visibilidade', async () => {
     stubMestre();
     render(<window.GerenciarLoreView historia={null} lang="pt" tipoFixo="reino" />);
     await pronta();
     await waitFor(() => expect(linhas().length).toBe(4));
-    expect(dado('Portis')).toBe('1 cidade');
     expect(document.querySelector('.mn-indice-dado.is-oculto')).toBeNull();
   });
 });
 
-describe('Mestre — listas com grupo: o título uma vez, em sequência', () => {
-  it('Pessoas pelo reino, "Sem reino" por último; ao lado, onde a pessoa está', async () => {
+describe('Mestre — listas com grupo: a coluna Grupo', () => {
+  it('Pessoas: o reino na coluna Grupo, "Sem reino" para quem não tem', async () => {
     await montarMestre('npc');
-    expect(titulos()).toEqual(['Calco 1', 'Verrogar das Montanhas Geladas 2', 'Sem reino 1']);
-    expect(dado('Arissia')).toBe('Brann');
-    expect(dado('Borin')).toBeNull();        // sem localização gravada; o reino já é o título
-    expect(dado('Dora')).toBe('oculto da mesa');
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
+    expect(grupoDe('Arissia')).toBe('Verrogar das Montanhas Geladas');
+    expect(document.querySelector('.mn-indice-tit')).toBeNull();
+    expect(oculto('Dora')).toBe('oculto da mesa');
   });
 
-  it('Cidades pelo reino; a capital diz que é capital, as outras não repetem o reino', async () => {
+  it('Cidades: o reino na coluna Grupo; sem o "capital" ao lado', async () => {
     await montarMestre('cidade');
-    expect(titulos()).toEqual(['Calco 1', 'Portis 1', 'Verrogar das Montanhas Geladas 2']);
-    expect(dado('Brann')).toBe('capital');
-    expect(dado('Saravossa')).toBeNull();
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
+    expect(grupoDe('Brann')).toBe('Verrogar das Montanhas Geladas');
+    expect(linha('Brann').textContent).not.toMatch(/capital/);
   });
 
-  it('Locais pelo reino, sem dado (o reino é o título)', async () => {
+  it('Locais: um reino só, e a coluna Grupo some', async () => {
     await montarMestre('local', { ...HISTORIA, local_ids: ['torre'] });
-    expect(titulos()).toEqual(['Verrogar das Montanhas Geladas 1']);
-    expect(dado('Torre Negra')).toBeNull();
+    expect(cabecalho()).toEqual(['Nome']);
+    expect(nomes()).toEqual(['Torre Negra']);
   });
 });
 
 describe('Mestre — a busca da página filtra na hora', () => {
-  it('o título mostra a contagem filtrada e o grupo sem resultado some', async () => {
+  it('a tabela mostra só o que casa, e volta inteira sem busca', async () => {
     await montarMestre('npc');
+    const total = nomes().length;
     buscar('ar');
     expect(nomes()).toEqual(['Arissia']);
-    expect(titulos()).toEqual(['Verrogar das Montanhas Geladas 1']);
     buscar('');
-    expect(titulos().length).toBe(3);
+    expect(nomes().length).toBe(total);
   });
 });
 
 describe('Mestre — a linha abre a mesma janela', () => {
   const ficha = () => document.querySelector('.ms-backdrop [role="dialog"]');
 
-  it('a linha é um botão; o clique abre a ficha e a linha fica em ouro', async () => {
+  it('a linha é da tabela; o clique abre a ficha e a linha fica marcada', async () => {
     await montarMestre('npc');
-    expect(linha('Arissia').tagName).toBe('BUTTON');
+    expect(linha('Arissia').tagName).toBe('TR');
     expect(ficha()).toBeNull();
     fireEvent.click(linha('Arissia'));
     expect(ficha()).toBeTruthy();
     expect(ficha().closest('.mn-indice'), 'a janela não mora dentro do índice').toBeNull();
-    expect(linha('Arissia').getAttribute('aria-current')).toBe('true');
+    expect(linha('Arissia').getAttribute('aria-selected')).toBe('true');
   });
 
   it('quem muda a visibilidade segue sendo o olho no alto da janela', async () => {
@@ -215,20 +221,17 @@ describe('Jogador — só o que ele pode ver, sem "oculto"', () => {
     await vi.waitFor(() => expect(document.querySelector('.mn-indice')).toBeTruthy());
   };
 
-  it('Pessoas pelo reino, com a contagem; o dado é o lugar; ninguém aparece como oculto', async () => {
+  it('Pessoas: as duas, por nome; um reino só, sem a coluna Grupo; ninguém aparece como oculto', async () => {
     await montarJogador('npc');
-    expect(titulos()).toEqual(['Reino do Norte 2']);
     expect(nomes()).toEqual(['Arissia', 'Cael']);
-    expect(dado('Arissia')).toBe('Brann');
-    expect(dado('Cael')).toBeNull();
+    expect(cabecalho()).toEqual(['Nome']);
     expect(document.querySelector('.mn-indice-dado.is-oculto')).toBeNull();
     expect(document.body.textContent).not.toMatch(/oculto da mesa/);
   });
 
-  it('o reino conta as cidades que o personagem conhece; a marca do diário continua no nome', async () => {
+  it('a marca do diário continua ao lado do nome', async () => {
     await montarJogador('reino');
-    expect(titulos()).toEqual(['Reinos 1']);
-    expect(dado('Reino do Norte')).toBe('1 cidade');
+    expect(nomes()).toEqual(['Reino do Norte']);
     cleanup();
     await montarJogador('npc');
     expect(linha('Arissia').querySelector('.mn-indice-marca').getAttribute('aria-label')).toBe('Escrito por você');
@@ -247,32 +250,29 @@ describe('Entidades e Grupos', () => {
     { slug: 'ganis', nome: 'Ganis', classe: 'deus', descricao: 'x' },
   ];
 
-  it('Entidades: a classe uma vez com a contagem; ao lado, o domínio (não a classe de novo)', () => {
+  it('Entidades: a tabela por nome; sem o domínio ao lado', () => {
     render(<window.EntidadesView lang="pt" entidades={ENTIDADES} />);
-    expect(titulos()).toEqual(['Deus 3']);
-    expect(dado('Blator')).toBe('Guerra');
-    expect(dado('Ganis')).toBeNull();
-    expect(linha('Blator').textContent).not.toMatch(/Deus/);
+    expect(nomes()).toEqual(['Blator', 'Cruine', 'Ganis']);
+    expect(linha('Blator').textContent).not.toMatch(/Guerra/);
   });
 
-  it('Entidades: o que o personagem não conhece fica apagado, não abre e não mostra o domínio', () => {
+  it('Entidades: o que o personagem não conhece fica apagado e não abre', () => {
     render(<window.EntidadesView lang="pt" entidades={ENTIDADES} conhece={(e) => e.slug !== 'cruine'} />);
     expect(linha('Cruine').getAttribute('aria-disabled')).toBe('true');
-    expect(dado('Cruine')).toBeNull();
+    expect(linha('Cruine').classList.contains('is-apagada')).toBe(true);
     fireEvent.click(linha('Cruine'));
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     fireEvent.click(linha('Blator'));
     expect(document.querySelector('[role="dialog"]')).toBeTruthy();
   });
 
-  it('Grupos: a profissão como título; ao lado, o tema do grupo', () => {
+  it('Grupos: os dois colégios por nome, sem o tema ao lado', () => {
     render(<window.GruposView lang="pt" grupos={[
       { slug: 'alquimico', nome: 'Colégio Alquímico', tipo: 'colegio', titulo: 'Transformação', historia: 'x' },
       { slug: 'ilusoes', nome: 'Colégio das Ilusões', tipo: 'colegio', titulo: 'O Véu dos Sonhos', historia: 'x' },
     ]} />);
-    expect(titulos().length).toBe(1);
-    expect(titulos()[0]).toMatch(/ 2$/);
-    expect(dado('Colégio Alquímico')).toBe('Transformação');
+    expect(nomes()).toEqual(['Colégio Alquímico', 'Colégio das Ilusões']);
+    expect(linha('Colégio Alquímico').textContent).not.toMatch(/Transformação/);
   });
 });
 

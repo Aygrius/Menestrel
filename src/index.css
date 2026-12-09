@@ -2744,10 +2744,21 @@
 /* Véu escuro na base da foto pra legibilidade do botão "retrato" + nome sobrepostos */
 #root .menestrel-ui .fp2-portrait::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
   background: linear-gradient(180deg, transparent, rgba(8,6,3,0.55) 45%, rgba(8,6,3,0.9)); pointer-events: none; }
+/* O nome subiu para o topo da foto (09/12/2026): o mesmo véu, espelhado. */
+#root .menestrel-ui .fp2-portrait::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 1;
+  background: linear-gradient(0deg, transparent, rgba(8,6,3,0.55) 45%, rgba(8,6,3,0.9)); pointer-events: none; }
 /* monograma decorativo → Cinzel */
 #root .menestrel-ui .fp2-mono { font-family: var(--font-title); font-weight: 700; font-size: clamp(46px,calc(10vw / var(--uz, 1)),74px); color: var(--gold-bright); opacity: .92; text-shadow: 0 0 26px rgba(229,201,122,.3); }
 /* Nome DENTRO da foto, na base, sobre o véu escuro */
-#root .menestrel-ui .fp2-name-block { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; text-align: center; padding: 0 8px; }
+/* No TOPO da foto desde 09/12/2026 ("O nome do personagem fica no topo da
+   foto, e o estágio fica no bottom da foto"); o estágio ocupa a base. */
+#root .menestrel-ui .fp2-name-block { position: absolute; left: 0; right: 0; top: 10px; z-index: 2; text-align: center; padding: 0 8px; }
+#root .menestrel-ui .fp2-estagio-block { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; text-align: center; padding: 0 8px; pointer-events: none; }
+/* A letra do nome (09/12/2026, usuário: 'A palavra "Estágio 1" na foto do
+   personagem está com uma fonte diferente do nome'): Cinzel 600. E do mesmo
+   tamanho do nome (09/12/2026: "está menor que o nome do personagem"). */
+#root .menestrel-ui .fp2-estagio { font-family: var(--font-title); font-weight: 600; font-size: clamp(18px,calc(2vw / var(--uz, 1)),21px); line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--bone); text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
 /* nome = título → Cinzel */
 #root .menestrel-ui .fp2-name { font-family: var(--font-title); font-weight: 600; font-size: clamp(18px,calc(2vw / var(--uz, 1)),21px); color: var(--bone); text-shadow: 0 1px 8px rgba(0,0,0,0.9); margin: 0; line-height: 1.15; }
 #root .menestrel-ui .fp2-meta { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--muted-foreground); margin-top: 3px; }
@@ -20139,9 +20150,14 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
    apagado; não abre. */
 #root .menestrel-ui .diario-cartao.is-desconhecido { cursor: not-allowed; opacity: .5; }
 /* O tipo e o vínculo da memória (17/11/2026): o tipo estreito, o "Sobre" no resto. */
-#root .menestrel-ui .diario-form-linha-nome.diario-memoria-vinculo { grid-template-columns: 200px minmax(0, 1fr); }
+/* Desde 09/12/2026 ("ficam inline, ocupando igualmente o espaço do modal
+   completo"): Ambientação, Tipo de memória e, quando há, o Sobre dividem a
+   largura em partes iguais. */
+#root .menestrel-ui .diario-form-linha-nome.diario-memoria-vinculo {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+#root .menestrel-ui .diario-memoria-vinculo .novo-tipo-campo { max-width: none; margin: 0; min-width: 0; }
 @media (max-width: 640px) {
-  #root .menestrel-ui .diario-form-linha-nome.diario-memoria-vinculo { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .diario-form-linha-nome.diario-memoria-vinculo { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
 }
 /* SÓ ÍCONES AO LADO DE EXPERIÊNCIA E PESO (17/11/2026, usuário: "quando houver
    outros trilhos tipo peso e experiência não cabe o nome e os ícones em data,
@@ -23065,7 +23081,10 @@ html, body,
 #root .menestrel-ui .ms-modal.modal-item-padrao,
 #root .menestrel-ui.ms-modal.modal-item-padrao {
   width: min(680px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; max-width: none !important;
-  height: min(600px, calc(calc(100dvh / var(--uz, 1)) - 48px)); max-height: none;
+  /* CRESCE PARA BAIXO (09/12/2026, usuário: "Os modais podem crescer
+     verticalmente, só use barra de rolagem se o modal ficar maior que a tela"):
+     a altura é a do conteúdo, e o teto é a tela. Era 600 fixo, com rolagem. */
+  height: auto; max-height: calc(calc(100dvh / var(--uz, 1)) - 48px);
   display: flex; flex-direction: column;
 }
 #root .menestrel-ui .ms-modal.modal-item-padrao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -24516,4 +24535,124 @@ html, body,
 #root .menestrel-ui .pc-tabela .mn-linha-nome {
   font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase; color: var(--tinta-3);
+}
+
+/* ── O TRILHO POR CIMA DA FAIXA DO CABEÇALHO DA TABELA (09/12/2026) ──────────
+   Usuário, no Compêndio: "Não há linha separadora entre o botão buscar e a
+   tabela abaixo, o botão de buscar está sendo cortado." A faixa de 24px que
+   o cabeçalho grudado da tabela leva acima de si (.mn-tabela thead th::before,
+   z-index 2) subia por cima do pé do trilho: tapava a régua de baixo e cortava
+   as pílulas. O trilho fica acima dela; quando o cabeçalho gruda, o trilho já
+   rolou para fora da vista. */
+#root .menestrel-ui .mc-content > .pjs > .cartoes-barra,
+#root .menestrel-ui .mc-content > .hist > .pjs > .cartoes-barra { position: relative; z-index: 3; }
+
+/* ── O COMPÊNDIO ABRE NA JANELA DE ITEM DA FICHA (09/12/2026) ───────────────
+   Usuário: "Ao abrir um item, magia, etc, deve abrir o mesmo tipo de modal do
+   personagem abrindo" — a janela das páginas Magias/Técnicas/Habilidades do
+   personagem (.modal-item-padrao: 680 de largura, cresce até a tela, sem páginas).
+   UMA COLUNA SÓ (09/12/2026, usuário: "Teremos uma única coluna, e as
+   características em linha, com o texto à direita"): em toda janela do
+   Compêndio (.modal-compendio) cada característica é uma linha — o rótulo à
+   esquerda, o valor à direita —, também as largas (Criatura, Itens
+   necessários) e as condições, que ocupavam duas casas.
+   NA FICHA TAMBÉM (09/12/2026, usuário: "Ao abrir habilidade, magia, item,
+   técnica no personagem, mostre as características. Padronização."): a janela
+   de uso e o painel da técnica levam .modal-compendio, por isso o seletor não
+   exige mais .modal-best-detalhe. */
+#root .menestrel-ui .ms-modal.modal-compendio .best-lista,
+#root .menestrel-ui .ms-modal.modal-compendio .best-lista.best-lista--2col.best-lista--5col { grid-template-columns: minmax(0, 1fr); }
+#root .menestrel-ui .ms-modal.modal-compendio .best-lista > .best-stat.best-stat--linha {
+  grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; }
+#root .menestrel-ui .ms-modal.modal-compendio .best-lista > .best-stat.best-stat--linha > .best-stat-lbl { flex: 0 0 auto; max-width: 45%; line-height: 1.45; }
+#root .menestrel-ui .ms-modal.modal-compendio .best-lista > .best-stat.best-stat--linha > .best-stat-val {
+  flex: 1 1 auto; min-width: 0; text-align: right; font-size: var(--fs-sm); font-weight: 700; line-height: 1.45;
+  /* O valor em ouro, como na janela do personagem (09/12/2026, usuário: "quando
+     abro o compêndio a letra é branca. Está fora do padrão"): vence o --tinta das
+     janelas de catálogo (.modal-best-detalhe .best-stat--linha .best-stat-val). */
+  color: var(--vivo); }
+
+/* ── O ÍNDICE DO DIÁRIO É A TABELA DO COMPÊNDIO (09/12/2026) ──────────────────
+   Usuário: "No compêndio e diário, a lista de entradas deve ser igual." O
+   QuadroIndice desenha o QuadroTabela; aqui só o que o índice tinha a mais: a
+   marca do diário e o "oculto da mesa" ao lado do nome, e a linha apagada. */
+#root .menestrel-ui .mn-indice--tabela { gap: 0; }
+#root .menestrel-ui .mn-tabela-td-nome .mn-indice-marca {
+  position: static; display: inline-block; margin: 0 0 0 8px; vertical-align: -2px; font-size: 16px; line-height: 1; color: var(--tinta-3); }
+#root .menestrel-ui .mn-tabela-td-nome .mn-indice-dado.is-oculto {
+  display: inline; margin-left: 10px; font-size: var(--fs-xs); font-weight: 600; color: var(--tinta-3); }
+#root .menestrel-ui .mn-tabela tbody tr.is-apagada { cursor: default; }
+#root .menestrel-ui .mn-tabela tbody tr.is-apagada td { color: var(--tinta-3); }
+#root .menestrel-ui .mn-tabela tbody tr.is-apagada:hover td { background: none; }
+
+/* ── A IMAGEM ACIMA DO TEXTO (09/12/2026) ─────────────────────────────────────
+   Usuário: "É necessário primeiro adequar o modal, depois coloque a imagem
+   acima do texto." Na janela de 680 (reino, cidade, local, pessoa, criatura),
+   a pintura abre o corpo de ponta a ponta; a pintura em pé é recortada no
+   alto (cover, foco perto do topo) para o texto aparecer sem rolar. */
+#root .menestrel-ui .diario-det-arte { margin: 0 0 20px; }
+#root .menestrel-ui .diario-det-arte img {
+  display: block; width: 100%; height: auto; max-height: min(420px, calc(calc(100dvh / var(--uz, 1)) - 320px));
+  object-fit: cover; object-position: center 20%;
+  border-radius: 10px; border: 1px solid var(--regua-forte);
+}
+
+/* ── A PINTURA DO ITEM E DA CRIATURA NO CORPO DA JANELA (09/12/2026) ─────────
+   Usuário: "As imagens dos ícones, etc não apareceu." A pintura do sistema
+   (arteDoItem, arteDaCriatura) abre o corpo, acima do texto, como a imagem do
+   reino. Inteira (contain), sobre o chão escuro com que foi pintada (#160D07,
+   a cor da borda das pinturas): o objeto e o rosto não são recortados. */
+#root .menestrel-ui .ms-pintura {
+  margin: 0 0 20px; height: 260px; background: #160D07; overflow: hidden;
+  border: 1px solid var(--regua-forte); border-radius: 10px;
+}
+#root .menestrel-ui .ms-pintura img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ── UMA COLUNA NO CELULAR (09/12/2026) ──────────────────────────────────────
+   Usuário: 'Na página "Identificação", "habilidades", técnicas", "magias"
+   teremos apenas uma coluna no modo celular.' Valia só até 480px; entre 481
+   e 768 (o modo celular do app: a barra de baixo, o menu recolhido) a grade
+   ainda repartia os blocos em duas colunas, e Magias e Técnicas repartiam os
+   itens de cada tipo em duas. Agora, em todo o modo celular, um bloco
+   embaixo do outro e os itens um embaixo do outro. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .pc-tabela,
+  #root .menestrel-ui .fp-info-tabela,
+  #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--2) { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .pc-tabela-grupo--2 { grid-column: auto; }
+  #root .menestrel-ui .pc-tabela .mn-linhas.is-colunas-2,
+  #root .menestrel-ui .mn-linhas.is-colunas-2 { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .mn-linhas.is-colunas-2 > .mn-linha-casa:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+/* ── AS PÁGINAS DA FICHA COM AS MESMAS MEDIDAS (09/12/2026) ─────────────────
+   Usuário: 'Os espaçamentos nas páginas "informações, técnicas, magias, etc"
+   estão diferentes de página para página. Padronize o título das páginas,
+   vamos padronizar.' Cada página tinha a sua moldura: a Identificação
+   (.fp-info-tabela) abria 4px abaixo do topo e fechava com 16px; Habilidades,
+   Técnicas e Magias (.pc-bau > .pc-tabela) abriam colados (0) e fechavam com
+   8px; a busca, quando fica dentro da página, tinha 20 em cima e 16+12
+   embaixo; e as linhas da Identificação eram mais altas que as das outras.
+   Agora as quatro usam as mesmas medidas:
+     - 20px do topo do cartão (ou da busca) ao primeiro título;
+     - 16px nas laterais e 24px no fim;
+     - 24px entre os blocos (28px entre colunas);
+     - o título do bloco igual em todas: 17px, 10px até a primeira linha;
+     - cada linha com 46px de altura mínima e 8px de respiro. */
+#root .menestrel-ui .fp-page .fp-info-tabela,
+#root .menestrel-ui .fp-page .pc-pagina .pc-tabela {
+  padding: 20px 16px 24px; gap: 24px 28px;
+}
+/* A caixa de dentro não recua: quem dá a margem é a tabela, como na Identificação
+   (as regras de 0 18px e 0 16px das linhas 13838 e 21328 têm !important). */
+#root .menestrel-ui .fp-page .fp-invtab .bau-corpo.pc-bau--lista { padding: 0 !important; gap: 0; }
+#root .menestrel-ui .fp-page .pc-pagina.pc-modo-lista > .pc-barra { margin: 20px 0 0; }
+#root .menestrel-ui .fp-page .pc-pagina.pc-modo-lista > .pc-trilho-solto { padding: 12px 16px 0; }
+#root .menestrel-ui .fp-page .fp-info-tabela .fp-col-title-main,
+#root .menestrel-ui .fp-page .pc-pagina .pc-tabela-tit {
+  margin: 0 0 10px; font-size: 17px; line-height: 1.2;
+}
+#root .menestrel-ui .fp-page .fp-info-tabela .mn-linhas .mn-linha,
+#root .menestrel-ui .fp-page .pc-pagina .pc-tabela .mn-linhas .mn-linha {
+  height: auto; min-height: 46px; padding: 8px 6px;
 }

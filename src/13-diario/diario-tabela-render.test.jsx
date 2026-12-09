@@ -73,15 +73,15 @@ const montar = async (tipoFixo) => {
     </div>
   );
   await vi.waitFor(() => {
-    expect(document.querySelector('.mn-indice-linha') || document.querySelector('.best-empty')).toBeTruthy();
+    expect(document.querySelector('.mn-indice tbody tr') || document.querySelector('.best-empty')).toBeTruthy();
   });
 };
 
 /* 23/10/2026: as páginas do Diário do Jogador viraram CARTÕES, como as do
    Mestre e Personagens — o trilho com a busca e o + acima, um cartão por
    entrada. A origem ("Pessoal") virou o sinal no canto do nome. */
-const cartoes = () => Array.from(document.querySelectorAll('.mn-indice-linha')).map((c) => ({
-  nome: (c.querySelector('.mn-indice-nome').textContent || '').trim(),
+const cartoes = () => Array.from(document.querySelectorAll('.mn-indice tbody tr')).map((c) => ({
+  nome: (c.querySelector('.mn-tabela-nome').textContent || '').trim(),
   canto: c.querySelector('.pj-card-status')?.getAttribute('aria-label') || null,
 }));
 
@@ -155,14 +155,13 @@ describe('Memórias: o título e o começo do texto', () => {
 });
 
 describe('as mesmas peças de Personagens', () => {
-  it.each(['npc', 'lugar', 'memoria'])('%s: sem tabela, sem chips de filtro, sem contagem', async (tipo) => {
+  it.each(['npc', 'lugar', 'memoria'])('%s: a tabela do Compêndio, sem chips de filtro, sem contagem', async (tipo) => {
     await montar(tipo);
-    expect(document.querySelector('table')).toBeNull();
+    // 09/12/2026 ("No compêndio e diário, a lista de entradas deve ser igual"): é a tabela do Compêndio.
+    expect(document.querySelector('.mn-indice table.mn-tabela')).toBeTruthy();
     expect(document.querySelector('.best-chips')).toBeNull();
     expect(document.querySelector('.best-count')).toBeNull();
     expect(document.body.textContent).not.toMatch(/\d+ de \d+/);
-    // O índice (05/12/2026, "Troque pelo artifact."); era a tabela de linhas de 03/12.
-    expect(document.querySelector('.mn-indice .mn-indice-casa .mn-indice-linha')).toBeTruthy();
   });
 
   it('sem o + no trilho; o pedido do menu abre a nova pessoa', async () => {
@@ -181,7 +180,7 @@ describe('as mesmas peças de Personagens', () => {
 
   it('as ações moram na janela da entrada: a própria edita e exclui', async () => {
     await montar('npc');
-    fireEvent.click(document.querySelector('.mn-indice-linha'));
+    fireEvent.click(document.querySelector('.mn-indice tbody tr'));
     const rotulos = [...document.querySelectorAll('[role="dialog"] button[aria-label]')].map((b) => b.getAttribute('aria-label'));
     expect(rotulos).toEqual(expect.arrayContaining(['Editar', 'Excluir']));
     // 06/12/2026 ("Remove o sistema de amigos."): sem compartilhar com amigos.
@@ -192,7 +191,7 @@ describe('as mesmas peças de Personagens', () => {
      personagem conhece algo deles; o vínculo vai para a RPC. */
   it('a memória escolhe o tipo e vincula a algo conhecido', async () => {
     await montar('memoria');
-    fireEvent.click(document.querySelector('.mn-indice-linha'));
+    fireEvent.click(document.querySelector('.mn-indice tbody tr'));
     const pills = () => [...document.querySelectorAll('[role="dialog"] .select-pill-btn')];
     fireEvent.click(pills()[0]);
     const tipos = [...document.querySelectorAll('.select-pill-drop [role="option"]')].map((o) => o.textContent.trim());
@@ -215,16 +214,16 @@ describe('as mesmas peças de Personagens', () => {
 /* A aba Diário dentro da ficha, na visão do Mestre (23/10/2026): também em
    cartões, com as sub-abas por tipo, e só leitura (o Mestre não é o autor). */
 describe('a aba Diário da ficha (Mestre)', () => {
-  it('cartões no lugar da tabela, sem o +', async () => {
+  it('a mesma tabela do Compêndio, sem o +', async () => {
     render(
       <div className="menestrel-ui">
         <window.DiarioView pj={PJ} lang="pt" currentUserId="mestre" isMestre />
       </div>
     );
     await vi.waitFor(() => {
-      expect(document.querySelector('.mn-indice-linha') || document.querySelector('.best-empty')).toBeTruthy();
+      expect(document.querySelector('.mn-indice tbody tr') || document.querySelector('.best-empty')).toBeTruthy();
     });
-    expect(document.querySelector('table')).toBeNull();
+    expect(document.querySelector('.mn-indice table.mn-tabela')).toBeTruthy();
     expect(cartoes().map((c) => c.nome)).toEqual(['A noite em Verrogar']);
     fireEvent.click([...document.querySelectorAll('.diario-subtabs button')].find((b) => /Pessoa|NPC/i.test(b.textContent)));
     await vi.waitFor(() => expect(cartoes().length).toBe(3));

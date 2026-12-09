@@ -1032,9 +1032,12 @@ function classeDaArmaduraQuePesa(itens, catalogoBySlug, profissao) {
   return profissaoIgnoraArmadura(profissao, classe) ? null : classe;
 }
 
-// Degraus a mais na dificuldade: 1 quando a armadura vestida é da restrição.
+/* Degraus a mais na dificuldade quando a armadura vestida é da restrição.
+   PESADA SOBE DOIS (09/12/2026, usuário: "armadura pesada sobe dois graus e
+   armadura média sobe um grau"); era um grau para qualquer classe. */
 function passosDaArmaduraNaHabilidade(hab, classe) {
-  return classe && restricaoDaHabilidade(hab).armaduras.includes(classe) ? 1 : 0;
+  if (!classe || !restricaoDaHabilidade(hab).armaduras.includes(classe)) return 0;
+  return String(classe).toUpperCase() === 'P' ? 2 : 1;
 }
 
 // Por que a habilidade não pode ser usada, ou null. `nivel` = o comprado.
@@ -1053,12 +1056,18 @@ function textoDaRestricao(hab, classe, en) {
      o texto'): quem não comprou vê o porquê no balão do botão
      (bloqueioDaHabilidade); a regra (exigeCompra) segue valendo. */
   if (r.armaduras.length) {
-    const nomes = r.armaduras.map((l) => CLASSE_ARMADURA_NOME[l][en ? 1 : 0]);
-    const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + (en ? ' or ' : ' ou ') + nomes[nomes.length - 1] : nomes[0];
-    partes.push(passosDaArmaduraNaHabilidade(hab, classe)
-      ? (en ? `You are wearing ${CLASSE_ARMADURA_NOME[classe][1]} armor: one step harder.`
-        : `Você está de armadura ${CLASSE_ARMADURA_NOME[classe][0]}: a dificuldade sobe um grau.`)
-      : (en ? `With ${lista} armor, one step harder.` : `Com armadura ${lista}, fica um grau mais difícil.`));
+    const passos = passosDaArmaduraNaHabilidade(hab, classe);
+    partes.push(passos
+      ? (en ? `You are wearing ${CLASSE_ARMADURA_NOME[classe][1]} armor: ${passos === 2 ? 'two steps' : 'one step'} harder.`
+        : `Você está de armadura ${CLASSE_ARMADURA_NOME[classe][0]}: a dificuldade sobe ${passos === 2 ? 'dois graus' : 'um grau'}.`)
+      /* Uma frase por classe: "Com armadura média, fica um grau mais difícil; com
+         pesada, dois graus." */
+      : r.armaduras.map((l, i) => {
+        const g = l === 'P' ? (en ? 'two steps' : 'dois graus') : (en ? 'one step' : 'um grau');
+        const nome = CLASSE_ARMADURA_NOME[l][en ? 1 : 0];
+        return i === 0 ? (en ? `With ${nome} armor, ${g} harder` : `Com armadura ${nome}, fica ${g} mais difícil`)
+          : (en ? `with ${nome}, ${g}` : `com ${nome}, ${g}`);
+      }).join('; ') + '.');
   }
   return partes.join(' ') || null;
 }

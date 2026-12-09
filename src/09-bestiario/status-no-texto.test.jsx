@@ -133,7 +133,7 @@ describe('efeitos e proteções em Características', () => {
 
   it('protege e causa viram linhas, na cor do status', () => {
     const c = celulas(CAPA);
-    expect(c['Protege frio'].valor).toBe('30');
+    expect(c['Frio'].valor).toBe('30');   // só "Frio" desde 09/12/2026 (usuário)
     expect(c['Malfalado'].valor).toBe('+1');   // o texto antigo "Má Fama" lido com o nome novo (04/12/2026)
     expect(c['Malfalado'].tom).toBe('roxo');
   });

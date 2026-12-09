@@ -420,7 +420,11 @@ function usePaginasDoCorpo(corpoRef, ligado, chave) {
   return { pagina, total, setPagina };
 }
 
-function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, extraClass, arte = null, alvoPainel: alvoPainelProp = null, sub = null }) {
+/* `pintura` (09/12/2026, usuário: "Os reinos, pessoas, itens, magias, etc terão
+   espaço para imagem" e "As imagens dos ícones, etc não apareceu"): a pintura
+   do item ou da criatura no alto do CORPO, acima do texto, como a imagem do
+   reino. Diferente de `arte`, que fica antes do título, no painel. */
+function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, extraClass, arte = null, pintura = null, alvoPainel: alvoPainelProp = null, sub = null }) {
   const en = lang === 'en';
   /* No Livro de Regras, a ficha abre no painel ao lado da lista (23/10/2026).
      Uma janela aberta DE DENTRO do painel (a consulta de uma magia da
@@ -579,7 +583,7 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
         </div>
         {topo && <div className="best-topo">{topo}</div>}
         {acoesEmBarra && <BarraDeAcoes acoes={acoes} lang={lang} compacta={!!alvoPainel} />}
-        <div className={'ms-body best-detail' + (paginar && !alvoPainel ? ' best-paginado' : '')} ref={corpoRef} tabIndex={paginar && !alvoPainel ? -1 : undefined}>{conteudoMarcado(children)}</div>
+        <div className={'ms-body best-detail' + (paginar && !alvoPainel ? ' best-paginado' : '')} ref={corpoRef} tabIndex={paginar && !alvoPainel ? -1 : undefined}>{pintura && <div className="ms-pintura"><img src={pintura} alt="" draggable="false" /></div>}{conteudoMarcado(children)}</div>
         {paginar && !alvoPainel && paginas.total > 1 && (
           <div className="ms-footer ms-footer--centro best-paginas-rodape">
             <div className="ms-footer-left" />
@@ -674,6 +678,37 @@ function BestFichaLista({ titulo, colunas = 1, children }) {
       {/* 5 colunas (01/12/2026, magia): a mesma lista de colunas, com cinco por linha na janela. */}
       <ul className={'best-lista' + (colunas >= 2 ? ' best-lista--2col' : '') + (colunas === 5 ? ' best-lista--5col' : '')}>{children}</ul>
     </div>
+  );
+}
+
+/* ── SecoesDeAtaque — os ataques da criatura (09/12/2026) ─────────────────
+   Uma seção por ataque, com o nome no título. Destreza e Dano, como na janela
+   do item. `ataques` vem de CriaturaFormulas.ataquesDaCriatura. Sem ataque,
+   nada. */
+function SecoesDeAtaque({ ataques, lang }) {
+  const en = lang === 'en';
+  const lista = (ataques || []).filter(Boolean);
+  if (!lista.length) return null;
+  /* DUAS LINHAS (09/12/2026, usuário: "'coluna contra armadura leve, etc' vira
+     'Destreza 1/3/1'. E o dano vira 'Dano 27'"): a Destreza é a do item (07/11),
+     pesada/média/leve numa linha, e o Dano é o de 100%. */
+  const num = (v) => (v == null || v === '' ? null : String(v));
+  const destreza = (a) => {
+    const ef = [a.dano_p, a.dano_m, a.dano_l].map(num);
+    return ef.some((v) => v != null) ? ef.map((v) => v ?? '—').join('/') : null;
+  };
+  return (
+    <>
+      {lista.map((a, i) => (
+        <div className="best-secao best-secao--lista best-secao--ataque" key={(a.slug || a.nome) + '_' + i}>
+          <h4 className="best-secao-titulo">{(en ? 'Attack · ' : 'Ataque · ') + a.nome}</h4>
+          <ul className="best-lista">
+            <BestLinha rotulo={en ? 'Dexterity' : 'Destreza'} valor={destreza(a)} />
+            <BestLinha rotulo={en ? 'Damage' : 'Dano'} valor={num(a.dano_100)} />
+          </ul>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -1218,324 +1253,58 @@ function precoNaCasinha(latoes, en) {
 }
 const _partes = (...xs) => xs.filter((x) => x != null && String(x).trim() !== '' && x !== '—');
 
-/* ── AS COLUNAS DE CADA LISTA (05/12/2026) ──────────────────────────────────
-   As da tabela "Colunas propostas" do artifact, só com o que o banco tem.
-   Cada coluna diz o `valor` (o que ordena e o que conta como dado) e, quando
-   o desenho é outro, o `mostra`. A coluna sem dado em nenhuma linha do grupo
-   some sozinha (colunasVisiveis, 01-core); a `soSeVaria` some quando todas as
-   linhas dizem o mesmo — é o caso do Tipo dentro do grupo que já é o tipo.
-   Os rótulos de valor vêm dos tradutores que já existiam: SLOT_LABELS,
-   CLASSE_ARMADURA_NOME, gruposDeArmaPorExtenso, atributoPorExtenso,
-   efeitosEmCelulas, precoNaCasinha. */
-const _numOuNada = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
-const _numTela = (v, en) => (en ? String(v) : String(v).replace('.', ','));
-// O menos tipográfico (−), como no resto da ficha; `mais` põe o + no positivo.
-const _comSinal = (v, en, mais = false) => (v < 0 ? '−' + _numTela(Math.abs(v), en) : (mais && v > 0 ? '+' : '') + _numTela(v, en));
+/* ── AS COLUNAS DE CADA LISTA ─────────────────────────────────────────────
+   As colunas de 05/12 ("Colunas propostas" do artifact) saíram em 09/12/2026:
+   toda lista do Compêndio é só nome e grupo (colunasSoNomeEGrupo, abaixo). */
 const _iniciarMaiuscula = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
-/* O PREÇO: o valor e a moeda pequena ao lado ("4 prata", "1,2 ouro"), para os
-   números alinharem à direita — era "PRATA 4" na casinha. A conta é a mesma
-   (precoNaCasinha); só a apresentação muda. */
-function precoNaTabela(latoes, en) {
-  const p = precoNaCasinha(latoes, en);
-  if (!p) return null;
-  return <>{p.numero}<span className="mn-tabela-moeda">{p.rotulo.toLocaleLowerCase(en ? 'en-US' : 'pt-BR')}</span></>;
-}
-/* O efeito do consumível numa linha: a magia que ele carrega e as barras que
-   mexe, com o sinal ("Fome −20, Doença +5"). Os números são os de
-   efeitosEmCelulas, os mesmos da janela do item. */
-function efeitoNaTabela(it, en) {
-  const partes = efeitosEmCelulas(it, en, (v) => _numTela(v, en)).map((c) => c.rotulo + ' ' + c.valor);
-  if (it.magia) {
-    const nv = it.nivel_magia != null && it.nivel_magia !== '' ? Number(it.nivel_magia) : null;
-    partes.unshift(it.magia + (nv != null ? ' · ' + (en ? 'Level' : 'Nível') + ' ' + nv : ''));
-  }
-  return partes.join(', ') || null;
-}
-// O prazo do efeito em horas (para ordenar); a tela diz "6 horas", "2 dias".
-function prazoDoEfeitoEmHoras(it) {
-  const h = _numOuNada(it.efeito_duracao_horas), d = _numOuNada(it.efeito_duracao_dias);
-  return h > 0 ? h : d > 0 ? d * 24 : null;
-}
-function prazoDoEfeitoNaTela(it, en) {
-  const h = _numOuNada(it.efeito_duracao_horas), d = _numOuNada(it.efeito_duracao_dias);
-  if (h > 0) return en ? `${h} hour${h === 1 ? '' : 's'}` : `${h} hora${h === 1 ? '' : 's'}`;
-  return en ? `${d} day${d === 1 ? '' : 's'}` : `${d} dia${d === 1 ? '' : 's'}`;
-}
-const GRUPOS_DE_RECIPIENTE = ['Recipientes', 'Transportes', 'Propriedades'];
-function colunasDoItem(grupo, linhas, en, criaturasPorId) {
-  const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor, ...(extra || {}) });
-  const num = (chave, rotulo, valor, extra) => ({ chave, rotulo, tipo: 'n', valor, mostra: (l, v) => _numTela(v, en), ...(extra || {}) });
-  const carga = num('ocupa', en ? 'Weight' : 'Peso', (l) => _numOuNada(l.ocupa));
-  const preco = { chave: 'preco', rotulo: en ? 'Price' : 'Preço', tipo: 'n', noCelular: '',
-    valor: (l) => (_numOuNada(l.valor_latao) > 0 ? Number(l.valor_latao) : null), mostra: (l, v) => precoNaTabela(v, en) };
-  const slots = ((typeof SLOT_LABELS !== 'undefined' ? SLOT_LABELS : window.SLOT_LABELS) || {})[en ? 'en' : 'pt'] || {};
-  const regiao = txt('regiao', en ? 'Region' : 'Região', (l) => (l.slot_equip ? slots[l.slot_equip] || l.slot_equip : null));
-  if (grupo === 'Armas') {
-    const lmp = (l) => ['dano_l', 'dano_m', 'dano_p'].map((k) => _numOuNada(l[k]));
-    return [
-      txt('grupo', en ? 'Group' : 'Grupo', (l) => gruposDeArmaPorExtenso(l.grupo_armas, en)),
-      num('dano', en ? 'Damage' : 'Dano', (l) => _numOuNada(l.dano), { tipo: 'lider' }),
-      /* Contra armadura leve, média e pesada — os três modificadores, nessa ordem. */
-      { chave: 'lmp', rotulo: en ? 'Light / Medium / Heavy' : 'Leve / Média / Pesada', tipo: 'n', noCelular: en ? 'L/M/H' : 'L/M/P',
-        valor: (l) => (lmp(l).every((v) => v == null) ? null : lmp(l).reduce((a, v) => a + (v || 0), 0)),
-        mostra: (l) => lmp(l).map((v) => (v == null ? '—' : _comSinal(v, en, true))).join(' / ') },
-      /* Sem alcance é corpo a corpo: é como o tabuleiro lê o 0 e o vazio da arma. */
-      { chave: 'alcance', rotulo: en ? 'Range' : 'Alcance', tipo: 'n', noCelular: '',
-        valor: (l) => _numOuNada(l.alcance) || 0,
-        mostra: (l, v) => (v > 0 ? _numTela(v, en) + ' m' : (en ? 'melee' : 'corpo a corpo')) },
-      num('maos', en ? 'Hands' : 'Mãos', (l) => _numOuNada(l.maos_outras)),
-      num('forca', en ? 'Strength' : 'Força', (l) => _numOuNada(l.forca_req), { mostra: (l, v) => _comSinal(v, en, true) }),
-      carga, preco,
-    ];
-  }
-  if (grupo === 'Armaduras') {
-    const classes = (typeof CLASSE_ARMADURA_NOME !== 'undefined' ? CLASSE_ARMADURA_NOME : window.CLASSE_ARMADURA_NOME) || {};
-    return [
-      regiao,
-      txt('classe', en ? 'Class' : 'Classe', (l) => {
-        const par = classes[String(l.tipo_armadura || '').toUpperCase()];
-        return par ? _iniciarMaiuscula(par[en ? 1 : 0]) : (l.tipo_armadura || null);
-      }),
-      num('defesa', en ? 'Defense' : 'Defesa', (l) => _numOuNada(l.defesa), { tipo: 'lider' }),
-      num('absorcao', en ? 'Absorption' : 'Absorção', (l) => _numOuNada(l.absorcao)),
-      num('resistencia', en ? 'Durability' : 'Resistência', (l) => _numOuNada(l.resistencia)),
-      carga, preco,
-    ];
-  }
-  if (grupo === 'Vestimentas') {
-    /* A proteção (frio, calor…): uma coluna por barra que alguma peça do grupo protege. */
-    const emTetos = (typeof window !== 'undefined' && window.protecoesEmNumeros) || (() => ({}));
-    const barras = [];
-    (linhas || []).forEach((l) => Object.entries(emTetos(l) || {}).forEach(([rot, v]) => { if (Number(v) > 0 && !barras.includes(rot)) barras.push(rot); }));
-    return [
-      regiao,
-      ...barras.map((rot) => num('protege-' + stSemAcento(rot), (en ? 'Protects ' : 'Protege ') + String(rot).toLocaleLowerCase(en ? 'en-US' : 'pt-BR'),
-        (l) => { const v = Number((emTetos(l) || {})[rot]); return v > 0 ? v : null; })),
-      carga, preco,
-    ];
-  }
-  if (grupo === 'Consumíveis') {
-    return [
-      txt('efeito', en ? 'Effect' : 'Efeito', (l) => efeitoNaTabela(l, en), { larga: true }),
-      { chave: 'duracao', rotulo: en ? 'Duration' : 'Duração', tipo: 'n', noCelular: '', valor: (l) => prazoDoEfeitoEmHoras(l), mostra: (l) => prazoDoEfeitoNaTela(l, en) },
-      carga, preco,
-    ];
-  }
-  if (GRUPOS_DE_RECIPIENTE.includes(grupo)) {
-    return [
-      num('armazena', en ? 'Capacity' : 'Capacidade', (l) => (_numOuNada(l.armazena) > 0 ? Number(l.armazena) : null), { tipo: 'lider' }),
-      txt('aceita', en ? 'Accepts' : 'O que aceita', (l) => (l.tipo_item ? String(l.tipo_item).split(',').map((p) => p.trim()).filter(Boolean).join(', ') : null)),
-      carga, preco,
-    ];
-  }
-  if (grupo === 'Animais') {
-    /* Do bicho quem sabe é a criatura do item (criatura_id): o subtipo, a
-       velocidade e o corpo — a carga é a fração do peso que o lombo leva
-       (CARGA_ANIMAL_FRACAO, 07-inventario), a mesma conta da ficha do animal. */
-    const bicho = (l) => (criaturasPorId || {})[l.criatura_id] || null;
-    const fracao = (typeof window !== 'undefined' && Number(window.CARGA_ANIMAL_FRACAO)) || 0;
-    return [
-      txt('subtipo', en ? 'Subtype' : 'Subtipo', (l) => (bicho(l) && bicho(l).subtipo) || null),
-      num('carga', en ? 'Load' : 'Carga', (l) => { const p = bicho(l) ? _numOuNada(bicho(l).peso) : null; return p > 0 && fracao ? Math.round(p * fracao * 10) / 10 : null; }),
-      num('velocidade', en ? 'Speed' : 'Velocidade', (l) => (bicho(l) ? _numOuNada(bicho(l).velocidade) : null)),
-      preco,
-    ];
-  }
-  /* Todos os grupos juntos (sem grupo na busca, 06/12/2026): o que vale para
-     qualquer item — o grupo (a tabela põe), a carga e o preço. */
-  if (!grupo) return [carga, preco];
-  return [
-    txt('tipo', en ? 'Type' : 'Tipo', (l) => (l.tipo === 'S' ? (en ? 'Solid' : 'Sólido') : l.tipo === 'L' ? (en ? 'Liquid' : 'Líquido') : (l.tipo || null)), { soSeVaria: true }),
-    carga, preco,
-  ];
-}
-function colunasDaCriatura(en) {
-  const num = (chave, rotulo, extra) => ({ chave, rotulo, tipo: 'n', valor: (l) => _numOuNada(l[chave]), mostra: (l, v) => _comSinal(v, en), ...(extra || {}) });
-  return [
-    { chave: 'tipo', rotulo: en ? 'Type' : 'Tipo', soSeVaria: true, ehGrupo: true, valor: (l) => l.tipo || null },
-    // O estágio no tamanho das outras colunas (06/12/2026, usuário: "porque o
-    // estágio está com a fonte maior? Padronize com a fonte do mesmo tamanho").
-    num('estagio', en ? 'Stage' : 'Estágio'),
-    num('energia_fisica', en ? 'Physical energy' : 'Energia física', { noCelular: 'EF' }),
-    num('energia_heroica', en ? 'Heroic energy' : 'Energia heroica', { noCelular: 'EH' }),
-    num('defesa', en ? 'Defense' : 'Defesa'),
-    num('velocidade', en ? 'Speed' : 'Velocidade'),
-  ];
-}
-/* `custo` de magia e de técnica é o custo de APRENDER, nunca o karma gasto. */
-function colunasDaMagia(en) {
-  const txt = (chave, rotulo, valor, extra) => ({ chave, rotulo, valor: valor || ((l) => l[chave] || null), ...(extra || {}) });
-  return [
-    txt('classe', en ? 'Class' : 'Classe'),
-    txt('tipo', en ? 'Type' : 'Tipo', (l) => l.tipo || 'Básica', { soSeVaria: true, ehGrupo: true }),
-    txt('evocacao', en ? 'Evocation' : 'Evocação'),
-    txt('alcance', en ? 'Range' : 'Alcance', (l) => abreviarAlcance(l.alcance) || null),
-    txt('duracao', en ? 'Duration' : 'Duração'),
-    { chave: 'custo', rotulo: en ? 'Learn' : 'Aprender', tipo: 'n', valor: (l) => _numOuNada(l.custo) },
-  ];
-}
-function colunasDaTecnica(en) {
-  const txt = (chave, rotulo, valor) => ({ chave, rotulo, valor });
-  return [
-    txt('grupo_armas', en ? 'Weapon group' : 'Grupo de arma', (l) => siglasDeArma(l.grupo_armas)),
-    txt('grupo_armaduras', en ? 'Armor' : 'Armadura', (l) => siglasDeArmadura(l.grupo_armaduras)),
-    txt('uso', en ? 'Use' : 'Uso', (l) => l.uso || null),
-    txt('dificuldade', en ? 'Difficulty' : 'Dificuldade', (l) => l.dificuldade || null),
-    { chave: 'custo', rotulo: en ? 'Learn' : 'Aprender', tipo: 'n', valor: (l) => _numOuNada(l.custo) },
-  ];
-}
-function colunasDaHabilidade(en) {
+/* Só as classes de armadura que dificultam (M, P): o "N" da coluna é outra
+   regra — exige ter comprado — e não é restrição de armadura. "Média, Pesada";
+   sem restrição, null. */
+function restricaoDeArmaduraTexto(l, en) {
   const restricao = (typeof window !== 'undefined' && window.restricaoDaHabilidade) || null;
   const classes = (typeof CLASSE_ARMADURA_NOME !== 'undefined' ? CLASSE_ARMADURA_NOME : window.CLASSE_ARMADURA_NOME) || {};
-  return [
-    { chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', soSeVaria: true, ehGrupo: true, valor: (l) => l.grupo || null },
-    { chave: 'ajuste', rotulo: en ? 'Attribute' : 'Atributo', valor: (l) => atributoPorExtenso(l.ajuste, en) },
-    /* Só as classes de armadura que dificultam (M, P): o "N" da coluna é outra
-       regra — exige ter comprado — e não é restrição de armadura. */
-    { chave: 'restricao', rotulo: en ? 'Armor restriction' : 'Restrição de armadura',
-      valor: (l) => { const r = restricao ? restricao(l).armaduras : []; return r.length ? r.map((s) => _iniciarMaiuscula((classes[s] || [s, s])[en ? 1 : 0])).join(', ') : null; } },
-  ];
+  const r = restricao ? restricao(l).armaduras : [];
+  return r.length ? r.map((s) => _iniciarMaiuscula((classes[s] || [s, s])[en ? 1 : 0])).join(', ') : null;
 }
+/* SÓ O NOME E O GRUPO DO LADO DE FORA (09/12/2026, usuário: "Do lado de fora,
+   deixe apenas o nome e grupo (no caso de habilidades)"; e, no padrão de
+   janelas, "Só nome e grupo" também em magias, técnicas e itens). Nenhuma
+   coluna própria: a tabela põe a do grupo sozinha (QuadroTabela, 01-core) e
+   o resto mora na janela. Desfaz, com o aval do usuário, as colunas do
+   artifact de 05/12. As criaturas também, desde a mesma data (usuário:
+   "1 - Sim", à pergunta se a lista de criaturas fica só com nome e grupo). */
+function colunasSoNomeEGrupo() { return []; }
 /* O OLHO e o LÁPIS de cada linha (BestBotaoPermissao, BestBotaoEditar)
    saíram em 26/09/2026: "remove o ícone de lápis da tabela, o ícone de lápis
    deve aparecer do lado do x de fechar o modal, com a mesma aparência do x".
    Moram agora no cabeçalho da janela — ver `acoes` no BestDetalheModal. */
 
-// ---------- Bestiário ----------
-/* `historiaId` (17/09/2026): a mesa ativa do Mestre, que habilita o BOTÃO DE
-   OLHO — "do lado do botão de editar (lápis), vamos adicionar um botão de ver
-   (olho), onde teremos um modal para permitir quem pode ver aquela entrada, na
-   história selecionada" (usuário).
-
-   Por que a criatura entrou nesse escopo: disponibilizar criatura pra história
-   era a aba "Criatura" do GerenciarLoreView, alcançável só por Histórias →
-   card da mesa → botão "Lore" — o botão que saiu no mesmo dia. A função mudou
-   de casa em vez de desaparecer, e esta é a tabela padrão das criaturas.
-
-   Sem mesa, sem olho: "na história selecionada" não existe sem uma
-   selecionada, e um olho que abrisse pra falhar no salvar seria pior que
-   nenhum. Ver criatura-permissao-olho.test.jsx. */
-function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedido = null, trilho = null }) {
-  const { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } = (typeof UI !== 'undefined' ? UI : {});
-  const [criaturas, setCriaturas] = useState(null);
-  const [error, setError] = useState(null);
-  const [query, setQuery] = useState('');
-  const [expandida, setExpandida] = useState(null);
-  const [page, setPage] = useState(1);
-  const wrapRef = React.useRef(null);
-  const PAGE_SIZE = useFitPageSize(wrapRef, { fallback: LIVRO_POR_PAGINA });
-  const { sorted: criaturasSorted, sortKey, sortDir, toggleSort } = useSort(criaturas);
-  const ehAdmin = useEhAdmin();
-  const { carregando: carregandoConhecido, conhecido } = useConhecidoDoJogador(modoJogador);
-  const [editando, setEditando] = useState(undefined); // undefined=fechado, null=criando, objeto=editando
-
-  /* ── Permissão por história (o olho) ────────────────────────────────────
-     A linha INTEIRA da história, não só o id: o modal precisa de
-     criatura_ids, lore_acesso_pj e dos protagonistas. Mesmo motivo pelo qual
-     LoreDaMesa existe em 13-diario — o que o AdminConsole tem em mãos é só a
-     mesa ativa. */
-  const podeGerirVisibilidade = !modoJogador && !!historiaId;
-  const [historia, setHistoria] = useState(null);
-  const [protagonistas, setProtagonistas] = useState([]);
-  const [permissaoDe, setPermissaoDe] = useState(null);
-  const [salvandoVis, setSalvandoVis] = useState(false);
-
-  useEffect(() => {
-    if (!podeGerirVisibilidade) { setHistoria(null); setProtagonistas([]); return undefined; }
-    const cancel = { atual: false };
-    (async () => {
-      const { data, error: err } = await supabaseClient
-        .from('historias').select('*').eq('id', historiaId).maybeSingle();
-      if (cancel.atual) return;
-      if (err) { setError(err.message); return; }
-      setHistoria(data || null);
-      const ids = (data && data.protagonista_ids) || [];
-      if (!ids.length) { setProtagonistas([]); return; }
-      const { data: pjs } = await supabaseClient
-        .from('personagens').select('id, nome').in('id', ids).order('nome');
-      if (!cancel.atual) setProtagonistas(pjs || []);
-    })();
-    return () => { cancel.atual = true; };
-  }, [podeGerirVisibilidade, historiaId]);
-
-  /* Um UPDATE só, com o patch que o modal montou — ver patchDeVisibilidade em
-     13-diario/diario.jsx. O .select() não é zelo: sem ele um UPDATE barrado
-     por RLS volta como sucesso com 0 linhas e a tela mente que salvou. */
-  const salvarVisibilidade = async (patch) => {
-    if (!historia) return;
-    setSalvandoVis(true);
-    setError(null);
-    const colunas = ['id', ...Object.keys(patch)].join(', ');
-    const { data: rows, error: err } = await supabaseClient
-      .from('historias').update(patch).eq('id', historia.id).select(colunas);
-    setSalvandoVis(false);
-    if (err) { setError(err.message); return; }
-    if (!rows || rows.length === 0) {
-      setError(lang === 'en'
-        ? 'Could not save: the update affected 0 rows (likely an RLS rule on "historias").'
-        : 'Não foi possível salvar: o update não afetou nenhuma linha (provável regra de RLS em "historias").');
-      return;
-    }
-    setHistoria((ant) => ({ ...ant, ...patch, ...rows[0] }));
-    setPermissaoDe(null);
-  };
-
-  // Extraído do useEffect original SEM mudar comportamento (mesmo guard de
-  // cancelamento, só que via objeto em vez da variável de closure) — assim dá
-  // pra chamar de novo depois de salvar no CatalogoEditor.
-  const carregarCriaturas = async (cancelRef) => {
-    const { data, error } = await supabaseClient
-      .from('criaturas')
-      .select('*')
-      .order('estagio', { ascending: true })
-      .order('nome', { ascending: true });
-    if (cancelRef && cancelRef.atual) return;
-    if (error) { console.error('[criaturas] falha ao carregar:', error); setError(error.message); setCriaturas([]); }
-    else { setCriaturas(data || []); }
-  };
-
-  useEffect(() => {
-    const cancelRef = { atual: false };
-    carregarCriaturas(cancelRef);
-    return () => { cancelRef.atual = true; };
-  }, []);
-  useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
-  useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
-  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
-  (window.useNovoPedido || (() => {}))('criaturas', () => setEditando(null), !!ehAdmin);
-
+/* ── CriaturaCorpo — o corpo da janela da criatura (09/12/2026) ──────────
+   O PADRÃO DE JANELAS (usuário, 09/12/2026: "Precisamos padronizar o sistema,
+   hoje temos compêndio e ficha do personagem, modo mestre e modo jogador, todos
+   mostrando as mesmas informações de formas diferentes"). Era o miolo da
+   linha expandida de CriaturasList; saiu para cá para a Ambientação (13-diario,
+   CriaturaFicha) abrir a MESMA criatura que o Compêndio, e não uma cópia com
+   rótulos próprios. Carrega sozinho as armas e os catálogos de habilidade,
+   técnica e magia — uma vez por janela aberta.
+   `semDescricao`: quem já desenhou a descrição acima (o Diário) pede sem. */
+function CriaturaCorpo({ row, lang, semDescricao = false }) {
+  const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : v);
+  const [tipStat, mostrarTipStat, esconderTipStat] = useBestTip();
+  // A técnica, habilidade ou magia aberta por cima da ficha da criatura (28/09/2026).
+  const [consultaFicha, setConsultaFicha] = useState(null);
   /* Armas do catálogo para montar os ataques da linha expandida — uma arma,
      um ataque (ataquesDaCriatura). Só carrega na primeira expansão. Enquanto
      não chega, ataquesDaCriatura cai no ataque único das colunas gravadas. */
   const [armasPorSlug, setArmasPorSlug] = useState(null);
-  /* Tooltip do projeto (nunca o `title` nativo — ver tooltip-padrao.test.js):
-     o nome comprido da arma é cortado com reticências na caixa, e o inteiro
-     aparece aqui. Serve também à sigla MON (Montaria). */
-  const [tipStat, mostrarTipStat, esconderTipStat] = useBestTip();
-  // A técnica, habilidade ou magia aberta por cima da ficha da criatura (28/09/2026).
-  const [consultaFicha, setConsultaFicha] = useState(null);
-  useEffect(() => { setConsultaFicha(null); }, [expandida]);
-
-  /* Quem pode ver a criatura na mesa ativa (26/09/2026) — o mesmo cálculo e
-     os mesmos rótulos das tabelas do Diário (visibilidadeDaEntrada, 13-diario;
-     global em tempo de render). Sem mesa, ou para o Jogador: null. */
-  const visibilidadeDaCriatura = (row) => {
-    const V = typeof window !== 'undefined' && window.DiarioVisibilidade;
-    if (!podeGerirVisibilidade || !historia || !V) return null;
-    const vis = V.visibilidadeDaEntrada(historia, 'criatura', row.id);
-    const tp = (((typeof COPY !== 'undefined' && (COPY[lang] || COPY.pt)) || {}).lore || {}).permissao || {};
-    const rotulo = vis.modo === 'ninguem' ? (tp.ninguem || (lang === 'en' ? 'Nobody' : 'Ninguém'))
-      : vis.modo === 'todos' ? (tp.todos || (lang === 'en' ? 'Everyone' : 'Todos'))
-      : `${vis.pjIds.length}/${protagonistas.length || vis.pjIds.length}`;
-    return { modo: vis.modo, rotulo };
-  };
+  const [catalogosFicha, setCatalogosFicha] = useState(null);
   /* SEM o filtro `grupo = 'Armas'` desde 17/09/2026: a mesma leitura serve
      agora a DUAS seções da ficha. Ataques só quer armas, mas Equipamentos
      mostra o nome de qualquer peça que a criatura vista — e uma armadura
      ficaria como slug cru ("cota-de-malha") se o catálogo viesse filtrado.
      Uma leitura paginada a mais por tela é mais barato que duas leituras. */
   useEffect(() => {
-    if (expandida == null || armasPorSlug || typeof fetchTabelaPaginada !== 'function') return undefined;
+    if (typeof fetchTabelaPaginada !== 'function') return undefined;
     let cancelado = false;
     fetchTabelaPaginada('itens', { colunas: 'slug, nome, grupo, dano, dano_l, dano_m, dano_p, ajuste_atributo' })
       .then(({ data }) => {
@@ -1545,7 +1314,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
         setArmasPorSlug(m);
       });
     return () => { cancelado = true; };
-  }, [expandida, armasPorSlug]);
+  }, [row && row.id]);
 
   /* ── Catálogos das seções Habilidades, Técnicas e Magias (17/09/2026) ────
      O banco guarda só os NOMES na linha da criatura ("Sentidos, Rastrear"); o
@@ -1555,13 +1324,12 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
      Preguiçoso e uma vez só, no mesmo molde do armasPorSlug acima: quem abre
      a tela para buscar uma criatura não paga por três leituras que só a ficha
      usa. As três em paralelo — não dependem uma da outra. */
-  const [catalogosFicha, setCatalogosFicha] = useState(null);
   useEffect(() => {
-    if (expandida == null || catalogosFicha) return undefined;
+    
     let cancelado = false;
     (async () => {
       const [habs, tecs, mags] = await Promise.all([
-        supabaseClient.from('habilidades').select('key, nome, grupo, ajuste, descricao'),
+        supabaseClient.from('habilidades').select('*'),   // a linha inteira: a consulta mostra as Características do Compêndio (09/12/2026)
         supabaseClient.from('tecnicas').select('key, nome, uso, efeito, descricao, grupo_armas, grupo_armaduras'),
         supabaseClient.from('magias').select('key, nome, descricao'),
       ]);
@@ -1578,77 +1346,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
       });
     })();
     return () => { cancelado = true; };
-  }, [expandida, catalogosFicha]);
-
-  if (!Table) return <BestNoKit />;
-  if (criaturas === null) return <BestLoading lang={lang} />;
-  if (error) return <BestErrorBox error={error} hint={lang === 'en' ? "Make sure the 'criaturas' table exists in Supabase." : "Confira se a tabela 'criaturas' existe no Supabase."} />;
-  if (modoJogador && carregandoConhecido) return <BestLoading lang={lang} />;
-
-  /* A BUSCA olha nome, classe, subtipo, elemento, montaria e plano
-     (26/09/2026, pedido do usuário) — sem acento e sem caixa: "dragao" acha
-     "Dragão". Montaria entra como palavra: "montaria" acha as que podem ser
-     montadas. */
-  const semAcento = (v) => String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const grupoDaCriatura = (c) => String(c.tipo || '').split(',').map((p) => p.trim()).filter(Boolean);
-  const buscaC = buscaDoLivro(query, criaturasSorted, grupoDaCriatura);
-  const q = semAcento(buscaC.resto);
-  const textoDaBusca = (c) => semAcento([
-    c.nome, c.tipo, c.subtipo, c.elemento, c.plano,
-    c.montaria === true ? (lang === 'en' ? 'mount' : 'montaria') : '',
-  ].filter(Boolean).join(' '));
-  let filtered = soDoGrupo(criaturasSorted, grupoDaCriatura, buscaC.grupo).filter((c) => {
-    if (q && !textoDaBusca(c).includes(q)) return false;
-    return true;
-  });
-  // Criatura só aparece pro jogador se o Mestre a liberou na história dele
-  // (historias.criatura_ids + lore_acesso_pj — ver criaturasLiberadas).
-  if (modoJogador) filtered = filtered.filter((c) => conhecido.criaturas.has(c.id));
-  // Submenu de Criaturas (26/09/2026): a classe da criatura (`tipo`).
-  // Classe pode ter várias ("Místico, Dragão", 26/09/2026): aparece em cada uma.
-  if (filtro) filtered = filtered.filter((c) => String(c.tipo || '').split(',').map((p) => p.trim()).includes(filtro));
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  /* Uma coluna por grupo (03/12/2026): criaturas por tipo; a folha fatia a lista já
-     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
-  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null); // a folha é da grade (GradeQueCabe), quantos couberem
-
-  // Colunas da linha. Os 7 atributos e a descrição vivem no painel expansível.
-  /* COLUNAS (17/09/2026): "eu quero apenas as colunas de 'visibilidade',
-     'classe', 'estágio', além dos botões de ver e editar." (usuário)
-
-     Eram dez. As sete de números (EF, EH, AB, DF, AR, VB, PS) desceram para a
-     ficha da linha expandida, em seções com subtítulo — ver SECOES_DA_FICHA.
-     Uma tabela de catálogo serve para ACHAR a criatura; comparar números é o
-     que a ficha faz, e ali cabe o rótulo inteiro.
-
-     Nome fica porque é o identificador da linha e é onde mora o chevron de
-     expandir. Visibilidade entra sob a MESMA condição do olho (mesa
-     selecionada): sem mesa não existe "quem vê nesta história" para mostrar. */
-  const cols = [
-    { key: 'nome',    label: lang === 'en' ? 'Name' : 'Nome' },
-    /* A coluna Visibilidade SAIU em 25/09/2026 ("Remova a coluna
-       visibilidade"). O olho da linha continua sendo onde se decide quem vê. */
-    /* A coluna Classe SAIU em 26/09/2026 ("na tabela criaturas, criar um
-       submenu com a classe. E remover coluna classe da tabela"): a classe
-       agora é o submenu por onde se chega na lista. */
-    /* SÓ O NOME desde 26/09/2026 ("em todas as tabelas de itens, magias,
-       etc, remova as colunas e deixe apenas o nome e o botão de editar").
-       Subtipo, elemento, plano e estágio moram na lista da janela. */
-  ];
-  const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : v);
-  /* Calculados (15/09/2026): "No modal de editar criaturas, não precisa
-     mostrar os campos preenchidos automaticamente, mas mostre ao expandir a
-     criatura na tabela." Os gravados vêm da linha; RF e RM não têm coluna e
-     saem da mesma conta do editor. */
-  /* Rótulos ABREVIADOS (15/09/2026): "padronize o tamanho dos atributos,
-     abreviando as palavras". São as mesmas siglas das colunas da tabela, e a
-     armadura mostra a SIGLA (L/M/P), não "Leve" — o nome por extenso fazia a
-     caixa dela ser o dobro das outras. */
-  /* Quantos botões a coluna de ações tem: 0 (nenhum), 1 (só lápis ou só olho)
-     ou 2. O número decide a largura do cabeçalho — e a EXISTÊNCIA da coluna,
-     que antes era `ehAdmin` sozinho. */
+  }, []);
 
   /* ── A FICHA EM SEÇÕES (17/09/2026) ────────────────────────────────────
      "O restante das informações eu quero descritas, use cards depois de cada
@@ -1786,9 +1484,10 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
              característica, e é ela que o inventário lê para oferecer
              "Montar". */
           /* Por extenso (26/09/2026). Na mesma manhã tinha virado S/N. */
-          card(en ? 'Mount' : 'Montaria',
-            row.montaria === true ? (en ? 'Yes' : 'Sim') : (en ? 'No' : 'Não'), null,
-            en ? 'Whether it can be ridden.' : 'Se ela pode ser montada.'),
+          /* Só quando é Sim (09/12/2026, usuário: "Só mostre a característica
+             'Montaria' quando for sim"). */
+          ...(row.montaria === true ? [card(en ? 'Mount' : 'Montaria', en ? 'Yes' : 'Sim', null,
+            en ? 'Whether it can be ridden.' : 'Se ela pode ser montada.')] : []),
         ],
       },
       {
@@ -1868,7 +1567,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
             { tipo: 'habilidade', item: (cri.habilidadesByKey || {})[h.key] || h, valor: h.total })),
       },
       {
-        titulo: en ? 'Attacks' : 'Ataques',
+        titulo: en ? 'Attacks' : 'Ataques', ataques: true,  // vira SecoesDeAtaque (09/12/2026)
         grupo: 'listas',
         /* O número é o DANO TOTAL do ataque: o dano da arma somado à Força da
            criatura (ataquesDaCriatura, criatura-formulas.jsx). Sem tooltip
@@ -1911,14 +1610,355 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
             ? card(it.nome, `${Number(p.qtd) || 1}×`, null, en ? 'Carried in the pack.' : 'Carregado na mochila.')
             : card(
               it.nome,
-              // O slot é o "valor" do card: onde a peça está vestida.
-              p.slot || '—',
+              /* A quantidade, não o slot (09/12/2026, usuário: "'Colete 1' e não
+                 'Colete dorso'"). O slot segue no tooltip. */
+              String(Number(p.qtd) || 1),
               null,
               en ? `Equipped in: ${p.slot || '—'}` : `Equipado em: ${p.slot || '—'}`
             ))),
       },
     ];
   };
+
+  const Descricao = semDescricao ? () => null : BestDescricao;
+  return (
+    <>
+            {/* A descrição ABRE a ficha, como no exemplo que o
+                usuário escreveu: o nome, o parágrafo, e só então
+                os números. Antes vinha por último, depois das
+                faixas de cards. */}
+            {/* Com os catálogos prontos, a descrição vai para dentro da aba
+                Descrição, junto da ficha e dos atributos (abaixo). */}
+            {!catalogosFicha && <Descricao texto={row.descricao} lang={lang} />}
+            {/* Enquanto os catálogos não chegam, as três seções
+                que dependem deles vêm vazias — e "vazio" ali
+                significaria "esta criatura não tem magia", que é
+                mentira diferente de "ainda estou carregando". */}
+            {!catalogosFicha ? (
+              <div className="best-secao-vazia">{lang === 'en' ? 'Loading…' : 'Carregando…'}</div>
+            ) : (() => {
+              /* SEÇÃO VAZIA NÃO APARECE (17/09/2026): "se a
+                 criatura não possui magia ou equipamentos, não
+                 precisa mostrar o título e -". Nas quatro colunas
+                 de lista a coluna vazia some e as outras seguem
+                 no lugar delas — a grade é fixa, então Ataques
+                 fica sempre na terceira coluna. As três do topo
+                 nunca somem: sempre têm cards. */
+              const secoes = SECOES_DA_FICHA(row).filter((s) => s.cards.length > 0);
+              const doGrupo = (g) => secoes.filter((s) => s.grupo === g);
+              /* O tooltip mora no RÓTULO, que é o que pede
+                 explicação — e é o padrão do projeto
+                 (useBestTip, nunca o `title` nativo: ver
+                 tooltip-padrao.test.js). `data-tip` deixa o
+                 texto legível ao teste sem abrir o tooltip.
+
+                 SÓ em Técnicas, Habilidades e Magias desde
+                 26/09/2026 ("não precisa de tooltip nos demais
+                 itens") — as seções com `tooltip: true`. */
+              const rotulo = (c, comTip) => (comTip ? (
+                <span className="best-stat-lbl"
+                  data-tip={c.tip || c.label}
+                  onMouseEnter={(e) => mostrarTipStat(e, c.tip ? { titulo: c.label, texto: c.tip } : c.label)}
+                  onMouseLeave={esconderTipStat}>{c.label}</span>
+              ) : (
+                <span className="best-stat-lbl">{c.label}</span>
+              ));
+              const valor = (c) => (
+                /* Ícone no lugar do texto (classe, elemento). A
+                   palavra vai no aria-label porque o tooltip não
+                   é anunciado por leitor de tela. */
+                <span className="best-stat-val"
+                  aria-label={c.icone ? (c.val == null ? undefined : String(c.val)) : undefined}>
+                  {c.icone
+                    ? (Array.isArray(c.icone)
+                      ? c.icone.map((ic, k) => <i key={k} className={'ti ' + ic} aria-hidden="true" />)
+                      : <i className={'ti ' + c.icone} aria-hidden="true" />)
+                    : fmt(c.val)}
+                </span>
+              );
+              /* Lista: uma linha por entrada, nome à esquerda e o valor à direita.
+                 O TOPO também é lista desde 26/09/2026 ("remova o minicard dentro
+                 de criaturas e transforme em listas") — as três colunas continuam,
+                 só os mini-cards saíram. */
+              /* O PADRÃO DE JANELAS (09/12/2026, usuário: "Precisamos
+                 padronizar o sistema [...] ao clicar em compêndio e abrir
+                 uma criatura, temos as tabelas que já removemos"): cada
+                 seção é a lista de uma coluna das outras janelas do
+                 Compêndio — rótulo à esquerda, valor à direita. Saíram
+                 a grade de três por página (04/12) e o quadro de
+                 linhas da Identificação (03/12). */
+              const secaoLista = (s) => (
+                <div className="best-secao best-secao--lista" key={s.titulo}>
+                  <h4 className="best-secao-titulo">{s.titulo}</h4>
+                  <ul className="best-lista">
+                    {s.cards.map((c, i) => (c.abrir ? (
+                      /* Técnica, Habilidade e Magia abrem a janela de
+                         consulta ao clicar (28/09/2026) — era tooltip. */
+                      <li className="best-stat best-stat--linha best-stat--abre is-clicavel" key={c.label + '_' + i}
+                        role="button" tabIndex={0} data-abre={c.abrir.tipo}
+                        aria-label={(lang === 'en' ? 'Open ' : 'Abrir ') + c.label}
+                        onClick={() => setConsultaFicha(c.abrir)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setConsultaFicha(c.abrir); } }}>
+                        {rotulo(c, false)}{valor(c)}
+                      </li>
+                    ) : (
+                      <li className="best-stat best-stat--linha" key={c.label + '_' + i}>{rotulo(c, s.tooltip)}{valor(c)}</li>
+                    )))}
+                  </ul>
+                </div>
+              );
+              /* Uma coluna, de cima para baixo, na ordem de 25/09/2026:
+                 Descrição, Características, Informações, Atributos,
+                 Técnicas, Habilidades, Ataques, Magias, Equipamentos.
+                 Os ATAQUES vêm em tabela completa (09/12/2026, usuário:
+                 "Tabela completa"): uma seção por ataque, com a coluna
+                 contra armadura leve/média/pesada e o dano de 100% a 25%. */
+              const ataques = (CriaturaFormulas.ataquesDaCriatura(row, armasPorSlug || {}) || []);
+              return (
+                <>
+                  <Descricao texto={row.descricao} lang={lang} />
+                  {[
+                    ...doGrupo('topo').filter((s) => s.aba === 'ficha'),
+                    ...doGrupo('topo').filter((s) => s.aba !== 'ficha'),
+                    ...secoes.filter((s) => s.grupo !== 'topo'),
+                  ].map((s) => (s.ataques
+                    ? <SecoesDeAtaque key="ataques" ataques={ataques} lang={lang} />
+                    : secaoLista(s)))}
+                </>
+              );
+            })()}
+            {/* A janela de consulta por cima da ficha (28/09/2026). A mesma
+                do Treinamento; o número da criatura entra em Características. */}
+            {consultaFicha && (() => {
+              const { tipo, item, valor: v } = consultaFicha;
+              const en = lang === 'en';
+              const extra = tipo === 'magia'
+                ? <BestLinha rotulo={en ? 'Casting level' : 'Nível que conjura'} valor={v} />
+                : <BestLinha rotulo="Total" valor={v} />;
+              const icone = tipo === 'magia' ? 'ti-comet' : tipo === 'tecnica' ? 'ti-sword' : 'ti-brain';
+              return (
+                <BestDetalheModal lang={lang} onClose={() => setConsultaFicha(null)}
+                  /* A mesma janela do Compêndio (padrão de 09/12/2026). */
+                  extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas
+                  title={<><i className={'ti ' + icone + ' det-title-ic'} aria-hidden="true" /> {item.nome}</>}>
+                  {tipo === 'magia' && <BestMagiaFicha m={item} lang={lang} linhasExtras={extra} />}
+                  {tipo === 'habilidade' && <BestHabilidadeFicha h={item} lang={lang} linhasExtras={extra} doCompendio />}
+                  {tipo === 'tecnica' && <BestTecnicaFicha t={item} lang={lang} linhasExtras={extra} />}
+                </BestDetalheModal>
+              );
+            })()}
+      <BestTip tip={tipStat} />
+    </>
+  );
+}
+
+
+// ---------- Bestiário ----------
+/* `historiaId` (17/09/2026): a mesa ativa do Mestre, que habilita o BOTÃO DE
+   OLHO — "do lado do botão de editar (lápis), vamos adicionar um botão de ver
+   (olho), onde teremos um modal para permitir quem pode ver aquela entrada, na
+   história selecionada" (usuário).
+
+   Por que a criatura entrou nesse escopo: disponibilizar criatura pra história
+   era a aba "Criatura" do GerenciarLoreView, alcançável só por Histórias →
+   card da mesa → botão "Lore" — o botão que saiu no mesmo dia. A função mudou
+   de casa em vez de desaparecer, e esta é a tabela padrão das criaturas.
+
+   Sem mesa, sem olho: "na história selecionada" não existe sem uma
+   selecionada, e um olho que abrisse pra falhar no salvar seria pior que
+   nenhum. Ver criatura-permissao-olho.test.jsx. */
+function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedido = null, trilho = null }) {
+  const { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } = (typeof UI !== 'undefined' ? UI : {});
+  const [criaturas, setCriaturas] = useState(null);
+  const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [expandida, setExpandida] = useState(null);
+  const [page, setPage] = useState(1);
+  const wrapRef = React.useRef(null);
+  const PAGE_SIZE = useFitPageSize(wrapRef, { fallback: LIVRO_POR_PAGINA });
+  const { sorted: criaturasSorted, sortKey, sortDir, toggleSort } = useSort(criaturas);
+  const ehAdmin = useEhAdmin();
+  const { carregando: carregandoConhecido, conhecido } = useConhecidoDoJogador(modoJogador);
+  const [editando, setEditando] = useState(undefined); // undefined=fechado, null=criando, objeto=editando
+
+  /* ── Permissão por história (o olho) ────────────────────────────────────
+     A linha INTEIRA da história, não só o id: o modal precisa de
+     criatura_ids, lore_acesso_pj e dos protagonistas. Mesmo motivo pelo qual
+     LoreDaMesa existe em 13-diario — o que o AdminConsole tem em mãos é só a
+     mesa ativa. */
+  const podeGerirVisibilidade = !modoJogador && !!historiaId;
+  const [historia, setHistoria] = useState(null);
+  const [protagonistas, setProtagonistas] = useState([]);
+  const [permissaoDe, setPermissaoDe] = useState(null);
+  const [salvandoVis, setSalvandoVis] = useState(false);
+
+  useEffect(() => {
+    if (!podeGerirVisibilidade) { setHistoria(null); setProtagonistas([]); return undefined; }
+    const cancel = { atual: false };
+    (async () => {
+      const { data, error: err } = await supabaseClient
+        .from('historias').select('*').eq('id', historiaId).maybeSingle();
+      if (cancel.atual) return;
+      if (err) { setError(err.message); return; }
+      setHistoria(data || null);
+      const ids = (data && data.protagonista_ids) || [];
+      if (!ids.length) { setProtagonistas([]); return; }
+      const { data: pjs } = await supabaseClient
+        .from('personagens').select('id, nome').in('id', ids).order('nome');
+      if (!cancel.atual) setProtagonistas(pjs || []);
+    })();
+    return () => { cancel.atual = true; };
+  }, [podeGerirVisibilidade, historiaId]);
+
+  /* Um UPDATE só, com o patch que o modal montou — ver patchDeVisibilidade em
+     13-diario/diario.jsx. O .select() não é zelo: sem ele um UPDATE barrado
+     por RLS volta como sucesso com 0 linhas e a tela mente que salvou. */
+  const salvarVisibilidade = async (patch) => {
+    if (!historia) return;
+    setSalvandoVis(true);
+    setError(null);
+    const colunas = ['id', ...Object.keys(patch)].join(', ');
+    const { data: rows, error: err } = await supabaseClient
+      .from('historias').update(patch).eq('id', historia.id).select(colunas);
+    setSalvandoVis(false);
+    if (err) { setError(err.message); return; }
+    if (!rows || rows.length === 0) {
+      setError(lang === 'en'
+        ? 'Could not save: the update affected 0 rows (likely an RLS rule on "historias").'
+        : 'Não foi possível salvar: o update não afetou nenhuma linha (provável regra de RLS em "historias").');
+      return;
+    }
+    setHistoria((ant) => ({ ...ant, ...patch, ...rows[0] }));
+    setPermissaoDe(null);
+  };
+
+  // Extraído do useEffect original SEM mudar comportamento (mesmo guard de
+  // cancelamento, só que via objeto em vez da variável de closure) — assim dá
+  // pra chamar de novo depois de salvar no CatalogoEditor.
+  const carregarCriaturas = async (cancelRef) => {
+    const { data, error } = await supabaseClient
+      .from('criaturas')
+      .select('*')
+      .order('estagio', { ascending: true })
+      .order('nome', { ascending: true });
+    if (cancelRef && cancelRef.atual) return;
+    if (error) { console.error('[criaturas] falha ao carregar:', error); setError(error.message); setCriaturas([]); }
+    else { setCriaturas(data || []); }
+  };
+
+  useEffect(() => {
+    const cancelRef = { atual: false };
+    carregarCriaturas(cancelRef);
+    return () => { cancelRef.atual = true; };
+  }, []);
+  useEffect(() => { setPage(1); setExpandida(null); }, [query, filtro]);
+  useAbrirDoLivro(pedido, query, setQuery, setExpandida, () => setEditando(null));
+  // O "Novo compêndio" do menu (02/12/2026): abre o editor vazio; o + da busca saiu.
+  (window.useNovoPedido || (() => {}))('criaturas', () => setEditando(null), !!ehAdmin);
+
+  /* Tooltip do projeto (nunca o `title` nativo — ver tooltip-padrao.test.js):
+     o nome comprido da arma é cortado com reticências na caixa, e o inteiro
+     aparece aqui. Serve também à sigla MON (Montaria). */
+  const [tipStat, mostrarTipStat, esconderTipStat] = useBestTip();
+
+  /* Quem pode ver a criatura na mesa ativa (26/09/2026) — o mesmo cálculo e
+     os mesmos rótulos das tabelas do Diário (visibilidadeDaEntrada, 13-diario;
+     global em tempo de render). Sem mesa, ou para o Jogador: null. */
+  const visibilidadeDaCriatura = (row) => {
+    const V = typeof window !== 'undefined' && window.DiarioVisibilidade;
+    if (!podeGerirVisibilidade || !historia || !V) return null;
+    const vis = V.visibilidadeDaEntrada(historia, 'criatura', row.id);
+    const tp = (((typeof COPY !== 'undefined' && (COPY[lang] || COPY.pt)) || {}).lore || {}).permissao || {};
+    const rotulo = vis.modo === 'ninguem' ? (tp.ninguem || (lang === 'en' ? 'Nobody' : 'Ninguém'))
+      : vis.modo === 'todos' ? (tp.todos || (lang === 'en' ? 'Everyone' : 'Todos'))
+      : `${vis.pjIds.length}/${protagonistas.length || vis.pjIds.length}`;
+    return { modo: vis.modo, rotulo };
+  };
+
+  if (!Table) return <BestNoKit />;
+  if (criaturas === null) return <BestLoading lang={lang} />;
+  if (error) return <BestErrorBox error={error} hint={lang === 'en' ? "Make sure the 'criaturas' table exists in Supabase." : "Confira se a tabela 'criaturas' existe no Supabase."} />;
+  if (modoJogador && carregandoConhecido) return <BestLoading lang={lang} />;
+
+  /* A BUSCA olha nome, classe, subtipo, elemento, montaria e plano
+     (26/09/2026, pedido do usuário) — sem acento e sem caixa: "dragao" acha
+     "Dragão". Montaria entra como palavra: "montaria" acha as que podem ser
+     montadas. */
+  const semAcento = (v) => String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const grupoDaCriatura = (c) => String(c.tipo || '').split(',').map((p) => p.trim()).filter(Boolean);
+  const buscaC = buscaDoLivro(query, criaturasSorted, grupoDaCriatura);
+  const q = semAcento(buscaC.resto);
+  const textoDaBusca = (c) => semAcento([
+    c.nome, c.tipo, c.subtipo, c.elemento, c.plano,
+    c.montaria === true ? (lang === 'en' ? 'mount' : 'montaria') : '',
+  ].filter(Boolean).join(' '));
+  let filtered = soDoGrupo(criaturasSorted, grupoDaCriatura, buscaC.grupo).filter((c) => {
+    if (q && !textoDaBusca(c).includes(q)) return false;
+    return true;
+  });
+  // Criatura só aparece pro jogador se o Mestre a liberou na história dele
+  // (historias.criatura_ids + lore_acesso_pj — ver criaturasLiberadas).
+  if (modoJogador) filtered = filtered.filter((c) => conhecido.criaturas.has(c.id));
+  // Submenu de Criaturas (26/09/2026): a classe da criatura (`tipo`).
+  // Classe pode ter várias ("Místico, Dragão", 26/09/2026): aparece em cada uma.
+  if (filtro) filtered = filtered.filter((c) => String(c.tipo || '').split(',').map((p) => p.trim()).includes(filtro));
+  /* O GRUPO DENTRO DA CLASSE (09/12/2026, usuário: "Em compêndio, porque as
+     criaturas não mostra a coluna 'grupo'?" — escolha "2"). A página da classe
+     (o submenu, ou a classe escrita na busca) tem uma classe só, e a coluna
+     Grupo do QuadroTabela sumia por dizer o mesmo em toda linha. Ali o grupo
+     é o subtipo (Felino, Canino…); sem classe escolhida, segue a classe.
+     A coluna das criaturas não some quando todas dizem o mesmo (09/12/2026,
+     usuário: "Ainda só vejo o 'nome' na tabela de criaturas" — o Jogador
+     com uma criatura só, o Orc, perdia a coluna). */
+  const colunasDaCriatura = (grupo) => ((filtro || grupo) ? [{
+    chave: 'subtipo', rotulo: lang === 'en' ? 'Group' : 'Grupo', ehGrupo: true,
+    valor: (c) => (c.subtipo && String(c.subtipo).trim() ? _iniciarMaiuscula(String(c.subtipo).trim()) : null),
+  }] : [{
+    chave: 'classe', rotulo: lang === 'en' ? 'Group' : 'Grupo', ehGrupo: true,
+    valor: (c) => grupoDaCriatura(c).join(', ') || null,
+  }]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  /* Uma coluna por grupo (03/12/2026): criaturas por tipo; a folha fatia a lista já
+     na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
+  const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
+  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null); // a folha é da grade (GradeQueCabe), quantos couberem
+
+  // Colunas da linha. Os 7 atributos e a descrição vivem no painel expansível.
+  /* COLUNAS (17/09/2026): "eu quero apenas as colunas de 'visibilidade',
+     'classe', 'estágio', além dos botões de ver e editar." (usuário)
+
+     Eram dez. As sete de números (EF, EH, AB, DF, AR, VB, PS) desceram para a
+     ficha da linha expandida, em seções com subtítulo — ver SECOES_DA_FICHA.
+     Uma tabela de catálogo serve para ACHAR a criatura; comparar números é o
+     que a ficha faz, e ali cabe o rótulo inteiro.
+
+     Nome fica porque é o identificador da linha e é onde mora o chevron de
+     expandir. Visibilidade entra sob a MESMA condição do olho (mesa
+     selecionada): sem mesa não existe "quem vê nesta história" para mostrar. */
+  const cols = [
+    { key: 'nome',    label: lang === 'en' ? 'Name' : 'Nome' },
+    /* A coluna Visibilidade SAIU em 25/09/2026 ("Remova a coluna
+       visibilidade"). O olho da linha continua sendo onde se decide quem vê. */
+    /* A coluna Classe SAIU em 26/09/2026 ("na tabela criaturas, criar um
+       submenu com a classe. E remover coluna classe da tabela"): a classe
+       agora é o submenu por onde se chega na lista. */
+    /* SÓ O NOME desde 26/09/2026 ("em todas as tabelas de itens, magias,
+       etc, remova as colunas e deixe apenas o nome e o botão de editar").
+       Subtipo, elemento, plano e estágio moram na lista da janela. */
+  ];
+  /* Calculados (15/09/2026): "No modal de editar criaturas, não precisa
+     mostrar os campos preenchidos automaticamente, mas mostre ao expandir a
+     criatura na tabela." Os gravados vêm da linha; RF e RM não têm coluna e
+     saem da mesma conta do editor. */
+  /* Rótulos ABREVIADOS (15/09/2026): "padronize o tamanho dos atributos,
+     abreviando as palavras". São as mesmas siglas das colunas da tabela, e a
+     armadura mostra a SIGLA (L/M/P), não "Leve" — o nome por extenso fazia a
+     caixa dela ser o dobro das outras. */
+  /* Quantos botões a coluna de ações tem: 0 (nenhum), 1 (só lápis ou só olho)
+     ou 2. O número decide a largura do cabeçalho — e a EXISTÊNCIA da coluna,
+     que antes era `ehAdmin` sozinho. */
+
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -1938,7 +1978,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
           {/* A tabela do Compêndio (05/12/2026): os grupos são os tipos — a
               criatura de dois tipos ("Místico, Dragão") aparece nos dois. */}
           <LivroTabela lista="criaturas" linhas={filtered} chaveDe={(row) => row.id} onAbrir={setExpandida} sel={expandida} lang={lang}
-            grupo={buscaC.grupo} versao={lang} colunasDe={() => colunasDaCriatura(lang === 'en')}
+            grupo={buscaC.grupo} versao={lang + (filtro || '')} colunasDe={colunasDaCriatura}
             grupoDe={grupoDaCriatura}
             cantoDe={(row) => {
               /* O olho de QUEM PODE VER na mesa ativa, ao lado do nome. */
@@ -1959,9 +1999,12 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                     <React.Fragment key={row.id}>
                       {isOpen && (
                         <BestDetalheModal title={row.nome} lang={lang} onClose={() => setExpandida(null)}
-                          /* A criatura mantém o corpo anterior até a etapa do
-                             bestiário poder vê-la (22/10/2026). */
-                          extraClass="modal-criatura modal-ambientacao modal-ficha-unica" semAbas
+                          /* NO PADRÃO (09/12/2026, usuário: "Padrão: 680, uma coluna"):
+                             a janela das magias e habilidades do Compêndio — 680 × 600,
+                             o corpo rola, sem páginas. Desfaz, com o aval do usuário, as
+                             três tabelas por página (04/12) e a paginação (30/11). */
+                          extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas
+                          pintura={row.imagem_url || (typeof window !== 'undefined' && window.arteDaCriatura ? window.arteDaCriatura(row) : null)}
                           acoes={[
                             /* O olho vem ANTES do lápis, como nas janelas de
                                Reinos e Conhecidos. */
@@ -1970,132 +2013,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
                             ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                               onClick: () => { setExpandida(null); setEditando(row); } },
                           ]}>
-                          {/* A descrição ABRE a ficha, como no exemplo que o
-                              usuário escreveu: o nome, o parágrafo, e só então
-                              os números. Antes vinha por último, depois das
-                              faixas de cards. */}
-                          {/* Com os catálogos prontos, a descrição vai para dentro da aba
-                              Descrição, junto da ficha e dos atributos (abaixo). */}
-                          {!catalogosFicha && <BestDescricao texto={row.descricao} lang={lang} />}
-                          {/* Enquanto os catálogos não chegam, as três seções
-                              que dependem deles vêm vazias — e "vazio" ali
-                              significaria "esta criatura não tem magia", que é
-                              mentira diferente de "ainda estou carregando". */}
-                          {!catalogosFicha ? (
-                            <div className="best-secao-vazia">{lang === 'en' ? 'Loading…' : 'Carregando…'}</div>
-                          ) : (() => {
-                            /* SEÇÃO VAZIA NÃO APARECE (17/09/2026): "se a
-                               criatura não possui magia ou equipamentos, não
-                               precisa mostrar o título e -". Nas quatro colunas
-                               de lista a coluna vazia some e as outras seguem
-                               no lugar delas — a grade é fixa, então Ataques
-                               fica sempre na terceira coluna. As três do topo
-                               nunca somem: sempre têm cards. */
-                            const secoes = SECOES_DA_FICHA(row).filter((s) => s.cards.length > 0);
-                            const doGrupo = (g) => secoes.filter((s) => s.grupo === g);
-                            /* O tooltip mora no RÓTULO, que é o que pede
-                               explicação — e é o padrão do projeto
-                               (useBestTip, nunca o `title` nativo: ver
-                               tooltip-padrao.test.js). `data-tip` deixa o
-                               texto legível ao teste sem abrir o tooltip.
-
-                               SÓ em Técnicas, Habilidades e Magias desde
-                               26/09/2026 ("não precisa de tooltip nos demais
-                               itens") — as seções com `tooltip: true`. */
-                            const rotulo = (c, comTip) => (comTip ? (
-                              <span className="best-stat-lbl mn-linha-rot"
-                                data-tip={c.tip || c.label}
-                                onMouseEnter={(e) => mostrarTipStat(e, c.tip ? { titulo: c.label, texto: c.tip } : c.label)}
-                                onMouseLeave={esconderTipStat}>{c.label}</span>
-                            ) : (
-                              <span className="best-stat-lbl mn-linha-rot">{c.label}</span>
-                            ));
-                            const valor = (c) => (
-                              /* Ícone no lugar do texto (classe, elemento). A
-                                 palavra vai no aria-label porque o tooltip não
-                                 é anunciado por leitor de tela. */
-                              <span className="best-stat-val mn-linha-nome"
-                                aria-label={c.icone ? (c.val == null ? undefined : String(c.val)) : undefined}>
-                                {c.icone
-                                  ? (Array.isArray(c.icone)
-                                    ? c.icone.map((ic, k) => <i key={k} className={'ti ' + ic} aria-hidden="true" />)
-                                    : <i className={'ti ' + c.icone} aria-hidden="true" />)
-                                  : fmt(c.val)}
-                              </span>
-                            );
-                            /* Lista: uma linha por entrada, nome à esquerda e o valor à direita.
-                               O TOPO também é lista desde 26/09/2026 ("remova o minicard dentro
-                               de criaturas e transforme em listas") — as três colunas continuam,
-                               só os mini-cards saíram. */
-                            const secaoLista = (s) => (
-                              <div className="best-secao best-secao--lista" key={s.titulo}>
-                                {/* A TABELA DE LINHAS (03/12/2026, usuário: "Mostre as
-                                    informações como nas novas tabelas de 'habilidades,
-                                    etc'"): o quadro de linhas da Identificação. */}
-                                <h4 className="best-secao-titulo pc-tabela-tit">{s.titulo}</h4>
-                                <ul className="best-lista mn-linhas is-coluna fp-celulas">
-                                  {s.cards.map((c, i) => (c.abrir ? (
-                                    /* Técnica, Habilidade e Magia abrem a janela de
-                                       consulta ao clicar (28/09/2026) — era tooltip. */
-                                    <li className="best-stat best-stat--linha best-stat--abre mn-linha-casa mn-linha fp-celula is-clicavel" key={c.label + '_' + i}
-                                      role="button" tabIndex={0} data-abre={c.abrir.tipo}
-                                      aria-label={(lang === 'en' ? 'Open ' : 'Abrir ') + c.label}
-                                      onClick={() => setConsultaFicha(c.abrir)}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setConsultaFicha(c.abrir); } }}>
-                                      {rotulo(c, false)}{valor(c)}
-                                    </li>
-                                  ) : (
-                                    <li className="best-stat best-stat--linha mn-linha-casa mn-linha fp-celula" key={c.label + '_' + i}>{rotulo(c, s.tooltip)}{valor(c)}</li>
-                                  )))}
-                                </ul>
-                              </div>
-                            );
-                            const listas = doGrupo('listas');
-                            const extra = doGrupo('extra');
-                            return (
-                              <>
-                                {/* A aba Ficha junta Características e Informações, cada uma
-                                    com o seu subtítulo (28/09/2026); Atributos segue sozinha. */}
-                                {/* FICHA E ATRIBUTOS NA ABA DESCRIÇÃO (29/11/2026, usuário: "No
-                                    modal de criaturas, as abas ficha, atributos [...] vão para a
-                                    aba descrição"). O embrulho com data-aba é UMA aba só: as seções
-                                    de dentro não viram abas próprias (unidadesDasAbas não desce). */}
-                                <div className="best-aba-descricao" data-aba={lang === 'en' ? 'Description' : 'Descrição'}>
-                                  <BestDescricao texto={row.descricao} lang={lang} />
-                                  <div className="best-ficha-topo">
-                                    <div className="best-ficha-aba">
-                                      {doGrupo('topo').filter((s) => s.aba === 'ficha').map(secaoLista)}
-                                    </div>
-                                    {doGrupo('topo').filter((s) => s.aba !== 'ficha').map(secaoLista)}
-                                  </div>
-                                </div>
-                                {/* Duas colunas desde 26/09/2026: a janela tem a largura padrão (800px). */}
-                                {/* COMBATE (28/09/2026): "Habilidades, Técnicas, Ataques e Magias viram uma
-                                    aba só chamada Combate." O data-aba faz do bloco inteiro UMA aba
-                                    (unidadesDasAbas); os subtítulos continuam dentro dela. */}
-                                {listas.length > 0 && <div className="best-ficha-listas best-ficha-listas--2" data-aba={lang === 'en' ? 'Combat' : 'Combate'}>{listas.map(secaoLista)}</div>}
-                                {extra.length > 0 && <div className="best-ficha-extra">{extra.map(secaoLista)}</div>}
-                              </>
-                            );
-                          })()}
-                          {/* A janela de consulta por cima da ficha (28/09/2026). A mesma
-                              do Treinamento; o número da criatura entra em Características. */}
-                          {consultaFicha && (() => {
-                            const { tipo, item, valor: v } = consultaFicha;
-                            const en = lang === 'en';
-                            const extra = tipo === 'magia'
-                              ? <BestLinha rotulo={en ? 'Casting level' : 'Nível que conjura'} valor={v} />
-                              : <BestLinha rotulo="Total" valor={v} />;
-                            const icone = tipo === 'magia' ? 'ti-comet' : tipo === 'tecnica' ? 'ti-sword' : 'ti-brain';
-                            return (
-                              <BestDetalheModal lang={lang} onClose={() => setConsultaFicha(null)}
-                                title={<><i className={'ti ' + icone + ' det-title-ic'} aria-hidden="true" /> {item.nome}</>}>
-                                {tipo === 'magia' && <BestMagiaFicha m={item} lang={lang} linhasExtras={extra} />}
-                                {tipo === 'habilidade' && <BestHabilidadeFicha h={item} lang={lang} linhasExtras={extra} />}
-                                {tipo === 'tecnica' && <BestTecnicaFicha t={item} lang={lang} linhasExtras={extra} />}
-                              </BestDetalheModal>
-                            );
-                          })()}
+                          <CriaturaCorpo row={row} lang={lang} />
                         </BestDetalheModal>
                       )}
                     </React.Fragment>
@@ -2845,7 +2763,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
           {/* A tabela do Compêndio (05/12/2026): Classe, Evocação, Alcance,
               Duração e o custo de aprender; os grupos são os tipos. */}
           <LivroTabela lista="magias" linhas={filtered} chaveDe={(m) => m.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            grupo={buscaM.grupo} versao={lang} colunasDe={() => colunasDaMagia(lang === 'en')}
+            grupo={buscaM.grupo} versao={lang} colunasDe={colunasSoNomeEGrupo}
             grupoDe={grupoDaMagia} />
                 {pageSlice.map((m) => {
                   const isOpen = expandida === m.key;
@@ -2862,7 +2780,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
                           ? new Set(NIVEIS_MAGIA.slice(0, conhecido.magias.get(m.key) || 0))
                           : null;
                         return (
-                        <BestDetalheModal title={m.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
+                        <BestDetalheModal title={m.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-detalhes modal-item-padrao modal-ficha-unica modal-compendio" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(m); } }]}>
                           <BestMagiaFicha m={m} lang={lang} niveisPermitidos={niveisPermitidos} />
@@ -2959,7 +2877,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
       ) : (
         <>
           <LivroTabela lista="habilidades" linhas={filtered} chaveDe={(h) => h.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            grupo={buscaH.grupo} versao={lang} colunasDe={() => colunasDaHabilidade(lang === 'en')}
+            grupo={buscaH.grupo} versao={lang} colunasDe={colunasSoNomeEGrupo}
             grupoDe={grupoDaHab} />
                 {pageSlice.map((h) => {
                   const isOpen = expandida === h.key;
@@ -2971,10 +2889,10 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
                   return (
                     <React.Fragment key={h.key}>
                       {isOpen && temDetalhe && (
-                        <BestDetalheModal title={h.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
+                        <BestDetalheModal title={h.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-detalhes modal-item-padrao modal-ficha-unica modal-compendio" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(h); } }]}>
-                          <BestHabilidadeFicha h={h} lang={lang} />
+                          <BestHabilidadeFicha h={h} lang={lang} doCompendio />
                         </BestDetalheModal>
                       )}
                     </React.Fragment>
@@ -3191,7 +3109,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
       ) : (
         <>
           <LivroTabela lista="tecnicas" linhas={filtered} chaveDe={(t) => t.key} onAbrir={setExpandida} sel={expandida} lang={lang}
-            grupo={buscaT.grupo} versao={lang} colunasDe={() => colunasDaTecnica(lang === 'en')}
+            grupo={buscaT.grupo} versao={lang} colunasDe={colunasSoNomeEGrupo}
             grupoDe={grupoDaTec} />
                 {pageSlice.map((t) => {
                   const isOpen = expandida === t.key;
@@ -3199,7 +3117,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
                   return (
                     <React.Fragment key={t.id || t.key}>
                       {isOpen && (
-                        <BestDetalheModal title={t.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao modal-ficha-unica" semAbas
+                        <BestDetalheModal title={t.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-detalhes modal-item-padrao modal-ficha-unica modal-compendio" semAbas
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(t); } }]}>
                           <BestTecnicaFicha t={t} lang={lang} />
@@ -3333,12 +3251,14 @@ function useLivrosDaMagia(key) {
 }
 
 /* ALVO (01/12/2026, usuário: "para dizer até quantos alvos podem ser
-   afetados"): "Até 3 alvos", "1 alvo". Vazio = não informado, a linha some. */
+   afetados"). SÓ O NÚMERO (09/12/2026, usuário: "Na linha do modal 'Alvo' não
+   precisa escrever '1 alvo', apenas o número '1' basta") — o rótulo já diz
+   Alvo. Era "1 alvo", "Até 3 alvos". Vazio = não informado, a linha some. */
 function textoDosAlvos(n, lang) {
+  void lang;
   const v = Number(n);
   if (n == null || n === '' || !Number.isFinite(v) || v < 1) return null;
-  if (lang === 'en') return v === 1 ? '1 target' : `Up to ${v} targets`;
-  return v === 1 ? '1 alvo' : `Até ${v} alvos`;
+  return String(v);
 }
 
 /* A magia por campos (01/12/2026): o elemento por extenso e o dano com o que
@@ -3379,11 +3299,14 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
   /* `niveisNaDescricao` (26/09/2026, janela de usar da ficha): "coloque os
      níveis junto com descrição, e chama tudo de descrição". Sem o data-aba, o
      bloco dos níveis entra na aba da seção anterior — a Descrição. */
-  const niveis = (
+  /* Sem nível nenhum para mostrar, nada: a janela de uso da ficha passa um
+     conjunto vazio (09/12/2026) e uma caixa vazia deixava um buraco. */
+  const niveisVisiveis = [{ n: 1, t: m.nivel_1 }, { n: 3, t: m.nivel_3 }, { n: 5, t: m.nivel_5 }, { n: 7, t: m.nivel_7 }, { n: 9, t: m.nivel_9 }]
+    .filter((x) => x.t)
+    .filter((x) => !niveisPermitidos || niveisPermitidos.has(x.n));
+  const niveis = !niveisVisiveis.length ? null : (
     <div className="best-niveis" data-aba={niveisNaDescricao ? undefined : (lang === 'en' ? 'Levels' : 'Níveis')}>
-      {[{ n: 1, t: m.nivel_1 }, { n: 3, t: m.nivel_3 }, { n: 5, t: m.nivel_5 }, { n: 7, t: m.nivel_7 }, { n: 9, t: m.nivel_9 }]
-        .filter((x) => x.t)
-        .filter((x) => !niveisPermitidos || niveisPermitidos.has(x.n))
+      {niveisVisiveis
         .map((x) => (
         <div key={x.n} className="best-nivel"><span className="best-nivel-n">{x.n}</span><span className="best-nivel-t">{x.t}</span></div>
       ))}
@@ -3429,14 +3352,24 @@ function BestMagiaFicha({ m, lang, niveisPermitidos, linhasExtras, niveisNaDescr
   );
 }
 
-function BestHabilidadeFicha({ h, lang, linhasExtras }) {
+function BestHabilidadeFicha({ h, lang, linhasExtras, doCompendio = false }) {
+  const en = lang === 'en';
   return (
     <>
       <BestDescricao texto={h.descricao} lang={lang} />
-      <BestFichaLista titulo={lang === 'en' ? 'Traits' : 'Características'} colunas={2}>
+      <BestFichaLista titulo={en ? 'Traits' : 'Características'} colunas={2}>
         {linhasExtras}
-        {/* Sem 'Grupo' (26/09/2026, 'em características das habilidades, remova grupo'). */}
-        <BestLinha rotulo={lang === 'en' ? 'Attribute' : 'Atributo'} valor={atributoPorExtenso(h.ajuste, lang === 'en')} />
+        {/* Sem 'Grupo' na ficha (26/09/2026, 'em características das habilidades,
+            remova grupo'). NO COMPÊNDIO o grupo volta, com a restrição de
+            armadura (09/12/2026, usuário: "Em habilidades falta colocar grupo,
+            restrição de armadura, restrição de arma"): a tabela de fora ficou só
+            com nome e grupo, e o resto mora aqui. */}
+        {doCompendio && <BestLinha rotulo={en ? 'Group' : 'Grupo'} valor={h.grupo} />}
+        <BestLinha rotulo={en ? 'Attribute' : 'Atributo'} valor={atributoPorExtenso(h.ajuste, en)} />
+        {doCompendio && <BestLinha rotulo={en ? 'Armor restriction' : 'Restrição de armadura'} valor={restricaoDeArmaduraTexto(h, en) || (en ? 'None' : 'Nenhuma')} />}
+        {/* Restrição de arma (09/12/2026): a coluna nova habilidades.restricao_armas,
+            nas siglas dos grupos, dita por extenso. */}
+        {doCompendio && <BestLinha rotulo={en ? 'Weapon restriction' : 'Restrição de arma'} valor={gruposDeArmaPorExtenso(h.restricao_armas, en) || (en ? 'None' : 'Nenhuma')} />}
         <BestLinha rotulo={lang === 'en' ? 'Advantage' : 'Vantagem'} valor={h.vantagem} />
         <BestLinha rotulo={lang === 'en' ? 'Disadvantage' : 'Desvantagem'} valor={h.desvantagem} />
         <BestLinha rotulo={lang === 'en' ? 'Targets' : 'Alvo'} valor={textoDosAlvos(h.alvos, lang)} />
@@ -3879,7 +3812,7 @@ function ItemNumeros({ celulas }) {
 }
 
 /* Os efeitos do item em células (03/12/2026): "Fome −20", "Doença +5",
-   "Protege Frio · 30". O sinal é o do número na barra — a condição que sobe
+   "Frio · 30" na proteção. O sinal é o do número na barra — a condição que sobe
    (+) atrapalha, a energia que sobe ajuda —, na cor do status. */
 function efeitosEmCelulas(it, en, num) {
   const emNumeros = typeof window !== 'undefined' ? window.efeitosEmNumeros : null;
@@ -3894,7 +3827,9 @@ function efeitosEmCelulas(it, en, num) {
   });
   Object.entries((emTetos && emTetos(it)) || {}).forEach(([rot, n]) => {
     if (!(Number(n) > 0)) return;
-    out.push({ chave: 'protege-' + stSemAcento(rot), rotulo: (en ? 'Protects ' : 'Protege ') + nome(rot).toLocaleLowerCase(en ? 'en-US' : 'pt-BR'), valor: num(n), tom: tomDoStatus(rot) || 'forte' });
+    /* Só o nome da barra (09/12/2026, usuário: "A característica 'Protege frio' é
+       só 'Frio', mesma coisa para calor, etc."). */
+    out.push({ chave: 'protege-' + stSemAcento(rot), rotulo: nome(rot), valor: num(n), tom: tomDoStatus(rot) || 'forte' });
   });
   return out;
 }
@@ -3941,13 +3876,15 @@ function fraseDosEfeitos(it, en, num) {
    'criaturas', etc."): os números viram linhas da lista de duas colunas —
    cada um um .best-stat--linha, como Alcance e Duração na janela da magia —
    em vez do quadro de largura inteira (ItemNumeros), que segue no inventário. */
-function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, resistenciaTexto, depois, omitir, emLinhas = false, numerosExtras = null, aoTocarNumero = null }) {
+function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, resistenciaTexto, depois, omitir, emLinhas = false, numerosExtras = null, numerosAntes = null, aoTocarNumero = null }) {
   const fora = new Set(omitir || []);
   const se = (chave, linha) => (fora.has(chave) ? null : linha);
   // O que a frase das Características diz sai das linhas (30/10/2026).
   const frase = fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNumeros: true });
   // Células a mais (o Bônus do Mestre) e valores que abrem um leque (06/12/2026).
-  const numeros = [...numerosDoItem(it, lang, { fora, resistenciaTexto }), ...(numerosExtras || [])]
+  /* `numerosAntes` (09/12/2026, padrão de janelas): o valor de contexto — a
+     Quantidade na janela de uso da ficha — é a primeira linha. */
+  const numeros = [...(numerosAntes || []), ...numerosDoItem(it, lang, { fora, resistenciaTexto }), ...(numerosExtras || [])]
     .map((c) => (aoTocarNumero && aoTocarNumero[c.chave] ? { ...c, aoTocar: aoTocarNumero[c.chave] } : c));
   return (
     <>
@@ -4164,14 +4101,14 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
           <LivroTabela lista="itens" linhas={filtered} chaveDe={(it) => it.slug} onAbrir={setExpandida} sel={expandida} lang={lang}
             grupo={buscaI.grupo} versao={lang + ':' + Object.keys(criaturasPorId || {}).length}
             grupoDe={grupoDoItem}
-            colunasDe={(grupo, doGrupo) => colunasDoItem(grupo, doGrupo, lang === 'en', criaturasPorId)} />
+            colunasDe={colunasSoNomeEGrupo} />
                 {pageSlice.map((it) => {
                   const isOpen = expandida === it.slug;
                   if (!isOpen) return null;
                   return (
                     <React.Fragment key={it.id || it.slug}>
                       {isOpen && (
-                        <BestDetalheModal title={it.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-ambientacao"
+                        <BestDetalheModal title={it.nome} lang={lang} onClose={() => setExpandida(null)} extraClass="modal-detalhes modal-item-padrao modal-compendio"
                           /* SEM A PINTURA (28/10/2026, usuário: "ao clicar em um
                              item pelo livro de regras, não mostrar a imagem do
                              item"). Ela entrou em 26/10 e empurrava a ficha do
@@ -4181,6 +4118,10 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
                              entrada de catálogo que se consulta. */
                           /* Passe + página única (22/10/2026), como na janela do inventário. */
                           topo={passeDoItem(it, lang, { soMagia: true }).topo} semAbas
+                          /* A PINTURA VOLTA (09/12/2026, usuário: "As imagens dos ícones, etc
+                             não apareceu"): desfaz o "não mostrar a imagem do item" de 28/10 —
+                             agora no alto do corpo, acima do texto, como a do reino. */
+                          pintura={typeof window !== 'undefined' && window.arteDoItem ? window.arteDoItem(it) : null}
                           acoes={[ehAdmin && { icone: 'ti-pencil', rotulo: lang === 'en' ? 'Edit' : 'Editar',
                             onClick: () => { setExpandida(null); setEditando(it); } }]}>
                           <BestItemFicha it={it} lang={lang} magias={magias} criaturasPorId={criaturasPorId} omitir={passeDoItem(it, lang, { soMagia: true }).omitir} emLinhas />
@@ -4489,7 +4430,7 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
         </div>
       </div>
     </div>,
-    document.querySelector('#root .menestrel-ui') || document.body
+    (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
   );
 }
 
@@ -4549,7 +4490,7 @@ Object.assign(window, { textoDoElemento, textoDoDanoDireto, rotuloDoValorDireto,
   // Lugares, NPCs e Memórias (13-diario/diario.jsx).
   BestBuscaENovo, BestBotaoNovo,
   // 26/09/2026: a ficha da linha abre em janela — também em itens da campanha.
-  BestDetalheModal, BestItemFicha, ItemPasse, celulasDoItem, passeDoItem, BestTecnicaFicha, BestMagiaFicha, BestHabilidadeFicha,
+  BestDetalheModal, SecoesDeAtaque, CriaturaCorpo, BestItemFicha, ItemPasse, celulasDoItem, passeDoItem, BestTecnicaFicha, BestMagiaFicha, BestHabilidadeFicha,
   // 26/09/2026: o filtro Básica/Especializada do submenu de Técnicas.
   categoriaTecnica, separarFiltroMenu,
   // 26/09/2026: a ficha em lista, por extenso — o Diário e itens da campanha usam.

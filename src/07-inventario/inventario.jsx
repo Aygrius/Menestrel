@@ -2535,8 +2535,8 @@ function PesoNoRodape({ carga, lang }) {
   return (
     <>
       <PortalTooltip tip={balao.tip} onEnter={() => {}} onLeave={balao.fecharTip} />
+      {/* Sem o ícone (09/12/2026), como a Experiência. */}
       <span className="fp3-rodape-rot">
-        <i className="ti ti-weight" aria-hidden="true" />
         <span className="fp3-rodape-rot-txt">{en ? 'Weight' : 'Peso'}</span>
       </span>
       <div className="fp-bars" {...balao.props}>

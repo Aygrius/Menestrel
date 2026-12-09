@@ -258,6 +258,35 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
      quê no lugar do "Escolha a dificuldade". */
   const faltaHabilidade = foco && tipoAberto && tipoAberto.id === 'habilidade' ? (foco.bloqueio || null) : null;
   const faltaEscolher = !!(foco && tipoAberto && tipoAberto.id === 'habilidade' && !dificuldade && !faltaHabilidade);
+  /* AS CARACTERÍSTICAS DO COMPÊNDIO (09/12/2026, usuário: "Ao abrir habilidade,
+     magia, item, técnica no personagem, mostre as características.
+     Padronização."). O corpo da janela de uso é o MESMO da janela do Compêndio —
+     Descrição e Características, uma coluna — com o valor do personagem na
+     primeira linha (Total, Seu nível, Quantidade). Embaixo ficam só as escolhas
+     do uso: nível e alvo da magia, dificuldade da habilidade. Desfaz o "Não
+     precisa ter total, atributo, etc" de 02/12, com o pedido de hoje.
+     `foco.cat` é a linha do catálogo, que a ficha entrega desde então. Sem ela
+     (ou sem o 09-bestiario), a janela antiga segue de pé. */
+  const compendio = (() => {
+    const W = window, cat = foco && foco.cat, Linha = W.BestLinha;
+    if (!cat || !tipoAberto || !Linha) return null;
+    if (tipoAberto.id === 'habilidade' && W.BestHabilidadeFicha) {
+      return <W.BestHabilidadeFicha h={cat} lang={lang} doCompendio
+        linhasExtras={foco.total != null ? <Linha rotulo="Total" valor={String(foco.total)} /> : null} />;
+    }
+    if (tipoAberto.id === 'magia' && W.BestMagiaFicha) {
+      /* Sem os níveis aqui: a linha do nível aparece depois da escolha (03/12),
+         pelo QuadroDaMagia em modo soNivel. */
+      return <W.BestMagiaFicha m={cat} lang={lang} niveisPermitidos={new Set()}
+        linhasExtras={foco.nivel != null ? <Linha rotulo={en ? 'Your level' : 'Seu nível'} valor={String(foco.nivel)} /> : null} />;
+    }
+    if (tipoAberto.id === 'item' && W.BestItemFicha) {
+      return <W.BestItemFicha it={cat} lang={lang} emLinhas
+        omitir={W.passeDoItem ? W.passeDoItem(cat, lang, { soMagia: true }).omitir : undefined}
+        numerosAntes={[{ chave: 'quantidade', rotulo: en ? 'Quantity' : 'Quantidade', valor: 'x' + foco.quantidade }]} />;
+    }
+    return null;
+  })();
   /* A REGRA DA MAGIA vem da ficha (magiaPasso): aqui só se desenha. Depois de
      `nivel`, porque o nível escolhido muda o karma e o bloqueio do animal. */
   const passoMag = foco && tipoAberto && tipoAberto.id === 'magia' && typeof magiaPasso === 'function'
@@ -296,6 +325,8 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
      vira tooltip no botão. Remova o botão "Cancelar" e centralize o botão'). */
   const usoDireto = !!(direto && foco && tipoAberto && (tipoAberto.id === 'magia' || tipoAberto.id === 'habilidade'));
   const evocarDireto = usoDireto && tipoAberto.id === 'magia';
+  // O balão do Evoluir: o rótulo inteiro (nível, horas, pontos) e o porquê do bloqueio.
+  const dicaEvoluir = (s) => [s.curto ? s.rotulo : null, s.dica].filter(Boolean).join(' — ');
   /* O KARMA TAMBÉM NO BALÃO (03/12/2026, usuário: 'Em magias, a mensagem
      "Karma insuficiente: custa 1, tem 0." é um tooltip sob o botão "Evocar"').
      Com o nível e o alvo, o karma que falta sai do corpo da janela e vai para o
@@ -394,23 +425,29 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
           /* O tamanho padrão das janelas de item (03/12/2026, usuário: "Ao clicar
              em algum item, seja magia, habilidade, técnicas, o modal que abrir
              terá um tamanho padronizado"): .modal-item-padrao. */
-          extraClass={'modal-atalho' + (foco ? ' modal-uso modal-item-padrao' : '')}
+          extraClass={'modal-atalho' + (foco ? ' modal-uso modal-item-padrao' + (compendio ? ' modal-compendio' : '') : '')}
           onClose={fechar}
           {...(usoDireto ? {
             /* SUBIR AO LADO (03/12/2026): a janela da magia virou uma só — a de
                evocar —, e o Subir que morava na janela da casa vem para cá, à
                esquerda; o Usar segue no centro ("O botão de 'usar' fica
-               centralizado no rodapé", usuário). */
+               centralizado no rodapé", usuário).
+               ROLAR À DIREITA, EVOLUIR À ESQUERDA (09/12/2026, usuário: 'O botão de
+               "rolar" fica à direita, e o botão "Evoluir" fica à esquerda. O tooltip
+               avisa quantos pontos gasta'): o verbo sai do centro para o canto do
+               confirme, e o Subir vira "Evoluir" com nível, horas e pontos no balão. */
             footerLeft: foco.subir && onSubir ? (
               <button type="button" className={'btn-ghost btn-md' + (foco.subir.desativado ? ' is-desativado' : '')}
                 aria-disabled={foco.subir.desativado ? 'true' : undefined}
                 onClick={() => { if (foco.subir.desativado) return; const k = foco.key; const t = tipoAberto.id; fechar(); onSubir(t, k); }}
-                onMouseEnter={foco.subir.dica ? (e) => abrirTipDif(e, { desc: foco.subir.dica }) : undefined}
-                onMouseLeave={foco.subir.dica ? fecharTipDif : undefined}>
-                {foco.subir.rotulo}
+                onMouseEnter={(e) => abrirTipDif(e, { desc: dicaEvoluir(foco.subir) })}
+                onMouseLeave={fecharTipDif}
+                onFocus={(e) => abrirTipDif(e, { desc: dicaEvoluir(foco.subir) })}
+                onBlur={fecharTipDif}>
+                {foco.subir.curto || foco.subir.rotulo}
               </button>
             ) : null,
-            footerCenter: (
+            footerBeforeConfirm: (
               <>
                 <button type="button" className={'btn-primary btn-md' + (travaDireto ? ' is-desativado' : '')}
                   aria-disabled={travaDireto ? 'true' : undefined}
@@ -447,7 +484,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
              A ordem é a da janela de Atividades: frase, quadro, escolha. O
              número de 20px é só dos DÍGITOS; o resto do texto é 16. */
           <div className="mn-janela-corpo">
-            {foco.descricao && <p className="mn-janela-frase">{foco.descricao}</p>}
+            {compendio || (foco.descricao && <p className="mn-janela-frase">{foco.descricao}</p>)}
             {foco.restricao && <p className="mn-janela-frase mn-janela-nota">{foco.restricao}</p>}
 
             {tipoAberto.id === 'magia' && passoMag ? (
@@ -455,7 +492,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                 {/* O QUADRO DA MAGIA VOLTA (03/12/2026): a janela da página saiu,
                     esta é a única — alcance, duração etc. em duas colunas
                     (QuadroDaMagia, paginas-ficha.jsx). */}
-                {window.QuadroDaMagia && <window.QuadroDaMagia m={foco} lang={lang} nivelSel={nivel} />}
+                {window.QuadroDaMagia && <window.QuadroDaMagia m={foco} lang={lang} nivelSel={nivel} soNivel={!!compendio} />}
                 {/* SÓ A DESCRIÇÃO (02/12/2026, usuário: "Ao abrir o card de
                     magias, não precisa de informar karma, alcance, etc, pois
                     já foi informado do lado de fora. Deixe só a descrição.").
@@ -560,7 +597,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
               </>
             ) : tipoAberto.id === 'item' ? (
               <>
-                <dl className="mn-janela-quadro">
+                {!compendio && <dl className="mn-janela-quadro">
                   <div className="mn-janela-linha">
                     <dt>{en ? 'Quantity' : 'Quantidade'}</dt><dd>{'x' + foco.quantidade}</dd>
                   </div>
@@ -570,7 +607,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
                   {(foco.efeitos || []).map(([rot, val]) => (
                     <div key={rot} className="mn-janela-linha"><dt>{rot}</dt><dd>{val}</dd></div>
                   ))}
-                </dl>
+                </dl>}
                 {/* A frase do efeito só existe quando HÁ efeito: um item sem
                     número nenhum (material de ofício que caiu no atalho)
                     ficava prometendo "aplica o efeito em você" sem ter
@@ -590,7 +627,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
             <>
             {/* Aberta pelo Usar do cartão, sem o quadro (02/12/2026, usuário: "Não
                 precisa ter 'total, atributo, etc' pois já aparece do lado de fora"). */}
-            {!usoDireto && <dl className="mn-janela-quadro">
+            {!usoDireto && !compendio && <dl className="mn-janela-quadro">
               <div className="mn-janela-linha"><dt>{en ? 'Total' : 'Total'}</dt><dd>{foco.total}</dd></div>
               {foco.ajuste && (
                 <div className="mn-janela-linha is-texto">
@@ -688,7 +725,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
         /* Na raiz do app, NÃO no body: todo o CSS do sistema é escopado em
            `#root .menestrel-ui`, e no body o modal saía sem pele nenhuma.
            Mesmo alvo que o shell usa para a janela do Livro de Regras. */
-        document.querySelector('#root .menestrel-ui') || document.body,
+        (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body,
       )}
       {/* A JANELA DO KARMA (03/12/2026): por cima da de evocar. O número é o
           karma TODO da evocação — o do nível (o mínimo) mais o da coluna —,
@@ -721,7 +758,7 @@ function AtalhosFicha({ lang, habilidades = [], magias = [], itens = [], onHabil
             </div>
           </div>
         </_ModalShell>,
-        document.querySelector('#root .menestrel-ui') || document.body,
+        (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body,
       )}
       {/* À esquerda (26/09/2026): os botões moram na borda direita da tela. */}
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} esquerda />

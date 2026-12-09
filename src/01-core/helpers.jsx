@@ -260,7 +260,7 @@ function Carregando({ lang, oQue, compacto }) {
   const [raiz, setRaiz] = React.useState(null);
   React.useLayoutEffect(() => {
     if (compacto || typeof document === 'undefined') return;
-    setRaiz(document.querySelector('#root .menestrel-ui') || null);
+    setRaiz((document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || null);
   }, [compacto]);
   return raiz && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(corpo, raiz) : corpo;
 }

@@ -67,23 +67,19 @@ function EntidadeDetalhe({ entidade: e, lang, onClose, onEditar = null }) {
   const tem = (lista) => Array.isArray(lista) && lista.length > 0;
   const classe = (typeof classeDaEntidade === 'function' ? classeDaEntidade : _ent('classeDaEntidade'))?.(e, lang);
   return (
-    <Janela title={e.nome} lang={lang} onClose={onClose} extraClass="modal-ambientacao modal-entidade"
+    <Janela title={e.nome} lang={lang} onClose={onClose} extraClass="modal-detalhes modal-item-padrao modal-compendio modal-entidade" semAbas
       acoes={onEditar ? [{ chave: 'editar', icone: 'ti-pencil', rotulo: en ? 'Edit' : 'Editar', onClick: onEditar }] : []}>
-      {/* O PREFÁCIO COMO A EPÍGRAFE DOS GRUPOS (15/11/2026, usuário: "a imagem
-          das entidades não foi atualizada como em 'grupos'"): a imagem numa
-          coluna, o texto na outra, alinhados ao topo; sem imagem, o texto
-          ocupa a largura. A imagem saiu da História. */}
-      {((e.prefacio && e.prefacio.texto) || e.imagem) && secao(en ? 'Preface' : 'Prefácio', (
-        <div className={'grp-epigrafe' + (e.imagem ? ' grp-epigrafe--com-imagem' : '')}>
-          {e.imagem && <div className="grp-epigrafe-arte"><img src={e.imagem} alt={e.nome} /></div>}
-          <div className="grp-epigrafe-texto">
-            {/* Com imagem, o título da aba mora na coluna do texto (17/11/2026, usuário:
-                "O título fica acima do texto, não da imagem"). */}
-            {e.imagem && <h4 className="best-secao-titulo ent-titulo-na-coluna">{en ? 'Preface' : 'Prefácio'}</h4>}
-            {e.prefacio && paragrafos(e.prefacio.texto)}
-            {e.prefacio && e.prefacio.fonte && <p className="ent-fonte">{e.prefacio.fonte}</p>}
-          </div>
-        </div>
+      {/* A JANELA DE 680 COM A IMAGEM NO ALTO (09/12/2026, usuário: "O modal de
+          entidades ainda está antigo."): o padrão de janelas — uma coluna, sem
+          abas — e a pintura acima do texto, de ponta a ponta, como em reino,
+          cidade, local e pessoa. Saem a epígrafe em duas colunas de 15/11 e as
+          páginas da Ambientação; as seções seguem a mesma ordem. */}
+      {e.imagem && <div className="diario-det-arte"><img src={e.imagem} alt={e.nome} /></div>}
+      {e.prefacio && e.prefacio.texto && secao(en ? 'Preface' : 'Prefácio', (
+        <>
+          {paragrafos(e.prefacio.texto)}
+          {e.prefacio.fonte && <p className="ent-fonte">{e.prefacio.fonte}</p>}
+        </>
       ), 'ent-prefacio')}
       {/* PREFÁCIO · HISTÓRIA · POLÍTICA (15/11/2026, usuário). Nada saiu ("só
           não exclua nenhuma informação"): a História é a descrição, e os

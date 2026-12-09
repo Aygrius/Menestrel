@@ -49,9 +49,10 @@ describe('a armadura vestida', () => {
     expect(W.classeDaArmaduraVestida([{ ...eq('cota'), quebrada: true }], CAT)).toBe('M');
   });
 
-  it('a classe da restrição põe UM grau a mais; as outras, nenhum', () => {
+  // 09/12/2026, usuário: "armadura pesada sobe dois graus e armadura média sobe um grau".
+  it('na restrição, média põe um grau a mais e pesada dois; as outras, nenhum', () => {
     expect(W.passosDaArmaduraNaHabilidade(NADAR, 'M')).toBe(1);
-    expect(W.passosDaArmaduraNaHabilidade(NADAR, 'P')).toBe(1);
+    expect(W.passosDaArmaduraNaHabilidade(NADAR, 'P')).toBe(2);
     expect(W.passosDaArmaduraNaHabilidade(NADAR, 'L')).toBe(0);
     expect(W.passosDaArmaduraNaHabilidade(NADAR, null)).toBe(0);
     expect(W.passosDaArmaduraNaHabilidade(ARTE, 'P')).toBe(0);
@@ -61,8 +62,9 @@ describe('a armadura vestida', () => {
 describe('a restrição em palavras', () => {
   it('diz a regra, e diz quando a armadura de agora já pesa', () => {
     // Sem "Só pode ser usada por quem a comprou." desde 03/12/2026 (usuário).
-    expect(W.textoDaRestricao(NADAR, null)).toBe('Com armadura média ou pesada, fica um grau mais difícil.');
-    expect(W.textoDaRestricao(NADAR, 'P')).toMatch(/Você está de armadura pesada: a dificuldade sobe um grau\./);
+    expect(W.textoDaRestricao(NADAR, null)).toBe('Com armadura média, fica um grau mais difícil; com pesada, dois graus.');
+    expect(W.textoDaRestricao(NADAR, 'P')).toMatch(/Você está de armadura pesada: a dificuldade sobe dois graus\./);
+    expect(W.textoDaRestricao(NADAR, 'M')).toMatch(/Você está de armadura média: a dificuldade sobe um grau\./);
     expect(W.textoDaRestricao(CORRER, 'P')).toBeNull();
   });
 });

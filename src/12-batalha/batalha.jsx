@@ -12923,9 +12923,13 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
        dado real, restaurar: o jogador só luta e sai. */
     if (batalha.arena) {
       onHeaderActionsChange(
+        /* SAIR NUNCA ESPERA A ROLAGEM (09/12/2026, usuário: "ao clicar no botão
+           de 'sair da arena', a tela fica congelada na arena"). A luta cobre a
+           tela toda e este é o único caminho para fora; na arena nada vai para
+           a ficha, então uma rolagem pendente não tem o que proteger. */
         <button type="button" className="mc-acao" data-acao="sair-arena"
           onMouseEnter={(e) => abrirTip(e, isEn ? 'Leave the arena' : 'Sair da arena')} onMouseLeave={fecharTip}
-          disabled={salvando || rolagemPendente}
+          disabled={salvando}
           onClick={() => { fecharTip(); encerrarBatalha(); }}>
           <i className="ti ti-door-exit" aria-hidden="true" />
           <span className="mc-acao-rotulo">{isEn ? 'Leave the arena' : 'Sair da arena'}</span>
@@ -13387,6 +13391,9 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
               </button>
             )}>
             <div className="batalha-encerrar-corpo">
+            {/* O erro da saída na própria janela (09/12/2026): o aviso da página
+                fica atrás dela, e a janela parecia não responder. */}
+            {error && <div className="err-msg" role="alert">{error}</div>}
             <div className="batalha-encerrar-aviso">
               {batalha.arena
                 ? (isEn ? 'When you leave, no damage, effect or item will be applied to your character.'

@@ -203,7 +203,7 @@ function useLinhasQueCabem(quadroRef, chave) {
 }
 
 function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
-  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null }) {
+  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null }) {
   const en = lang === 'en';
   const estaveis = useListaEstavel(linhas);
   const fns = React.useRef({});
@@ -244,7 +244,9 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
     setOrdem((o) => ({ col, sentido: o.col === col ? -o.sentido : 1 }));
     setFolha(1);
   };
-  const abrir = (chave) => { setUltima(chave); if (onAbrir) onAbrir(chave); };
+  /* `apagadaDe` (09/12/2026): a linha que não abre — o índice do Diário, que
+     passou a desenhar esta tabela, tem a Mesa sem capítulo apagada. */
+  const abrir = (chave, l) => { if (l && apagadaDe && apagadaDe(l)) return; setUltima(chave); if (onAbrir) onAbrir(chave); };
 
   const ordemAtiva = colOrdem ? ordem.col : 'nome';
   const sentidoAtivo = colOrdem || ordem.col === 'nome' ? ordem.sentido : 1;
@@ -275,10 +277,12 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
             const escolhida = marcada != null && String(marcada) === String(chave);
             return (
               <tr key={chave} tabIndex={0} aria-selected={escolhida ? 'true' : 'false'}
-                onClick={() => abrir(chave)}
+                className={apagadaDe && apagadaDe(l) ? 'is-apagada' : undefined}
+                aria-disabled={apagadaDe && apagadaDe(l) ? 'true' : undefined}
+                onClick={() => abrir(chave, l)}
                 onKeyDown={(e) => {
                   if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(chave); }
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(chave, l); }
                 }}>
                 <td className="mn-tabela-td-nome" data-col="nome">
                   <span className="mn-tabela-nome">{nomeDe(l)}</span>

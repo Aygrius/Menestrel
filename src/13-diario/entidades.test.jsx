@@ -74,13 +74,15 @@ describe('o feriado entra no calendário', () => {
 describe('a página', () => {
   const montar = () => render(<div className="menestrel-ui"><window.EntidadesView lang="pt" entidades={TODAS} /></div>);
 
-  it('mostra o cartão e abre a ficha com uma aba por tópico', () => {
+  it('mostra o cartão e abre a ficha com uma seção por tópico', () => {
     const { container, getByText } = montar();
-    const cartao = [...container.querySelectorAll('.mn-indice-linha')].find((c) => /Cruine/.test(c.textContent));
+    const cartao = [...container.querySelectorAll('.mn-indice tbody tr')].find((c) => /Cruine/.test(c.textContent));
     expect(cartao).toBeTruthy();
     // A linha é só o nome (03/12/2026): a classe (Deus) fica na janela.
     fireEvent.click(cartao);
-    const abas = [...document.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim());
+    // A janela de 680 sem abas (09/12/2026): os tópicos são seções, na mesma ordem.
+    expect(document.querySelectorAll('[role="tab"]').length).toBe(0);
+    const abas = [...document.querySelectorAll('.modal-entidade .best-secao-titulo')].map((b) => b.textContent.trim());
     // Prefácio · História · Política (15/11/2026); Locais, Itens e Feriados moram na História.
     // Relíquias com aba própria (17/11/2026): saíram da História.
     expect(abas).toEqual(['Prefácio', 'História', 'Relíquias', 'Política']);
@@ -92,7 +94,7 @@ describe('a página', () => {
   it('a busca filtra pelo nome', () => {
     const { container } = montar();
     fireEvent.change(container.querySelector('input'), { target: { value: 'zzz' } });
-    expect(container.querySelector('.mn-indice-linha')).toBeNull();
+    expect(container.querySelector('.mn-indice tbody tr')).toBeNull();
   });
 });
 
@@ -110,10 +112,9 @@ describe('o menu', () => {
 describe('a religião', () => {
   it('com texto, ganha a aba e o texto', () => {
     const { container } = render(<div className="menestrel-ui"><window.EntidadesView lang="pt" entidades={[{ ...CRUINE, religiao: 'Os fiéis guardam a ampulheta.' }]} /></div>);
-    fireEvent.click(container.querySelector('.mn-indice-linha'));
-    const abas = [...document.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim());
+    fireEvent.click(container.querySelector('.mn-indice tbody tr'));
+    const abas = [...document.querySelectorAll('.modal-entidade .best-secao-titulo')].map((b) => b.textContent.trim());
     expect(abas).toEqual(['Prefácio', 'História', 'Relíquias', 'Política', 'Religião']);
-    fireEvent.click([...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'Religião'));
     expect(document.body.textContent).toMatch(/Os fiéis guardam a ampulheta\./);
   });
   it('o editor tem o campo', async () => {

@@ -556,177 +556,35 @@ function ComentarioModal({ entrada, lang, onClose, onSaved }) {
   );
 }
 
-// ---------- CriaturaFicha: layout rico de bestiário (usado em DetalheEntradaModal) ----------
-// Exibe todos os campos de uma criatura com hierarquia visual: descrição → atributos
-// → energia/mobilidade → combate. Campos desconhecidos vão num bloco extra no fim
-// (future-proof: novos campos no DB aparecem automaticamente).
-function CriaturaFicha({ entrada, lang, onEditNote, hideDescricao }) {
-  const en = lang === 'en';
+// ---------- CriaturaFicha: a criatura da Ambientação (usada em DetalheEntradaModal) ----------
+/* O PADRÃO DE JANELAS (09/12/2026, usuário: "Precisamos padronizar o sistema [...]
+   todos mostrando as mesmas informações de formas diferentes"; "Criatura → Padrão:
+   680, uma coluna"; "Dano → Tabela completa"). O corpo é o MESMO do Compêndio —
+   CriaturaCorpo, de 09-bestiario —, e não mais uma cópia com rótulos próprios
+   (que chamava a coluna de ataque de "Dano contra armadura" e lia as colunas
+   ataque/dano_* abandonadas). Aqui ficam só a imagem e a anotação do jogador.
 
-  // Resolve campo: tenta no nível raiz; cai no JSONB atributos se presente.
-  const get = (k) => {
-    const v = entrada[k];
-    if (v !== null && v !== undefined && v !== '') return v;
-    const a = entrada.atributos;
-    if (a && typeof a === 'object') {
-      const av = a[k];
-      if (av !== null && av !== undefined && av !== '') return av;
-    }
-    return null;
-  };
-  const fmt = (k) => { const v = get(k); return v !== null ? String(v) : '—'; };
-
-  const ATRIBUTOS = [
-    { key: 'aura',      label: en ? 'Aura'       : 'Aura'       },
-    { key: 'forca',     label: en ? 'Strength'   : 'Força'      },
-    { key: 'fisico',    label: en ? 'Physique'   : 'Físico'     },
-    { key: 'carisma',   label: en ? 'Charisma'   : 'Carisma'    },
-    { key: 'agilidade', label: en ? 'Agility'    : 'Agilidade'  },
-    { key: 'intelecto', label: en ? 'Intellect'  : 'Intelecto'  },
-    { key: 'percepcao', label: en ? 'Perception' : 'Percepção'  },
-  ];
-
-  const THRESH = [
-    { pct: '25%',  key: 'dano_25'  },
-    { pct: '50%',  key: 'dano_50'  },
-    { pct: '75%',  key: 'dano_75'  },
-    { pct: '100%', key: 'dano_100' },
-  ];
-
-  // Campos mapeados explicitamente (não duplicar no bloco extras)
-  const MAPEADOS = new Set([
-    'aura', 'forca', 'fisico', 'carisma', 'agilidade', 'intelecto', 'percepcao',
-    'energia_fisica', 'energia_heroica', 'velocidade', 'defesa', 'armadura', 'absorcao', 'peso', 'estagio',
-    'ataque', 'dano_l', 'dano_m', 'dano_p', 'dano_25', 'dano_50', 'dano_75', 'dano_100',
-    'subtipo', 'elemento', 'grupo', 'plano', 'coletivo', 'magia', 'magia_n', 'tecnicas_especiais', 'habilidades',
-    'tipo', 'ref_id', 'id', 'nome', 'subtitulo', 'descricao', 'imagem_url',
-    'comentario', 'jaImportado', 'diario_entrada_id', 'personagem_id',
-    'criatura_id', 'created_at', 'updated_at', 'atributos',
-    'importado_em',  // timestamp de importação (diario_entradas)
-  ]);
-  const extras = Object.entries(entrada).filter(
-    ([k, v]) => !MAPEADOS.has(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object'
-  );
-
-  const hasCombate  = get('ataque') || get('dano_l') !== null || get('dano_m') !== null || get('dano_p') !== null || THRESH.some(({ key }) => get(key) !== null);
-
+   A entrada pode trazer os campos na raiz (linha de `criaturas`) ou no JSONB
+   `atributos` (entrada importada): os dois se juntam, a raiz ganhando. */
+function CriaturaFicha({ entrada, lang, hideDescricao }) {
+  const Corpo = (typeof CriaturaCorpo === 'function' ? CriaturaCorpo : window.CriaturaCorpo);
+  const atributos = entrada.atributos && typeof entrada.atributos === 'object' ? entrada.atributos : {};
+  const naRaiz = Object.fromEntries(Object.entries(entrada).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+  const row = { ...atributos, ...naRaiz, id: entrada.ref_id ?? entrada.id };
   return (
     <div className="cficha">
-
-      {/* Imagem */}
       {entrada.imagem_url && (
         <div className="cficha-art">
           <img src={entrada.imagem_url} alt={entrada.nome} />
         </div>
       )}
-
-      {/* Descrição — acima dos atributos; oculta na aba Ficha (hideDescricao=true) */}
-      {/* Com o título "Descrição" (26/09/2026), como nas janelas do catálogo. */}
-      {!hideDescricao && entrada.descricao && (
-        window.BestDescricao
-          ? <window.BestDescricao texto={entrada.descricao} lang={lang} />
-          : <p className="cficha-desc">{entrada.descricao}</p>
-      )}
-
-      {/* LISTAS POR EXTENSO (26/09/2026): "Sem minicards, e com listas por
-          extenso." A mesma ficha da janela do bestiário — Características,
-          Atributos e Informações em três colunas; Combate, Técnicas, Magias e
-          Habilidades embaixo. Eram bolhas de atributo, caixas de energia, selos
-          de dano e pílulas. As peças vêm do bestiário (09), que carrega antes. */}
-      {(() => {
-        const FL = window.BestFichaLista;
-        const Li = window.BestLinha;
-        if (!FL || !Li) return null;
-        const semGrupo = (v) => (v == null ? null
-          : String(v).split(',').map((p) => p.trim().replace(/^Grupo\s+/i, '')).filter(Boolean).join(', '));
-        const armadura = (get('armadura') || 'L') + (get('defesa') !== null ? String(get('defesa')) : '');
-        const peso = get('peso') !== null && Number.isFinite(Number(get('peso')))
-          ? String(Number(get('peso'))).replace('.', ',') + 'kg' : null;
-        const nomes = (k) => (get(k) ? String(get(k)).split(',').map((x) => x.trim()).filter(Boolean) : []);
-        const nivelMagia = get('estagio') !== null && typeof nivelMagiaDeCriatura === 'function'
-          ? nivelMagiaDeCriatura(get('estagio')) : null;
-        const tecnicas = nomes('tecnicas_especiais');
-        const magias = nomes('magia');
-        const habilidades = nomes('habilidades');
-        return (
-          <>
-            <div className="best-ficha-topo">
-              {/* ABA FICHA (28/09/2026): Características e Informações numa aba só,
-                  cada uma com o seu subtítulo — como no bestiário. */}
-              <div className="best-ficha-aba" data-aba={en ? 'Sheet' : 'Ficha'}>
-              <FL titulo={en ? 'Traits' : 'Características'}>
-                <Li rotulo={en ? 'Plane' : 'Plano'} valor={get('plano')} />
-                <Li rotulo={en ? 'Element' : 'Elemento'} valor={get('elemento')} />
-                <Li rotulo={en ? 'Group' : 'Grupo'} valor={semGrupo(get('coletivo'))} />
-                <Li rotulo={en ? 'Weight' : 'Peso'} valor={peso} />
-              </FL>
-              <FL titulo={en ? 'Information' : 'Informações'}>
-                {/* Estágio em Informações (26/09/2026), como no bestiário. */}
-                <Li rotulo={en ? 'Stage' : 'Estágio'} valor={get('estagio')} />
-                <Li rotulo={en ? 'Physical Energy' : 'Energia Física'} valor={fmt('energia_fisica')} />
-                <Li rotulo={en ? 'Heroic Energy' : 'Energia Heroica'} valor={fmt('energia_heroica')} />
-                {/* Armadura + Defesa num valor só: "L2" (26/09/2026). */}
-                <Li rotulo={en ? 'Armor' : 'Armadura'} valor={armadura} />
-                <Li rotulo={en ? 'Absorption' : 'Absorção'} valor={fmt('absorcao')} />
-                <Li rotulo={en ? 'Speed' : 'Velocidade'} valor={fmt('velocidade')} />
-              </FL>
-              </div>
-              <FL titulo={en ? 'Attributes' : 'Atributos'}>
-                {ATRIBUTOS.map(({ key, label }) => <Li key={key} rotulo={label} valor={fmt(key)} />)}
-              </FL>
-            </div>
-            {/* Uma aba só, "Combate", como no bestiário (28/09/2026). */}
-            <div className="best-ficha-listas best-ficha-listas--2" data-aba={en ? 'Combat' : 'Combate'}>
-              {hasCombate && (
-                <FL titulo={en ? 'Combat' : 'Combate'}>
-                  <Li rotulo={en ? 'Attack' : 'Ataque'} valor={get('ataque')} />
-                  <Li rotulo={en ? 'Damage vs light armor' : 'Dano contra armadura leve'} valor={get('dano_l')} />
-                  <Li rotulo={en ? 'Damage vs medium armor' : 'Dano contra armadura média'} valor={get('dano_m')} />
-                  <Li rotulo={en ? 'Damage vs heavy armor' : 'Dano contra armadura pesada'} valor={get('dano_p')} />
-                  {THRESH.map(({ pct, key }) => (
-                    <Li key={key} rotulo={(en ? 'Damage ' : 'Dano ') + pct} valor={get(key)} />
-                  ))}
-                </FL>
-              )}
-              {tecnicas.length > 0 && (
-                <FL titulo={en ? 'Special Techniques' : 'Técnicas Especiais'}>
-                  {tecnicas.map((t) => <Li key={t} rotulo={t} soRotulo />)}
-                </FL>
-              )}
-              {magias.length > 0 && (
-                <FL titulo={en ? 'Spells' : 'Magias'}>
-                  {/* Nível das magias = estágio da criatura (13/09/2026), o mesmo
-                      que a batalha usa — não mais magia_n. */}
-                  {magias.map((m) => (
-                    <Li key={m} rotulo={m} valor={nivelMagia != null ? (en ? 'Level ' : 'Nível ') + nivelMagia : null} soRotulo />
-                  ))}
-                </FL>
-              )}
-              {habilidades.length > 0 && (
-                <FL titulo={en ? 'Abilities' : 'Habilidades'}>
-                  {habilidades.map((h) => <Li key={h} rotulo={h} soRotulo />)}
-                </FL>
-              )}
-              {/* Campos extras não mapeados (future-proof: novos campos do DB aparecem aqui) */}
-              {extras.length > 0 && (
-                <FL titulo={en ? 'Other' : 'Outros'}>
-                  {extras.map(([k, v]) => <Li key={k} rotulo={k.replace(/_/g, ' ')} valor={String(v)} />)}
-                </FL>
-              )}
-            </div>
-          </>
-        );
-      })()}
-
+      {Corpo ? <Corpo row={row} lang={lang} semDescricao={!!hideDescricao} /> : null}
       {/* Anotação do jogador */}
       {entrada.comentario && (
-        <>
-          <div className="cficha-nota">
-            <p className="cficha-nota-texto">{entrada.comentario}</p>
-          </div>
-        </>
+        <div className="cficha-nota">
+          <p className="cficha-nota-texto">{entrada.comentario}</p>
+        </div>
       )}
-
     </div>
   );
 }
@@ -761,12 +619,12 @@ function CriaturaFicha({ entrada, lang, onEditNote, hideDescricao }) {
    BestDetalheModal (09-bestiario): cabeçalho com os ícones ao lado do X, e
    as abas saem das seções (.best-secao com título) que o conteúdo desenha.
    O BestDetalheModal já faz o portal e segura o clique. */
-function DetalheMoldura({ inline, title, lang, onClose, acoesTopo, children, extraClass }) {
+function DetalheMoldura({ inline, title, lang, onClose, acoesTopo, children, extraClass, semAbas }) {
   if (inline) return <div className="diario-det-inline">{children}</div>;
   const Janela = (typeof BestDetalheModal !== 'undefined' && BestDetalheModal) || window.BestDetalheModal;
   const acoes = (acoesTopo || []).filter(Boolean);
   return (
-    <Janela title={title} lang={lang} onClose={onClose} acoes={acoes} extraClass={extraClass}>
+    <Janela title={title} lang={lang} onClose={onClose} acoes={acoes} extraClass={extraClass} semAbas={semAbas}>
       {children}
     </Janela>
   );
@@ -847,26 +705,34 @@ function DetalheEntradaModal({
      (.grp-epigrafe--com-imagem): a pintura parada à esquerda, o texto à
      direita com o título da aba em cima dele, e só o texto pagina. Sem
      imagem, o texto ocupa a largura como antes. */
+  const pinturaDaCriatura = entrada.tipo === 'criatura' && typeof window !== 'undefined' && window.arteDaCriatura
+    ? window.arteDaCriatura(entrada) : null;
   const secaoDescricao = (antes, titulo = null) => {
     const nomeDaAba = titulo || (en ? 'Description' : 'Descrição');
     const texto = entrada.descricao ? paragrafos(entrada.descricao) : (
       <p className="diario-det-desc diario-det-vazio">{en ? 'No description available.' : 'Nenhuma descrição disponível.'}</p>
     );
-    return secao(nomeDaAba, entrada.imagem_url ? (
-      <div className="grp-epigrafe grp-epigrafe--com-imagem">
-        <div className="grp-epigrafe-arte"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
-        <div className="grp-epigrafe-texto">
-          <h4 className="best-secao-titulo ent-titulo-na-coluna">{nomeDaAba}</h4>
-          {antes}
-          {texto}
-        </div>
-      </div>
-    ) : (
+    /* A IMAGEM ACIMA DO TEXTO (09/12/2026, usuário: "É necessário primeiro
+       adequar o modal, depois coloque a imagem acima do texto"). Com a janela
+       de 680 em uma coluna, a metade da tela de 03/12 deixou de existir: a
+       pintura abre a janela, de ponta a ponta, e o texto vem embaixo. */
+    return (
       <>
-        {antes}
-        {texto}
+        {entrada.imagem_url ? (
+          <div className="diario-det-arte"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
+        ) : pinturaDaCriatura ? (
+          /* Sem imagem própria, a criatura mostra o rosto pintado do sistema
+             (01-core/arte-criatura.jsx), como no Compêndio (09/12/2026). */
+          <div className="ms-pintura"><img src={pinturaDaCriatura} alt="" draggable="false" /></div>
+        ) : null}
+        {secao(nomeDaAba, (
+          <>
+            {antes}
+            {texto}
+          </>
+        ), 'best-secao--descricao')}
       </>
-    ), 'best-secao--descricao');
+    );
   };
   const secaoCaracteristicas = (linhas) => (Lista && Linha && linhas.length > 0 ? (
     <Lista titulo={en ? 'Traits' : 'Características'} colunas={2}>
@@ -879,8 +745,12 @@ function DetalheEntradaModal({
     : null;
   const moldura = (titulo, conteudo) => (
     <DetalheMoldura inline={inline} title={titulo} lang={lang} onClose={onClose} acoesTopo={todasAcoes}
-      /* A criatura segue na largura do catálogo; reino, cidade, local e pessoa são ambientação. */
-      extraClass={entrada.tipo === 'criatura' ? undefined : 'modal-ambientacao'}>
+      /* Toda entrada abre na janela do Compêndio (padrão de janelas, 09/12/2026):
+         680, uma coluna, sem abas. Reino, cidade, local e pessoa também (mesmo
+         dia, usuário: "É necessário primeiro adequar o modal") — saem a largura
+         da página e as páginas da Ambientação de 15/11. */
+      extraClass={'modal-detalhes modal-item-padrao modal-compendio' + (entrada.tipo === 'criatura' ? '' : ' modal-lugar')}
+      semAbas>
       {conteudo}
     </DetalheMoldura>
   );
@@ -896,7 +766,7 @@ function DetalheEntradaModal({
     return moldura(<DiarioModalNome entrada={entrada} nomeOverride={tituloModal} />, (
       <>
         {secaoDescricao(entrada.subtitulo ? <div className="diario-det-sub">{entrada.subtitulo}</div> : null)}
-        <CriaturaFicha entrada={entrada} lang={lang} hideDescricao />
+        <CriaturaFicha entrada={{ ...entrada, imagem_url: null }} lang={lang} hideDescricao />
         {secaoNota}
       </>
     ));
@@ -1272,9 +1142,12 @@ function MemoriaModal({ memoria, lang, pjId, onClose, onSaved, onExcluir = null,
         </button>
       ) : null}
     >
-      {/* O campo Tipo da criação (02/12/2026, SeletorTipoNovo no 10-shell). */}
-      {!isEdit && topo}
+      {/* O campo Tipo da criação (02/12/2026, SeletorTipoNovo no 10-shell) mora na
+         mesma linha do Tipo de memória (09/12/2026, usuário: "os campos
+         'Ambientação' e 'Tipo de memória' ficam inline, ocupando igualmente o
+         espaço do modal completo"). */}
       <div className="diario-form-linha-nome diario-memoria-vinculo">
+        {!isEdit && topo}
         <div>
           <label className="diario-field-label">{en ? 'Memory type' : 'Tipo de memória'}</label>
           <SelectPill value={vinculoTipo}
@@ -3727,6 +3600,8 @@ Object.assign(window, {
   DiarioView, GerenciarLoreView, LoreDaMesa,
   // A janela de detalhe (26/09/2026) — exposta para testes e pré-visualização.
   DetalheEntradaModal,
+  // O modal da memória (09/12/2026): exposto para a pré-visualização.
+  MemoriaModal,
   // O modal do botão de olho (17/09/2026). Exposto porque a CriaturasList
   // (09-bestiario) também o abre — ver permissao-entrada-modal.test.jsx.
   PermissaoEntradaModal,

@@ -180,8 +180,8 @@ describe('janelas do catálogo', () => {
   it('Habilidade sem descrição também abre, com o atributo por extenso', async () => {
     const det = await abrir(window.HabilidadesList, 'Alquimia');
     expect(Object.fromEntries(linhas(det))).toEqual({
-      // Sem Grupo desde 26/09/2026.
-      Atributo: 'Intelecto', Vantagem: 'Poções', Custo: '2',
+      // No Compêndio, o Grupo e a Restrição de armadura voltaram (09/12/2026, usuário).
+      Grupo: 'Conhecimento', Atributo: 'Intelecto', 'Restrição de armadura': 'Nenhuma', 'Restrição de arma': 'Nenhuma', Vantagem: 'Poções', Custo: '2',
     });
   });
 
@@ -298,25 +298,26 @@ describe('ficha de criatura do Diário', () => {
     }
   });
 
-  it('Características, Atributos e Informações, por extenso, com a unidade e o "L2"', () => {
+  /* O PADRÃO DE JANELAS (09/12/2026, usuário): a criatura da Ambientação é o
+     MESMO corpo do Compêndio (CriaturaCorpo) — mesmas seções, mesmos rótulos. */
+  it('o corpo é o do Compêndio: Características, Informações, Atributos, por extenso', async () => {
     montar();
-    expect(linhas(secao('Características'))).toEqual([
-      ['Plano', 'Material'], ['Elemento', 'Terra'], ['Grupo', 'Médio'], ['Peso', '40kg'],
-    ]);
+    await vi.waitFor(() => expect(secao('Características')).toBeTruthy());
+    expect(Object.fromEntries(linhas(secao('Características')))).toMatchObject({
+      Plano: 'Material', Elemento: 'Terra', Grupo: 'Médio', Peso: '40kg',
+    });
     expect(linhas(secao('Atributos')).map(([l]) => l)).toEqual(
-      ['Aura', 'Força', 'Físico', 'Carisma', 'Agilidade', 'Intelecto', 'Percepção']);
+      ['Intelecto', 'Aura', 'Carisma', 'Força', 'Físico', 'Agilidade', 'Percepção']);
     expect(Object.fromEntries(linhas(secao('Informações')))).toMatchObject({
       Estágio: '2', 'Energia Física': '12', 'Energia Heroica': '8', Armadura: 'L2',
     });
   });
 
-  it('Combate diz contra o que é o dano; técnicas e habilidades são linhas', () => {
+  it('sem a seção Combate da cópia antiga, que chamava a coluna de ataque de dano', async () => {
     montar();
-    expect(Object.fromEntries(linhas(secao('Combate')))).toMatchObject({
-      Ataque: 'Mordida', 'Dano contra armadura leve': '4', 'Dano 100%': '12',
-    });
-    expect(linhas(secao('Técnicas Especiais')).map(([l]) => l)).toEqual(['Ataque Oportuno', 'Esquiva']);
-    expect(linhas(secao('Habilidades')).map(([l]) => l)).toEqual(['Rastrear']);
+    await vi.waitFor(() => expect(secao('Características')).toBeTruthy());
+    expect(secao('Combate')).toBeUndefined();
+    expect(document.body.textContent).not.toMatch(/Dano contra armadura/);
   });
 });
 
@@ -342,7 +343,8 @@ describe('itens: ícone na tabela e efeitos na janela', () => {
      antes do nome leva o preço na moeda maior. */
   /* 05/12/2026 ("Troque pelo artifact."): a casinha saiu; o preço é a coluna
      Preço, o valor com a moeda pequena ao lado. Continua sem pintura nem ícone. */
-  it('a linha leva o preço do item na coluna Preço, sem ícone', async () => {
+  // Só nome e grupo do lado de fora (09/12/2026, usuário): o preço mora na janela.
+  it('a linha leva só o nome e o grupo, sem ícone nem preço', async () => {
     render(<div className="menestrel-ui"><window.ItensList ac={{}} lang="pt" /></div>);
     const tr = await vi.waitFor(() => {
       const t = linhaEmQualquerGrupo('Diária em Estalagem');
@@ -350,7 +352,7 @@ describe('itens: ícone na tabela e efeitos na janela', () => {
       return t;
     });
     expect(tr.querySelector('i.ti')).toBeNull();
-    expect(tr.querySelector('[data-col="preco"] .mn-tabela-moeda')).toBeTruthy();
+    expect(tr.querySelector('[data-col="preco"]')).toBeNull();
     expect(tr.querySelector('.part-estagio-rot')).toBeNull();
   });
 
@@ -412,9 +414,10 @@ describe('a casinha do número, em cada tabela', () => {
     expect(tr.querySelector('.mn-linha-num')).toBeNull();
     return tr.querySelector('[data-col="custo"]') || tr.querySelector('[data-col="ajuste"]');
   };
-  it('magia', async () => { expect(await casinhaDe(window.MagiasList, 'Bola de Fogo')).toBeTruthy(); });
-  it('técnica', async () => { expect(await casinhaDe(window.TecnicasList, 'Carga de Lança')).toBeTruthy(); });
-  it('habilidade', async () => { expect(await casinhaDe(window.HabilidadesList, 'Alquimia')).toBeTruthy(); });
+  // Só o nome e o grupo do lado de fora, nas três (09/12/2026, usuário).
+  it('magia', async () => { expect(await casinhaDe(window.MagiasList, 'Bola de Fogo')).toBeNull(); });
+  it('técnica', async () => { expect(await casinhaDe(window.TecnicasList, 'Carga de Lança')).toBeNull(); });
+  it('habilidade', async () => { expect(await casinhaDe(window.HabilidadesList, 'Alquimia')).toBeNull(); });
 });
 
 describe('item com resistência', () => {

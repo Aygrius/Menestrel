@@ -363,7 +363,8 @@ describe('as oito seções, na ordem que o usuário ditou', () => {
         'Descrição',
         // Características e Informações viraram a aba Ficha (28/09/2026).
         'Características', 'Informações', 'Atributos',
-        'Técnicas de Combate', 'Habilidades', 'Ataques',
+        // Os ataques em tabela completa, uma seção por arma (09/12/2026, usuário).
+        'Técnicas de Combate', 'Habilidades', 'Ataque · Bico', 'Ataque · Garras',
       ]);
   });
 
@@ -374,37 +375,21 @@ describe('as oito seções, na ordem que o usuário ditou', () => {
   /* Sem mini-cards desde 26/09/2026 ("remova o minicard dentro de criaturas
      e transforme em listas"): o topo mantém as três colunas, mas cada uma é
      lista nome · valor, igual às de baixo. */
-  it('topo com três seções em lista; embaixo, listas', async () => {
-    stubBanco(); montar();
-    await pronta();
-    const det = await abrir('Águia Real');
-    const titulos = (sel) => [...det.querySelectorAll(sel + ' .best-secao-titulo')].map((t) => t.textContent.trim());
-    // Características e Informações dividem a aba Ficha (28/09/2026), cada uma com o seu título.
-    expect(titulos('.best-ficha-topo')).toEqual(['Características', 'Informações', 'Atributos']);
-    const doTopo = [...det.querySelectorAll('.best-ficha-topo .best-stat')];
-    expect(doTopo.length).toBeGreaterThan(0);
-    doTopo.forEach((li) => {
-      expect(li.tagName).toBe('LI');
-      expect(li.classList.contains('best-stat--linha')).toBe(true);
-    });
-    expect(det.querySelector('.best-ficha-topo .best-detail-stats'), 'sobrou mini-card no topo').toBeNull();
-    // A Águia Real tem magia e não tem ataque: a coluna Ataques some.
-    expect(titulos('.best-ficha-listas')).toEqual(['Técnicas de Combate', 'Habilidades', 'Magias']
-      .filter((t) => secao(det, t)));
-    det.querySelectorAll('.best-ficha-listas .best-stat').forEach((li) => {
-      expect(li.tagName).toBe('LI');
-      expect(li.classList.contains('best-stat--linha')).toBe(true);
-    });
-  });
-
-  it('Equipamentos vira lista de largura cheia, depois das quatro colunas', async () => {
+  /* O PADRÃO DE JANELAS (09/12/2026, usuário: "Padrão: 680, uma coluna"): as
+     três colunas do topo (25/09) e as quatro listas de baixo saíram. Toda seção
+     é a lista de uma coluna das outras janelas do Compêndio, uma embaixo da
+     outra, sem embrulho de grade. */
+  it('uma coluna: toda seção é lista de linhas, sem a grade antiga', async () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Couraçado');
-    const eq = secao(det, 'Equipamentos');
-    expect(eq, 'seção Equipamentos').toBeTruthy();
-    expect(eq.closest('.best-ficha-extra')).toBeTruthy();
-    expect(eq.querySelector('ul.best-lista li.best-stat--linha')).toBeTruthy();
+    expect(det.querySelector('.best-ficha-topo, .best-ficha-listas, .best-ficha-extra')).toBeNull();
+    det.querySelectorAll('.best-secao--lista .best-stat').forEach((li) => {
+      expect(li.tagName).toBe('LI');
+      expect(li.classList.contains('best-stat--linha')).toBe(true);
+    });
+    expect(secao(det, 'Equipamentos').querySelector('ul.best-lista li.best-stat--linha')).toBeTruthy();
+    expect(document.querySelector('.ms-modal.modal-item-padrao.modal-compendio')).toBeTruthy();
   });
 
   it('a descrição vem antes das seções', async () => {
@@ -511,7 +496,8 @@ describe('Características', () => {
       ['Peso', '4kg'], ['Altura', '0,80m'],
       // Subtipo e Plano vieram da tabela (26/09/2026). A Águia não tem subtipo.
       ['Classe', 'Animal'], ['Subtipo', '—'], ['Elemento', 'Ar'], ['Plano', 'Material'],
-      ['Grupo', 'Pequeno'], ['Montaria', 'Não'],
+      // Montaria só quando é Sim (09/12/2026, usuário): a Águia não tem a linha.
+      ['Grupo', 'Pequeno'],
     ]);
   });
 
@@ -609,7 +595,8 @@ describe('Equipamentos: só as peças de defesa', () => {
     const det = await abrir('Águia');
     expect(secao(det, 'Equipamentos'), 'seção vazia não deve existir').toBeUndefined();
     // E as armas dela continuam aparecendo — em Ataques, que é onde cabem.
-    expect(cardsDe(det, 'Ataques').map(([l]) => l)).toEqual(['Bico', 'Garras']);
+    expect(secao(det, 'Ataque · Bico')).toBeTruthy();
+    expect(secao(det, 'Ataque · Garras')).toBeTruthy();
   });
 
   /* Sem esta, a asserção acima passaria também se a seção nunca mostrasse
@@ -618,8 +605,9 @@ describe('Equipamentos: só as peças de defesa', () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Couraçado');
-    expect(cardsDe(det, 'Equipamentos')).toEqual([['Couraça de Placas', 'peito']]);
-    expect(cardsDe(det, 'Ataques').map(([l]) => l)).toEqual(['Bico']);
+    // A quantidade, não o slot (09/12/2026, usuário: "'Colete 1' e não 'Colete dorso'").
+    expect(cardsDe(det, 'Equipamentos')).toEqual([['Couraça de Placas', '1']]);
+    expect([...det.querySelectorAll('.best-secao--ataque .best-secao-titulo')].map((t) => t.textContent)).toEqual(['Ataque · Bico']);
   });
 
   it('peça cujo slug não está no catálogo fica de fora', async () => {
@@ -635,16 +623,21 @@ describe('Equipamentos: só as peças de defesa', () => {
 
 describe('Ataques', () => {
 
-  it('Ataques mostra o dano 100% de cada arma', async () => {
+  /* DESTREZA E DANO (09/12/2026, usuário: "'coluna contra armadura leve, etc'
+     vira 'Destreza 1/3/1'. E o dano vira 'Dano 27'"). Uma seção por arma. */
+  it('cada arma é uma seção, com Destreza (pesada/média/leve) e o Dano', async () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Águia');
     const porSlug = {};
     ITENS.forEach((i) => { porSlug[i.slug] = i; });
-    const esperado = window.CriaturaFormulas.ataquesDaCriatura(AGUIA, porSlug)
-      .map((a) => [a.nome, String(a.dano_100)]);
-    expect(esperado.length).toBeGreaterThan(0);
-    expect(cardsDe(det, 'Ataques')).toEqual(esperado);
+    const ataques = window.CriaturaFormulas.ataquesDaCriatura(AGUIA, porSlug);
+    expect(ataques.length).toBeGreaterThan(0);
+    ataques.forEach((a) => {
+      expect(cardsDe(det, 'Ataque · ' + a.nome)).toEqual([
+        ['Destreza', [a.dano_p, a.dano_m, a.dano_l].join('/')], ['Dano', String(a.dano_100)],
+      ]);
+    });
   });
 });
 
@@ -709,7 +702,7 @@ describe('nenhuma linha da ficha tem tooltip', () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Águia');
-    for (const t of ['Características', 'Atributos', 'Informações', 'Ataques', 'Técnicas de Combate', 'Habilidades']) {
+    for (const t of ['Características', 'Atributos', 'Informações', 'Ataque · Bico', 'Técnicas de Combate', 'Habilidades']) {
       expect(secao(det, t).querySelectorAll('[data-tip]'), t).toHaveLength(0);
     }
   });
@@ -783,27 +776,16 @@ describe('a busca de criaturas olha além do nome', () => {
    chamada Ficha", "Habilidades, Técnicas, Ataques e Magias viram uma aba só
    chamada Combate" — e "apesar de ter unido as abas, identifique o que é o
    que": dentro de cada aba, as seções mantêm o subtítulo. */
-describe('as abas Ficha e Combate', () => {
-  // 29/11/2026: Ficha e Atributos foram para dentro da aba Descrição.
-  // 30/11/2026: "No modal criaturas, ainda há trilho superior" — sem abas, página única.
-  it('sem trilho: Descrição e Combate na mesma página', async () => {
+describe('sem abas e sem páginas', () => {
+  // 30/11/2026: sem trilho. 09/12/2026 (padrão de janelas): sem páginas, o corpo rola.
+  it('uma página só, na janela padrão do Compêndio, na ordem das seções', async () => {
     stubBanco(); montar();
     await pronta();
     const det = await abrir('Águia');
     expect(document.querySelectorAll('.best-abas [role="tab"]')).toHaveLength(0);
-    expect(det.querySelector('[data-aba="Combate"]')).toBeTruthy();
-    expect(document.querySelector('.modal-criatura.modal-ficha-unica')).toBeTruthy();
-  });
-
-  it('dentro de Combate, cada lista com o seu subtítulo', async () => {
-    stubBanco(); montar();
-    await pronta();
-    const det = await abrir('Águia');
-    const combate = det.querySelector('[data-aba="Combate"]');
-    expect([...combate.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()))
-      .toEqual(['Técnicas de Combate', 'Habilidades', 'Ataques']);
-    const desc = det.querySelector('[data-aba="Descrição"]');
-    expect([...desc.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()))
+    expect(det.querySelector('[data-aba]')).toBeNull();
+    expect(document.querySelector('.best-paginas-rodape')).toBeNull();
+    expect([...det.querySelectorAll('.best-secao-titulo')].map((t) => t.textContent.trim()).slice(0, 4))
       .toEqual(['Descrição', 'Características', 'Informações', 'Atributos']);
   });
 });

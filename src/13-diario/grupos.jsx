@@ -32,25 +32,22 @@ function GrupoDetalhe({ grupo: g, lang, onClose, onEditar = null }) {
   const tem = (lista) => Array.isArray(lista) && lista.length > 0;
   const tipo = (typeof tipoDoGrupo === 'function' ? tipoDoGrupo : _grp('tipoDoGrupo'))?.(g, lang);
   return (
-    <Janela title={g.nome} lang={lang} onClose={onClose} extraClass="modal-ambientacao"
+    <Janela title={g.nome} lang={lang} onClose={onClose} extraClass="modal-detalhes modal-item-padrao modal-compendio modal-grupo" semAbas
       acoes={onEditar ? [{ chave: 'editar', icone: 'ti-pencil', rotulo: en ? 'Edit' : 'Editar', onClick: onEditar }] : []}>
       {/* OS SETE TÓPICOS (15/11/2026, usuário): Epígrafe, História,
           Localização, Admissão, Organização, Relíquias e Rumores. O tipo, o
           título e a pintura abrem a História, que é por onde se começa. */}
-      {/* A EPÍGRAFE EM DUAS COLUNAS (15/11/2026, usuário: "na aba 'Epígrafe' a
-          tela estará dividida em duas colunas, em uma teremos a imagem e na
-          outra, o texto"). Sem imagem, o texto ocupa a largura. A imagem saiu
-          da História. */}
-      {((g.epigrafe && g.epigrafe.texto) || g.imagem) && secao(en ? 'Epigraph' : 'Epígrafe', (
-        <div className={'grp-epigrafe' + (g.imagem ? ' grp-epigrafe--com-imagem' : '')}>
-          {g.imagem && <div className="grp-epigrafe-arte"><img src={g.imagem} alt={g.nome} /></div>}
-          <div className="grp-epigrafe-texto">
-            {/* Com imagem, o título da aba mora na coluna do texto (17/11/2026). */}
-            {g.imagem && <h4 className="best-secao-titulo ent-titulo-na-coluna">{en ? 'Epigraph' : 'Epígrafe'}</h4>}
-            {g.epigrafe && paragrafos(g.epigrafe.texto)}
-            {g.epigrafe && g.epigrafe.autor && <p className="ent-fonte">{g.epigrafe.autor}</p>}
-          </div>
-        </div>
+      {/* SEM O TRILHO, O TEXTO EMBAIXO (09/12/2026, usuário: "Não precisamos do
+          trilho superior, como há hoje em 'colégio alquímico', o texto vai ficar
+          abaixo como nos outros modais"): a janela de 680 sem abas, a pintura
+          no alto, de ponta a ponta, e os tópicos um embaixo do outro, na mesma
+          ordem. Sai a epígrafe em duas colunas de 15/11. */}
+      {g.imagem && <div className="diario-det-arte"><img src={g.imagem} alt={g.nome} /></div>}
+      {g.epigrafe && g.epigrafe.texto && secao(en ? 'Epigraph' : 'Epígrafe', (
+        <>
+          {paragrafos(g.epigrafe.texto)}
+          {g.epigrafe.autor && <p className="ent-fonte">{g.epigrafe.autor}</p>}
+        </>
       ), 'ent-prefacio')}
       {secao(en ? 'History' : 'História', (
         <>

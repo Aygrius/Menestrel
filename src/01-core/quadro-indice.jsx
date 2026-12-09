@@ -60,6 +60,34 @@ function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo 
   const [ultima, setUltima] = React.useState(null);
   const quadro = React.useRef(null);
 
+  /* A MESMA LISTA DO COMPÊNDIO (09/12/2026, usuário: "No compêndio e diário, a
+     lista de entradas deve ser igual"). O índice passa a desenhar a tabela do
+     Compêndio (QuadroTabela): Nome e Grupo, ordenáveis, a régua de cada linha.
+     Desfaz, com o pedido de hoje, o índice de 05/12 ("Troque pelo artifact."):
+     o grupo deixa de ser título e vira coluna, e o dado ao lado do nome sai —
+     "Listas → Só nome e grupo" (padrão de janelas, 09/12). Ficam a marca do
+     diário e o "oculto da mesa", ao lado do nome. O desenho antigo, abaixo,
+     só serve sem o 01-core/quadro-tabela carregado. */
+  const Tabela = (typeof QuadroTabela === 'function' && QuadroTabela) || (typeof window !== 'undefined' && window.QuadroTabela) || null;
+  if (Tabela) {
+    const textoOcultoT = (o) => (typeof o === 'string' ? o : (en ? 'hidden from the table' : 'oculto da mesa'));
+    return (
+      <div className={'mn-indice mn-indice--tabela' + (className ? ' ' + className : '')}>
+        <Tabela linhas={linhas} lang={lang} sel={sel} onAbrir={onAbrir}
+          chaveDe={(l) => l.chave} nomeDe={(l) => l.nome}
+          grupoDe={(l) => { const g = grupoDe ? grupoDe(l) : null; return g == null || String(g).trim() === '' ? null : String(g).trim(); }}
+          colunasDe={() => []}
+          apagadaDe={(l) => !!l.apagada}
+          cantoDe={(l) => (l.canto || l.oculto || l.titulo ? (
+            <>
+              {l.canto || null}
+              {l.oculto ? <span className="mn-indice-dado is-oculto">{textoOcultoT(l.oculto)}</span> : null}
+              {l.titulo ? <span className="mn-so-leitor">{l.titulo}</span> : null}
+            </>
+          ) : null)} />
+      </div>
+    );
+  }
   const grupos = gruposDoIndice(linhas, grupoDe, ordemGrupos, titulo, ultimo);
   const total = grupos.reduce((n, g) => n + g.linhas.length, 0);
   if (!total) return null;

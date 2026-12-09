@@ -97,6 +97,7 @@ const ADMIN_COPY = {
     campoUso: 'Uso',
     campoAjuste: 'Ajuste',
     campoArmas: 'Grupo de Armas',
+    campoRestricaoArmas: 'Restrição de arma',   // habilidades.restricao_armas (09/12/2026)
     campoArmaduras: 'Grupo de Armaduras',
     campoDescricao: 'Descrição',
     campoEfeito: 'Efeito',
@@ -302,6 +303,7 @@ const ADMIN_COPY = {
     campoUso: 'Use',
     campoAjuste: 'Adjustment',
     campoArmas: 'Weapon Group',
+    campoRestricaoArmas: 'Weapon restriction',
     campoArmaduras: 'Armor Group',
     campoDescricao: 'Description',
     campoEfeito: 'Effect',

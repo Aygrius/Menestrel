@@ -115,7 +115,13 @@ describe('os atalhos da ficha abrem modal', () => {
   });
   it('e vai por portal para a RAIZ DO APP, não para o body', () => {
     expect(atalhos).toMatch(/ReactDOM\.createPortal\(/);
-    expect(atalhos).toMatch(/document\.querySelector\('#root \.menestrel-ui'\) \|\| document\.body/);
+    /* A RAIZ É O .mc-root (09/12/2026, usuário: "Com o perfil de jogador, quando eu
+       clico nas habilidades não está abrindo o modal"). O primeiro .menestrel-ui de
+       #root virou o painel escondido da mesa (MesaNoTopo, 06/12), e a janela
+       nascia dentro dele, 0×0. */
+    expect(atalhos).toMatch(/\(document\.querySelector\('#root \.menestrel-ui\.mc-root'\) \|\| document\.querySelector\('#root \.menestrel-ui'\)\) \|\| document\.body/);
+    // E ninguém mais pega o primeiro .menestrel-ui de #root sem antes tentar o .mc-root.
+    expect(atalhos).not.toMatch(/[^|] document\.querySelector\('#root \.menestrel-ui'\) \|\| document\.body/);
   });
   it('o clique fora não fecha mais: o modal estaria sempre "fora" do rootRef', () => {
     expect(atalhos).toMatch(/const onDown = _ModalShell\s*\n?\s*\? null/);
@@ -225,11 +231,12 @@ describe('os dois trilhos da ficha', () => {
     for (const z of ['1.12', '1.25', '1.35']) expect(css).toContain(`zoom: ${z}; --fp-zoom: ${z};`);
   });
 
-  it('a Experiência mora no trilho de baixo, com ícone e rótulo como os itens de cima', () => {
+  it('a Experiência mora no trilho de baixo, só com o rótulo', () => {
     // 02/11/2026: o trilho de baixo em três — Experiência, Peso e a data.
     // 06/12/2026 ("No rodapé da ficha, vai ficar apenas a barra de
     // experiência"): na Ficha só a Experiência; o Peso fica para o Inventário.
-    expect(ficha).toMatch(/<div className=\{'fp3-rodape fp3-rodape-tres' \+ \(fpTab === 'ficha' \? ' fp3-rodape--so-xp' : ''\)\}>\s*<div className="fp3-rodape-trilho">\s*<span className="fp3-rodape-rot">\s*<i className="ti ti-star"/);
+    // 09/12/2026: "Remova o ícone de experiência e peso das barras inferiores".
+    expect(ficha).toMatch(/<div className=\{'fp3-rodape fp3-rodape-tres' \+ \(fpTab === 'ficha' \? ' fp3-rodape--so-xp' : ''\)\}>\s*<div className="fp3-rodape-trilho">[\s\S]{0,200}?<span className="fp3-rodape-rot">\s*<span className="fp3-rodape-rot-txt">/);
     expect(ficha).toMatch(/\{fpTab !== 'ficha' && <div id="fp-rodape-slot" className="fp3-rodape-trilho">/);
     expect(ficha).not.toMatch(/id="pg-rodape-slot"/);
     expect(regra('#root .menestrel-ui .fp3-rodape-trilho')).toMatch(/width: 100%/);

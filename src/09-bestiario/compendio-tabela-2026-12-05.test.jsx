@@ -113,7 +113,7 @@ describe('Itens: o grupo vem da busca', () => {
     await montar(window.ItensList);
     expect(document.querySelector('.mn-tabela-chip, .mn-tabela-seletor')).toBeNull();
     expect(nomes()).toHaveLength(TABELAS.itens.length);
-    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Peso', 'Preço']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
     expect(celula('Adaga', '_grupo').textContent).toBe('Armas');
   });
 
@@ -127,7 +127,7 @@ describe('Itens: o grupo vem da busca', () => {
     await montar(window.ItensList);
     buscar('arma longa');
     await vi.waitFor(() => expect(nomes()).toEqual(['Espada Longa']));
-    expect(cabecalho()).toContain('Dano');
+    expect(cabecalho()).toEqual(['Nome']);
   });
 
   it('o Jogador vê só o que conhece', async () => {
@@ -148,90 +148,25 @@ describe('Itens: o grupo vem da busca', () => {
   });
 });
 
-describe('Itens: as colunas de cada grupo', () => {
-  it('Armas', async () => {
+/* SÓ NOME E GRUPO (09/12/2026, usuário, no padrão de janelas: "Listas → Só
+   nome e grupo"). As colunas de cada grupo do artifact de 05/12 saíram; o que
+   elas diziam mora na janela do item. */
+describe('Itens: só nome e grupo', () => {
+  it('dentro de um grupo, só o nome', async () => {
     await montar(window.ItensList);
-    await grupo('armas', 'Adaga');
-    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Dano', 'Leve / Média / Pesada', 'Alcance', 'Mãos', 'Força', 'Peso', 'Preço']);
-    expect(celula('Adaga', 'grupo').textContent).toBe('Corte Leve');
-    expect(celula('Adaga', 'dano').classList.contains('is-lider')).toBe(true);
-    expect(celula('Adaga', 'lmp').textContent).toBe('0 / −2 / −4');
-    expect(celula('Adaga', 'alcance').textContent).toBe('10 m');
-    expect(celula('Espada Longa', 'alcance').textContent).toBe('corpo a corpo');
-    expect(celula('Montante', 'alcance').textContent).toBe('corpo a corpo');
-    expect(celula('Adaga', 'forca').textContent).toBe('−1');
-    expect(celula('Montante', 'forca').textContent).toBe('+2');
-  });
-
-  it('Armaduras: região e classe por extenso, a defesa é o número maior', async () => {
-    await montar(window.ItensList);
-    await grupo('armaduras', 'Avambraço');
-    expect(cabecalho()).toEqual(['Nome', 'Região', 'Classe', 'Defesa', 'Absorção', 'Resistência', 'Peso', 'Preço']);
-    expect(celula('Avambraço', 'regiao').textContent).toBe('Braço');
-    expect(celula('Avambraço', 'classe').textContent).toBe('Média');
-    expect(celula('Peitoral de Placas', 'classe').textContent).toBe('Pesada');
-    expect(celula('Peitoral de Placas', 'defesa').classList.contains('is-lider')).toBe(true);
-    expect(celula('Avambraço', 'defesa').textContent).toBe('0');
-  });
-
-  it('Consumíveis: o efeito numa linha e a duração', async () => {
-    await montar(window.ItensList);
-    await grupo('consumíveis', 'Água');
-    expect(cabecalho()).toEqual(['Nome', 'Efeito', 'Duração', 'Peso', 'Preço']);
-    expect(celula('Água', 'efeito').textContent).toBe('Sede −35');
-    expect(celula('Elixir da Euforia', 'efeito').textContent).toBe('—');
-    expect(celula('Elixir da Euforia', 'duracao').textContent).toBe('6 horas');
-    expect(celula('Água', 'ocupa').textContent).toBe('0,1');
-  });
-
-  it('Recipientes: a capacidade é o número maior; sem carga gravada, a coluna some', async () => {
-    await montar(window.ItensList);
-    await grupo('recipientes', 'Mochila');
-    expect(cabecalho()).toEqual(['Nome', 'Capacidade', 'O que aceita', 'Preço']);
-    expect(celula('Mochila', 'armazena').classList.contains('is-lider')).toBe(true);
-    expect(celula('Mochila', 'aceita').textContent).toBe('—');
-    expect(celula('Aljava', 'aceita').textContent).toBe('Armas');
-  });
-
-  it('Animais: o subtipo, a velocidade e a carga vêm da criatura do item', async () => {
-    await montar(window.ItensList);
-    await grupo('animais', 'Andaluz');
-    await vi.waitFor(() => expect(cabecalho()).toContain('Subtipo'));
-    expect(celula('Andaluz', 'subtipo').textContent).toBe('Cavalo');
-    expect(celula('Andaluz', 'velocidade').textContent).toBe('20');
-  });
-
-  it('demais grupos: o Tipo que é igual em todas as linhas não vira coluna', async () => {
-    await montar(window.ItensList);
-    await grupo('itens', 'Corda');
-    expect(cabecalho()).toEqual(['Nome', 'Peso', 'Preço']);
-  });
-
-  it('o preço é o valor com a moeda pequena ao lado', async () => {
-    await montar(window.ItensList);
-    expect(celula('Adaga', 'preco').textContent).toBe('4prata');
-    expect(celula('Adaga', 'preco').querySelector('.mn-tabela-moeda').textContent).toBe('prata');
-    expect(celula('Espada Longa', 'preco').textContent).toBe('1,2ouro');
-    expect(document.querySelector('.part-estagio-rot'), 'a casinha "PRATA 4" saiu').toBeNull();
+    for (const [g, primeiro] of [['armas', 'Adaga'], ['armaduras', 'Avambraço'], ['consumíveis', 'Água'], ['recipientes', 'Mochila']]) {
+      await grupo(g, primeiro);
+      expect(cabecalho(), g).toEqual(['Nome']);
+    }
   });
 });
 
 describe('Itens: ordenar, buscar e abrir', () => {
-  it('ordena pelo dano no cabeçalho; o segundo clique inverte', async () => {
+  it('ordena pelo nome; o segundo clique inverte', async () => {
     await montar(window.ItensList);
     await grupo('armas', 'Adaga');
-    fireEvent.click(th('Dano').querySelector('button'));
-    expect(nomes()).toEqual(['Adaga', 'Espada Longa', 'Montante']);
-    fireEvent.click(th('Dano').querySelector('button'));
+    fireEvent.click(th('Nome').querySelector('button'));
     expect(nomes()).toEqual(['Montante', 'Espada Longa', 'Adaga']);
-    expect(th('Dano').getAttribute('aria-sort')).toBe('descending');
-  });
-
-  it('o preço ordena pelo valor, não pelo texto', async () => {
-    await montar(window.ItensList);
-    await grupo('armas', 'Adaga');
-    fireEvent.click(th('Preço').querySelector('button'));
-    expect(nomes()).toEqual(['Adaga', 'Espada Longa', 'Montante']); // 400, 1200, 2800 latões
   });
 
   it('o clique na linha abre a janela do item', async () => {
@@ -254,43 +189,38 @@ describe('Criaturas', () => {
   it('os grupos são os tipos; a criatura de dois tipos aparece nos dois', async () => {
     await montar(window.CriaturasList);
     expect(nomes()).toEqual(['Abominação', 'Andaluz', 'Dragão Feérico']);
-    expect(celula('Dragão Feérico', 'tipo').textContent).toBe('Místico, Dragão');
+    expect(celula('Dragão Feérico', 'classe').textContent).toBe('Místico, Dragão');
     await grupo('dragão', 'Dragão Feérico');
     expect(nomes()).toEqual(['Dragão Feérico']);
     await grupo('mistico', 'Dragão Feérico');
     expect(nomes()).toEqual(['Dragão Feérico']);
   });
 
-  it('as colunas: o estágio no tamanho das outras, as energias, a defesa e a velocidade', async () => {
+  /* 09/12/2026, usuário ("1 - Sim"): a lista de criaturas também fica só com
+     nome e grupo. Estágio, energias, defesa e velocidade moram na janela. */
+  it('só nome e grupo; dentro de um grupo, só o nome', async () => {
     await montar(window.CriaturasList);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
     buscar('morto');
     await vi.waitFor(() => expect(nomes()).toEqual(['Abominação']));
-    expect(cabecalho()).toEqual(['Nome', 'Estágio', 'Energia física', 'Energia heroica', 'Defesa', 'Velocidade']);
-    expect(celula('Abominação', 'estagio').classList.contains('is-lider')).toBe(false);
-    expect(celula('Abominação', 'energia_heroica').textContent).toBe('130');
-    expect(celula('Abominação', 'defesa').textContent).toBe('−1');
+    expect(cabecalho()).toEqual(['Nome']);
   });
 });
 
 describe('Magias, Técnicas e Habilidades', () => {
-  it('magias: os grupos são os tipos, na ordem do livro; o custo é "Aprender"', async () => {
+  /* 09/12/2026 (padrão de janelas): só nome e grupo; o resto mora na janela. */
+  it('magias: os grupos são os tipos; do lado de fora, só nome e grupo', async () => {
     await montar(window.MagiasList);
-    expect(cabecalho()).toEqual(['Nome', 'Classe', 'Tipo', 'Evocação', 'Alcance', 'Duração', 'Aprender']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
     await grupo('básica', 'Cura');
-    expect(cabecalho()).toEqual(['Nome', 'Classe', 'Evocação', 'Alcance', 'Duração', 'Aprender']);
-    expect(celula('Bola de Fogo', 'alcance').textContent).toBe('20 m');
-    expect(celula('Bola de Fogo', 'custo').textContent).toBe('2');
+    expect(cabecalho()).toEqual(['Nome']);
   });
 
-  it('técnicas: grupo de arma, armadura, uso, dificuldade e "Aprender"', async () => {
+  it('técnicas: só nome e grupo', async () => {
     await montar(window.TecnicasList);
-    expect(cabecalho()).toEqual(['Nome', 'Grupo', 'Grupo de arma', 'Armadura', 'Uso', 'Dificuldade', 'Aprender']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
     await grupo('básica', 'Aparar');
-    expect(cabecalho()).toEqual(['Nome', 'Grupo de arma', 'Armadura', 'Uso', 'Dificuldade', 'Aprender']);
-    expect(celula('Aparar', 'grupo_armaduras').textContent).toBe('AL, AM');
-    buscar('especializada');
-    await vi.waitFor(() => expect(nomes()).toEqual(['Carga de Lança']));
-    expect(cabecalho(), 'sem dificuldade no grupo, a coluna some').toEqual(['Nome', 'Grupo de arma', 'Armadura', 'Uso', 'Aprender']);
+    expect(cabecalho()).toEqual(['Nome']);
   });
 
   it('nenhuma das duas chama o custo de aprender de karma', async () => {
@@ -298,16 +228,12 @@ describe('Magias, Técnicas e Habilidades', () => {
     expect(cabecalho().join(' ')).not.toMatch(/karma|custo/i);
   });
 
-  it('habilidades: o atributo por extenso e as armaduras que dificultam', async () => {
+  /* 09/12/2026, usuário: "Do lado de fora, deixe apenas o nome e grupo (no caso de
+     habilidades)". Atributo e restrição de armadura moram na janela. */
+  it('habilidades: do lado de fora, só o nome (e o grupo, que agrupa)', async () => {
     await montar(window.HabilidadesList);
     await grupo('subterfúgio', 'Furtividade');
-    expect(cabecalho()).toEqual(['Nome', 'Atributo', 'Restrição de armadura']);
-    expect(celula('Furtividade', 'ajuste').textContent).toBe('Agilidade');
-    expect(celula('Furtividade', 'restricao').textContent).toBe('Média, Pesada');
-    // "N" (exige ter comprado) não é restrição de armadura: no grupo em que só há N, a coluna some.
-    buscar('profissional');
-    await vi.waitFor(() => expect(nomes()).toEqual(['Alquimia']));
-    expect(cabecalho()).toEqual(['Nome', 'Atributo']);
+    expect(cabecalho()).toEqual(['Nome']);
   });
 });
 

@@ -334,7 +334,7 @@ function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose, ehMestre = fals
         </section>}
       </div>
     </Janela>,
-    document.querySelector('#root .menestrel-ui') || document.body,
+    (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body,
   );
 }
 

@@ -161,6 +161,10 @@ const CATALOGO_DESCRITORES = {
       { col: 'desvantagem', tipo: 'multiopcoes', rotuloKey: 'campoDesvantagem', opcoes: OPCOES_RACA_REINO, largura: 'meia' },
       // restricao também saiu do formulário (14/09/2026, pedido do usuário); a
       // coluna fica no banco, e campo fora do descritor nunca vai no payload.
+      /* RESTRIÇÃO DE ARMA (09/12/2026, usuário: "Se não existe, vamos criar."):
+         a coluna restricao_armas, nas siglas dos grupos, como a técnica. Vazio =
+         nenhuma; por isso sem o "Livre" da técnica. */
+      { col: 'restricao_armas', tipo: 'multiopcoes', rotuloKey: 'campoRestricaoArmas', opcoes: OPCOES_GRUPO_ARMAS_EXTENSO.filter((o) => o !== 'Livre') },
       { col: 'descricao',   tipo: 'area', rotuloKey: 'campoDescricao',   linhas: 3 },
     ],
   },

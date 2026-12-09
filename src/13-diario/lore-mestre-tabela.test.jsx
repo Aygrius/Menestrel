@@ -119,8 +119,8 @@ const montar = (tipoFixo, extra = {}) => render(
 const pronta = () => waitFor(() => expect(document.querySelector('.mn-indice')).toBeTruthy());
 /* Sem as setas de ordenação que o SortHead injeta, e sem a coluna de ações,
    que não tem rótulo — mesmo helper de diario-tabela-render.test.jsx. */
-const linhas = () => [...document.querySelectorAll('.mn-indice-linha')];
-const celulas = (c) => [...c.querySelectorAll('.mn-indice-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
+const linhas = () => [...document.querySelectorAll('.mn-indice tbody tr')];
+const celulas = (c) => [...c.querySelectorAll('.mn-tabela-nome, .diario-cartao-meta')].map((t) => t.textContent.trim());
 const linhaDe = (nome) => linhas().find((tr) => celulas(tr)[0] === nome);
 const acao = (tr, classe) => tr.querySelector(`.diario-td-acoes .${classe}`);
 /* Olho e lápis moram no CABEÇALHO DA FICHA desde 26/09/2026 ("o ícone de lápis
@@ -136,7 +136,8 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     stubBanco(); montar('npc');
     await pronta();
     expect(document.querySelector('.mn-indice')).toBeTruthy();
-    expect(document.querySelector('table'), 'a tabela saiu').toBeNull();
+    // 09/12/2026 ("No compêndio e diário, a lista de entradas deve ser igual"): volta a tabela do Compêndio.
+    expect(document.querySelector('.mn-indice table.mn-tabela')).toBeTruthy();
     // A busca e o + na barra acima dos cartões (23/10/2026).
     expect(document.querySelector('.diario-pagina-barra .best-search')).toBeTruthy();
     // O + saiu da busca (02/12/2026): criar é pelo "Nova ambientação" do menu.
@@ -148,7 +149,7 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
     await pronta();
     expect(document.querySelector('.diario-vinculo-list')).toBeNull();
     // Nenhum checkbox na tabela: disponibilizar virou assunto do olho.
-    expect(document.querySelectorAll('.mn-indice-linha input[type="checkbox"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.mn-indice tbody tr input[type="checkbox"]')).toHaveLength(0);
   });
 
   /* 26/09/2026: "na tabela de conhecidos, remova a coluna fonte e

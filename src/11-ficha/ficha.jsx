@@ -1114,7 +1114,7 @@ function FichaStatusSeletor({ lista, dataJogo, lang, onAdicionar }) {
             ))}
           </div>
         </_ModalShell>,
-        document.querySelector('#root .menestrel-ui') || document.body,
+        (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body,
       )}
       {aberta && !_ModalShell && (
         <ul className="fp-status-opcoes" role="listbox" aria-label="Status">
@@ -1304,7 +1304,7 @@ function FichaAtividadeSeletor({ atividade, podeEditar, lang, onEscolher, treino
         >
           {corpo}
         </_Modal>,
-        document.querySelector('#root .menestrel-ui') || document.body,
+        (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body,
       )}
       {aberta && !_Modal && corpo}
     </div>
@@ -1399,7 +1399,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
     : ligadaEmFoco ? (en ? 'Stop' : 'Parar')
     : emFoco ? nomeDe(emFoco) : '';
 
-  const raiz = (typeof document !== 'undefined') ? (document.querySelector('#root .menestrel-ui') || document.body) : null;
+  const raiz = (typeof document !== 'undefined') ? ((document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body) : null;
   /* Na margem direita, a lista cresce para a esquerda: o trilho vai até a
      borda da tela, e a lista presa à esquerda do último botão sairia dela. */
   const LARG = 300;
@@ -4309,8 +4309,9 @@ function FichaCriaturaSheet({ criatura, instancia, en, catalogoBySlug, habsByKey
         const fechar = () => setConsulta(null);
         const nivelMag = Number(consulta.valor) || 0;
         return (
-          <Janela title={consulta.obj.nome} lang={lang} onClose={fechar}>
-            {consulta.tipo === 'hab' && <Corpo h={consulta.obj} lang={lang} linhasExtras={extras} />}
+          /* A janela do Compêndio (padrão de janelas, 09/12/2026). */
+          <Janela title={consulta.obj.nome} lang={lang} onClose={fechar} extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas>
+            {consulta.tipo === 'hab' && <Corpo h={consulta.obj} lang={lang} linhasExtras={extras} doCompendio />}
             {consulta.tipo === 'tec' && <Corpo t={consulta.obj} lang={lang} linhasExtras={extras} />}
             {consulta.tipo === 'mag' && <Corpo m={consulta.obj} lang={lang} linhasExtras={extras}
               niveisPermitidos={nivelMag ? new Set([1, 3, 5, 7, 9].filter((n) => n <= nivelMag)) : null} />}
@@ -6921,8 +6922,15 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
               ? <img src={fotoUrl} alt={nomeCompleto} className="fp2-portrait-img" />
               : <span className="fp2-mono">{inicial}</span>}
             {podeTrocarFoto && <input ref={fileFotoRef} type="file" accept="image/*" hidden onChange={handleFotoChange} />}
+            {/* O NOME NO TOPO DA FOTO E O ESTÁGIO NA BASE (09/12/2026, usuário:
+                "adicione o estágio na página 'ficha'. O nome do personagem fica no
+                topo da foto, e o estágio fica no bottom da foto"). O estágio saiu
+                do medalhão do seletor do topo (10-shell) e mora aqui. */}
             <div className="fp2-name-block">
               <h2 className="fp2-name">{pj.nome || nomeCompleto}</h2>
+            </div>
+            <div className="fp2-estagio-block">
+              <span className="fp2-estagio">{(en ? 'Stage ' : 'Estágio ') + estagioNum}</span>
             </div>
           </div>
         </div>
@@ -7457,6 +7465,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const atalhoHabilidades = mostrarAtalhos
     ? Object.values(habsByKey).map((h) => ({
         key: h.key, nome: h.nome, grupo: h.grupo,
+        cat: h,   // a linha do catálogo: a janela mostra as Características do Compêndio (09/12/2026)
         descricao: h.descricao,
         restricao: textoDaRestricao(h, classeArmaduraPj, lang === 'en'),
         bloqueio: bloqueioDaHabilidade(h, (pjUso.habilidades || {})[h.key], lang === 'en'),
@@ -7476,6 +7485,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         const nivelPj = doItem ? doItem.nivel : _nivelMag((pjUso.magias || {})[m.key]);
         return {
           key: m.key, nome: m.nome, nivel: nivelPj,
+          cat: m,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
           // A classe agrupa a lista da página Magias (28/11/2026).
           classe: m.classe || null,
           // O tipo (Básica, Perdida, Ancestral) dá a coluna da página Magias (29/11/2026).
@@ -7509,6 +7519,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const paginaTecnicas = fpTab === 'tecnicas'
     ? Object.keys(pjUso.tecnicas || {}).map((k) => tecnicasByKey[k]).filter(Boolean).map((t) => ({
         key: t.key, nome: t.nome, tipo: t.tipo,
+        cat: t,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
         nivel: (pjUso.tecnicas || {})[t.key] || 0,
         total: _totTec ? _totTec(t, pjUso.tecnicas || {}, atributosFinais) : null,
         descricao: t.descricao, efeito: t.efeito, uso: t.uso,
@@ -7538,7 +7549,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     const naFila = (pj.treinos || []).find((t) => t && t.tipo === tipo && t.key === item.key);
     if (naFila) {
       const falta = tempoDeTreino(naFila.horas_restantes);
-      return { rotulo: _en ? `In training · ${falta} left` : `Em treino · faltam ${falta}`, desativado: true,
+      return { rotulo: _en ? `In training · ${falta} left` : `Em treino · faltam ${falta}`, curto: _en ? 'Evolve' : 'Evoluir', desativado: true,
         dica: _en ? `Keep the character Training: ${falta} left.` : `Mantenha o personagem em Treinar: faltam ${falta}.`,
         fila: _en ? `Learning: ${falta} left in Training.` : `Aprendendo: faltam ${falta} em Treinar.` };
     }
@@ -7554,7 +7565,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       const prox = tipo === 'magia' ? atual + 2 : atual + 1;
       rotulo = _en ? `Raise to level ${prox} · ${pts}` : `Subir para nível ${prox} · ${pts}`;
     }
-    return { rotulo, desativado: !!b, dica: b && rotuloMotivo ? rotuloMotivo(b.motivo, tipo, _en) : null, novo,
+    /* "EVOLUIR" NO BOTÃO, O CUSTO NO BALÃO (09/12/2026, usuário: 'O botão
+       "Evoluir" fica à esquerda. O tooltip avisa quantos pontos gasta').
+       `curto` é o botão do rodapé das janelas; `rotulo` (com horas e pontos)
+       vai para o balão dele, e o leque segue com o rótulo inteiro. */
+    return { rotulo, curto: _en ? 'Evolve' : 'Evoluir', desativado: !!b, dica: b && rotuloMotivo ? rotuloMotivo(b.motivo, tipo, _en) : null, novo,
       custo: Number(custoFn(tipo, item, pj)) || 0 };
   }
   const subirNivel = async (tipo, key) => {
@@ -7749,6 +7764,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         const emNumeros = (window.efeitosEmNumeros ? window.efeitosEmNumeros(cat) : null) || {};
         return {
           id: it.instanceId, nome: cat.nome, quantidade: it.quantidade,
+          cat,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
           icone: _itemIcon(cat), descricao: cat.descricao,
           efeitos: Object.entries(emNumeros).map(([rot, n]) => [rot, (n > 0 ? '+' : '−') + Math.abs(n)]),
         };
@@ -7882,8 +7898,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const rodapeEl = (
     <div className={'fp3-rodape fp3-rodape-tres' + (fpTab === 'ficha' ? ' fp3-rodape--so-xp' : '')}>
       <div className="fp3-rodape-trilho">
+        {/* Sem o ícone (09/12/2026, usuário: "Remova o ícone de experiência e
+            peso das barras inferiores"): o rótulo basta. */}
         <span className="fp3-rodape-rot">
-          <i className="ti ti-star" aria-hidden="true" />
           <span className="fp3-rodape-rot-txt">{en ? 'Experience' : 'Experiência'}</span>
         </span>
         {animalDoRodape
@@ -8523,8 +8540,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           const nivel = (pjUso.habilidades || {})[consulta.key] || 0;
           const total = (_totHabCond || _totHab)(consulta.key, pjUso.habilidades || {}, atributosFinais, bonusHabilidades, habsByKey, _est.condicoes, ficha.protecoes);
           return (
-            <Janela title={hab.nome} lang={lang} onClose={fechar}>
-              <Corpo h={hab} lang={lang} linhasExtras={linhas([
+            /* A janela do Compêndio (padrão de janelas, 09/12/2026). */
+            <Janela title={hab.nome} lang={lang} onClose={fechar} extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas>
+              <Corpo h={hab} lang={lang} doCompendio linhasExtras={linhas([
                 [en ? 'Level' : 'Nível', nivel || naoTem], [en ? 'Total' : 'Total', total]])} />
             </Janela>
           );
@@ -8536,7 +8554,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           const nivel = (pjUso.tecnicas || {})[consulta.key] || 0;
           const total = _totTec ? _totTec(tec, pjUso.tecnicas || {}, atributosFinais) : null;
           return (
-            <Janela title={tec.nome} lang={lang} onClose={fechar}>
+            <Janela title={tec.nome} lang={lang} onClose={fechar} extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas>
               <Corpo t={tec} lang={lang} linhasExtras={linhas([
                 [en ? 'Level' : 'Nível', nivel || naoTem],
                 ...(total != null ? [[en ? 'Total' : 'Total', total]] : [])])} />
@@ -8549,7 +8567,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         const passos = (pjUso.magias || {})[consulta.key];
         const nivel = passos ? _nivelMag(passos) : 0;
         return (
-          <Janela title={mag.nome} lang={lang} onClose={fechar}>
+          <Janela title={mag.nome} lang={lang} onClose={fechar} extraClass="modal-detalhes modal-item-padrao modal-compendio" semAbas>
             <Corpo m={mag} lang={lang}
               niveisPermitidos={nivel ? new Set([1, 3, 5, 7, 9].filter((n) => n <= nivel)) : null}
               linhasExtras={linhas([[en ? 'Your level' : 'Seu nível', nivel || naoTem]])} />

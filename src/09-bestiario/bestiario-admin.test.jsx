@@ -250,12 +250,11 @@ describe('CriaturasList — a linha expandida mostra os calculados', () => {
 
   it('os Ataques saem do equipamento, com o dano somado ao atributo', async () => {
     await expandir();
-    await vi.waitFor(() => expect(secao('Ataques')).toBeTruthy());
-    expect(par('Ataques', 'Porrete')).toBe('33');   // 20 × (1 + FOR 4 ÷ 6) — 03/12/2026
-    expect(par('Ataques', 'Mordida')).toBe('7');   // 4 × (1 + 4 ÷ 6) = 6,67 → 7
-    // Sem a linha "L 6 · M 4 · P 2" nem o texto "Dano 100%" (15/09/2026).
+    await vi.waitFor(() => expect(secao('Ataque · Porrete')).toBeTruthy());
+    expect(par('Ataque · Porrete', 'Dano')).toBe('33');   // 20 × (1 + FOR 4 ÷ 6) — 03/12/2026
+    expect(par('Ataque · Mordida', 'Dano')).toBe('7');   // 4 × (1 + 4 ÷ 6) = 6,67 → 7
+    /* Destreza e Dano (09/12/2026, usuário) — não a linha abreviada "L 6 · M 4 · P 2" de antes de 15/09. */
     expect(document.querySelector('.best-stat-sub')).toBeNull();
-    expect(document.body.textContent).not.toMatch(/Dano 100%/);
     expect(document.body.textContent).not.toMatch(/L 6 · M 4/);
   });
 
@@ -290,7 +289,10 @@ describe('HabilidadesList — o detalhe mostra só a descrição', () => {
     });
     fireEvent.click(linha.closest('.mn-tabela tbody tr'));
     expect(document.body.textContent).toMatch(/Permite escapar de amarras/);
-    expect(document.body.textContent).not.toMatch(/Restrição/);
+    /* A letra crua continua fora; a restrição de armadura voltou por extenso, como
+       característica (09/12/2026, usuário: "Em habilidades falta colocar grupo,
+       restrição de armadura"). */
     expect(document.body.textContent).not.toMatch(/M, P/);
+    expect(document.body.textContent).toMatch(/Restrição de armadura/);
   });
 });

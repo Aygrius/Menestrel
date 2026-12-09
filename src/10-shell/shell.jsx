@@ -1342,7 +1342,7 @@ function NavTooltip({ tip, onEnter, onLeave, abaixo = false }) {
         style={{ left: rect.left + rect.width / 2, top: rect.bottom, zIndex: 9999, pointerEvents: 'none' }}>
         <div className="mn-tip-title">{rotulo}</div>
       </div>,
-      document.querySelector('#root .menestrel-ui') || document.body
+      (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
     );
   }
   const left = rect.right + 10;
@@ -3511,7 +3511,22 @@ function MesaNoTopo({ lang, tipProps, fecharTip }) {
     };
   }, [aberto, posicionar]);
   const rotulo = en ? 'Date, place and weather' : 'Data, local e clima';
-  const raiz = typeof document !== 'undefined' ? (document.getElementById('root') || document.body) : null;
+  /* O PAINEL MORA DENTRO DA ÁREA PRINCIPAL (09/12/2026, usuário: "continuo sem
+     abrir a lista suspensa de armas e armaduras" na Arena, e "ao clicar no
+     botão de 'sair da arena', a tela fica congelada"). Pendurado direto no
+     #root, o painel entrava ANTES do .mc-root na primeira montagem (o React
+     põe o portal no #root antes de pôr a árvore nele) e virava o primeiro
+     .menestrel-ui do documento. As listas suspensas, as janelas e os balões
+     procuram esse primeiro .menestrel-ui para se desenhar — e iam parar
+     dentro deste painel, escondido ([hidden]): a lista "abria" sem aparecer,
+     a janela de sair nunca surgia. Medido no Chrome 158 a 2560 × 1440. Agora
+     o alvo é o .mc-root, escolhido depois da montagem; dentro dele, o painel
+     vem sempre depois. */
+  const [raiz, setRaiz] = useState(null);
+  React.useLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    setRaiz(document.querySelector('#root .menestrel-ui.mc-root') || document.getElementById('root') || document.body);
+  }, []);
   return (
     <>
       <button ref={btnRef} type="button"
@@ -5358,8 +5373,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      reino, capítulo, itens, magias que o personagem conheça, o menu fica
      esmaecido e não abre"). Para o Jogador, cada página do Diário e do
      Compêndio que não tem nada para o personagem ativo fica apagada no trilho.
-     Memórias fica sempre aberta: é o Jogador quem as escreve ("O jogador não
-     criará reinos, cidades, etc, apenas memórias"). Entidades, Grupos e Mapa
+     MEMÓRIAS TAMBÉM APAGA (09/12/2026, usuário: "Na página 'Memórias', quando
+     não houver entrada, a página não vai abrir"); era sempre aberta, por ser o
+     Jogador quem as escreve. A primeira memória nasce pelo "Nova memória" do
+     menu de criar (novo-padrao), que não passa por aqui. Entidades, Grupos e Mapa
      são o catálogo do mundo e nunca estão vazios.
 
      As contas são as mesmas das páginas: o Compêndio pela regra de
@@ -5370,7 +5387,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const pjAtivoIdMenu = pjAtivo && pjAtivo.id;
   useEffect(() => {
     if (profile !== 'player' || !user || !user.id) { setPaginasVazias(null); return undefined; }
-    if (!pjAtivoIdMenu) { setPaginasVazias(new Set(['lugares', 'cidades', 'locais', 'npcs', 'criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'])); return undefined; }
+    if (!pjAtivoIdMenu) { setPaginasVazias(new Set(['lugares', 'cidades', 'locais', 'npcs', 'criaturas', 'itens', 'magias', 'tecnicas', 'habilidades', 'memorias'])); return undefined; }
     let cancel = false;
     (async () => {
       const [{ data: pjs, error: e1 }, { data: hs, error: e2 }, { data: lore, error: e3 }, { data: disp, error: e4 }] = await Promise.all([
@@ -5394,6 +5411,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
         const tipos = [...(lore.entradas || []), ...(disp.lore || [])].map((e) => e && e.tipo);
         [['reino', 'lugares'], ['cidade', 'cidades'], ['local', 'locais'], ['npc', 'npcs']]
           .forEach(([tipo, secao]) => { if (!tipos.includes(tipo)) vazias.add(secao); });
+        // As memórias do personagem: o mesmo filtro do DiarioView (as escritas por ele).
+        const minhas = (disp.memorias || []).filter((m) => m && (m.autor_id == null || String(m.autor_id) === String(pjAtivoIdMenu)));
+        if (!minhas.length) vazias.add('memorias');
       }
       setPaginasVazias(vazias);
     })();
@@ -5430,6 +5450,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
       magias: ['Your character does not know any spell yet.', 'Seu personagem ainda não conhece nenhuma magia.'],
       tecnicas: ['Your character does not know any technique yet.', 'Seu personagem ainda não conhece nenhuma técnica.'],
       habilidades: ['Your character has no skills yet.', 'Seu personagem ainda não tem nenhuma habilidade.'],
+      memorias: ['Your character has not written any memory yet.', 'Seu personagem ainda não escreveu nenhuma memória.'],
     }[secao];
     return M ? M[en ? 0 : 1] : null;
   };
@@ -6144,11 +6165,12 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 const estagio = pjAtivo && typeof calcEstagio === 'function' ? calcEstagio(Number(pjAtivo.experiencia) || 0) : null;
                 const rotEstagio = estagio != null ? (lang === 'en' ? 'Stage ' : 'Estágio ') + estagio : null;
                 const comFoto = !!(pjAtivo && pjAtivo.foto_url);
+                /* SEM O MEDALHÃO NA FOTO (09/12/2026, usuário: "Remova o número do
+                   estágio da foto do personagem, e adicione o estágio na página
+                   'ficha'"): com foto, só a foto; o estágio está na base do
+                   retrato da Ficha. */
                 return (
                   <span className="mc-ident-retrato">
-                    {comFoto && estagio != null && (
-                      <span className="mc-ident-estagio" aria-label={rotEstagio}>{estagio}</span>
-                    )}
                     {comFoto
                       ? <span className="mc-ident-brasao" aria-hidden="true"><img src={pjAtivo.foto_url} alt="" /></span>
                       : estagio != null
@@ -6463,7 +6485,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 return Ctx ? <Ctx.Provider value={{ el: null, desligado: true, dentro: false }}>{lista}</Ctx.Provider> : lista;
               })()}
             </div>,
-            document.querySelector('#root .menestrel-ui') || document.body
+            (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
           )}
           {painelMenu && (
             <NavMenuPainel

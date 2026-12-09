@@ -310,14 +310,14 @@ describe('a magia: o passo da janela', () => {
 /* ── ABERTA PELO USAR DO CARTÃO (02/12/2026) ─────────────────────────────────
    Usuário: "Remova o botão 'Cancelar' e centralize o botão 'Evocar'"; "O texto
    'Escolha o alvo.' vira tooltip no botão". */
-describe('a magia aberta direto: só o Evocar, no meio', () => {
+describe('a magia aberta direto: só o Evocar, à direita (09/12/2026)', () => {
   const abrirDireto = (cb, id = 'cura') => render(
     <Atalhos lang="pt" habilidades={HABS} magias={MAGS} itens={ITENS} magiaPasso={passoFalso}
       semBotoes direto={{ tipo: 'magia', id }} onMagia={cb} onFecharDireto={() => {}} />);
-  it('sem Cancelar; o Evocar mora no centro do rodapé', () => {
+  it('sem Cancelar; o Evocar mora à direita do rodapé', () => {
     abrirDireto(vi.fn());
     expect(rodape('Cancelar')).toBeUndefined();
-    expect(rodape('Evocar').closest('.ms-footer-center')).toBeTruthy();
+    expect(rodape('Evocar').closest('.ms-footer-right')).toBeTruthy();
   });
   it('"Escolha o alvo." sai da janela e vira o balão do botão; sem alvo não evoca', () => {
     const cb = vi.fn();
@@ -350,7 +350,7 @@ describe('a magia aberta direto: só o Evocar, no meio', () => {
   });
 });
 
-describe('a habilidade aberta direto: só o verbo, no meio', () => {
+describe('a habilidade aberta direto: só o verbo, à direita (09/12/2026)', () => {
   const abrirDireto = (cb) => render(
     <Atalhos lang="pt" habilidades={HABS} magias={MAGS} itens={ITENS} magiaPasso={passoFalso}
       semBotoes direto={{ tipo: 'habilidade', id: HABS[0].key }} onHabilidade={cb} onFecharDireto={() => {}} />);
@@ -360,10 +360,24 @@ describe('a habilidade aberta direto: só o verbo, no meio', () => {
     expect(rodape('Cancelar')).toBeUndefined();
     expect(todos('.mn-janela-linha')).toHaveLength(0);
     expect(no('.mn-janela-falta')).toBeNull();
-    const verbo = no('.ms-footer-center .btn-primary');
+    const verbo = no('.ms-footer-right .btn-primary');
     expect(verbo.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(verbo);
     expect(cb).not.toHaveBeenCalled();
+  });
+  /* Usuário, 09/12/2026: 'O botão "Evoluir" fica à esquerda. O tooltip avisa
+     quantos pontos gasta.' */
+  it('o Evoluir fica à esquerda, curto; o custo vai no balão', () => {
+    const subir = { rotulo: 'Aprender · 12 h em Treinar · 2 pts', curto: 'Evoluir', desativado: false, dica: null };
+    const onSubir = vi.fn();
+    render(<Atalhos lang="pt" habilidades={[{ ...HABS[0], subir }]} semBotoes direto={{ tipo: 'habilidade', id: HABS[0].key }}
+      onHabilidade={() => {}} onFecharDireto={() => {}} onSubir={onSubir} />);
+    const evoluir = no('.ms-footer-left .btn-ghost');
+    expect(evoluir.textContent).toBe('Evoluir');
+    fireEvent.mouseEnter(evoluir);
+    expect(document.body.textContent).toMatch(/2 pts/);
+    fireEvent.click(evoluir);
+    expect(onSubir).toHaveBeenCalledWith('habilidade', HABS[0].key);
   });
 });
 

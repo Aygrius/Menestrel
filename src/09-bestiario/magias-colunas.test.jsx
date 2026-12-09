@@ -57,44 +57,24 @@ const montar = async () => {
   await vi.waitFor(() => expect(document.querySelector('.mn-tabela tbody tr')).toBeTruthy());
 };
 const cartao = (nome) => linhaEmQualquerGrupo(nome);
-const celula = (nome, col) => cartao(nome).querySelector('[data-col="' + col + '"]').textContent;
 const cabecalho = () => [...document.querySelectorAll('.mn-tabela thead th')].map((t) => t.textContent.trim());
 
-/* 05/12/2026 ("Troque pelo artifact."): as três colunas de 22/10 VOLTARAM à
-   lista — a tabela do Compêndio mostra Classe, Evocação, Alcance, Duração e o
-   custo de aprender. Antes (03/12) a linha era só a casinha do custo e o
-   nome, e os três valores ficavam na janela. */
+/* 09/12/2026 (padrão de janelas, usuário: "Listas → Só nome e grupo"): as
+   colunas de 22/10 e de 05/12 saíram da lista. Evocação, Alcance, Duração e o
+   custo de aprender moram na janela da magia. */
 describe('tabela de magias', () => {
-  it('uma tabela, com Evocação, Alcance e Duração nesta ordem', async () => {
+  it('uma tabela, só com o nome e o grupo', async () => {
     await montar();
     expect(document.querySelectorAll('table.mn-tabela')).toHaveLength(1);
-    const cab = cabecalho();
-    expect(cab.indexOf('Evocação')).toBeGreaterThan(0);
-    expect(cab.slice(cab.indexOf('Evocação'), cab.indexOf('Evocação') + 3)).toEqual(['Evocação', 'Alcance', 'Duração']);
+    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
+    expect(cartao('Bola de Fogo').querySelector('[data-col="evocacao"], [data-col="alcance"], [data-col="custo"]')).toBeNull();
   });
 
-  it('o alcance sai abreviado, como na janela', async () => {
-    await montar();
-    expect(celula('Bola de Fogo', 'evocacao')).toBe('10 rodadas');
-    expect(celula('Bola de Fogo', 'alcance')).toBe('20 m');
-    expect(celula('Bola de Fogo', 'duracao')).toBe('Instantânea');
-  });
-
-  /* O custo da magia é o de APRENDER, não karma: a coluna diz "Aprender". */
-  it('o custo é a coluna Aprender; sem custo, travessão', async () => {
-    await montar();
-    expect(cabecalho()).toContain('Aprender');
-    expect(cabecalho()).not.toContain('Custo');
-    expect(celula('Bola de Fogo', 'custo')).toBe('2');
-    expect(celula('Cura', 'custo')).toBe('—');
-  });
-
-  /* 06/12/2026: o grupo vem da busca — "perdida" mostra só esse grupo. */
-  it('o que está vazio no grupo inteiro não vira coluna', async () => {
+  it('dentro de um grupo, só o nome', async () => {
     await montar();
     fireEvent.change(document.querySelector('.best-search input'), { target: { value: 'perdida' } });
     await vi.waitFor(() => expect(cartao('Bola de Fogo')).toBeFalsy());
-    expect(cartao('Vôo')).toBeTruthy();   // grupo Perdida: só a evocação tem dado
-    expect(cabecalho()).toEqual(['Nome', 'Evocação']);
+    expect(cartao('Vôo')).toBeTruthy();
+    expect(cabecalho()).toEqual(['Nome']);
   });
 });
