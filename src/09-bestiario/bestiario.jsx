@@ -521,7 +521,9 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
 
   const alvo = alvoPainel || ((typeof document !== 'undefined') && (document.getElementById('root') || document.body));
   if (!alvo) return null;
-  const conteudoMarcado = (filhos) => <PainelLivroCtx.Provider value={{ el: null, desligado: livro.desligado, dentro: true }}>{filhos}</PainelLivroCtx.Provider>;
+  // A janela não é coluna da página de colunas (09/12/2026): ver ColunaDaPagina (01-core/quadro-tabela).
+  const _SemCol = (typeof window !== 'undefined' && window.SemColunaDaPagina) || React.Fragment;
+  const conteudoMarcado = (filhos) => <PainelLivroCtx.Provider value={{ el: null, desligado: livro.desligado, dentro: true }}><_SemCol>{filhos}</_SemCol></PainelLivroCtx.Provider>;
   return ReactDOM.createPortal(
     /* stopPropagation: evento de React atravessa o portal pela árvore de
        componentes, e o clique aqui dentro chegaria ao onClick da linha que

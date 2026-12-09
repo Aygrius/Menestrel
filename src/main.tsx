@@ -86,6 +86,7 @@ import './09-bestiario/bestiario.jsx'
 import './09-bestiario/sugestoes-magias.jsx'
 import './09-bestiario/itens-campanha.jsx'
 import './10-shell/shell.jsx'
+import './10-shell/pagina-colunas.jsx'        // Ambientação e Compêndio numa página de colunas (09/12/2026); antes do shell
 import './10-shell/novo-padrao.jsx'          // "Nova ambientação"/"Novo compêndio": o pedido e o campo Tipo (02/12/2026)
 import './10-shell/ritual-de-sangue-modal.jsx'   // a janela do Mestre no Ritual de Sangue (07/11/2026)
 // A galeria das pinturas ("Imagens", menu do usuário) — usa o ModalShell do shell.

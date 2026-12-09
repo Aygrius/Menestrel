@@ -206,7 +206,45 @@ function useLinhasQueCabem(quadroRef, chave) {
   return atual || TABELA_SEM_MEDIDA;
 }
 
-function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
+/* A PÁGINA DE COLUNAS (09/12/2026, usuário: "Eu quero que as tabelas de
+   'Ambientação' e de 'Compêndio' sejam iguais as tabelas de 'Identificação,
+   Habilidades, Combate'"). A página monta as listas de sempre (com as janelas,
+   o editor e as permissões delas) fora da vista e dá a cada uma a SUA coluna
+   por este contexto: { alvo, busca }. Dentro dele a tabela não se desenha —
+   manda só os nomes, em ordem, para a coluna (QuadroDaColuna). As janelas
+   zeram o contexto (SemColunaDaPagina), para a tabela de dentro delas seguir
+   tabela. */
+// Criado no primeiro uso: na carga do módulo o React global pode ainda não existir (testes).
+let _colunaDaPagina = null;
+function ctxColunaDaPagina() {
+  if (!_colunaDaPagina && typeof React !== 'undefined' && React.createContext) _colunaDaPagina = React.createContext(null);
+  return _colunaDaPagina;
+}
+function SemColunaDaPagina({ children }) {
+  const C = ctxColunaDaPagina();
+  return C ? <C.Provider value={null}>{children}</C.Provider> : children;
+}
+function QuadroDaColuna({ col, linhas = [], chaveDe, nomeDe, onAbrir, sel = null, apagadaDe = null, lang = 'pt' }) {
+  const Quadro = (typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : (typeof window !== 'undefined' && window.QuadroDeLinhas)) || null;
+  if (!col.alvo || !Quadro || typeof ReactDOM === 'undefined') return null;
+  const termo = _normal(col.busca);
+  const visiveis = (linhas || [])
+    .map((l) => ({ l, chave: chaveDe(l), nome: String(nomeDe(l) == null ? '' : nomeDe(l)) }))
+    .filter((x) => !termo || _normal(x.nome).includes(termo))
+    .sort((a, b) => _compararTexto(a.nome, b.nome));
+  const corpo = visiveis.length
+    ? <Quadro className="is-coluna" rotuloLista={col.titulo} sel={sel}
+        linhas={visiveis.map((x) => ({ chave: x.chave, nome: x.nome, apagada: !!(apagadaDe && apagadaDe(x.l)) }))}
+        onAbrir={(chave) => { if (onAbrir) onAbrir(chave); }} />
+    : <p className="pc-lista-vazia">—</p>;
+  return ReactDOM.createPortal(corpo, col.alvo);
+}
+function QuadroTabela(props) {
+  const C = ctxColunaDaPagina();
+  const col = C ? React.useContext(C) : null;
+  return col ? <QuadroDaColuna col={col} {...props} /> : <QuadroTabelaInteira {...props} />;
+}
+function QuadroTabelaInteira({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
   onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null, semFolhas = false,
   antesDe = null, classeDe = null, ordemDada = false }) {
   const en = lang === 'en';
@@ -320,4 +358,4 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
   );
 }
 
-if (typeof window !== 'undefined') Object.assign(window, { QuadroTabela, grupoNaBusca, linhaNoGrupo, gruposDaTabela, colunasVisiveis, ordenarLinhas });
+if (typeof window !== 'undefined') Object.assign(window, { QuadroTabela, ctxColunaDaPagina, SemColunaDaPagina, grupoNaBusca, linhaNoGrupo, gruposDaTabela, colunasVisiveis, ordenarLinhas });

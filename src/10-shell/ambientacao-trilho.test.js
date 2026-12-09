@@ -42,7 +42,8 @@ describe('a Ambientação do Mestre', () => {
      seletor de mesa'): o clique abre a lista das folhas, não navega. */
   it('no menu é um item só, que abre a lista das folhas', () => {
     expect(shell).toContain('setGrupoMenu((g) => (g && g.id === no.id ? null : { id: no.id, rect }));');
-    expect(shell).toContain('{grupo.filhos.filter(podeMostrarFilho).map((f) => {');
+    // As folhas que viraram colunas (09/12/2026) saem da lista: emColunaNoGrupo.
+    expect(shell).toContain('{grupo.filhos.filter(podeMostrarFilho).filter((f) => !emColunaNoGrupo(grupo, f)).map((f) => {');
     expect(shell).toContain('mc-ident-menu mc-ident-menu--solto mc-grupo-menu');
   });
 

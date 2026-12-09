@@ -629,6 +629,11 @@ function AdminEmpty({ ac, sectionLabel }) {
 // do que se quer.
 const MODAIS_ABERTOS = [];
 
+/* As folhas da Ambientação e do Compêndio que são COLUNAS da página de colunas
+ (09/12/2026, 10-shell/pagina-colunas.jsx). */
+const COLUNAS_DA_AMBIENTACAO = ['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos'];
+const COLUNAS_DO_COMPENDIO = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];
+
 function ModalShell({
   title,
   onClose = null,
@@ -713,7 +718,10 @@ function ModalShell({
      põe a janela na pilha: o hook pergunta quem é a da frente. */
   (typeof useFocoDaJanela === 'function' ? useFocoDaJanela : window.useFocoDaJanela)(backdropRef);
 
+  // A janela não é coluna da página de colunas (09/12/2026): ver ColunaDaPagina (01-core/quadro-tabela).
+  const _SemCol = (typeof window !== 'undefined' && window.SemColunaDaPagina) || React.Fragment;
   return (
+    <_SemCol>
     <div className="menestrel-ui ms-backdrop" ref={backdropRef}>
       {/* Sem onClick aqui de propósito: clique fora NÃO fecha o modal
           (decisão de produto — ver cabeçalho do componente). Fechar só
@@ -783,6 +791,7 @@ function ModalShell({
         )}
       </div>
     </div>
+    </_SemCol>
   );
 }
 
@@ -5784,6 +5793,15 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
 
   /* Ir para um nó. Folha de personagem (Personagens › Eco › Ficha) pede a
      ficha daquele PJ naquela aba; o resto navega como sempre. */
+  /* As folhas que viraram COLUNA (09/12/2026) saem da lista do botão do topo;
+     a lista só abre se sobrar alguma folha ou o "Novo". */
+  const emColunaNoGrupo = (grupo, f) => (grupo.id === 'diario' && COLUNAS_DA_AMBIENTACAO.includes(f.secao))
+    || (grupo.id === 'compendio' && COLUNAS_DO_COMPENDIO.includes(f.secao));
+  const temListaDoGrupo = (grupo) => {
+    if ((grupo.filhos || []).some((f) => podeMostrarFilho(f) && !emColunaNoGrupo(grupo, f))) return true;
+    const g = grupo.id === 'compendio' ? 'compendio' : 'ambientacao';
+    return !!(window.tiposDeNovo && window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell }).length);
+  };
   const irPara = (no) => {
     const d = destinoDe(no);
     /* FOLHA DE AÇÃO POR EVENTO (27/10/2026): o item não é página nenhuma —
@@ -5962,6 +5980,15 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           onClick={(e) => {
             if (bloqueio) return;
             const rect = e.currentTarget.getBoundingClientRect();
+            /* A PÁGINA DE COLUNAS (09/12/2026): Ambientação e Compêndio levam à
+               página das colunas; a lista abaixo do botão fica só com o "Nova
+               ambientação"/"Novo compêndio" (e as Memórias do Jogador). */
+            if (no.id === 'diario' || no.id === 'compendio') {
+              const emColuna = no.id === 'compendio' ? COLUNAS_DO_COMPENDIO : COLUNAS_DA_AMBIENTACAO;
+              const primeira = no.filhos.find((f) => emColuna.includes(f.secao) && podeMostrarFilho(f));
+              if (primeira && !emColuna.includes(currentId)) irPara(primeira);
+              if (!temListaDoGrupo(no)) { setGrupoMenu(null); return; }
+            }
             setGrupoMenu((g) => (g && g.id === no.id ? null : { id: no.id, rect }));
           }}>
           <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
@@ -6389,7 +6416,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
                 aria-label={rotuloDe(grupo)}
                 style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width) }}>
-                {grupo.filhos.filter(podeMostrarFilho).map((f) => {
+                {grupo.filhos.filter(podeMostrarFilho).filter((f) => !emColunaNoGrupo(grupo, f)).map((f) => {
                   const atual = f.secao === secaoMarcada;
                   /* O BLOQUEIO DO JOGADOR NA LISTA (06/12/2026, usuário: "Quando
                      não houver capítulo escrito, o menu ficará desativado"): a
@@ -6610,7 +6637,32 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 entram aqui por portal; vazia, ela some (:empty). Eram botões
                 redondos flutuando nas bordas, por cima do título e da marca. */}
             {(fichaAtiva || current.id === 'personagens_m') && <div id="mc-acoes-ficha" className="mc-acoes-ficha" role="toolbar" aria-label={lang === 'en' ? 'Sheet actions' : 'Ações da ficha'} />}
-            {current.id === 'criaturas' ? (
+            {(COLUNAS_DA_AMBIENTACAO.includes(current.id) || COLUNAS_DO_COMPENDIO.includes(current.id)) && window.PaginaDeColunas ? (
+              /* AMBIENTAÇÃO E COMPÊNDIO EM COLUNAS (09/12/2026, usuário: "clicando em
+                 ambientação teremos as 6 colunas 'Reinos, Cidades, Locais, Pessoas,
+                 Entidades, Grupos'. E clicando em compêndio teremos 5 colunas
+                 'Criaturas, Itens, Magias, Técnicas, Habilidades'"). Qualquer folha
+                 do grupo abre a mesma página; cada coluna é a lista de antes, que
+                 segue abrindo a janela, editando e atendendo o "Novo"
+                 (10-shell/pagina-colunas.jsx). */
+              <window.PaginaDeColunas lang={lang} key={COLUNAS_DO_COMPENDIO.includes(current.id) ? 'compendio' : 'ambientacao'}
+                colunas={COLUNAS_DO_COMPENDIO.includes(current.id) ? [
+                  { chave: 'criaturas', titulo: lang === 'en' ? 'Creatures' : 'Criaturas', el: <CriaturasList ac={ac} lang={lang} modoJogador={profile === 'player'} historiaId={mesaAtivaId} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'criaturas' ? pedidoLivro : null} /> },
+                  { chave: 'itens', titulo: lang === 'en' ? 'Items' : 'Itens', el: <ItensList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'itens' ? pedidoLivro : null} /> },
+                  { chave: 'magias', titulo: lang === 'en' ? 'Spells' : 'Magias', el: <MagiasList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'magias' ? pedidoLivro : null} /> },
+                  { chave: 'tecnicas', titulo: lang === 'en' ? 'Techniques' : 'Técnicas', el: <TecnicasList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'tecnicas' ? pedidoLivro : null} /> },
+                  { chave: 'habilidades', titulo: lang === 'en' ? 'Skills' : 'Habilidades', el: <HabilidadesList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'habilidades' ? pedidoLivro : null} /> },
+                ] : [
+                  ...[['lugares', 'reino', 'Reinos', 'Kingdoms'], ['cidades', 'cidade', 'Cidades', 'Cities'], ['locais', 'local', 'Locais', 'Places'], ['npcs', 'npc', 'Pessoas', 'People']].map(([secao, tipo, pt, ing]) => ({
+                    chave: secao, titulo: lang === 'en' ? ing : pt,
+                    el: profile === 'master'
+                      ? <LoreDaMesa historiaId={mesaAtivaId} lang={lang} tipoFixo={tipo} />
+                      : (pjAtivo ? <DiarioView pj={pjAtivo} lang={lang} currentUserId={user.id} isMestre={false} tipoFixo={tipo} key={secao + ':' + pjAtivo.id} /> : null),
+                  })),
+                  { chave: 'entidades', titulo: lang === 'en' ? 'Entities' : 'Entidades', el: <EntidadesView lang={lang} conhece={conheceNoMundo('entidade')} /> },
+                  { chave: 'grupos', titulo: lang === 'en' ? 'Groups' : 'Grupos', el: <GruposView lang={lang} conhece={conheceNoMundo('grupo')} /> },
+                ]} />
+            ) : current.id === 'criaturas' ? (
               /* `historiaId` (17/09/2026): habilita o botão de OLHO na tabela
                  — quem pode ver cada criatura NA MESA ATIVA. Disponibilizar
                  criatura pra história era a aba "Criatura" do Lore, que só se

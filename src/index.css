@@ -24925,3 +24925,20 @@ html, body,
   #root .menestrel-ui .ms-pintura { width: 120px; height: 120px; }
   #root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
 }
+
+/* AMBIENTAÇÃO E COMPÊNDIO EM COLUNAS (09/12/2026, usuário: "Eu quero que as
+   tabelas de 'Ambientação' e de 'Compêndio' sejam iguais as tabelas de
+   'Identificação, Habilidades, Combate'"). Seis colunas (Reinos … Grupos) ou
+   cinco (Criaturas … Habilidades) lado a lado no computador; menos colunas na
+   tela média; uma no celular (a regra da .pc-tabela até 768px).
+   A fonte é a lista de antes, montada fora da vista: altura zero e o que
+   transborda cortado. As janelas dela são fixas na tela, então aparecem. */
+#root .menestrel-ui .pg-colunas-fonte { height: 0; overflow: hidden; }
+#root .menestrel-ui .pg-colunas-pagina > .pc-tabela { margin-top: 8px; }
+@media (min-width: 1101px) {
+  #root .menestrel-ui .pc-tabela.pg-colunas--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; }
+  #root .menestrel-ui .pc-tabela.pg-colunas--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 24px; }
+}
+#root .menestrel-ui .pg-colunas .mn-linha-nome { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
+/* Coluna sem lista (a de origem mostra o aviso dela, fora da vista): o travessão. */
+#root .menestrel-ui .pg-coluna-alvo:empty::after { content: '—'; display: block; text-align: center; color: var(--tinta-3); }
