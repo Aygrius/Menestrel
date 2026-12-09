@@ -5884,6 +5884,10 @@ function DetalhesItemModal({
            ampliada, e quem abre um item aqui quer as AÇÕES, não o retrato —
            o ícone no título já diz o que é. No Livro de Regras, onde a
            janela é leitura e não manuseio, ela continua. */
+        /* A IMAGEM VOLTA (09/12/2026, usuário: "Ao abrir o modal do item, mostrar a
+           imagem dele"): desfaz o 26/10, no formato do Compêndio — a pintura no
+           alto do corpo, acima do texto (BestDetalheModal `pintura`). */
+        pintura={typeof window !== 'undefined' && window.arteDoItem && (catDoFilho || cat) ? window.arteDoItem(catDoFilho || cat) : null}
         topo={passe.topo} semAbas
         /* NO PAINEL, SEM A FILEIRA DE AÇÕES (30/10/2026, usuário: "Sim" a
            tirá-la, porque repetia o leque que abre ao clicar no item). Fica

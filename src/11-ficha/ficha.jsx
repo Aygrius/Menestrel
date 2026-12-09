@@ -3580,9 +3580,13 @@ function FichaInfoView({
   const _gaByS = (typeof GRUPOS_ARMAS_BY_SIGLA !== 'undefined' ? GRUPOS_ARMAS_BY_SIGLA : null)
     || window.GRUPOS_ARMAS_BY_SIGLA || {};
   const gruposArmas = pj.grupos_armas || {};
-  const gaEntries = Object.entries(gruposArmas)
-    .filter(([, v]) => Number(v) > 0)
-    .sort((a, b) => Number(b[1]) - Number(a[1]));
+  /* TODOS OS GRUPOS (09/12/2026, usuário: "Mostre todos os grupos de armas, com
+     o 0 onde o personagem ainda não tiver pontos"): o catálogo inteiro, os
+     treinados primeiro; o resto na ordem do catálogo, com 0. */
+  const _gaTodos = (typeof GRUPOS_ARMAS !== 'undefined' ? GRUPOS_ARMAS : window.GRUPOS_ARMAS) || [];
+  const _gaSiglas = [..._gaTodos.map((g) => g.sigla), ...Object.keys(gruposArmas).filter((k) => !_gaTodos.some((g) => g.sigla === k))];
+  const gaEntries = _gaSiglas.map((k) => [k, Number(gruposArmas[k]) > 0 ? Number(gruposArmas[k]) : 0])
+    .sort((a, b) => b[1] - a[1]);
 
   /* As HABILIDADES APERFEIÇOADAS saíram daqui (03/12/2026, usuário:
      '"habilidades aperfeiçoadas" fica no card ao clicar na habilidade'): moram
@@ -3607,10 +3611,7 @@ function FichaInfoView({
           explica: { frases: [en ? 'Physical resistance: stage + Body, never below 0.' : 'Resistência física: estágio + Físico, nunca abaixo de 0.'] } },
         { chave: 'rm', rotulo: en ? 'Magic Res.' : 'Resist. Mágica', valor: _d.rm ?? _d.resistenciaMagica ?? '—',
           explica: { frases: [en ? 'Magic resistance: stage + Aura, never below 0. It also sets the karma: (MR + 1) × (Aura + 1).' : 'Resistência mágica: estágio + Aura, nunca abaixo de 0. Ela também dá o karma: (RM + 1) × (Aura + 1).'] } },
-        { chave: 'estagio', rotulo: en ? 'Stage' : 'Estágio', valor: estagioNum,
-          explica: { frases: [en ? 'The stage comes from the accumulated experience. Each new stage brings points to distribute.' : 'O estágio sai da experiência acumulada. Cada estágio novo traz pontos para distribuir.'] } },
-        { chave: 'xp', rotulo: en ? 'Experience' : 'Experiência', valor: xpTotal,
-          explica: { frases: [en ? 'The accumulated experience. It sets the stage.' : 'A experiência acumulada. É ela que define o estágio.'] } },
+        /* Estágio e Experiência saíram daqui (09/12/2026, a pedido do usuário). */
       ]} onAbrir={abrirCelula} />
     </SecaoInfo>
   );
