@@ -1182,7 +1182,7 @@ function criarMotorMapa(raiz, cfg) {
       id = fixo(tr('Você está em', 'You are in'));
       const reino = reinoDe(EU), cid = cidadeMaisProxima(EU);
       nums = cel(tr('Reino', 'Kingdom'), reino ? esc(reino) : '—')
-        + cel(tr('Cidade', 'City'), cid ? `${esc(cid.nome)} <small>${fmtKm(km(dist(cid, EU)))} km</small>` : `— <small>${tr('nenhuma à vista', 'none in sight')}</small>`);
+        + cel(tr('Cidade', 'City'), cid ? `${esc(cid.nome)} <small>${fmtKm(km(dist(cid, EU)))} km</small>` : '—');   // sem o 'nenhuma à vista' (09/12/2026)
       nota = com.length ? tr(`Com você: ${esc(com.join(', '))}.`, `With you: ${esc(com.join(', '))}.`) : '';   // sem o 'Você está sozinho aqui.' (17/11/2026)
     } else if (f.tipo === 'gente') {
       id = fixo(tr('Personagem', 'Character'));
@@ -1339,11 +1339,11 @@ function criarMotorMapa(raiz, cfg) {
       const ja = rotaAtual && rotaAtual.destino;
       const todos = lugaresDaRota().filter((l) => !ja || l.x !== ja.x || l.y !== ja.y).sort((x, y) => semAcento(x.nome).localeCompare(semAcento(y.nome)));
       const mostra = q ? [...todos.filter((l) => semAcento(l.nome).startsWith(q)), ...todos.filter((l) => !semAcento(l.nome).startsWith(q) && semAcento(l.nome).includes(q))] : todos;
-      el.innerHTML = `<li class="mp-quadro-cab"><span class="mp-rotulo">${rotaAtual && rotaAtual.adicionando ? tr('Passar por onde?', 'Pass through where?') : ja ? tr('De onde?', 'From where?') : tr('Para onde?', 'Where to?')}</span><span class="mp-conta">${mostra.length}</span></li>` +
+      el.innerHTML = `<li class="mp-quadro-cab"><span class="mp-rotulo">${rotaAtual && rotaAtual.adicionando ? tr('Passar por onde?', 'Pass through where?') : ja ? tr('De onde?', 'From where?') : tr('Para onde?', 'Where to?')}</span></li>`   /* sem a contagem ao lado (09/12/2026, usuário: "'Para onde? 0' está confuso") */ +
         (mostra.map((l) => `<li><button type="button" class="mp-linha" data-acao="rota-lugar" data-id="${esc(l.id)}">
           <span class="mp-ln-ico"><i class="ti ${iconeLugar(l)}" aria-hidden="true"></i></span>
           <span class="mp-ln-txt"><span class="mp-ln-nome">${esc(l.nome)}</span></span></button></li>`).join('')
-          || `<li><p class="mp-vazio">${tr('Nenhum lugar com esse nome no mapa.', 'No place with that name on the map.')}</p></li>`);
+          || '');   // sem o 'Nenhum lugar com esse nome no mapa.' (09/12/2026)
       return;
     }
     if (!q) { el.innerHTML = ''; return; }
@@ -1351,7 +1351,7 @@ function criarMotorMapa(raiz, cfg) {
     const achou = [...nomes.filter((n) => n[0].startsWith(q)), ...nomes.filter((n) => !n[0].startsWith(q) && n[0].includes(q))].slice(0, 6).map((n) => n[1]);
     el.innerHTML = achou.map((l) => `<li><button type="button" class="mp-linha" data-alvo="lugar" data-id="${esc(l.id)}">
       <span class="mp-ln-txt"><span class="mp-ln-nome">${esc(l.nome)}</span></span><span class="mp-ln-num">${EU ? fmtKm(km(dist(EU, l))) + ' km' : ''}</span></button></li>`).join('')
-      || `<li><p class="mp-vazio">${tr('Nenhum lugar com esse nome neste mapa.', 'No place with that name on this map.')}</p></li>`;
+      || '';
   }
 
   const FERR = {
@@ -1450,7 +1450,7 @@ function criarMotorMapa(raiz, cfg) {
     else if (modo === 'rota') h = rotaAtual && rotaAtual.adicionando
       ? `<span>${tr('Por onde a rota deve passar? Escolha na lista ou busque pelo nome.', 'Where should the route pass? Pick from the list or search by name.')}</span>` + botoes(['sair-rota', tr('Cancelar', 'Cancel')])
       : !rotaAtual
-      ? tr('Para onde? Escolha o destino na lista ou busque pelo nome.', 'Where to? Pick the destination from the list or search by name.')
+      ? tr('Para onde? Escolha o destino na lista.', 'Where to? Pick the destination from the list.')
       : `<span>${tr(`Até ${esc(rotaAtual.destino.nome)}. Agora escolha a origem.`, `To ${esc(rotaAtual.destino.nome)}. Now pick the origin.`)}</span>` + botoes(['sair-rota', tr('Cancelar', 'Cancel')]);
     else if (modo === 'medir') {
       const k = km(caminho(medida));
