@@ -294,7 +294,10 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
                   const noCelular = c.noCelular != null ? c.noCelular : (c.tipo === 'n' ? c.rotulo : '');
                   return (
                     <td key={c.chave} data-col={c.chave} data-rotulo={noCelular || undefined}
-                      className={(c.tipo === 'lider' ? 'is-lider' : c.tipo === 'n' ? 'is-n' : 'is-texto') + (semDado ? ' is-vazia' : '')}>
+                      /* is-grupo (09/12/2026): a coluna que diz o grupo — a nossa (_grupo) ou a
+                         da lista (ehGrupo, o Tipo da criatura) —, que no celular fica na linha do nome. */
+                      className={(c.tipo === 'lider' ? 'is-lider' : c.tipo === 'n' ? 'is-n' : 'is-texto') + (semDado ? ' is-vazia' : '')
+                        + ((c.ehGrupo || c.chave === '_grupo') ? ' is-grupo' : '')}>
                       {semDado ? '—' : (c.mostra ? c.mostra(l, v) : v)}
                     </td>
                   );
