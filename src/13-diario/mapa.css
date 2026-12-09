@@ -84,7 +84,9 @@
 #root .menestrel-ui .mp-celula { padding: 12px 14px; min-width: 0; }
 #root .menestrel-ui .mp-celula .mp-rotulo { display: block; margin-bottom: 6px; }
 #root .menestrel-ui .mp-valor { font: 700 var(--fs-lg)/1.15 var(--font-body); color: var(--tinta); display: block; overflow-wrap: anywhere; }
-#root .menestrel-ui .mp-valor.nome { font-size: var(--fs-xl); }
+/* O nome do mesmo tamanho dos outros valores do passe (09/12/2026, usuário:
+   "onde está escrito o nome do personagem está com um tamanho de fonte maior,
+   de onde está escrito 'na estrada'"). Era --fs-xl. */
 #root .menestrel-ui .mp-valor small { font: 500 var(--fs-sm)/1 var(--font-body); color: var(--tinta-2); }
 #root .menestrel-ui .mp-valor.vivo { color: var(--vivo); }
 #root .menestrel-ui .mp-valor.assenta { animation: mp-assenta 220ms var(--mp-assenta); }
@@ -544,3 +546,27 @@
 /* O seletor de plano: ícone e nome, no trilho da barra do mapa. */
 #root .menestrel-ui .mp-planos .mc-acao { gap: 6px; padding: 0 14px 0 12px; }
 #root .menestrel-ui .mp-planos .mc-acao span { font: 700 15px var(--font-body); }
+
+/* O lugar e o reino lado a lado no topo do passe (09/12/2026). */
+#root .menestrel-ui .mp-passe-nums.mp-passe-topo { border-top: 0; }
+
+/* TELA CHEIA NO CELULAR: A ESCALA NÃO PISA NO ZOOM (09/12/2026, usuário: "Quando
+   eu clico para 'full-screen' o botão com a escala fica por cima do botão de +
+   e -"). O recuo de 268px é do computador, onde o painel fica à esquerda; no
+   celular o painel desce para baixo do mapa e a escala volta para a margem. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-escala { left: 8px; }
+}
+
+/* A CÉLULA SOZINHA OCUPA A FAIXA (09/12/2026, usuário: "Na linha 'Onde está' o
+   nome está quebrando antes de ocupar o espaço todo"). A faixa tem duas
+   colunas; com uma célula só, ela ficava na metade e quebrava o nome cedo. */
+#root .menestrel-ui .mp-passe-nums > .mp-celula:only-child { grid-column: 1 / -1; }
+
+/* O PERSONAGEM E ONDE ESTÁ LADO A LADO NO CELULAR (09/12/2026, usuário: "Na
+   página 'mapa', versão de celular 'Personagem' e 'Onde está' podem ficar
+   inline"). No computador o painel tem 240px: os dois seguem um sobre o outro. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mp-passe-nums.mp-passe-topo--celular { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .mp-passe-topo--celular > .mp-celula + .mp-celula { border-left: 0; border-top: 1px solid var(--regua); }
+}

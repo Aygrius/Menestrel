@@ -1232,10 +1232,14 @@ function criarMotorMapa(raiz, cfg) {
        ficha inteira a um toque. */
     const lugarDaFicha = f.tipo === 'marca' ? (marcaSolta(a) ? null : lugarId(a.lugar)) : (f.tipo === 'lugar' || f.tipo === 'aqui') ? a : null;
     const ficha = fichaDe(lugarDaFicha);
-    let daFicha = '';
+    let daFicha = '', celReino = '';
+    const celOnde = f.tipo === 'gente' ? nums : '';
+    if (celOnde) nums = '';
     if (ficha) {
       const at = ficha.atributos || {}, reino = at.reino ? (nomesLore[at.reino] || at.reino) : '', pop = Number(at.populacao) || 0;
-      if (reino && f.tipo !== 'aqui') daFicha += cel(tr('Reino', 'Kingdom'), esc(reino));
+      /* O REINO AO LADO DO NOME (09/12/2026, usuário: "Ainda no mapa, 'local' e
+         'reino' podem ficar inline"): o lugar e o reino dele numa faixa só. */
+      if (reino && f.tipo !== 'aqui') celReino = cel(tr('Reino', 'Kingdom'), esc(reino));
       if (pop) daFicha += cel(tr('População', 'Population'), fmtKm(pop));
       acoes = bt('ficha', 'ti-building', tr('Abrir a ficha', 'Open the entry')) + acoes;
     }
@@ -1244,7 +1248,8 @@ function criarMotorMapa(raiz, cfg) {
        dentro de uma mesa: leva ao Estoque já na loja desta cidade. */
     if (cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') acoes += bt('loja', 'ti-building-store', tr('Loja', 'Shop'));
     const editando = document.activeElement && document.activeElement.id === 'mp-nome-foco';
-    if (!editando) el.innerHTML = `<div class="mp-passe-id">${id}</div>` + (modos ? `<div class="mp-modos">${modos}</div>` : '') + (nums ? `<div class="mp-passe-nums">${nums}</div>` : '') + (nums2 ? `<div class="mp-passe-nums">${nums2}</div>` : '') + (daFicha ? `<div class="mp-passe-nums">${daFicha}</div>` : '');   // não rouba o cursor de quem digita
+    if (!editando) el.innerHTML = (celOnde ? `<div class="mp-passe-nums mp-passe-topo mp-passe-topo--celular"><div class="mp-celula">${id}</div>${celOnde}</div>`
+      : celReino ? `<div class="mp-passe-nums mp-passe-topo"><div class="mp-celula">${id}</div>${celReino}</div>` : `<div class="mp-passe-id">${id}</div>`) + (modos ? `<div class="mp-modos">${modos}</div>` : '') + (nums ? `<div class="mp-passe-nums">${nums}</div>` : '') + (nums2 ? `<div class="mp-passe-nums">${nums2}</div>` : '') + (daFicha ? `<div class="mp-passe-nums">${daFicha}</div>` : '');   // não rouba o cursor de quem digita
     pe.innerHTML = (acoes ? `<div class="mp-acoes">${acoes}</div>` : '') + (nota ? `<p class="mp-nota">${nota}</p>` : '');
   }
 
@@ -2164,11 +2169,19 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
       const folga = hBarra + PE;
       const topo = el.getBoundingClientRect().top + window.scrollY;
       el.style.setProperty('--mp-altura', Math.max(celular ? 320 : 460, window.innerHeight - topo - folga) + 'px'); };
+    /* A MEDIDA ACOMPANHA A PÁGINA (09/12/2026, usuário: "Cliquei no menu 'Mapa'
+       conectado como 'Aygrius de Aloe', mas o mapa não está aproveitando a tela
+       toda"). Medir só na abertura deixava a altura velha quando o que fica
+       acima do mapa (a ficha do personagem, os efeitos do tempo) chega depois
+       e muda de tamanho. Agora refaz a cada mudança de tamanho da página. */
     medir(); window.addEventListener('resize', medir);
-    return () => window.removeEventListener('resize', medir);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => medir()) : null;
+    const main = document.querySelector('.mc-main');
+    if (ro) { ro.observe(document.body); if (main) ro.observe(main); }
+    const quadro = requestAnimationFrame(medir);
+    return () => { window.removeEventListener('resize', medir); if (ro) ro.disconnect(); cancelAnimationFrame(quadro); };
   }, [semMesa]);
 
-  const Busca = (typeof BestBuscaENovo !== 'undefined' && BestBuscaENovo) || window.BestBuscaENovo;
   const ac = (typeof ADMIN_COPY !== 'undefined' && (ADMIN_COPY[lang] || ADMIN_COPY.pt)) || {};
   const Ficha = (typeof DetalheEntradaModal !== 'undefined' && DetalheEntradaModal) || window.DetalheEntradaModal;
   const zoom = (qual, ico, rot) => (
@@ -2176,12 +2189,13 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
   );
   return (
     <div className={'pjs diario-pagina mp-pagina' + (cheia ? ' mp-cheia' : '')}>
-      <div className={'diario-pagina-barra cartoes-barra' + (trilhoPaginas ? ' livro-trilho trilho-unido' : '')}>
-        {Busca && (
-          <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={setQuery}
-            podeCriar={false} antes={trilhoPaginas} />
-        )}
-      </div>
+      {/* SEM O BUSCAR (09/12/2026, usuário: "No mapa, removam o botão de buscar").
+          A barra fica só com o trilho das páginas, quando houver. */}
+      {trilhoPaginas && (
+        <div className="diario-pagina-barra cartoes-barra livro-trilho trilho-unido">
+          <div className="best-header-acoes">{trilhoPaginas}</div>
+        </div>
+      )}
       {(
         <div className="mp-tela" ref={raiz}>
           <aside className="mp-painel mn-rolagem" aria-label={en ? 'Map panel' : 'Painel do mapa'}>
