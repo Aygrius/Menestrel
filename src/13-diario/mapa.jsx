@@ -2151,12 +2151,17 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
          'Mapa' do modo celular, o mapa tá ficando escondido pelo menu
          inferior"). A folga de 48px é do computador; no celular a barra de
          navegação do app (.mc-barra-inferior, fixa, ~64px + a área segura)
-         cobria o pé do mapa. Desconta a altura dela, medida, e 12px de ar. E o
+         cobria o pé do mapa. Desconta a altura dela, medida. E o
          piso de 560px saiu do celular: numa tela baixa ele empurrava o mapa
          para baixo da barra de novo. */
       const barra = celular ? document.querySelector('.mc-barra-inferior') : null;
       const hBarra = barra && getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
-      const folga = hBarra ? hBarra + 12 : 48;
+      /* O MESMO ESPAÇO NO PÉ NOS DOIS MODOS (09/12/2026, usuário: "No modo
+         computador, o espaçamento inferior está maior, no modo celular o
+         espaçamento está menor"): 24px abaixo do mapa — até a borda da janela
+         no computador, até a barra de baixo no celular. */
+      const PE = 24;
+      const folga = hBarra + PE;
       const topo = el.getBoundingClientRect().top + window.scrollY;
       el.style.setProperty('--mp-altura', Math.max(celular ? 320 : 460, window.innerHeight - topo - folga) + 'px'); };
     medir(); window.addEventListener('resize', medir);
