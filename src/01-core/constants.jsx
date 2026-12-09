@@ -182,6 +182,8 @@ const ADMIN_COPY = {
     equipVazio: 'Nada equipado.',
     equipJaEquipada: 'Esta arma já está equipada.',
     equipSlotOcupado: 'Já há uma peça nesse lugar.',
+    equipSemRecipiente: 'Escolha antes um recipiente que o aceite.',
+    equipSolto: 'Fora de recipiente.',
     equipSemSlot: 'Este item não tem onde ser equipado.',
     // Ataque × Equipamento (25/09/2026)
     campoArmasAtaque: 'Arma',
@@ -383,6 +385,8 @@ const ADMIN_COPY = {
     equipVazio: 'Nothing equipped.',
     equipJaEquipada: 'This weapon is already equipped.',
     equipSlotOcupado: 'There is already a piece in that spot.',
+    equipSemRecipiente: 'Choose a container that takes it first.',
+    equipSolto: 'Not in a container.',
     equipSemSlot: 'This item has nowhere to be equipped.',
     campoArmasAtaque: 'Weapon',
     equipNaoEArma: 'Only weapons go in Weapon.',

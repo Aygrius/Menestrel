@@ -41,7 +41,7 @@
 
    `catalogo` são os itens de Armas e Armaduras, com as colunas que a conta
    usa; `porSlug` é o mesmo catálogo indexado. */
-const EQUIP_MOTIVO = { ja_equipada: 'equipJaEquipada', slot_ocupado: 'equipSlotOcupado', sem_slot: 'equipSemSlot', nao_e_arma: 'equipNaoEArma', nao_e_armadura: 'equipNaoEArmadura' };
+const EQUIP_MOTIVO = { ja_equipada: 'equipJaEquipada', slot_ocupado: 'equipSlotOcupado', sem_slot: 'equipSemSlot', nao_e_arma: 'equipNaoEArma', nao_e_armadura: 'equipNaoEArmadura', sem_recipiente: 'equipSemRecipiente' };
 
 /* `parte` (25/09/2026): o mesmo jsonb aparece em DOIS campos — 'ataque' (as
    armas) e 'itens' (peças vestidas e mochila). Cada um mostra só a sua parte,
@@ -57,7 +57,23 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
   const daParte = parte === 'ataque' ? partes.ataque
     : parte === 'armadura' ? partes.vestido
     : parte === 'itens' ? partes.mochila : lista;
-  const visiveis = lista.map((e, i) => ({ e, i })).filter(({ e }) => daParte.includes(e));
+  const visiveis0 = lista.map((e, i) => ({ e, i })).filter(({ e }) => daParte.includes(e));
+  /* OS PERTENCES EM RECIPIENTES (09/12/2026): cada recipiente abre a sua
+     linha e o que está dentro dele vem logo depois; no fim, o que fica solto
+     — as partes do corpo e, em dado antigo, o que ainda não foi guardado
+     (marcado). Ver guardarPertence em criatura-formulas.jsx. */
+  const visiveis = parte !== 'itens' ? visiveis0 : (() => {
+    const recipientes = visiveis0.filter(({ e }) => e.recipiente);
+    const ids = new Set(recipientes.map(({ e }) => e.recipiente));
+    const out = [];
+    recipientes.forEach((r) => {
+      out.push({ ...r, papel: 'recipiente' });
+      visiveis0.filter(({ e }) => e.dentro === r.e.recipiente).forEach((c) => out.push({ ...c, papel: 'dentro' }));
+    });
+    visiveis0.filter(({ e }) => !e.recipiente && !(e.dentro && ids.has(e.dentro)))
+      .forEach((c) => out.push({ ...c, papel: F.ehParteDoCorpo(c.e.slug) ? 'parte' : 'solto' }));
+    return out;
+  })();
   const termo = listaChave(busca);
   const doCampo = parte === 'ataque' ? (catalogo || []).filter((it) => it.grupo === 'Armas')
     : parte === 'armadura' ? (catalogo || []).filter((it) => F.ehPecaDeVestir(it))
@@ -72,10 +88,12 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
     const r = F.slotParaPeca(it, lista, porSlug, parte);
     if (!r.slot) return;
     onChange(r.slot === F.SLOT_KIT ? F.vestirKit(lista, it, porSlug)
+      : parte === 'itens' ? F.guardarPertence(lista, it, porSlug)
       : r.slot === F.SLOT_MOCHILA ? F.guardarNaMochila(lista, it.slug, 1) : [...lista, { slug: it.slug, slot: r.slot }]);
     setBusca('');
   };
-  const tirar = (idx) => onChange(lista.filter((_, i) => i !== idx));
+  // Tirar um recipiente leva junto o que está dentro dele (09/12/2026).
+  const tirar = (idx) => onChange(parte === 'itens' ? F.tirarPertence(lista, idx) : lista.filter((_, i) => i !== idx));
   // Quantidade da mochila: menos 1 até 1 (abaixo disso é o X), mais 1 sem teto.
   const mudarQtd = (idx, delta) => onChange(lista.map((e, i) => (i === idx
     ? { ...e, qtd: Math.max(1, (Number(e.qtd) || 1) + delta) } : e)));
@@ -91,16 +109,19 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
           busca na próxima casa livre. Só a mochila conta quantidade; arma e
           peça vestida mostram o 1 travado, para a grade ficar igual. */}
       <div className="cat-itens-grade">
-        {visiveis.map(({ e, i }) => {
+        {visiveis.map(({ e, i, papel }) => {
           const cat = porSlug && porSlug[e.slug];
           const nome = cat ? cat.nome : e.slug;
-          const naMochila = e.slot === F.SLOT_MOCHILA;
+          // O recipiente é um só por entrada: a quantidade dele fica travada em 1.
+          const naMochila = e.slot === F.SLOT_MOCHILA && papel !== 'recipiente';
           const qtd = Number(e.qtd) || 1;
           return (
             <React.Fragment key={e.slug + ':' + e.slot + ':' + i}>
-              <span className={'catalogo-lista-chip cat-itens-nome' + (naMochila ? ' catalogo-lista-chip--mochila' : '')}
+              <span className={'catalogo-lista-chip cat-itens-nome' + (naMochila ? ' catalogo-lista-chip--mochila' : '')
+                  + (papel ? ' cat-itens-nome--' + papel : '')}
                 data-slot={e.slot} data-slug={e.slug}>
                 <span className="catalogo-lista-chip-nome">{nome}</span>
+                {papel === 'solto' && <span className="sr-only">{t.equipSolto}</span>}
                 <button type="button" className="catalogo-lista-chip-x"
                   aria-label={`${t.equipRemover} ${nome}`} onClick={() => tirar(i)}>
                   <i className="ti ti-x" aria-hidden="true" />
@@ -906,6 +927,14 @@ function linhaParaForm(linha, descritor) {
   if (descritor && descritor.campos.some((c) => c.tipo === 'equipamento')) {
     out.equipamento = Array.isArray(out.equipamento) ? out.equipamento : [];
   }
+  /* SEM ",00" (09/12/2026, usuário: "No modal de criaturas, não adicione ',00'
+     na altura"): a coluna numérica chega do banco como "2.00"; o campo mostra
+     o número como ele é — 2, 0.8, 1.75. */
+  (descritor ? descritor.campos : []).forEach((c) => {
+    if (c.tipo === 'numero' && out[c.col] != null && out[c.col] !== '' && Number.isFinite(Number(out[c.col]))) {
+      out[c.col] = String(Number(out[c.col]));
+    }
+  });
   return out;
 }
 
@@ -975,7 +1004,8 @@ async function sincronizarAnimalDaCriatura(criatura) {
 /* As colunas que a conta do equipamento lê (criatura-formulas.jsx) e a busca
    mostra. `itens` passa de 1000 linhas: fetchTabelaPaginada. */
 // `conjunto` (08/11/2026): sem ele o kit de armadura não sabe quais peças tem.
-const COLUNAS_EQUIP = 'slug, nome, grupo, slot_equip, categoria_equip, dano, dano_l, dano_m, dano_p, ajuste_atributo, absorcao, defesa, tipo_armadura, maos_outras, conjunto';
+// armazena, tipo, tipo_item e ocupa (09/12/2026): os pertences entram em recipientes.
+const COLUNAS_EQUIP = 'slug, nome, grupo, slot_equip, categoria_equip, dano, dano_l, dano_m, dano_p, ajuste_atributo, absorcao, defesa, tipo_armadura, maos_outras, conjunto, armazena, tipo, tipo_item, ocupa';
 
 /* Campo específico de um grupo (itens: `grupos`, 26/09/2026) só aparece
    quando o item é desse grupo — ou quando já tem valor gravado, para nada

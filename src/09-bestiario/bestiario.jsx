@@ -1371,8 +1371,9 @@ function CriaturaCorpo({ row, lang, semDescricao = false }) {
   const en = lang === 'en';
   const fmtAltura = (v) => (v == null || v === ''
     ? '—'
-    // Metro com duas casas e vírgula decimal: 0,80 — a unidade do jogo.
-    : Number(v).toFixed(2).replace('.', ','));
+    /* Vírgula decimal, e sem ",00" no metro inteiro (09/12/2026, usuário:
+       "No modal de criaturas, não adicione ',00' na altura"): 2m, 0,80m. */
+    : (Number.isInteger(Number(v)) ? String(Number(v)) : Number(v).toFixed(2).replace('.', ',')));
   /* A unidade vai no valor desde 26/09/2026 ("4kg", "0,80m"), colada ao
      número. Peso sem casas fixas: 4kg, 0,5kg. */
   const fmtAlturaM = (v) => (v == null || v === '' ? '—' : fmtAltura(v) + 'm');

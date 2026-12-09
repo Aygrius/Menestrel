@@ -25,7 +25,15 @@ const PEITORAL = { slug: 'peitoral', nome: 'Peitoral', grupo: 'Armaduras', slot_
 const PEITORAL2 = { slug: 'peitoral2', nome: 'Peitoral Extra', grupo: 'Armaduras', slot_equip: 'peito', absorcao: 5, defesa: 2, tipo_armadura: 'M' };
 const CORDA = { slug: 'corda', nome: 'Corda', grupo: 'Itens' };
 const RACAO = { slug: 'racao', nome: 'Ração', grupo: 'Consumíveis' };
-const CAT = { espada: ESPADA, arco: ARCO, escudo: ESCUDO, peitoral: PEITORAL, peitoral2: PEITORAL2, corda: CORDA, racao: RACAO };
+const MOCHILA = { slug: 'mochila', nome: 'Mochila', grupo: 'Recipientes', tipo: 'S', armazena: 20 };
+const ODRE = { slug: 'odre', nome: 'Odre', grupo: 'Recipientes', tipo: 'L', armazena: 3, tipo_item: 'Consumíveis' };
+const ALGIBEIRA = { slug: 'algibeira', nome: 'Algibeira', grupo: 'Vestimentas', tipo: 'S', armazena: 2, tipo_item: 'Moedas, Minerais' };
+const AGUA = { slug: 'agua', nome: 'Água', grupo: 'Consumíveis', tipo: 'L', ocupa: 0.1 };
+const VINHO = { slug: 'vinho', nome: 'Vinho', grupo: 'Consumíveis', tipo: 'L', ocupa: 0.1 };
+const MOEDA = { slug: 'moeda_cobre', nome: 'Moeda de Cobre', grupo: 'Moedas', tipo: 'S', ocupa: 0.1 };
+const CARNE = { slug: 'carne_animal', nome: 'Carne', grupo: 'Consumíveis', tipo: 'S', ocupa: 1 };
+const CAT = { espada: ESPADA, arco: ARCO, escudo: ESCUDO, peitoral: PEITORAL, peitoral2: PEITORAL2, corda: CORDA, racao: RACAO,
+  mochila: MOCHILA, odre: ODRE, algibeira: ALGIBEIRA, agua: AGUA, vinho: VINHO, moeda_cobre: MOEDA, carne_animal: CARNE };
 
 describe('partesDoEquipamento', () => {
   it('separa ataque, vestido e mochila — inclusive arma antiga em mão', () => {
@@ -76,15 +84,57 @@ describe('slotParaPeca por parte', () => {
     expect(F.ehPecaDeVestir(ESCUDO)).toBe(true);
   });
 
-  it('Pertences: tudo vai para a mochila, até armadura e arma', () => {
-    expect(F.slotParaPeca(CORDA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
-    expect(F.slotParaPeca(ESPADA, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
-    expect(F.slotParaPeca(PEITORAL, [], CAT, 'itens')).toEqual({ slot: 'mochila' });
+  /* 09/12/2026: "Os itens das criaturas, em pertences, não devem ficar
+     soltos." Sem recipiente que aceite, o item é recusado; com ele, tudo
+     entra — até armadura e arma. */
+  it('Pertences: sem recipiente, recusa; com recipiente, tudo vai para a mochila', () => {
+    expect(F.slotParaPeca(CORDA, [], CAT, 'itens')).toEqual({ motivo: 'sem_recipiente' });
+    const comMochila = [{ slug: 'mochila', slot: 'mochila', qtd: 1, recipiente: 'r1' }];
+    expect(F.slotParaPeca(CORDA, comMochila, CAT, 'itens')).toEqual({ slot: 'mochila' });
+    expect(F.slotParaPeca(ESPADA, comMochila, CAT, 'itens')).toEqual({ slot: 'mochila' });
+    expect(F.slotParaPeca(PEITORAL, comMochila, CAT, 'itens')).toEqual({ slot: 'mochila' });
   });
 
   it('sem parte, a regra antiga segue igual', () => {
     expect(F.slotParaPeca(CORDA, [], CAT)).toEqual({ motivo: 'sem_slot' });
     expect(F.slotParaPeca(ESPADA, [], CAT)).toEqual({ slot: 'arma' });
+  });
+});
+
+describe('pertences em recipientes (09/12/2026)', () => {
+  it('o recipiente entra com identificador; o que vem depois entra nele', () => {
+    let eq = F.guardarPertence([], MOCHILA, CAT);
+    eq = F.guardarPertence(eq, RACAO, CAT);
+    eq = F.guardarPertence(eq, RACAO, CAT);
+    expect(eq).toEqual([
+      { slug: 'mochila', slot: 'mochila', qtd: 1, recipiente: 'r1' },
+      { slug: 'racao', slot: 'mochila', qtd: 2, dentro: 'r1' },
+    ]);
+  });
+  it('líquido não vai para a mochila, e o odre guarda um líquido só', () => {
+    let eq = F.guardarPertence([], MOCHILA, CAT);
+    expect(F.slotParaPeca(AGUA, eq, CAT, 'itens')).toEqual({ motivo: 'sem_recipiente' });
+    eq = F.guardarPertence(eq, ODRE, CAT);
+    eq = F.guardarPertence(eq, AGUA, CAT);
+    expect(eq[2]).toEqual({ slug: 'agua', slot: 'mochila', qtd: 1, dentro: 'r2' });
+    expect(F.slotParaPeca(VINHO, eq, CAT, 'itens')).toEqual({ motivo: 'sem_recipiente' });
+  });
+  it('a algibeira só aceita moedas', () => {
+    const eq = F.guardarPertence([], ALGIBEIRA, CAT);
+    expect(F.slotParaPeca(RACAO, eq, CAT, 'itens')).toEqual({ motivo: 'sem_recipiente' });
+    expect(F.guardarPertence(eq, MOEDA, CAT)[1]).toEqual({ slug: 'moeda_cobre', slot: 'mochila', qtd: 1, dentro: 'r1' });
+  });
+  it('parte do corpo fica solta, sem precisar de recipiente', () => {
+    expect(F.ehParteDoCorpo('carne_animal')).toBe(true);
+    expect(F.ehParteDoCorpo('fogo_vivo')).toBe(true);
+    expect(F.ehParteDoCorpo('racao')).toBe(false);
+    expect(F.guardarPertence([], CARNE, CAT)).toEqual([{ slug: 'carne_animal', slot: 'mochila', qtd: 1 }]);
+  });
+  it('tirar o recipiente leva junto o que está dentro', () => {
+    let eq = F.guardarPertence([], MOCHILA, CAT);
+    eq = F.guardarPertence(eq, RACAO, CAT);
+    eq = F.guardarPertence(eq, CARNE, CAT);
+    expect(F.tirarPertence(eq, 0)).toEqual([{ slug: 'carne_animal', slot: 'mochila', qtd: 1 }]);
   });
 });
 

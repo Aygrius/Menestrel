@@ -1297,11 +1297,14 @@ describe('criatura — atributos em dropdown', () => {
 describe('criatura — mochila do Equipamento', () => {
   const CORDA = { slug: 'corda', nome: 'Corda', grupo: 'Itens' };
   const PEITORAL2 = { slug: 'peitoral_velho', nome: 'Peitoral Velho', grupo: 'Armaduras', slot_equip: 'peito', absorcao: 4, defesa: 1, tipo_armadura: 'M' };
+  /* 09/12/2026: o pertence entra num recipiente — a Mochila vem antes. */
+  const MOCHILA = { slug: 'mochila', nome: 'Mochila', grupo: 'Recipientes', tipo: 'S', armazena: 20 };
 
   it('item comum entra com quantidade, e + / − mudam a conta', async () => {
-    itensArmasFixture = [...PECAS, CORDA];
+    itensArmasFixture = [...PECAS, CORDA, MOCHILA];
     montar({ tabela: 'criaturas', linha: null });
     digitar('nome', 'Bandido');
+    await equipar('Mochila');
     await equipar('Corda');
     const chip = () => blocoEquip('itens').querySelector('[data-slug="corda"]');
     /* A quantidade mora no seletor do sistema (22/10/2026), não no nome — e,
@@ -1315,7 +1318,10 @@ describe('criatura — mochila do Equipamento', () => {
     expect(qtd()).toBe('3');
     fireEvent.click(seletor().querySelector('[aria-label^="Um a menos"]'));
     const p = await payloadDaCriatura();
-    expect(p.equipamento).toEqual([{ slug: 'corda', slot: 'mochila', qtd: 2 }]);
+    expect(p.equipamento).toEqual([
+      { slug: 'mochila', slot: 'mochila', qtd: 1, recipiente: 'r1' },
+      { slug: 'corda', slot: 'mochila', qtd: 2, dentro: 'r1' },
+    ]);
   });
 
   it('o Ataque só oferece armas', async () => {
@@ -1326,9 +1332,10 @@ describe('criatura — mochila do Equipamento', () => {
   });
 
   it('peça com o lugar ocupado: a Armadura recusa, Pertences guarda sem somar absorção', async () => {
-    itensArmasFixture = [...PECAS, PEITORAL2];
+    itensArmasFixture = [...PECAS, PEITORAL2, MOCHILA];
     montar({ tabela: 'criaturas', linha: null });
     digitar('nome', 'Cavaleiro');
+    await equipar('Mochila', 'itens');
     await equipar('Peitoral de Aço');
     const li = await buscarEquip('Peitoral Velho');
     expect(li.getAttribute('aria-disabled')).toBe('true');
@@ -1336,8 +1343,9 @@ describe('criatura — mochila do Equipamento', () => {
     await equipar('Peitoral Velho', 'itens');
     const p = await payloadDaCriatura();
     expect(p.equipamento).toEqual([
+      { slug: 'mochila', slot: 'mochila', qtd: 1, recipiente: 'r1' },
       { slug: 'peitoral_de_aco', slot: 'peito' },
-      { slug: 'peitoral_velho', slot: 'mochila', qtd: 1 },
+      { slug: 'peitoral_velho', slot: 'mochila', qtd: 1, dentro: 'r1' },
     ]);
     expect(p.absorcao).toBe(8);
   });

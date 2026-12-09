@@ -184,13 +184,93 @@ function partesDoEquipamento(equipamento, catalogoBySlug) {
   return out;
 }
 
-// Soma na pilha da mochila, ou cria. Devolve uma lista nova.
-function guardarNaMochila(equipamento, slug, qtd) {
+// Soma na pilha da mochila, ou cria. Devolve uma lista nova. `dentro`
+// (09/12/2026) é o recipiente da pilha: só soma na pilha do MESMO recipiente,
+// e nunca num recipiente (cada um é uma entrada, com o seu conteúdo).
+function guardarNaMochila(equipamento, slug, qtd, dentro = null) {
   const lista = listaEquipamento(equipamento);
   const n = Math.max(1, Math.trunc(Number(qtd) || 1));
-  const i = lista.findIndex((e) => e.slot === SLOT_MOCHILA && e.slug === slug);
-  if (i < 0) return [...lista, { slug, slot: SLOT_MOCHILA, qtd: n }];
+  const i = lista.findIndex((e) => e.slot === SLOT_MOCHILA && e.slug === slug
+    && !e.recipiente && (e.dentro || null) === (dentro || null));
+  if (i < 0) return [...lista, dentro ? { slug, slot: SLOT_MOCHILA, qtd: n, dentro } : { slug, slot: SLOT_MOCHILA, qtd: n }];
   return lista.map((e, k) => (k === i ? { ...e, qtd: (Number(e.qtd) || 1) + n } : e));
+}
+
+/* ── OS PERTENCES DENTRO DE RECIPIENTES (09/12/2026) ─────────────────────────
+   Usuário: "Os itens das criaturas, em pertences, não devem ficar soltos.
+   Devem ficar dentro de recipientes, sejam para sólidos ou para líquidos."
+   E, perguntado, decidiu: as PARTES DO CORPO ficam fora — são o que se tira
+   do corpo morto, não o que a criatura carrega.
+
+   Na lista de criaturas.equipamento:
+     { slug, slot: 'mochila', qtd: 1, recipiente: 'r1' }  o recipiente
+     { slug, slot: 'mochila', qtd, dentro: 'r1' }          o que está nele
+   O recipiente tem um identificador próprio porque dois do mesmo item (dois
+   odres) guardam coisas diferentes. Saque e batalha seguem lendo slug e qtd;
+   `recipiente` e `dentro` são só do editor.
+
+   As regras do recipiente são as do inventário do personagem (loja.jsx,
+   recipientesCompativeis): sólido com sólido, líquido com líquido; o
+   `tipo_item` restringe o grupo (a algibeira só aceita moedas e minerais); e
+   o de líquido guarda um líquido só. */
+/* As partes do corpo são a matéria-prima do saque de 06/10/2026
+   (scripts/sql/saque-por-tipo-e-materias-primas-2026-10-06.sql): carne,
+   sangue, couro, pelo, pena, marfim, osso e óleo em todas as variantes do
+   tipo (_animal, _draconico, _celestial…), e as essências dos elementais. */
+const PARTE_DO_CORPO_RE = /^(carne|sangue|couro|pelo|pena|marfim|osso|oleo)(_|$)/;
+const ESSENCIAS_ELEMENTAIS = ['fogo_vivo', 'karma_liquido', 'energia_cinetica', 'po_de_diamante'];
+function ehParteDoCorpo(slug) {
+  const s = String(slug || '');
+  return PARTE_DO_CORPO_RE.test(s) || ESSENCIAS_ELEMENTAIS.includes(s);
+}
+const ehRecipiente = (cat) => !!cat && Number(cat.armazena) > 0;
+const tipoSL = (cat) => (cat && cat.tipo === 'L' ? 'L' : 'S');
+const conteudoDo = (lista, id) => lista.filter((e) => e.dentro && e.dentro === id);
+function recipienteAceita(contCat, itemCat, conteudo) {
+  if (!ehRecipiente(contCat) || !itemCat) return false;
+  if (tipoSL(contCat) !== tipoSL(itemCat)) return false;
+  const aceitos = String(contCat.tipo_item || '').split(',').map((t) => t.trim()).filter(Boolean);
+  if (aceitos.length && !aceitos.includes(itemCat.grupo)) return false;
+  if (tipoSL(contCat) === 'L' && conteudo.some((e) => e.slug !== itemCat.slug)) return false;
+  return true;
+}
+/* O recipiente onde o item entra: o que já tem a pilha dele; depois o que
+   tem espaço; por fim o primeiro que aceita (a criatura não é barrada pela
+   capacidade — o Mestre põe outro recipiente se quiser). null = nenhum. */
+function recipienteParaPertence(equipamento, itemCat, catalogoBySlug) {
+  const lista = listaEquipamento(equipamento);
+  const cats = catalogoBySlug || {};
+  const aceitam = lista.filter((e) => e.recipiente
+    && recipienteAceita(cats[e.slug], itemCat, conteudoDo(lista, e.recipiente)));
+  if (!aceitam.length) return null;
+  const comPilha = aceitam.find((e) => conteudoDo(lista, e.recipiente).some((c) => c.slug === itemCat.slug));
+  if (comPilha) return comPilha.recipiente;
+  const ocupa = (x) => (Number(cats[x.slug] && cats[x.slug].ocupa) || 0) * (Number(x.qtd) || 1);
+  const livre = (e) => Number(cats[e.slug].armazena) - conteudoDo(lista, e.recipiente).reduce((t, c) => t + ocupa(c), 0);
+  const comEspaco = aceitam.find((e) => livre(e) >= (Number(itemCat.ocupa) || 0));
+  return (comEspaco || aceitam[0]).recipiente;
+}
+function novoIdRecipiente(lista) {
+  const n = lista.reduce((m, e) => Math.max(m, Number(String(e.recipiente || '').replace(/^r/, '')) || 0), 0);
+  return 'r' + (n + 1);
+}
+/* Guarda um pertence: o recipiente entra com identificador próprio; a parte
+   do corpo fica solta; o resto vai para um recipiente que o aceite. Sem
+   recipiente que aceite, a lista volta igual (o editor já avisou). */
+function guardarPertence(equipamento, cat, catalogoBySlug) {
+  const lista = listaEquipamento(equipamento);
+  if (!cat) return lista;
+  if (ehRecipiente(cat)) return [...lista, { slug: cat.slug, slot: SLOT_MOCHILA, qtd: 1, recipiente: novoIdRecipiente(lista) }];
+  if (ehParteDoCorpo(cat.slug)) return guardarNaMochila(lista, cat.slug, 1);
+  const dentro = recipienteParaPertence(lista, cat, catalogoBySlug);
+  return dentro ? guardarNaMochila(lista, cat.slug, 1, dentro) : lista;
+}
+// Tira uma entrada; tirar o recipiente leva junto o que está dentro dele.
+function tirarPertence(equipamento, idx) {
+  const lista = listaEquipamento(equipamento);
+  const alvo = lista[idx];
+  if (!alvo) return lista;
+  return lista.filter((e, i) => i !== idx && !(alvo.recipiente && e.dentro === alvo.recipiente));
 }
 
 /* O que ainda dá para saquear de uma criatura derrotada (25/09/2026):
@@ -232,7 +312,12 @@ function slotParaPeca(cat, equipamento, catalogoBySlug, parte) {
     if (!ehPecaDeVestir(cat)) return { motivo: 'nao_e_armadura' };
     return slotParaPeca(cat, equipamento, catalogoBySlug);
   }
-  if (parte === 'itens') return { slot: SLOT_MOCHILA };
+  /* Pertence (09/12/2026): recipiente e parte do corpo entram soltos; o
+     resto precisa de um recipiente que o aceite. */
+  if (parte === 'itens') {
+    if (ehRecipiente(cat) || ehParteDoCorpo(cat.slug)) return { slot: SLOT_MOCHILA };
+    return recipienteParaPertence(equipamento, cat, catalogoBySlug) ? { slot: SLOT_MOCHILA } : { motivo: 'sem_recipiente' };
+  }
   const lista = listaEquipamento(equipamento);
   // A mesma arma duas vezes seria o mesmo ataque repetido — quase sempre um
   // Enter a mais na busca, não intenção.
@@ -406,5 +491,6 @@ Object.assign(window, {
        chance de discordarem sobre o que conta como peça. */
     listaEquipamento,
     SLOT_MOCHILA, SLOT_KIT, vestirKit, partesDoEquipamento, guardarNaMochila, saqueDisponivel,
+    ehParteDoCorpo, ehRecipiente, recipienteAceita, recipienteParaPertence, guardarPertence, tirarPertence,
   },
 });
