@@ -24766,4 +24766,29 @@ html, body,
     order: 1; flex: none; max-width: 45%; text-align: right;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  /* O MESMO PADRÃO DE LINHA DA FICHA (09/12/2026, usuário: "A ideia é
+     padronizar, o mesmo padrão na página 'Habilidades, etc', cor, grossura,
+     estilo"). Como em Habilidades e Identificação: o nome em caixa alta,
+     miúdo, negrito e espaçado, na tinta-3; o valor (aqui, o grupo) à
+     direita, na tinta clara, 600, tamanho de texto; 46px de linha e a régua
+     fina embaixo. A linha escolhida acende o nome em ouro. */
+  #root .menestrel-ui .mn-tabela tbody tr { align-items: center; min-height: 46px; padding: 8px 16px; border-bottom: 1px solid var(--regua); }
+  #root .menestrel-ui .mn-tabela tbody td.mn-tabela-td-nome {
+    font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--rotulo-espaco);
+    text-transform: uppercase; color: var(--tinta-3);
+  }
+  #root .menestrel-ui .mn-tabela tbody tr[aria-selected="true"] td.mn-tabela-td-nome { color: var(--vivo); }
+  #root .menestrel-ui .mn-tabela tbody td.is-grupo,
+  #root .menestrel-ui .mn-tabela tbody td.is-lider {
+    font-size: var(--fs-base, 16px); font-weight: 600; color: var(--tinta);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+/* O inventário e a loja em linhas (09/12/2026) na mesma voz. */
+@media (max-width: 768px) {
+  #root .menestrel-ui :is(.inv-linhas, .loja-linhas) .mn-linha-nome {
+    font-family: var(--font-body); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--rotulo-espaco);
+    text-transform: uppercase; color: var(--tinta-3);
+  }
+  #root .menestrel-ui :is(.inv-linhas, .loja-linhas) .mn-linha.is-sel .mn-linha-nome { color: var(--vivo); }
 }

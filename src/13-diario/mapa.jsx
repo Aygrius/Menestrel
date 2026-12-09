@@ -2147,7 +2147,18 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
   React.useEffect(() => {
     const medir = () => { const el = raiz.current; if (!el) return;
       const celular = window.innerWidth <= 768;
-      el.style.setProperty('--mp-altura', Math.max(celular ? 560 : 460, window.innerHeight - el.getBoundingClientRect().top - window.scrollY - 48) + 'px'); };
+      /* ACIMA DA BARRA DE BAIXO DO CELULAR (09/12/2026, usuário: "Na página
+         'Mapa' do modo celular, o mapa tá ficando escondido pelo menu
+         inferior"). A folga de 48px é do computador; no celular a barra de
+         navegação do app (.mc-barra-inferior, fixa, ~64px + a área segura)
+         cobria o pé do mapa. Desconta a altura dela, medida, e 12px de ar. E o
+         piso de 560px saiu do celular: numa tela baixa ele empurrava o mapa
+         para baixo da barra de novo. */
+      const barra = celular ? document.querySelector('.mc-barra-inferior') : null;
+      const hBarra = barra && getComputedStyle(barra).display !== 'none' ? barra.getBoundingClientRect().height : 0;
+      const folga = hBarra ? hBarra + 12 : 48;
+      const topo = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty('--mp-altura', Math.max(celular ? 320 : 460, window.innerHeight - topo - folga) + 'px'); };
     medir(); window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
   }, [semMesa]);
