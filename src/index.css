@@ -24817,3 +24817,19 @@ html, body,
 }
 #root .menestrel-ui .mn-acoes-faixa--celular .mn-acao > span { display: none; }
 #root .menestrel-ui .mn-acoes-faixa--celular .mn-acao .ti { font-size: 20px; }
+
+/* ── O DAR ITEM COM A TABELA DO COMPÊNDIO (09/12/2026) ───────────────────────
+   As réguas das linhas de ponta a ponta da janela, como a do alto; o texto
+   segue alinhado à busca (24px no computador, 18px no celular). */
+@media (min-width: 769px) {
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela-quadro { margin-left: -24px; margin-right: -24px; }
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela td:first-child { padding-left: 24px; }
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela td:last-child { padding-right: 24px; }
+  /* O cabeçalho tem 16px de recuo no botão de ordenar: +8px chegam aos 24. */
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela th:first-child { padding-left: 8px; }
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela th:last-child { padding-right: 8px; }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela-quadro { margin-left: -18px; margin-right: -18px; }
+  #root .menestrel-ui .modal-dar-item .dar-item-lista .mn-tabela tbody tr { padding-left: 18px; padding-right: 18px; }
+}

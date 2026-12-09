@@ -6164,14 +6164,17 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
       {achados.length === 0 ? (
         <p className="dar-item-vazio">{en ? 'Nothing found.' : 'Nada encontrado.'}</p>
       ) : (
-        /* A TABELA DA IDENTIFICAÇÃO (03/12/2026): o quadro de linhas do sistema
-           (QuadroDeLinhas), uma coluna, o escolhido com a marca de ouro. */
-        React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
-          className: 'is-coluna dar-item-lista', sel: slug,
-          rotuloLista: en ? 'Items' : 'Itens',
-          linhas: achados.map((c) => ({ chave: c.slug, nome: c.nome, attrs: { 'aria-pressed': c.slug === slug } })),
-          onAbrir: (s) => setSlug(s),
-        })
+        /* A TABELA DO COMPÊNDIO (09/12/2026, usuário: 'No modal "Dar item", a
+           tabela ainda está usando o modelo antigo'): o QuadroTabela, Nome e
+           Grupo, ordenáveis, o escolhido aceso — a mesma lista do Compêndio e
+           da Ambientação. Sem páginas: quem rola é o corpo da janela. */
+        <div className="dar-item-lista">
+          {React.createElement((typeof QuadroTabela === 'function' ? QuadroTabela : window.QuadroTabela), {
+            linhas: achados, chaveDe: (c) => c.slug, nomeDe: (c) => c.nome,
+            grupoDe: (c) => (c.grupo && String(c.grupo).trim()) || null, colunasDe: () => [],
+            onAbrir: (s) => setSlug(s), sel: slug, lang, semFolhas: true, versao: busca,
+          })}
+        </div>
       )}
     </ModalShell>
   );

@@ -203,7 +203,7 @@ function useLinhasQueCabem(quadroRef, chave) {
 }
 
 function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
-  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null }) {
+  onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null, semFolhas = false }) {
   const en = lang === 'en';
   const estaveis = useListaEstavel(linhas);
   const fns = React.useRef({});
@@ -236,7 +236,9 @@ function QuadroTabela({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = nu
 
   const quadro = React.useRef(null);
   const porFolha = useLinhasQueCabem(quadro, [estaveis.length, grupo || '', ordem.col, ordem.sentido, versao].join('|'));
-  const folhas = Math.max(1, Math.ceil(ordenadas.length / porFolha));
+  /* `semFolhas` (09/12/2026): a lista inteira, sem páginas — a janela que rola
+     o próprio corpo (Dar item, padrão .modal-item-padrao). */
+  const folhas = semFolhas ? 1 : Math.max(1, Math.ceil(ordenadas.length / porFolha));
   const naFolha = Math.min(folha, folhas);
   const visiveis = folhas > 1 ? ordenadas.slice((naFolha - 1) * porFolha, naFolha * porFolha) : ordenadas;
 

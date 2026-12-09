@@ -97,7 +97,7 @@ describe('a entrega', () => {
   const escolher = async (nome) => {
     fireEvent.click(await vi.waitFor(() => { const b = botaoDar(); expect(b).toBeTruthy(); return b; }));
     const linha = await vi.waitFor(() => {
-      const l = [...document.querySelectorAll('.dar-item-lista .mn-linha')].find((x) => x.textContent.includes(nome));
+      const l = [...document.querySelectorAll('.dar-item-lista tbody tr')].find((x) => x.textContent.includes(nome));
       expect(l).toBeTruthy();
       return l;
     });
@@ -146,13 +146,13 @@ describe('a entrega', () => {
     const busca = document.querySelector('.dar-item-busca input');
     fireEvent.change(busca, { target: { value: 'Consumíveis' } });
     await vi.waitFor(() => {
-      const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha')].map((l) => l.textContent);
+      const nomes = [...document.querySelectorAll('.dar-item-lista tbody tr')].map((l) => l.textContent);
       expect(nomes).toHaveLength(1);
       expect(nomes[0]).toContain('Poção de Cura');
     });
     fireEvent.change(busca, { target: { value: 'cânhamo' } });
     await vi.waitFor(() => {
-      const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha')].map((l) => l.textContent);
+      const nomes = [...document.querySelectorAll('.dar-item-lista tbody tr')].map((l) => l.textContent);
       expect(nomes).toHaveLength(1);
       expect(nomes[0]).toContain('Corda');
     });
@@ -185,7 +185,7 @@ describe('a janela Dar item no padrão', () => {
   it('lista todos, sem paginação, e o Dar é o botão do rodapé', () => {
     const dados = [];
     render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={(...a) => dados.push(a)} onClose={() => {}} /></div>);
-    const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha-nome')].map((e) => e.textContent);
+    const nomes = [...document.querySelectorAll('.dar-item-lista .mn-tabela-nome')].map((e) => e.textContent);
     expect(nomes).toHaveLength(20);
     expect(document.querySelector('.modal-dar-item .best-pag')).toBeNull();
     expect(document.querySelector('.modal-dar-item').classList.contains('modal-item-padrao')).toBe(true);
