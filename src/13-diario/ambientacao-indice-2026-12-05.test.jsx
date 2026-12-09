@@ -128,10 +128,13 @@ describe('Mestre — Reinos: a tabela do Compêndio, só o nome', () => {
   it('a visibilidade só em quem está oculto, por extenso, ao lado do nome', async () => {
     await montarMestre('reino');
     expect(oculto('Portis')).toBe('oculto da mesa');
-    expect(oculto('Calco')).toBe('visível a 1 de 2');         // só a Thalia vê
+    // EM ÍCONE desde 09/12/2026 ('Remova o texto "Oculto da mesa", etc. Use
+    // ícones.'): o texto por extenso fica só para o leitor de tela.
+    expect(oculto('Calco')).toBe('1/2visível a 1 de 2');      // só a Thalia vê
     expect(oculto('Verrogar das Montanhas Geladas')).toBeNull();
     expect(document.querySelector('.mn-indice .diario-vis-ic')).toBeNull();
-    expect(document.querySelector('.mn-indice .ti-eye, .mn-indice .ti-eye-off')).toBeNull();
+    expect(document.querySelectorAll('.mn-indice .is-oculto .ti-eye-off').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.mn-indice .is-oculto .ti-eye').length).toBeGreaterThan(0);
   });
 
   it('sem mesa não há visibilidade', async () => {

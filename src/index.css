@@ -24792,3 +24792,14 @@ html, body,
   }
   #root .menestrel-ui :is(.inv-linhas, .loja-linhas) .mn-linha.is-sel .mn-linha-nome { color: var(--vivo); }
 }
+
+/* ── QUEM VÊ, EM ÍCONE (09/12/2026) ──────────────────────────────────────────
+   Usuário: 'Remova o texto "Oculto da mesa", etc. Use ícones.' O olho fechado
+   (ninguém da mesa vê) ou o olho com a conta "1/4" (parte da mesa), na
+   tinta-3, ao lado do nome. A conta no mesmo tamanho e peso do ícone. */
+#root .menestrel-ui .mn-tabela-td-nome .mn-indice-dado.is-oculto {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; vertical-align: -2px;
+  font-size: var(--fs-xs); font-weight: 700; color: var(--tinta-3); letter-spacing: 0; text-transform: none;
+}
+#root .menestrel-ui .mn-indice-dado.is-oculto .ti { font-size: 16px; line-height: 1; }
+#root .menestrel-ui .mn-indice-oculto-n { font-variant-numeric: lining-nums tabular-nums; }

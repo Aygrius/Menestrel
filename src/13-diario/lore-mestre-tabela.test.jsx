@@ -210,12 +210,13 @@ describe('é a tabela padrão, com as peças das outras páginas', () => {
 describe('a coluna Visibilidade lê o estado real das duas colunas do banco', () => {
   const vis = (nome) => linhaDe(nome).querySelector('.mn-indice-dado.is-oculto');
 
-  it('liberada só pra um PJ: a proporção por extenso, sem ícone', async () => {
+  it('liberada só pra um PJ: o olho com a proporção (em ícone desde 09/12/2026)', async () => {
     stubBanco(); montar('npc');
     await pronta();
     // npc_ids tem Arissia E lore_acesso_pj lista só a Thalia → 1 de 2.
-    expect(vis('Arissia').textContent).toBe('visível a 1 de 2');
-    expect(linhaDe('Arissia').querySelector('.diario-vis-ic, i.ti'), 'sem olho na linha').toBeNull();
+    expect(vis('Arissia').querySelector('.mn-indice-oculto-n').textContent).toBe('1/2');
+    expect(vis('Arissia').querySelector('.mn-so-leitor').textContent).toBe('visível a 1 de 2');
+    expect(vis('Arissia').querySelector('i.ti-eye')).toBeTruthy();
   });
 
   it('não disponibilizada: "oculto da mesa"', async () => {

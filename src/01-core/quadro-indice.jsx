@@ -70,7 +70,21 @@ function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo 
      só serve sem o 01-core/quadro-tabela carregado. */
   const Tabela = (typeof QuadroTabela === 'function' && QuadroTabela) || (typeof window !== 'undefined' && window.QuadroTabela) || null;
   if (Tabela) {
-    const textoOcultoT = (o) => (typeof o === 'string' ? o : (en ? 'hidden from the table' : 'oculto da mesa'));
+    const textoOcultoT = (o) => (typeof o === 'string' ? o : o && o.texto ? o.texto : (en ? 'hidden from the table' : 'oculto da mesa'));
+    /* EM ÍCONE, NÃO EM TEXTO (09/12/2026, usuário: 'Remova o texto "Oculto da
+       mesa", etc. Use ícones.'): o olho fechado é "ninguém da mesa vê"; o olho
+       com a conta ("1/4") é "só parte da mesa vê". O texto por extenso fica
+       para o leitor de tela. */
+    const iconeOculto = (o) => {
+      const parcial = o && typeof o === 'object' && o.de != null;
+      return (
+        <span className={'mn-indice-dado is-oculto' + (parcial ? ' is-parcial' : '')}>
+          <i className={'ti ' + (parcial ? 'ti-eye' : 'ti-eye-off')} aria-hidden="true" />
+          {parcial ? <span className="mn-indice-oculto-n" aria-hidden="true">{o.veem}/{o.de}</span> : null}
+          <span className="mn-so-leitor">{textoOcultoT(o)}</span>
+        </span>
+      );
+    };
     return (
       <div className={'mn-indice mn-indice--tabela' + (className ? ' ' + className : '')}>
         <Tabela linhas={linhas} lang={lang} sel={sel} onAbrir={onAbrir}
@@ -81,7 +95,7 @@ function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo 
           cantoDe={(l) => (l.canto || l.oculto || l.titulo ? (
             <>
               {l.canto || null}
-              {l.oculto ? <span className="mn-indice-dado is-oculto">{textoOcultoT(l.oculto)}</span> : null}
+              {l.oculto ? iconeOculto(l.oculto) : null}
               {l.titulo ? <span className="mn-so-leitor">{l.titulo}</span> : null}
             </>
           ) : null)} />
@@ -122,7 +136,7 @@ function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo 
   const marcada = sel != null ? sel : ultima;
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || (typeof window !== 'undefined' && window.BestPagination) || null;
   const numero = (n) => n.toLocaleString(en ? 'en-US' : 'pt-BR');
-  const textoOculto = (o) => (typeof o === 'string' ? o : (en ? 'hidden from the table' : 'oculto da mesa'));
+  const textoOculto = (o) => (typeof o === 'string' ? o : o && o.texto ? o.texto : (en ? 'hidden from the table' : 'oculto da mesa'));
 
   return (
     <div className={'mn-indice' + (className ? ' ' + className : '')} ref={quadro}>

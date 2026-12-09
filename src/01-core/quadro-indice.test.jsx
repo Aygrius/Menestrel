@@ -72,9 +72,13 @@ describe('com o QuadroTabela: a mesma lista do Compêndio', () => {
     cleanup();
     montar({ lang: 'en' });
     expect(tr('Portis').querySelector('.is-oculto').textContent).toBe('hidden from the table');
+    // Em ícone desde 09/12/2026: olho fechado (ninguém) ou olho com a conta (parte).
+    expect(tr('Portis').querySelector('.is-oculto .ti-eye-off')).toBeTruthy();
     cleanup();
-    montar({ linhas: [{ chave: 'x', nome: 'Xis', oculto: 'visível a 1 de 4' }] });
-    expect(tr('Xis').querySelector('.is-oculto').textContent).toBe('visível a 1 de 4');
+    montar({ linhas: [{ chave: 'x', nome: 'Xis', oculto: { veem: 1, de: 4, texto: 'visível a 1 de 4' } }] });
+    expect(tr('Xis').querySelector('.is-oculto .ti-eye')).toBeTruthy();
+    expect(tr('Xis').querySelector('.mn-indice-oculto-n').textContent).toBe('1/4');
+    expect(tr('Xis').querySelector('.is-oculto .mn-so-leitor').textContent).toBe('visível a 1 de 4');
   });
 
   it('a linha abre pelo clique e pelo Enter; a escolhida fica marcada', () => {

@@ -3372,7 +3372,8 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
     if (semMesa || e._visModo === 'todos') return null;
     if (e._visModo === 'ninguem') return true;
     const [veem, de] = String(e._visibilidade || '').split('/');
-    return en ? `visible to ${veem} of ${de}` : `visível a ${veem} de ${de}`;
+    // Em ícone (09/12/2026): o índice mostra o olho e "1/4"; o texto fica para o leitor de tela.
+    return { veem, de, texto: en ? `visible to ${veem} of ${de}` : `visível a ${veem} de ${de}` };
   };
   const linhaDoIndice = (e) => ({ chave: chaveDa(e), nome: e.nome, dado: dadoDaEntradaLore(e, lang, ctxDado), oculto: ocultoDa(e) });
   const grupoPorChave = new Map(pagina.map((e) => [chaveDa(e), grupoDaLinha(e)]));
