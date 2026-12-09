@@ -54,7 +54,7 @@ function gruposDoIndice(linhas, grupoDe, ordemGrupos, titulo, ultimo = null) {
     .sort((a, b) => (pos(a.nome) - pos(b.nome)) || a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base', numeric: true }));
 }
 
-function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo = '', ultimo = null, onAbrir, sel = null, lang = 'pt', className = '' }) {
+function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo = '', ultimo = null, onAbrir, sel = null, lang = 'pt', className = '', rotuloGrupo = null, colunas = null }) {
   const en = lang === 'en';
   const [folha, setFolha] = React.useState(1);
   const [ultima, setUltima] = React.useState(null);
@@ -90,7 +90,13 @@ function QuadroIndice({ linhas = [], grupoDe = null, ordemGrupos = null, titulo 
         <Tabela linhas={linhas} lang={lang} sel={sel} onAbrir={onAbrir}
           chaveDe={(l) => l.chave} nomeDe={(l) => l.nome}
           grupoDe={(l) => { const g = grupoDe ? grupoDe(l) : null; return g == null || String(g).trim() === '' ? null : String(g).trim(); }}
-          colunasDe={() => []}
+          /* O nome da coluna do grupo e colunas próprias (09/12/2026): Reino nas
+             Cidades, Localização em Locais e Pessoas, Capital nos Reinos. */
+          colunasDe={() => [
+            ...(rotuloGrupo ? [{ chave: '_grupo', rotulo: rotuloGrupo, ehGrupo: true, soSeVaria: true,
+              valor: (l) => { const g = grupoDe ? grupoDe(l) : null; return g == null || String(g).trim() === '' ? null : String(g).trim(); } }] : []),
+            ...(colunas || []),
+          ]}
           apagadaDe={(l) => !!l.apagada}
           cantoDe={(l) => (l.canto || l.oculto || l.titulo ? (
             <>

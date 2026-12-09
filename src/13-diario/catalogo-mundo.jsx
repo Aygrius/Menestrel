@@ -520,7 +520,10 @@ function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido, topo =
         /* NOVA AMBIENTAÇÃO SEM TRILHO (02/12/2026, usuário: "Em nova ambientação,
            remova o trilho e deixe os campos todos em uma única página"): na
            criação, sem as abas e com todos os campos. Editar segue com elas. */
-        if (!entrada) return null;
+        /* EDITAR SEM TRILHO (09/12/2026, usuário: "A página de editar entidade não
+           terá o trilho 'geral, prefácio, história, etc', será no mesmo modal", e o
+           mesmo para grupo): editar mostra todos os campos, como a criação. */
+        if (true) return null;
         const Abas = (typeof AbasDoFormulario === 'function' ? AbasDoFormulario : _cmw('AbasDoFormulario'));
         const def = ABAS_MUNDO[tipo];
         return Abas && def ? <Abas ativa={abaAberta} onTrocar={setAbaAberta} rotulo={en ? 'Sections' : 'Seções'}
@@ -533,8 +536,8 @@ function EditorMundo({ tipo, entrada, lang, onClose, onSalvo, onExcluido, topo =
           {en ? 'Click "Confirm delete" to delete. It disappears for every table.' : 'Clique em "Confirmar exclusão" para excluir. Some para todas as mesas.'}
         </div>
       )}
-      <div className="mundo-form" data-aba-aberta={ABAS_MUNDO[tipo] && entrada ? abaAberta : undefined}>
-        {campos.filter((c) => !entrada || !ABAS_MUNDO[tipo] || abaDoCampoMundo(tipo, c) === abaAberta)
+      <div className="mundo-form">
+        {campos
           .map((c) => (c.tipo === 'lista' ? campoLista(c) : campoSimples(c)))}
       </div>
       {erro && <div className="err-msg">{erro}</div>}

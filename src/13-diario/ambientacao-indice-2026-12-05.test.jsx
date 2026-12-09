@@ -43,7 +43,7 @@ const HISTORIA = {
 };
 const MUNDO = {
   reino: [
-    { id: 'verrogar', nome: 'Verrogar das Montanhas Geladas', atributos: {} },
+    { id: 'verrogar', nome: 'Verrogar das Montanhas Geladas', atributos: { capital_cidade: 'brann' } },
     { id: 'calco', nome: 'Calco', atributos: {} },
     { id: 'portis', nome: 'Portis', atributos: {} },
     { id: 'lar', nome: 'Lar', atributos: {} },
@@ -109,9 +109,9 @@ const montarMestre = async (tipoFixo, historia = HISTORIA) => {
 const buscar = (texto) => fireEvent.change(document.querySelector('.cartoes-barra input'), { target: { value: texto } });
 
 describe('Mestre — Reinos: a tabela do Compêndio, só o nome', () => {
-  it('sem grupo: só a coluna Nome; nada de título, 6 colunas nem páginas', async () => {
+  it('sem grupo: Nome e Capital (09/12); nada de título, 6 colunas nem páginas', async () => {
     await montarMestre('reino');
-    expect(cabecalho()).toEqual(['Nome']);
+    expect(cabecalho()).toEqual(['Nome', 'Capital']);
     expect(document.querySelector('.mn-indice-tit')).toBeNull();
     expect(document.querySelector('.mn-grupos')).toBeNull();
     expect(document.querySelector('.mn-linhas')).toBeNull();
@@ -122,7 +122,7 @@ describe('Mestre — Reinos: a tabela do Compêndio, só o nome', () => {
   it('sem o dado ao lado do nome', async () => {
     await montarMestre('reino');
     expect(linha('Verrogar das Montanhas Geladas').textContent).not.toMatch(/cidade/);
-    expect(linha('Lar').textContent).toBe('Lar');
+    expect(linha('Lar').querySelector('.mn-tabela-nome').textContent).toBe('Lar');
   });
 
   it('a visibilidade só em quem está oculto, por extenso, ao lado do nome', async () => {
@@ -147,17 +147,17 @@ describe('Mestre — Reinos: a tabela do Compêndio, só o nome', () => {
 });
 
 describe('Mestre — listas com grupo: a coluna Grupo', () => {
-  it('Pessoas: o reino na coluna Grupo, "Sem reino" para quem não tem', async () => {
+  it('Pessoas: o reino na coluna Localização (09/12), "Sem reino" para quem não tem', async () => {
     await montarMestre('npc');
-    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
+    expect(cabecalho()).toEqual(['Nome', 'Localização']);
     expect(grupoDe('Arissia')).toBe('Verrogar das Montanhas Geladas');
     expect(document.querySelector('.mn-indice-tit')).toBeNull();
     expect(oculto('Dora')).toBe('oculto da mesa');
   });
 
-  it('Cidades: o reino na coluna Grupo; sem o "capital" ao lado', async () => {
+  it('Cidades: o reino na coluna Reino (09/12); sem o "capital" ao lado', async () => {
     await montarMestre('cidade');
-    expect(cabecalho()).toEqual(['Nome', 'Grupo']);
+    expect(cabecalho()).toEqual(['Nome', 'Reino']);
     expect(grupoDe('Brann')).toBe('Verrogar das Montanhas Geladas');
     expect(linha('Brann').textContent).not.toMatch(/capital/);
   });

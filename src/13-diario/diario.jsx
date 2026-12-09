@@ -1258,6 +1258,24 @@ const TITULO_INDICE_LORE = {
 function tituloIndiceLore(tipo, lang) {
   return TITULO_INDICE_LORE[lang === 'en' ? 'en' : 'pt'][tipo] || diarioTipoLabel(tipo, lang);
 }
+/* AS COLUNAS DO ÍNDICE DA AMBIENTAÇÃO (09/12/2026, usuário: "Na aba 'Reinos': A
+   capital vai aparecer em uma coluna como 'Capital'" · "Na aba 'Cidades': A
+   coluna 'grupo' vai se chamar 'Reino'" · "Na aba 'Locais' [e 'Pessoas']: A
+   coluna 'grupo' vai se chamar 'Localização'"). */
+function rotuloGrupoIndiceLore(tipo, lang) {
+  const en = lang === 'en';
+  if (tipo === 'cidade') return en ? 'Kingdom' : 'Reino';
+  if (tipo === 'local' || tipo === 'npc') return en ? 'Location' : 'Localização';
+  return null;
+}
+function capitalDoReinoLore(e) {
+  if (!e || e.tipo !== 'reino') return null;
+  const v = e['_col_capital_cidade'];
+  return v == null || v === '' || v === '—' ? null : String(v);
+}
+function colunasIndiceLore(tipo) {
+  return tipo === 'reino' ? [{ chave: 'capital', rotulo: 'Capital', valor: (l) => l.capital || null }] : null;
+}
 /* Cidades por reino, pelo NOME do reino: o campo guarda o slug, e a cópia da
    mesa e a entrada do mundo têm slugs diferentes para o mesmo reino. */
 function cidadesPorReinoLore(cidades, nomePorSlug = {}) {
@@ -2186,7 +2204,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       const canto = meu
         ? { icone: 'ti-feather', rotulo: en ? 'Written by you' : 'Escrito por você' }
         : (souDono && naColecao(e) ? { icone: 'ti-bookmark', rotulo: en ? 'In your journal' : 'No seu diário' } : null);
-      return { chave: chaveDoCartao(e), nome: e.nome, canto: marcaDoDiario(canto), dado: dadoDaEntradaLore(e, lang, ctxDadoJogador) };
+      return { chave: chaveDoCartao(e), nome: e.nome, canto: marcaDoDiario(canto), dado: dadoDaEntradaLore(e, lang, ctxDadoJogador), capital: capitalDoReinoLore(e) };
     };
   const abrirDoIndice = (chave) => {
     const x = cartoes.find((c) => chaveDoCartao(c) === chave);
@@ -2201,6 +2219,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
   const indice = () => React.createElement((typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice), {
     className: 'diario-indice', linhas: cartoes.map(linhaDoIndice), grupoDe: (l) => grupoPorChave.get(l.chave),
     titulo: tituloIndiceLore(tipoAba, lang), ultimo: en ? 'No kingdom' : 'Sem reino',
+    rotuloGrupo: rotuloGrupoIndiceLore(tipoAba, lang), colunas: colunasIndiceLore(tipoAba),
     onAbrir: abrirDoIndice, sel: abertaNoIndice, lang });
 
   /* As ações da janela da entrada — o que eram os botões da linha. */
@@ -2507,7 +2526,10 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
   /* NOVA AMBIENTAÇÃO NUMA PÁGINA SÓ (02/12/2026, usuário: "Em nova ambientação,
      remova o trilho e deixe os campos todos em uma única página"): entrada
      nova, sem as abas e com os três painéis à vista. Editar segue com abas. */
-  const umaPagina = !(entrada && entrada.id);
+  /* EDITAR TAMBÉM NUMA PÁGINA SÓ (09/12/2026, usuário: "A página de editar
+     reino não terá o trilho 'geral, história, detalhes', será no mesmo modal",
+     e o mesmo para cidade, local e pessoa). */
+  const umaPagina = true;
 
   /* AS ABAS (17/11/2026, usuário: "Crie abas para preenchimento organizado de
      todas as páginas de compêndio e ambientação"): Geral (tipo, nome e o que
@@ -3375,7 +3397,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
     // Em ícone (09/12/2026): o índice mostra o olho e "1/4"; o texto fica para o leitor de tela.
     return { veem, de, texto: en ? `visible to ${veem} of ${de}` : `visível a ${veem} de ${de}` };
   };
-  const linhaDoIndice = (e) => ({ chave: chaveDa(e), nome: e.nome, dado: dadoDaEntradaLore(e, lang, ctxDado), oculto: ocultoDa(e) });
+  const linhaDoIndice = (e) => ({ chave: chaveDa(e), nome: e.nome, dado: dadoDaEntradaLore(e, lang, ctxDado), oculto: ocultoDa(e), capital: capitalDoReinoLore(e) });
   const grupoPorChave = new Map(pagina.map((e) => [chaveDa(e), grupoDaLinha(e)]));
   const entradaAberta = expandida ? pagina.find((e) => chaveDa(e) === expandida) || null : null;
 
@@ -3512,6 +3534,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
           {React.createElement((typeof QuadroIndice === 'function' ? QuadroIndice : window.QuadroIndice), {
             className: 'diario-indice', linhas: pagina.map(linhaDoIndice), grupoDe: (l) => grupoPorChave.get(l.chave),
             titulo: tituloIndiceLore(tipoAba, lang), ultimo: en ? 'No kingdom' : 'Sem reino',
+    rotuloGrupo: rotuloGrupoIndiceLore(tipoAba, lang), colunas: colunasIndiceLore(tipoAba),
             onAbrir: (chave) => setExpandida(chave), sel: expandida, lang })}
           {entradaAberta && janelaDe(entradaAberta)}
         </>
