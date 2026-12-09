@@ -356,29 +356,18 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
                 <span className="mn-rotulo">{isEn ? 'You fight as' : 'Você luta com'}</span>
                 <span className="mn-celula-valor">{nomeDaFicha(pj)}</span>
               </div>
-              <div className="mn-celula">
-                <span className="mn-rotulo">{isEn ? 'Against you' : 'Contra você'}</span>
-                <span className={'mn-celula-valor' + (contra ? '' : ' mn-celula-valor--vazio')}>{contra}</span>
-              </div>
-              <div className="mn-celula">
-                <span className="mn-rotulo">{isEn ? 'At your side' : 'Ao seu lado'}</span>
-                <span className={'mn-celula-valor' + (comigo ? '' : ' mn-celula-valor--vazio')}>{comigo}</span>
-              </div>
             </div>
 
             {/* O EQUIPAMENTO DA ARENA (05/12/2026): qualquer arma e armadura do
                 catálogo, só para testar; e todos lutam com tudo liberado. */}
             {SelectArena && (
               <div className="arena-equip" role="group" aria-label={isEn ? 'Your gear in the arena' : 'Seu equipamento na arena'}>
-                <SelectArena label={isEn ? 'Right hand' : 'Mão direita'} options={opcoesArma} value={equipArena.mao_d}
+                <SelectArena busca label={isEn ? 'Right hand' : 'Mão direita'} options={opcoesArma} value={equipArena.mao_d}
                   onChange={(v) => mudarEquip('mao_d', v)} disabled={criando} />
-                <SelectArena label={isEn ? 'Left hand' : 'Mão esquerda'} options={opcoesArma} value={duasMaosEscolhida ? '' : equipArena.mao_e}
+                <SelectArena busca label={isEn ? 'Left hand' : 'Mão esquerda'} options={opcoesArma} value={duasMaosEscolhida ? '' : equipArena.mao_e}
                   onChange={(v) => mudarEquip('mao_e', v)} disabled={criando || duasMaosEscolhida} />
-                <SelectArena label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
+                <SelectArena busca label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
                   onChange={(v) => mudarEquip('conjunto', v)} disabled={criando} />
-                <p className="arena-equip-nota">{isEn
-                  ? 'In the arena everyone fights with every spell, technique and skill unlocked.'
-                  : 'Na arena todos lutam com todas as magias, técnicas e habilidades liberadas.'}</p>
               </div>
             )}
 
@@ -396,14 +385,12 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
                   </div>
                   {colegas.map((f) => {
                     const atual = escolhas[f.id] || 'fora';
-                    const quem = [f.raca, f.profissao].filter(Boolean).join(' · ');
                     return (
                       <div key={f.id} className={'mn-quadro-linha arena-linha' + (atual !== 'fora' ? ' is-dentro' : '')} role="row">
                         <div className="arena-quem" role="cell">
                           <ArenaRetrato ficha={f} />
                           <span className="arena-quem-texto">
                             <span className="arena-nome">{nomeDaFicha(f)}</span>
-                            {quem && <span className="arena-tipo">{quem}</span>}
                           </span>
                         </div>
                         <span className="mn-quadro-num arena-num" role="cell">{estagioDaFicha(f)}</span>

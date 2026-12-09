@@ -24854,3 +24854,30 @@ html, body,
   }
   #root .menestrel-ui .cfg-pilula:has(.mc-um-paleta-amostra) .estoque-sim-nao-op { height: 40px; padding: 0 10px; }
 }
+
+/* A BUSCA DENTRO DA LISTA SUSPENSA (09/12/2026, SelectPill com `busca`): o campo
+   fica preso no topo da lista enquanto ela rola. */
+#root .menestrel-ui .select-pill-drop li.select-pill-busca {
+  position: sticky; top: -4px; z-index: 1; margin: -4px -4px 4px; padding: 8px 12px;
+  background: var(--chao-celula-opaco, rgb(var(--couro-rgb))); border-bottom: 1px solid var(--regua);
+  border-radius: 8px 8px 0 0; cursor: default; color: var(--tinta-3);
+}
+#root .menestrel-ui .select-pill-drop li.select-pill-busca:hover { background: var(--chao-celula-opaco, rgb(var(--couro-rgb))); }
+#root .menestrel-ui .select-pill-busca input {
+  flex: 1; min-width: 0; height: 28px; border: 0; outline: 0; background: transparent; padding: 0;
+  color: var(--tinta); font: 600 var(--fs-sm) var(--font-body);
+}
+#root .menestrel-ui .select-pill-busca input::placeholder { color: var(--tinta-3); }
+#root .menestrel-ui .select-pill-drop--busca { max-height: 280px; }
+
+/* ARENA NO TAMANHO PADRÃO (09/12/2026, usuário: "O botão 'Entrar na arena' tem
+   o tamanho padrão do sistema" · "Os botões 'fora, contra, comigo' tamanho
+   padrão do sistema"): a pílula de três opções com 40px, como as de
+   Configurações, sem esticar; o botão no tamanho dele também no celular. */
+#root .menestrel-ui .arena-escolha { width: auto; height: 40px; justify-self: end; }
+#root .menestrel-ui .arena-escolha .estoque-sim-nao-op { flex: 0 0 auto; padding: 0 16px; }
+@media (max-width: 760px) {
+  #root .menestrel-ui .arena-escolha { justify-self: start; }
+  #root .menestrel-ui .arena-entrar { align-items: flex-end; }
+  #root .menestrel-ui .arena-entrar .btn-primary { width: auto; }
+}

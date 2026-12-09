@@ -57,8 +57,15 @@ function SelectPillDrop({ anchorRef, dropRef, children }) {
   );
 }
 
-function SelectPill({ options = [], value, onChange, placeholder, disabled, label }) {
+function SelectPill({ options = [], value, onChange, placeholder, disabled, label, busca = false }) {
   const [open, setOpen] = React.useState(false);
+  /* BUSCAR NA LISTA (09/12/2026, usuário: "Adicione um campo de buscar dentro da
+     lista suspensa de 'Mão direita, mão esquerda, armadura'"): com `busca`, o
+     topo da lista é um campo que filtra as opções pelo nome, sem acento. */
+  const [termo, setTermo] = React.useState('');
+  React.useEffect(() => { if (!open) setTermo(''); }, [open]);
+  const semAcento = (x) => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const visiveis = busca && termo.trim() ? options.filter((o) => semAcento(o.label).includes(semAcento(termo.trim()))) : options;
   const ref = React.useRef(null);
   const dropRef = React.useRef(null);
 
@@ -98,8 +105,16 @@ function SelectPill({ options = [], value, onChange, placeholder, disabled, labe
       </button>
       {open && (
         <SelectPillDrop anchorRef={ref} dropRef={dropRef}>
-          <ul className="select-pill-drop" role="listbox">
-            {options.map((opt) => {
+          <ul className={'select-pill-drop' + (busca ? ' select-pill-drop--busca' : '')} role="listbox">
+            {busca && (
+              <li className="select-pill-busca" role="presentation">
+                <i className="ti ti-search" aria-hidden="true" />
+                <input type="text" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)}
+                  placeholder="Buscar" aria-label={label ? 'Buscar em ' + label : 'Buscar'}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && visiveis[0] && !visiveis[0].disabled) { onChange(visiveis[0].value); setOpen(false); } }} />
+              </li>
+            )}
+            {visiveis.map((opt) => {
               const active = String(opt.value) === String(value);
               return (
                 <li key={opt.value} role="option" aria-selected={active}
