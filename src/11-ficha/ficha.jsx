@@ -3370,6 +3370,7 @@ function FichaInfoView({
   // Sub-raça em vigor (22/10/2026): { atual, venceEm }. `onEscolherSubraca`
   // só chega para o Mestre — sem ele a linha é só leitura.
   subracaInfo, onEscolherSubraca, lang,
+  condicoesEfetivas = null,   // as barras da ficha, 0..100 (coluna Condições, 09/12/2026)
   /* SEM A PARTE "CONHECIMENTO" (04/11/2026, usuário: "Não precisamos mais
      das colunas habilidades, técnicas, magias, na aba Conhecimento. Porque
      elas já possuem seu próprio menu do trilho"). Habilidades, Técnicas e
@@ -3626,6 +3627,25 @@ function FichaInfoView({
     </SecaoInfo>
   );
 
+  /* A COLUNA CONDIÇÕES (09/12/2026, usuário: "Na página 'Identificação', vamos
+     adicionar mais uma coluna chamada 'Condições' e teremos ali a porcentagem das
+     condições"): as nove barras da ficha, na ordem dos medalhões, em %. */
+  const _ce = condicoesEfetivas || {};
+  const _pct = (k) => Math.max(0, Math.min(100, Math.round(Number(_ce[k]) || 0))) + '%';
+  const CONDS_INFO = [
+    ['vitalidade', 'Doença', 'Illness'], ['animo', 'Sono', 'Sleepiness'], ['hidratacao', 'Sede', 'Thirst'],
+    ['nutricao', 'Fome', 'Hunger'], ['frio', 'Frio', 'Cold'], ['calor', 'Calor', 'Heat'],
+    ['euforia', 'Vício', 'Addiction'], ['sanidade', 'Loucura', 'Madness'], ['reputacao', 'Malfalado', 'Ill repute'],
+  ];
+  const secCondicoes = (
+    <SecaoInfo titulo={en ? 'Conditions' : 'Condições'}>
+      <CelulasInfo onAbrir={abrirCelula} celulas={CONDS_INFO.map(([k, pt, ing]) => ({
+        chave: 'cond-' + k, rotulo: en ? ing : pt, valor: _pct(k),
+        explica: { frases: [en ? 'How full the bar is: 0% is fine, 100% is the worst. From 25% on it starts to cost.'
+          : 'O quanto a barra está cheia: 0% é bem, 100% é o pior. A partir de 25% ela começa a cobrar.'] } }))} />
+    </SecaoInfo>
+  );
+
   return (
     /* `fp-info-uma`: a fila de páginas do personagem. A mesma classe-irmã da
        do bicho (fp-animal-info-uma) divide UMA regra de recuo em index.css —
@@ -3648,6 +3668,7 @@ function FichaInfoView({
       {secDerivadas}
       {secGrupoArmas}
       {secCaract}
+      {secCondicoes}
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
       <JanelaDaCelula explica={explica} lang={lang || (en ? 'en' : 'pt')} onClose={() => setExplica(null)} />
     </div>
@@ -7094,10 +7115,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     const lojaVazia = aba === 'loja' && lojaTemItens === false && fpTab !== 'loja';
     const tecVazia = aba === 'tecnicas' && fpTab !== 'tecnicas' && semConhecer('tecnicas');
     const magVazia = aba === 'magias' && fpTab !== 'magias' && semConhecer('magias');
-    const vazia = lojaVazia || tecVazia || magVazia;
+    // Combate (09/12/2026): vazio só sem técnica E sem magia aprendida.
+    const combVazia = aba === 'combate' && fpTab !== 'combate' && semConhecer('tecnicas') && semConhecer('magias');
+    const vazia = lojaVazia || tecVazia || magVazia || combVazia;
     const dica = lojaVazia ? (en ? 'No items for sale' : 'Nenhum item à venda')
       : tecVazia ? (en ? 'Your character does not know any technique yet' : 'Seu personagem ainda não conhece nenhuma técnica')
       : magVazia ? (en ? 'Your character does not know any spell yet' : 'Seu personagem ainda não conhece nenhuma magia')
+      : combVazia ? (en ? 'Your character does not know any technique or spell yet' : 'Seu personagem ainda não conhece nenhuma técnica nem magia')
       : (en ? enRot : pt);
     return (
     <button type="button" className={'mc-acao' + (fpTab === aba ? ' is-ativo' : '') + (vazia ? ' is-inativo' : '')} data-acao-ficha={aba}
@@ -7251,8 +7275,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const navBotoes = (
     <>
       {verPaginasDoPj && botaoPagina('habilidades', 'ti-brain', 'Habilidades', 'Skills')}
-      {verPaginasDoPj && botaoPagina('tecnicas', 'ti-sword', 'Técnicas', 'Techniques')}
-      {verPaginasDoPj && botaoPagina('magias', 'ti-comet', 'Magias', 'Spells')}
+      {/* TÉCNICAS E MAGIAS VIRARAM COMBATE (09/12/2026, usuário: "Vamos transformar as
+          páginas 'Técnicas' e 'Magias' em uma página chamada 'Combate'"). */}
+      {verPaginasDoPj && botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')}
       {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}
@@ -7262,7 +7287,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* As páginas desenhadas como o Inventário (02/11/2026): grade de casas,
      painel à direita, busca no trilho. Companheiros só enquanto mostra a
      grade — com a ficha do bicho aberta, é a página dele. */
-  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias'].includes(fpTab)
+  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias', 'combate'].includes(fpTab)
     || (fpTab === 'animais' && !compAberto)
     // O Inventário do companheiro também é de casas (04/11/2026).
     || (fpTab === 'animais' && compAberto && compParte === 'inventario');
@@ -7436,7 +7461,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const _AtalhosFicha = (typeof AtalhosFicha !== 'undefined' ? AtalhosFicha : null) || window.AtalhosFicha || null;
   const _itemUsavel = (typeof itemUsavelNoAtalho !== 'undefined' ? itemUsavelNoAtalho : null) || window.itemUsavelNoAtalho || (() => false);
   // O Mestre também tem os atalhos na barra (23/10/2026).
-  const mostrarAtalhos = !!_AtalhosFicha && (podeEditarFoto || isMestre) && (fpTab === 'habilidades' || fpTab === 'magias');
+  const mostrarAtalhos = !!_AtalhosFicha && (podeEditarFoto || isMestre) && (fpTab === 'habilidades' || fpTab === 'magias' || fpTab === 'combate');
   /* `descricao`, `ajuste` e `restricao` entram em 28/10/2026: a janela nova
      mostra o que a habilidade É antes de pedir a dificuldade, e esses três
      campos já estavam no catálogo — só não chegavam aqui.
@@ -7517,7 +7542,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* A página Técnicas (04/11/2026): o que o PJ tem, com o total da mesma
      conta da ficha (_totTec) e o que o catálogo conta dela. Só leitura —
      técnica se usa na batalha, não daqui. */
-  const paginaTecnicas = fpTab === 'tecnicas'
+  const paginaTecnicas = (fpTab === 'tecnicas' || fpTab === 'combate')
     ? Object.keys(pjUso.tecnicas || {}).map((k) => tecnicasByKey[k]).filter(Boolean).map((t) => ({
         key: t.key, nome: t.nome, tipo: t.tipo,
         cat: t,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
@@ -7590,21 +7615,21 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      A mesma conta das colunas do antigo Conhecimento, da janela Estudar e da
      RPC: o total vem da profissão, do estágio e dos atributos de base; o gasto
      soma a fila de treino, que já foi paga. */
-  const pontosDaPagina = (() => {
-    if (fpTab !== 'tecnicas' && fpTab !== 'magias' && fpTab !== 'habilidades') return null;
+  const pontosDe = (pag) => {
+    if (pag !== 'tecnicas' && pag !== 'magias' && pag !== 'habilidades') return null;
     const fn = (nome) => window[nome] || null;
     const filaFn = fn('comFila');
     /* A conta em palavras (06/11/2026) saiu em 07/11/2026: o painel mostra
        só o saldo (ver SeloPontos, paginas-ficha.jsx). */
     /* Habilidades ganham o selo em 05/11/2026: o "Subir nível" gasta deles,
        e quem compra precisa ver quanto sobra. */
-    if (fpTab === 'habilidades') {
+    if (pag === 'habilidades') {
       const totalFn = fn('pontosHabilidadesTotal'); const gastoFn = fn('gastoHabilidades');
       if (!totalFn || !gastoFn) return null;
       const pagas = filaFn ? filaFn(pj.habilidades || {}, pj.treinos, 'habilidade') : (pj.habilidades || {});
       return { total: totalFn(pj.profissao, estagioNum), gasto: gastoFn(pagas, habsByKey) };
     }
-    if (fpTab === 'tecnicas') {
+    if (pag === 'tecnicas') {
       const totalFn = fn('pontosTecnicasTotal'); const gastoFn = fn('gastoTecnicas');
       if (!totalFn || !gastoFn) return null;
       const pagas = filaFn ? filaFn(pj.tecnicas || {}, pj.treinos, 'tecnica') : (pj.tecnicas || {});
@@ -7614,7 +7639,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     if (!totalFn || !gastoFn) return null;
     const pagas = filaFn ? filaFn(pj.magias || {}, pj.treinos, 'magia') : (pj.magias || {});
     return { total: totalFn(pj.profissao, estagioNum, pj.intelecto_base, pj.aura_base), gasto: gastoFn(pagas, catalogoMag || []) };
-  })();
+  };
+  const pontosDaPagina = pontosDe(fpTab);
   // O clique no Evoluir do leque: acha a casa e abre a confirmação com os pontos.
   const pedirSubir = (tipo, key) => {
     const lista = tipo === 'habilidade' ? atalhoHabilidades : tipo === 'tecnica' ? paginaTecnicas : atalhoMagias;
@@ -7624,8 +7650,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   };
   const subirModalEl = subirConfirma ? (() => {
     const _en = lang === 'en';
-    const tot = pontosDaPagina ? Number(pontosDaPagina.total) || 0 : null;
-    const sobra = pontosDaPagina ? tot - (Number(pontosDaPagina.gasto) || 0) : null;
+    // Os pontos do tipo do que sobe (no Combate há técnicas e magias na mesma página).
+    const ptsSubir = pontosDe(subirConfirma.tipo === 'habilidade' ? 'habilidades' : subirConfirma.tipo === 'tecnica' ? 'tecnicas' : 'magias');
+    const tot = ptsSubir ? Number(ptsSubir.total) || 0 : null;
+    const sobra = ptsSubir ? tot - (Number(ptsSubir.gasto) || 0) : null;
     const depois = sobra == null ? null : sobra - subirConfirma.custo;
     const fechar = () => setSubirConfirma(null);
     return (
@@ -7974,6 +8002,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         <div className="fp-invtab fp-info-tab">
           <FichaInfoView
             pj={pj}
+            condicoesEfetivas={ficha && ficha.condicoesEfetivas}
             en={en}
             atributosFinais={atributosFinais}
             catalogoBySlug={catalogoBySlug}
@@ -8026,6 +8055,14 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           {subirModalEl}
           <PaginaHabilidades lang={lang} habilidades={atalhoHabilidades} onUsar={(key) => setAtalhoDireto({ tipo: 'habilidade', id: key })}
             onSubir={podeEditarFoto ? (key) => pedirSubir('habilidade', key) : null} />
+        </div>
+      ) : fpTab === 'combate' ? (
+        <div className="fp-invtab">
+          {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
+          {subirModalEl}
+          <PaginaCombate lang={lang} tecnicas={paginaTecnicas} magias={atalhoMagias}
+            onEvocar={(key) => setAtalhoDireto({ tipo: 'magia', id: key })}
+            onSubir={podeEditarFoto ? (tipo, key) => pedirSubir(tipo, key) : null} />
         </div>
       ) : fpTab === 'tecnicas' ? (
         <div className="fp-invtab">

@@ -75,7 +75,7 @@ describe('FichaInfoView — Identificação sem páginas internas', () => {
     montar();
     // Sem Armas (03/12/2026, usuário: 'remova a coluna "armas"').
     // "Informações" desde 03/12/2026 ("mude essa coluna para informações").
-    expect(titulos()).toEqual(['Informações', 'Atributos', 'Derivadas', 'Grupo de Armas', 'Caracterizações']);
+    expect(titulos()).toEqual(['Informações', 'Atributos', 'Derivadas', 'Grupo de Armas', 'Caracterizações', 'Condições']);   // Condições: 09/12/2026
     expect(document.querySelectorAll('.fp-info-tabela .mn-linhas').length).toBeGreaterThan(0);
   });
 
@@ -172,18 +172,18 @@ describe('sem a coluna Armas', () => {
 /* O Conhecimento do PERSONAGEM saiu; Técnicas entrou no trilho. */
 describe('o trilho da ficha', () => {
   const fonte = readFileSync(resolve(__dirname, 'ficha.jsx'), 'utf8');
-  it('sem Conhecimento e com Técnicas entre Habilidades e Magias', () => {
+  /* 09/12/2026, usuário: "Vamos transformar as páginas 'Técnicas' e 'Magias' em
+     uma página chamada 'Combate'": um botão só, depois de Habilidades. */
+  it('sem Conhecimento; Técnicas e Magias viraram Combate, depois de Habilidades', () => {
     expect(fonte).not.toMatch(/botaoPagina\('conhecimento'/);
     expect(fonte).not.toMatch(/data-aba-ficha="conhecimento"/);
     const hab = fonte.indexOf("botaoPagina('habilidades'");
-    const tec = fonte.indexOf("botaoPagina('tecnicas', 'ti-sword', 'Técnicas', 'Techniques')");
-    const mag = fonte.indexOf("botaoPagina('magias'");
-    expect(tec).toBeGreaterThan(hab);
-    expect(mag).toBeGreaterThan(tec);
-    // 05/11/2026: a página também recebe onSubir (o "Subir nível").
-    expect(fonte).toMatch(/<PaginaTecnicas lang=\{lang\} tecnicas=\{paginaTecnicas\}/);
-    // 29/11/2026: os pontos saem do cartão e aparecem no Evoluir do leque.
-    expect(fonte).toMatch(/onSubir=\{podeEditarFoto \? \(key\) => pedirSubir\('tecnica', key\)/);
+    const comb = fonte.indexOf("botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')");
+    expect(comb).toBeGreaterThan(hab);
+    expect(fonte).not.toMatch(/botaoPagina\('tecnicas'/);
+    expect(fonte).not.toMatch(/botaoPagina\('magias'/);
+    expect(fonte).toMatch(/<PaginaCombate lang=\{lang\} tecnicas=\{paginaTecnicas\} magias=\{atalhoMagias\}/);
+    expect(fonte).toMatch(/onSubir=\{podeEditarFoto \? \(tipo, key\) => pedirSubir\(tipo, key\)/);
     expect(fonte).toMatch(/Pontos disponíveis/);
   });
 });

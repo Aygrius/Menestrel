@@ -169,7 +169,8 @@ function PaginaCasas({
 
   const clicar = (c, ancora) => {
     fecharTip();
-    if (abrirDireto) { abrirDireto(c); return; }
+    // `false` devolvido: esta casa segue o caminho de sempre (Combate: a técnica, 09/12/2026).
+    if (abrirDireto && abrirDireto(c) !== false) return;
     if (larga) setSel(c.id);
     const acoes = (acoesDe ? acoesDe(c) : []) || [];
     // Sem ação e com painel, o clique só escolhe; na tela estreita abre a janela.
@@ -471,6 +472,57 @@ function SeloPontos({ pontos, rotulo, disponiveis = 'Disponíveis', compacto = f
    já eram páginas de casas; Técnicas entra no mesmo desenho. Só leitura:
    técnica se usa na batalha, então o leque não tem verbo — o clique escolhe
    e o painel conta o que ela é. */
+/* O corpo da janela da técnica: da página Técnicas, hoje dentro de Combate (09/12/2026). */
+function CorpoDaTecnica({ t, lang }) {
+  const en = lang === 'en';
+  const siglas = window.siglasDeArma || ((v) => v);
+  const siglasArmadura = (v) => (v == null || v === '' ? null : String(v).split(',').map((s) => s.trim()).filter(Boolean)
+    .map((s) => (/^[LMP]$/i.test(s) ? 'A' + s.toUpperCase() : s)).join(', '));
+  const linhaTexto = (dt, dd) => (dd == null || dd === '' ? null : (
+    <div className="mn-janela-linha is-texto"><dt>{dt}</dt><dd>{dd}</dd></div>
+  ));
+  return (
+        <div className="mn-janela-corpo pc-corpo">
+          {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
+          {t.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {t.roubado}</p>}
+          {/* AS CARACTERÍSTICAS DO COMPÊNDIO (09/12/2026, usuário: "Ao abrir
+              habilidade, magia, item, técnica no personagem, mostre as
+              características. Padronização."): a mesma BestTecnicaFicha da janela
+              do Compêndio, com o Total do personagem na primeira linha. O quadro
+              de duas colunas abaixo fica só de reserva, sem o 09-bestiario. */}
+          {t.cat && window.BestTecnicaFicha && window.BestLinha ? (
+            <window.BestTecnicaFicha t={t.cat} lang={lang}
+              linhasExtras={t.total != null ? <window.BestLinha rotulo="Total" valor={String(t.total)} /> : null} />
+          ) : (<>
+          {t.descricao && <p className="mn-janela-frase">{t.descricao}</p>}
+          {/* O efeito saiu (01/12/2026): "todos os efeitos vão ser informados nos campos". */}
+          {/* Duas colunas, como na magia (03/12/2026, usuário). */}
+          <dl className="mn-janela-quadro pc-quadro-duas">
+            {t.total != null && <div className="mn-janela-linha"><dt>Total</dt><dd>{t.total}</dd></div>}
+            {/* Sem o Nível (01/12/2026, usuário: 'remova "nível", deixe só total'). */}
+            {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
+                armaduras". Altere o texto "Grupos de armas" para "Grupo de
+                armas". Remova "Custo" e "Categoria".' */}
+            {linhaTexto(en ? 'Use' : 'Uso', t.uso)}
+            {/* Dificuldade, Alcance e Duração (01/12/2026, pedidos do usuário). */}
+            {linhaTexto(en ? 'Difficulty' : 'Dificuldade', t.dificuldade)}
+            {linhaTexto(en ? 'Range' : 'Alcance', t.alcance)}
+            {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
+            {linhaTexto(en ? 'Execution' : 'Execução', t.execucao)}
+            {/* "Duração · 1 rodada" (03/12/2026, usuário), não "Rodadas · 1". */}
+            {linhaTexto(en ? 'Duration' : 'Duração', (window.textoDeRodadas || ((v) => v))(t.rodadas, en))}
+            {linhaTexto(en ? 'Targets' : 'Alvo', t.alvos ? String(t.alvos) : null   /* só o número (09/12/2026, usuário) */)}
+            {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', t.grupo_armas ? siglas(t.grupo_armas) : null)}
+            {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(t.grupo_armaduras))}
+            {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
+            {window.temCondicoes && window.temCondicoes(t) && window.CondicoesLista
+              && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={window.condicoesDaTecnica(t)} max={3} semRodadas lang={lang} />)}
+          </dl>
+          </>)}
+        </div>
+  );
+}
+
 function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
   const en = lang === 'en';
   const siglas = window.siglasDeArma || ((v) => v);
@@ -507,46 +559,7 @@ function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
       /* O único verbo de técnica fora da batalha é subir (05/11/2026). */
       botoesDe={(c) => [botaoSubir(c.t.subir, onSubir)]}
       onBotao={(c, chave) => { if (chave === '__subir' && onSubir) onSubir(c.t.key); }}
-      painelDe={(c) => (
-        <div className="mn-janela-corpo pc-corpo">
-          {/* Roubado pelo Ritual de Sangue (07/11/2026): de quem e até quando. */}
-          {c.t.roubado && <p className="mn-janela-frase mn-janela-nota pc-roubado"><i className="ti ti-droplet" aria-hidden="true" /> {c.t.roubado}</p>}
-          {/* AS CARACTERÍSTICAS DO COMPÊNDIO (09/12/2026, usuário: "Ao abrir
-              habilidade, magia, item, técnica no personagem, mostre as
-              características. Padronização."): a mesma BestTecnicaFicha da janela
-              do Compêndio, com o Total do personagem na primeira linha. O quadro
-              de duas colunas abaixo fica só de reserva, sem o 09-bestiario. */}
-          {c.t.cat && window.BestTecnicaFicha && window.BestLinha ? (
-            <window.BestTecnicaFicha t={c.t.cat} lang={lang}
-              linhasExtras={c.t.total != null ? <window.BestLinha rotulo="Total" valor={String(c.t.total)} /> : null} />
-          ) : (<>
-          {c.t.descricao && <p className="mn-janela-frase">{c.t.descricao}</p>}
-          {/* O efeito saiu (01/12/2026): "todos os efeitos vão ser informados nos campos". */}
-          {/* Duas colunas, como na magia (03/12/2026, usuário). */}
-          <dl className="mn-janela-quadro pc-quadro-duas">
-            {c.t.total != null && <div className="mn-janela-linha"><dt>Total</dt><dd>{c.t.total}</dd></div>}
-            {/* Sem o Nível (01/12/2026, usuário: 'remova "nível", deixe só total'). */}
-            {/* 01/12/2026, usuário: 'do lado direito não aparece "Grupo de
-                armaduras". Altere o texto "Grupos de armas" para "Grupo de
-                armas". Remova "Custo" e "Categoria".' */}
-            {linhaTexto(en ? 'Use' : 'Uso', c.t.uso)}
-            {/* Dificuldade, Alcance e Duração (01/12/2026, pedidos do usuário). */}
-            {linhaTexto(en ? 'Difficulty' : 'Dificuldade', c.t.dificuldade)}
-            {linhaTexto(en ? 'Range' : 'Alcance', c.t.alcance)}
-            {/* Execução e Rodadas no lugar da Duração (01/12/2026). */}
-            {linhaTexto(en ? 'Execution' : 'Execução', c.t.execucao)}
-            {/* "Duração · 1 rodada" (03/12/2026, usuário), não "Rodadas · 1". */}
-            {linhaTexto(en ? 'Duration' : 'Duração', (window.textoDeRodadas || ((v) => v))(c.t.rodadas, en))}
-            {linhaTexto(en ? 'Targets' : 'Alvo', c.t.alvos ? String(c.t.alvos) : null   /* só o número (09/12/2026, usuário) */)}
-            {linhaTexto(en ? 'Weapon group' : 'Grupo de armas', c.t.grupo_armas ? siglas(c.t.grupo_armas) : null)}
-            {linhaTexto(en ? 'Armor group' : 'Grupo de armaduras', siglasArmadura(c.t.grupo_armaduras))}
-            {/* As condições (01/12/2026): os ícones, verde ou roxo, com as rodadas. */}
-            {window.temCondicoes && window.temCondicoes(c.t) && window.CondicoesLista
-              && linhaTexto(en ? 'Conditions' : 'Condições', <window.CondicoesLista lista={window.condicoesDaTecnica(c.t)} max={3} semRodadas lang={lang} />)}
-          </dl>
-          </>)}
-        </div>
-      )} />
+      painelDe={(c) => <CorpoDaTecnica t={c.t} lang={lang} />} />
   );
 }
 
@@ -662,6 +675,48 @@ function PaginaMagias({ lang, magias, onEvocar, pontos = null, onSubir = null })
           <QuadroDaMagia m={c.m} lang={lang} />
         </div>
       )} />
+  );
+}
+
+/* ── COMBATE ───────────────────────────────────────────────────────────────
+   TÉCNICAS E MAGIAS NUMA PÁGINA SÓ (09/12/2026, usuário: "Vamos transformar
+   as páginas 'Técnicas' e 'Magias' em uma página chamada 'Combate'. Teremos 6
+   colunas nessa página, 3 para técnicas sem especificar o tipo delas e 3 para
+   magias sem especificar o tipo delas"). Dois blocos — Técnicas e Magias —
+   que ocupam três das 6 colunas cada, os itens por nome repartidos nas três.
+   O clique, os botões e as janelas são os de cada página antiga. */
+function PaginaCombate({ lang, tecnicas, magias, onEvocar = null, onSubir = null }) {
+  const en = lang === 'en';
+  const porNome = (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt');
+  const casas = [
+    ...(tecnicas || []).map((t) => ({ id: 't:' + t.key, tipo: 'tecnica', nome: t.nome, t,
+      icone: <NomeNaCasa nome={t.nome} />, marca: t.total != null ? String(t.total) : null, rotulo: null })).sort(porNome),
+    ...(magias || []).map((m) => ({ id: 'm:' + m.key, tipo: 'magia', nome: m.nome, m,
+      icone: <NomeNaCasa nome={m.nome} />, marca: m.nivel != null ? String(m.nivel) : null, rotulo: null })).sort(porNome),
+  ];
+  return (
+    <PaginaCasas lang={lang} casas={casas} classe="pc-combate" modo="lista" largura={3} grupoDe={(c) => c.tipo}
+      colunas={[['tecnica', en ? 'Techniques' : 'Técnicas'], ['magia', en ? 'Spells' : 'Magias']]}
+      colunaVaziaTxt={en ? 'None.' : 'Nenhuma.'}
+      buscaRotulo={en ? 'Search' : 'Buscar'}
+      painelRotulo={en ? 'Combat' : 'Combate'}
+      vazioTxt={null}
+      escolhaTxt={en ? 'Select a technique or spell to see it here.' : 'Selecione uma técnica ou magia para vê-la aqui.'}
+      /* A magia abre a janela de evocar, como na página Magias; a técnica, a dela. */
+      abrirDireto={onEvocar ? (c) => { if (c.tipo === 'magia') { onEvocar(c.m.key); return true; } return false; } : null}
+      botoesDe={(c) => (c.tipo === 'magia'
+        ? [botaoSubir(c.m.subir, onSubir), onEvocar && { chave: 'evocar', rotulo: en ? 'Use' : 'Usar', primario: true }]
+        : [botaoSubir(c.t.subir, onSubir)])}
+      onBotao={(c, chave) => {
+        if (chave === '__subir') { if (onSubir) onSubir(c.tipo, c.tipo === 'magia' ? c.m.key : c.t.key); return; }
+        if (c.tipo === 'magia' && onEvocar) onEvocar(c.m.key);
+      }}
+      painelDe={(c) => (c.tipo === 'magia' ? (
+        <div className="mn-janela-corpo pc-corpo">
+          {c.m.descricao && <p className="mn-janela-frase">{c.m.descricao}</p>}
+          <QuadroDaMagia m={c.m} lang={lang} />
+        </div>
+      ) : <CorpoDaTecnica t={c.t} lang={lang} />)} />
   );
 }
 
@@ -859,6 +914,6 @@ function PaginaCompanheiros({ lang, animais, onAbrir }) {
 
 
 Object.assign(window, {
-  PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
+  PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaCombate, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
   PaginaCompanheiros, ICONE_GRUPO_HAB,
 });

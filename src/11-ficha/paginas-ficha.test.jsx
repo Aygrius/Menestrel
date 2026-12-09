@@ -142,7 +142,8 @@ describe('o trilho da ficha', () => {
   it('as páginas novas têm botão no trilho', () => {
     // Atividades virou lista suspensa (29/11/2026): FichaAtividadesMenu.
     expect(ficha).toContain('<FichaAtividadesMenu');
-    ['habilidades', 'tecnicas', 'magias'].forEach((aba) => {
+    // Técnicas e Magias viraram Combate (09/12/2026).
+    ['habilidades', 'combate'].forEach((aba) => {
       expect(ficha, aba).toMatch(new RegExp(`botaoPagina\\('${aba}'`));
     });
     // 06/12/2026: "Remove o sistema de amigos."
@@ -360,5 +361,34 @@ describe('Magias e Técnicas: uma coluna por tipo', () => {
   it('sem nada em coluna nenhuma, fica só a primeira', () => {
     render(<window.PaginaTecnicas lang="pt" tecnicas={[]} />);
     expect(titulos()).toEqual([['Técnica Básica', []]]);
+  });
+});
+
+/* COMBATE (09/12/2026, usuário: "Vamos transformar as páginas 'Técnicas' e
+   'Magias' em uma página chamada 'Combate'. Teremos 6 colunas nessa página, 3
+   para técnicas sem especificar o tipo delas e 3 para magias"). */
+describe('Combate: técnicas e magias numa página', () => {
+  const TECS = [
+    { key: 'golpe', nome: 'Golpe Duplo', tipo: 'Especializada', total: 7 },
+    { key: 'bloqueio', nome: 'Bloqueio', tipo: 'Básica', total: 3 },
+  ];
+  const MAGS = [{ key: 'luz', nome: 'Luz', nivel: 1, tipo: 'Perdida' }];
+  it('dois blocos, Técnicas e Magias, de três colunas cada, sem o tipo', () => {
+    render(<window.PaginaCombate lang="pt" tecnicas={TECS} magias={MAGS} onEvocar={() => {}} />);
+    const tits = [...document.querySelectorAll('.pc-tabela-tit')].map((h) => h.textContent);
+    expect(tits).toEqual(['Técnicas', 'Magias']);
+    expect(document.querySelectorAll('.pc-tabela-grupo--3').length).toBe(2);
+    expect(document.querySelectorAll('.mn-linhas.is-colunas-3').length).toBe(2);
+    expect(document.body.textContent).not.toMatch(/Especializada|Básica|Perdida/);
+    expect(casas()).toEqual(['t:bloqueio', 't:golpe', 'm:luz']);
+  });
+  it('a magia abre a janela de evocar; a técnica, a janela dela', () => {
+    let ev = null;
+    render(<window.PaginaCombate lang="pt" tecnicas={TECS} magias={MAGS} onEvocar={(k) => { ev = k; }} />);
+    fireEvent.click(document.querySelector('button[data-casa="m:luz"]'));
+    expect(ev).toBe('luz');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    fireEvent.click(document.querySelector('button[data-casa="t:golpe"]'));
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
   });
 });

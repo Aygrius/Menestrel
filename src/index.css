@@ -24881,3 +24881,22 @@ html, body,
   #root .menestrel-ui .arena-entrar { align-items: flex-end; }
   #root .menestrel-ui .arena-entrar .btn-primary { width: auto; }
 }
+
+/* COMBATE: TRÊS COLUNAS PARA TÉCNICAS, TRÊS PARA MAGIAS (09/12/2026, usuário:
+   "Teremos 6 colunas nessa página, 3 para técnicas sem especificar o tipo
+   delas e 3 para magias"). Cada bloco é meia página; os itens se repartem em
+   três colunas dentro dele. Mais estreito, duas; no celular, uma. */
+#root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#root .menestrel-ui .pc-tabela-grupo--3 { grid-column: auto; min-width: 0; }
+#root .menestrel-ui .mn-linhas.is-colunas-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#root .menestrel-ui .mn-linhas.is-colunas-3 .mn-linha { height: 46px; min-height: 46px; }
+#root .menestrel-ui .pc-tabela .mn-linhas.is-colunas-3 { column-gap: 28px; }
+@media (max-width: 1100px) {
+  #root .menestrel-ui .mn-linhas.is-colunas-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  #root .menestrel-ui .pc-tabela:has(> .pc-tabela-grupo--3) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  #root .menestrel-ui .mn-linhas.is-colunas-3 { grid-template-columns: minmax(0, 1fr); }
+}
