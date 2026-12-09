@@ -71,3 +71,10 @@
   #root .menestrel-ui .forum-tabela .forum-sala-ic { width: 24px; height: 24px; font-size: 14px; }
   #root .menestrel-ui .jog-retrato { width: 28px; height: 28px; }
 }
+
+/* O CORAÇÃO CURTIDO E O NÃO CURTIDO (09/12/2026): os ícones são todos
+   preenchidos, então a forma não separa um do outro: quem separa é a cor.
+   Sem curtida, tinta apagada; curtido, ouro (o que está vivo). */
+#root .menestrel-ui .forum-curtir:not(.is-on) .ti { color: var(--tinta-3); }
+#root .menestrel-ui .forum-curtir:not(.is-on):hover .ti { color: var(--tinta-2); }
+#root .menestrel-ui .forum-curtir.is-on .ti { color: var(--vivo); }
