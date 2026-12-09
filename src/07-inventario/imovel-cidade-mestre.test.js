@@ -42,7 +42,9 @@ describe('a tela (fonte)', () => {
   });
   it('a cidade só o Mestre define, e o Dar item pede a cidade do imóvel', () => {
     expect(fonte).toMatch(/onDefinirCidade=\{isMestre \? definirCidade : undefined\}/);
-    expect(fonte).toMatch(/disabled=\{!escolhido \|\| \(ehPropriedade\(escolhido\) && !cidade\)\}/);
+    // Desde 09/12/2026 o Dar é o botão do rodapé do padrão (confirmDisabled).
+    expect(fonte).toMatch(/const pedeCidade = !!\(escolhido && ehPropriedade\(escolhido\)\);/);
+    expect(fonte).toMatch(/confirmDisabled=\{!escolhido \|\| \(pedeCidade && !cidade\)\}/);
   });
 });
 

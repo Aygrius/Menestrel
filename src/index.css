@@ -24656,3 +24656,73 @@ html, body,
 #root .menestrel-ui .fp-page .pc-pagina .pc-tabela .mn-linhas .mn-linha {
   height: auto; min-height: 46px; padding: 8px 6px;
 }
+
+/* ── O TÍTULO DE SEÇÃO EM OURO, EM TODO O SISTEMA (09/12/2026) ───────────────
+   Usuário: 'O título "características" em criaturas está com uma cor
+   esmaecida, no modal de "técnicas" está dourado, eu prefiro dourado,
+   padronize em todo o sistema.' O .best-secao-titulo nasce em ouro (linha
+   ~2257), mas as janelas do catálogo (.modal-best-detalhe:not(.modal-criatura))
+   e a ficha única da criatura o apagavam para --tinta-3. Vale o ouro em todas
+   as janelas e painéis; o #root dobrado vence aquelas regras sem !important. */
+#root#root .menestrel-ui .best-secao-titulo { color: var(--gold, var(--vivo)); }
+
+/* ── OS BOTÕES DO PERSONAGEM LADO A LADO NO CELULAR (09/12/2026) ─────────────
+   Usuário: 'No modal de "Editar Personagem" no modo celular, os botões
+   "avançar, cancelar" dividem a tela inline.' O rodapé do ModalShell empilha
+   os botões até 560px (column-reverse); na janela do personagem (.ms-wizard)
+   o saldo de pontos fica na própria linha, em cima, e Cancelar e Avançar
+   dividem a largura ao meio: secundária à esquerda, principal à direita. */
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+  }
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer > .ms-footer-center { grid-column: 1 / -1; order: -1; }
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer > .ms-footer-left,
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer > .ms-footer-right { width: auto; min-width: 0; }
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer > .ms-footer-left > button,
+  #root .menestrel-ui .ms-modal.ms-wizard .ms-footer > .ms-footer-right > button { width: 100%; }
+}
+
+/* ── O DAR ITEM NO PADRÃO (09/12/2026) ───────────────────────────────────────
+   Usuário: 'Arrume o modal "Dar item" para ficar no nosso padrão novo.' A
+   janela é a .modal-item-padrao (680, cresce até a tela); quem rola é o corpo
+   dela, não a lista — sai o teto de 46dvh da lista e a altura mínima das 8
+   linhas da paginação. A busca segue no alto, com a régua embaixo. No
+   celular, como na janela do personagem: a quantidade numa linha, Cancelar e
+   Dar dividindo a largura ao meio. */
+#root .menestrel-ui .modal-dar-item .dar-item-lista { max-height: none; min-height: 0; overflow: visible; }
+#root .menestrel-ui .modal-dar-item .ms-footer > .ms-footer-center .dar-item-qtd.fp-pop-stepper { width: 200px; margin: 0; }
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-modal.modal-dar-item .ms-footer {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+  }
+  #root .menestrel-ui .ms-modal.modal-dar-item .ms-footer > .ms-footer-center { grid-column: 1 / -1; order: -1; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .ms-footer > .ms-footer-center .dar-item-qtd.fp-pop-stepper { width: 100%; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .ms-footer > :is(.ms-footer-left, .ms-footer-right) { width: auto; min-width: 0; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .ms-footer > :is(.ms-footer-left, .ms-footer-right) > button { width: 100%; }
+  /* A busca com chão (no celular ela ficava transparente) e a régua do topo
+     no recuo do corpo, que no celular é 18px e não 24px. */
+  /* Com o foco (autoFocus), o campo pega a cor da "lâmina" dourada do
+     computador — texto e ícone escuros —, mas a lâmina não se desenha no
+     celular: sobrava texto escuro no chão escuro. Aqui o campo tem cor própria. */
+  #root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca input { background: rgba(var(--bronze-rgb), 0.12) !important; color: var(--tinta) !important; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca input::placeholder { color: var(--tinta-3) !important; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca .busca-ic { color: var(--vivo) !important; }
+  #root .menestrel-ui .ms-modal.modal-dar-item .dar-item-topo { margin: 0 -18px 6px; padding: 0 18px 16px; }
+}
+
+/* ── O INVENTÁRIO E A LOJA EM LINHAS NO CELULAR (09/12/2026) ─────────────────
+   Usuário: "No modo celular, o inventário/loja também será em linhas, como as
+   demais páginas." O quadro de linhas (.mn-linhas.is-coluna) no lugar da
+   grade de casas: as mesmas medidas das páginas da ficha — 46px de linha,
+   8px de respiro, a régua fina entre elas. As marcas (E de equipado, a
+   etiqueta de à venda) ficam na ponta direita, depois da quantidade. */
+#root .menestrel-ui .inv-grid-wrap[hidden] { display: none; }
+#root .menestrel-ui .mn-linhas.inv-linhas,
+#root .menestrel-ui .mn-linhas.loja-linhas { margin: 12px 0 24px; border: 0; border-radius: 0; background: none; }
+#root .menestrel-ui :is(.inv-linhas, .loja-linhas) .mn-linha-casa { box-shadow: none; border-bottom: 1px solid var(--regua); }
+#root .menestrel-ui :is(.inv-linhas, .loja-linhas) .mn-linha { height: auto; min-height: 46px; padding: 8px 6px; gap: 10px; }
+#root .menestrel-ui :is(.inv-linhas, .loja-linhas) .inv-pill { position: static; flex: none; }
+#root .menestrel-ui .inv-linha-marcas { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+#root .menestrel-ui .loja-linhas .mn-linha.is-esgotado .mn-linha-nome { color: var(--tinta-3); }
+#root .menestrel-ui .inv-linhas-vazia { margin: 24px 0; }

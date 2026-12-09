@@ -576,6 +576,8 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
   const en = lang === 'en';
   const [pjs, setPjs] = useState(null);
   const [selectedId, setSelectedId] = useState(pjIdFixo || null);
+  // Em linhas no celular (09/12/2026): o mesmo critério do inventário (07-inventario/inventario.jsx).
+  const lojaEmLinhas = (typeof useEmLinhasNoCelular === 'function' ? useEmLinhasNoCelular : window.useEmLinhasNoCelular)();
   const [catalogo, setCatalogo] = useState(null);
   const [loja, setLoja] = useState(null);          // { ok, historia_id, historia_titulo, estoque } | { ok:false, motivo }
   const [busca, setBusca] = useState('');
@@ -1150,7 +1152,27 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
                       }} />
                   );
                 })()}
-                <div className="inv-grid-wrap">
+                {/* EM LINHAS NO CELULAR (09/12/2026, usuário: "No modo celular, o
+                    inventário/loja também será em linhas, como as demais
+                    páginas."): a vitrine vira o quadro de linhas; o toque faz o
+                    mesmo que o toque na casa. */}
+                {lojaEmLinhas && vitrine.length > 0 && React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+                  className: 'is-coluna loja-linhas', sel: sel ? sel.chave : null,
+                  rotuloLista: en ? 'Shop' : 'Loja',
+                  linhas: vitrine.map((v) => ({
+                    chave: v.chave, nome: v.nome,
+                    classe: (v.esgotado ? 'is-esgotado' : ''),
+                    canto: v.tipo === 'anuncio' ? <span className="inv-pill inv-pill--venda" role="img" aria-label={en ? 'Player listing' : 'Anúncio'}><i className="ti ti-tag" aria-hidden="true" /></span> : null,
+                  })),
+                  onAbrir: (chave) => {
+                    const v = vitrine.find((x) => x.chave === chave);
+                    if (!v) return;
+                    fecharTip();
+                    if (lojaLarga) setLojaSel(v.chave);
+                    else { setAcaoLoja(null); v.abrir(); }
+                  },
+                })}
+                <div className="inv-grid-wrap" hidden={lojaEmLinhas || undefined}>
                   <div ref={setGradeLojaEl} className="inv-bag-grid inv-bag-grid--slots" style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
                     {Array.from({ length: total }, (_, i) => {
                       const v = vitrine[i];

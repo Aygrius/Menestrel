@@ -2980,6 +2980,13 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
   const [grupoSel, setGrupoSel] = useState(null); // null = todos
   const [tip, abrirTip, fecharTip, manterTip] = usePortalTooltip(80);
   const [setGridEl, { cols, totalSlots }] = useGridDimensions();
+  /* EM LINHAS NO CELULAR (09/12/2026, usuário: "No modo celular, o
+     inventário/loja também será em linhas, como as demais páginas."): até
+     768px a mochila é o quadro de linhas do sistema (QuadroDeLinhas) — o nome,
+     a quantidade à direita, o "E" de equipado e a etiqueta de à venda na
+     ponta —, como Habilidades, Técnicas e Magias. O toque abre o item, como o
+     da casa. A grade de casas (e o arrastar) fica no computador. */
+  const emLinhas = useEmLinhasNoCelular();
 
   // ── Drag-and-drop via Pointer Events ──────────────────────────────────────────
   // Abordagem por pointer events (não HTML5 draggable): robusta contra os
@@ -3543,8 +3550,33 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       </div>
       )}
 
+      {emLinhas && (itensFiltrados.length === 0
+        ? <p className="pc-lista-vazia inv-linhas-vazia">{en ? 'Nothing here.' : 'Nada aqui.'}</p>
+        : React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+          className: 'is-coluna inv-linhas', sel: selecionadoId || lequeId || null, numeroADireita: true,
+          rotuloLista: en ? 'Items' : 'Itens',
+          linhas: [...itensFiltrados]
+            .sort((a, b) => (a.casa ?? 1e9) - (b.casa ?? 1e9))
+            .map((it) => {
+              const cat = catalogoBySlug[it.slug];
+              const qtd = quantidadeDe(it);
+              return {
+                chave: it.instanceId, nome: (cat && cat.nome) || it.nome || it.slug,
+                numero: qtd > 1 ? '×' + qtd : null,
+                classe: itemEhMagico(cat, it) ? 'inv-linha--magico' : '',
+                canto: (it.slot || it.vestido || estaAVenda(it)) ? (
+                  <span className="inv-linha-marcas">
+                    {estaAVenda(it) && <span className="inv-pill inv-pill--venda" role="img" aria-label={en ? 'For sale' : 'À venda'}><i className="ti ti-tag" aria-hidden="true" /></span>}
+                    {(it.slot || it.vestido) && <span className="inv-pill eq" role="img" aria-label={en ? 'Equipped' : 'Equipado'}><span className="inv-pill-letra" aria-hidden="true">E</span></span>}
+                  </span>
+                ) : null,
+              };
+            }),
+          onAbrir: (id) => onCardClick(id, null),
+        }))}
+
       {/* ── Grid flat com slots fantasmas (ref sempre montado para o ResizeObserver) ── */}
-      {(() => {
+      {!emLinhas && (() => {
         // Casas livres (02/10/2026): a casa i mostra o item que mora nela ou
         // fica vazia — e cada vazia é um destino de verdade (antes, toda vazia
         // queria dizer "o fim da lista"). A grade cobre pelo menos a área
@@ -3646,6 +3678,21 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       <PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
   );
+}
+
+/* Até 768px (o modo celular do app) o inventário e a loja são linhas. */
+function useEmLinhasNoCelular() {
+  const consulta = '(max-width: 768px)';
+  const [sim, setSim] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(consulta).matches);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(consulta);
+    const mudar = () => setSim(mq.matches);
+    mudar();
+    if (mq.addEventListener) mq.addEventListener('change', mudar); else if (mq.addListener) mq.addListener(mudar);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudar); else if (mq.removeListener) mq.removeListener(mudar); };
+  }, []);
+  return sim;
 }
 
 // ── DetStat
@@ -6061,7 +6108,6 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
   const [cidade, setCidade] = useState('');
   const [slug, setSlug] = useState(null);
   const [qtd, setQtd] = useState(1);
-  const [pagina, setPagina] = useState(1);
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
   const termo = busca.trim().toLowerCase();
   const achados = useMemo(() => {
@@ -6072,76 +6118,60 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
       : todos;
     return base;
   }, [catalogo, termo]);
-  const totalPaginas = Math.max(1, Math.ceil(achados.length / DAR_ITEM_POR_PAGINA));
-  const folha = Math.min(pagina, totalPaginas);
-  const daFolha = achados.slice((folha - 1) * DAR_ITEM_POR_PAGINA, folha * DAR_ITEM_POR_PAGINA);
-  const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || window.BestPagination || null;
   const escolhido = (catalogo || []).find((c) => c.slug === slug) || null;
+  const pedeCidade = !!(escolhido && ehPropriedade(escolhido));
+  const dar = () => { if (escolhido && (!pedeCidade || cidade)) onDar(escolhido.slug, qtd, pedeCidade ? { cidade } : undefined); };
 
-  /* O RODAPÉ DE JANELA DE VERDADE (16/11/2026, usuário: "Melhore a página de
-     'dar item', arrume o rodapé, o seletor de quantidade"): o .ms-footer do
-     ModalShell, com a ação primária sozinha na direita.
-
-     A QUANTIDADE NO TOPO, AO LADO DA BUSCA (16/11/2026, usuário: "o seletor
-     de quantidade fica no topo ao lado do botão de buscar, o botão de buscar
-     fica um pouco mais alto, padronizado com o seletor de quantidade"). Os
-     dois medem 40px de altura e dividem a mesma fileira. */
+  /* NO PADRÃO DE JANELAS (09/12/2026, usuário: 'Arrume o modal "Dar item" para
+     ficar no nosso padrão novo.'): a janela de uso — 680 de largura, cresce
+     até a tela e só então rola —, com o rodapé do padrão: Cancelar à
+     esquerda, a quantidade no centro, Dar à direita. No alto fica só a busca
+     (e a cidade, quando o item é um imóvel). Saem a paginação de 03/12 e a
+     fileira busca + quantidade + Dar de 16/11: a lista inteira, uma coluna,
+     rola dentro da janela como as outras. */
   return (
     <ModalShell
       title={<><i className="ti ti-gift det-title-ic" aria-hidden="true" /> {en ? 'Give item' : 'Dar item'}</>}
       lang={lang}
       size="md"
-      extraClass="modal-detalhes modal-dar-item"
+      extraClass="modal-detalhes modal-item-padrao modal-dar-item"
       onClose={onClose}
-      /* BUSCAR, QUANTIDADE E DAR NA MESMA LINHA, ACIMA DA TABELA (03/12/2026,
-         usuário: 'os botões "buscar", "dar", "seletor de quantidade" ficam na
-         mesma linha, acima da tabela e uma linha separadora abaixo, e os
-         botões de navegação no rodapé'). A régua de ponta a ponta é a do
-         .dar-item-topo; o rodapé da janela leva só a paginação, no centro. */
-      footerCenter={Paginas && totalPaginas > 1
-        ? <Paginas page={folha} safePage={folha} totalPages={totalPaginas} setPage={setPagina} lang={lang} />
-        : null}
+      onCancel={onClose}
+      footerCenter={<QuantidadeStepper className="dar-item-qtd" value={qtd} min={1} onChange={setQtd}
+        label={en ? 'Quantity' : 'Quantidade'} />}
+      onConfirm={dar}
+      confirmLabel={en ? 'Give' : 'Dar'}
+      confirmDisabled={!escolhido || (pedeCidade && !cidade)}
     >
       <div className="dar-item-topo">
         <div className="best-search dar-item-busca">
           <i className="ti ti-eye busca-ic" aria-hidden="true" />
           <Input type="search" value={busca} autoFocus
-            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
+            onChange={(e) => setBusca(e.target.value)}
             placeholder={en ? 'Search' : 'Buscar'} />
         </div>
-        <QuantidadeStepper className="dar-item-qtd" value={qtd} min={1} onChange={setQtd}
-          label={en ? 'Quantity' : 'Quantidade'} />
         {/* O IMÓVEL PEDE A CIDADE (06/12/2026, usuário: "Quando um personagem
             compra ou adquire um imóvel, ou ganha, o mestre deve definir o
             local daquele imóvel, nomeando a cidade"). */}
-        {escolhido && ehPropriedade(escolhido) && (
+        {pedeCidade && (
           <div className="dar-item-cidade">
             <SelectPill options={cidades || []} value={cidade} onChange={setCidade}
               placeholder={cidades === null ? (en ? 'Loading…' : 'Carregando…') : (en ? 'City' : 'Cidade')} />
           </div>
         )}
-        <button type="button" className="btn-primary btn-md dar-item-dar" data-confirmar="dar"
-          disabled={!escolhido || (ehPropriedade(escolhido) && !cidade)}
-          onClick={() => escolhido && onDar(escolhido.slug, qtd, ehPropriedade(escolhido) ? { cidade } : undefined)}>
-          {en ? 'Give' : 'Dar'}
-        </button>
       </div>
 
       {achados.length === 0 ? (
         <p className="dar-item-vazio">{en ? 'Nothing found.' : 'Nada encontrado.'}</p>
       ) : (
-        /* A TABELA DA IDENTIFICAÇÃO (03/12/2026, usuário: "a lista de itens
-           terá o mesmo estilo da tabela em 'Identificação'"; e "remova a coluna
-           com o grupo"): o quadro de linhas do sistema (QuadroDeLinhas), uma
-           coluna, o escolhido com a marca de ouro. */
-        <>
-          {React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
-            className: 'is-coluna dar-item-lista dar-item-lista--paginas', sel: slug,
-            rotuloLista: en ? 'Items' : 'Itens',
-            linhas: daFolha.map((c) => ({ chave: c.slug, nome: c.nome, attrs: { 'aria-pressed': c.slug === slug } })),
-            onAbrir: (s) => setSlug(s),
-          })}
-        </>
+        /* A TABELA DA IDENTIFICAÇÃO (03/12/2026): o quadro de linhas do sistema
+           (QuadroDeLinhas), uma coluna, o escolhido com a marca de ouro. */
+        React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
+          className: 'is-coluna dar-item-lista', sel: slug,
+          rotuloLista: en ? 'Items' : 'Itens',
+          linhas: achados.map((c) => ({ chave: c.slug, nome: c.nome, attrs: { 'aria-pressed': c.slug === slug } })),
+          onAbrir: (s) => setSlug(s),
+        })
       )}
     </ModalShell>
   );
@@ -6883,7 +6913,7 @@ Object.assign(window, {
   FaixaDaCarga,
   BauTopo, BauCargaRodape, PesoNoRodape,
   InventarioList, EquipadoBoard, VestesBoard, MoedaPills, CampoPreco, MOEDA_COR,
-  CabecalhoInvLoja, InvItemsTable, DetStat, BrilhoMagico, brilhoDoItem, DetalhesItemModal, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
+  CabecalhoInvLoja, InvItemsTable, useEmLinhasNoCelular, DetStat, BrilhoMagico, brilhoDoItem, DetalhesItemModal, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
   guardarNoRecipiente, normalizarPilhas, assinaturaDeEstado, estadoDaPilha,
   // Leitura de livro (itens.doc_url) — o bestiário também abre por aqui.
   LeituraDocModal, urlLeituraDoc,

@@ -177,17 +177,23 @@ describe('a entrega', () => {
 /* PÁGINAS, SEM ROLAGEM (03/12/2026, usuário: 'No modal "dar item", não vamos
    usar barra de rolagem, e vamos incluir um menu de navegação de páginas para
    mostrar todos os itens'). Oito por folha, todos os achados alcançáveis. */
-describe('as páginas da janela Dar item', () => {
+/* NO PADRÃO DE JANELAS (09/12/2026, usuário: 'Arrume o modal "Dar item" para
+   ficar no nosso padrão novo.'): a lista inteira, sem páginas, e o rodapé do
+   padrão — Cancelar à esquerda, a quantidade no centro, Dar à direita. */
+describe('a janela Dar item no padrão', () => {
   const CATALOGO = Array.from({ length: 20 }, (_, i) => ({ slug: 'item' + i, nome: 'Item ' + String(i).padStart(2, '0'), grupo: 'Equipamentos' }));
-  it('oito por folha, e a paginação leva aos outros', () => {
-    render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={() => {}} onClose={() => {}} /></div>);
-    const nomes = () => [...document.querySelectorAll('.dar-item-lista .mn-linha-nome')].map((e) => e.textContent);
-    expect(nomes()).toHaveLength(8);
-    expect(document.querySelector('.dar-item-lista').classList.contains('mn-rolagem')).toBe(false);
-    const pag = document.querySelector('.modal-dar-item .best-pag');
-    expect(pag).toBeTruthy();
-    const ultima = [...pag.querySelectorAll('button')].find((b) => b.textContent.trim() === '3');
-    fireEvent.click(ultima);
-    expect(nomes()).toEqual(['Item 16', 'Item 17', 'Item 18', 'Item 19']);
+  it('lista todos, sem paginação, e o Dar é o botão do rodapé', () => {
+    const dados = [];
+    render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={(...a) => dados.push(a)} onClose={() => {}} /></div>);
+    const nomes = [...document.querySelectorAll('.dar-item-lista .mn-linha-nome')].map((e) => e.textContent);
+    expect(nomes).toHaveLength(20);
+    expect(document.querySelector('.modal-dar-item .best-pag')).toBeNull();
+    expect(document.querySelector('.modal-dar-item').classList.contains('modal-item-padrao')).toBe(true);
+    const rodape = document.querySelector('.modal-dar-item .ms-footer');
+    expect(rodape.querySelector('.ms-footer-left').textContent).toMatch(/Cancelar/);
+    expect(rodape.querySelector('.ms-footer-center .dar-item-qtd')).toBeTruthy();
+    const darBtn = rodape.querySelector('.ms-footer-right button');
+    expect(darBtn.textContent.trim()).toBe('Dar');
+    expect(darBtn.disabled).toBe(true);
   });
 });
