@@ -266,15 +266,30 @@ function useAbasDoCorpo(corpoRef, ligadas = true) {
 /* compacta (23/10/2026, painel do item ao lado da grade: "os botões [...]
    estão ocupando muito espaço"): uma fileira só — a principal com nome, as
    outras só com o ícone e o nome no balão. */
-function BarraDeAcoes({ acoes, lang, compacta = false }) {
+function BarraDeAcoes({ acoes, lang, compacta: compactaPedida = false }) {
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
+  /* SÓ ÍCONES NO CELULAR (09/12/2026, usuário: 'No modo celular, ao abrir um
+     item no inventário, os botões "vender, despir, descartar, etc" viram
+     apenas ícones sob um círculo perfeito'). Até 768px a barra é a compacta
+     — e, no celular, a ação principal também vira círculo. O nome segue no
+     aria-label. */
+  const [celular, setCelular] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia
+    && window.matchMedia('(max-width: 768px)').matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 768px)');
+    const mudar = () => setCelular(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', mudar); else if (mq.addListener) mq.addListener(mudar);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudar); else if (mq.removeListener) mq.removeListener(mudar); };
+  }, []);
+  const compacta = compactaPedida || celular;
   const [fixo, setFixo] = React.useState(null);
   const lista = (acoes || []).filter(Boolean);
   if (!lista.length) return null;
   const textoDica = (d) => (d && typeof d === 'object' ? d.desc : d) || '';
   const chaveDe = (a) => a.chave || a.icone;
   return (
-    <div className={'mn-acoes-faixa' + (compacta ? ' mn-acoes-faixa--compacta' : '')}>
+    <div className={'mn-acoes-faixa' + (compacta ? ' mn-acoes-faixa--compacta' : '') + (celular ? ' mn-acoes-faixa--celular' : '')}>
       <div className="mn-acoes" role="toolbar" aria-label={lang === 'en' ? 'Item actions' : 'Ações do item'}>
         {lista.map((a) => {
           const k = chaveDe(a);
@@ -283,7 +298,7 @@ function BarraDeAcoes({ acoes, lang, compacta = false }) {
               className={'mn-acao' + (a.principal ? ' mn-acao--principal' : '') + (a.perigo ? ' mn-acao--perigo' : '')
                 + (a.ativo ? ' is-ativo' : '') + (a.armado ? ' is-armado' : '')}
               aria-pressed={a.ativo || a.armado ? true : undefined}
-              aria-label={compacta && !a.principal ? (a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo) : undefined}
+              aria-label={compacta && (!a.principal || celular) ? (a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo) : undefined}
               {...(compacta && !a.principal && !a.desativado ? propsTip(abrirTip, fecharTip, a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo) : {})}
               disabled={!!a.desativado} onClick={a.onClick}>
               <i className={'ti ' + a.icone} aria-hidden="true" />

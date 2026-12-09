@@ -24803,3 +24803,17 @@ html, body,
 }
 #root .menestrel-ui .mn-indice-dado.is-oculto .ti { font-size: 16px; line-height: 1; }
 #root .menestrel-ui .mn-indice-oculto-n { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ── AS AÇÕES DA JANELA DO ITEM EM CÍRCULOS NO CELULAR (09/12/2026) ──────────
+   Usuário: 'No modo celular, ao abrir um item no inventário, os botões
+   "vender, despir, descartar, etc" viram apenas ícones sob um círculo
+   perfeito.' Até 768px, todo botão da faixa — o principal também — é um
+   círculo de 44px (o alvo de toque) só com o ícone. */
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acoes { gap: 10px; }
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acao,
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acao:not(.mn-acao--principal),
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acao--principal {
+  width: 44px; height: 44px; min-width: 44px; padding: 0; justify-content: center; border-radius: 50%;
+}
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acao > span { display: none; }
+#root .menestrel-ui .mn-acoes-faixa--celular .mn-acao .ti { font-size: 20px; }
