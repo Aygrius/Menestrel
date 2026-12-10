@@ -101,6 +101,19 @@ function InicioNovidades({ lang = 'pt' }) {
   };
   const [reacoes, reagir] = useReacoesNoticias();
   const [page, setPage] = React.useState(1);
+  /* NO CELULAR, A PÁGINA ROLA (09/12/2026, usuário: 'Na página principal,
+     "novidades do menestrel" deixe a página rolar, não precisa de menu de
+     navegação no celular'): todas as notícias em sequência, sem paginação e
+     sem a régua de medir. No computador segue o que coube por página. */
+  const qCelular = '(max-width: 760px)';
+  const [celular, setCelular] = React.useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(qCelular).matches);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(qCelular);
+    const mudou = () => setCelular(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', mudou); else mq.addListener(mudou);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudou); else mq.removeListener(mudou); };
+  }, []);
   /* QUANTAS COUBEREM (15/11/2026, usuário: "você só está mostrando 4 itens por
      página? Mostre quantos itens couber sem usar barra de rolagem vertical").
      As notícias têm alturas diferentes, então a página não é um número: uma
@@ -140,7 +153,7 @@ function InicioNovidades({ lang = 'pt' }) {
   const grupos = paginas || porNumero;
   const totalPages = Math.max(1, grupos.length);
   const safePage = Math.min(page, totalPages);
-  const pagina = (grupos[safePage - 1] || []).map((i) => NOTICIAS_DO_SISTEMA[i]);
+  const pagina = celular ? NOTICIAS_DO_SISTEMA : (grupos[safePage - 1] || []).map((i) => NOTICIAS_DO_SISTEMA[i]);
   const Paginas = (typeof BestPagination !== 'undefined' && BestPagination) || window.BestPagination;
   const botao = (n, reacao, icone, rotulo) => {
     const marcado = reacoes[n.id] === reacao;
@@ -187,10 +200,10 @@ function InicioNovidades({ lang = 'pt' }) {
         {pagina.map((n) => noticia(n, true))}
       </ol>
       {/* A régua de medir: todas as notícias, invisíveis, na largura da lista. */}
-      <ol className="inicio-lista inicio-medida" ref={medida} aria-hidden="true">
+      {!celular && <ol className="inicio-lista inicio-medida" ref={medida} aria-hidden="true">
         {NOTICIAS_DO_SISTEMA.map((n) => noticia(n, false))}
-      </ol>
-      {Paginas && totalPages > 1 && (
+      </ol>}
+      {Paginas && !celular && totalPages > 1 && (
         <Paginas page={page} safePage={safePage} totalPages={totalPages} setPage={setPage} setExpandida={() => {}} lang={lang} />
       )}
     </section>

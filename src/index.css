@@ -24996,3 +24996,8 @@ html, body,
 @media (pointer: coarse) {
   #root .menestrel-ui .best-page-btn { min-width: var(--btn-m); height: var(--btn-m); padding: 0; }
 }
+
+/* No celular as Novidades rolam (09/12/2026): o cartão não recorta nem prende a altura. */
+@media (max-width: 760px) {
+  #root .menestrel-ui .mc-content > .hist > .inicio { overflow: visible; height: auto; }
+}
