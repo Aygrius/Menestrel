@@ -6446,9 +6446,12 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                   const tipos = window.tiposDeNovo ? window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell }) : [];
                   if (!tipos.length) return null;
                   const alvo = (tipos.find((t) => t.secao === currentId) || tipos[0]).secao;
+                  /* A régua só separa quando há folhas acima (09/12/2026, usuário: "está
+                     aparecendo um espaçamento no topo do menu que sobrou"). */
+                  const temFolhaAcima = grupo.filhos.some((f) => podeMostrarFilho(f) && !emColunaNoGrupo(grupo, f));
                   return (
                     <>
-                      <div className="mc-menu-regua" role="separator" />
+                      {temFolhaAcima && <div className="mc-menu-regua" role="separator" />}
                       <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
                         onClick={() => { setGrupoMenu(null); setNavAberta(false); ir(alvo); if (window.pedirNovo) window.pedirNovo(alvo); }}>
                         <span>{g === 'compendio'

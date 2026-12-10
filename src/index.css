@@ -24942,3 +24942,8 @@ html, body,
 #root .menestrel-ui .pg-colunas .mn-linha-nome { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
 /* Coluna sem lista (a de origem mostra o aviso dela, fora da vista): o travessão. */
 #root .menestrel-ui .pg-coluna-alvo:empty::after { content: '—'; display: block; text-align: center; color: var(--tinta-3); }
+/* Na página de colunas o clique não acende a linha (09/12/2026, usuário: "quando
+   eu clico, aparece uma cor de fundo"): só o texto muda, como no hover. */
+#root .menestrel-ui .pg-colunas .mn-linha,
+#root .menestrel-ui .pg-colunas .mn-linha:hover,
+#root .menestrel-ui .pg-colunas .mn-linha:active { background: transparent; -webkit-tap-highlight-color: transparent; }

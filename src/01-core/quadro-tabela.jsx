@@ -233,7 +233,8 @@ function QuadroDaColuna({ col, linhas = [], chaveDe, nomeDe, onAbrir, sel = null
     .filter((x) => !termo || _normal(x.nome).includes(termo))
     .sort((a, b) => _compararTexto(a.nome, b.nome));
   const corpo = visiveis.length
-    ? <Quadro className="is-coluna" rotuloLista={col.titulo} sel={sel}
+    // Sem a linha acesa (09/12/2026, usuário: "quando eu clico, aparece uma cor de fundo").
+    ? <Quadro className="is-coluna" rotuloLista={col.titulo} sel={null}
         linhas={visiveis.map((x) => ({ chave: x.chave, nome: x.nome, apagada: !!(apagadaDe && apagadaDe(x.l)) }))}
         onAbrir={(chave) => { if (onAbrir) onAbrir(chave); }} />
     : <p className="pc-lista-vazia">—</p>;

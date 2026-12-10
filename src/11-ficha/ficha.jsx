@@ -3483,7 +3483,8 @@ function FichaInfoView({
       explica: { frases: ((window.RACAS_DESCRICAO || {})[pj.raca])
         || [en ? 'The race adjusts the attributes and sets the average height.' : 'A raça ajusta os atributos e dá a altura média.'],
         // Sem os ajustes (03/12/2026, usuário: "não precisa mostrar os ajustes").
-        linhas: [[en ? 'Average height' : 'Altura média', _gd.racas?.[pj.raca]?.altura != null ? String(_gd.racas[pj.raca].altura).replace('.', ',') + ' m' : null]] } },
+        // Sem a altura média (09/12/2026, usuário: 'Em "Raça" remova "Altura média"').
+      } },
     mostraSubraca ? { chave: 'subraca', rotulo: en ? 'Sub-race' : 'Sub-raça',
       explica: { frases: [en
         ? 'A transformation that replaces the race adjustments while it lasts; the points bought stay. Vampire is permanent, by the Master. Werewolf comes from the Lycanthropy spell or from the Master.'
@@ -3622,8 +3623,8 @@ function FichaInfoView({
       <CelulasInfo vazio={en ? 'No weapon groups.' : 'Nenhum grupo de armas.'}
         onAbrir={abrirCelula}
         celulas={gaEntries.map(([sigla, val]) => ({ chave: sigla, rotulo: _gaByS[sigla]?.nome || sigla, valor: String(val),
-          explica: { frases: [_gaByS[sigla]?.exemplos, en ? 'The level in the group adds to the attack columns (L/M/P) of the group\'s weapons.' : 'O nível no grupo soma nas colunas de ataque (L/M/P) das armas do grupo.'],
-            linhas: [[en ? 'Cost per level' : 'Custo por nível', _gaByS[sigla]?.custo != null ? String(_gaByS[sigla].custo) : null]] } }))} />
+          // Sem o custo por nível (09/12/2026, usuário: 'Ao abrir o modal de "Grupo de Armas", não mostre "custo por nível"').
+          explica: { frases: [_gaByS[sigla]?.exemplos, en ? 'The level in the group adds to the attack columns (L/M/P) of the group\'s weapons.' : 'O nível no grupo soma nas colunas de ataque (L/M/P) das armas do grupo.'] } }))} />
     </SecaoInfo>
   );
 
