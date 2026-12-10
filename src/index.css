@@ -24988,3 +24988,11 @@ html, body,
 @media (max-width: 1100px) { #root .menestrel-ui .arena-equip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { #root .menestrel-ui .arena-equip { grid-template-columns: minmax(0, 1fr); } }
 #root .menestrel-ui .arena-equip .select-pill-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* OS NÚMEROS DA PAGINAÇÃO EM CÍRCULO NO CELULAR (09/12/2026, usuário: "não está
+   com os números dentro de círculos perfeitos, o círculo está achatado"). No
+   toque o alvo mínimo sobe a altura para 40px (regra acima), mas a largura
+   ficava nos 34px: o círculo virava oval. Largura e altura iguais. */
+@media (pointer: coarse) {
+  #root .menestrel-ui .best-page-btn { min-width: var(--btn-m); height: var(--btn-m); padding: 0; }
+}
