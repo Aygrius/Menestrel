@@ -25013,3 +25013,41 @@ html, body,
 @media (max-width: 760px) {
   #root .menestrel-ui .mc-content > .hist > .inicio { overflow: visible; height: auto; }
 }
+
+/* ══ AUDITORIA 09/12/2026 — ETAPA 4: O QUE AS REGRAS JÁ PROIBIAM ═══════════
+   docs/auditoria-design-2026-12-09.md. Só o que contrariava regra escrita do
+   próprio sistema e não tinha pedido datado do usuário a favor. Os brilhos de
+   estado do jogo (anel da vez, dano, aura, medalhão crítico, líquidos) ficam:
+   são efeito pedido, não enfeite.
+
+   Fundo sólido (28/11/2026, "nosso sistema não terá fundo transparente"):
+   os botões flutuantes, o aviso de mensagem e as listas da faixa da cena
+   ainda eram couro translúcido com desfoque. */
+.menestrel-ui.cm-root .cm-fab,
+.menestrel-ui.rl-root .rl-fab,
+.menestrel-ui.at-root .at-fab,
+.menestrel-ui.cm-root .cm-card,
+.menestrel-ui.cdj-root .cdj-tempo-lista,
+.menestrel-ui.cdj-root .cdj-hora-lista,
+.menestrel-ui.cdj-root .cdj-local-lista {
+  background-color: rgb(var(--chao-rgb));
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* Sem Brilho: o ponto de loja ativa acendia um halo verde. A cor basta. */
+#root .menestrel-ui .loja-mng-v4-status-dot.is-ativo { box-shadow: none; }
+/* Texto à Esquerda: sem hifenização confiável, o justificado abria rios.
+   Vale também para o efeito da criatura, que esperava "a etapa do
+   bestiário" (22/10/2026) — a janela de criatura entrou no padrão em 09/12. */
+#root .menestrel-ui .hist-card-intro p,
+#root .menestrel-ui .diario-det-desc,
+#root .menestrel-ui .modal-criatura .best-detail .best-efeito {
+  text-align: left; hyphens: manual; text-wrap: pretty;
+}
+/* Régua, não barra lateral: a nota da ficha de criatura tinha um filete de
+   3px em ouro à esquerda, e o rótulo dela era ouro. Contorno único na borda
+   padrão; rótulo discreto. */
+#root .menestrel-ui .cficha-nota { border: 1px solid var(--regua-forte); }
+/* Ouro É Vivo: o título do capítulo na mesa do Jogador estava em ouro.
+   Título é tinta; o ouro fica para o que está escolhido. */
+#root .menestrel-ui .cv-mesa-capitulo-titulo { color: var(--tinta); }
+#root .menestrel-ui .cficha-nota-head { color: var(--tinta-3); }

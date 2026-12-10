@@ -31,7 +31,7 @@ Estado: atualizar esta tabela a cada etapa concluída.
 | 1. harden | Foco visível em `select-pill-btn`, `fp-step-btn`, seletor de mesa, selects de Armazenar/Transferir; `role="dialog"` na janela do bestiário | feito (60f1a3c) |
 | 2. typeset | Piso de 12px nos rótulos de batalha, selos e contadores (23 regras); dado 3D sem a Cinzel | feito (60f1a3c); placar da Nova batalha também saiu da fonte de título |
 | 3. document | `DESIGN.md` e `CLAUDE.md` com o estado real (menu no topo, Spectral SC + Source Sans 3, magia azul, modal 12px, janelas de 09/12, QuadroTabela) | feito; também .impeccable/design.json e a surface src-index-css |
-| 4. quieter | Brilhos, barras laterais, justificado, ouro em rótulo, fundos translúcidos — conferir pedido datado de cada um antes | pendente |
+| 4. quieter | Brilhos, barras laterais, justificado, ouro em rótulo, fundos translúcidos — conferir pedido datado de cada um antes | feito: fundos sólidos (botões flutuantes, aviso, listas da cena), halo do ponto da loja, 3 justificados, filete da nota, ouro no capítulo. Ficam por decisão: brilhos de estado do jogo (vez, dano, aura, crítico), filete colorido do log (cor de quem fala), filete da citação nas sugestões; CSS morto (.dado, .motor-*, .cv-mng-page-eyebrow, .amg-*, .acao-tecnica-efeito) |
 | 5. extract | `--gold`/`--gold-bright` = `rgb(150,0,0)` na raiz (`index.css` ~5557); apelidos legados | pendente |
 | 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | pendente |
 | 7. optimize | Desfoques, transições de layout | pendente |
