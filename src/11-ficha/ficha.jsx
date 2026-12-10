@@ -314,6 +314,30 @@ function FichaVitBars({ bars, showValue, scope, onEdit, en, onHover, onHoverEnd,
    teto 0 (Karma sem Aura) não abrem nada. */
 const EF_PISO = -15;   // a morte (EF_MORTE em 12-batalha/batalha.jsx)
 
+/* O TEXTO DE CADA CONDIÇÃO (10/12/2026, usuário: textos dele conferidos com
+   as regras — CONDICOES_MALEFICIO em 01-core/game-data.jsx e o desgaste em
+   01-core/clima-desgaste.jsx). Mudou a regra, muda a frase. */
+const TEXTO_DA_CONDICAO = {
+  vitalidade: ['Esta condição negativa influencia sua energia física (EF) e aumenta principalmente com o frio, quando você não está bem agasalhado.',
+    'This negative condition affects your physical energy (PE) and rises mainly with the cold, when you are not well wrapped up.'],
+  animo: ['O sono pode influenciar negativamente sua velocidade (VB). Ele aumenta durante a noite, das 20h às 8h, e só diminui quando você dorme; lembre-se de manter suas noites de descanso sempre em dia.',
+    'Sleepiness can lower your speed. It rises during the night, from 8 p.m. to 8 a.m., and only goes down when you sleep; remember to keep your nights of rest up to date.'],
+  hidratacao: ['A sede pode influenciar negativamente sua resistência mágica (RM) e, acima da metade, sua energia física (EF), sua energia heroica (EH) e seu karma (KA). Ela aumenta com o passar das horas e mais rápido no calor; lembre-se de que beber cerveja não conta.',
+    'Thirst can lower your magic resistance (MR) and, above half, your physical energy (PE), your heroic energy (HE) and your karma. It rises as the hours pass, faster in the heat; remember that drinking beer does not count.'],
+  nutricao: ['A fome pode influenciar negativamente sua resistência física (RF) e, acima da metade, sua energia física (EF), sua energia heroica (EH) e seu karma (KA). Ela cresce com o passar dos dias, e cada semana de fome alta custa peso ao seu personagem.',
+    'Hunger can lower your physical resistance (PR) and, above half, your physical energy (PE), your heroic energy (HE) and your karma. It grows as the days pass, and each week of high hunger costs your character weight.'],
+  frio: ['O frio pode influenciar negativamente sua velocidade (VB) e, quanto mais intenso, mais aumenta sua doença. Vestimentas que protegem do frio limitam o quanto ele pode chegar.',
+    'Cold can lower your speed and, the harsher it is, the more it raises your illness. Clothing that protects from the cold limits how high it can go.'],
+  calor: ['O calor pode influenciar negativamente sua energia heroica (EH) e aumenta sua sede a cada hora, ainda mais no calor extremo. Vestimentas que protegem do calor limitam o quanto ele pode chegar.',
+    'Heat can lower your heroic energy (HE) and raises your thirst every hour, even more in extreme heat. Clothing that protects from the heat limits how high it can go.'],
+  euforia: ['O vício pode influenciar negativamente seu karma (KA). Ele aumenta com bebidas e outras substâncias, e diminui com horas de treino.',
+    'Addiction can lower your karma. It rises with drinks and other substances, and goes down with hours of training.'],
+  sanidade: ['A loucura pode influenciar negativamente sua energia heroica (EH). Ela diminui com horas de oração ou de prática.',
+    'Madness can lower your heroic energy (HE). It goes down with hours of prayer or practice.'],
+  reputacao: ['A má fama pode influenciar negativamente suas habilidades de influência, até a metade do valor. Ela diminui com horas de estudo.',
+    'Ill repute can lower your influence skills, down to half their value. It goes down with hours of study.'],
+};
+
 function usarAbrirMedida(b, scope, onEdit, onHover, onHoverEnd, en) {
   const podeAbrir = typeof onEdit === 'function' && (b.max ?? 0) !== 0 && !b.semEdicao;
   const abrir = podeAbrir ? (e) => onEdit(b, scope, e.currentTarget.getBoundingClientRect()) : undefined;
@@ -3644,8 +3668,7 @@ function FichaInfoView({
     <SecaoInfo titulo={en ? 'Conditions' : 'Condições'}>
       <CelulasInfo onAbrir={abrirCelula} celulas={CONDS_INFO.map(([k, pt, ing]) => ({
         chave: 'cond-' + k, rotulo: en ? ing : pt, valor: _pct(k),
-        explica: { frases: [en ? 'How full the bar is: 0% is fine, 100% is the worst. From 25% on it starts to cost.'
-          : 'O quanto a barra está cheia: 0% é bem, 100% é o pior. A partir de 25% ela começa a cobrar.'] } }))} />
+        explica: { frases: [(TEXTO_DA_CONDICAO[k] || [])[en ? 1 : 0]] } }))} />
     </SecaoInfo>
   );
 
