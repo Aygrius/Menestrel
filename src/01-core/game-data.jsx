@@ -423,7 +423,7 @@ const DEUSES_DESCRICAO = {
 };
 const ATRIBUTOS_DESCRICAO_FICHA = {
   "intelecto": [
-    "Capacidade de raciocínio e memória. O intelecto é importante para o estudo de magia e habilidades como Engenharia, Medicina etc.",
+    "Este atributo representa a capacidade de raciocínio e memória, ele é importante para o estudo de magia e na execução de habilidades como engenharia, medicina, e outras.",
   ],
   "aura": [
     "Todos os seres são envolvidos por um tipo de energia que os conecta com outros planos de existência. Esta energia é chamada aura, e é ela que rege o acúmulo do karma ou a resistência aos efeitos de certas magias.",
