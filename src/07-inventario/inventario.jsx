@@ -2162,7 +2162,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       {!pjIdFixo && pjs.length > 1 && (
         <div className="inv-pj-tabs">
           {pjs.map((pj) => (
-            <button key={pj.id} className={'inv-pj-tab' + (pj.id === selectedId ? ' active' : '')}
+            <button type="button" key={pj.id} className={'inv-pj-tab' + (pj.id === selectedId ? ' active' : '')}
               onClick={() => setSelectedId(pj.id)}>
               {pj.nome} {pj.sobrenome || ''}
             </button>

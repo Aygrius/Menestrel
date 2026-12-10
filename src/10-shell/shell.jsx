@@ -547,7 +547,7 @@ function AdminEmpty({ ac, sectionLabel }) {
         <span style={lineR} />
       </div>
       <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--tinta-2)', lineHeight: 1.6, maxWidth: 420 }}>{ac.empty_sub}</p>
-      <button
+      <button type="button"
         disabled
         {...propsTip(abrirTip, fecharTip, ac.coming_soon)}
         style={{ marginTop: 16, fontFamily: "var(--font-body)", fontWeight: 400, fontSize: 'var(--fs-base)', color: 'var(--tinta-2)', background: 'rgba(var(--tinta-rgb),0.05)', border: '1px solid rgba(var(--tinta-rgb),0.12)', borderRadius: 6, padding: '11px 20px', cursor: 'not-allowed', opacity: 0.7 }}>
@@ -831,7 +831,7 @@ function MenuRow({ children, onClick, disabled, danger, extraStyle, title }) {
   // como os botões do trilho.
   const corPassagem = hover && !disabled ? (danger ? 'var(--alerta)' : 'var(--tinta)') : undefined;
   return (
-    <button
+    <button type="button"
       role="menuitem"
       {...propsTip(abrirTip, fecharTip, title)}
       disabled={disabled}
@@ -2956,7 +2956,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
               focado   ? 'is-focado'      : '',
             ].filter(Boolean).join(' ');
             return (
-              <button
+              <button type="button"
                 key={dia}
                 className={classes}
                 onClick={() => selecionarDia(dia)}
@@ -2989,7 +2989,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
               </span>
               <div className="cal-painel-acoes">
                 {!inputAtivo && (
-                  <button
+                  <button type="button"
                     className="cal-nota-del"
                     onClick={abrirInput}
                     {...propsTip(abrirTip, fecharTip, notasPorDia[diaFoco] ? (en ? 'Edit note' : 'Editar nota') : (en ? 'Add note' : 'Adicionar nota'))}
@@ -3008,7 +3008,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
                   {en ? 'Current date' : 'Data atual'}
                 </span>
               ) : (
-                <button
+                <button type="button"
                   className="cal-definir-data-btn"
                   onClick={definirComoDataAtual}
                   disabled={definindoData}
@@ -3059,7 +3059,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
               <div className="cal-nota-row">
                 <i className="ti ti-notebook" aria-hidden="true" />
                 <span className="cal-nota-texto">{notasPorDia[diaFoco]}</span>
-                <button
+                <button type="button"
                   className="cal-nota-del"
                   onClick={apagarNota}
                   disabled={salvando}
@@ -3086,7 +3086,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
                   }}
                   placeholder={en ? 'Up to 25 characters…' : 'Até 25 caracteres…'}
                 />
-                <button
+                <button type="button"
                   className="cal-input-ok"
                   onClick={salvarNota}
                   disabled={salvando}
@@ -3094,7 +3094,7 @@ function CalendarioFantasyModal({ dataAtual, dataNasc, lang, historiaId, podeEdi
                 >
                   {salvando ? '…' : (en ? 'Save' : 'Salvar')}
                 </button>
-                <button
+                <button type="button"
                   className="cal-input-cancel"
                   onClick={() => { setInputAtivo(false); setRascunho(notasPorDia[diaFoco] || ''); }}
                   aria-label={en ? 'Cancel' : 'Cancelar'}

@@ -1816,13 +1816,13 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     if (confirmandoCancelar === key) {
       return (
         <>
-          <button className="btn-icon btn-danger btn-sm"
+          <button type="button" className="btn-icon btn-danger btn-sm"
             onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Confirm cancellation' : 'Confirmar cancelamento' })}
             onMouseLeave={fecharTip}
             onClick={() => cancelarImport(tipo, refId)}>
             <i className="ti ti-trash" aria-hidden="true" />
           </button>
-          <button className="btn-icon btn-sm"
+          <button type="button" className="btn-icon btn-sm"
             onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Keep import' : 'Manter importação' })}
             onMouseLeave={fecharTip}
             onClick={() => setConfirmandoCancelar(null)}>
@@ -1832,7 +1832,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       );
     }
     return (
-      <button className="btn-icon btn-sm" style={{ color: 'var(--ouro)' }}
+      <button type="button" className="btn-icon btn-sm" style={{ color: 'var(--ouro)' }}
         onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Cancel import?' : 'Cancelar importação?' })}
         onMouseLeave={fecharTip}
         onClick={() => setConfirmandoCancelar(key)}>
@@ -1961,7 +1961,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
 
   // ── Linhas de cada aba ──
   const botaoVer = (onClick) => (
-    <button className="btn-icon btn-sm"
+    <button type="button" className="btn-icon btn-sm"
       onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'View' : 'Ver' })}
       onMouseLeave={fecharTip}
       onClick={onClick}>
@@ -1969,7 +1969,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     </button>
   );
   const botaoImportar = (tipo, refId, snapshot) => (
-    <button className="btn-icon btn-sm"
+    <button type="button" className="btn-icon btn-sm"
       onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Import to journal' : 'Importar para o diário' })}
       onMouseLeave={fecharTip}
       onClick={() => importarEntrada(tipo, refId, snapshot)}>
@@ -1994,7 +1994,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
         <TableCell className="diario-td-acoes" onClick={(ev) => ev.stopPropagation()}>
           {botaoVer(() => setMemoriaAberta(m))}
           {souDono && (
-            <button className="btn-icon btn-danger btn-sm"
+            <button type="button" className="btn-icon btn-danger btn-sm"
               onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Delete' : 'Excluir' })}
               onMouseLeave={fecharTip}
               onClick={() => supabaseClient.rpc('excluir_entrada_diario', { p_id: m.id }).then(carregar)}>
@@ -2085,13 +2085,13 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
             {botaoVer(() => setViewingLore(e))}
             {isOwn && (
               <>
-                <button className="btn-icon btn-sm"
+                <button type="button" className="btn-icon btn-sm"
                   onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Edit' : 'Editar' })}
                   onMouseLeave={fecharTip}
                   onClick={() => { setTipoNovo(e.tipo); setEditando({ ...e }); }}>
                   <i className="ti ti-pencil" aria-hidden="true" />
                 </button>
-                <button className="btn-icon btn-danger btn-sm"
+                <button type="button" className="btn-icon btn-danger btn-sm"
                   onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Delete' : 'Excluir' })}
                   onMouseLeave={fecharTip}
                   onClick={() => excluirLore(refId)}>
@@ -2296,7 +2296,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
           <div className="lore-mng-toolbar">
             <div className="diario-subtabs" role="tablist">
               {['memoria', ...DIARIO_TIPOS].map((t) => (
-                <button key={t}
+                <button type="button" key={t}
                   className={tipoAba === t ? 'btn-primary btn-sm' : 'btn-ghost btn-sm'}
                   onClick={() => setTipoAba(t)}>
                   {diarioTipoLabel(t, lang)}
@@ -3502,7 +3502,7 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
         {!tipoFixo && (
           <div className="diario-subtabs" role="tablist">
             {DIARIO_TIPOS.map((t) => (
-              <button key={t} className={tipoAba === t ? 'btn-primary btn-sm' : 'btn-ghost btn-sm'} onClick={() => setTipoAba(t)}>
+              <button type="button" key={t} className={tipoAba === t ? 'btn-primary btn-sm' : 'btn-ghost btn-sm'} onClick={() => setTipoAba(t)}>
                 {diarioTipoLabel(t, lang)}
               </button>
             ))}

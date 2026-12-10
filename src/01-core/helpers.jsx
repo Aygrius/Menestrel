@@ -498,7 +498,7 @@ function DicaNoAlvo({ alvo, texto }) {
 // nativo (padronização de 08/09/2026 — o `title` do navegador ignora o nosso
 // CSS: fonte do sistema, fundo claro, atraso próprio e nenhum estilo possível).
 //
-// Uso:  <button {...propsTip(abrirTip, fecharTip, 'Pontos insuficientes')}>
+// Uso:  <button type="button" {...propsTip(abrirTip, fecharTip, 'Pontos insuficientes')}>
 //
 // `content` aceita o mesmo que o Tooltip: string ou { title, desc, stats, hint }.
 // Conteúdo vazio devolve {} — assim um `title` condicional (title={bloqueio ||

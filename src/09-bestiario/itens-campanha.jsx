@@ -155,11 +155,11 @@ function IcPagination({ page, safePage, totalPages, setPage, setExpandida, lang 
   const close = () => setExpandida && setExpandida(null);
   return (
     <div className="best-pag">
-      <button className="best-page-btn" onClick={() => { setPage((p) => Math.max(1, p - 1)); close(); }} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Previous' : 'Anterior')}>‹</button>
+      <button type="button" className="best-page-btn" onClick={() => { setPage((p) => Math.max(1, p - 1)); close(); }} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Previous' : 'Anterior')}>‹</button>
       {items.map((p, idx) => p === '…'
         ? <span key={`ell-${idx}`} className="best-page-ellipsis">…</span>
-        : <button key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => { setPage(p); close(); }}>{p}</button>)}
-      <button className="best-page-btn" onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); close(); }} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Next' : 'Próxima')}>›</button>
+        : <button type="button" key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => { setPage(p); close(); }}>{p}</button>)}
+      <button type="button" className="best-page-btn" onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); close(); }} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Next' : 'Próxima')}>›</button>
       <span className="best-page-info">{lang === 'en' ? `${safePage} of ${totalPages}` : `${safePage} de ${totalPages}`}</span>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
@@ -504,9 +504,9 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
         {/* A busca subiu para a barra do cartão (05/12/2026); aqui ficam os grupos e a contagem. */}
         <div className="best-toolbar">
           <div className="best-chips">
-            <button className={'best-chip' + (grupoFiltro === 'all' ? ' is-active' : '')} onClick={() => setGrupoFiltro('all')}>{en ? 'All' : 'Todos'}</button>
+            <button type="button" className={'best-chip' + (grupoFiltro === 'all' ? ' is-active' : '')} onClick={() => setGrupoFiltro('all')}>{en ? 'All' : 'Todos'}</button>
             {gruposDisponiveis.map((g) => (
-              <button key={g} className={'best-chip' + (grupoFiltro === g ? ' is-active' : '')} onClick={() => setGrupoFiltro(g)}>{g}</button>
+              <button type="button" key={g} className={'best-chip' + (grupoFiltro === g ? ' is-active' : '')} onClick={() => setGrupoFiltro(g)}>{g}</button>
             ))}
           </div>
           <div className="best-count">{filtered.length} {en ? 'of' : 'de'} {itens.length}</div>

@@ -3303,7 +3303,7 @@ function aperfeicoadasDaHabilidade(pj, habKey) {
 /* Clicar numa célula abre a janela que a explica (03/12/2026, usuário: "Ao
    clicar em uma caracterização / grupo de armas / derivadas / atributos /
    identificação, abrir um modal explicando"). A célula é um div com papel de
-   botão — e não <button> — porque a da sub-raça carrega o seletor do Mestre. */
+   botão — e não <button type="button"> — porque a da sub-raça carrega o seletor do Mestre. */
 const CelulasInfo = ({ celulas, vazio, onAbrir = null }) => (celulas.length === 0
   ? <div className="fp-col-empty">{vazio}</div>
   : (
@@ -4967,7 +4967,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     return (
       <div className="admin-error">
         <div className="err-msg">{error}</div>
-        <button className="btn-primary" onClick={onVoltar}>{en ? 'characters' : 'personagens'}</button>
+        <button type="button" className="btn-primary" onClick={onVoltar}>{en ? 'characters' : 'personagens'}</button>
       </div>
     );
   }
@@ -5003,7 +5003,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             ? 'The Game Master has put this story on pause. In the meantime, the character sheet will remain locked until the adventure resumes.'
             : 'O Mestre colocou esta história em pausa. Enquanto isso, a ficha permanecerá bloqueada até a aventura ser retomada.'}
         </p>
-        <button className="btn-primary btn-sm" onClick={onVoltar}>{en ? 'Back to characters' : 'Voltar aos personagens'}</button>
+        <button type="button" className="btn-primary btn-sm" onClick={onVoltar}>{en ? 'Back to characters' : 'Voltar aos personagens'}</button>
       </div>
     );
   }

@@ -500,7 +500,7 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
                         </div>
                       </div>
                       <div className="batalha-card-actions">
-                        <button className="btn-icon btn-sm"
+                        <button type="button" className="btn-icon btn-sm"
                           onMouseEnter={(e) => abrirTip(e, tb.abrir)} onMouseLeave={fecharTip}
                           /* Fecha o tooltip ANTES de abrir: a lista desmonta com
                              o balão aberto, o mouseleave nunca chega e o "Abrir"
@@ -509,7 +509,7 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
                           onClick={() => { fecharTip(); setAbrindo(b); }}>
                           <i className="ti ti-arrow-right" aria-hidden="true" />
                         </button>
-                        <button className="btn-icon btn-danger btn-sm"
+                        <button type="button" className="btn-icon btn-danger btn-sm"
                           onMouseEnter={(e) => abrirTip(e, tb.excluir)} onMouseLeave={fecharTip}
                           // Mesmo caso do Abrir: o card some ao excluir.
                           onClick={() => { fecharTip(); excluirBatalha(b.id); }}>
@@ -4889,7 +4889,7 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           {p.status === 'morto' && <small className="batalha-estado-infinito" aria-hidden="true">∞</small>}
         </button>
       ) : (
-      <button
+      <button type="button"
         className={'btn-ghost btn-sm estado batalha-menu-acao-ic st-' + (p.status || 'ativo')}
         data-on="true"
         onClick={() => { fecharTip(); setAberto((v) => !v); }}
@@ -4912,7 +4912,7 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
             const ativo = (p.status || 'ativo') === k;
             const nome = isEn ? STATUS[k].en : STATUS[k].pt;
             return (
-              <button key={k} className={'batalha-estado-drop-item st-' + k + (ativo ? ' on' : '')}
+              <button type="button" key={k} className={'batalha-estado-drop-item st-' + k + (ativo ? ' on' : '')}
                 onClick={() => { fecharTip(); onMudar(k); setAberto(false); }}
                 aria-label={nome}
                 onMouseEnter={(e) => abrirTip(e, nome)}
@@ -4933,7 +4933,7 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           {/* AS NOVE CONDIÇÕES (01/12/2026, usuário: "não teremos mais nome,
               apenas os ícones"). O valor e as rodadas vêm no modal. */}
           {((typeof window !== 'undefined' && window.CONDICOES) || []).map((d) => (
-            <button key={d.chave} className="batalha-estado-drop-item condicao" data-condicao={d.chave}
+            <button type="button" key={d.chave} className="batalha-estado-drop-item condicao" data-condicao={d.chave}
               onClick={() => { fecharTip(); onEnvenenar(d.chave); setAberto(false); }}
               aria-label={isEn ? d.en : d.pt}
               onMouseEnter={(e) => abrirTip(e, isEn ? d.en : d.pt)}
@@ -4943,7 +4943,7 @@ function EstadoDrop({ p, isEn, STATUS, onMudar, onEnvenenar, abrirTip, fecharTip
           ))}
           {/* TIRAR DO CAMPO (29/11/2026): o último da fileira, só para o Mestre. */}
           {onRemover && (
-            <button className="batalha-estado-drop-item remover"
+            <button type="button" className="batalha-estado-drop-item remover"
               onClick={() => { fecharTip(); setAberto(false); onRemover(); }}
               aria-label={isEn ? 'Remove from the battlefield' : 'Retirar do campo de batalha'}
               onMouseEnter={(e) => abrirTip(e, isEn ? 'Remove from the battlefield' : 'Retirar do campo de batalha')}
@@ -16167,7 +16167,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     ? `${rotuloDado} · ${rotuloConfirmar}` : rotuloDado;
   const conteudoDado = (
     <>
-      <button className="btn-primary btn-sm" onClick={() => setOverlayAberto('primario')}
+      <button type="button" className="btn-primary btn-sm" onClick={() => setOverlayAberto('primario')}
         disabled={dadoDesabilitado}
         aria-label={rotuloDadoFinal}
         onMouseEnter={abrirTip ? (e) => abrirTip(e, rotuloDadoFinal) : undefined}
@@ -16206,7 +16206,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     const rotulo = rotuloConfirmar;
     const ic = atacando ? 'ti-swords' : tab === 'resistencia' ? 'ti-shield' : 'ti-check';
     return (
-      <button className="btn-primary btn-sm atacar-confirmar" disabled={!podeAplicar}
+      <button type="button" className="btn-primary btn-sm atacar-confirmar" disabled={!podeAplicar}
         onClick={aplicar} aria-label={rotulo}
         onMouseEnter={abrirTip ? (e) => abrirTip(e, rotulo) : undefined}
         onMouseLeave={fecharTip || undefined}>
@@ -16266,7 +16266,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
             return (
               <React.Fragment key={chave}>
                 {comMotivo(m, (
-                  <button className={'acao-tab' + (classe ? ' ' + classe : '') + (tab === chave ? ' on' : '')}
+                  <button type="button" className={'acao-tab' + (classe ? ' ' + classe : '') + (tab === chave ? ' on' : '')}
                     onClick={() => trocaTab(chave)} disabled={!!m || temRolagemPendente}>
                     <i className={'ti ' + icone} aria-hidden="true" />{rotulo}
                   </button>
@@ -16291,7 +16291,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
                 return (
                   <React.Fragment key="magias">
                     {comMotivo(m, (
-                      <button className={'acao-tab acao-tab-magia' + ((tab === 'magia' || tab === 'apoio') ? ' on' : '')}
+                      <button type="button" className={'acao-tab acao-tab-magia' + ((tab === 'magia' || tab === 'apoio') ? ' on' : '')}
                         onClick={() => { if (tab !== chave) trocaTab(chave); }}
                         disabled={!!m || temRolagemPendente}>
                         <i className="ti ti-sparkles" aria-hidden="true" />{/* "Magia", no singular, desde 14/09/2026 */}{tb.magia || (isEn ? 'Spell' : 'Magia')}
@@ -16795,11 +16795,11 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
               resistência, os dois campos dizem os valores dela. */}
           <div className="atacar-row2 com-resist-tipo">
             <div className="teste-resist-tipo">
-              <button className="btn-ghost btn-sm polo-btn"
+              <button type="button" className="btn-ghost btn-sm polo-btn"
                 data-on={resTipo === 'rf' ? 'true' : undefined}
                 disabled={temRolagemPendente}
                 onClick={() => { setResTipo('rf'); }}>RF</button>
-              <button className="btn-ghost btn-sm polo-btn"
+              <button type="button" className="btn-ghost btn-sm polo-btn"
                 data-on={resTipo === 'rm' ? 'true' : undefined}
                 disabled={temRolagemPendente}
                 onClick={() => { setResTipo('rm'); }}>RM</button>
@@ -17040,7 +17040,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
               ? (tb.absurdoRoleNovamentePara)
               : (tb.falhaCriticaRoleNovamente)}
           </div>
-          <button className="btn-ghost btn-sm btn-critico-rolar"
+          <button type="button" className="btn-ghost btn-sm btn-critico-rolar"
             disabled={dadoCriticoTravado}
             onClick={() => setOverlayAberto('critico')}>
             <i className="ti ti-icosahedron" aria-hidden="true" />

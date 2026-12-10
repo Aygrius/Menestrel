@@ -493,7 +493,7 @@ function ConviteModal({ t, lang, currentUserId, onClose, onAccepted }) {
             {/* TODO-INTERPOLATE — destaque em <strong> removido por decisão do time (texto plano) */}
             {interpolate(tc.jogador.sucesso, { pjNome: success.pj_nome, historiaTitulo: success.historia_titulo })}
           </p>
-          <button className="btn-ghost btn-md" onClick={novoConvite} style={{ marginBottom: 8 }}>
+          <button type="button" className="btn-ghost btn-md" onClick={novoConvite} style={{ marginBottom: 8 }}>
             {tc.jogador.aceitarOutro}
           </button>
         </div>
@@ -522,7 +522,7 @@ function ConviteModal({ t, lang, currentUserId, onClose, onAccepted }) {
           {meusPjs.map((p) => {
             const selected = pjSelecionado === p.id;
             return (
-              <button
+              <button type="button"
                 key={p.id}
                 className={'cv-pj-card' + (selected ? ' selected' : '')}
                 onClick={() => setPjSelecionado(p.id)}
@@ -739,7 +739,7 @@ function ConvitesJogador({ t, lang, currentUserId }) {
   return (
     <div className="menestrel-ui" style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingTop: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: 8 }}>
-        <button className="btn-primary btn-md" onClick={() => setModalAberto(true)}>
+        <button type="button" className="btn-primary btn-md" onClick={() => setModalAberto(true)}>
           <i className="ti ti-mail-plus" aria-hidden="true" style={{ marginRight: 8 }} />
           {lang === 'en' ? 'Accept invite' : 'Aceitar convite'}
         </button>

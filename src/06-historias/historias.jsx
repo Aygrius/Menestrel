@@ -864,19 +864,19 @@ function HistoriaCard({ h, personagens, t, lang, onEdit, onDelete, onManageLoja,
         {(onBatalhas || onManageConvites || onManageLoja) && (
           <div className="hist-card-actions">
             {onBatalhas && (
-              <button className="btn-icon btn-sm" onClick={onBatalhas} aria-label={th.card.batalhas}
+              <button type="button" className="btn-icon btn-sm" onClick={onBatalhas} aria-label={th.card.batalhas}
                 onMouseEnter={(e) => abrirTip(e, th.card.batalhas)} onMouseLeave={fecharTip}>
                 <i className="ti ti-sword" />
               </button>
             )}
             {onManageConvites && (
-              <button className="btn-icon btn-sm" onClick={onManageConvites} aria-label={th.card.convites}
+              <button type="button" className="btn-icon btn-sm" onClick={onManageConvites} aria-label={th.card.convites}
                 onMouseEnter={(e) => abrirTip(e, th.card.convites)} onMouseLeave={fecharTip}>
                 <i className="ti ti-mail" />
               </button>
             )}
             {onManageLoja && (
-              <button className="btn-icon btn-sm" onClick={onManageLoja} aria-label={th.card.loja}
+              <button type="button" className="btn-icon btn-sm" onClick={onManageLoja} aria-label={th.card.loja}
                 onMouseEnter={(e) => abrirTip(e, interpolate(th.card.lojaTip, { qtd: qtdLoja }))} onMouseLeave={fecharTip}>
                 <i className="ti ti-building-store" />
               </button>
@@ -908,20 +908,20 @@ function HistoriaCard({ h, personagens, t, lang, onEdit, onDelete, onManageLoja,
         {(onEdit || onDelete) && (
           <div className="hist-card-actions hist-card-actions--right">
             {onEdit && onTogglePausar && (
-              <button className="btn-icon btn-sm" onClick={onTogglePausar}
+              <button type="button" className="btn-icon btn-sm" onClick={onTogglePausar}
                 aria-label={pausada ? (en ? 'Resume story' : 'Iniciar aventura') : (en ? 'Pause story' : 'Pausar aventura')}
                 onMouseEnter={(e) => abrirTip(e, pausada ? (en ? 'Resume' : 'Iniciar') : (en ? 'Pause' : 'Pausar'))} onMouseLeave={fecharTip}>
                 <i className={pausada ? 'ti ti-player-play' : 'ti ti-player-pause'} />
               </button>
             )}
             {onEdit && (
-              <button className="btn-icon btn-sm" onClick={onEdit} aria-label={th.card.editar}
+              <button type="button" className="btn-icon btn-sm" onClick={onEdit} aria-label={th.card.editar}
                 onMouseEnter={(e) => abrirTip(e, th.card.editar)} onMouseLeave={fecharTip}>
                 <i className="ti ti-pencil" />
               </button>
             )}
             {onDelete && (
-              <button className="btn-icon btn-danger btn-sm" onClick={onDelete} aria-label={th.card.excluir}
+              <button type="button" className="btn-icon btn-danger btn-sm" onClick={onDelete} aria-label={th.card.excluir}
                 onMouseEnter={(e) => abrirTip(e, th.card.excluir)} onMouseLeave={fecharTip}>
                 <i className="ti ti-trash" />
               </button>
@@ -1123,11 +1123,11 @@ function LojaPagePagination({ page, safePage, totalPages, setPage, lang }) {
     .reduce((acc, p, idx, arr) => { if (idx > 0 && p - arr[idx - 1] > 1) acc.push('\u2026'); acc.push(p); return acc; }, []);
   return (
     <div className="best-pag">
-      <button className="best-page-btn" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, en ? 'Previous' : 'Anterior')}>‹</button>
+      <button type="button" className="best-page-btn" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, en ? 'Previous' : 'Anterior')}>‹</button>
       {items.map((p, idx) => p === '\u2026'
         ? <span key={`ell-${idx}`} className="best-page-ellipsis">…</span>
-        : <button key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => setPage(p)}>{p}</button>)}
-      <button className="best-page-btn" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, en ? 'Next' : 'Pr\u00f3xima')}>›</button>
+        : <button type="button" key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => setPage(p)}>{p}</button>)}
+      <button type="button" className="best-page-btn" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, en ? 'Next' : 'Pr\u00f3xima')}>›</button>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
   );

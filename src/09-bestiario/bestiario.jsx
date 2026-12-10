@@ -942,7 +942,7 @@ function ChipIcon({ value, label, active, onClick, _icon }) {
   const icon = _icon || CHIP_ICON[value] || 'ti-tag';
   return (
     <>
-      <button
+      <button type="button"
         className={'best-chip best-chip--icon' + (active ? ' is-active' : '')}
         onClick={onClick}
         onMouseEnter={(e) => showTip(e, label)}
@@ -2172,11 +2172,11 @@ function BestPagination({ page, safePage, totalPages, setPage, setExpandida, lan
   const close = () => setExpandida && setExpandida(null);
   return (
     <div className="best-pag" ref={pagRef}>
-      <button className="best-page-btn" onClick={() => { setPage((p) => Math.max(1, p - 1)); close(); }} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Previous' : 'Anterior')}>‹</button>
+      <button type="button" className="best-page-btn" onClick={() => { setPage((p) => Math.max(1, p - 1)); close(); }} disabled={safePage === 1} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Previous' : 'Anterior')}>‹</button>
       {items.map((p, idx) => p === '…'
         ? <span key={`ell-${idx}`} className="best-page-ellipsis">…</span>
-        : <button key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => { setPage(p); close(); }}>{p}</button>)}
-      <button className="best-page-btn" onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); close(); }} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Next' : 'Próxima')}>›</button>
+        : <button type="button" key={p} className={'best-page-btn' + (p === safePage ? ' is-active' : '')} onClick={() => { setPage(p); close(); }}>{p}</button>)}
+      <button type="button" className="best-page-btn" onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); close(); }} disabled={safePage === totalPages} {...propsTip(abrirTip, fecharTip, lang === 'en' ? 'Next' : 'Próxima')}>›</button>
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
   );
@@ -2433,7 +2433,7 @@ function MagiasEstatisticas({ magias, lang }) {
 
 /* "Conferir novamente" + a hora da última conferência, no topo da janela da
    Verificação (magias e técnicas). Era um <span role="button"> dentro da faixa
-   — botão aninhado em botão é HTML inválido; na janela voltou a ser <button>. */
+   — botão aninhado em botão é HTML inválido; na janela voltou a ser <button type="button">. */
 function BotaoReconferir({ en, onRecarregar, recarregando, conferidoEm, onClick }) {
   if (!onRecarregar) return null;
   return (
