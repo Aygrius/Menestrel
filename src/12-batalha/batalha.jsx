@@ -14995,6 +14995,19 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   // esta lista não é vazia.
   const magiasApoio = useMemo(() => magiasDeApoioDoAtor(ator, catalogos).filter((m) => apoioNoEscopo(m, escopo)), [ator, catalogos, escopo]);
   const temApoio = magiasApoio.length > 0;
+  /* AS MAGIAS SÓ NARRATIVAS (10/12/2026, usuário: "Ao entrar em combate, deixe
+     as magias sem mecânica em combate esmaecidas com um tooltip avisando que
+     elas só possuem caráter narrativo"): as conhecidas que não caem nem no
+     ataque nem no efeito ficam no fim do seletor, desativadas, com a dica. */
+  const magiasNarrativas = useMemo(() => {
+    if (escopo) return [];
+    const usadas = new Set([...magias, ...magiasApoio].map((m) => m.key));
+    const vistas = new Set();
+    return magiasConhecidasDoAtor(ator, catalogos)
+      .filter(({ key }) => !usadas.has(key) && !vistas.has(key) && (vistas.add(key), true))
+      .map(({ key, magia: m }) => ({ key, nome: m.nome }))
+      .sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'pt'));
+  }, [ator, catalogos, escopo, magias, magiasApoio]);
   /* EVOCAÇÃO PRONTA (13/09/2026). "O lamarc usou meteoros, e depois de 5
      rodadas não subiu o log do dano da magia na sua vez." Na vez em que a
      contagem zera, o painel abre JÁ na magia, no nível e no alvo da largada —
@@ -15347,12 +15360,15 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const opcoesMagias = [
     ...magias.map((m, i) => ({ value: 'm:' + i, label: opcaoMagia(m), disabled: !!m.evocacao_bloqueada || !!m.bloqueio_milagre })),
     ...magiasApoio.map((m, i) => ({ value: 'a:' + i, label: opcaoMagia(m), disabled: !!m.evocacao_bloqueada || !!m.bloqueio_milagre })),
+    ...magiasNarrativas.map((m, i) => ({ value: 'n:' + i, label: m.nome, disabled: true,
+      dica: isEn ? 'This spell is narrative only: it has no effect in combat.' : 'Esta magia só tem caráter narrativo: ela não tem efeito em combate.' })),
   ];
   const valorMagiaEscolhida = tab === 'apoio' ? 'a:' + apoioIdx : 'm:' + magiaIdx;
   const escolherMagia = (v) => {
     const [grupo, n] = String(v).split(':');
     const idx = parseInt(n, 10);
     if (!Number.isFinite(idx)) return;
+    if (grupo === 'n') return;   // só narrativa: não se escolhe
     if (grupo === 'a') {
       if (tab !== 'apoio') trocaTab('apoio');
       // O alvo é reposto pelo efeito "o alvo segue a pessoa" (acima).

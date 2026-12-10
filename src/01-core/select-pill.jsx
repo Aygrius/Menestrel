@@ -68,6 +68,12 @@ function SelectPill({ options = [], value, onChange, placeholder, disabled, labe
   const visiveis = busca && termo.trim() ? options.filter((o) => semAcento(o.label).includes(semAcento(termo.trim()))) : options;
   const ref = React.useRef(null);
   const dropRef = React.useRef(null);
+  /* A DICA DA OPÇÃO (10/12/2026): `opt.dica` abre o balão do app sobre a linha
+     — a magia só narrativa, esmaecida na batalha, diz por que não se escolhe. */
+  const _useTip = (typeof useTooltip === 'function' ? useTooltip : window.useTooltip);
+  const [tip, abrirTip, fecharTip, manterTip] = _useTip();
+  const _Tip = (typeof Tooltip === 'function' ? Tooltip : window.Tooltip);
+  React.useEffect(() => { if (!open) fecharTip(); }, [open]);
 
   React.useEffect(() => {
     if (!open) return undefined;
@@ -120,7 +126,8 @@ function SelectPill({ options = [], value, onChange, placeholder, disabled, labe
                 <li key={opt.value} role="option" aria-selected={active}
                   className={(active ? 'active' : '') + (opt.disabled ? ' disabled' : '')}
                   aria-disabled={opt.disabled ? 'true' : undefined}
-                  onClick={() => { if (opt.disabled) return; onChange(opt.value); setOpen(false); }}>
+                  onClick={() => { if (opt.disabled) return; onChange(opt.value); setOpen(false); }}
+                  {...(opt.dica ? { onMouseEnter: (e) => abrirTip(e, opt.dica), onMouseLeave: fecharTip } : {})}>
                   <span className="select-pill-opt-label">{opt.label}</span>
                   {active && <i className="ti ti-check select-pill-check" aria-hidden="true" />}
                 </li>
@@ -129,6 +136,7 @@ function SelectPill({ options = [], value, onChange, placeholder, disabled, labe
           </ul>
         </SelectPillDrop>
       )}
+      {tip && _Tip && <_Tip tip={tip} onEnter={manterTip} onLeave={fecharTip} />}
     </div>
   );
 }
