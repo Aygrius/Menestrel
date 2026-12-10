@@ -1491,7 +1491,7 @@
    de filtros e o contador saíram, e a busca subiu para o lado do +. */
 #root .menestrel-ui .best-header-acoes { display:flex; align-items:center; gap: 8px; flex-shrink: 0; }
 #root .menestrel-ui .best-header-acoes .best-search input { width: clamp(160px, calc(24vw / var(--uz, 1)), 280px); }
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   #root .menestrel-ui .best-header-acoes .best-search input { width: calc(44vw / var(--uz, 1)); }
 }
 #root .menestrel-ui .best-search input {
@@ -2609,7 +2609,7 @@
    atacar-row2 — quebra pra 2 colunas um pouco antes do breakpoint geral de
    combate, em vez de ir direto pra 1 coluna junto com o resto. */
 
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .atacar-row2 { grid-template-columns: 1fr; }
   /* Estreito: os seletores empilham e o botão fica na última linha, à direita. */
   #root .menestrel-ui .atacar-row-acao { flex-wrap: wrap; }
@@ -2676,7 +2676,7 @@
 #root .menestrel-ui .fp-page.is-full .ficha-page-header { width: 100%; }
 #root .menestrel-ui .fp-tab { cursor: pointer; transition: color .15s, border-color .15s; margin-bottom: -1px; }
 #root .menestrel-ui .fp-tab i { font-size: 16px; }
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .fp-select { justify-content: center; }
   #root .menestrel-ui .fp-cond-grid { grid-template-columns: 1fr; }
 }
@@ -2690,7 +2690,7 @@
 #root .menestrel-ui .bestiario-wrap::-webkit-scrollbar-thumb { background: var(--regua-forte); border-radius: 6px; }
 #root .menestrel-ui .bestiario { display: flex; flex-direction: column; gap: 18px; }
 #root .menestrel-ui .bestiario-wrap { border-radius: 6px; overflow: auto; max-height: calc(70vh / var(--uz, 1)); position: relative; }
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .bestiario-wrap { max-height: calc(60vh / var(--uz, 1)); }
 }
 
@@ -2921,12 +2921,12 @@
 }
 
 /* ── Responsivo: grade encolhe junto com a tela ── */
-@media (max-width: 440px) {
+@media (max-width: 480px) {
   #root .menestrel-ui .inv-bag-grid--slots {
     grid-template-columns: repeat(5, 50px);
   }
 }
-@media (min-width: 441px) and (max-width: 620px) {
+@media (min-width: 481px) and (max-width: 620px) {
   #root .menestrel-ui .inv-bag-grid--slots {
     grid-template-columns: repeat(6, 50px);
   }
@@ -3082,7 +3082,7 @@
   font-family: var(--font-body); font-size: var(--fs-sm); color: var(--tinta);
 }
 /* Seção B — descrição em Lora */
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .det-stat { font-size: var(--fs-xs); padding: 3px 8px; }
   /* inv-bag-grid: auto-fill já adapta ao espaço disponível — sem override necessário */
 }
@@ -3208,7 +3208,7 @@
 #root .menestrel-ui .loja-mng-v3-estoque-body::-webkit-scrollbar-thumb,
 #root .menestrel-ui .loja-mng-v3-cat-list::-webkit-scrollbar-thumb { background: var(--regua-forte); border-radius: 4px; }
 
-@media (max-width: 800px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .loja-mng-v3-page-body { padding: 12px 16px; overflow-y: auto; }
   #root .menestrel-ui .loja-mng-v3-grid { grid-template-columns: 1fr; align-items: start; flex: none; min-height: 0; height: auto; }
   #root .menestrel-ui .loja-mng-v3-panel { height: 380px; }
@@ -3277,7 +3277,7 @@
 #root .menestrel-ui .loja-mng-v4-sidebar::-webkit-scrollbar-thumb { background: rgba(var(--bronze-rgb),0.35); border-radius: 4px; }
 
 /* Responsivo: sidebar vira horizontal no topo em telas pequenas */
-@media (max-width: 800px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .loja-mng-v4-layout { flex-direction: column; }
   #root .menestrel-ui .loja-mng-v4-sidebar { width: 100%; max-height: 140px; border-right: none; border-bottom: 1px solid var(--regua-forte); overflow-x: auto; overflow-y: hidden; }
   #root .menestrel-ui .loja-mng-v4-sidebar-list { display: flex; flex-direction: row; padding: 4px 8px; gap: 4px; }
@@ -3488,7 +3488,7 @@
 #root .menestrel-ui .wiz-prof-inicial { font-family: var(--font-title); font-size: 96px; line-height: 1; }
 #root .menestrel-ui .wiz-prof-legenda { flex-shrink: 0; background: rgba(0, 0, 0, .55); font-family: var(--font-title); font-size: 18px; text-align: center; padding: 10px 8px; border-top: 1px solid var(--regua-forte); }
 
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui .wiz-saldo { flex-wrap: wrap; justify-content: center; gap: 14px; }
   #root .menestrel-ui .wiz-saldo-stats { margin-left: 0; }
   #root .menestrel-ui .wiz-saldo-stat { padding: 0 16px; }
@@ -3593,7 +3593,7 @@
    (500px) que as três tinham. Vence o `.ms-md` por vir depois no arquivo. */
 /* 800px desde 26/09/2026 — a largura padrão dos modais (era 620px). */
 #root .menestrel-ui.ms-modal.modal-detalhes, #root .menestrel-ui .ms-modal.modal-detalhes { max-width: 800px; width: 100%; }
-@media (max-width: 880px) {
+@media (max-width: 768px) {
   #root .menestrel-ui.admin, .twk-panel.admin, #root .menestrel-ui .admin, .twk-panel .admin { grid-template-columns: 1fr; }
   #root .menestrel-ui.modal.modal-detalhes, .twk-panel.modal.modal-detalhes, #root .menestrel-ui .modal.modal-detalhes, .twk-panel .modal.modal-detalhes { max-width: 100%; }
 }
@@ -5002,7 +5002,7 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
    respiro próprio, então sobe de tamanho para ocupar a caixa. */
 #root .menestrel-ui .det-dif-card { justify-content: center; text-align: center; padding: 8px 6px; }
 #root .menestrel-ui .det-dif-card .det-opt-nome { font-size: var(--fs-xs); white-space: nowrap; }
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   #root .menestrel-ui .det-dif-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .menestrel-ui.at-root .at-vazio { margin: 8px 4px; font-size: var(--fs-xs); color: var(--tinta-3); font-family: var(--font-body); }
@@ -8251,7 +8251,7 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 #root .menestrel-ui .loja-compra-valor .loja-recips { margin-top: 0; width: 100%; }
 #root .menestrel-ui .loja-compra-valor .gratis { color: #7BE0A0; font-weight: 400; }
 #root .menestrel-ui .loja-compra-texto { color: var(--tinta); }
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   #root .menestrel-ui .loja-compra-grade { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   #root .menestrel-ui .loja-compra-rotulo { min-width: 0; }
   #root .menestrel-ui .loja-compra-valor { margin-bottom: 8px; }
@@ -8956,7 +8956,7 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 #root .entrada-papel-titulo { font-family: var(--font-title); font-weight: 600; font-size: var(--fs-lg); line-height: 1.2; }
 #root .entrada-papel-texto { font-size: var(--fs-sm); line-height: 1.5; color: var(--tinta-2); }
 
-@media (max-width: 860px) {
+@media (max-width: 768px) {
   #root .entrada { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   #root .entrada-cena { min-height: calc(42vh / var(--uz, 1)); gap: 32px; padding: 24px 20px 28px; }
   #root .entrada-marca { font-size: 24px; gap: 12px; }
@@ -11128,7 +11128,7 @@ body { background-color: var(--p-pagina); }
 /* o cartão: lista e painel lado a lado */
 #root .menestrel-ui .fp-card.best:has(.livro-corpo) > .fp-card-top { display: none; }
 #root .menestrel-ui .livro-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; padding: 20px; align-items: start; }
-@media (max-width: 1180px) { #root .menestrel-ui .livro-corpo { grid-template-columns: minmax(0, 1fr); } #root .menestrel-ui .livro-painel:empty { display: none; } }
+@media (max-width: 1280px) { #root .menestrel-ui .livro-corpo { grid-template-columns: minmax(0, 1fr); } #root .menestrel-ui .livro-painel:empty { display: none; } }
 #root .menestrel-ui .livro-lista { min-width: 0; }
 #root .menestrel-ui .livro-painel { position: sticky; top: 0; min-height: 420px; max-height: calc(calc(100vh / var(--uz, 1)) - 200px); overflow: auto; }
 #root .menestrel-ui .livro-painel:empty::before {
@@ -11797,7 +11797,7 @@ body { background-color: var(--p-pagina); }
    Lado a lado não cabe (dois trilhos de casas + foto em 330px): a foto
    passava por cima do trilho direito. Aqui ela ocupa a primeira fileira
    inteira e os dois trilhos dividem a segunda. */
-@media (max-width: 700px) {
+@media (max-width: 640px) {
   #root .menestrel-ui .fp3-boneco { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
   #root .menestrel-ui .fp3-retrato { grid-column: 1 / -1; order: -1; min-width: 0; min-height: 200px; }
   #root .menestrel-ui .fp3-trilho { justify-content: center; }
@@ -17132,7 +17132,7 @@ html, body,
   #root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
   #root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; overflow-y: auto; }
 }
-@media (max-width: 700px) {
+@media (max-width: 640px) {
   #root .menestrel-ui .bau-corpo--painel.pc-bau--lista,
   #root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.pc-bau--lista { grid-template-columns: minmax(0, 1fr); }
 }
@@ -17205,7 +17205,7 @@ html, body,
 #root .menestrel-ui .fp-casa.is-editable { cursor: pointer; }
 #root .menestrel-ui .fp-casa.is-editable:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
 #root .menestrel-ui .fp-casa > .ti { font-size: 28px; }
-@media (max-width: 700px) {
+@media (max-width: 640px) {
   #root .menestrel-ui .fp2-equip-wrap .fp3-boneco.fp3-boneco { grid-template-columns: repeat(2, max-content); justify-content: space-evenly; gap: 14px 10px; }
   #root .menestrel-ui .fp2-equip-wrap .fp3-boneco > .fp3-retrato { grid-column: 1 / -1; grid-row: 1; min-height: 200px; }
   #root .menestrel-ui .fp2-equip-wrap .fp3-boneco > .fp3-trilho:nth-child(1) { grid-column: 1; grid-row: 2; }
@@ -17216,7 +17216,7 @@ html, body,
 /*     - O rodapé (Experiência, Peso, dados) dividia 364px em três colunas de
        101px, e as barras passavam umas por cima das outras: até 700px cada
        uma ocupa a sua fileira. */
-@media (max-width: 700px) {
+@media (max-width: 640px) {
   #root .menestrel-ui .fp3-rodape.fp3-rodape-tres { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   #root .menestrel-ui .fp3-rodape.fp3-rodape-tres > * { min-width: 0; width: 100%; }
 }
@@ -18638,9 +18638,9 @@ html, body,
 #root .menestrel-ui .mn-linha.is-apagada .mn-linha-nome { color: var(--tinta-3); font-style: italic; }
 #root .menestrel-ui .mn-linha > :last-child:not(.mn-linha-nome) { flex: none; }
 @media (max-width: 1100px) { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 860px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 768px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 440px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px)  { #root .menestrel-ui .mn-linhas { grid-template-columns: minmax(0, 1fr); } }
 /* O texto a mais da linha (o "não conhece" da Entidade), só para o leitor de tela. */
 #root .menestrel-ui .mn-linha-sr {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
@@ -19479,7 +19479,7 @@ html, body,
    "Compêndio" (61px) perdia a última letra para os 2px de respiro de cada
    lado. Na tela mais estreita o respiro sai — o vão entre os nomes continua
    vindo da largura da casa. */
-@media (max-width: 359px) {
+@media (max-width: 380px) {
   #root .menestrel-ui .mc-barra-item { padding: 0; }
 }
 
