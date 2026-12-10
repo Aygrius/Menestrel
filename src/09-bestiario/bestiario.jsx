@@ -3841,7 +3841,9 @@ function efeitosEmCelulas(it, en, num) {
   Object.entries(emNumeros(it) || {}).forEach(([rot, n]) => {
     const v = Number(n);
     if (!v) return;
-    out.push({ chave: 'efeito-' + stSemAcento(rot), rotulo: nome(rot), valor: (v > 0 ? '+' : '−') + num(Math.abs(v)), tom: tomDoStatus(rot) || 'forte' });
+    // A condição que desce tem o nome do lado bom (09/12/2026): "Saciedade +20".
+    const m = window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, v, en) : { nome: rot, valor: v, bom: false };
+    out.push({ chave: 'efeito-' + stSemAcento(rot), rotulo: m.bom ? m.nome : nome(rot), valor: (m.valor > 0 ? '+' : '−') + num(Math.abs(m.valor)), tom: tomDoStatus(rot) || 'forte' });
   });
   Object.entries((emTetos && emTetos(it)) || {}).forEach(([rot, n]) => {
     if (!(Number(n) > 0)) return;
@@ -3859,9 +3861,10 @@ function fraseDosEfeitos(it, en, num) {
   const ehCondicao = (rot) => tomDoStatus(rot) === 'roxo' || stSemAcento(rot) === 'temperatura';
   const nome = (rot) => (stSemAcento(rot) === 'desonra' ? (en ? 'ill repute' : 'má fama')
     : String(rot).toLocaleLowerCase(en ? 'en-US' : 'pt-BR'));
-  const quanto = (rot, n) => (
-    <StatusNoTexto key={rot} status={rot}>{en ? `${num(n)} ${nome(rot)}` : `${num(n)} de ${nome(rot)}`}</StatusNoTexto>
-  );
+  const quanto = (rot, n, nomeBom = null) => {
+    const t = nomeBom ? nomeBom.toLocaleLowerCase(en ? 'en-US' : 'pt-BR') : nome(rot);
+    return <StatusNoTexto key={rot} status={rot}>{en ? `${num(n)} ${t}` : `${num(n)} de ${t}`}</StatusNoTexto>;
+  };
   const e_ = en ? ' and ' : ' e ';
   const juntar = (partes) => partes.flatMap((p, i) => (i === 0 ? [p] : [i === partes.length - 1 ? e_ : ', ', p]));
 
@@ -3874,7 +3877,12 @@ function fraseDosEfeitos(it, en, num) {
     if (!v) return;
     const cond = ehCondicao(rot);
     if (v > 0) (cond ? verbos.causa : verbos.aumenta).push(quanto(rot, v));
-    else (cond ? verbos.reduzBom : verbos.reduzMau).push(quanto(rot, -v));
+    else {
+      // A condição que desce: "aumenta 20 de saciedade" (nome do lado bom, 09/12/2026).
+      const m = cond && window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, v, en) : null;
+      if (m && m.bom) verbos.aumenta.push(quanto(rot, m.valor, m.nome));
+      else (cond ? verbos.reduzBom : verbos.reduzMau).push(quanto(rot, -v));
+    }
   });
   const V = en
     ? { protege: 'protects', aumenta: 'increases', reduzBom: 'reduces', causa: 'causes', reduzMau: 'reduces' }

@@ -7796,7 +7796,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           id: it.instanceId, nome: cat.nome, quantidade: it.quantidade,
           cat,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
           icone: _itemIcon(cat), descricao: cat.descricao,
-          efeitos: Object.entries(emNumeros).map(([rot, n]) => [rot, (n > 0 ? '+' : '−') + Math.abs(n)]),
+          // A condição que desce tem o nome do lado bom (09/12/2026): "Saciedade +20".
+          efeitos: Object.entries(emNumeros).map(([rot, n]) => {
+            const m = window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, n, en) : { nome: rot, valor: n };
+            return [m.nome, (m.valor > 0 ? '+' : '−') + Math.abs(m.valor)];
+          }),
         };
       })
     : [];

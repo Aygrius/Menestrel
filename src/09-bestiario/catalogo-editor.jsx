@@ -605,7 +605,7 @@ function CatalogoEfeitos({ label, form, chave, onChange, disabled, t }) {
     return (
       <div className="cat-efeitos-grupo cat-efeitos-grupo--prot" key="protecoes">
         <span className="cat-efeitos-tit">{t.campoEfeitosProt}</span>
-        <p className="cat-efeitos-dica cat-efeitos-dica--prot">{t.campoEfeitosProtDica}</p>
+        {/* Sem a dica do teto (09/12/2026, usuário pediu para remover o texto). */}
         <div className="cat-efeitos-grade">
           {LISTA_PROT.map((d) => {
             const v = prots[d.rotulo] || '';
@@ -628,7 +628,7 @@ function CatalogoEfeitos({ label, form, chave, onChange, disabled, t }) {
   return (
     <div className="catalogo-campo-full cat-efeitos">
       <label className="diario-field-label">{label}</label>
-      <p className="cat-efeitos-dica">{t.campoEfeitosDica}</p>
+      {/* Sem a dica "Positivo sobe a barra..." (09/12/2026, usuário pediu para remover). */}
       {grupo('vitalidade', t.campoEfeitosVit)}
       {grupo('condicoes', t.campoEfeitosCond)}
       {blocoProtecoes()}

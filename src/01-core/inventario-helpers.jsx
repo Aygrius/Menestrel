@@ -1502,6 +1502,25 @@ const PROTECOES_EDITAVEIS = [
   ...EFEITOS_EDITAVEIS.filter((d) => d.grupo === 'condicoes' && d.key !== 'termorregulacao'),
 ];
 
+/* O NOME DO LADO BOM (09/12/2026, usuário: 'Quando um item tem o valor de
+   "Doença" positivo, se chamará "Saúde". "Sono" positivo, se chamará
+   "Disposição" [...]'). As barras dizem o mal; o item que as BAIXA (o efeito
+   positivo dele: "reduz 20 de fome") é dito pelo bem que faz: "Saciedade +20".
+   Frio e Calor não têm outro nome. Fora da tela nada muda: o número segue
+   gravado e lido pela barra de sempre. */
+const NOME_DO_LADO_BOM = {
+  'Doença': ['Saúde', 'Health'], 'Sono': ['Disposição', 'Alertness'], 'Sede': ['Hidratação', 'Hydration'],
+  'Fome': ['Saciedade', 'Satiety'], 'Vício': ['Sobriedade', 'Sobriety'], 'Loucura': ['Lucidez', 'Lucidity'],
+  'Malfalado': ['Afamado', 'Renown'],
+};
+// { nome, valor } para mostrar o efeito: a condição que desce vira o nome bom, com +.
+function efeitoParaMostrar(rotulo, delta, en = false) {
+  const v = Number(delta) || 0;
+  const bom = NOME_DO_LADO_BOM[rotulo];
+  if (bom && v < 0) return { nome: bom[en ? 1 : 0], valor: -v, bom: true };
+  return { nome: rotulo, valor: v, bom: false };
+}
+
 /* O item lido como números: { 'Fome': -5, 'Energia Física': 10 }. Só entram
    as barras que o item de fato mexe — rótulo ausente é "não mexe". */
 function efeitosEmNumeros(cat) {
@@ -2268,7 +2287,7 @@ Object.assign(window, {
   ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
   bloqueioDaHabilidade, textoDaRestricao,
   EFEITO_CONDICAO_MAP, parseEfeito, efeitosDoItem, aplicarDeltaCondicao,
-  EFEITOS_EDITAVEIS, efeitosEmNumeros, efeitosParaTexto, efeitosCabemNaGrade,
+  EFEITOS_EDITAVEIS, NOME_DO_LADO_BOM, efeitoParaMostrar, efeitosEmNumeros, efeitosParaTexto, efeitosCabemNaGrade,
   PROTECOES_EDITAVEIS, protecoesEmNumeros,
   aplicarEfeitosItem, aplicarEfeitosNaFicha,
 });

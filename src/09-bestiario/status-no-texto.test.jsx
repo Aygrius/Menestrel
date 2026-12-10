@@ -138,11 +138,16 @@ describe('efeitos e proteções em Características', () => {
     expect(c['Malfalado'].tom).toBe('roxo');
   });
 
-  it('o que baixa a barra leva o sinal de menos', () => {
+  /* O NOME DO LADO BOM (09/12/2026, usuário: 'Quando um item tem o valor de
+     "Sede" positivo, se chamará "Hidratação"' [...]): a condição que desce
+     vira o nome bom, com +. Frio e Calor não têm outro nome e seguem com o −. */
+  it('o que baixa a barra: o nome do lado bom, com +', () => {
     // A água do catálogo, com o texto gravado no banco.
     const c = celulas({ slug: 'agua', nome: 'Água', efeito_positivo: 'Reduz 35 de Sede, 1 de Vício e 5 de Calor.' });
-    expect(c['Sede'].valor).toBe('−35');
-    expect(c['Vício'].valor).toBe('−1');
+    expect(c['Hidratação'].valor).toBe('+35');
+    expect(c['Sobriedade'].valor).toBe('+1');
+    expect(c['Calor'].valor).toBe('−5');
+    expect(c['Sede']).toBeUndefined();
   });
 
   // A proteção Pesado saiu em 30/10/2026: o que sobrar escrito não vira frase.
