@@ -3358,6 +3358,12 @@ function JanelaDaCelula({ explica, lang, onClose }) {
     <div className="menestrel-ui">
       <Shell title={explica.titulo} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao" onClose={onClose}>
         <div className="mn-janela-corpo">
+          {/* O subtítulo "Descrição" (10/12/2026, usuário: 'Adicione a palavra
+              "Descrição" nos modais da página "Identificação" assim como tem na
+              página "Habilidade"'): o mesmo de BestDescricao (09-bestiario). */}
+          {(explica.frases || []).some(Boolean) && (
+            <h4 className="best-secao-titulo">{lang === 'en' ? 'Description' : 'Descrição'}</h4>
+          )}
           {(explica.frases || []).filter(Boolean).map((f, i) => <p key={i} className="mn-janela-frase">{f}</p>)}
           {!!(explica.linhas || []).filter((l) => l && l[1] != null && l[1] !== '').length && (
             <dl className="mn-janela-quadro pc-quadro-duas">
