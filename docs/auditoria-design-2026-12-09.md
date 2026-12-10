@@ -36,6 +36,7 @@ Estado: atualizar esta tabela a cada etapa concluída.
 | 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | sem mudança: o mínimo de 40px no toque já existia desde 05/12 (bloco "No toque, o alvo mínimo é o médio"). Os pontos de quebra são quase todos pares complementares (768/769, 899/900/901, 1279/1280); juntar o resto pede conferência das telas logadas |
 | 7. optimize | Desfoques, transições de layout | feito: sem o blur(16px) atrás da faixa sólida do menu no computador. As transições de largura são barras de progresso pequenas (custo desprezível). three.js no carregamento inicial continua: os shaders leem window.THREE de forma síncrona |
 | 8. prévia | Páginas da prévia quebradas (dar-item, pagina-magias, arena, inv-ficha) | não feito: a pasta preview/ fica fora do git e cada página tem o próprio simulador; consertar quando a página for usada |
+| 9. limpeza (P3) | `<button>` sem `type` (item 13); código sem uso (item 12) | botões feitos (e193b0f): os 59 com `type="button"` (o app não tem `<form>`, comportamento igual). Código sem uso fica por decisão: a grade de grupos (`GradeQueCabe`, `GradeDeGrupos`, `QuadroPorGrupo`, `paginasDaGrade`, `gruposDosItens`) está marcada no código "até a limpeza ser decidida"; `CartaoDiario` sem chamada; `jornal-aventuras.jsx` (pedido de 06/10) tem testes mas não entra no `main.tsx` |
 
 ## Achados detalhados
 
