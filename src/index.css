@@ -7108,7 +7108,8 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 #root .menestrel-ui .sug-md code { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-2xs); padding: 1px 5px; border-radius: 4px; background: rgba(var(--bronze-rgb),0.18); color: var(--vivo); }
 #root .menestrel-ui .sug-pre { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-2xs); line-height: 1.6; margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: rgba(30,20,9,0.55); color: #D8CBB0; overflow-x: auto; white-space: pre; }
 #root .menestrel-ui .sug-hr { border: none; border-top: 1px solid var(--regua-forte); margin: 14px 0; }
-#root .menestrel-ui .sug-citacao { margin: 6px 0 10px; padding: 4px 12px; border-left: 2px solid rgba(var(--ouro-rgb),.55); color: #B8AC92; font-style: italic; }
+/* Sem o filete de ouro (10/12/2026, auditoria): o recuo e o itálico já marcam a citação. */
+#root .menestrel-ui .sug-citacao { margin: 6px 0 10px; padding: 4px 0 4px 16px; color: #B8AC92; font-style: italic; }
 #root .menestrel-ui .sug-citacao .sug-p { margin: 2px 0; }
 #root .menestrel-ui .sug-lista { margin: 6px 0; padding-left: 22px; list-style: disc; }
 #root .menestrel-ui ol.sug-lista { list-style: decimal; }
