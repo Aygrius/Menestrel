@@ -35,12 +35,16 @@ documentação para que eu não precise lembrar de próxima vez."
 A identidade visual é medieval — couro, ouro e magia — e a direção do design
 system é o **Quadro de Iniciativa** (22/10/2026): cada entidade é um passe de
 células rotuladas (`.mn-passe`/`.mn-celula`, rótulo `.mn-rotulo` sobre valor
-grande) e cada lista é um quadro de linhas com réguas (`.mn-quadro`). Cinzel
-só em títulos de 18px para cima; Alegreya Sans no resto, com algarismos
-tabulares. Ouro (`--vivo`) só no que está vivo (escolhido, ação primária),
-brasa (`--alerta`) só no que mudou ou bloqueia. Tokens `--fs-*`, `--tinta*` e
-a paleta escopada em `.menestrel-ui` (`src/index.css`). Produto em
-`PRODUCT.md`; contrato da direção em `.impeccable/surfaces/src-index-css.md`.
+grande) e cada lista é um quadro de linhas com réguas (`.mn-quadro`). Spectral
+SC só em títulos de 18px para cima; Source Sans 3 no resto, com algarismos
+tabulares (as duas desde 23/10/2026; Cinzel e Alegreya saíram). Ouro
+(`--vivo`) só no que está vivo (escolhido, ação primária), brasa (`--alerta`)
+só no que mudou ou bloqueia, azul (`--magia`) só em magia, roxo só em
+condição. Menu no topo desde 28/11/2026; nenhum fundo translúcido; janelas no
+padrão de 09/12/2026 (consulta de 680px em uma coluna). Tokens `--fs-*`,
+`--tinta*` e a paleta escopada em `.menestrel-ui` (`src/index.css`). Sistema
+completo em `DESIGN.md`; produto em `PRODUCT.md`; contrato da direção em
+`.impeccable/surfaces/src-index-css.md`.
 
 Prévia sem login: `npx vite --port 5174` e abrir `/preview/` (pasta
 `preview/`, fora do git). `?clique=N` escolhe a N-ésima linha e

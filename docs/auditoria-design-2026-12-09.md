@@ -28,9 +28,9 @@ Estado: atualizar esta tabela a cada etapa concluída.
 
 | Etapa | Itens | Estado |
 |---|---|---|
-| 1. harden | Foco visível em `select-pill-btn`, `fp-step-btn`, seletor de mesa, selects de Armazenar/Transferir; `role="dialog"` na janela do bestiário | pendente |
-| 2. typeset | Piso de 12px nos rótulos de batalha, selos e contadores (23 regras); dado 3D sem a Cinzel | pendente |
-| 3. document | `DESIGN.md` e `CLAUDE.md` com o estado real (menu no topo, Spectral SC + Source Sans 3, magia azul, modal 12px, janelas de 09/12, QuadroTabela) | pendente |
+| 1. harden | Foco visível em `select-pill-btn`, `fp-step-btn`, seletor de mesa, selects de Armazenar/Transferir; `role="dialog"` na janela do bestiário | feito (60f1a3c) |
+| 2. typeset | Piso de 12px nos rótulos de batalha, selos e contadores (23 regras); dado 3D sem a Cinzel | feito (60f1a3c); placar da Nova batalha também saiu da fonte de título |
+| 3. document | `DESIGN.md` e `CLAUDE.md` com o estado real (menu no topo, Spectral SC + Source Sans 3, magia azul, modal 12px, janelas de 09/12, QuadroTabela) | feito; também .impeccable/design.json e a surface src-index-css |
 | 4. quieter | Brilhos, barras laterais, justificado, ouro em rótulo, fundos translúcidos — conferir pedido datado de cada um antes | pendente |
 | 5. extract | `--gold`/`--gold-bright` = `rgb(150,0,0)` na raiz (`index.css` ~5557); apelidos legados | pendente |
 | 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | pendente |

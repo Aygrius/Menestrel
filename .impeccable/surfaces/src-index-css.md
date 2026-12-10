@@ -19,7 +19,7 @@ Audiência e tarefa: Mestre e Jogador de Tagmar em notebook, tablet e sessões o
 
 THESIS: A interface é um documento de viagem medieval com um quadro de partidas: cada entidade (magia, item, combatente) é um passe segmentado de células rotuladas, e cada lista é um quadro ordenado pelo que importa agora. Recusa a ficha-padrão de painéis escuros com abas e texto dourado em tudo.
 
-OWN-WORLD: Couro escuro como chão, réguas finas de bronze como única estrutura, células com rótulo em caixa-alta espaçada (Alegreya Sans 600, 12px) sobre valor grande em algarismos tabulares alinhados. Cinzel só em títulos de 18px para cima. Ouro reservado para estado vivo (selecionado, ação primária); brasa reservada para o que mudou ou bloqueia; roxo para magia. Sem cards aninhados, sem glow.
+OWN-WORLD: Couro escuro como chão, réguas finas de bronze como única estrutura, células com rótulo em caixa-alta espaçada (Source Sans 3 700, 12px) sobre valor grande em algarismos tabulares alinhados. Spectral SC só em títulos de 18px para cima. Ouro reservado para estado vivo (selecionado, ação primária); brasa reservada para o que mudou ou bloqueia; azul para magia, roxo para condição. Sem cards aninhados, sem glow.
 
 STORY: O jogador abre o item, vê de relance o que pode aprender agora, o que custa e quanto sobra; o que está bloqueado diz o porquê na própria linha; aprende com um clique no rodapé.
 
