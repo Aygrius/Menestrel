@@ -409,7 +409,7 @@ function RolagemD20Overlay(props) {
     }
     var res = (typeof resolverAcao === "function")
       ? resolverAcao(total, d20)
-      : { q: 0, pt: "—", en: "—", cor: "var(--gold)", d20: d20, coluna: total };
+      : { q: 0, pt: "—", en: "—", cor: "var(--ouro)", d20: d20, coluna: total };
     var reqQ = D20_QUALIDADE_MINIMA[dificuldade];
     var sucesso = (typeof reqQ === "number") ? res.q >= reqQ : null;
     fechar(Object.assign({}, res, { sucesso: sucesso }));
@@ -566,11 +566,11 @@ function RolagemD20Overlay(props) {
               {/* No crítico, o nome dele: "Crítico" no sucesso e "Falha Crítica" na
                   falha (17/11/2026, usuário). Fora dele, Sucesso ou Falha. */}
               {tituloCritico(resultado) ? (
-                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: tituloCritico(resultado).falha ? "var(--ember-bright, #B8472F)" : "var(--gold)", letterSpacing: ".01em" }}>
+                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: tituloCritico(resultado).falha ? "var(--ember-bright, #B8472F)" : "var(--ouro)", letterSpacing: ".01em" }}>
                   {tituloCritico(resultado).txt}
                 </div>
               ) : resultado.sucesso != null && (
-                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: resultado.sucesso ? "var(--gold)" : "var(--ember-bright, #B8472F)", letterSpacing: ".01em" }}>
+                <div style={{ fontFamily: "var(--font-title)", fontWeight: 700, fontSize: "clamp(24px, calc(4.5vw / var(--uz, 1)), 38px)", color: resultado.sucesso ? "var(--ouro)" : "var(--ember-bright, #B8472F)", letterSpacing: ".01em" }}>
                   {resultado.sucesso ? (en ? "Success" : "Sucesso") : (en ? "Failure" : "Falha")}
                   <span style={{ color: "var(--muted-foreground)", fontWeight: 400 }}></span>
                 </div>

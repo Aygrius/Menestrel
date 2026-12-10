@@ -3069,7 +3069,7 @@ function MagiaDetalhesModal({ magia, passos, nivelMagiaEfetivoFn, eu, colegas, a
             <span className="mag-nivel-titulo">
               <i className={'ti ' + iconeNumeroFicha(nv.n)} aria-hidden="true" style={{ fontSize: 20 }} />
               {nv.titulo}
-              {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--gold, var(--vivo))' }} />}
+              {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--ouro, var(--vivo))' }} />}
             </span>
           </button>
         );
@@ -3109,7 +3109,7 @@ function MagiaDetalhesModal({ magia, passos, nivelMagiaEfetivoFn, eu, colegas, a
                 aria-label={a.nome + ' — ' + sub}>
                 <span className="det-opt-foto det-opt-foto--vazia"><i className="ti ti-paw" aria-hidden="true" /></span>
                 <span className="det-opt-nome">{a.nome}<span className="det-opt-sub">{sub}</span></span>
-                {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ color: 'var(--gold, var(--vivo))' }} />}
+                {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ color: 'var(--ouro, var(--vivo))' }} />}
               </button>
             );
           }
@@ -3127,7 +3127,7 @@ function MagiaDetalhesModal({ magia, passos, nivelMagiaEfetivoFn, eu, colegas, a
                 ? <img className="det-opt-foto" src={a.foto_url} alt="" />
                 : <span className="det-opt-foto det-opt-foto--vazia">{iniciais}</span>}
               <span className="det-opt-nome">{a.nome}</span>
-              {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ color: 'var(--gold, var(--vivo))' }} />}
+              {selecionado && <i className="ti ti-check" aria-hidden="true" style={{ color: 'var(--ouro, var(--vivo))' }} />}
             </button>
           );
         })}

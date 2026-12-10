@@ -433,7 +433,7 @@ function RolagemD10Overlay(props) {
                 <div style={{
                   fontFamily: "var(--font-title)", fontWeight: 700,
                   fontSize: "clamp(20px, calc(4vw / var(--uz, 1)), 32px)",
-                  color: resultado.d10 === 10 ? "var(--gold)" : "var(--ember-bright, #B8472F)",
+                  color: resultado.d10 === 10 ? "var(--ouro)" : "var(--ember-bright, #B8472F)",
                   letterSpacing: ".01em",
                 }}>
                   {resultado.d10 === 10

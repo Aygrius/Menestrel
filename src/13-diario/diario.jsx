@@ -497,7 +497,7 @@ function DiarioModalNome({ entrada, nomeOverride }) {
       <i
         className={'ti ' + (DIARIO_TIPO_ICON[entrada.tipo] || 'ti-help')}
         aria-hidden="true"
-        style={{ flexShrink: 0, fontSize: 16, color: 'var(--gold)' }}
+        style={{ flexShrink: 0, fontSize: 16, color: 'var(--ouro)' }}
       />
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
         {nome}
@@ -1832,7 +1832,7 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
       );
     }
     return (
-      <button className="btn-icon btn-sm" style={{ color: 'var(--gold)' }}
+      <button className="btn-icon btn-sm" style={{ color: 'var(--ouro)' }}
         onMouseEnter={(ev) => abrirTip(ev, { desc: en ? 'Cancel import?' : 'Cancelar importação?' })}
         onMouseLeave={fecharTip}
         onClick={() => setConfirmandoCancelar(key)}>

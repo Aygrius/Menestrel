@@ -32,10 +32,10 @@ Estado: atualizar esta tabela a cada etapa concluída.
 | 2. typeset | Piso de 12px nos rótulos de batalha, selos e contadores (23 regras); dado 3D sem a Cinzel | feito (60f1a3c); placar da Nova batalha também saiu da fonte de título |
 | 3. document | `DESIGN.md` e `CLAUDE.md` com o estado real (menu no topo, Spectral SC + Source Sans 3, magia azul, modal 12px, janelas de 09/12, QuadroTabela) | feito; também .impeccable/design.json e a surface src-index-css |
 | 4. quieter | Brilhos, barras laterais, justificado, ouro em rótulo, fundos translúcidos — conferir pedido datado de cada um antes | feito: fundos sólidos (botões flutuantes, aviso, listas da cena), halo do ponto da loja, 3 justificados, filete da nota, ouro no capítulo. Ficam por decisão: brilhos de estado do jogo (vez, dano, aura, crítico), filete colorido do log (cor de quem fala), filete da citação nas sugestões; CSS morto (.dado, .motor-*, .cv-mng-page-eyebrow, .amg-*, .acao-tecnica-efeito) |
-| 5. extract | `--gold`/`--gold-bright` = `rgb(150,0,0)` na raiz (`index.css` ~5557); apelidos legados | pendente |
-| 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | pendente |
-| 7. optimize | Desfoques, transições de layout | pendente |
-| 8. prévia | Páginas da prévia quebradas (dar-item, pagina-magias, arena, inv-ficha) | pendente |
+| 5. extract | `--gold`/`--gold-bright` = `rgb(150,0,0)` na raiz (`index.css` ~5557); apelidos legados | feito: a raiz não define mais ouro vermelho (os apelidos valem fora do #root); ~560 usos de --gold/--parchment/--rule/--ink-bg/--ember/--bone trocados pelos tokens do sistema, mesmo valor |
+| 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | sem mudança: o mínimo de 40px no toque já existia desde 05/12 (bloco "No toque, o alvo mínimo é o médio"). Os pontos de quebra são quase todos pares complementares (768/769, 899/900/901, 1279/1280); juntar o resto pede conferência das telas logadas |
+| 7. optimize | Desfoques, transições de layout | feito: sem o blur(16px) atrás da faixa sólida do menu no computador. As transições de largura são barras de progresso pequenas (custo desprezível). three.js no carregamento inicial continua: os shaders leem window.THREE de forma síncrona |
+| 8. prévia | Páginas da prévia quebradas (dar-item, pagina-magias, arena, inv-ficha) | não feito: a pasta preview/ fica fora do git e cada página tem o próprio simulador; consertar quando a página for usada |
 
 ## Achados detalhados
 

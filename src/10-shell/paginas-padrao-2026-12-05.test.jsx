@@ -88,7 +88,10 @@ describe('1. Jogadores e o Início sem mesa ocupam a altura da página', () => {
   it('o Início segue sem rolagem (15/11 e 02/12/2026)', () => {
     expect(css).toMatch(/#root \.menestrel-ui \.mc-content > \.hist > \.inicio \{ overflow: hidden; \}/);
     expect(css).toMatch(/\.mc-main:has\(\.mc-content > \.hist > \.inicio\) \{ overflow-y: hidden; \}/);
-    expect(regras).not.toMatch(/\.inicio[^{]*\{[^}]*overflow/);
+    // A exceção de 09/12/2026: no celular (até 760px) as Novidades rolam.
+    const celular = /#root \.menestrel-ui \.mc-content > \.hist > \.inicio \{ overflow: visible; height: auto; \}/;
+    expect(regras).toMatch(celular);
+    expect(regras.replace(celular, '')).not.toMatch(/\.inicio[^{]*\{[^}]*overflow/);
   });
 });
 

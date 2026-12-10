@@ -1145,7 +1145,7 @@ function PersonagemCard({ p, isMaster, isOwn, onEdit, onDelete, onAtivar, onDesa
     { k: 'ef', rotulo: en ? 'Physical Energy' : 'Energia Física', atual: efAtual, max: maxEF },
     { k: 'eh', rotulo: en ? 'Heroic Energy' : 'Energia Heroica',  atual: ehAtual, max: maxEH },
     { k: 'ka', rotulo: 'Karma',                                   atual: kaAtual, max: maxKA },
-  ].filter((v) => v.max > 0).map((v) => ({ ...v, cor: _VIT_CORES[v.k] || 'var(--gold)' }));
+  ].filter((v) => v.max > 0).map((v) => ({ ...v, cor: _VIT_CORES[v.k] || 'var(--ouro)' }));
 
   /* Condições alteradas (17/09/2026). São as mesmas oito da ficha, na mesma
      ordem; o card mostra só as que SAÍRAM do neutro — oito chips sempre

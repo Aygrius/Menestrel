@@ -25,7 +25,7 @@ export default function ReferenceHistoriaCard({
         style={{ background: 'var(--grad-dragon)' }}
       />
 
-      <span className="mb-[14px] inline-flex items-center gap-[7px] rounded-full border border-[#4A3578] bg-secondary px-3 py-[5px] text-xs text-[var(--gold)]">
+      <span className="mb-[14px] inline-flex items-center gap-[7px] rounded-full border border-[#4A3578] bg-secondary px-3 py-[5px] text-xs text-[var(--ouro)]">
         <i className="ti ti-flame" aria-hidden="true" /> Campanha ativa
       </span>
 
@@ -47,7 +47,7 @@ export default function ReferenceHistoriaCard({
           12 sessões registradas
         </li>
         <li className="flex items-center gap-[9px]">
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#3A2E12] text-[11px] text-[var(--gold)]">
+          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#3A2E12] text-[11px] text-[var(--ouro)]">
             <i className="ti ti-check" aria-hidden="true" />
           </span>
           Bestiário com 38 criaturas

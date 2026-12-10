@@ -14693,7 +14693,7 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
   // decide SE este overlay pode reabrir). Botões abaixo ficam só
   // Confirmar (ou Concluir, no caminho sem onConfirmar).
 
-  const corRes = resultado && resultado.res ? resultado.res.cor : 'var(--gold, #C9A44E)';
+  const corRes = resultado && resultado.res ? resultado.res.cor : 'var(--ouro, #C9A44E)';
   const nomeRes = resultado && resultado.res ? (isEn ? resultado.res.en : resultado.res.pt) : null;
 
   // Linha de detalhe do resultado (dano, miss, crítico)
@@ -14782,7 +14782,7 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
               )}
               {resultado && !resultado.res && resultado.d20 != null && (
                 <div className="dado-overlay-resist-nome"
-                  style={{ color: resultado.d20 > alvoResist ? 'var(--gold, #C9A44E)' : 'var(--ember-bright, #B8472F)' }}>
+                  style={{ color: resultado.d20 > alvoResist ? 'var(--ouro, #C9A44E)' : 'var(--ember-bright, #B8472F)' }}>
                   {resultado.d20 > alvoResist
                     ? (tb.sucesso)
                     : (resultado.d20 === alvoResist
@@ -16190,7 +16190,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
       )}
       {tab === 'resistencia' && resResist && (
         <span className={'dado-ov-trigger-chip resist-' + resResist}
-          style={{ color: resResist === 'resistiu' ? '#a4cf85' : resResist === 'empate' ? 'var(--gold)' : '#d98a7a',
+          style={{ color: resResist === 'resistiu' ? '#a4cf85' : resResist === 'empate' ? 'var(--ouro)' : '#d98a7a',
                    borderColor: 'currentColor' }}>
           {resResist === 'empate'    ? (tb.empateRoleDeNovo2)
            : resResist === 'resistiu' ? (tb.resistiu)

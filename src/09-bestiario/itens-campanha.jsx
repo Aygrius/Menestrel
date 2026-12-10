@@ -169,7 +169,7 @@ function IcPagination({ page, safePage, totalPages, setPage, setExpandida, lang 
 // ---------- Helpers visuais do editor ----------
 function IcSecao({ children }) {
   return (
-    <div style={{ gridColumn: '1 / -1', marginTop: 10, fontFamily: 'var(--font-body)', fontSize: 'var(--fs-rotulo)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 'var(--rotulo-espaco)', color: 'var(--gold-bright, var(--vivo))', borderBottom: '1px solid rgba(var(--bronze-rgb),0.30)', paddingBottom: 6 }}>
+    <div style={{ gridColumn: '1 / -1', marginTop: 10, fontFamily: 'var(--font-body)', fontSize: 'var(--fs-rotulo)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 'var(--rotulo-espaco)', color: 'var(--vivo)', borderBottom: '1px solid rgba(var(--bronze-rgb),0.30)', paddingBottom: 6 }}>
       {children}
     </div>
   );
@@ -177,7 +177,7 @@ function IcSecao({ children }) {
 function IcCampo({ label, hint, span, children }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 5, gridColumn: span === 'full' ? '1 / -1' : 'auto', minWidth: 0 }}>
-      <span style={{ fontFamily: "var(--font-body)", fontSize: 'var(--fs-xs)', color: 'var(--parchment-muted, #C9B98F)' }}>{label}</span>
+      <span style={{ fontFamily: "var(--font-body)", fontSize: 'var(--fs-xs)', color: 'var(--tinta-2, #C9B98F)' }}>{label}</span>
       {children}
       {hint && <span style={{ fontFamily: "var(--font-body)", fontSize: 'var(--fs-2xs)', color: 'var(--tinta-2)' }}>{hint}</span>}
     </label>
@@ -414,7 +414,7 @@ function ConfirmarExclusaoItemModal({ item, lang, onClose, onDeleted }) {
       onCancel={onClose} cancelDisabled={saving}
       onConfirm={excluir} confirmDisabled={saving} confirmPerigo
       confirmLabel={saving ? (en ? 'Deleting…' : 'Excluindo…') : (en ? 'Delete' : 'Excluir')}>
-          <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: 'var(--fs-md)', lineHeight: 1.5, color: 'var(--parchment)' }}>
+          <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: 'var(--fs-md)', lineHeight: 1.5, color: 'var(--tinta)' }}>
             {en
               ? <>Delete <strong>{item.nome}</strong> from this campaign? This can’t be undone.</>
               : <>Excluir <strong>{item.nome}</strong> desta campanha? Isso não pode ser desfeito.</>}
