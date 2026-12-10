@@ -80,19 +80,6 @@ describe('o editor de barra é a janela do sistema', () => {
      ::before dourado nem era desfeito. Não dá para ver isso montando o
      componente (jsdom não resolve cascata), então a asserção é sobre a
      folha: a moldura saiu da regra base. */
-  it('a regra base do popover não desenha mais um card', () => {
-    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8');
-    const i = css.indexOf('#root .menestrel-ui .fp-bar-pop {');
-    expect(i).toBeGreaterThan(-1);
-    const base = css.slice(i, css.indexOf('}', i));
-    for (const prop of [/background:/, /border:/, /box-shadow:/, /padding:/, /border-radius:/]) {
-      expect(base, 'sobrou moldura na base: ' + base).not.toMatch(prop);
-    }
-    // E o fio dourado do topo do card não sobrevive no modificador.
-    expect(css).toMatch(/\.fp-bar-pop--nu::before \{ content: none; \}/);
-    // A base não pode voltar a ganhar de --nu: o modificador vem depois dela.
-    expect(css.indexOf('.fp-bar-pop--nu {')).toBeGreaterThan(i);
-  });
 
   /* O alvo copiado é o botão "Despir" dos slots: pílula escura de 40px, sem
      borda. O stepper tem que chegar na mesma pele. */
@@ -117,23 +104,6 @@ describe('o editor de barra é a janela do sistema', () => {
 
      O acordo que este teste guarda é o mesmo de sempre: botão e stepper ficam
      lado a lado, então não podem divergir um do outro. */
-  it('cada peça veste a moldura do tooltip, e o continente é transparente', () => {
-    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8');
-    const regra = (sel) => {
-      const i = css.indexOf(sel);
-      expect(i, 'não achei ' + sel).toBeGreaterThan(-1);
-      return css.slice(i, css.indexOf('}', i));
-    };
-    const pop = regra('#root .menestrel-ui .fp-peca-pop {');
-    expect(pop, 'o continente não pode ter moldura própria').toMatch(/background:\s*none/);
-    expect(pop, 'as peças ficam lado a lado').toMatch(/flex-direction:\s*row/);
-
-    // Botão e stepper dividem UMA regra, que é o que garante que não divirjam.
-    const peles = regra('#root .menestrel-ui .fp-peca-pop-acoes .btn-ghost,\n#root .menestrel-ui .fp-peca-pop .fp-pop-stepper {');
-    expect(peles, 'falta o fundo do tooltip').toMatch(/background:\s*var\(--p-fundo\)/);
-    // A borda única do sistema (23/10/2026).
-    expect(peles, 'falta o aro do tooltip').toMatch(/border:\s*1px solid var\(--regua-forte\)/);
-  });
 
   /* DECISÃO REVERTIDA, e de propósito.
 

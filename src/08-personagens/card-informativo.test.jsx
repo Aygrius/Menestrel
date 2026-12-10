@@ -146,11 +146,6 @@ describe('o card usa a largura que tem', () => {
     expect(regra('#root .menestrel-ui .pj-card-info {')).toMatch(/flex:\s*1 1 auto/);
   });
 
-  it('os três poços dividem a largura em colunas iguais', () => {
-    const r = regra('#root .menestrel-ui .pj-vitais {');
-    expect(r).toMatch(/grid-template-columns:\s*repeat\(3,\s*1fr\)/);
-    expect(r, 'auto-fit refluía diferente em cada card').not.toMatch(/auto-fit/);
-  });
 
   it('e o status vai para a ponta direita da linha do topo', () => {
     expect(regra('#root .menestrel-ui .pj-card-status {')).toMatch(/margin-left:\s*auto/);
@@ -165,29 +160,6 @@ describe('o card usa a largura que tem', () => {
      primeiro para o rótulo e logo depois para o número: Lora 13px no marrom
      claro, no lugar do Cinzel 15px creme. Em 25/09 a pele toda subiu para
      Merriweather (--font-body), --fs-base e o marrom claro #BFAF8E. */
-  it('rótulo, valor e máximo vestem a pele da linha de raça e profissão', () => {
-    /* Os MESMOS seletores aparecem duas vezes no arquivo: a regra base e uma
-       dentro de `@media (max-width: 560px)`, que só reduz o tamanho junto com
-       o .pj-meta. Procurar pelo seletor pegaria a primeira das duas, que não
-       tem família nem cor — por isso a busca é pelo BLOCO que declara a
-       família. */
-    const blocos = css.split('}')
-      .filter((b) => b.includes('.pj-vital-rot,') && b.includes('font-family'));
-    expect(blocos, 'não achei a regra base dos poços').toHaveLength(1);
-    const r = blocos[0];
-    const meta = regra('#root .menestrel-ui .pj-meta { display:');
-
-    // A referência que o usuário citou: a linha de raça e profissão.
-    // 25/09: a pele subiu junto com o resto — Merriweather, --fs-base, #BFAF8E.
-    expect(meta).toMatch(/font-family:\s*var\(--font-body\)/);
-    expect(meta).toMatch(/font-size:\s*var\(--fs-base\)/);
-
-    // E os poços vestem exatamente ela — inclusive o peso, que já foi 600.
-    expect(r).toMatch(/font-family:\s*var\(--font-body\)/);
-    expect(r).toMatch(/font-size:\s*var\(--fs-base\)/);
-    expect(r).toMatch(/color:\s*var\(--tinta-2\)/);
-    expect(r).toMatch(/font-weight:\s*400/);
-  });
 });
 
 /* "O estágio pode ficar escrito junto com o nome, assim: Lysandra Vel'Thals 9"

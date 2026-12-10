@@ -1306,38 +1306,6 @@ function dadoDaEntradaLore(e, lang, { cidadesPorReino = null, nomePorSlug = {} }
   if (e.tipo === 'criatura') return e.estagio != null && e.estagio !== '' ? (en ? `stage ${e.estagio}` : `estágio ${e.estagio}`) : null;
   return null;
 }
-/* SEM USO DESDE 05/12/2026: as listas passaram ao QuadroIndice (ver "O ÍNDICE
-   DA AMBIENTAÇÃO", acima). Fica até a limpeza ser decidida. */
-/* A LINHA NO LUGAR DO CARTÃO (03/12/2026, usuário: "Quero esse mesmo padrão
-   [a tabela da Nova batalha] substituindo os cards de compêndio, ambientação
-   [...] Teremos 6 colunas na página"). Uma casa do QuadroDeLinhas (01-core,
-   .mn-linhas / .mn-linha): a casinha do número (Est. da criatura) e o nome,
-   com o sinal de `canto` ({ icone, rotulo }) na ponta. Sem pintura nem as
-   duas linhas de baixo: estão na janela que o clique abre. */
-function CartaoDiario({ nome, rotulo = null, numero = null, canto = null, cantoEl = null, apagada = false, onAbrir, abrirTip, fecharTip }) {
-  return (
-    <div className="mn-linha-casa" role="listitem">
-      <button type="button" className={'mn-linha is-clicavel diario-linha' + (apagada ? ' is-apagada' : '')} onClick={onAbrir}>
-        {numero != null && numero !== '' && (
-          <span className="part-estagio mn-linha-num">
-            {rotulo && <span className="part-estagio-rot">{rotulo}</span>}
-            <span className="part-estagio-n">{numero}</span>
-          </span>
-        )}
-        <span className="mn-linha-nome diario-cartao-nome">{nome}</span>
-        {cantoEl}
-        {canto && (
-          <span className="pj-card-status diario-vis-ic" role="img" aria-label={canto.rotulo}
-            onMouseEnter={abrirTip ? (ev) => abrirTip(ev, { desc: canto.rotulo }) : undefined}
-            onMouseLeave={fecharTip}>
-            <i className={'ti ' + canto.icone} aria-hidden="true" />
-          </span>
-        )}
-      </button>
-    </div>
-  );
-}
-
 // ---------- DiarioView (Jogador) ----------
 
 /* Moldura da tabela do diário (12/09/2026).

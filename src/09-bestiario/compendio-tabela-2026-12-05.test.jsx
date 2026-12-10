@@ -242,8 +242,8 @@ describe('o que ficou onde estava', () => {
   it('a busca continua com o olho', () => {
     expect(fonte('bestiario.jsx')).toMatch(/<i className="ti ti-eye busca-ic" aria-hidden="true" \/>/);
   });
-  it('o quadro de linhas e a grade de 6 seguem no 01-core, para as outras telas', () => {
-    expect(fonte('../01-core/quadro-linhas.jsx')).toMatch(/Object\.assign\(window, \{ QuadroDeLinhas, QuadroPorGrupo, GradeDeGrupos, GradeQueCabe,/);
+  it('o quadro de linhas e a ordem por grupo seguem no 01-core, para as outras telas', () => {
+    expect(fonte('../01-core/quadro-linhas.jsx')).toMatch(/Object\.assign\(window, \{ QuadroDeLinhas, ordenarPorGrupo \}\)/);
   });
   it('a tabela carrega logo depois do quadro de linhas', () => {
     expect(fonte('../main.tsx')).toMatch(/quadro-linhas\.jsx'[^\r\n]*\r?\nimport '\.\/01-core\/quadro-tabela\.jsx'/);

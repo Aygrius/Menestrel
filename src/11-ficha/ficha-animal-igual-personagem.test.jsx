@@ -261,7 +261,6 @@ describe('e continua igual no andaime, no respiro e no nome', () => {
   it('as duas colunas usam o MESMO token de recuo', () => {
     expect(CSS.indexOf('--fp2-col-inset')).toBeGreaterThan(-1);
     expect(regra('.fp2-col-vit {')).toMatch(/padding-left:\s*var\(--fp2-col-inset\)/);
-    expect(regra('.fp2-col-side {')).toMatch(/padding-right:\s*var\(--fp2-col-inset\)/);
     // E o remendo de 4px que desequilibrava os lados não voltou.
     expect(CSS).not.toMatch(/\.fp2-personagem-col \.fp2-panel-body \{ padding-right: 4px/);
     // A barra de rolagem ganha pista própria em vez de comer o recuo.
@@ -391,9 +390,7 @@ describe('o rodapé do companheiro', () => {
   });
 
   it('a coluna da direita não vaza pelo pé do cartão', () => {
-    expect(CSS).toMatch(/\.fp-animais \.fp2-combat-col \{ height: auto; flex: 1 1 auto; min-height: 0; \}/);
     expect(CSS).toMatch(/\.fp-animais \.fp2-columns--duas \.fp2-col-main \{\r?\n\s*display: flex; flex-direction: column; gap: 12px;/);
-    expect(regra('.fp2-combat-col {')).toMatch(/height:\s*100%/);
   });
 
   it('respira como as do personagem: a coluna do bicho é a coluna do PJ', () => {

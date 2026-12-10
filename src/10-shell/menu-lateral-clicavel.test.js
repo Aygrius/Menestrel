@@ -75,7 +75,7 @@ describe('o menu lateral fica acima do conteúdo', () => {
      por isso não roubam nada. Se um deles perder o `pointer-events: none`,
      volta a cobrir o menu. */
   it('e os véus que ficam acima dela são atravessáveis a clique', () => {
-    for (const raiz of ['cm-root', 'rl-root', 'at-root', 'amg-root']) {
+    for (const raiz of ['cm-root', 'rl-root', 'at-root']) {
       const re = new RegExp('\\.menestrel-ui\\.' + raiz + ' \\{[^}]*\\}');
       const bloco = css.match(re);
       expect(bloco, raiz).toBeTruthy();

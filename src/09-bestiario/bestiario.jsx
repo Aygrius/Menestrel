@@ -1944,7 +1944,7 @@ function CriaturasList({ ac, lang, modoJogador, historiaId, filtro, titulo, pedi
   /* Uma coluna por grupo (03/12/2026): criaturas por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null); // a folha é da grade (GradeQueCabe), quantos couberem
+  const pageSlice = _ordenarG(filtered, (r) => r.tipo, null); // em ordem de grupo; quem pagina é a tabela
 
   // Colunas da linha. Os 7 atributos e a descrição vivem no painel expansível.
   /* COLUNAS (17/09/2026): "eu quero apenas as colunas de 'visibilidade',
@@ -2768,7 +2768,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
   /* Uma coluna por grupo (03/12/2026): magias por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (m) => m.tipo || 'Básica', ['Básica', 'Perdida', 'Ancestral']); // a folha é da grade (GradeQueCabe), quantos couberem
+  const pageSlice = _ordenarG(filtered, (m) => m.tipo || 'Básica', ['Básica', 'Perdida', 'Ancestral']); // em ordem de grupo; quem pagina é a tabela
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -2884,7 +2884,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
   /* Uma coluna por grupo (03/12/2026): habilidades por grupo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (h) => h.grupo, (window.GRUPOS_HABILIDADES_ORDEM || null)); // a folha é da grade (GradeQueCabe), quantos couberem
+  const pageSlice = _ordenarG(filtered, (h) => h.grupo, (window.GRUPOS_HABILIDADES_ORDEM || null)); // em ordem de grupo; quem pagina é a tabela
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -3115,7 +3115,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
   /* Uma coluna por grupo (03/12/2026): técnicas por tipo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (t) => t.tipo || 'Básica', ['Básica', 'Especializada', 'Especial']); // a folha é da grade (GradeQueCabe), quantos couberem
+  const pageSlice = _ordenarG(filtered, (t) => t.tipo || 'Básica', ['Básica', 'Especializada', 'Especial']); // em ordem de grupo; quem pagina é a tabela
 
   return (
     <div className="pjs diario-pagina livro-pagina">
@@ -4110,7 +4110,7 @@ function ItensList({ ac, lang, modoJogador, filtro, titulo, pedido = null, trilh
   /* Uma coluna por grupo (03/12/2026): itens por grupo; a folha fatia a lista já
      na ordem dos grupos (ordenarPorGrupo, 01-core/quadro-linhas.jsx). */
   const _ordenarG = (typeof ordenarPorGrupo === 'function' ? ordenarPorGrupo : window.ordenarPorGrupo);
-  const pageSlice = _ordenarG(filtered, (it) => it.grupo, null); // a folha é da grade (GradeQueCabe), quantos couberem
+  const pageSlice = _ordenarG(filtered, (it) => it.grupo, null); // em ordem de grupo; quem pagina é a tabela
 
   return (
     <div className="pjs diario-pagina livro-pagina">

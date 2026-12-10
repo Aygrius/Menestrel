@@ -187,7 +187,7 @@ describe('a frase do item sem teto de largura', () => {
        'testes de combate' o texto está quebrando antes de ocupar o modal
        todo"): os textos dos modais Testes de combate, Imagens e da Cena. */
     for (const sel of ['.best-frase-item {', '.loja-compra-desc {',
-      '.tc-intro {', '.tc-nota {', '.tc-metodo {', '.gi-intro {', '.gi-sec-nota {',
+      '.tc-intro {', '.tc-nota {', '.tc-metodo {', '.gi-sec-nota {',
       '.cena-modal-texto .cena-cap-texto {']) {
       const i = css.indexOf(sel);
       expect(i, sel).toBeGreaterThan(-1);

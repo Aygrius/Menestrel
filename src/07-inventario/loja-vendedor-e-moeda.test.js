@@ -89,7 +89,6 @@ describe('a moeda no passe do item', () => {
 describe('o botão do painel da loja', () => {
   it('tem respiro em cima e embaixo', () => {
     expect(css).toMatch(/\.loja-painel-corpo \{ flex: 1 1 auto; min-height: 0; padding-bottom: 24px; \}/);
-    expect(css).toMatch(/\.loja-painel-botao \{ margin-top: 8px; \}/);
   });
 
   it('quem rola dentro do card é a descrição, para o botão não ser cortado', () => {

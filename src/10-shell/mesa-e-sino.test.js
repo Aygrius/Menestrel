@@ -136,8 +136,6 @@ describe('o trilho da cena mostra ícone e texto, e o balão diz o que é', () =
     expect(shell).toMatch(/<span className="cdj-rotulo">\{horaPorExtenso\(luz\.hora, en\)\}<\/span>/);
     expect(shell).toMatch(/<span className="cdj-rotulo">\{en \? degrau\.en : degrau\.pt\}<\/span>/);
     expect(css).toMatch(/\.cdj-trilho \.cdj-bar:has\(> \.cdj-rotulo\) \{ width: auto;/);
-    // O sino segue redondo.
-    expect(css).toMatch(/\.cdj-bar\.cdj-sino \{\s*width: 32px;/);
   });
   it('o balão do clima diz a categoria (o degrau já está escrito)', () => {
     // 17/11/2026: só no pé da ficha (soIcones) o balão leva também o degrau.

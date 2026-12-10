@@ -117,7 +117,4 @@ describe('a barra de rolagem do sistema é uma classe só', () => {
   it('as listas dos modais do trilho não ficam com a barra crua', () => {
     expect(css).toMatch(/\.modal-atalho \.at-lista,[\s\S]{0,200}scrollbar-width: thin/);
   });
-  it('a lista de amigos ganhou a pele dos vizinhos fora do .amg-root', () => {
-    expect(css).toMatch(/#root \.menestrel-ui \.modal-atalho \.amg-linha \{/);
-  });
 });

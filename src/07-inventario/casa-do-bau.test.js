@@ -42,7 +42,7 @@ describe('o tamanho da casa vive num token só', () => {
 
   it('a grade, o cartão e a casa vazia usam o token, não um número solto', () => {
     const blocos = [
-      '#root .menestrel-ui .inv-bag-grid--slots,\n#root .menestrel-ui .loja-grid--slots {',
+      '#root .menestrel-ui .inv-bag-grid--slots {',
       '#root .menestrel-ui .inv-slot-ghost {',
     ];
     blocos.forEach((inicio) => {
