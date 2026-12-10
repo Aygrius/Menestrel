@@ -527,11 +527,15 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
   return ReactDOM.createPortal(
     /* stopPropagation: evento de React atravessa o portal pela árvore de
        componentes, e o clique aqui dentro chegaria ao onClick da linha que
-       abriu a janela — fechando-a no primeiro clique. */
+       abriu a janela — fechando-a no primeiro clique.
+       role="dialog" (auditoria de 09/12/2026): sem ele o leitor de tela
+       ignorava o aria-label. No painel lateral não é modal: fica sem. */
     <div className={'menestrel-ui ' + (alvoPainel ? 'ms-painel' : 'ms-backdrop')} ref={fundoRef} onClick={(e) => e.stopPropagation()}>
       <div className={"ms-modal ms-lg modal-best-detalhe" + (abas.titulos.length > 1 && !alvoPainel ? " ms-com-trilho" : "") + ((topo || acoesEmBarra) ? " modal-item" : "") + (alvoPainel ? " modal-em-painel" : "") + (extraClass ? " " + extraClass : "")} role={alvoPainel ? 'region' : 'dialog'} aria-modal={alvoPainel ? undefined : 'true'}
         style={largura ? { maxWidth: largura } : undefined}
         tabIndex={alvoPainel ? undefined : -1}
+        role={alvoPainel ? undefined : 'dialog'}
+        aria-modal={alvoPainel ? undefined : 'true'}
         aria-labelledby={nomePeloTitulo ? idTitulo : undefined}
         aria-label={nomePeloTitulo ? undefined : (typeof title === 'string' ? title : (alvoPainel ? undefined : (en ? 'Dialog' : 'Janela')))}>
         {/* A pintura antes do título. Nasceu no painel do inventário

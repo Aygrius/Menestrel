@@ -3105,7 +3105,6 @@
    de foco nativo do navegador. */
 #root .menestrel-ui button.select-pill-btn,
 #root .menestrel-ui button.select-pill-btn:focus,
-#root .menestrel-ui button.select-pill-btn:focus-visible,
 #root .menestrel-ui button.select-pill-btn:active,
 #root .menestrel-ui button.select-pill-btn:hover {
   outline: none !important;
@@ -3145,9 +3144,22 @@
 /* O reforço de foco vale agora para o botão do seletor do sistema — o
    .qty-stepper-btn saiu com o pill dele em 17/09/2026. */
 #root .menestrel-ui button.fp-step-btn,
-#root .menestrel-ui button.fp-step-btn:focus,
-#root .menestrel-ui button.fp-step-btn:focus-visible {
+#root .menestrel-ui button.fp-step-btn:focus {
   outline: none !important; box-shadow: none !important;
+}
+/* FOCO DE TECLADO DE VOLTA (auditoria de 09/12/2026, etapa 1): as regras
+   acima tiravam o contorno também do :focus-visible, e o seletor (SelectPill),
+   o seletor de quantidade, o seletor de mesa e os selects de Armazenar e
+   Transferir ficavam sem foco visível para quem usa o teclado (WCAG 2.4.7).
+   O clique do mouse continua sem contorno: :focus-visible só acende pelo
+   teclado. É o contorno padrão do sistema (ouro a 65%, afastado 2px). */
+#root .menestrel-ui button.select-pill-btn:focus-visible,
+#root .menestrel-ui button.fp-step-btn:focus-visible,
+#root .menestrel-ui .fp-step-btn--sm:focus-visible,
+.menestrel-ui.cm-mesa-seletor select:focus-visible,
+#root .menestrel-ui .det-armazenar select:focus-visible,
+#root .menestrel-ui .det-transf select:focus-visible {
+  outline: 2px solid rgba(var(--ouro-rgb),0.65) !important; outline-offset: 2px;
 }
 #root .menestrel-ui button.fp-step-btn:not(:disabled):hover,
 #root .menestrel-ui button.fp-step-btn:not(:disabled):focus-visible {
@@ -12309,7 +12321,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .mc-navbusca kbd,
 #root .menestrel-ui .busca-livro-tecla {
   flex: none; padding: 1px 6px; border: 1px solid var(--regua-forte); border-radius: 5px;
-  font-family: var(--font-body); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--tinta-3);
+  font-family: var(--font-body); font-size: var(--fs-rotulo); font-weight: 700; letter-spacing: 0.04em; color: var(--tinta-3);
   background: rgba(0,0,0,0.25);
 }
 @media (max-width: 768px) { #root .menestrel-ui .mc-navbusca kbd { display: none; } }
@@ -12466,7 +12478,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 }
 #root .menestrel-ui .mc-acoes-ficha .amg-badge {
   position: static; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px; border: none; border-radius: 999px;
-  display: inline-grid; place-items: center; background: var(--alerta); color: var(--sobre-vivo); font-size: 11px; font-weight: 800;
+  display: inline-grid; place-items: center; background: var(--alerta); color: var(--sobre-vivo); font-size: var(--fs-rotulo); font-weight: 800;
 }
 
 /* Amigos: o retrato de cada um, pequeno, ao lado — continua sendo onde se
@@ -13045,7 +13057,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .batalha-cel:first-child:nth-last-child(2) ~ .batalha-cel,
 #root .menestrel-ui .batalha-cel:first-child:nth-last-child(5) ~ .batalha-cel:nth-child(n+4) { grid-column: span 3; }
 #root .menestrel-ui .batalha-cel:only-child { grid-column: 1 / -1; }
-#root .menestrel-ui .batalha-cel-rot { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-3); white-space: nowrap; }
+#root .menestrel-ui .batalha-cel-rot { font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-3); white-space: nowrap; }
 #root .menestrel-ui .batalha-cel-val { font-size: 16px; font-weight: 800; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
 #root .menestrel-ui .batalha-cel-val small { font-size: inherit; font-weight: inherit; color: var(--tinta-3); }
 /* Número mudado por efeito ativo (10/11/2026): bônus em verde, penalidade em brasa. */
@@ -13066,7 +13078,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .batalha-acao-nomeada.batalha-acao-encerrar { grid-column: 1 / -1; }
 #root .menestrel-ui .batalha-mesa-painel .batalha-card-botoes { width: 100%; }
 #root .menestrel-ui .batalha-cel { padding: 8px 2px; }
-#root .menestrel-ui .batalha-cel-rot { font-size: 9.5px; letter-spacing: .06em; }
+#root .menestrel-ui .batalha-cel-rot { font-size: var(--fs-rotulo); letter-spacing: .06em; }
 /* No painel fixo o card de quem NÃO está na vez aparece inteiro: a regra que
    apagava os cards do roster (opacity .2) não vale aqui. */
 #root .menestrel-ui .batalha-mesa-painel .batalha-fighter.em-menu { opacity: 1; }
@@ -13110,7 +13122,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 #root .menestrel-ui .mc-sino-lateral:empty { display: none; }
 #root .menestrel-ui .cm-nav { width: 100%; position: relative; }
 #root .menestrel-ui .cm-nav-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
-  display: inline-grid; place-items: center; background: var(--alerta); color: var(--sobre-vivo); font-size: 11px; font-weight: 800;
+  display: inline-grid; place-items: center; background: var(--alerta); color: var(--sobre-vivo); font-size: var(--fs-rotulo); font-weight: 800;
   font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── MENU LATERAL REDESENHADO (23/10/2026) ───────────────────────────────────
@@ -13475,7 +13487,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 /* O ano alinhado ao texto do mês (a seta do mês + o respiro do título). */
 .cal-overlay .menestrel-ui .cal-nav-ano { display: flex; align-items: center; gap: 2px; padding-left: 36px; }
 .cal-overlay .menestrel-ui .cal-nav-ano-rotulo {
-  margin-right: 6px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3);
+  margin-right: 6px; font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3);
 }
 .cal-overlay .menestrel-ui .cal-nav-seta--ano { width: 26px; height: 26px; font-size: 15px; }
 .cal-overlay .menestrel-ui .cal-nav-ano-num {
@@ -13525,7 +13537,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 .cal-overlay .menestrel-ui .cal-weekdays { padding: 0; gap: 6px; margin-bottom: 6px; }
 .cal-overlay .menestrel-ui .cal-weekday {
   padding: 4px 0 4px 8px; text-align: left; color: var(--tinta-3);
-  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
 }
 .cal-overlay .menestrel-ui .cal-grid { padding: 0; gap: 6px; overflow: visible; }
 .cal-overlay .menestrel-ui .cal-dia,
@@ -13559,7 +13571,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
 .cal-overlay .menestrel-ui .cal-legenda { border: 0; padding: 0; background: none; max-height: none; overflow: visible; }
 .cal-overlay .menestrel-ui .cal-agenda-rotulo,
 .cal-overlay .menestrel-ui .cal-painel-dia-semana {
-  margin: 0 0 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3);
+  margin: 0 0 12px; font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3);
 }
 .cal-overlay .menestrel-ui .cal-agenda-vazio { margin: 0; font-size: 15px; color: var(--tinta-3); line-height: 1.4; }
 .cal-overlay .menestrel-ui .cal-legenda-row {
@@ -13749,7 +13761,7 @@ body:has(.batalha-tabuleiro-wrap) .menestrel-ui.amg-root { display: none; }
   filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); animation: mn-carregando-pulsa 2.4s ease-in-out infinite;
 }
 #root .menestrel-ui .mn-carregando-txt { margin-top: 18px; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--tinta-3); }
-#root .menestrel-ui .mn-carregando--compacto .mn-carregando-txt { margin-top: 10px; font-size: 11px; }
+#root .menestrel-ui .mn-carregando--compacto .mn-carregando-txt { margin-top: 10px; font-size: var(--fs-rotulo); }
 @keyframes mn-carregando-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .mn-carregando-arco,
@@ -14033,7 +14045,7 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .loja-casa.is-sel { border-color: var(--vivo); background: var(--vivo-fundo); color: var(--tinta); }
 #root .menestrel-ui .loja-casa.is-esgotado { opacity: .45; }
 #root .menestrel-ui .loja-casa.is-magico .inv-card-ic { color: var(--magia); }
-#root .menestrel-ui .loja-casa-tag { position: absolute; top: 2px; left: 4px; font-size: 11px; color: var(--vivo); }
+#root .menestrel-ui .loja-casa-tag { position: absolute; top: 2px; left: 4px; font-size: var(--fs-rotulo); color: var(--vivo); }
 #root .menestrel-ui .loja-painel-corpo { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
 #root .menestrel-ui .loja-painel-cab { display: flex; align-items: center; gap: 12px; }
 #root .menestrel-ui .loja-painel-ic { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 10px;
@@ -14298,9 +14310,9 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .fp-page.is-inventario .estoque-bau { grid-template-columns: max-content minmax(360px, 1fr); }
 #root .menestrel-ui .mc-acoes-ficha .estoque-trilho { margin: 0; }
 #root .menestrel-ui .estoque-bau .inv-bag-grid--slots { padding: 0; justify-content: start; }
-#root .menestrel-ui .estoque-qtd { position: absolute; right: 4px; bottom: 2px; font-size: 11px; font-weight: 800; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
+#root .menestrel-ui .estoque-qtd { position: absolute; right: 4px; bottom: 2px; font-size: var(--fs-rotulo); font-weight: 800; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
 #root .menestrel-ui .estoque-casa--catalogo { border-style: dashed !important; opacity: .8; }
-#root .menestrel-ui .estoque-mais { position: absolute; right: 3px; bottom: 1px; font-size: 11px; color: var(--vivo); }
+#root .menestrel-ui .estoque-mais { position: absolute; right: 3px; bottom: 1px; font-size: var(--fs-rotulo); color: var(--vivo); }
 #root .menestrel-ui .estoque-painel-corpo { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
 #root .menestrel-ui .estoque-campo { width: 170px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--regua-forte);
   background: var(--p-fundo); color: var(--tinta); font: 700 14px var(--font-body); text-align: right; }
@@ -14968,12 +14980,12 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .fp3-nomr {
   position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
   pointer-events: none;
-  font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
   color: var(--tinta-3, #A3937A); line-height: 1.2; white-space: nowrap; text-align: center;
 }
 #root .menestrel-ui .fp3-qtd {
   position: absolute; top: 2px; right: 2px; z-index: 3; pointer-events: none;
-  font-size: 9px; font-weight: 800; line-height: 1; padding: 2px 4px; border-radius: 999px;
+  font-size: var(--fs-rotulo); font-weight: 800; line-height: 1; padding: 2px 4px; border-radius: 999px;
   background: rgba(18, 13, 6, .88); border: 1px solid var(--regua, rgba(138, 110, 64, .28));
   color: var(--tinta-2, #CDBF9F); font-variant-numeric: lining-nums tabular-nums;
 }
@@ -15041,7 +15053,7 @@ body { background-color: var(--p-pagina); }
 }
 #root .menestrel-ui .fp3-status-cel:first-child { border-left: none; }
 #root .menestrel-ui .fp3-status-rot {
-  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
   color: var(--tinta-3, #A3937A);
 }
 #root .menestrel-ui .fp3-status-val {
@@ -15060,7 +15072,7 @@ body { background-color: var(--p-pagina); }
    rótulos, e não no .02em que uma palavra em caixa baixa pediria. */
 #root .menestrel-ui .fp-med-rot {
   position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%);
-  font-size: 10px; font-weight: 800; letter-spacing: .07em;
+  font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .07em;
   text-transform: uppercase;
   color: var(--tinta-3, #A3937A); white-space: nowrap;
 }
@@ -15410,7 +15422,7 @@ body { background-color: var(--p-pagina); }
   position: absolute; top: -3px; right: -3px;
   min-width: 17px; height: 17px; padding: 0 4px;
   border-radius: 999px; background: var(--alerta); color: var(--sobre-vivo);
-  font-size: 10px; font-weight: 800; line-height: 17px; text-align: center;
+  font-size: var(--fs-rotulo); font-weight: 800; line-height: 17px; text-align: center;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -16311,7 +16323,7 @@ body { background-color: var(--p-pagina); }
 }
 #root .menestrel-ui .fp-gema-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #root .menestrel-ui .fp-gema-nome {
-  flex: none; font-size: 11px; font-weight: 800; letter-spacing: .1em;
+  flex: none; font-size: var(--fs-rotulo); font-weight: 800; letter-spacing: .1em;
   text-transform: uppercase; color: var(--tinta-2);
 }
 
@@ -17943,7 +17955,7 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
 #root .menestrel-ui .nb-placar { display: flex; align-items: center; gap: 18px; padding: 0 8px; }
 #root .menestrel-ui .nb-placar-lado { display: flex; flex-direction: column; align-items: center; min-width: 72px; }
 #root .menestrel-ui .nb-placar-n {
-  font-family: var(--font-display, Cinzel, serif); font-size: 40px; line-height: 1; font-weight: 700;
+  font-family: var(--font-body); font-size: 40px; line-height: 1; font-weight: 700; /* número nunca na fonte de título; --font-display não existia e caía na Cinzel, que não é carregada (auditoria 09/12/2026) */
   color: var(--tinta-3); font-variant-numeric: lining-nums tabular-nums; transition: color .2s ease;
 }
 #root .menestrel-ui .nb-placar-lado.is-vivo .nb-placar-n { color: var(--tinta); }
@@ -20892,7 +20904,7 @@ html, body,
   }
   #root .menestrel-ui .mc-sidebar .mc-sino-lateral .cm-nav-badge {
     position: absolute; top: 4px; left: calc(50% + 3px); margin: 0;
-    min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px;
+    min-width: 16px; height: 16px; padding: 0 4px; font-size: var(--fs-rotulo);
     box-shadow: 0 0 0 2px var(--pg-fundo);
   }
   #root .menestrel-ui .mc-sidebar .mc-user-wrap { flex: none; margin: 0; padding: 0; border-top: 0; }
@@ -23550,7 +23562,7 @@ html, body,
   /* O nome volta embaixo do ícone, pequeno, como na barra do app. */
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) > .batalha-trilho .mc-acao > .mc-acao-rotulo {
     display: block !important; position: static !important; width: auto !important; height: auto !important; clip: auto !important; clip-path: none !important; overflow: visible !important;
-    font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--tinta-2);
+    font-size: var(--fs-rotulo); font-weight: 700; line-height: 1; white-space: nowrap; color: var(--tinta-2);
   }
   /* O campo e os painéis não ficam por trás da faixa. */
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mng-page-body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
@@ -23597,14 +23609,14 @@ html, body,
     position: relative; width: 52px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 0;
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-ini-ordem {
-    position: absolute; top: 0; left: 2px; z-index: 1; font-size: 11px; min-width: 16px; height: 16px; line-height: 16px;
+    position: absolute; top: 0; left: 2px; z-index: 1; font-size: var(--fs-rotulo); min-width: 16px; height: 16px; line-height: 16px;
     border-radius: 999px; background: rgba(var(--chao-rgb), .85);
   }
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) :is(.batalha-ini-info, .batalha-ini-vel) { display: none; }
   /* A gaveta do combatente e a chegada no alto dela. */
   #root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .batalha-mesa-painel { max-height: min(calc(34dvh / var(--uz, 1)), 340px) !important; }
   #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada { max-height: none; padding: 8px 10px; }
-  #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-titulo { margin: 0 0 4px; font-size: 11px; }
+  #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-titulo { margin: 0 0 4px; font-size: var(--fs-rotulo); }
   #root .menestrel-ui .batalha-mesa-painel > .batalha-chegada .batalha-chegada-item { min-height: 32px; padding: 0; }
 }
 

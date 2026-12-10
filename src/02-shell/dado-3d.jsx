@@ -65,7 +65,7 @@ function dado3dPreparar() {
   _dado3dCarga = Promise.all([
     import('cannon-es'),
     import('three/addons/environments/RoomEnvironment.js'),
-    document.fonts ? Promise.race([document.fonts.load('700 160px "Cinzel"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => null) : null,
+    document.fonts ? Promise.race([document.fonts.load('700 160px "Spectral SC"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => null) : null,
   ]).then(([CANNON, amb]) => {
     _dado3dCena = dado3dMontar(window.THREE, CANNON, amb.RoomEnvironment);
     return _dado3dCena;
@@ -131,7 +131,9 @@ function dado3dMontar(THREE, CANNON, RoomEnvironment) {
   };
   // `traco` > 0: desenha só o contorno (a borda escura que separa o número do corpo).
   const desenharNumero = (x, n, lay, cor, traco = 0) => {
-    x.font = `700 ${lay.tam}px "Cinzel", "Times New Roman", serif`;
+    // A Cinzel saiu do sistema em 23/10/2026 e não é mais carregada: o número
+    // caía no Times New Roman. Agora é a fonte dos títulos (auditoria 09/12/2026).
+    x.font = `700 ${lay.tam}px "Spectral SC", "Spectral", Georgia, serif`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
     const { nx, ny } = lay;
     // Dois algarismos não podem passar das arestas: aperta só se precisar.

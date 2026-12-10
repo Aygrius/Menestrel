@@ -1,0 +1,75 @@
+# Auditoria de design e padronização — 09/12/2026
+
+Pedido do usuário: "Faça uma verificação complexa, profunda e minuciosa de todas
+as páginas, todo o design system e a padronização do nosso sistema." Depois:
+"Registre e comece a fazer as melhorias. Não precisa do meu aval para terminar
+uma etapa e continuar a próxima, pode fazer em sequência."
+
+Método: detector do impeccable sobre `src/` (1.212 achados) e sobre 20 telas da
+prévia (`/preview/`) em 1280px e 390px; conferência manual contra `DESIGN.md`,
+`src/index.css` e os padrões datados (fundo sólido, borda `--regua-forte`,
+janelas de 09/12, página no padrão da Ficha). Não verificado: telas logadas com
+dados reais (a prévia não tem login) e gestos de toque em aparelho.
+
+## Nota
+
+| # | Dimensão | Nota | Achado principal |
+|---|---|---|---|
+| 1 | Acessibilidade | 2 | Foco invisível no SelectPill e no QuantidadeStepper |
+| 2 | Desempenho | 2 | CSS de 25 mil linhas, 412 `!important`, 41 desfoques |
+| 3 | Tokens | 2 | 858 cores fora do sistema; `--gold` vermelho na raiz |
+| 4 | Responsivo | 3 | 31 pontos de quebra; rótulos de batalha a 9–11px |
+| 5 | Integridade | 1 | `DESIGN.md` contradiz o código nos pontos centrais |
+| | **Total** | **10/20** | Aceitável |
+
+## Etapas e andamento
+
+Estado: atualizar esta tabela a cada etapa concluída.
+
+| Etapa | Itens | Estado |
+|---|---|---|
+| 1. harden | Foco visível em `select-pill-btn`, `fp-step-btn`, seletor de mesa, selects de Armazenar/Transferir; `role="dialog"` na janela do bestiário | pendente |
+| 2. typeset | Piso de 12px nos rótulos de batalha, selos e contadores (23 regras); dado 3D sem a Cinzel | pendente |
+| 3. document | `DESIGN.md` e `CLAUDE.md` com o estado real (menu no topo, Spectral SC + Source Sans 3, magia azul, modal 12px, janelas de 09/12, QuadroTabela) | pendente |
+| 4. quieter | Brilhos, barras laterais, justificado, ouro em rótulo, fundos translúcidos — conferir pedido datado de cada um antes | pendente |
+| 5. extract | `--gold`/`--gold-bright` = `rgb(150,0,0)` na raiz (`index.css` ~5557); apelidos legados | pendente |
+| 6. adapt | Alvos de toque de 44px no `pointer: coarse`; pontos de quebra | pendente |
+| 7. optimize | Desfoques, transições de layout | pendente |
+| 8. prévia | Páginas da prévia quebradas (dar-item, pagina-magias, arena, inv-ficha) | pendente |
+
+## Achados detalhados
+
+### P1
+1. `index.css` ~3105 e ~3146: `outline:none !important` no `:focus-visible` de
+   `button.select-pill-btn` e `button.fp-step-btn`, sem substituto. Também
+   `.cm-mesa-seletor select` (~6468) e `.det-armazenar/.det-transf select:focus`.
+2. `bestiario.jsx:532` — `.ms-modal` com `aria-label` mas sem `role="dialog"`.
+3. Texto abaixo de 12px em 23 regras (`.batalha-cel-rot` 9,5–10px, selos 9px,
+   contadores 11px); na batalha a 390px as ações saem em 10,5px.
+4. `DESIGN.md` desatualizado (navegação lateral × menu no topo de 28/11; fontes;
+   magia roxa × azul `#7D9FEA`; modal 6px × 12px; véu/translúcido × fundo
+   sólido; falta o padrão de janelas de 09/12).
+
+### P2
+5. Brilhos (13), barras laterais (6), `text-align: justify` (3), ouro em rótulo
+   (`.cv-mesa-titulo`, `.cv-mesa-capitulo-titulo`).
+6. Fundos translúcidos com desfoque: `.mc-sidebar`, painéis a .50, `.ma-panel`,
+   `.amg-panel`.
+7. Tokens legados: `--gold` 139 usos, `--gold-bright` 85, `--parchment*` 180+;
+   a raiz define `--gold` vermelho.
+8. 31 pontos de quebra; só 4 regras `pointer: coarse`; `.btn-icon.btn-sm` 32px.
+9. `dado-3d.jsx` desenha o número em "Cinzel", que não é mais carregada.
+10. 41 `backdrop-filter`; 19 transições de `width/height/top/left`; three.js no
+    carregamento inicial.
+
+### P3
+11. Prévia com erro de script em 4 páginas (simulador sem `range`/`overlaps`).
+12. Código sem uso: `GradeQueCabe`, `QuadroPorGrupo`, `CartaoDiario`;
+    `jornal-aventuras.jsx` fora do `main.tsx`.
+13. 59 `<button>` sem `type`.
+
+## O que está bom
+`useFocoDaJanela`, 368 `aria-label`, nenhuma imagem sem `alt`, 48 blocos de
+movimento reduzido, tokens de tinta com contraste medido, `--janela-p/m/g`,
+ModalShell como esqueleto único (49 usos), algarismos tabulares, nenhum
+problema de contraste nas 20 telas renderizadas.
