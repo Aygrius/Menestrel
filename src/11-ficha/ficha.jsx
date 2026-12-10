@@ -3601,18 +3601,20 @@ function FichaInfoView({
       <CelulasInfo celulas={[
         /* As contas de calcularFicha (01-core/game-data.jsx), em palavras. */
         { chave: 'defesa', rotulo: en ? 'Defense' : 'Defesa', valor: _d.defesa ?? _d.de ?? '—',
-          explica: { frases: [en ? 'The letter is the worn chestpiece\'s (L without one). The number adds the defense of the worn pieces and Agility. A load above 50% takes defense away.'
-            : 'A letra é a do peitoral vestido (L sem peitoral). O número soma as defesas das peças vestidas e a Agilidade. Carga acima de 50% tira defesa.'] } },
+          explica: { frases: [en ? 'Your character\'s defense is their ability to avoid the blows of their opponents. Your defense can be light (L), medium (M) or heavy (H), and it is boosted by your Agility attribute (AGI).'
+            : 'A defesa do seu personagem é a capacidade que ele tem de evitar os golpes de seus adversários. Sua defesa pode ser do tipo leve (L), média (M) ou pesada (P) e elas são impulsionadas pelo seu atributo agilidade (AGI).'] } },
         { chave: 'absorcao', rotulo: en ? 'Absorption' : 'Absorção', valor: _d.armadura ?? _d.absorcao ?? '—',
-          explica: { frases: [en ? 'The absorption of the worn pieces, with the set bonus and the timed bonuses. It is the AR bar of the sheet.'
-            : 'A absorção das peças vestidas, com o bônus de conjunto e os bônus com prazo. É a barra AR da ficha.'] } },
+          explica: { frases: [en ? 'Your character\'s armor can absorb the damage, or part of it, of the blows from opponents that would hit their physical energy (PE). It is made up mainly of their defensive equipment, such as armor, helmets and shields.'
+            : 'A armadura do seu personagem tem a capacidade de absorver o dano, ou parte dele, dos golpes de seus adversários que deveriam acertar sua energia física (EF). Ela é constituída principalmente por seus equipamentos de defesa como armaduras, elmos e escudos.'] } },
         { chave: 'velocidade', rotulo: en ? 'Speed' : 'Velocidade', valor: velocidade ?? '—',
-          explica: { frases: [en ? 'Height × 11 plus Agility, with the adjustments of the pieces; the load lowers it. At 30 or more, one extra action per round.'
-            : 'Altura × 11 mais a Agilidade, com os ajustes das peças; a carga a reduz. Com 30 ou mais, uma ação a mais por rodada.'] } },
+          explica: { frases: [en ? 'Your character\'s speed represents their capacity for movement, initiative and number of actions during a round. It is influenced by the Agility attribute (AGI), by their height and by the amount of items they are carrying.'
+            : 'A velocidade do seu personagem representa sua capacidade de movimento, iniciativa e quantidade de ações durante uma rodada. Esta capacidade é influenciada pelo atributo agilidade (AGI), por sua altura e pela quantidade de itens que está carregando.'] } },
         { chave: 'rf', rotulo: en ? 'Physical Res.' : 'Resist. Física', valor: _d.rf ?? _d.resistenciaFisica ?? '—',
-          explica: { frases: [en ? 'Physical resistance: stage + Body, never below 0.' : 'Resistência física: estágio + Físico, nunca abaixo de 0.'] } },
+          explica: { frases: [en ? 'Your character\'s physical resistance (PR) represents their ability not to succumb to effects such as fatigue, poison, drunkenness, pain and other conditions that could harm them. It is made up of the Body attribute (BOD) added to their current stage.'
+            : 'A resistência física (RF) do seu personagem representa sua capacidade de não sucumbir à efeitos como cansaço, veneno, embriaguez, dor e outras condições que poderiam prejudicá-lo. Esta resistência é composta pelo atributo físico (FIS) somado ao seu estágio atual.'] } },
         { chave: 'rm', rotulo: en ? 'Magic Res.' : 'Resist. Mágica', valor: _d.rm ?? _d.resistenciaMagica ?? '—',
-          explica: { frases: [en ? 'Magic resistance: stage + Aura, never below 0. It also sets the karma: (MR + 1) × (Aura + 1).' : 'Resistência mágica: estágio + Aura, nunca abaixo de 0. Ela também dá o karma: (RM + 1) × (Aura + 1).'] } },
+          explica: { frases: [en ? 'Your character\'s magic resistance (MR) represents their ability not to succumb to effects such as spells cast directly on them, like mind control, distorted perception, magical effects and other conditions that could harm them. It is made up of the Aura attribute (AUR) added to their current stage, and it also makes up part of their karma (KAR).'
+            : 'A resistência mágica (RM) do seu personagem representa sua capacidade de não sucumbir à efeitos como magias diretamente evocadas sobre ele, como controle mental, percepção distorcida, efeitos mágicos e outras condições que poderiam prejudicá-lo. Esta resistência é composta pelo atributo aura (AUR) somado ao seu estágio atual, além de compor parte de seu karma (KAR).'] } },
         /* Estágio e Experiência saíram daqui (09/12/2026, a pedido do usuário). */
       ]} onAbrir={abrirCelula} />
     </SecaoInfo>

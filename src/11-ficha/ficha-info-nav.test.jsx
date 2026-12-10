@@ -133,7 +133,7 @@ describe('FichaInfoView — Identificação sem páginas internas', () => {
   });
 
   /* Clicar numa célula abre a janela que a explica (03/12/2026). */
-  it.each([['Atributos', 'forca', /Capacidade de levantar pesos/], ['Derivadas', 'rf', /estágio \+ Físico/],
+  it.each([['Atributos', 'forca', /Capacidade de levantar pesos/], ['Derivadas', 'rf', /atributo físico \(FIS\) somado ao seu estágio atual/],
     ['Grupo de Armas', 'CmL', /nível no grupo/]])('%s: a janela explica', (sec, campo, texto) => {
     montar({ pj: { ...props().pj, grupos_armas: { CmL: 2 } } });
     fireEvent.click(celula(sec, campo));
