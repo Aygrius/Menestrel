@@ -3626,7 +3626,7 @@ function FichaInfoView({
         onAbrir={abrirCelula}
         celulas={gaEntries.map(([sigla, val]) => ({ chave: sigla, rotulo: _gaByS[sigla]?.nome || sigla, valor: String(val),
           // Sem o custo por nível (09/12/2026, usuário: 'Ao abrir o modal de "Grupo de Armas", não mostre "custo por nível"').
-          explica: { frases: [_gaByS[sigla]?.exemplos, en ? 'The level in the group adds to the attack columns (L/M/P) of the group\'s weapons.' : 'O nível no grupo soma nas colunas de ataque (L/M/P) das armas do grupo.'] } }))} />
+          explica: { frases: [(en ? _gaByS[sigla]?.descricaoEn : _gaByS[sigla]?.descricao) || _gaByS[sigla]?.exemplos] } }))} />
     </SecaoInfo>
   );
 
