@@ -92,7 +92,14 @@ function contagemDaArena(escolhas) {
    Puras: devolvem ficha NOVA; a de verdade não é tocada nem gravada. */
 const ARENA_PASSOS_MAGIA = 5;
 const ARENA_GRUPOS_ARMA = ['CD', 'CI', 'CL', 'CM', 'CP', 'EL', 'EM', 'EP', 'PL', 'PM', 'PP'];
-function fichaLiberadaNaArena(ficha, cat) {
+/* TÉCNICAS, MAGIAS E HABILIDADES ESCOLHIDAS (09/12/2026, usuário: "No modo
+   'Arena', adicione mais 3 campos inline com mão direita, mão esquerda e
+   armadura, que são 'técnicas, magias, habilidades'. Dando opção de usar as que
+   o personagem possui, ou novas, podendo escolher mais de uma."). `escolha`:
+   { tecnicas, magias, habilidades } — listas de chaves. Com a lista, o
+   personagem luta SÓ com o que está nela (no nível liberado acima, ou no dele
+   se for maior); sem ela (os oponentes), tudo liberado, como em 05/12. */
+function fichaLiberadaNaArena(ficha, cat, escolha = null) {
   if (!ficha) return ficha;
   const c = cat || {};
   const calc = window.calcEstagio;
@@ -102,11 +109,13 @@ function fichaLiberadaNaArena(ficha, cat) {
     (chaves || []).forEach((k) => { out[k] = Math.max(nivel, Number((atuais || {})[k]) || 0); });
     return out;
   };
+  const lista = (k) => (escolha && Array.isArray(escolha[k]) ? escolha[k] : null);
   return {
     ...ficha,
-    magias: todas(c.magias, ficha.magias, ARENA_PASSOS_MAGIA),
-    tecnicas: todas(c.tecnicas, ficha.tecnicas, estagio),
-    habilidades: { ...(ficha.habilidades || {}), ...todas(c.habilidades, ficha.habilidades, estagio) },
+    magias: todas(lista('magias') || c.magias, ficha.magias, ARENA_PASSOS_MAGIA),
+    tecnicas: todas(lista('tecnicas') || c.tecnicas, ficha.tecnicas, estagio),
+    habilidades: lista('habilidades') ? todas(lista('habilidades'), ficha.habilidades, estagio)
+      : { ...(ficha.habilidades || {}), ...todas(c.habilidades, ficha.habilidades, estagio) },
     grupos_armas: { ...(ficha.grupos_armas || {}), ...todas(ARENA_GRUPOS_ARMA, ficha.grupos_armas, estagio) },
   };
 }
@@ -141,7 +150,7 @@ function comEquipamentoDeArena(ficha, equip, itensBySlug) {
 }
 // As duas juntas: é o que a montagem e a tela da luta chamam.
 function fichaDeArena(ficha, cat, equip) {
-  return comEquipamentoDeArena(fichaLiberadaNaArena(ficha, cat), equip, cat && cat.itensBySlug);
+  return comEquipamentoDeArena(fichaLiberadaNaArena(ficha, cat, equip), equip, cat && cat.itensBySlug);
 }
 /* O catálogo que a ficha de arena precisa: as chaves de magias, técnicas e
    habilidades e os itens por slug. */
@@ -227,6 +236,9 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   // O equipamento do personagem do jogador na arena ('' = o da ficha) e o catálogo que o oferece.
   const [equipArena, setEquipArena] = useStateArena({ mao_d: '', mao_e: '', conjunto: '' });
   const [itensCat, setItensCat] = useStateArena([]);
+  // As técnicas, magias e habilidades da arena (09/12/2026): null = as do personagem.
+  const [poderes, setPoderes] = useStateArena({ tecnicas: null, magias: null, habilidades: null });
+  const [poderesCat, setPoderesCat] = useStateArena({ tecnicas: [], magias: [], habilidades: [] });
   const [criando, setCriando] = useStateArena(false);
   const [erro, setErro] = useStateArena(null);
   const [acoesTopo, setAcoesTopo] = useStateArena(null);
@@ -266,14 +278,27 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
     window.fetchCatalogoCompleto().then((r) => { if (vivo && r && Array.isArray(r.data)) setItensCat(r.data); });
     return () => { vivo = false; };
   }, []);
+  useEffectArena(() => {
+    let vivo = true;
+    Promise.all(['tecnicas', 'magias', 'habilidades'].map((t) => supabaseClient.from(t).select('key, nome')))
+      .then(([t, m, h]) => { if (vivo) setPoderesCat({ tecnicas: (t && t.data) || [], magias: (m && m.data) || [], habilidades: (h && h.data) || [] }); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  // As que o personagem já tem (valor acima de 0 na ficha).
+  const minhas = (tipo) => {
+    const eu = (fichas || []).find((f) => pj && String(f.id) === String(pj.id)) || pj || {};
+    return Object.entries(eu[tipo] || {}).filter(([, v]) => Number(v) > 0).map(([k]) => k);
+  };
+  const poderesDe = (tipo) => (poderes[tipo] != null ? poderes[tipo] : minhas(tipo));
 
   const entrar = async () => {
     if (criando || !historia || !fichas) return;
     setCriando(true); setErro(null);
     try {
       const eu = fichas.find((f) => String(f.id) === String(pj.id)) || pj;
-      const equip = (equipArena.mao_d || equipArena.mao_e || equipArena.conjunto)
-        ? { mao_d: equipArena.mao_d || null, mao_e: equipArena.mao_e || null, conjunto: equipArena.conjunto || null } : null;
+      const equip = { mao_d: equipArena.mao_d || null, mao_e: equipArena.mao_e || null, conjunto: equipArena.conjunto || null,
+        tecnicas: poderesDe('tecnicas'), magias: poderesDe('magias'), habilidades: poderesDe('habilidades') };
       const nova = await criarArena({ historia, eu, escolhas, fichas, equip });
       setEscolhas({});
       setArena(nova);
@@ -368,6 +393,16 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
                   onChange={(v) => mudarEquip('mao_e', v)} disabled={criando || duasMaosEscolhida} />
                 <SelectArena busca label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
                   onChange={(v) => mudarEquip('conjunto', v)} disabled={criando} />
+                {/* As do personagem vêm marcadas e primeiro; as outras, depois (09/12/2026). */}
+                {window.SelectPillMulti && [['tecnicas', 'Técnicas', 'Techniques'], ['magias', 'Magias', 'Spells'], ['habilidades', 'Habilidades', 'Skills']].map(([tipo, pt, ing]) => {
+                  const suas = new Set(minhas(tipo));
+                  const opcoes = [...(poderesCat[tipo] || [])]
+                    .sort((a, b) => (suas.has(a.key) ? 0 : 1) - (suas.has(b.key) ? 0 : 1) || String(a.nome).localeCompare(String(b.nome)))
+                    .map((x) => ({ value: x.key, label: x.nome }));
+                  return <window.SelectPillMulti key={tipo} busca label={isEn ? ing : pt} options={opcoes} values={poderesDe(tipo)}
+                    placeholder={isEn ? 'None' : 'Nenhuma'} disabled={criando}
+                    onChange={(vs) => setPoderes((p) => ({ ...p, [tipo]: vs }))} />;
+                })}
               </div>
             )}
 

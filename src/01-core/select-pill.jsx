@@ -139,8 +139,13 @@ function SelectPill({ options = [], value, onChange, placeholder, disabled, labe
    desmarca SEM fechar a lista, e o botão fechado mostra as escolhidas
    separadas por vírgula. `values` é um array; `onChange` recebe o array novo.
    Quem decide ordem e exclusividade é quem usa (ver CatalogoMulti). */
-function SelectPillMulti({ options = [], values = [], onChange, placeholder, disabled, label }) {
+function SelectPillMulti({ options = [], values = [], onChange, placeholder, disabled, label, busca = false }) {
   const [open, setOpen] = React.useState(false);
+  // `busca` (09/12/2026, Arena): o mesmo campo de buscar do SelectPill.
+  const [termo, setTermo] = React.useState('');
+  React.useEffect(() => { if (!open) setTermo(''); }, [open]);
+  const semAcento = (x) => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const visiveis = busca && termo.trim() ? options.filter((o) => semAcento(o.label).includes(semAcento(termo.trim()))) : options;
   const ref = React.useRef(null);
   const dropRef = React.useRef(null);
 
@@ -179,8 +184,16 @@ function SelectPillMulti({ options = [], values = [], onChange, placeholder, dis
       </button>
       {open && (
         <SelectPillDrop anchorRef={ref} dropRef={dropRef}>
-          <ul className="select-pill-drop" role="listbox" aria-multiselectable="true">
-            {options.map((opt) => {
+          <ul className={'select-pill-drop' + (busca ? ' select-pill-drop--busca' : '')} role="listbox" aria-multiselectable="true">
+            {busca && (
+              <li className="select-pill-busca" role="presentation">
+                <i className="ti ti-search" aria-hidden="true" />
+                <input type="text" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)}
+                  placeholder="Buscar" aria-label={label ? 'Buscar em ' + label : 'Buscar'}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && visiveis[0]) alternar(visiveis[0].value); }} />
+              </li>
+            )}
+            {visiveis.map((opt) => {
               const active = marcados.has(String(opt.value));
               return (
                 <li key={opt.value} role="option" aria-selected={active}

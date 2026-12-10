@@ -70,6 +70,15 @@ describe('fichaLiberadaNaArena', () => {
     ['CD', 'CI', 'CL', 'CM', 'CP', 'EL', 'EM', 'EP', 'PL', 'PM', 'PP'].forEach((g) => expect(f.grupos_armas[g]).toBeGreaterThanOrEqual(1));
   });
 
+  /* 09/12/2026, usuário: "adicione mais 3 campos [...] técnicas, magias,
+     habilidades. Dando opção de usar as que o personagem possui, ou novas". */
+  it('com a escolha, só o que foi marcado', () => {
+    const f = liberar(FICHA, CAT, { magias: ['relampago'], tecnicas: [], habilidades: ['escapar'] });
+    expect(Object.keys(f.magias)).toEqual(['relampago']);
+    expect(f.tecnicas).toEqual({});
+    expect(Object.keys(f.habilidades)).toEqual(['escapar']);
+  });
+
   it('não mexe na ficha de verdade', () => {
     liberar(FICHA, CAT);
     expect(FICHA.magias).toEqual({ medo: 1 });
