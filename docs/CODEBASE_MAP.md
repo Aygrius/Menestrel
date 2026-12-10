@@ -153,7 +153,7 @@ arquivo daqui conhece tela.
 | `forca-minima.jsx` | Quem limita a arma é a Força, não a linhagem. |
 | `grupo-afetado.jsx` | Qual recorte de PJs o relógio e o seletor de local alcançam. |
 | `select-pill.jsx` | O dropdown único do sistema (lista por portal). |
-| `quadro-linhas.jsx` | A tabela de linhas da Nova batalha em toda página (03/12/2026): `QuadroDeLinhas` (casinha do número + nome), `QuadroPorGrupo`/`GradeDeGrupos` (6 colunas, uma por grupo) e `ordenarPorGrupo`. Em uso: `QuadroDeLinhas` na Nova batalha, nas páginas da Ficha (Habilidades, Técnicas, Magias — sem a caixa em volta desde 05/12/2026) e em duas janelas do Inventário; `ordenarPorGrupo` nas listas do Compêndio. `QuadroPorGrupo`/`GradeDeGrupos`/`GradeQueCabe` ficaram **sem tela** em 05/12/2026 (o Compêndio foi para a tabela, a Ambientação para o índice) e aguardam limpeza. |
+| `quadro-linhas.jsx` | A tabela de linhas da Nova batalha em toda página (03/12/2026): `QuadroDeLinhas` (casinha do número + nome) e `ordenarPorGrupo`. Em uso: `QuadroDeLinhas` na Nova batalha, nas páginas da Ficha (Habilidades, Técnicas, Magias — sem a caixa em volta desde 05/12/2026) e em duas janelas do Inventário; `ordenarPorGrupo` nas listas do Compêndio. A grade de 6 colunas (`QuadroPorGrupo`/`GradeQueCabe`) ficou sem tela em 05/12/2026 e foi apagada em 09/12/2026. |
 | `quadro-tabela.jsx` | A tabela do Compêndio (05/12/2026, "Troque pelo artifact."): `QuadroTabela` — o grupo é um filtro (chip com a contagem, lembrado no localStorage), as colunas são as do grupo (`colunasDe`; a coluna sem dado some), o cabeçalho ordena, o nome quebra em duas linhas, página só acima de 100 linhas; abaixo de 900px vira lista. Supera, nas cinco listas do Compêndio, as 6 colunas de 03/12. As colunas de cada lista moram em `09-bestiario/bestiario.jsx` (`colunasDoItem`, `colunasDaCriatura`…). |
 | `quadro-indice.jsx` | O índice da Ambientação (05/12/2026, "Troque pelo artifact.", segunda etapa): `QuadroIndice` — o título do grupo uma vez, com a contagem e a régua forte; os nomes em colunas `auto-fill` (cinco em 1440, duas no celular), inteiros; à direita um `dado` curto, ou `oculto` por extenso no lugar dele; `canto` para a marca do diário do Jogador; a linha é um botão, a escolhida fica em ouro; a página rola e só há folhas acima de 300 nomes. Supera, na Ambientação, as 6 colunas de 03/12. Quem chama: `GerenciarLoreView` e `DiarioView` (13-diario/diario.jsx), `EntidadesView`, `GruposView`. |
 | `abas-formulario.jsx` | As abas dos editores longos (`AbasDoFormulario`, `useAbaDoFormulario`): Compêndio, Entidades/Grupos, Lugares/Pessoas. |
@@ -383,9 +383,6 @@ por extenso no lugar do dado ("oculto da mesa", "visível a 1 de 4"); quem
 todos veem não leva sinal. O olho da linha saiu — nunca foi botão: a
 visibilidade muda no olho do alto da janela da entrada
 (`PermissaoEntradaModal`). O Jogador só recebe do banco o que pode ver.
-
-`jornal-aventuras.jsx` é o mural da cidade; o campo `fim` (a solução da
-aventura) é `soMestre`.
 
 `entidades.jsx` (08/11/2026) é a página **Entidades** da Ambientação/Diário:
 lê o catálogo do banco (ver
