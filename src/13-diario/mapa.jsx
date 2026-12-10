@@ -1121,6 +1121,27 @@ function criarMotorMapa(raiz, cfg) {
     passe(); listas();
   }
 
+  /* A JANELA DO LUGAR (10/12/2026): o lugar escolhido que tem ficha abre a
+     janela dela, com as ações no rodapé — as mesmas regras do passe. */
+  const lugarDaFichaDo = (f, a) => (f.tipo === 'marca' ? (marcaSolta(a) ? null : lugarId(a.lugar)) : (f.tipo === 'lugar' || f.tipo === 'aqui') ? a : null);
+  function acoesDoLugar() {
+    const f = foco, a = alvo(), out = [];
+    if (!a) return out;
+    if (f.tipo === 'lugar' && !mestre) out.push({ acao: 'marcar', icone: 'ti-map-pin', rotulo: tr('Marcar interesse', 'Mark interest') });
+    if (f.tipo === 'marca') out.push({ acao: 'desmarcar', icone: 'ti-trash', rotulo: tr('Remover marca', 'Remove mark') });
+    if (cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') out.push({ acao: 'loja', icone: 'ti-building-store', rotulo: tr('Loja', 'Shop') });
+    if (mestre && f.tipo === 'lugar') {
+      const doMundo = !!a.mundo;
+      if (!doMundo || imperador) out.push({ acao: 'mover', icone: 'ti-arrows-move', rotulo: tr('Mover', 'Move') });
+      if (!doMundo || imperador) out.push({ acao: 'remover', icone: 'ti-trash', rotulo: tr('Excluir', 'Delete') });
+    }
+    return out;
+  }
+  function abrirFichaDoFoco() {
+    if (!cfg.aoAbrirCidade) return;
+    const fc = fichaDe(lugarDaFichaDo(foco, alvo()));
+    if (fc) cfg.aoAbrirCidade(fc, acoesDoLugar());
+  }
   function passe() {
     const f = foco, a = alvo(), el = $('passe'), pe = $('passe-pe');
     let id = '', nums = '', nums2 = '', modos = '', acoes = '', nota = '';
@@ -1217,7 +1238,7 @@ function criarMotorMapa(raiz, cfg) {
         acoes = bt('desmarcar', 'ti-trash', tr('Remover marca', 'Remove mark'), true);
       }
       if (mestre) {
-        if (gente.length) acoes += bt('trazer', 'ti-users', tr('Trazer a comitiva', 'Bring the party'));
+        // "Trazer a comitiva" saiu (10/12/2026, a pedido do usuário).
         // O lugar do mundo só o Imperador move ou tira; o Mestre usa como está.
         const doMundo = f.tipo === 'lugar' && a.mundo;
         // O "Arraste no mapa para mudar de lugar" saiu (15/11/2026, a pedido do usuário).
@@ -1241,12 +1262,17 @@ function criarMotorMapa(raiz, cfg) {
          'reino' podem ficar inline"): o lugar e o reino dele numa faixa só. */
       if (reino && f.tipo !== 'aqui') celReino = cel(tr('Reino', 'Kingdom'), esc(reino));
       if (pop) daFicha += cel(tr('População', 'Population'), fmtKm(pop));
-      acoes = bt('ficha', 'ti-building', tr('Abrir a ficha', 'Open the entry')) + acoes;
+      /* SEM BOTÕES À ESQUERDA (10/12/2026, usuário: "Na página 'Mapa', ao clicar
+         em um reino, local, etc deve abrir o modal do lugar [...] Ao abrir o modal,
+         eu quero os botões 'Mover, Excluir' no rodapé, então não teremos mais
+         nenhum botão do lado esquerdo"). O toque abre a janela (abrirFichaDoFoco);
+         as ações do lugar moram no rodapé dela (acoesDoLugar). */
+      acoes = '';
     }
     /* A LOJA MORA NA CIDADE DO MAPA (15/11/2026, usuário: "O botão 'loja' ...
        agora ele só deve aparecer no mapa ao clicar na cidade"). Só o Mestre,
        dentro de uma mesa: leva ao Estoque já na loja desta cidade. */
-    if (cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') acoes += bt('loja', 'ti-building-store', tr('Loja', 'Shop'));
+    if (!ficha && cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') acoes += bt('loja', 'ti-building-store', tr('Loja', 'Shop'));
     const editando = document.activeElement && document.activeElement.id === 'mp-nome-foco';
     if (!editando) el.innerHTML = (celOnde ? `<div class="mp-passe-nums mp-passe-topo mp-passe-topo--celular"><div class="mp-celula">${id}</div>${celOnde}</div>`
       : celReino ? `<div class="mp-passe-nums mp-passe-topo"><div class="mp-celula">${id}</div>${celReino}</div>` : `<div class="mp-passe-id">${id}</div>`) + (modos ? `<div class="mp-modos">${modos}</div>` : '') + (nums ? `<div class="mp-passe-nums">${nums}</div>` : '') + (nums2 ? `<div class="mp-passe-nums">${nums2}</div>` : '') + (daFicha ? `<div class="mp-passe-nums">${daFicha}</div>` : '');   // não rouba o cursor de quem digita
@@ -1684,7 +1710,7 @@ function criarMotorMapa(raiz, cfg) {
       modo = null; recado = null; aviso(); focar({ tipo: 'lugar', id: novo.id }, false); escreverNome();
       return;
     }
-    if (l) { focar(focoDoLugar(l), false); return; }
+    if (l) { focar(focoDoLugar(l), false); abrirFichaDoFoco(); return; }
     // tocar na rota volta a ela
     if (rotaAtual && rotaAtual.r && rotaAtual.r.pts && projeta(p, rotaAtual.r.pts).d < 10 / cam.s) { focar({ tipo: 'rota' }, false); return; }
     const ln = linhaPerto(p);
@@ -1719,6 +1745,9 @@ function criarMotorMapa(raiz, cfg) {
   /* ── Cliques ── */
   ouvir(raiz, 'click', (e) => {
     const b = e.target.closest('[data-alvo],[data-acao],[data-modo],[data-zoom],[data-ficha]'); if (!b || !raiz.contains(b)) return;
+    clicarAcao(b);
+  });
+  function clicarAcao(b) {
     // Com ferramenta ligada, o toque no marcador já foi tratado como toque no mapa (soltar).
     if (modo && b.closest('.mp-marca, .mp-pino') && !$('listas').contains(b)) return;
     const { alvo: qual, acao, id } = b.dataset, a = alvo();
@@ -1740,7 +1769,7 @@ function criarMotorMapa(raiz, cfg) {
     if (b.dataset.modo) trocarModo(b.dataset.modo);
     else if (b.dataset.zoom) { const c = noMundo(vw / 2, vh / 2);
       if (b.dataset.zoom === 'tudo') mapaInteiro(700); else voar(c.x, c.y, cam.s * (b.dataset.zoom === 'mais' ? 1.6 : 1 / 1.6), 350); }
-    else if (qual === 'lugar') { const l = lugarId(id); if (l) focar(focoDoLugar(l)); }
+    else if (qual === 'lugar') { const l = lugarId(id); if (l) { focar(focoDoLugar(l)); abrirFichaDoFoco(); } }
     else if (qual === 'linha') focar({ tipo: 'linha', id });
     else if (qual === 'marca') focar({ tipo: 'marca', id });
     else if (qual === 'gente') {
@@ -1799,7 +1828,7 @@ function criarMotorMapa(raiz, cfg) {
     else if (acao === 'tirar-gente' || acao === 'remover') remover();
     else if (acao === 'desfazer') { mesa = mapaNormalizar(JSON.parse(recado.antes), plano); guardarMesa(); recado = null; aviso(); desenhar(); }
     if ($('achados').contains(b) && cfg.aoEscolherAchado) cfg.aoEscolherAchado();
-  });
+  }
   ouvir(raiz, 'input', (e) => {
     if (e.target.id === 'mp-geo-texto' && geoSel) {
       const l = lugarDoGeo(geoSel), v = e.target.value.trim(); if (!l) return;
@@ -1886,6 +1915,11 @@ function criarMotorMapa(raiz, cfg) {
       juntarMundo(); acertarNomes(); if (pronto) desenhar();
     },
     buscar(texto) { busca = texto || ''; listas(); },
+    /* O rodapé da janela do lugar (10/12/2026) aperta o mesmo botão do passe. */
+    acao(nome) {
+      const b = document.createElement('button'); b.dataset.acao = nome;
+      clicarAcao(b);
+    },
     /* O mapa inteiro na tela (a tela cheia chama depois de a moldura crescer). */
     inteiro(ms = 700) { if (vw && vh) mapaInteiro(ms); },   // listas() chama achados() e decide se o painel aparece
     /* As cidades cadastradas chegaram (ou mudaram): religa e redesenha o passe. */
@@ -2072,7 +2106,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
     if (!semMesa || !raiz.current) return undefined;
     motor.current = criarMotorMapa(raiz.current, { papel: ehImperador ? 'mestre' : 'jogador', semMesa: true, en, base: baseDoPlano, plano, ladrilhos: MAPA_LADRILHOS[plano] || null,
       imperador: ehImperador, mundo: mundoDoPlano || [], rotas: rotasDoPlano || [], aoMudarMundo: ehImperador ? aoMudarMundo : null,
-      mesa: null, marcas: [], gente: [], alhures, aoEscolherAchado: () => setQuery(''), aoAbrirCidade: setFichaAberta, aoCriarEntrada: ehImperador ? criarEntrada : null });
+      mesa: null, marcas: [], gente: [], alhures, aoEscolherAchado: () => setQuery(''), aoAbrirCidade: (fc, acoes) => setFichaAberta(fc ? { ficha: fc, acoes: acoes || [] } : null), aoCriarEntrada: ehImperador ? criarEntrada : null });
     setEstado('pronto');
     return () => { if (motor.current) { motor.current.destruir(); motor.current = null; } };
   }, [semMesa, en, base, ehImperador, plano]);
@@ -2116,7 +2150,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
           clearTimeout(relogioMarcas);
           relogioMarcas = setTimeout(() => banco.salvarMarcas(pjId, marcas).catch(() => motor.current && motor.current.falhou()), 500);
         } : null,
-        aoEscolherAchado: () => setQuery(''), aoAbrirCidade: setFichaAberta, aoCriarEntrada: (ehImperador && mestre) ? criarEntrada : null,
+        aoEscolherAchado: () => setQuery(''), aoAbrirCidade: (fc, acoes) => setFichaAberta(fc ? { ficha: fc, acoes: acoes || [] } : null), aoCriarEntrada: (ehImperador && mestre) ? criarEntrada : null,
       });
       setEstado('pronto');
       /* O eco da própria gravação volta pelo tempo real: igual ao que saiu, ignora. */
@@ -2256,7 +2290,13 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
         </div>
       )}
       {fichaAberta && Ficha && (
-        <Ficha entrada={fichaAberta} lang={lang} lore={(catalogo && catalogo.lore) || []} onClose={() => setFichaAberta(null)} />
+        <Ficha entrada={fichaAberta.ficha} lang={lang} lore={(catalogo && catalogo.lore) || []} onClose={() => setFichaAberta(null)}
+          rodape={fichaAberta.acoes.length ? { direita: fichaAberta.acoes.map((b) => (
+            <button key={b.acao} type="button" className="btn-ghost btn-md" data-acao-mapa={b.acao}
+              onClick={() => { setFichaAberta(null); if (motor.current) motor.current.acao(b.acao); }}>
+              <i className={'ti ' + b.icone} aria-hidden="true" /> {b.rotulo}
+            </button>
+          )) } : null} />
       )}
     </div>
   );

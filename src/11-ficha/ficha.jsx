@@ -1464,7 +1464,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
                 data-atividade={a.id}
                 className={'mc-menu-item' + (ligada ? ' is-atual' : '')}
                 onClick={() => { setMenu(null); setEmFoco(a); }}>
-                <i className={'ti ' + a.icon} aria-hidden="true" />
+                {/* Sem o ícone (10/12/2026, usuário: "Na lista suspensa de atividades, remova o ícone"). */}
                 {/* Só o nome (29/11/2026, usuário: "remova o texto entre ()");
                     para que serve fica no modal. */}
                 <span>{nomeDe(a)}</span>

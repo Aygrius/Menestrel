@@ -619,12 +619,12 @@ function CriaturaFicha({ entrada, lang, hideDescricao }) {
    BestDetalheModal (09-bestiario): cabeçalho com os ícones ao lado do X, e
    as abas saem das seções (.best-secao com título) que o conteúdo desenha.
    O BestDetalheModal já faz o portal e segura o clique. */
-function DetalheMoldura({ inline, title, lang, onClose, acoesTopo, children, extraClass, semAbas }) {
+function DetalheMoldura({ inline, title, lang, onClose, acoesTopo, children, extraClass, semAbas, rodape }) {
   if (inline) return <div className="diario-det-inline">{children}</div>;
   const Janela = (typeof BestDetalheModal !== 'undefined' && BestDetalheModal) || window.BestDetalheModal;
   const acoes = (acoesTopo || []).filter(Boolean);
   return (
-    <Janela title={title} lang={lang} onClose={onClose} acoes={acoes} extraClass={extraClass} semAbas={semAbas}>
+    <Janela title={title} lang={lang} onClose={onClose} acoes={acoes} extraClass={extraClass} semAbas={semAbas} rodape={rodape || null}>
       {children}
     </Janela>
   );
@@ -643,6 +643,8 @@ function DetalheEntradaModal({
   onDelete, deleteLabel, onArte,
   lore,
   acoesTopo,
+  /* `rodape` (10/12/2026): o rodapé da janela — o Mapa põe ali Mover e Excluir. */
+  rodape,
   /* `inline` (17/09/2026): sem o modal em volta, pra caber na linha expandida
      da tabela. Ver DetalheMoldura acima. Sem título e sem X — quem abre a
      linha a fecha clicando nela de novo, e o nome já está na primeira
@@ -744,7 +746,7 @@ function DetalheEntradaModal({
     ? secao(en ? 'Your notes' : 'Suas anotações', <p className="diario-det-desc">{entrada.comentario}</p>, 'diario-det-nota')
     : null;
   const moldura = (titulo, conteudo) => (
-    <DetalheMoldura inline={inline} title={titulo} lang={lang} onClose={onClose} acoesTopo={todasAcoes}
+    <DetalheMoldura inline={inline} title={titulo} lang={lang} onClose={onClose} acoesTopo={todasAcoes} rodape={rodape}
       /* Toda entrada abre na janela do Compêndio (padrão de janelas, 09/12/2026):
          680, uma coluna, sem abas. Reino, cidade, local e pessoa também (mesmo
          dia, usuário: "É necessário primeiro adequar o modal") — saem a largura
