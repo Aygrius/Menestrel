@@ -2240,6 +2240,11 @@ const ARTE_PINTADA = new Set([
   // As de esmagamento por peso (28/11/2026, usuário: "está faltando as armas de esmagamento leve, médio e pesado"):
   // porrete, maça flangeada e estrela da manhã — o tipo "maca" lido do nome (clava, porrete, maça…).
   'arma-maca-leve', 'arma-maca-medio', 'arma-maca-pesado',
+  /* AS ARMAS MÁGICAS, uma pintura por arma (22/12/2026, Figma). Quem liga é
+     `itens.arte`, não o nome. Faltam 13: .impeccable/arte-equipamentos.md. */
+  'arma-vampirus-escarlate', 'arma-galadhrim', 'arma-impetusion',
+  'arma-assassina-de-vampiros', 'arma-coracao-de-lena', 'arma-crissaegrim',
+  'arma-daeva-do-mar', 'arma-hongor-tun', 'arma-jagan',
   // "O marfim são ossos" (usuário, 28/11/2026): a coroa de marfim é de osso, não a de prata.
   // Braceletes com pintura própria (28/11/2026); antes emprestavam a do anel.
   'bracelete-ouro', 'bracelete-prata', 'bracelete-latao', 'bracelete-marfim',
