@@ -29,3 +29,8 @@ backups/
 # livros e mapas-fonte de Tagmar (.cdr, .pdf, prévias do gerador — 260 MB em 23/11/2026);
 # o app só usa o que os scripts levam para public/mapa/
 tagmar/
+
+# perfis temporários do Chrome (conferência de telas, mais de 1 GB) e imagens soltas (22/12/2026)
+perfil-*/
+img/
+erro.png
