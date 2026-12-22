@@ -14840,17 +14840,20 @@ function DadoOverlay({ titulo, subtitulo, coluna, alvoResist, semCard, lang, onF
    dropdown "Nível" das abas Magia e Apoio, e o "· nível N" que ia no nome da
    magia. Sem o "N de karma" ao lado desde 14/09/2026 (pedido do usuário).
    Só os níveis que o combatente alcança nesta magia (`niveis`); a
-   linha enche até o escolhido, na cor dele. Com um nível só, a barra fica
-   como indicação — não há outro para escolher. */
+   linha enche até o escolhido, na cor dele. Com um nível só, já escolhido, a
+   barra fica como indicação — não há outro para escolher.
+   SEM ESCOLHA (22/12/2026): `valor` nulo é a janela da ficha, que abre sem
+   nível — nada vem marcado, e todo ponto se escolhe, mesmo o único. */
 const COR_NIVEL_MAGIA = { 1: '#4caf50', 3: '#9cc23a', 5: '#e6c229', 7: '#e68a2e', 9: '#d9534f' };
 function corDoNivelMagia(n) { return COR_NIVEL_MAGIA[n] || COR_NIVEL_MAGIA[1]; }
 
 function NivelMagiaBarra({ niveis, valor, onChange, disabled, isEn }) {
   const lista = (Array.isArray(niveis) ? niveis : []).filter((n) => Number.isFinite(Number(n))).map(Number);
   if (lista.length === 0) return null;
-  const atual = lista.includes(Number(valor)) ? Number(valor) : lista[lista.length - 1];
+  const semEscolha = valor == null;
+  const atual = semEscolha ? null : lista.includes(Number(valor)) ? Number(valor) : lista[lista.length - 1];
   const idx = lista.indexOf(atual);
-  const pct = lista.length > 1 ? (idx / (lista.length - 1)) * 100 : 100;
+  const pct = semEscolha ? 0 : lista.length > 1 ? (idx / (lista.length - 1)) * 100 : 100;
   const cor = corDoNivelMagia(atual);
   const rotulo = isEn ? 'Level' : 'Nível';
   return (
@@ -14865,7 +14868,7 @@ function NivelMagiaBarra({ niveis, valor, onChange, disabled, isEn }) {
           return (
             <button key={n} type="button" role="radio" aria-checked={on} data-nivel={n}
               className={'nivel-barra-ponto' + (on ? ' on' : '') + (alcancado ? ' alcancado' : '')}
-              disabled={disabled || lista.length === 1}
+              disabled={disabled || (lista.length === 1 && !semEscolha)}
               aria-label={`${rotulo} ${n}`}
               onClick={() => { if (!on && onChange) onChange(n); }}>
               {n}
