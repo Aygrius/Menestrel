@@ -2069,14 +2069,33 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     if (!historiaId) return undefined;
 
     let cancel = false;
-    // Na montagem e a cada volta da rede ou da aba (aoVoltar, 05/12/2026).
+    let abriu = false;   // a primeira leitura já veio?
+    /* Na montagem, a cada volta da rede ou da aba (aoVoltar, 05/12/2026) e
+       cada vez que o tempo real entra no canal.
+
+       O QUE SE PERDEU APARECE (22/12/2026, usuário: "As notificações da mesa
+       não estão aparecendo para o mestre. Na verdade, estão demorando para
+       aparecer."). Com a aba escondida a conexão cai e só volta com ela; o
+       evento gravado no intervalo era relido calado, direto no histórico. Só
+       a PRIMEIRA leitura é histórico: da segunda em diante, linha nova é
+       notificação atrasada e entra pela mesma porta do tempo real. */
     const carregarEventosDaMesa = async () => {
       const { data, error } = await supabaseClient.rpc('listar_eventos_mesa', { p_historia_id: historiaId });
       if (cancel || error || !data) return;
+      if (abriu) {
+        const perdidas = data.filter((row) => !vistosRef.current.has(row.id) && dentroDasDozeHoras(row))
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        // A RPC traz também a arena dos outros, que o tempo real não entrega.
+        const daMesa = perdidas.filter((row) => !(row.meta && row.meta.arena_dono));
+        // Um sino só, e card só para as últimas: as outras contam e ficam no histórico.
+        daMesa.forEach((row, i) => receber(row, i > 0, i < daMesa.length - MAX_CARDS));
+        return;
+      }
+      abriu = true;
+      data.forEach((row) => vistosRef.current.add(row.id));
       // O modal do sino mostra as últimas 100 (antes a gaveta mostrava 20).
       const ordenado = [...data].filter(dentroDasDozeHoras)
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 100);
-      ordenado.forEach((row) => vistosRef.current.add(row.id));
       setMensagens(ordenado.map((row) => linhaParaMensagem(row, lang)));
       /* A FILA DO MESTRE (degrau 2, 12/09/2026). Varre o log INTEIRO, não só
          as 20 da janela: um pedido feito há meia hora continua esperando, e
@@ -2091,21 +2110,24 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
       .on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'mesa_log',
         filter: 'historia_id=eq.' + historiaId,
-      }, (payload) => {
-        const row = payload.new;
-        if (!row || vistosRef.current.has(row.id)) return;
-        vistosRef.current.add(row.id);
-        const msg = linhaParaMensagem(row, lang);
-        const meta = (row.meta && typeof row.meta === 'object') ? row.meta : {};
-        const bid = meta.batalha_id != null ? String(meta.batalha_id) : null;
-        const cortinas = window.__menestrelCortinas;
-        if (bid && cortinas && cortinas.has(bid) && meta.motivo !== 'aprovacao_mestre') {
-          seguradosRef.current.push({ row, msg, bid });
-          return;
-        }
-        entregar(row, msg);
-      })
-      .subscribe();
+      }, (payload) => receber(payload.new))
+      // Entrou (ou reentrou) no canal: relê o que foi gravado enquanto estava fora.
+      .subscribe((status) => { if (status === 'SUBSCRIBED' && !cancel) carregarEventosDaMesa(); });
+
+    // A porta de todo evento novo: o do tempo real e o que se perdeu na queda.
+    function receber(row, semSino, semCard) {
+      if (!row || vistosRef.current.has(row.id)) return;
+      vistosRef.current.add(row.id);
+      const msg = linhaParaMensagem(row, lang);
+      const meta = (row.meta && typeof row.meta === 'object') ? row.meta : {};
+      const bid = meta.batalha_id != null ? String(meta.batalha_id) : null;
+      const cortinas = window.__menestrelCortinas;
+      if (bid && cortinas && cortinas.has(bid) && meta.motivo !== 'aprovacao_mestre') {
+        seguradosRef.current.push({ row, msg, bid });
+        return;
+      }
+      entregar(row, msg, semSino, false, semCard);
+    }
 
     /* A revelação solta o que estava guardado daquela batalha: o primeiro na
        hora, os outros no intervalo dos efeitos (0 = tudo junto, a tela saiu). */
@@ -2130,13 +2152,14 @@ function CentralMensagens({ lang, historiaId, sidebarLargura = 208, ehMestre = f
     };
     window.addEventListener('menestrel:revelacao', soltar);
 
-    function entregar(row, msg, semSino, liberado = false) {
+    function entregar(row, msg, semSino, liberado = false, semCard = false) {
         setMensagens((prev) => [msg, ...prev].slice(0, 100));
         // A fila acompanha em tempo real: um pedido novo aparece para o
         // Mestre sem recarregar, e a resposta some da fila do mesmo jeito.
         setLinhasCruas((prev) => [...prev, row]);
         setNaoLidas((n) => n + 1);
         if (!semSino) tocarSino(); // sino suave — AudioContext já desbloqueado pelo FAB
+        if (semCard) return;
         /* A FALA DO COMBATENTE VIRA BALÃO (30/11/2026, usuário: "As falas dos
            combatentes devem aparecer em um balão no próprio campo de batalha,
            saindo do seu avatar"). O tabuleiro desenha (12-batalha/tabuleiro.jsx,

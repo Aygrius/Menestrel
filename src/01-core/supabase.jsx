@@ -27,6 +27,12 @@ let supabaseClient;
 const fetchComRenovacao = criarFetchComRenovacao(() => supabaseClient);
 supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: { fetch: fetchComRenovacao },
+  /* O TEMPO REAL COM A ABA ESCONDIDA (22/12/2026). O navegador segura os
+     relógios da aba em segundo plano, o sinal de vida atrasa, o servidor
+     derruba a conexão — e a biblioteca não reconecta enquanto a aba não volta.
+     No worker o relógio não é segurado. E a cada 15 s (o padrão é 25), para a
+     conexão morta ser percebida mais cedo. */
+  realtime: { worker: typeof Worker !== 'undefined', heartbeatIntervalMs: 15000 },
 });
 window.supabaseClient = supabaseClient;
 
