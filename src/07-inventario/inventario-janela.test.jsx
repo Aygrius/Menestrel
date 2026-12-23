@@ -43,29 +43,28 @@ describe('separarInventario', () => {
     expect(p.blocos.map((b) => [b.chave, b.itens.map((i) => i.slug)]))
       .toEqual([['animais', ['cavalo']], ['imoveis', ['casa']]]);                 // montado segue no bloco; a Casa não é bolsa
   });
+  it('a mochila dentro do alforje também mostra o que guarda (dado antigo do Nihil)', () => {
+    const p = separar([it_('mochila', { vestido: true }), it_('cinto', { containerId: 'mochila', casa: 0 }), it_('racao', { containerId: 'cinto', casa: 0 })]);
+    expect(p.recipientes.map((r) => [r.inst.slug, r.filhos.map((f) => f.slug)])).toEqual([['mochila', ['cinto']], ['cinto', ['racao']]]);
+    // Um dentro do outro em círculo não trava a tela.
+    expect(separar([it_('mochila'), it_('cinto', { containerId: 'cinto' })]).recipientes.length).toBe(1);
+  });
   it('o que sobrou solto não some da tela', () => {
     expect(separar([it_('corda')]).soltos.map((i) => i.slug)).toEqual(['corda']);
     expect(separar(null)).toEqual({ emUso: [], recipientes: [], soltos: [], blocos: [] });
   });
 });
 
-describe('ajustarJanela — a maior imagem que cabe sem rolar', () => {
-  const PESADO = { emUso: 31, secoes: [9, 9, 9, 3, 3, 1, 1, 1, 1] };             // o maior inventário do banco em 23/12/2026
-  const cabe = (o, r) => Math.ceil(o.emUso / r.colunasUso) * (r.pintura + 7) + 62 <= o.altura;
-  it('o maior inventário cabe em 1920 × 1080 com casas de 80px para cima', () => {
-    const o = { largura: 1638, altura: 780, ...PESADO }, r = window.ajustarJanela(o);
-    expect(cabe(o, r)).toBe(true);
-    expect(r.casa).toBeGreaterThanOrEqual(80);
-    expect(r.pintura).toBeGreaterThanOrEqual(48);
+describe('ajustarJanela — a maior casa que cabe sem rolar', () => {
+  const PESADO = [9, 9, 9, 9, 6, 3, 3, 3, 1, 1, 1];                            // o maior conjunto do banco em 23/12/2026
+  it('o maior conjunto fica com casas grandes em 1920 × 1080, e ainda cabe num notebook', () => {
+    expect(window.ajustarJanela({ largura: 1638, altura: 790, secoes: PESADO }).casa).toBeGreaterThanOrEqual(80);
+    expect(window.ajustarJanela({ largura: 1298, altura: 511, secoes: PESADO }).casa).toBeGreaterThan(44);
   });
-  it('caber vem antes de tamanho: num notebook ele divide o Em uso em vez de rolar', () => {
-    const o = { largura: 1298, altura: 511, ...PESADO };
-    expect(cabe(o, window.ajustarJanela(o))).toBe(true);
-  });
-  it('com pouca coisa, tudo no tamanho cheio; sem espaço, para no mínimo', () => {
-    expect(window.ajustarJanela({ largura: 1638, altura: 780, emUso: 4, secoes: [6] })).toMatchObject({ colunasUso: 1, pintura: 56, casa: 104 });
-    expect(window.ajustarJanela({ largura: 700, altura: 200, ...PESADO })).toMatchObject({ pintura: 32, casa: 44 });
-    expect(window.ajustarJanela({ largura: 1300, altura: 700, emUso: 0, secoes: [] }).colunasUso).toBe(1);
+  it('com pouca coisa, a casa cheia; sem espaço, para no mínimo', () => {
+    expect(window.ajustarJanela({ largura: 1638, altura: 780, secoes: [6] }).casa).toBe(104);
+    expect(window.ajustarJanela({ largura: 700, altura: 200, secoes: PESADO }).casa).toBe(44);
+    expect(window.ajustarJanela({ largura: 1300, altura: 700, secoes: [] }).casa).toBe(104);
   });
 });
 

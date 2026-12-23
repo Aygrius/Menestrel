@@ -12,9 +12,10 @@ import React from 'react';
 
    Três tamanhos, e só três (index.css, .modal-inventario): computador até
    1640 × 1100, tablet 720 (até 899px) e celular a tela toda (até 768px).
-   SEM BARRA DE ROLAGEM (23/12/2026, usuário: "Evite usar barra de rolagem no
-   modal. Aumente sua altura."): ajustarJanela mede o espaço e escolhe a maior
-   pintura e a maior casa que cabem. Só rola se nem no mínimo couber.
+   SEM BARRA DE ROLAGEM nos Guardados (23/12/2026, usuário: "Evite usar barra de
+   rolagem no modal. Aumente sua altura."): ajustarJanela mede o espaço e escolhe
+   a maior casa que cabe. O Em uso rola: "do lado esquerdo, pode ser um item por
+   linha e ali pode usar barra de rolagem".
 
    EM USO, à esquerda: tudo que está no corpo, em linhas com a pintura.
    GUARDADOS, à direita: cada recipiente com o seu nome, as casas do porte
@@ -37,8 +38,10 @@ const estaEmUso = (it) => !!(it && (it.equipado || it.slot || it.vestido || it.m
 
 /* Separa a mochila no que a janela mostra. Pura.
    emUso       no corpo (o animal montado fica na aba dele)
-   recipientes [{ inst, filhos, casas }] — em uso primeiro; o que mora nos
-               blocos (a Casa, que também guarda coisas) fica no bloco
+   recipientes [{ inst, filhos, casas }] — em uso primeiro, e o que está dentro
+               de outro (a mochila no alforje, dado antigo: hoje a regra não
+               deixa) logo depois do de fora, senão o conteúdo dele sumia da
+               vista; o que mora nos blocos (a Casa) fica no bloco
    soltos      fora de recipiente e fora de uso (dado de antes de 03/12/2026)
    blocos      [{ chave, pt, en, itens }], só os que têm item */
 function separarInventario(itens, catalogoBySlug) {
@@ -55,12 +58,20 @@ function separarInventario(itens, catalogoBySlug) {
   const emUso = fora.filter((it) => estaEmUso(it) && !(it.montado || bloco(it) === 'animais'))
     .sort((a, b) => regiao(a) - regiao(b) || casa(a) - casa(b));
   const noCorpo = new Set(emUso);
-  const recipientes = fora.filter((it) => window.ehContainer(cats[it.slug]) && !bloco(it))
+  const ehBolsa = (it) => window.ehContainer(cats[it.slug]) && !bloco(it);
+  const recipientes = [];
+  const vistos = new Set();
+  const juntar = (inst) => {
+    if (vistos.has(inst.instanceId)) return;           // dado torto: um dentro do outro em círculo
+    vistos.add(inst.instanceId);
+    const c = window.capacidadeContainer(inst, lista, cats);
+    const filhos = [...c.filhos].sort((a, b) => casa(a) - casa(b));
+    recipientes.push({ inst, filhos, casas: Math.max(c.casas, c.usadas) });
+    filhos.filter(ehBolsa).forEach(juntar);
+  };
+  fora.filter(ehBolsa)
     .sort((a, b) => (noCorpo.has(b) ? 1 : 0) - (noCorpo.has(a) ? 1 : 0) || casa(a) - casa(b))
-    .map((inst) => {
-      const c = window.capacidadeContainer(inst, lista, cats);
-      return { inst, filhos: [...c.filhos].sort((a, b) => casa(a) - casa(b)), casas: Math.max(c.casas, c.usadas) };
-    });
+    .forEach(juntar);
   const soltos = fora.filter((it) => !noCorpo.has(it) && !bloco(it) && !window.ehContainer(cats[it.slug]));
   const blocos = (window.INV_BLOCOS || [])
     .map((b) => ({ ...b, itens: fora.filter((it) => bloco(it) === b.chave && !noCorpo.has(it)).sort((x, y) => casa(x) - casa(y)) }))
@@ -68,12 +79,11 @@ function separarInventario(itens, catalogoBySlug) {
   return { emUso, recipientes, soltos, blocos };
 }
 
-/* O TAMANHO QUE CABE. Pura: recebe a área (px), quantos itens em uso e as casas
-   de cada seção de Guardados; devolve as colunas do Em uso, a pintura, a casa e
-   as colunas da grade. Entre as divisões possíveis, fica a que deixa a MENOR das
-   duas imagens maior. As medidas fixas são as do index.css (.invj). */
+/* O TAMANHO QUE CABE. Pura: recebe a área (px) e as casas de cada seção de
+   Guardados; devolve a maior casa que cabe sem rolar e as colunas da grade. As
+   medidas fixas são as do index.css (.invj). */
 const VAO = 6, VAO_SECAO = 14, TOPO = 34, BORDA = 28, LADO = 36;
-const PINTURA = [32, 56], CASA = [44, 104];
+const CASA = [44, 104], USO = 340;
 const larguraDaSecao = (n, cols) => Math.min(Math.max(n, 2), cols);
 function alturaDosGuardados(secoes, casa, cols) {
   const fileiras = [];                               // como o grid "dense": cada seção na primeira fileira com lugar
@@ -85,30 +95,13 @@ function alturaDosGuardados(secoes, casa, cols) {
   });
   return fileiras.reduce((t, x) => t + x.alt, 0) + Math.max(0, fileiras.length - 1) * VAO_SECAO;
 }
-function ajustarJanela({ largura, altura, emUso, secoes }) {
-  let melhor = null;
-  for (let k = 1; k <= 4; k++) {
-    if (k > 1 && k > emUso) break;
-    const larguraUso = (k === 1 ? Math.min(300, Math.round(largura * 0.4)) : k * 222) + LADO;
-    const paraCasas = largura - larguraUso - LADO;
-    if (k > 1 && paraCasas < 6 * CASA[0] + 5 * VAO) break;
-    const linhas = Math.max(1, Math.ceil(emUso / k));
-    const pintura = Math.max(PINTURA[0], Math.min(PINTURA[1], Math.floor((altura - BORDA - TOPO) / linhas) - 7));
-    const usoCabe = linhas * (pintura + 7) <= altura - BORDA - TOPO;
-    let casa = CASA[1], cols = 1;
-    for (; casa >= CASA[0]; casa--) {
-      cols = Math.max(1, Math.floor((paraCasas + VAO) / (casa + VAO)));
-      if (cols >= 3 && alturaDosGuardados(secoes, casa, cols) <= altura - BORDA) break;
-    }
-    const casasCabem = casa >= CASA[0];
-    casa = Math.max(casa, CASA[0]);
-    const a = pintura / PINTURA[1], b = Math.min(1, casa / 92);
-    // Caber vem antes de tamanho.
-    const nota = Math.min(a, b) * 10 + a + b + (usoCabe ? 100 : 0) + (casasCabem ? 100 : 0);
-    if (!melhor || nota > melhor.nota + 0.001) melhor = { nota, colunasUso: k, larguraUso, pintura, casa, cols };
-  }
-  const { nota: _nota, ...r } = melhor;
-  return r;
+function ajustarJanela({ largura, altura, secoes }) {
+  const larguraUso = Math.min(USO, Math.round(largura * 0.42));
+  const paraCasas = largura - larguraUso - LADO;
+  const colunas = (casa) => Math.max(1, Math.floor((paraCasas + VAO) / (casa + VAO)));
+  let casa = CASA[1];
+  while (casa > CASA[0] && !(colunas(casa) >= 3 && alturaDosGuardados(secoes, casa, colunas(casa)) <= altura - BORDA)) casa--;
+  return { larguraUso, casa, cols: colunas(casa) };
 }
 
 function nomeNaLinha(it, cat) {
@@ -178,7 +171,7 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
     ro.observe(el);
     return () => ro.disconnect();
   }, [celular]);
-  const medidas = ajustarJanela({ largura: (area && area.l) || 1300, altura: (area && area.a) || 780, emUso: emUso.length, secoes: secoes.map((x) => x.n) });
+  const medidas = ajustarJanela({ largura: (area && area.l) || 1300, altura: (area && area.a) || 780, secoes: secoes.map((x) => x.n) });
 
   const linhas = (lista) => lista.map((it) => (
     <LinhaDoItem key={it.instanceId} it={it} cat={cat(it)} lang={lang} onAbrir={onAbrir} recebe={window.ehContainer(cat(it))} />
@@ -193,7 +186,7 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
       {!celular && (
         <h4 className="invj-rotulo"><span>{en ? 'In use' : 'Em uso'}</span><span>{emUso.length}</span></h4>
       )}
-      {emUso.length ? <div className="invj-linhas">{linhas(emUso)}</div> : <p className="invj-vazio">{en ? 'Nothing equipped.' : 'Nada equipado.'}</p>}
+      {emUso.length ? linhas(emUso) : <p className="invj-vazio">{en ? 'Nothing equipped.' : 'Nada equipado.'}</p>}
     </section>
   );
   const guardadosEl = (
@@ -226,8 +219,7 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
         ? <window.AbasDoFormulario abas={abas} ativa={aba} onTrocar={setAba} rotulo={en ? 'Inventory' : 'Inventário'} /> : null}
       footerCenter={<div className="fp3-rodape-trilho"><window.PesoNoRodape carga={carga} lang={lang} /></div>}>
       <div className="invj" ref={areaRef} style={celular ? undefined : {
-        '--inv-casa': medidas.casa + 'px', '--invj-cols': medidas.cols, '--invj-pintura': medidas.pintura + 'px',
-        '--invj-uso': medidas.larguraUso + 'px', '--invj-uso-cols': medidas.colunasUso, '--invj-uso-linhas': Math.max(1, Math.ceil(emUso.length / medidas.colunasUso)),
+        '--inv-casa': medidas.casa + 'px', '--invj-cols': medidas.cols, '--invj-uso': medidas.larguraUso + 'px',
       }}>
         {(!celular || aba === 'uso') && emUsoEl}
         {(!celular || aba === 'guardados') && guardadosEl}

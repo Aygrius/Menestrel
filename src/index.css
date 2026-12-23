@@ -20691,8 +20691,8 @@ html, body,
    "Teremos tamanhos de modal padrão para navegação, tablet e celular."
    Computador 1640×1100, tablet 720×1100 (os dois até onde a tela deixa) e a
    tela toda no celular; a janela não cresce nem encolhe com o que há dentro.
-   Quem escolhe o tamanho da casa e da pintura é ajustarJanela, para caber sem
-   rolar; as medidas fixas daqui (topo 34, borda 14+14, lado 18+18, vãos 6 e
+   Quem escolhe o tamanho da casa é ajustarJanela, para os Guardados caberem sem
+   rolar (o Em uso rola); as medidas fixas daqui (topo 34, borda 14+14, lado 18+18, vãos 6 e
    14) são as constantes de lá. Os !important
    vencem o .ms-com-trilho, que estica à tela toda. Componente:
    07-inventario/inventario-janela.jsx. */
@@ -20725,8 +20725,6 @@ html, body,
   grid-auto-flow: row dense; align-content: start;
 }
 #root .menestrel-ui .invj-recipiente { min-width: 0; border-radius: 8px; }
-/* Em uso em colunas, de cima para baixo: a ordem do corpo continua na vertical. */
-#root .menestrel-ui .invj-linhas { display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--invj-uso-cols, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--invj-uso-linhas, 1), auto); column-gap: 14px; }
 #root .menestrel-ui .invj-recipiente .inv-bag-grid--slots { width: auto !important; max-width: none; margin: 0; padding: 8px 0 0; justify-content: start; }
 
 #root .menestrel-ui .invj-rotulo,
@@ -20761,7 +20759,7 @@ html, body,
 #root .menestrel-ui .invj-linha.is-alvo { outline-offset: -2px; border-radius: 6px; }
 
 @media (max-width: 899px) {
-  #root .menestrel-ui .ms-modal.modal-inventario { width: 720px !important; }
+  #root .menestrel-ui .ms-modal.modal-inventario { width: 720px !important; --invj-pintura: 46px; }
 }
 @media (max-width: 768px) {
   #root .menestrel-ui .ms-backdrop:has(> .modal-inventario),
@@ -20771,7 +20769,6 @@ html, body,
     border: 0; border-radius: 0; --invj-pintura: 46px;
   }
   #root .menestrel-ui .invj > section { flex: 1 1 auto; width: auto; box-sizing: border-box; border: 0; padding: 4px 16px 16px; }
-  #root .menestrel-ui .invj-linhas { display: block; }
   #root .menestrel-ui .invj-guardados { display: flex; flex-direction: column; gap: 18px; }
   #root .menestrel-ui .invj-topo { padding-top: 12px; height: auto; min-height: 44px; align-items: flex-end; }
   #root .menestrel-ui .modal-inventario .ms-header-trilho > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
