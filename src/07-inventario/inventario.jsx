@@ -739,8 +739,10 @@ function invComPadroes(inventario) {
    Espelha o que `onInventarioChange` já fazia pro inventário. Cobertura:
    11-ficha/estado-handoff.test.js. */
 /* `abrirItem` = { id, n } (23/12/2026): o item que a busca do Ctrl+K pediu, aberto
-   na janela de sempre. `soJanela`: sem a mochila nem o peso, só as janelas. */
-function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange, onEstadoChange, estadoAtualSeed, maximos, isMestre, abrirItem = null, soJanela = false }) {
+   na janela de sempre. `soJanela`: sem a mochila nem o peso, só as janelas.
+   `janela` = { onClose } (23/12/2026): a mochila dentro da janela do Inventário
+   (inventario-janela.jsx), no lugar da grade solta. É como a Ficha a usa. */
+function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange, onEstadoChange, estadoAtualSeed, maximos, isMestre, abrirItem = null, soJanela = false, janela = null }) {
   // Dentro da ficha o peso vai para o trilho de baixo dela (PesoNoRodape).
   const rodapeDaFicha = (typeof useAlvoPortal === 'function' ? useAlvoPortal : (() => null))('fp-rodape-slot');
   const [pjs, setPjs] = useState(null);
@@ -2065,11 +2067,19 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   }, [inv, catalogoBySlug, pjs, selectedId]);
 
   // ── Render ────────────────────────────────────────────────
-  if (pjs === null || catalogo === null) {
+  // Na janela, espera também a mochila: sem isto ela piscava (some e volta) ao abrir.
+  if (pjs === null || catalogo === null || (janela && !inv && !error)) {
+    if (janela) {
+      return (
+        <ModalShell title={lang === 'en' ? 'Inventory' : 'Inventário'} lang={lang} size="lg" extraClass="modal-inventario" onClose={janela.onClose}>
+          <Carregando lang={lang} />
+        </ModalShell>
+      );
+    }
     return soJanela ? null : <Carregando lang={lang} />;
   }
   if (error) {
-    return (
+    const falha = (
       <div className="admin-error">
         <div className="err-msg">{error}</div>
         <div className="admin-error-hint">
@@ -2079,6 +2089,11 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         </div>
       </div>
     );
+    return janela ? (
+      <ModalShell title={lang === 'en' ? 'Inventory' : 'Inventário'} lang={lang} size="lg" extraClass="modal-inventario" onClose={janela.onClose}>
+        {falha}
+      </ModalShell>
+    ) : falha;
   }
 
   const lequeInst = leque ? inv?.itens.find((it) => it.instanceId === leque.id) : null;
@@ -2166,8 +2181,22 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     />
   );
 
+  const darItemEl = isMestre ? (
+    <button type="button" className="mc-acao inv-dar-acao" onClick={() => setDarAberto(true)}>
+      <i className="ti ti-gift" aria-hidden="true" />
+      <span className="mc-acao-rotulo">{lang === 'en' ? 'Give item' : 'Dar item'}</span>
+    </button>
+  ) : null;
+  const avisoEl = avisoInv && (
+    <div key={avisoInv.id} className={'inv-aviso inv-aviso--' + avisoInv.tipo} role="status">
+      <i className={'ti ' + (avisoInv.tipo === 'ok' ? 'ti-package-import' : 'ti-alert-triangle')} aria-hidden="true" />
+      <span>{avisoInv.texto}</span>
+    </div>
+  );
+  const abrirDaMochila = (id) => { setLeque(null); setVoltarPara(null); setAcaoInicial(null); setDetalhesId(id); };
+
   return (
-    <div className="inv" style={soJanela ? { display: 'contents' } : undefined}>
+    <div className="inv" style={soJanela || janela ? { display: 'contents' } : undefined}>
       {!pjIdFixo && pjs.length > 1 && (
         <div className="inv-pj-tabs">
           {pjs.map((pj) => (
@@ -2183,7 +2212,12 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         <>
           {/* A bolsa foi para o trilho, ao lado da busca, e a carga desceu para o
               rodapé (23/10/2026) — ver BauCargaRodape, depois da grade. */}
-          {!soJanela && <div className={'bau-corpo' + (bauLargo ? ' bau-corpo--painel' : '')}>
+          {janela && window.InventarioJanela && (
+            <window.InventarioJanela itens={inv.itens} catalogoBySlug={catalogoBySlug} lang={lang} carga={carga}
+              onAbrir={abrirDaMochila} onMoverCasa={moverCasa} onGuardarEm={guardarArrastando} longeDe={imovelLonge}
+              acoes={darItemEl} aviso={avisoEl} onClose={janela.onClose} />
+          )}
+          {!soJanela && !janela && <div className={'bau-corpo' + (bauLargo ? ' bau-corpo--painel' : '')}>
           <InvItemsTable
             itens={inv.itens}
             catalogoBySlug={catalogoBySlug}
@@ -2201,12 +2235,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             comBlocos
             selecionadoId={bauLargo ? detalhesId : null}
             moedasNoTrilho={<MoedaPills moedas={inv.moedas} lang={lang} mostrarZeros tamanho="sm" />}
-            acaoNoTrilho={isMestre ? (
-              <button type="button" className="mc-acao inv-dar-acao" onClick={() => setDarAberto(true)}>
-                <i className="ti ti-gift" aria-hidden="true" />
-                <span className="mc-acao-rotulo">{lang === 'en' ? 'Give item' : 'Dar item'}</span>
-              </button>
-            ) : null}
+            acaoNoTrilho={darItemEl}
           />
           {bauLargo && (
             <aside className="bau-painel" ref={setPainelEl} aria-label={lang === 'en' ? 'Item' : 'Item'}>
@@ -2222,15 +2251,10 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
             </aside>
           )}
           </div>}
-          {soJanela ? null : rodapeDaFicha
+          {soJanela || janela ? null : rodapeDaFicha
             ? ReactDOM.createPortal(<PesoNoRodape carga={carga} lang={lang} />, rodapeDaFicha)
             : <BauCargaRodape carga={carga} lang={lang} />}
-          {avisoInv && (
-            <div key={avisoInv.id} className={'inv-aviso inv-aviso--' + avisoInv.tipo} role="status">
-              <i className={'ti ' + (avisoInv.tipo === 'ok' ? 'ti-package-import' : 'ti-alert-triangle')} aria-hidden="true" />
-              <span>{avisoInv.texto}</span>
-            </div>
-          )}
+          {!janela && avisoEl}
         </>
       )}
 
@@ -2981,7 +3005,7 @@ function useGridDimensions() {
 /* `compacta` (22/10/2026, "Baú com painel"): a grade tem só as linhas que os
    itens ocupam e mais uma livre, em vez de encher a altura da tela de casas
    vazias. `selecionadoId`: o item aberto no painel ao lado fica marcado. */
-function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbrirLeque = null, lequeId = null, onAbrirContainer, lang, onMoverCasa, onGuardarEm, onSoltarNoAmigo, lugar = null, semFerramentas = false, compacta = false, selecionadoId = null, moedasNoTrilho = null, acaoNoTrilho = null, comBlocos = false }) {
+function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbrirLeque = null, lequeId = null, onAbrirContainer, lang, onMoverCasa, onGuardarEm, onSoltarNoAmigo, lugar = null, semFerramentas = false, compacta = false, selecionadoId = null, moedasNoTrilho = null, acaoNoTrilho = null, comBlocos = false, casasFixas = null }) {
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
   const en = lang === 'en';
   const [busca, setBusca] = useState('');
@@ -3037,11 +3061,13 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
 
   // Descobre qual slot (índice) está sob um ponto da tela. Usa document
   // .elementFromPoint e sobe até achar um [data-slot-idx]. Retorna número ou null.
+  // Só as casas DESTA grade: na janela do Inventário há uma por recipiente (23/12/2026).
+  const embrulhoRef = React.useRef(null);
   const slotIdxFromPoint = React.useCallback((x, y) => {
     const el = document.elementFromPoint(x, y);
     if (!el) return null;
     const slot = el.closest('[data-slot-idx]');
-    if (!slot) return null;
+    if (!slot || (embrulhoRef.current && !embrulhoRef.current.contains(slot))) return null;
     const idx = Number(slot.getAttribute('data-slot-idx'));
     return Number.isFinite(idx) ? idx : null;
   }, []);
@@ -3082,6 +3108,19 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       const el = document.elementFromPoint(x, y);
       return el ? el.closest('[data-amigo-pj-id]') : null;
     };
+    /* OUTRO RECIPIENTE (23/12/2026): na janela do Inventário cada recipiente é uma
+       grade; soltar sobre a de outro, ou sobre a linha dele em Em uso, guarda lá. */
+    const recipienteSobPonto = (x, y) => {
+      if (!guardarEmRef.current) return null;
+      const alvo = document.elementFromPoint(x, y);
+      const r = alvo && alvo.closest('[data-recipiente-id]');
+      const id = r && r.getAttribute('data-recipiente-id');
+      return id && id !== String(lugar) && id !== dragRef.current?.instanceId ? r : null;
+    };
+    const acenderRecipiente = (el) => {
+      document.querySelectorAll('[data-recipiente-id].is-alvo').forEach((a) => { if (a !== el) a.classList.remove('is-alvo'); });
+      if (el) el.classList.add('is-alvo');
+    };
     const acenderAmigo = (el) => {
       document.querySelectorAll('[data-amigo-pj-id].is-alvo').forEach((a) => { if (a !== el) a.classList.remove('is-alvo'); });
       if (el) el.classList.add('is-alvo');
@@ -3093,6 +3132,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       setDrag((d) => (d ? { ...d, x, y } : d));
       acenderAmigo(soltarNoAmigoRef.current ? amigoSobPonto(x, y) : null);
       const idx = slotIdxFromPoint(x, y);
+      acenderRecipiente(idx == null ? recipienteSobPonto(x, y) : null);
       overIdxRef.current = idx;
       setOverIdx(idx);
       e.preventDefault();
@@ -3103,8 +3143,11 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       const target = overIdxRef.current;
       const houveArraste = !!d;
       const amigo = d && soltarNoAmigoRef.current ? amigoSobPonto(e.clientX, e.clientY) : null;
+      const recipiente = d && target == null ? recipienteSobPonto(e.clientX, e.clientY) : null;
       acenderAmigo(null);
-      if (amigo) soltarNoAmigoRef.current(d.instanceId, Number(amigo.getAttribute('data-amigo-pj-id')));
+      acenderRecipiente(null);
+      if (recipiente) guardarEmRef.current(d.instanceId, recipiente.getAttribute('data-recipiente-id'));
+      else if (amigo) soltarNoAmigoRef.current(d.instanceId, Number(amigo.getAttribute('data-amigo-pj-id')));
       else if (d) commitSoltar(d.instanceId, target);
       dragRef.current = null;
       overIdxRef.current = null;
@@ -3127,6 +3170,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
 
     const onCancel = () => {
       acenderAmigo(null);
+      acenderRecipiente(null);
       dragRef.current = null;
       overIdxRef.current = null;
       pointerStartRef.current = null;
@@ -3143,7 +3187,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
     };
-  }, [drag ? drag.instanceId : null, commitSoltar, slotIdxFromPoint]);
+  }, [drag ? drag.instanceId : null, commitSoltar, slotIdxFromPoint, lugar]);
 
   // pointerdown num card: registra o ponto de partida. O arraste só COMEÇA de
   // fato (setDrag) quando o ponteiro se move além do limiar — assim um clique
@@ -3262,6 +3306,20 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
   const posicionados = useMemo(() => {
     const p = posicionarCasas(itensVisiveis);
     const doBau = p.filter((it) => faixaDoItem(it) < 0);
+    /* CASAS CONTADAS (23/12/2026, `casasFixas`): a grade tem só as casas do porte.
+       Quem foi gravado numa casa além delas aparece na primeira livre — só na
+       exibição; a casa salva muda quando ele for arrastado. */
+    if (casasFixas) {
+      const usadas = new Set();
+      const dentro = p.filter((it) => it.casa < casasFixas && !usadas.has(it.casa) && usadas.add(it.casa));
+      let k = 0;
+      return p.map((it) => {
+        if (dentro.includes(it)) return it;
+        while (usadas.has(k)) k++;
+        usadas.add(k);
+        return { ...it, casa: k };
+      });
+    }
     const bau = celular ? [...doBau].sort((a, b) => a.casa - b.casa).map((it, i) => ({ ...it, casa: i })) : doBau;
     const dosBlocos = [];
     blocosDef.forEach((_, b) => {
@@ -3276,7 +3334,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
     });
     return [...bau, ...dosBlocos];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itensVisiveis, celular, catalogoBySlug, comBlocos]);
+  }, [itensVisiveis, celular, catalogoBySlug, comBlocos, casasFixas]);
   const porCasa = useMemo(() => new Map(posicionados.map((it) => [it.casa, it])), [posicionados]);
   porCasaRef.current = porCasa;
   porIdRef.current = new Map(posicionados.map((it) => [it.instanceId, it]));
@@ -3475,6 +3533,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
 
   return (
     <div
+      ref={embrulhoRef}
       className="inv-grid-wrap"
       onClickCapture={(e) => {
         // Reforço: bloqueia na fase de CAPTURA o click sintético disparado logo
@@ -3604,6 +3663,8 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
            computador; com menos colunas, mais fileiras. Item gravado numa
            casa além da 80ª (dado antigo) ainda aparece, para nada sumir. */
         if (!lugar) total = Math.max(INV_CASAS_MAX, maiorCasa + 1);
+        if (casasFixas) total = Math.max(casasFixas, maiorCasa + 1);
+        const colunas = casasFixas ? 'auto-fill' : cols;   // casas contadas: a largura da janela diz quantas por fileira
         /* Os três blocos à direita do baú: uma coluna de 7 casas cada. A casa
            vazia é igual à do baú, sem ícone (06/12/2026, usuário: "Não teremos
            ícone de animal, transporte, etc dentro das casas"). */
@@ -3637,7 +3698,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
             className="inv-bag-grid inv-bag-grid--slots"
             data-colunas={blocosDef.length ? 10 : undefined}
             data-casas={blocosDef.length ? INV_CASAS_MAX : undefined}
-            style={{ gridTemplateColumns: `repeat(${cols}, var(--inv-casa))` }}>
+            style={{ gridTemplateColumns: `repeat(${colunas}, var(--inv-casa))` }}>
             {Array.from({ length: total }, (_, i) => {
               const it = porCasa.get(i);
               if (it) return renderCard(it, i);

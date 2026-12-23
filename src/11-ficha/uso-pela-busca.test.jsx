@@ -33,7 +33,10 @@ import '../09-bestiario/conhecido-jogador.jsx';
 import '../09-bestiario/bestiario.jsx';
 import '../12-batalha/batalha.jsx';
 import '../10-shell/shell.jsx';
+import '../01-core/abas-formulario.jsx';
+import '../01-core/inventario-casas.jsx';
 import '../07-inventario/inventario.jsx';
+import '../07-inventario/inventario-janela.jsx';
 import './atalhos-ficha.jsx';
 import './paginas-ficha.jsx';
 import './ficha.jsx';
@@ -62,6 +65,7 @@ const TABELAS = {
 };
 
 beforeEach(() => {
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };   // a grade do inventário mede a largura
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const tabela = (nome) => {
     const dados = () => ({ data: TABELAS[nome] || [], error: null });
@@ -177,6 +181,39 @@ describe('o trilho da ficha', () => {
     expect(pedir('habilidades', 'nadar')).toBe(true);
     await waitFor(() => expect(tituloDaJanela()).toContain('Nadar'));
     expect(botoes()).toContain('Rolar');
+  });
+});
+
+/* 23/12/2026, usuário: "A página 'inventário' vai ser a partir de agora um modal". */
+describe('o Inventário é janela, por cima da página', () => {
+  const doInventario = () => document.querySelector('.ms-modal.modal-inventario');
+  it('abre sem trocar a página, avisa o shell e fecha voltando a ela', async () => {
+    const abas = [];
+    montar({ abaPedida: 'inventario', onAba: (a) => abas.push(a) });
+    await waitFor(() => expect(doInventario()?.textContent).toContain('Inventário'));
+    expect(document.querySelector('.fp-page')).toBeTruthy();
+    expect(document.querySelectorAll('.modal-inventario').length).toBe(1);
+    await waitFor(() => expect(document.querySelector('.modal-inventario .ms-footer')).toBeTruthy());
+    expect(abas[abas.length - 1]).toBe('inventario');
+    act(() => { doInventario().querySelector('.ms-close').click(); });
+    await waitFor(() => expect(doInventario()).toBeNull());
+    expect(document.querySelector('.fp-page')).toBeTruthy();
+    expect(abas[abas.length - 1]).toBe('ficha');
+  });
+  it('o item da busca abre na janela que já está aberta: uma mochila só', async () => {
+    montar({ abaPedida: 'inventario' });
+    await waitFor(() => expect(document.querySelector('.modal-inventario .ms-footer')).toBeTruthy());
+    expect(pedir('itens', 'pocao')).toBe(true);
+    await waitFor(() => expect([...document.querySelectorAll('.ms-title')].map((t) => t.textContent).join('|')).toContain('Poção de Cura'));
+    expect(document.querySelectorAll('.modal-inventario').length).toBe(1);
+  });
+  it('o Mestre tem o Dar item no cabeçalho; o Jogador, não', async () => {
+    montar({ abaPedida: 'inventario', isMestre: true });
+    await waitFor(() => expect(document.querySelector('.modal-inventario .inv-dar-acao')).toBeTruthy());
+    cleanup();
+    montar({ abaPedida: 'inventario' });
+    await waitFor(() => expect(document.querySelector('.modal-inventario .ms-footer')).toBeTruthy());
+    expect(document.querySelector('.inv-dar-acao')).toBeNull();
   });
 });
 

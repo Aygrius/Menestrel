@@ -4531,14 +4531,31 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      escolha abre aqui mesmo. { nivel, alvo } ou null. */
   const [ritualSangueAberto, setRitualSangueAberto] = useState(null);
   const [fpFull, setFpFull] = useState(false);
-  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura ? 'ficha' : (abaPedida || 'ficha'));
+  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura || abaPedida === 'inventario' ? 'ficha' : (abaPedida || 'ficha'));
+  /* O INVENTÁRIO É JANELA, NÃO PÁGINA (23/12/2026, usuário: "A página
+     'inventário' vai ser a partir de agora um modal"). Abre por cima da página
+     em que a ficha está. Da Loja ela volta para a Ficha: as duas guardam cópia
+     própria da mochila e não podem estar montadas juntas. */
+  const [invEstado, setInvEstado] = useState(abaPedida === 'inventario');
+  const invAberto = invEstado && !somenteLeitura;
+  const abrirInventario = () => {
+    setItemUso(null);
+    setFpTabEstado((t) => (t === 'loja' ? 'ficha' : t));
+    setInvEstado(true);
+  };
+  const fecharInventario = () => { setItemUso(null); setInvEstado(false); };
   const fpTab = somenteLeitura ? 'ficha' : fpTabEstado;
   const setFpTab = somenteLeitura ? () => {} : setFpTabEstado;
   /* A BARRA LATERAL ESCOLHE A ABA (22/10/2026, "Mesa em Sessão"): Ficha,
      Inventário e Loja são destinos do menu do Jogador. `abaToken` sobe a cada
      clique, para o mesmo destino reabrir a aba; `onAba` devolve a aba atual,
      para o menu marcar o item certo quando a troca é feita aqui dentro. */
-  useEffect(() => { if (abaPedida) setFpTab(abaPedida); }, [abaPedida, abaToken]);
+  useEffect(() => {
+    if (!abaPedida) return;
+    if (abaPedida === 'inventario') { abrirInventario(); return; }
+    setInvEstado(false);
+    setFpTab(abaPedida);
+  }, [abaPedida, abaToken]);
   /* A LOJA VAZIA NÃO ABRE (15/11/2026, usuário: "Quando não houver itens à
      venda, o menu loja não abre, fica esmaecido"). A mesma leitura da página
      Loja (get_loja_pj): com algum item com estoque, abre; sem nada — ou sem
@@ -4559,7 +4576,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      a ficha conta junto com a aba. O temAnimais é acertado no render, logo
      depois de animaisPj (não pode ser hook: há retornos antes dali). */
   const [temAnimais, setTemAnimais] = useState(null);
-  useEffect(() => { if (onAba) onAba(fpTab, { temAnimais: !!temAnimais }); }, [fpTab, onAba, temAnimais]);
+  useEffect(() => { if (onAba) onAba(invAberto ? 'inventario' : fpTab, { temAnimais: !!temAnimais }); }, [fpTab, invAberto, onAba, temAnimais]);
   // Onde a Loja põe a busca: no cabeçalho, entre o nome e os botões (02/10/2026).
   const [slotBuscaLoja, setSlotBuscaLoja] = useState(null);
   /* O nome e os botões moram DENTRO da ficha (26/10/2026, modelo aprovado):
@@ -7195,7 +7212,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     <button type="button" className={'mc-acao' + (fpTab === aba ? ' is-ativo' : '') + (vazia ? ' is-inativo' : '')} data-acao-ficha={aba}
       aria-label={en ? enRot : pt} {...propsTip(abrirTabTip, fecharTabTip, dica)}
       aria-current={fpTab === aba ? 'page' : undefined} aria-disabled={vazia || undefined}
-      onClick={() => { if (vazia) return; setFpTab(aba); if (aba === 'animais') setCompAberto(false); }}>
+      aria-haspopup={aba === 'inventario' ? 'dialog' : undefined}
+      onClick={() => { if (vazia) return; if (aba === 'inventario') { abrirInventario(); return; } setFpTab(aba); if (aba === 'animais') setCompAberto(false); }}>
       <i className={'ti ' + icone} aria-hidden="true" />
       <span className="mc-acao-rotulo">{en ? enRot : pt}</span>
     </button>
@@ -7354,7 +7372,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* As páginas desenhadas como o Inventário (02/11/2026): grade de casas,
      painel à direita, busca no trilho. Companheiros só enquanto mostra a
      grade — com a ficha do bicho aberta, é a página dele. */
-  const paginaDeCasas = ['inventario', 'loja', 'habilidades', 'tecnicas', 'magias', 'combate'].includes(fpTab)
+  const paginaDeCasas = ['loja', 'habilidades', 'tecnicas', 'magias', 'combate'].includes(fpTab)
     || (fpTab === 'animais' && !compAberto)
     // O Inventário do companheiro também é de casas (04/11/2026).
     || (fpTab === 'animais' && compAberto && compParte === 'inventario');
@@ -7455,9 +7473,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             oferece no menu lateral (onAba, 22/10/2026) — eram o mesmo destino
             em dois lugares. O Mestre, olhando a ficha de outro, só tem estes. */}
         {(isMestre || !onAba) && (<>
-        <button type="button" className={'fp-tab-ic ' + (fpTab === 'inventario' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm')} role="tab" aria-selected={fpTab === 'inventario'}
+        <button type="button" className="fp-tab-ic btn-ghost btn-sm" aria-haspopup="dialog"
           data-aba-ficha="inventario"
-          onClick={() => setFpTab('inventario')}>
+          onClick={abrirInventario}>
           {/* Com nome, como as outras abas (23/10/2026, "abas com nome"). */}
           <span className="fp-tab-rotulo">{en ? 'Inventory' : 'Inventário'}</span>
         </button>
@@ -7528,7 +7546,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const _AtalhosFicha = (typeof AtalhosFicha !== 'undefined' ? AtalhosFicha : null) || window.AtalhosFicha || null;
   const _itemUsavel = (typeof itemUsavelNoAtalho !== 'undefined' ? itemUsavelNoAtalho : null) || window.itemUsavelNoAtalho || (() => false);
   // Inventário e Loja guardam cópia própria da mochila e do estado: sem atalhos nelas.
-  const abaComCopia = ['inventario', 'loja'].includes(fpTab);
+  const abaComCopia = invAberto || fpTab === 'loja';
   // O Mestre também tem os atalhos na barra (23/10/2026).
   const mostrarAtalhos = !!_AtalhosFicha && (podeEditarFoto || isMestre) && (fpTab === 'habilidades' || fpTab === 'magias' || fpTab === 'combate'
     // A janela pedida pela busca (23/12/2026), em qualquer aba sem cópia própria da mochila.
@@ -7563,19 +7581,20 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   abrirUsoRef.current = ({ secao, chave }) => {
     if (!podeEditarFoto) return false;
     const limpar = () => { setAtalhoDireto(null); setTecnicaUso(null); setItemUso(null); };
+    const sairDaCopia = () => { setInvEstado(false); if (fpTab === 'loja') setFpTab('ficha'); };
     /* Inventário e Loja guardam a própria cópia da mochila e do estado: usar
        dali correria com elas (ver o topo de atalhos-ficha.jsx). Nessas duas
        abas a ficha volta para a página Ficha, e a janela abre lá. */
     if (secao === 'habilidades') {
       if (!_AtalhosFicha || !habsByKey[chave]) return false;
-      limpar(); if (abaComCopia) setFpTab('ficha');
+      limpar(); if (abaComCopia) sairDaCopia();
       setAtalhoDireto({ tipo: 'habilidade', id: chave });
       return true;
     }
     if (secao === 'magias') {
       const tem = Object.prototype.hasOwnProperty.call(pjUso.magias || {}, chave) || !!magiasDeItemPj[chave];
       if (!_AtalhosFicha || !tem || !magiasByKey[chave]) return false;
-      limpar(); if (abaComCopia) setFpTab('ficha');
+      limpar(); if (abaComCopia) sairDaCopia();
       setAtalhoDireto({ tipo: 'magia', id: chave });
       return true;
     }
@@ -8026,7 +8045,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      personagem"). A data e o clima da mesa seguem os mesmos. */
   const animalDoRodape = fpTab === 'animais' && compAberto && animaisPj.length > 0
     ? (animaisPj.find((a) => a.instancia.instanceId === compSel) || animaisPj[0]) : null;
-  const pesoDaPagina = fpTab === 'inventario' || fpTab === 'loja' || !!animalDoRodape;
+  const pesoDaPagina = fpTab === 'loja' || !!animalDoRodape;
   const cargaPj = (!pesoDaPagina && typeof window.calcCarga === 'function')
     // Os atributos com a sub-raça, os mesmos que o Inventário usa na conta.
     ? (() => {
@@ -8068,7 +8087,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           abaixo do trilho do topo (23/10/2026); a InvItemsTable o põe aqui. */}
       {/* Sem barra de ações (Jogador fora do console), o trilho da página fica
           aqui, acima do painel, como antes. */}
-      {!navNaBarra && (fpTab === 'inventario' || fpTab === 'loja') && <div id="fp-trilho-slot" className="fp-trilho-slot" />}
+      {!navNaBarra && fpTab === 'loja' && <div id="fp-trilho-slot" className="fp-trilho-slot" />}
       <div className="fp-card" ref={setCardEl}>
         <div className="fp-card-top">
           {pausado && (
@@ -8188,21 +8207,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           <PaginaMagias lang={lang} magias={atalhoMagias} onEvocar={(key) => setAtalhoDireto({ tipo: 'magia', id: key })}
             onSubir={podeEditarFoto ? (key) => pedirSubir('magia', key) : null} />
         </div>
-      ) : fpTab === 'inventario' ? (
-        <div className="fp-invtab">
-          {/* Mestre visualiza inventário de outro usuário: currentUserId = Mestre, pj.user_id = dono do PJ.
-              InventarioList usa currentUserId em queries RLS (user_id = auth.uid()) — passa o user_id
-              real do PJ (pj.user_id) para que o Mestre, com acesso SECURITY DEFINER via RPC ou
-              SELECT all policy, possa enxergar o inventário. Fallback pro currentUserId normal (jogador). */}
-          {/* estado_atual passa pelo MESMO handoff que o inventário: a Ficha
-              carrega `pj` uma vez por pjAtivoId e não refaz ao trocar de aba,
-              então sem `onEstadoChange` a cópia daqui ficava congelada e a
-              gravação seguinte da Ficha (aplicarEstado, usarItemFicha,
-              desequiparFicha) apagava o efeito do item usado no Inventário.
-              `estadoAtualSeed` fecha o sentido inverso — ver o cabeçalho do
-              InventarioList e 11-ficha/estado-handoff.test.js. */}
-          <InventarioList ac={ac} lang={lang} currentUserId={pj?.user_id ?? currentUserId} pjIdFixo={pjAtivoId} key={pjAtivoId} onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)} onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)} estadoAtualSeed={pj?.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} isMestre={!!isMestre} abrirItem={itemUso} />
-        </div>
       ) : fpTab === 'loja' ? (
         <div className="fp-invtab">
           <LojaJogador ac={ac} lang={lang} currentUserId={pj?.user_id ?? currentUserId} pjIdFixo={pjAtivoId} key={pjAtivoId} isMestre={!!isMestre} slotBusca={slotBuscaLoja} />
@@ -8267,14 +8271,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           escondido: o peso do Inventário e a data da mesa entram nele por
           portal, e sem o espaço a faixa da data voltaria a se fixar no alto da
           tela (CardDataJogoAtual) e o Inventário desenharia o peso por conta. */}
-      {/* O PESO NO PÉ DO INVENTÁRIO (06/12/2026, usuário: "Você não adicionou a
-          barra de peso no rodapé do inventário?"): no Inventário o trilho de
-          baixo aparece, só com o Peso — a Experiência e a faixa da mesa
-          seguem só na Ficha (02/12/2026). */}
-      {fpTab === 'inventario' && (
-        <div className="fp3-rodape-pagina fp3-rodape-pagina--peso">{rodapeEl}</div>
-      )}
-      {fpTab !== 'ficha' && fpTab !== 'inventario' && (
+      {/* O Peso do Inventário mora no pé da janela dele (23/12/2026). */}
+      {fpTab !== 'ficha' && (
         <div className="fp3-rodape-pagina" hidden style={{ display: 'none' }}>{rodapeEl}</div>
       )}
       </div>{/* /fp-card */}
@@ -8286,7 +8284,19 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         onSubir={podeEditarFoto ? (key) => { pedirSubir('tecnica', key); setTecnicaUso(null); } : null}
         onClose={() => setTecnicaUso(null)} />
     )}
-    {itemUso && fpTab !== 'inventario' && (
+    {/* A janela do Inventário (23/12/2026). O Mestre abre a mochila alheia: a
+        leitura vai pelo dono (pj.user_id), por causa da RLS. O estado_atual passa
+        pelo mesmo handoff do inventário — ver o cabeçalho do InventarioList e
+        11-ficha/estado-handoff.test.js. O item pedido pela busca com ela aberta
+        (itemUso) abre nela mesma. */}
+    {invAberto && (
+      <InventarioList ac={ac} lang={lang} currentUserId={pj?.user_id ?? currentUserId} pjIdFixo={pjAtivoId} key={pjAtivoId}
+        janela={{ onClose: fecharInventario }} abrirItem={itemUso} isMestre={!!isMestre}
+        onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)}
+        onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)}
+        estadoAtualSeed={pj?.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} />
+    )}
+    {itemUso && !invAberto && (
       <InventarioList ac={ac} lang={lang} currentUserId={pj.user_id} pjIdFixo={pjAtivoId} key={'uso:' + itemUso.n}
         soJanela abrirItem={itemUso}
         onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)}

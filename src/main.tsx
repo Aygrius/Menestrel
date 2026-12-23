@@ -74,6 +74,7 @@ import './05-convites/convites.jsx'
 import './06-historias/historias.jsx'
 import './06-historias/inicio.jsx'               // a página do Mestre sem mesa (15/11/2026)
 import './07-inventario/inventario.jsx'
+import './07-inventario/inventario-janela.jsx'  // o Inventário em janela: Em uso e Guardados (23/12/2026)
 import './07-inventario/loja.jsx'
 import './07-inventario/fabricar.jsx'          // o corpo da receita (a bancada mora na atividade Fabricar)
 import './06-historias/estoque-mestre.jsx'        

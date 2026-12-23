@@ -78,7 +78,7 @@ graph TB
 09-bestiario/ataques-criatura · criatura-formulas · catalogo-descritores · catalogo-editor
 02-shell/shaders · dado-3d · dado-d20 · dado-d10 · tweaks-panel
 04-auth/auth · 05-convites/convites · 06-historias/historias · inicio
-07-inventario/inventario · loja · fabricar · 06-historias/estoque-mestre
+07-inventario/inventario · inventario-janela · loja · fabricar · 06-historias/estoque-mestre
 08-personagens/personagens · guia_personagem
 09-bestiario/conhecido-jogador · painel-modal · bestiario · sugestoes-magias · itens-campanha
 10-shell/shell · novo-padrao · galeria-imagens · testes-combate · contas · assinatura
@@ -185,6 +185,13 @@ Livro de Regras e a **ficha de item** (`BestDetalheModal` + `BestItemFicha`) que
 o inventário e a loja reaproveitam — mudar o desenho dela aqui muda nas três.
 
 ### 07-inventario — instância × catálogo
+
+**O Inventário é uma janela** (23/12/2026). `inventario-janela.jsx` só desenha
+(`InventarioJanela`, e a pura `separarInventario`: em uso, recipientes, soltos e
+blocos); dados, regras e janelas do item seguem no `InventarioList`, montado pela
+ficha com `janela={{ onClose }}`. Na ficha, `inventario` não é mais `fpTab`: é
+`invAberto`, e `onAba('inventario')` avisa o shell enquanto ela está aberta. Ela e
+a Loja guardam cópia própria da mochila e nunca ficam montadas juntas.
 
 `public.itens` é **global**: a linha "Casa" é a mesma para todas as mesas.
 `personagens.inventario.itens[]` é a **instância**, e é nela que mora tudo que é
@@ -575,7 +582,7 @@ armadura é por PEÇA (`peca_<nome>`, sem cultura).
 | adicionar uma pintura | gerar no Figma pelo molde de `.impeccable/rotina-figma.md`, salvar em `public/equip` ou `public/itens`, registrar em `ARTE_PINTADA` (`11-ficha/ficha.jsx`) e, se for um tipo novo, em `01-core/bases-item.jsx` |
 | adicionar um destino no menu | `01-core/constants.jsx` (`NAV_MESA` + `ADMIN_SECTIONS`) e o switch de `10-shell/shell.jsx` |
 | mexer no que o relógio cobra | `01-core/clima-desgaste.jsx` (as regras) e `10-shell/shell.jsx` (a ida ao banco) |
-| mexer no inventário | `01-core/inventario-helpers.jsx` (regras) e `07-inventario/inventario.jsx` (tela) |
+| mexer no inventário | `01-core/inventario-helpers.jsx` (regras) e `07-inventario/inventario.jsx` (dados, grade e janelas do item) e `inventario-janela.jsx` (o desenho da janela) |
 | publicar uma novidade na página inicial do Mestre | uma linha no topo de `NOTICIAS_DO_SISTEMA` (`06-historias/inicio.jsx`) |
 | trocar o desenho do mapa | `tagmar/mapa.cdr` (CorelDRAW) → exportar de novo `public/mapa/tagmar.svg` com o mesmo enquadramento (o viewBox é a unidade do mapa: mudar o quadro exige converter as coordenadas gravadas) |
 | adicionar uma coluna no banco | um `scripts/sql/<assunto>-<data>.sql` idempotente, com conferência no rodapé |

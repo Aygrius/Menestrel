@@ -20686,3 +20686,92 @@ html, body,
 @media (min-width: 769px) {
   #root .menestrel-ui .mc-sidebar { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* ══ O INVENTÁRIO EM JANELA (23/12/2026) ═══════════════════════════════════
+   "Teremos tamanhos de modal padrão para navegação, tablet e celular."
+   Três tamanhos fixos, 972×640, 720×860 e a tela toda; a janela não cresce
+   nem encolhe com o que há dentro: quem rola é cada coluna. Os !important
+   vencem o .ms-com-trilho, que estica à tela toda. Componente:
+   07-inventario/inventario-janela.jsx. */
+#root .menestrel-ui .ms-modal.modal-inventario {
+  --inv-casa: 62px; --inv-casa-vao: 6px; --invj-cols: 9;
+  width: 972px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  height: min(640px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
+  display: flex; flex-direction: column;
+}
+/* A janela já entrou com o "Carregando"; pronta, ela não entra de novo. */
+#root .menestrel-ui .ms-backdrop:has(> .modal-inventario.is-pronta),
+#root .menestrel-ui.ms-backdrop:has(> .modal-inventario.is-pronta),
+#root .menestrel-ui .ms-modal.modal-inventario.is-pronta { animation: none; }
+#root .menestrel-ui .modal-inventario > .ms-header { flex: none; min-height: 60px; }
+#root .menestrel-ui .modal-inventario > .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+#root .menestrel-ui .modal-inventario > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
+#root .menestrel-ui .modal-inventario > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
+#root .menestrel-ui .modal-inventario .fp3-rodape-trilho { border: 0; padding: 0; }
+
+#root .menestrel-ui .invj { flex: 1 1 auto; min-height: 0; display: flex; }
+#root .menestrel-ui .invj > section { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; padding: 14px 18px 18px; }
+#root .menestrel-ui .invj-uso { flex: 1 1 0; min-width: 0; border-right: 1px solid var(--regua-forte); }
+#root .menestrel-ui .invj-guardados {
+  flex: none; box-sizing: content-box;
+  width: calc(var(--invj-cols) * var(--inv-casa) + (var(--invj-cols) - 1) * var(--inv-casa-vao) + 8px);
+  display: grid; grid-template-columns: repeat(var(--invj-cols), var(--inv-casa)); gap: 16px var(--inv-casa-vao);
+  grid-auto-flow: row dense; align-content: start;
+}
+#root .menestrel-ui .invj-recipiente { min-width: 0; border-radius: 8px; grid-column: span 3; }
+#root .menestrel-ui .invj-recipiente[data-largura="6"] { grid-column: span 6; }
+#root .menestrel-ui .invj-recipiente[data-largura="9"] { grid-column: 1 / -1; }
+#root .menestrel-ui .invj-recipiente .inv-bag-grid--slots { width: auto !important; max-width: none; margin: 0; padding: 8px 0 0; justify-content: start; }
+
+#root .menestrel-ui .invj-rotulo,
+#root .menestrel-ui .invj-topo {
+  width: 100%; margin: 0; padding: 0 4px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  border: 0; border-bottom: 1px solid var(--regua-forte); background: none; text-align: left;
+  font-family: var(--font-body); font-size: var(--fs-rotulo); font-weight: 700; letter-spacing: var(--rotulo-espaco); line-height: 1.3;
+  text-transform: uppercase; color: var(--tinta-3);
+}
+#root .menestrel-ui .invj-topo { cursor: pointer; }
+#root .menestrel-ui .invj-topo-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#root .menestrel-ui .invj-topo-num { flex: none; }
+#root .menestrel-ui .invj-topo:hover { color: var(--tinta); }
+
+#root .menestrel-ui .invj-linha {
+  width: 100%; min-height: 46px; padding: 3px 6px 3px 4px; display: flex; align-items: center; gap: 12px;
+  border: 0; border-bottom: 1px solid var(--regua-forte); border-radius: 0; background: none; text-align: left; cursor: pointer;
+  font-family: var(--font-body); font-size: var(--fs-md); font-weight: 600; line-height: 1.2; color: var(--tinta);
+}
+#root .menestrel-ui .invj-linha:hover { background: var(--chao-celula-opaco); }
+#root .menestrel-ui :is(.invj-linha, .invj-topo):focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; border-radius: 6px; }
+#root .menestrel-ui .invj-pintura {
+  position: relative; flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; overflow: hidden; font-size: 20px; color: var(--tinta-2);
+}
+#root .menestrel-ui .invj-pintura img { width: 100%; height: 100%; object-fit: cover; }
+#root .menestrel-ui .invj-nome { flex: 1 1 auto; min-width: 0; }
+#root .menestrel-ui .invj-qtd { flex: none; color: var(--tinta-2); font-weight: 700; }
+#root .menestrel-ui .invj-vazio { margin: 0; padding: 14px 4px; color: var(--tinta-2); font-size: var(--fs-md); grid-column: 1 / -1; }
+/* O recipiente que vai receber o item arrastado. */
+#root .menestrel-ui [data-recipiente-id].is-alvo { outline: 2px solid var(--vivo); outline-offset: 2px; }
+#root .menestrel-ui .invj-linha.is-alvo { outline-offset: -2px; border-radius: 6px; }
+
+@media (max-width: 1011px) {
+  #root .menestrel-ui .ms-modal.modal-inventario {
+    --inv-casa: 60px; --invj-cols: 6;
+    width: 720px !important; height: min(860px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important;
+  }
+  #root .menestrel-ui .invj > section { padding-inline: 14px; }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-backdrop:has(> .modal-inventario),
+  #root .menestrel-ui.ms-backdrop:has(> .modal-inventario) { padding: 0; }
+  #root .menestrel-ui .ms-modal.modal-inventario {
+    width: 100% !important; max-width: none !important; height: calc(100dvh / var(--uz, 1)) !important;
+    border: 0; border-radius: 0;
+  }
+  #root .menestrel-ui .invj > section { flex: 1 1 auto; width: auto; box-sizing: border-box; border: 0; padding: 4px 16px 16px; }
+  #root .menestrel-ui .invj-guardados { display: flex; flex-direction: column; gap: 18px; }
+  #root .menestrel-ui .invj-topo { padding-top: 12px; min-height: 44px; align-items: flex-end; }
+  #root .menestrel-ui .invj-linha { min-height: 54px; }
+  #root .menestrel-ui .invj-pintura { width: 46px; height: 46px; }
+  #root .menestrel-ui .modal-inventario .ms-header-trilho > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+}

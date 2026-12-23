@@ -537,7 +537,7 @@ describe('a ficha liga os atalhos às janelas que já existiam', () => {
     // 02/11/2026: Habilidades e Magias viraram páginas de casas; os dados dos
     // atalhos só são montados nelas, e a janela abre direto na magia.
     expect(fonte).toMatch(/mostrarAtalhos = [^;]*\(podeEditarFoto \|\| isMestre\) && \(fpTab === 'habilidades' \|\| fpTab === 'magias' \|\| fpTab === 'combate'\s[^;]*\|\| \(!!atalhoDireto && !abaComCopia\)\)/);   // Combate (09/12/2026); a busca (23/12/2026)
-    expect(fonte).toMatch(/abaComCopia = \['inventario', 'loja'\]\.includes\(fpTab\)/);
+    expect(fonte).toMatch(/abaComCopia = invAberto \|\| fpTab === 'loja'/);
     expect(fonte).not.toMatch(/mostrarAtalhos = [^;]*fpTab === '(inventario|loja)'/);
   });
 
