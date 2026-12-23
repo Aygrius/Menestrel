@@ -54,8 +54,9 @@ describe('o tamanho da casa vive num token só', () => {
     });
   });
 
-  it('as três grades da tela montam as colunas com o token', () => {
-    [['inventario', inv], ['loja', loja], ['estoque', estoque]].forEach(([nome, fonte]) => {
+  // A Loja do personagem virou vitrine em janela (23/12/2026): não tem casas.
+  it('as grades da tela montam as colunas com o token', () => {
+    [['inventario', inv], ['estoque', estoque]].forEach(([nome, fonte]) => {
       expect(fonte, nome).toMatch(/gridTemplateColumns: `repeat\(\$\{\w+\}, var\(--inv-casa\)\)`/);
       expect(fonte, nome).not.toMatch(/gridTemplateColumns: `repeat\(\$\{\w+\}, 50px\)`/);
     });

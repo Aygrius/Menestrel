@@ -566,51 +566,91 @@ function motivoAnuncioLabel(motivo, lang) {
 
 // Lista o estoque_loja da história em que o PJ é protagonista (via RPC).
 // Compra valida moedas e capacidade no servidor (RPC comprar_item).
-/* `slotBusca` (02/10/2026): o elemento do cabeçalho da Ficha onde a busca
-   mora, na linha do nome e dos botões. Sem ele, a busca fica acima da grade. */
-function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca }) {
-  const { Input } = (typeof UI !== 'undefined' ? UI : {});
-  // O trilho de busca e moedas fora do painel, como no Inventário (23/10/2026).
-  const alvoTrilho = useAlvoPortal('fp-trilho-slot');
-  const rodapeDaFicha = useAlvoPortal('fp-rodape-slot');
+/* A LOJA É UMA JANELA (23/12/2026, usuário: "A página 'Loja' seguirá o mesmo
+   padrão do inventário, será um modal padronizado. Visualmente será diferente,
+   devido suas próprias características, mas será um modal com tamanho
+   determinado para cada tipo de tela."). A ficha a monta por cima da página em
+   que está (11-ficha/ficha.jsx, `lojaAberta`). Tamanhos no index.css
+   (.modal-vitrine): computador 1640 × 1100, tablet 720 × 1100, celular a tela
+   toda; os dois primeiros até onde a tela deixa.
+
+   A VITRINE mostra o que a loja tem de seu: a pintura grande, o nome e o PREÇO
+   de cada item. Preço em brasa é o que a bolsa não alcança. */
+const VITRINE = { VAO: 10, VAO_LINHA: 16, LADO: 36, BORDA: 28, TEXTO: 80, BARRA: 12, ITEM_MIN: 112, PINTURA: [56, 180], ROLANDO: 112 };
+/* Quantos por fileira e o tamanho da pintura, para caber sem rolar. Pura. As
+   medidas fixas são as do index.css (.vitrine). */
+function ajustarVitrine({ largura, altura, n }) {
+  const V = VITRINE, util = largura - V.LADO, itens = Math.max(1, n);
+  let melhor = null;
+  for (let cols = 1; cols <= itens; cols++) {
+    const larguraItem = (util - (cols - 1) * V.VAO) / cols;
+    if (larguraItem < V.ITEM_MIN) break;
+    const linhas = Math.ceil(itens / cols);
+    const alt = (altura - V.BORDA - (linhas - 1) * V.VAO_LINHA) / linhas - V.TEXTO;
+    const pintura = Math.floor(Math.min(larguraItem, alt, V.PINTURA[1]));
+    if (pintura < V.PINTURA[0]) continue;
+    const nota = pintura * (1 - 0.25 * (1 - itens / (linhas * cols)));   // fileira cheia vale mais
+    if (!melhor || nota > melhor.nota) melhor = { nota, cols, pintura };
+  }
+  if (melhor) return { cols: melhor.cols, pintura: melhor.pintura, rola: false };
+  const cols = Math.max(1, Math.floor((util - V.BARRA + V.VAO) / (V.ROLANDO + V.VAO)));
+  return { cols, pintura: V.ROLANDO, rola: true };
+}
+
+function VitrineDaLoja({ itens, lang, onAbrir }) {
+  const en = lang === 'en';
+  const celular = (typeof useEmLinhasNoCelular === 'function' ? useEmLinhasNoCelular : window.useEmLinhasNoCelular)();
+  const ref = React.useRef(null);
+  const [area, setArea] = useState({ l: 1300, a: 700 });
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || celular) return undefined;
+    const medir = () => {
+      if (!el.clientHeight) return;
+      setArea((x) => (x.l === el.offsetWidth && x.a === el.clientHeight ? x : { l: el.offsetWidth, a: el.clientHeight }));
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [celular]);
+  const m = ajustarVitrine({ largura: area.l, altura: area.a, n: itens.length });
+  return (
+    <div className="vitrine" ref={ref} style={celular ? undefined : { '--vit-cols': m.cols, '--vit-pintura': m.pintura + 'px' }}>
+      {itens.map((v) => {
+        const preco = Number(v.preco) > 0;   // gratuito não mostra preço (03/12/2026)
+        const nome = v.nome + (preco ? ', ' + precoMoedaTexto(v.preco, lang) : '')
+          + (v.semMoeda ? (en ? ', not enough coin' : ', a bolsa não alcança') : '') + (v.tipo === 'anuncio' ? (en ? ', player listing' : ', anúncio de aventureiro') : '');
+        return (
+          <button key={v.chave} type="button" className={'vitrine-item' + (v.semMoeda ? ' is-caro' : '')} data-item={v.chave} aria-label={nome} onClick={() => onAbrir(v)}>
+            <span className="vitrine-pintura" aria-hidden="true">
+              <ItemIcone cat={v.cat} icon={invItemIcon(v.cat)} brilho={window.brilhoDoItem ? window.brilhoDoItem(v.cat, v.anuncio && v.anuncio.item) : 0} />
+              {v.tipo === 'anuncio' && <span className="vitrine-tag"><i className="ti ti-tag" /></span>}
+            </span>
+            <span className="vitrine-nome">{v.nome}</span>
+            {preco && <span className="vitrine-preco"><PrecoMoedas latao={v.preco} lang={lang} /></span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function LojaJogador({ lang, currentUserId, pjIdFixo, isMestre, onClose }) {
+  const { ModalShell } = window;
   const en = lang === 'en';
   const [pjs, setPjs] = useState(null);
   const [selectedId, setSelectedId] = useState(pjIdFixo || null);
-  // Em linhas no celular (09/12/2026): o mesmo critério do inventário (07-inventario/inventario.jsx).
-  const lojaEmLinhas = (typeof useEmLinhasNoCelular === 'function' ? useEmLinhasNoCelular : window.useEmLinhasNoCelular)();
   const [catalogo, setCatalogo] = useState(null);
   const [loja, setLoja] = useState(null);          // { ok, historia_id, historia_titulo, estoque } | { ok:false, motivo }
-  const [busca, setBusca] = useState('');
-  // A grade da vitrine mede como a do Inventário (window.useGridDimensions).
-  const [setGradeLojaEl, gradeLoja] = (window.useGridDimensions || (() => [() => {}, { cols: 12 }]))();
-  // A casa escolhida na vitrine (painel à direita) e se a tela comporta o painel.
-  const [lojaSel, setLojaSel] = useState(null);
-  /* O LEQUE NA LOJA (30/10/2026): "tem que funcionar sempre que clicar nos
-     itens. Seja no inventário, na loja, na ficha." (usuário) — o mesmo
-     LequeDoItem do inventário. `lequeLoja` = { chave, ancora }; a etapa que
-     ele pede vai para a janela por `acaoLoja`. */
-  const [lequeLoja, setLequeLoja] = useState(null);
+  // A etapa em que a janela do item abre (compra ou anúncio).
   const [acaoLoja, setAcaoLoja] = useState(null);
-  /* SEM O PAINEL À DIREITA (06/12/2026, usuário: "No menu loja/inventário,
-     não teremos mais a visualização lateral direita, ao clicar deve abrir um
-     modal com as opções em forma de botão, assim como o texto, descrição,
-     características, etc."). Em toda largura a vitrine é a da tela estreita:
-     o clique na casa abre a janela do item (compra ou anúncio). */
-  const lojaLarga = false;
   const [comprando, setComprando] = useState(null); // entryId em compra (loading)
   const [compraAberta, setCompraAberta] = useState(null); // entryId do popup de compra
   const [erroCompra, setErroCompra] = useState(null);
   const [feedback, setFeedback] = useState(null);  // mensagem de sucesso temporária
   const [error, setError] = useState(null);
-  const [tip, abrirTip, fecharTip, manterTip] = (window.usePortalTooltip || useTooltip)(80);
-  // Mesmo hook do inventário (07-inventario/inventario.jsx carrega ANTES da loja,
-  // garantido pela ordem de import no main.tsx, então window.useGridDimensions
-  // sempre existe). Callback ref + medição contra .mc-main = comportamento
-  // idêntico ao inventário, robusto ao mount async do grid (após get_loja_pj).
-  const [setGridEl, lojaGridDims] = window.useGridDimensions();
-  const lojaGridCols  = lojaGridDims.cols;
-  const lojaGridTotal = lojaGridDims.totalSlots;
-
   // Carregar APENAS o personagem-alvo (a ficha aberta) + catálogo.
   // O alvo é pjIdFixo (loja aberta a partir de uma ficha) ou, na ausência
   // dele, o pj_ativo_id do perfil (a ficha que está sendo editada).
@@ -823,7 +863,6 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     };
   }, [inventario, catalogoBySlug]);
 
-  const espacoLivre = Math.max(0, capacidadeTotal - espacoUsado);
   const livreS = Math.max(0, capS - usadoS);
   const livreL = Math.max(0, capL - usadoL);
 
@@ -932,34 +971,13 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
     if (a.vendedor_pj_id === selectedId) await recarregarPj(selectedId);
     await carregarAnuncios();
     // Sem aviso flutuante (03/12/2026, usuário).
-    setLojaSel(null);
   };
 
   // ── Render ────────────────────────────────────────────────
-  if (pjs === null || catalogo === null) {
-    return <Carregando lang={lang} />;
-  }
-  if (error) {
-    return (
-      <div className="admin-error">
-        <div className="err-msg">{error}</div>
-      </div>
-    );
-  }
-  if (pjs.length === 0) {
-    return (
-      <div className="pjs-empty">
-        {en ? 'Open a character\'s sheet to enter its shop' : 'Abra a ficha de um personagem para acessar a loja dele'}
-      </div>
-    );
-  }
-
+  const carregando = pjs === null || catalogo === null || (pjs.length > 0 && loja === null);
   const semHistoria = loja && loja.ok === false && loja.motivo === 'sem_historia';
   const estoqueLoja = (loja?.ok && Array.isArray(loja.estoque)) ? loja.estoque : [];
 
-  // Entradas válidas (com catálogo) e filtro da busca. Os chips de grupo saíram
-  // em 02/10/2026 ("não há necessidade de ter botões de filtro").
-  const normTxt = (s) => (s || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   /* ESTOQUE ZERO NÃO VAI À VITRINE (26/10/2026, pedido do usuário: "itens que
      chegar a 0 de quantidade de estoque na loja, desaparecem, só aparecem
      aqueles com no mínimo 1 de estoque"). A linha continua no `estoque_loja`
@@ -969,60 +987,44 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
 
      O campo é `estoque`, e não `quantidade` (29/10/2026): a entrada do balcão
      vem de `estoque_loja_flat` com { entryId, slug, estoque, … } — é o que
-     `stockNull`/`stockNum` leem dez linhas abaixo e o que a compra debita.
+     a janela de compra lê e o que a compra debita.
      Lendo `quantidade`, que nunca existe nessa linha, o filtro era sempre
      verdadeiro e o item esgotado seguia na vitrine. */
   const temEstoque = (e) => e.estoque == null || Number(e.estoque) >= 1;
   const entradas = estoqueLoja.filter((e) => catalogoBySlug[e.slug] && temEstoque(e));
-  const q = normTxt(busca);
-  const visiveis = entradas.filter((e) => {
-    const cat = catalogoBySlug[e.slug];
-    // Nome E descrição (24/09/2026) — ver itemCasaBusca.
-    if (q && !itemCasaBusca(cat, q)) return false;
-    return true;
-  });
-  const anunciosVisiveis = anuncios.filter((a) => {
-    const cat = catalogoBySlug[a.slug];
-    if (q && !(cat ? itemCasaBusca(cat, q) : normTxt(a.item_nome || a.slug).includes(q))) return false;
-    return true;
-  });
-
-  /* O TRILHO DA LOJA (23/10/2026), desde 31/10/2026 dentro do trilho único
-     da ficha: busca e moedas. Na ficha ele aparece sempre — também com a loja
-     vazia ou fechada. O peso foi para o trilho de baixo. */
-  const trilhoDaLoja = (
-    <div className="cartoes-barra inv-trilho loja-barra">
-      <div className="best-header-acoes">
-        <div className="best-search">
-          <i className="ti ti-eye busca-ic" aria-hidden="true" />
-          <Input
-            type="search"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder={en ? 'Search' : 'Buscar'}
-            aria-label={en ? 'Search the shop' : 'Buscar na loja'}
-          />
-        </div>
-        {alvoTrilho && <div className="inv-trilho-moedas"><MoedaPills moedas={moedas} lang={lang} mostrarZeros tamanho="sm" /></div>}
-      </div>
+  const vitrine = [
+    ...entradas.map((entry) => {
+      const cat = catalogoBySlug[entry.slug];
+      // O mesmo preço do pacote da janela de compra (29/10/2026).
+      const preco = window.precoDaEntrada
+        ? Number(window.precoDaEntrada(entry, cat, catalogoBySlug))
+        : (entry.preco_latao_override != null ? Number(entry.preco_latao_override) : Number(cat.valor_latao || 0));
+      return { chave: 'e:' + entry.entryId, tipo: 'estoque', cat, nome: cat.nome, preco, semMoeda: totalLatao < preco,
+        abrir: () => { setErroCompra(null); setCompraAberta(entry.entryId); } };
+    }),
+    // Os itens dos aventureiros depois, na mesma vitrine (02/10/2026).
+    ...anuncios.map((a) => {
+      const meu = !!authUid && a.vendedor_user_id === authUid;
+      const preco = Number(a.preco_latao) || 0;
+      return { chave: 'a:' + a.id, tipo: 'anuncio', anuncio: a, cat: catalogoBySlug[a.slug] || null, nome: nomeDoAnuncio(a), preco,
+        semMoeda: !meu && !isMestre && totalLatao < preco,
+        abrir: () => { setAnuncioErro(null); setAnuncioAberto(a.id); } };
+    }),
+  ];
+  const aviso = (texto, icone) => (
+    <div className="loja-warn-empty">
+      {icone && <i className={'ti ' + icone} aria-hidden="true" />}
+      <span>{texto}</span>
     </div>
   );
 
   return (
-    <div className="loja">
-      {/* SEM BUSCA E SEM MOEDAS NO TRILHO (02/11/2026, usuário: "Na loja do
-          trilho superior, remova os botões de moeda e de buscar"). Na ficha o
-          trilho da Loja é só a navegação, como nas outras páginas. */}
-      {/* O peso no trilho de baixo da ficha (31/10/2026), como no Inventário. */}
-      {rodapeDaFicha && typeof PesoNoRodape === 'function' && ReactDOM.createPortal(<PesoNoRodape carga={carga} lang={lang} />, rodapeDaFicha)}
-
-      {/* ── Peso + Moedas: MESMO padrão do inventário (sem título da mesa) ── */}
-      {/* Balcão (22/10/2026): carga e bolsa à vista, o mesmo topo do inventário. */}
-      {/* MESMO PADRÃO DO INVENTÁRIO (23/10/2026): as moedas vão para o trilho
-          da busca, fora do painel, e a carga para o rodapé (BauCargaRodape, no
-          fim). Fora da ficha, sem o espaço do trilho, a bolsa fica no alto. */}
-      {!alvoTrilho && (typeof BauTopo === 'function' ? <BauTopo carga={carga} moedas={moedas} lang={lang} semBolsa={false} /> : <CabecalhoInvLoja moedas={moedas} carga={carga} lang={lang} />)}
-
+    <div className="loja" style={{ display: 'contents' }}>
+      <ModalShell
+        title={<><i className="ti ti-building-store det-title-ic" aria-hidden="true" /> {en ? 'Shop' : 'Loja'}</>}
+        lang={lang} size="lg" extraClass="modal-vitrine" onClose={onClose}
+        footerCenter={pjSelecionado && typeof PesoNoRodape === 'function'
+          ? <div className="fp3-rodape-trilho"><PesoNoRodape carga={carga} lang={lang} /></div> : null}>
       {feedback && <div className="loja-feedback">{feedback}</div>}
 
       {/* O que os aventureiros pagaram pelos itens deste PJ (02/10/2026). Só o
@@ -1042,251 +1044,23 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
         </div>
       )}
 
-      {loja === null ? (
+      {error ? (
+        <div className="admin-error"><div className="err-msg">{error}</div></div>
+      ) : carregando ? (
         <Carregando lang={lang} />
+      ) : pjs.length === 0 ? (
+        aviso(en ? 'Open a character\'s sheet to enter its shop' : 'Abra a ficha de um personagem para acessar a loja dele')
       ) : lojaEmManutencao ? (
         /* Fechada: nem lista, nem botão de comprar (15/09/2026). */
-        <div className="loja-warn-empty loja-warn-edicao">
-          <i className="ti ti-lock" aria-hidden="true" />
-          <span>{en
-            ? 'The shop is closed: the Game Master is updating it.'
-            : 'A loja está fechada: o Mestre está atualizando o estoque.'}</span>
-        </div>
-      ) : (!alvoTrilho && (semHistoria || (estoqueLoja.length === 0 && anuncios.length === 0))) ? (
-        <div className="loja-warn-empty">
-          <span>{en
-            ? 'The Game Master has not listed any items yet'
-            : 'O mestre ainda não disponibilizou itens à venda'}</span>
-        </div>
+        aviso(en
+          ? 'The shop is closed: the Game Master is updating it.'
+          : 'A loja está fechada: o Mestre está atualizando o estoque.', 'ti-lock')
+      ) : semHistoria || vitrine.length === 0 ? (
+        aviso(en ? 'The Game Master has not listed any items yet' : 'O mestre ainda não disponibilizou itens à venda')
       ) : (
-        <>
-          {/* ── A LOJA EM CARTÕES (23/10/2026): "A página 'loja' deve conter os
-              cards, e uma reestruturação para melhorar e aplicar nosso layout
-              novo." A busca vira o trilho centralizado acima da grade (o
-              mesmo de Personagens, Cena e Diário); cada item é um cartão de
-              Personagens — o ícone no retrato, o nome, o preço por extenso e
-              o estoque (ou quem vende) nas duas linhas. Clicar abre a mesma
-              janela de compra, ou a do anúncio. O estoque do mercador vem
-              primeiro e os itens dos aventureiros depois, na mesma grade
-              (02/10/2026: "no mesmo local, e não abaixo com outro título"). ── */}
-          {/* Fora da ficha, o trilho da busca fica aqui, acima da vitrine. */}
-          {!alvoTrilho && trilhoDaLoja}
-
-          {/* Na ficha, a vitrine vazia mostra a grade vazia e o aviso no painel —
-              o mesmo desenho do Inventário e do Fabricar (31/10/2026). */}
-          {(!alvoTrilho && (visiveis.length + anunciosVisiveis.length) === 0) ? (
-            <div className="loja-warn-empty"><span>{en ? 'Nothing in the shop matches the search.' : 'Nada na loja combina com a busca.'}</span></div>
-          ) : (() => {
-            /* A LOJA COMO O INVENTÁRIO (23/10/2026): "A página de loja deve ser
-               parecida com a loja de inventário, com a diferença que os itens
-               da loja ainda não estão no inventário do personagem. Então não
-               teremos os cards." A mesma grade de casas e o mesmo painel do
-               item à direita; o painel traz preço, estoque e o Comprar. Na tela
-               estreita, sem painel, escolher a casa abre a janela de compra. */
-            const vitrine = [
-              ...visiveis.map((entry) => {
-                const cat = catalogoBySlug[entry.slug];
-                // O mesmo preço do pacote da janela de compra (29/10/2026).
-                const preco = window.precoDaEntrada
-                  ? Number(window.precoDaEntrada(entry, cat, catalogoBySlug))
-                  : (entry.preco_latao_override != null ? Number(entry.preco_latao_override) : Number(cat.valor_latao || 0));
-                const stockNull = entry.estoque == null;
-                const stockNum = stockNull ? Infinity : Number(entry.estoque);
-                const esgotado = !stockNull && stockNum <= 0;
-                return { chave: 'e:' + entry.entryId, tipo: 'estoque', entry, cat, nome: cat.nome, preco, stockNull, stockNum, esgotado,
-                  semMoeda: !esgotado && totalLatao < preco,
-                  abrir: () => { if (esgotado) return; setErroCompra(null); setCompraAberta(entry.entryId); } };
-              }),
-              ...anunciosVisiveis.map((a) => {
-                const cat = catalogoBySlug[a.slug] || null;
-                const meu = !!authUid && a.vendedor_user_id === authUid;
-                const preco = Number(a.preco_latao) || 0;
-                return { chave: 'a:' + a.id, tipo: 'anuncio', anuncio: a, cat, nome: nomeDoAnuncio(a), preco, meu,
-                  qtd: Number(a.quantidade) || 1, semMoeda: !meu && !isMestre && totalLatao < preco,
-                  abrir: () => { setAnuncioErro(null); setAnuncioAberto(a.id); } };
-              }),
-            ];
-            // As mesmas colunas e linhas do Inventário (23/10/2026: "padronize").
-            const COLS = gradeLoja.cols || 12;
-            const total = Math.max(gradeLoja.totalSlots || COLS * (window.LINHAS_BAU || 8), Math.ceil((vitrine.length + 1) / COLS) * COLS);
-            const sel = vitrine.find((v) => v.chave === lojaSel) || null;
-            return (
-              <div className={'bau-corpo loja-bau' + (lojaLarga ? ' bau-corpo--painel' : '')}>
-                {(() => {
-                  const v = lequeLoja && vitrine.find((x) => x.chave === lequeLoja.chave);
-                  const Leque = window.LequeDoItem;
-                  if (!v || !Leque) return null;
-                  const podeComprarAnuncio = v.tipo === 'anuncio' && !v.meu && (isMestre || !!selectedId);
-                  const podeRetirarAnuncio = v.tipo === 'anuncio' && (v.meu || !!isMestre);
-                  /* "Detalhes" só sem painel (31/10/2026, usuário: "não precisa mostrar o
-                     botão 'detalhes' no leque, pois a descrição abre ao selecionar o item").
-                     Na tela larga o clique já põe o item no painel; na estreita não há painel,
-                     e a bolha continua sendo o caminho até a descrição. */
-                  const acoes = [
-                    !lojaLarga && { chave: 'detalhes', icone: 'ti-article', rotulo: en ? 'Details' : 'Detalhes' },
-                    (v.tipo === 'estoque' || podeComprarAnuncio) && {
-                      chave: 'comprar', icone: 'ti-shopping-cart', rotulo: en ? 'Buy' : 'Comprar',
-                      desativado: !!v.esgotado,
-                      dica: v.esgotado ? { desc: en ? 'Sold out.' : 'Esgotado.' } : null,
-                    },
-                    podeRetirarAnuncio && {
-                      chave: 'retirar', icone: 'ti-arrow-back-up', perigo: true, rotulo: en ? 'Withdraw' : 'Retirar',
-                    },
-                  ].filter(Boolean);
-                  // Detalhes: no painel, na tela larga; senão, a janela (mesmo esgotado).
-                  const abrirJanela = (chave) => {
-                    setAcaoLoja(chave);
-                    if (v.tipo === 'estoque') { setErroCompra(null); setCompraAberta(v.entry.entryId); }
-                    else { setAnuncioErro(null); setAnuncioAberto(v.anuncio.id); }
-                  };
-                  return (
-                    <Leque acoes={acoes} ancora={lequeLoja.ancora} rotulo={v.nome}
-                      onClose={() => setLequeLoja(null)}
-                      onEscolher={(a) => {
-                        setLequeLoja(null);
-                        if (a.chave === 'detalhes') {
-                          if (lojaLarga) setLojaSel(v.chave); else abrirJanela(null);
-                          return;
-                        }
-                        abrirJanela(a.chave);
-                      }} />
-                  );
-                })()}
-                {/* EM LINHAS NO CELULAR (09/12/2026, usuário: "No modo celular, o
-                    inventário/loja também será em linhas, como as demais
-                    páginas."): a vitrine vira o quadro de linhas; o toque faz o
-                    mesmo que o toque na casa. */}
-                {lojaEmLinhas && vitrine.length > 0 && React.createElement((typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : window.QuadroDeLinhas), {
-                  className: 'is-coluna loja-linhas', sel: sel ? sel.chave : null,
-                  rotuloLista: en ? 'Shop' : 'Loja',
-                  linhas: vitrine.map((v) => ({
-                    chave: v.chave, nome: v.nome,
-                    classe: (v.esgotado ? 'is-esgotado' : ''),
-                    canto: v.tipo === 'anuncio' ? <span className="inv-pill inv-pill--venda" role="img" aria-label={en ? 'Player listing' : 'Anúncio'}><i className="ti ti-tag" aria-hidden="true" /></span> : null,
-                  })),
-                  onAbrir: (chave) => {
-                    const v = vitrine.find((x) => x.chave === chave);
-                    if (!v) return;
-                    fecharTip();
-                    if (lojaLarga) setLojaSel(v.chave);
-                    else { setAcaoLoja(null); v.abrir(); }
-                  },
-                })}
-                <div className="inv-grid-wrap" hidden={lojaEmLinhas || undefined}>
-                  <div ref={setGradeLojaEl} className="inv-bag-grid inv-bag-grid--slots" style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
-                    {Array.from({ length: total }, (_, i) => {
-                      const v = vitrine[i];
-                      if (!v) return <span key={'g' + i} className="inv-slot-ghost" aria-hidden="true" />;
-                      return (
-                        <button key={v.chave} type="button"
-                          className={'inv-card loja-casa' + (sel && sel.chave === v.chave ? ' is-sel' : '') + (v.esgotado ? ' is-esgotado' : '') + (window.itemEhMagico(v.cat, v.anuncio && v.anuncio.item) ? ' is-magico' : '')
-                            + (lequeLoja && lequeLoja.chave === v.chave ? ' inv-card--leque' : '')}
-                          aria-label={v.nome}
-                          /* SEM LEQUE (03/12/2026, usuário: "Ao clicar em um item da
-                             loja, o botão de comprar fica no rodapé no lado direito,
-                             não tem botão no leque"). Na tela larga o item vai ao
-                             painel, com Comprar no pé; na estreita abre a janela. */
-                          onClick={() => {
-                            fecharTip();
-                            if (lojaLarga) setLojaSel(v.chave);
-                            else { setAcaoLoja(null); v.abrir(); }
-                          }}
-                          onDoubleClick={v.abrir}
-                          {...propsTip(abrirTip, fecharTip, v.nome)}>
-                          <span className="inv-card-head"><span className="inv-card-ic"><ItemIcone cat={v.cat} icon={invItemIcon(v.cat)} brilho={window.brilhoDoItem ? window.brilhoDoItem(v.cat, v.anuncio && v.anuncio.item) : 0} /></span></span>
-                          {v.tipo === 'anuncio' && <span className="loja-casa-tag" aria-hidden="true"><i className="ti ti-tag" /></span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                {/* Sem o painel (06/12/2026), o aviso da vitrine vazia que ele
-                    mostrava vem abaixo da grade. */}
-                {!lojaLarga && vitrine.length === 0 && (
-                  <div className="loja-warn-empty"><span>{(semHistoria || (estoqueLoja.length === 0 && anuncios.length === 0))
-                    ? (en ? 'The Game Master has not listed any items yet' : 'O mestre ainda não disponibilizou itens à venda')
-                    : (en ? 'Nothing in the shop matches the search.' : 'Nada na loja combina com a busca.')}</span></div>
-                )}
-                {lojaLarga && (
-                  <aside className="bau-painel loja-painel" aria-label={en ? 'Item' : 'Item'}>
-                    {!sel ? (
-                      <div className="bau-painel-vazio">
-                        <i className="ti ti-hand-click" aria-hidden="true" />
-                        <p>{(semHistoria || (estoqueLoja.length === 0 && anuncios.length === 0))
-                          ? (en ? 'The Game Master has not listed any items yet' : 'O mestre ainda não disponibilizou itens à venda')
-                          : vitrine.length === 0
-                            ? (en ? 'Nothing in the shop matches the search.' : 'Nada na loja combina com a busca.')
-                            : (en ? 'Choose an item from the shop to see it here.' : 'Escolha um item da loja para vê-lo aqui.')}</p>
-                      </div>
-                    ) : (
-                      <div className="loja-painel-corpo">
-                        <div className="loja-painel-cab">
-                          {/* SEM A PINTURA AO LADO DO NOME (02/12/2026, usuário: "No card
-                              direito de visualização dos itens do inventário, loja,
-                              etc, faça o mesmo padrão de magias [...] Apenas o grupo
-                              abaixo do nome."). A casa da 27/10 saiu: nome e grupo. */}
-                          <div>
-                            <h3 className="loja-painel-nome">{sel.nome}</h3>
-                            {sel.cat && sel.cat.grupo && <p className="loja-painel-sub">{sel.cat.grupo}</p>}
-                          </div>
-                        </div>
-                        <dl className="loja-painel-dados">
-                          {/* Sem preço no gratuito (03/12/2026, usuário: "quando o item for gratuito, não mostre o preço"). */}
-                          {Number(sel.preco) > 0 && <div><dt>{en ? 'Price' : 'Preço'}</dt><dd><PrecoMoedas latao={sel.preco} lang={lang} mudo={sel.esgotado} />{sel.tipo === 'anuncio' && sel.qtd > 1 && <span className="loja-cartao-cada">{en ? 'each' : 'cada'}</span>}</dd></div>}
-                          {sel.tipo === 'estoque'
-                            ? <div><dt>{en ? 'Stock' : 'Estoque'}</dt><dd>{sel.esgotado ? (en ? 'Sold out' : 'Esgotado') : sel.stockNull ? (en ? 'Unlimited' : 'Ilimitado') : sel.stockNum}</dd></div>
-                            /* SÓ O NOME DO PERSONAGEM (27/10/2026, pedido do
-                               usuário: "no campo 'vendedor' da loja, deve
-                               mostrar o nome completo do personagem que está
-                               vendendo, apenas isso"). Saíram o "Você" — quem
-                               vende é o PERSONAGEM, não a conta — e o "N à
-                               venda", que é quantidade e não vendedor. */
-                            : <div><dt>{en ? 'Seller' : 'Vendedor'}</dt><dd>{sel.anuncio.vendedor_nome || (en ? 'An adventurer' : 'Um aventureiro')}</dd></div>}
-                        </dl>
-                        {/* A descrição é quem rola dentro do card (27/10/2026). */}
-                        {sel.cat && sel.cat.descricao && <p className="loja-painel-desc mn-rolagem">{sel.cat.descricao}</p>}
-                        {sel.semMoeda && <p className="loja-painel-falta">{en ? 'Not enough coin' : 'A bolsa não alcança'}</p>}
-                        {/* O PÉ DO PAINEL (03/12/2026, usuário: "o botão de comprar
-                            fica no rodapé no lado direito"): Comprar à direita (abre
-                            a janela já na etapa de compra); Retirar, do dono ou do
-                            Mestre, à esquerda, num clique. */}
-                        {(() => {
-                          const podeComprarSel = sel.tipo === 'estoque' || (!sel.meu && (isMestre || !!selectedId));
-                          const podeRetirarSel = sel.tipo === 'anuncio' && (sel.meu || !!isMestre);
-                          if (!podeComprarSel && !podeRetirarSel) return null;
-                          return (
-                            <div className="loja-painel-pe">
-                              {podeRetirarSel ? (
-                                <button type="button" className="btn-ghost btn-md" data-acao="retirar"
-                                  disabled={!!anuncioOcupado} onClick={() => retirarAnuncio(sel.anuncio)}>
-                                  {en ? 'Withdraw' : 'Retirar'}
-                                </button>
-                              ) : <span />}
-                              {podeComprarSel && (
-                                <button type="button" className="btn-primary btn-md" data-acao="comprar"
-                                  disabled={!!sel.esgotado}
-                                  onClick={() => { setAcaoLoja('comprar'); sel.abrir(); }}>
-                                  {en ? 'Buy' : 'Comprar'}
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    )}
-                  </aside>
-                )}
-              </div>
-            );
-          })()}
-        </>
+        <VitrineDaLoja itens={vitrine} lang={lang} onAbrir={(v) => { setAcaoLoja(null); v.abrir(); }} />
       )}
-
-      {/* A carga saiu do rodapé para o trilho (31/10/2026, "Tudo no topo"). */}
-
-      {window.PortalTooltip
-        ? <window.PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
-        : <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />}
+      </ModalShell>
 
       {anuncioAberto && (() => {
         const a = anuncios.find((x) => x.id === anuncioAberto);
@@ -1336,5 +1110,5 @@ function LojaJogador({ ac, lang, currentUserId, pjIdFixo, isMestre, slotBusca })
 
 
 Object.assign(window, {
-  LojaJogador, CompraLojaModal, AnuncioLojaModal, motivoAnuncioLabel,
+  LojaJogador, VitrineDaLoja, ajustarVitrine, CompraLojaModal, AnuncioLojaModal, motivoAnuncioLabel,
 });

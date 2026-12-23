@@ -37,6 +37,7 @@ import '../01-core/abas-formulario.jsx';
 import '../01-core/inventario-casas.jsx';
 import '../07-inventario/inventario.jsx';
 import '../07-inventario/inventario-janela.jsx';
+import '../07-inventario/loja.jsx';
 import './atalhos-ficha.jsx';
 import './paginas-ficha.jsx';
 import './ficha.jsx';
@@ -71,6 +72,7 @@ beforeEach(() => {
     const dados = () => ({ data: TABELAS[nome] || [], error: null });
     const b = {
       maybeSingle: async () => ({ data: nome === 'personagens' ? PJ : nome === 'historias' ? HISTORIA : null, error: null }),
+      single: async () => ({ data: nome === 'personagens' ? PJ : null, error: null }),
       range: async () => dados(),
       then: (ok, falha) => Promise.resolve(dados()).then(ok, falha),
     };
@@ -214,6 +216,27 @@ describe('o Inventário é janela, por cima da página', () => {
     montar({ abaPedida: 'inventario' });
     await waitFor(() => expect(document.querySelector('.modal-inventario .ms-footer')).toBeTruthy());
     expect(document.querySelector('.inv-dar-acao')).toBeNull();
+  });
+});
+
+/* 23/12/2026, usuário: "A página 'Loja' seguirá o mesmo padrão do inventário". */
+describe('a Loja é janela, por cima da página', () => {
+  it('abre sem trocar a página, avisa o shell e fecha voltando a ela', async () => {
+    const abas = [];
+    montar({ abaPedida: 'loja', onAba: (a) => abas.push(a) });
+    await waitFor(() => expect(document.querySelector('.modal-vitrine .ms-footer')).toBeTruthy());
+    expect(document.querySelector('.fp2-sheet')).toBeTruthy();
+    expect(document.querySelector('.modal-inventario')).toBeNull();
+    expect(abas[abas.length - 1]).toBe('loja');
+    act(() => { document.querySelector('.modal-vitrine .ms-close').click(); });
+    await waitFor(() => expect(document.querySelector('.modal-vitrine')).toBeNull());
+    expect(abas[abas.length - 1]).toBe('ficha');
+  });
+  it('usar pela busca fecha a Loja antes: uma mochila só', async () => {
+    montar({ abaPedida: 'loja' });
+    await waitFor(() => expect(document.querySelector('.modal-vitrine .ms-footer')).toBeTruthy());
+    expect(pedir('itens', 'pocao')).toBe(true);
+    await waitFor(() => expect(document.querySelector('.modal-vitrine')).toBeNull());
   });
 });
 

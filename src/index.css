@@ -20707,11 +20707,11 @@ html, body,
 #root .menestrel-ui .ms-backdrop:has(> .modal-inventario.is-pronta),
 #root .menestrel-ui.ms-backdrop:has(> .modal-inventario.is-pronta),
 #root .menestrel-ui .ms-modal.modal-inventario.is-pronta { animation: none; }
-#root .menestrel-ui .modal-inventario > .ms-header { flex: none; min-height: 60px; }
-#root .menestrel-ui .modal-inventario > .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-#root .menestrel-ui .modal-inventario > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
-#root .menestrel-ui .modal-inventario > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
-#root .menestrel-ui .modal-inventario .fp3-rodape-trilho { border: 0; padding: 0; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-header { flex: none; min-height: 60px; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) .fp3-rodape-trilho { border: 0; padding: 0; }
 /* Título, abas, Dar item (Mestre) e X, nesta ordem. */
 #root .menestrel-ui .modal-inventario .ms-header > .ms-header-extra { order: 1; }
 #root .menestrel-ui .modal-inventario .ms-header > .ms-close { order: 2; }
@@ -20773,4 +20773,68 @@ html, body,
   #root .menestrel-ui .invj-guardados { display: flex; flex-direction: column; gap: 18px; }
   #root .menestrel-ui .invj-topo { padding-top: 12px; height: auto; min-height: 44px; align-items: flex-end; }
   #root .menestrel-ui .modal-inventario .ms-header-trilho > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+}
+
+/* ══ A LOJA EM JANELA (23/12/2026) ═════════════════════════════════════════
+   O mesmo padrão do Inventário: computador 1640×1100, tablet 720×1100, celular
+   a tela toda. Dentro é vitrine: pintura grande, nome e preço. ajustarVitrine
+   (07-inventario/loja.jsx) escolhe quantos por fileira e o tamanho da pintura
+   para caber sem rolar; borda 14+14, lado 18+18, vãos 10 e 16 e os 80 do texto
+   são as constantes de lá. */
+#root .menestrel-ui .ms-modal.modal-vitrine {
+  width: min(1640px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; max-width: none !important;
+  height: min(1100px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
+  display: flex; flex-direction: column;
+}
+#root .menestrel-ui .modal-vitrine :is(.loja-feedback, .loja-resgate) { flex: none; margin: 14px 18px 0; }
+#root .menestrel-ui .modal-vitrine .loja-warn-empty {
+  flex: 1 1 auto; margin: 0; padding: 24px; border: 0; background: none; align-items: center; justify-content: center;
+  text-align: center; font-size: var(--fs-md); color: var(--tinta-2);
+}
+#root .menestrel-ui .vitrine {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+  padding: 14px 18px; display: grid; gap: 16px 10px; align-content: start;
+  grid-template-columns: repeat(var(--vit-cols, 8), minmax(0, 1fr));
+}
+#root .menestrel-ui .vitrine-item {
+  min-width: 0; height: calc(var(--vit-pintura) + 80px); padding: 0; display: flex; flex-direction: column; align-items: center;
+  border: 0; border-radius: 8px; background: none; cursor: pointer; text-align: center;
+  font-family: var(--font-body); color: var(--tinta);
+}
+#root .menestrel-ui .vitrine-pintura {
+  position: relative; flex: none; width: var(--vit-pintura); height: var(--vit-pintura); display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; overflow: hidden; font-size: calc(var(--vit-pintura) * .5); color: var(--tinta-2);
+}
+#root .menestrel-ui .vitrine-pintura img { width: 100%; height: 100%; object-fit: cover; }
+#root .menestrel-ui .vitrine-tag { position: absolute; top: 4px; right: 4px; font-size: 16px; line-height: 1; color: var(--tinta); }
+#root .menestrel-ui .vitrine-nome {
+  width: 100%; margin-top: 4px; font-size: var(--fs-sm); font-weight: 600; line-height: 17px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere;
+}
+#root .menestrel-ui .vitrine-preco { margin-top: 4px; min-height: 18px; display: flex; justify-content: center; }
+/* As quatro moedas numa linha só, na coluna mais estreita (112px). */
+#root .menestrel-ui .vitrine-preco .moeda-pills { flex-wrap: nowrap; gap: 5px; }
+#root .menestrel-ui .vitrine-preco .moeda-pill { gap: 2px; }
+#root .menestrel-ui .vitrine-preco .moeda-pill-ic { width: 16px; height: 16px; border: 0; background: none; font-size: 15px; }
+#root .menestrel-ui .vitrine-item.is-caro .vitrine-preco .moeda-pill-qtd { color: var(--alerta); }
+#root .menestrel-ui .vitrine-item:hover { background: var(--chao-celula-opaco); }
+#root .menestrel-ui .vitrine-item:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+
+@media (max-width: 899px) {
+  #root .menestrel-ui .ms-modal.modal-vitrine { width: min(720px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-backdrop:has(> .modal-vitrine),
+  #root .menestrel-ui.ms-backdrop:has(> .modal-vitrine) { padding: 0; }
+  #root .menestrel-ui .ms-modal.modal-vitrine {
+    width: 100% !important; height: calc(100dvh / var(--uz, 1)) !important; border: 0; border-radius: 0;
+  }
+  /* Em linhas, como as demais listas do celular. */
+  #root .menestrel-ui .vitrine { --vit-pintura: 46px; display: block; padding: 4px 16px 16px; }
+  #root .menestrel-ui .vitrine-item {
+    width: 100%; height: auto; min-height: 54px; flex-direction: row; gap: 12px; text-align: left;
+    border-bottom: 1px solid var(--regua-forte); border-radius: 0;
+  }
+  #root .menestrel-ui .vitrine-nome { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; font-size: var(--fs-md); line-height: 1.2; padding: 3px 0; }
+  #root .menestrel-ui .vitrine-preco { flex: none; margin: 0; }
 }

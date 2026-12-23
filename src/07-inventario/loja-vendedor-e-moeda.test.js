@@ -21,7 +21,7 @@ const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
 describe('o campo Vendedor', () => {
   it('mostra o nome do personagem, e só isso', () => {
     expect(loja).toMatch(
-      /<dt>\{en \? 'Seller' : 'Vendedor'\}<\/dt><dd>\{sel\.anuncio\.vendedor_nome \|\| \(en \? 'An adventurer' : 'Um aventureiro'\)\}<\/dd>/
+      /chave: 'vendedor', texto: true, rotulo: en \? 'Seller' : 'Vendedor', valor: anuncio\.vendedor_nome \|\| \(en \? 'An adventurer' : 'Um aventureiro'\) \}/
     );
   });
 
@@ -91,9 +91,10 @@ describe('o botão do painel da loja', () => {
     expect(css).toMatch(/\.loja-painel-corpo \{ flex: 1 1 auto; min-height: 0; padding-bottom: 24px; \}/);
   });
 
+  // A Loja não tem mais painel: é janela (23/12/2026). A pele .loja-painel segue nos outros.
   it('quem rola dentro do card é a descrição, para o botão não ser cortado', () => {
     expect(css).toMatch(/\.loja-painel-desc \{ min-height: 0; overflow-y: auto; \}/);
-    expect(loja).toMatch(/className="loja-painel-desc mn-rolagem"/);
+    expect(loja).not.toMatch(/loja-painel/);
   });
 });
 
@@ -121,14 +122,6 @@ describe('o passe do item quando não cabe numa fileira', () => {
    PINTURA: escolher um item trocava o desenho dele por um símbolo genérico.
    Medido depois: as duas em 78, com a pintura preenchendo a casa. */
 describe('a casa do item no painel da loja', () => {
-  /* NO PADRÃO DO CARTÃO DA MAGIA (02/12/2026, usuário: "faça o mesmo padrão de
-     magias [...] Apenas o grupo abaixo do nome"): a casa com a pintura saiu. */
-  it('o cabeçalho é só o nome e o grupo, sem a pintura ao lado', () => {
-    expect(loja).not.toMatch(/<ItemIcone cat=\{sel\.cat\}/);
-    expect(loja).toMatch(/<h3 className="loja-painel-nome">\{sel\.nome\}<\/h3>/);
-    expect(loja).toMatch(/<p className="loja-painel-sub">\{sel\.cat\.grupo\}<\/p>/);
-  });
-
   /* O cabeçalho de 38px da proposta do Estoque saiu em 04/11/2026: as
      propostas viraram linhas de um .mn-quadro com a pintura própria
      (.estoque-prop-arte), e a regra que reusava este ícone foi junto. */

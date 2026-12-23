@@ -189,9 +189,11 @@ o inventário e a loja reaproveitam — mudar o desenho dela aqui muda nas três
 **O Inventário é uma janela** (23/12/2026). `inventario-janela.jsx` só desenha
 (`InventarioJanela`, e a pura `separarInventario`: em uso, recipientes, soltos e
 blocos); dados, regras e janelas do item seguem no `InventarioList`, montado pela
-ficha com `janela={{ onClose }}`. Na ficha, `inventario` não é mais `fpTab`: é
-`invAberto`, e `onAba('inventario')` avisa o shell enquanto ela está aberta. Ela e
-a Loja guardam cópia própria da mochila e nunca ficam montadas juntas.
+ficha com `janela={{ onClose }}`. **A Loja também** (`LojaJogador`, `loja.jsx`): a
+`VitrineDaLoja` desenha e a pura `ajustarVitrine` escolhe colunas e pintura. Na
+ficha, `inventario` e `loja` não são mais `fpTab`: são `janelaAberta`, e `onAba`
+avisa o shell enquanto uma está aberta. As duas guardam cópia própria da mochila
+e nunca ficam montadas juntas.
 
 `public.itens` é **global**: a linha "Casa" é a mesma para todas as mesas.
 `personagens.inventario.itens[]` é a **instância**, e é nela que mora tudo que é
