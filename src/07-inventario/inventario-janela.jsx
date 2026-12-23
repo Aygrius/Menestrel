@@ -10,18 +10,20 @@ import React from 'react';
     tablet e celular." (usuário) — dos três modelos, o 2, "Em uso e
     guardados", com as casas por recipiente.
 
-   Três tamanhos, e só três (index.css, .modal-inventario):
-     computador  1320 × 860 (era 972 × 640: "ficou muito pequena", 23/12/2026)
-     tablet      720 × 860   (até 1011px)
-     celular     a tela toda (até 768px)
+   Três tamanhos, e só três (index.css, .modal-inventario): computador até
+   1640 × 1100, tablet 720 (até 899px) e celular a tela toda (até 768px).
+   SEM BARRA DE ROLAGEM (23/12/2026, usuário: "Evite usar barra de rolagem no
+   modal. Aumente sua altura."): ajustarJanela mede o espaço e escolhe a maior
+   pintura e a maior casa que cabem. Só rola se nem no mínimo couber.
 
    EM USO, à esquerda: tudo que está no corpo, em linhas com a pintura.
    GUARDADOS, à direita: cada recipiente com o seu nome, as casas do porte
    dele e o que há dentro. Desde 03/12/2026 nenhum item fica solto, então a
    grade única de 70 casas mostrava a mochila e 69 vazias.
-   Animais, Imóveis, Transportes e Instrumentos viram abas, e a aba só
-   existe quando há algo nela. No celular tudo é linha (09/12/2026) e o Em
-   uso é a primeira aba.
+   Animais, Imóveis, Transportes e Instrumentos são seções ali mesmo, sem aba
+   ("Não teremos aba para imóveis, etc, os itens vão aparecer no mesmo
+   modal"), e só existem quando há algo nelas. No celular tudo é linha
+   (09/12/2026), em duas abas: Em uso e Guardados.
 
    Esta peça só desenha. Os dados, as regras e as janelas do item seguem no
    InventarioList (inventario.jsx), que a monta com a prop `janela`.
@@ -66,6 +68,49 @@ function separarInventario(itens, catalogoBySlug) {
   return { emUso, recipientes, soltos, blocos };
 }
 
+/* O TAMANHO QUE CABE. Pura: recebe a área (px), quantos itens em uso e as casas
+   de cada seção de Guardados; devolve as colunas do Em uso, a pintura, a casa e
+   as colunas da grade. Entre as divisões possíveis, fica a que deixa a MENOR das
+   duas imagens maior. As medidas fixas são as do index.css (.invj). */
+const VAO = 6, VAO_SECAO = 14, TOPO = 34, BORDA = 28, LADO = 36;
+const PINTURA = [32, 56], CASA = [44, 104];
+const larguraDaSecao = (n, cols) => Math.min(Math.max(n, 2), cols);
+function alturaDosGuardados(secoes, casa, cols) {
+  const fileiras = [];                               // como o grid "dense": cada seção na primeira fileira com lugar
+  secoes.forEach((n) => {
+    const w = larguraDaSecao(n, cols), linhas = Math.ceil(n / cols);
+    const alt = TOPO + linhas * casa + (linhas - 1) * VAO;
+    const f = fileiras.find((x) => x.livre >= w);
+    if (f) { f.livre -= w; f.alt = Math.max(f.alt, alt); } else fileiras.push({ livre: cols - w, alt });
+  });
+  return fileiras.reduce((t, x) => t + x.alt, 0) + Math.max(0, fileiras.length - 1) * VAO_SECAO;
+}
+function ajustarJanela({ largura, altura, emUso, secoes }) {
+  let melhor = null;
+  for (let k = 1; k <= 4; k++) {
+    if (k > 1 && k > emUso) break;
+    const larguraUso = (k === 1 ? Math.min(300, Math.round(largura * 0.4)) : k * 222) + LADO;
+    const paraCasas = largura - larguraUso - LADO;
+    if (k > 1 && paraCasas < 6 * CASA[0] + 5 * VAO) break;
+    const linhas = Math.max(1, Math.ceil(emUso / k));
+    const pintura = Math.max(PINTURA[0], Math.min(PINTURA[1], Math.floor((altura - BORDA - TOPO) / linhas) - 7));
+    const usoCabe = linhas * (pintura + 7) <= altura - BORDA - TOPO;
+    let casa = CASA[1], cols = 1;
+    for (; casa >= CASA[0]; casa--) {
+      cols = Math.max(1, Math.floor((paraCasas + VAO) / (casa + VAO)));
+      if (cols >= 3 && alturaDosGuardados(secoes, casa, cols) <= altura - BORDA) break;
+    }
+    const casasCabem = casa >= CASA[0];
+    casa = Math.max(casa, CASA[0]);
+    const a = pintura / PINTURA[1], b = Math.min(1, casa / 92);
+    // Caber vem antes de tamanho.
+    const nota = Math.min(a, b) * 10 + a + b + (usoCabe ? 100 : 0) + (casasCabem ? 100 : 0);
+    if (!melhor || nota > melhor.nota + 0.001) melhor = { nota, colunasUso: k, larguraUso, pintura, casa, cols };
+  }
+  const { nota: _nota, ...r } = melhor;
+  return r;
+}
+
 function nomeNaLinha(it, cat) {
   if (!cat) return it.slug;
   const b = window.bonusDoItem(it);
@@ -105,19 +150,35 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
   const en = lang === 'en';
   const { ModalShell } = window;
   const celular = window.useEmLinhasNoCelular();
-  const [aba, setAba] = React.useState(null);
+  const [aba, setAba] = React.useState('uso');   // só no celular
   const partes = React.useMemo(() => separarInventario(itens, catalogoBySlug), [itens, catalogoBySlug]);
   const { emUso, recipientes, soltos, blocos } = partes;
   const cat = (it) => catalogoBySlug[it.slug];
 
   const abas = [
-    ...(celular ? [{ id: 'uso', rotulo: en ? 'In use' : 'Em uso' }] : []),
+    { id: 'uso', rotulo: en ? 'In use' : 'Em uso' },
     { id: 'guardados', rotulo: en ? 'Stored' : 'Guardados' },
-    ...blocos.map((b) => ({ id: b.chave, rotulo: en ? b.en : b.pt })),
   ];
-  // A aba some com o último item dela, ou quando a tela muda de tamanho.
-  const ativa = abas.some((a) => a.id === aba) ? aba : abas[0].id;
-  const bloco = blocos.find((b) => b.chave === ativa);
+  // Tudo que é seção de Guardados, na ordem em que aparece.
+  const secoes = [
+    ...recipientes.map(({ inst, filhos, casas: n }) => ({ chave: inst.instanceId, inst, lista: filhos, n })),
+    ...blocos.map((b) => ({ chave: b.chave, nome: en ? b.en : b.pt, lista: b.itens, n: b.itens.length })),
+    ...(soltos.length ? [{ chave: 'soltos', nome: en ? 'Loose' : 'Soltos', lista: soltos, n: soltos.length, soltos: true }] : []),
+  ];
+
+  const areaRef = React.useRef(null);
+  const [area, setArea] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const el = areaRef.current;
+    if (!el || celular) return undefined;
+    const medir = () => setArea((a) => (a && a.l === el.clientWidth && a.a === el.clientHeight ? a : { l: el.clientWidth, a: el.clientHeight }));
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [celular]);
+  const medidas = ajustarJanela({ largura: (area && area.l) || 1300, altura: (area && area.a) || 780, emUso: emUso.length, secoes: secoes.map((x) => x.n) });
 
   const linhas = (lista) => lista.map((it) => (
     <LinhaDoItem key={it.instanceId} it={it} cat={cat(it)} lang={lang} onAbrir={onAbrir} recebe={window.ehContainer(cat(it))} />
@@ -132,58 +193,48 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
       {!celular && (
         <h4 className="invj-rotulo"><span>{en ? 'In use' : 'Em uso'}</span><span>{emUso.length}</span></h4>
       )}
-      {emUso.length ? linhas(emUso) : <p className="invj-vazio">{en ? 'Nothing equipped.' : 'Nada equipado.'}</p>}
+      {emUso.length ? <div className="invj-linhas">{linhas(emUso)}</div> : <p className="invj-vazio">{en ? 'Nothing equipped.' : 'Nada equipado.'}</p>}
     </section>
   );
   const guardadosEl = (
     <section className="invj-guardados" aria-label={en ? 'Stored' : 'Guardados'}>
-      {recipientes.map(({ inst, filhos, casas: n }) => {
-        const longe = longeDe ? longeDe(inst) : null;
+      {secoes.map(({ chave, inst, nome, lista, n, soltos: solto }) => {
+        // Imóvel longe, animal, transporte: olha-se, não se arrasta.
+        const parado = inst ? !!(longeDe && longeDe(inst)) : !solto;
         return (
-          <div key={inst.instanceId} className="invj-recipiente" data-largura={n <= 3 ? 3 : n <= 6 ? 6 : 9}
-            data-recipiente-id={inst.instanceId}>
-            <TopoDoRecipiente inst={inst} cat={cat(inst)} usadas={filhos.length} casas={n} onAbrir={onAbrir} />
-            {celular ? linhas(filhos)
-              : casas({ lugar: inst.instanceId, casasFixas: n, ...(longe ? { onMoverCasa: null, onGuardarEm: null } : {}) })}
+          <div key={chave} className="invj-recipiente" data-secao={chave} data-recipiente-id={inst ? inst.instanceId : undefined}
+            style={celular ? undefined : { gridColumn: 'span ' + larguraDaSecao(n, medidas.cols) }}>
+            {inst ? <TopoDoRecipiente inst={inst} cat={cat(inst)} usadas={lista.length} casas={n} onAbrir={onAbrir} />
+              : <h4 className="invj-rotulo"><span>{nome}</span><span>{lista.length}</span></h4>}
+            {celular ? linhas(lista) : casas({
+              ...(inst ? { lugar: inst.instanceId } : { itens: lista, onMoverCasa: null }),
+              casasFixas: n, ...(parado ? { onMoverCasa: null, onGuardarEm: null } : {}),
+            })}
           </div>
         );
       })}
-      {soltos.length > 0 && (
-        <div className="invj-recipiente" data-largura="9">
-          <h4 className="invj-rotulo"><span>{en ? 'Loose' : 'Soltos'}</span><span>{soltos.length}</span></h4>
-          {celular ? linhas(soltos) : casas({ itens: soltos, casasFixas: soltos.length, onMoverCasa: null })}
-        </div>
-      )}
-      {!recipientes.length && !soltos.length && (
-        <p className="invj-vazio">{en ? 'Nothing stored.' : 'Nada guardado.'}</p>
-      )}
+      {!secoes.length && <p className="invj-vazio">{en ? 'Nothing stored.' : 'Nada guardado.'}</p>}
     </section>
   );
-  const blocoEl = bloco && (
-    <section className="invj-guardados" aria-label={en ? bloco.en : bloco.pt}>
-      <div className="invj-recipiente" data-largura="9">
-        {celular ? linhas(bloco.itens)
-          : casas({ itens: bloco.itens, casasFixas: Math.max(window.INV_CASAS_BLOCO || 7, bloco.itens.length), onMoverCasa: null, onGuardarEm: null })}
-      </div>
-    </section>
-  );
-  const parte = ativa === 'uso' ? emUsoEl : ativa === 'guardados' ? guardadosEl : blocoEl;
 
   return (
     <ModalShell
       title={<><i className="ti ti-treasure-chest det-title-ic" aria-hidden="true" /> {en ? 'Inventory' : 'Inventário'}</>}
       lang={lang} size="lg" extraClass="modal-inventario is-pronta" onClose={onClose}
       headerExtra={acoes}
-      trilho={abas.length > 1
-        ? <window.AbasDoFormulario abas={abas} ativa={ativa} onTrocar={setAba} rotulo={en ? 'Inventory' : 'Inventário'} /> : null}
+      trilho={celular
+        ? <window.AbasDoFormulario abas={abas} ativa={aba} onTrocar={setAba} rotulo={en ? 'Inventory' : 'Inventário'} /> : null}
       footerCenter={<div className="fp3-rodape-trilho"><window.PesoNoRodape carga={carga} lang={lang} /></div>}>
-      <div className="invj">
-        {!celular && emUsoEl}
-        {parte}
+      <div className="invj" ref={areaRef} style={celular ? undefined : {
+        '--inv-casa': medidas.casa + 'px', '--invj-cols': medidas.cols, '--invj-pintura': medidas.pintura + 'px',
+        '--invj-uso': medidas.larguraUso + 'px', '--invj-uso-cols': medidas.colunasUso, '--invj-uso-linhas': Math.max(1, Math.ceil(emUso.length / medidas.colunasUso)),
+      }}>
+        {(!celular || aba === 'uso') && emUsoEl}
+        {(!celular || aba === 'guardados') && guardadosEl}
       </div>
       {aviso}
     </ModalShell>
   );
 }
 
-Object.assign(window, { InventarioJanela, separarInventario });
+Object.assign(window, { InventarioJanela, separarInventario, ajustarJanela });

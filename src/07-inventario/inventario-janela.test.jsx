@@ -49,6 +49,26 @@ describe('separarInventario', () => {
   });
 });
 
+describe('ajustarJanela — a maior imagem que cabe sem rolar', () => {
+  const PESADO = { emUso: 31, secoes: [9, 9, 9, 3, 3, 1, 1, 1, 1] };             // o maior inventário do banco em 23/12/2026
+  const cabe = (o, r) => Math.ceil(o.emUso / r.colunasUso) * (r.pintura + 7) + 62 <= o.altura;
+  it('o maior inventário cabe em 1920 × 1080 com casas de 80px para cima', () => {
+    const o = { largura: 1638, altura: 780, ...PESADO }, r = window.ajustarJanela(o);
+    expect(cabe(o, r)).toBe(true);
+    expect(r.casa).toBeGreaterThanOrEqual(80);
+    expect(r.pintura).toBeGreaterThanOrEqual(48);
+  });
+  it('caber vem antes de tamanho: num notebook ele divide o Em uso em vez de rolar', () => {
+    const o = { largura: 1298, altura: 511, ...PESADO };
+    expect(cabe(o, window.ajustarJanela(o))).toBe(true);
+  });
+  it('com pouca coisa, tudo no tamanho cheio; sem espaço, para no mínimo', () => {
+    expect(window.ajustarJanela({ largura: 1638, altura: 780, emUso: 4, secoes: [6] })).toMatchObject({ colunasUso: 1, pintura: 56, casa: 104 });
+    expect(window.ajustarJanela({ largura: 700, altura: 200, ...PESADO })).toMatchObject({ pintura: 32, casa: 44 });
+    expect(window.ajustarJanela({ largura: 1300, altura: 700, emUso: 0, secoes: [] }).colunasUso).toBe(1);
+  });
+});
+
 describe('a janela', () => {
   let largura = 1366;
   beforeEach(() => {
@@ -72,7 +92,10 @@ describe('a janela', () => {
     expect(mochila.querySelector('.invj-topo').textContent).toBe('Mochila1/15');
     expect(mochila.querySelectorAll('[data-slot-idx]').length).toBe(15);
     expect(mochila.querySelectorAll('.inv-card').length).toBe(1);
-    expect(abas()).toEqual(['Guardados', 'Animais', 'Imóveis']);
+    // Sem aba para Imóveis e os outros: são seções da mesma janela.
+    expect(abas()).toEqual([]);
+    expect([...document.querySelectorAll('[data-secao]')].map((x) => [x.dataset.secao, x.querySelectorAll('.inv-card').length]))
+      .toEqual([['cinto', 1], ['mochila', 1], ['animais', 1], ['imoveis', 1]]);
   });
   it('a linha e o nome do recipiente abrem o item', () => {
     const onAbrir = vi.fn();
@@ -81,17 +104,18 @@ describe('a janela', () => {
     fireEvent.click(document.querySelector('.invj-recipiente[data-recipiente-id="mochila"] .invj-topo'));
     expect(onAbrir.mock.calls.map((c) => c[0])).toEqual(['elmo', 'mochila']);
   });
-  it('sem nada nos blocos não há trilho', () => {
+  it('sem nada nos blocos, a seção deles não aparece', () => {
     montar({ itens: ITENS.filter((i) => !['cavalo', 'casa'].includes(i.slug)) });
-    expect(abas()).toEqual([]);
+    expect([...document.querySelectorAll('[data-secao]')].map((x) => x.dataset.secao)).toEqual(['cinto', 'mochila']);
   });
-  it('no celular, Em uso é a primeira aba e tudo é linha', () => {
+  it('no celular são duas abas, Em uso e Guardados, e tudo é linha', () => {
     largura = 390;
     montar();
-    expect(abas()[0]).toBe('Em uso');
+    expect(abas()).toEqual(['Em uso', 'Guardados']);
     expect(document.querySelectorAll('.invj-uso .invj-linha').length).toBe(3);
     fireEvent.click([...document.querySelectorAll('.modal-inventario [role="tab"]')][1]);
     expect(document.querySelector('[data-slot-idx]')).toBeNull();
     expect(document.querySelector('.invj-linha[data-item="racao"]').textContent).toBe('Ração×5');
+    expect(document.querySelector('.invj-linha[data-item="casa"]')).toBeTruthy();
   });
 });
