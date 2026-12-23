@@ -20689,8 +20689,9 @@ html, body,
 
 /* ══ O INVENTÁRIO EM JANELA (23/12/2026) ═══════════════════════════════════
    "Teremos tamanhos de modal padrão para navegação, tablet e celular."
-   Computador 1640×1100, tablet 720×1100 (os dois até onde a tela deixa) e a
-   tela toda no celular; a janela não cresce nem encolhe com o que há dentro.
+   Computador até 1640×1100, tablet até 720×1100 e a tela toda no celular. A
+   largura fecha na da grade (--invj-largura, escrita pelo componente), para não
+   sobrar espaço à direita.
    Quem escolhe o tamanho da casa é ajustarJanela, para os Guardados caberem sem
    rolar (o Em uso rola); as medidas fixas daqui (topo 34, borda 14+14, lado 18+18, vãos 6 e
    14) são as constantes de lá. Os !important
@@ -20698,7 +20699,7 @@ html, body,
    07-inventario/inventario-janela.jsx. */
 #root .menestrel-ui .ms-modal.modal-inventario {
   --inv-casa: 92px; --inv-casa-vao: 6px; --invj-cols: 9; --invj-pintura: 56px;
-  width: 1640px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  width: var(--invj-largura, 1640px) !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
   height: min(1100px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
   display: flex; flex-direction: column;
 }
@@ -20759,7 +20760,7 @@ html, body,
 #root .menestrel-ui .invj-linha.is-alvo { outline-offset: -2px; border-radius: 6px; }
 
 @media (max-width: 899px) {
-  #root .menestrel-ui .ms-modal.modal-inventario { width: 720px !important; --invj-pintura: 46px; }
+  #root .menestrel-ui .ms-modal.modal-inventario { --invj-pintura: 46px; }
 }
 @media (max-width: 768px) {
   #root .menestrel-ui .ms-backdrop:has(> .modal-inventario),

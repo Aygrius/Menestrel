@@ -40,8 +40,7 @@ const estaEmUso = (it) => !!(it && (it.equipado || it.slot || it.vestido || it.m
    emUso       no corpo (o animal montado fica na aba dele)
    recipientes [{ inst, filhos, casas }] — em uso primeiro, e o que está dentro
                de outro (a mochila no alforje, dado antigo: hoje a regra não
-               deixa) logo depois do de fora, senão o conteúdo dele sumia da
-               vista; o que mora nos blocos (a Casa) fica no bloco
+               deixa) também, senão o conteúdo dele sumia da vista; o que mora nos blocos (a Casa) fica no bloco
    soltos      fora de recipiente e fora de uso (dado de antes de 03/12/2026)
    blocos      [{ chave, pt, en, itens }], só os que têm item */
 function separarInventario(itens, catalogoBySlug) {
@@ -79,29 +78,59 @@ function separarInventario(itens, catalogoBySlug) {
   return { emUso, recipientes, soltos, blocos };
 }
 
-/* O TAMANHO QUE CABE. Pura: recebe a área (px) e as casas de cada seção de
-   Guardados; devolve a maior casa que cabe sem rolar e as colunas da grade. As
-   medidas fixas são as do index.css (.invj). */
-const VAO = 6, VAO_SECAO = 14, TOPO = 34, BORDA = 28, LADO = 36;
-const CASA = [44, 104], USO = 340;
-const larguraDaSecao = (n, cols) => Math.min(Math.max(n, 2), cols);
-function alturaDosGuardados(secoes, casa, cols) {
-  const fileiras = [];                               // como o grid "dense": cada seção na primeira fileira com lugar
-  secoes.forEach((n) => {
-    const w = larguraDaSecao(n, cols), linhas = Math.ceil(n / cols);
-    const alt = TOPO + linhas * casa + (linhas - 1) * VAO;
-    const f = fileiras.find((x) => x.livre >= w);
-    if (f) { f.livre -= w; f.alt = Math.max(f.alt, alt); } else fileiras.push({ livre: cols - w, alt });
+/* O TAMANHO QUE CABE. Pura: recebe a largura MÁXIMA da janela, a altura da área
+   (px) e as casas de cada seção de Guardados. Experimenta cada número de
+   colunas, com a maior casa que cabe sem rolar, e fica com a melhor mistura de
+   casa grande e fileira cheia. A janela fecha na largura exata da grade
+   (23/12/2026, usuário: "faça com que ele fique bem ajustado horizontalmente,
+   vejo que está sobrando um espaço do lado direito"). As medidas fixas são as do
+   index.css (.invj). Devolve também as fileiras: [[índice da seção, colunas]]. */
+const VAO = 6, VAO_SECAO = 14, TOPO = 34, BORDA = 28, LADO = 36, BARRA = 12;
+const CASA = [44, 104], CASA_ROLANDO = 56, USO = 340;
+function encaixar(secoes, cols) {
+  const largura = (n) => Math.min(Math.max(n, 2), cols);
+  const fileiras = [];
+  // As largas primeiro, as estreitas nos vãos; depois tudo volta à ordem do inventário.
+  secoes.map((n, i) => ({ n, i })).sort((a, b) => largura(b.n) - largura(a.n) || a.i - b.i).forEach((x) => {
+    const w = largura(x.n);
+    let f = fileiras.find((y) => y.livre >= w);
+    if (!f) { f = { livre: cols, linhas: 1, itens: [] }; fileiras.push(f); }
+    f.livre -= w;
+    f.linhas = Math.max(f.linhas, Math.ceil(x.n / cols));
+    f.itens.push(x);
   });
-  return fileiras.reduce((t, x) => t + x.alt, 0) + Math.max(0, fileiras.length - 1) * VAO_SECAO;
+  fileiras.forEach((f) => f.itens.sort((a, b) => a.i - b.i));
+  return fileiras.sort((a, b) => a.itens[0].i - b.itens[0].i);
 }
-function ajustarJanela({ largura, altura, secoes }) {
-  const larguraUso = Math.min(USO, Math.round(largura * 0.42));
-  const paraCasas = largura - larguraUso - LADO;
-  const colunas = (casa) => Math.max(1, Math.floor((paraCasas + VAO) / (casa + VAO)));
-  let casa = CASA[1];
-  while (casa > CASA[0] && !(colunas(casa) >= 3 && alturaDosGuardados(secoes, casa, colunas(casa)) <= altura - BORDA)) casa--;
-  return { larguraUso, casa, cols: colunas(casa) };
+function ajustarJanela({ larguraMax, altura, secoes }) {
+  const larguraUso = Math.min(USO, Math.round(larguraMax * 0.42));
+  const paraCasas = larguraMax - larguraUso - LADO;
+  const maxCols = (casa, espaco = paraCasas) => Math.max(1, Math.floor((espaco + VAO) / (casa + VAO)));
+  const alturaDe = (fs, casa) => fs.reduce((t, x) => t + TOPO + x.linhas * casa + (x.linhas - 1) * VAO, 0) + Math.max(0, fs.length - 1) * VAO_SECAO;
+  const fechar = (cols, casa, fs, rola) => ({
+    larguraUso, casa, cols, rola,
+    largura: larguraUso + LADO + cols * (casa + VAO) - VAO + (rola ? BARRA : 0),
+    // A última da fileira vai até a borda: a régua dela fecha o alinhamento.
+    fileiras: fs.map((x) => x.itens.map(({ n, i }, k) => {
+      const w = Math.min(Math.max(n, 2), cols);
+      return [i, k === x.itens.length - 1 ? w + x.livre : w];
+    })),
+  });
+  let melhor = null;
+  const teto = maxCols(CASA[0]);
+  for (let cols = Math.min(6, teto); cols <= teto; cols++) {
+    const fs = encaixar(secoes, cols);
+    let casa = Math.min(CASA[1], Math.floor((paraCasas + VAO) / cols) - VAO);
+    while (casa >= CASA[0] && alturaDe(fs, casa) > altura - BORDA) casa--;
+    if (casa < CASA[0]) continue;
+    const vazio = fs.reduce((t, x) => t + x.livre, 0) / Math.max(1, fs.length * cols);
+    const nota = casa * (1 - 0.35 * vazio);
+    if (!melhor || nota > melhor.nota + 0.001) melhor = { nota, cols, casa, fs };
+  }
+  if (melhor) return fechar(melhor.cols, melhor.casa, melhor.fs, false);
+  // Nem no mínimo cabe: vai rolar, então a imagem não precisa ser a menor.
+  const cols = maxCols(CASA_ROLANDO, paraCasas - BARRA);
+  return fechar(cols, Math.floor((paraCasas - BARRA + VAO) / cols) - VAO, encaixar(secoes, cols), true);
 }
 
 function nomeNaLinha(it, cat) {
@@ -159,19 +188,30 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
     ...(soltos.length ? [{ chave: 'soltos', nome: en ? 'Loose' : 'Soltos', lista: soltos, n: soltos.length, soltos: true }] : []),
   ];
 
+  /* A altura vem da área (cabeçalho e rodapé já descontados); a largura vem da
+     TELA, porque a da janela é resultado desta conta. */
   const areaRef = React.useRef(null);
   const [area, setArea] = React.useState(null);
   React.useLayoutEffect(() => {
     const el = areaRef.current;
     if (!el || celular) return undefined;
-    const medir = () => setArea((a) => (a && a.l === el.clientWidth && a.a === el.clientHeight ? a : { l: el.clientWidth, a: el.clientHeight }));
+    const medir = () => {
+      const tela = window.innerWidth || 1366;
+      const l = Math.min(tela <= 899 ? 720 : 1640, tela - 32) - 2;
+      setArea((a) => (a && a.l === l && a.a === el.clientHeight ? a : { l, a: el.clientHeight }));
+    };
     medir();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(medir);
-    ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', medir);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir);
+    if (ro) ro.observe(el);
+    return () => { window.removeEventListener('resize', medir); if (ro) ro.disconnect(); };
   }, [celular]);
-  const medidas = ajustarJanela({ largura: (area && area.l) || 1300, altura: (area && area.a) || 780, secoes: secoes.map((x) => x.n) });
+  const medidas = ajustarJanela({ larguraMax: (area && area.l) || 1300, altura: (area && area.a) || 780, secoes: secoes.map((x) => x.n) });
+  // No <html>, e não na janela: a do "Carregando" já abre na largura da última vez.
+  React.useLayoutEffect(() => {
+    if (area) document.documentElement.style.setProperty('--invj-largura', (medidas.largura + 2) + 'px');
+  }, [area, medidas.largura]);
+  const emOrdem = celular ? secoes : medidas.fileiras.flat().map(([i, colunas]) => ({ ...secoes[i], colunas }));
 
   const linhas = (lista) => lista.map((it) => (
     <LinhaDoItem key={it.instanceId} it={it} cat={cat(it)} lang={lang} onAbrir={onAbrir} recebe={window.ehContainer(cat(it))} />
@@ -191,12 +231,12 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
   );
   const guardadosEl = (
     <section className="invj-guardados" aria-label={en ? 'Stored' : 'Guardados'}>
-      {secoes.map(({ chave, inst, nome, lista, n, soltos: solto }) => {
+      {emOrdem.map(({ chave, inst, nome, lista, n, colunas, soltos: solto }) => {
         // Imóvel longe, animal, transporte: olha-se, não se arrasta.
         const parado = inst ? !!(longeDe && longeDe(inst)) : !solto;
         return (
           <div key={chave} className="invj-recipiente" data-secao={chave} data-recipiente-id={inst ? inst.instanceId : undefined}
-            style={celular ? undefined : { gridColumn: 'span ' + larguraDaSecao(n, medidas.cols) }}>
+            style={celular ? undefined : { gridColumn: 'span ' + colunas }}>
             {inst ? <TopoDoRecipiente inst={inst} cat={cat(inst)} usadas={lista.length} casas={n} onAbrir={onAbrir} />
               : <h4 className="invj-rotulo"><span>{nome}</span><span>{lista.length}</span></h4>}
             {celular ? linhas(lista) : casas({

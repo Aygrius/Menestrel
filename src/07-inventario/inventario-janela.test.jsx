@@ -58,13 +58,22 @@ describe('separarInventario', () => {
 describe('ajustarJanela — a maior casa que cabe sem rolar', () => {
   const PESADO = [9, 9, 9, 9, 6, 3, 3, 3, 1, 1, 1];                            // o maior conjunto do banco em 23/12/2026
   it('o maior conjunto fica com casas grandes em 1920 × 1080, e ainda cabe num notebook', () => {
-    expect(window.ajustarJanela({ largura: 1638, altura: 790, secoes: PESADO }).casa).toBeGreaterThanOrEqual(80);
-    expect(window.ajustarJanela({ largura: 1298, altura: 511, secoes: PESADO }).casa).toBeGreaterThan(44);
+    expect(window.ajustarJanela({ larguraMax: 1638, altura: 790, secoes: PESADO }).casa).toBeGreaterThanOrEqual(80);
+    expect(window.ajustarJanela({ larguraMax: 1298, altura: 511, secoes: PESADO }).casa).toBeGreaterThan(44);
   });
-  it('com pouca coisa, a casa cheia; sem espaço, para no mínimo', () => {
-    expect(window.ajustarJanela({ largura: 1638, altura: 780, secoes: [6] }).casa).toBe(104);
-    expect(window.ajustarJanela({ largura: 700, altura: 200, secoes: PESADO }).casa).toBe(44);
-    expect(window.ajustarJanela({ largura: 1300, altura: 700, secoes: [] }).casa).toBe(104);
+  it('a janela fecha na grade: toda fileira vai de ponta a ponta e nenhuma seção se perde', () => {
+    [[1638, 790], [1298, 511], [718, 920]].forEach(([larguraMax, altura]) => [PESADO, [9, 9, 9, 3, 3, 1, 1, 1, 1], [6], [15, 1]].forEach((secoes) => {
+      const r = window.ajustarJanela({ larguraMax, altura, secoes });
+      r.fileiras.forEach((x) => expect(x.reduce((t, [, w]) => t + w, 0)).toBe(r.cols));
+      expect(r.fileiras.flat().map(([i]) => i).sort((a, b) => a - b)).toEqual(secoes.map((_, i) => i));
+      expect(r.largura).toBeLessThanOrEqual(larguraMax);
+      expect(r.largura).toBe(r.larguraUso + 36 + r.cols * (r.casa + 6) - 6 + (r.rola ? 12 : 0));
+    }));
+  });
+  it('com pouca coisa, a casa cheia; sem espaço, avisa que rola', () => {
+    expect(window.ajustarJanela({ larguraMax: 1638, altura: 780, secoes: [6] }).casa).toBe(104);
+    expect(window.ajustarJanela({ larguraMax: 700, altura: 200, secoes: PESADO })).toMatchObject({ rola: true });
+    expect(window.ajustarJanela({ larguraMax: 1300, altura: 700, secoes: [] }).casa).toBe(104);
   });
 });
 
@@ -93,8 +102,8 @@ describe('a janela', () => {
     expect(mochila.querySelectorAll('.inv-card').length).toBe(1);
     // Sem aba para Imóveis e os outros: são seções da mesma janela.
     expect(abas()).toEqual([]);
-    expect([...document.querySelectorAll('[data-secao]')].map((x) => [x.dataset.secao, x.querySelectorAll('.inv-card').length]))
-      .toEqual([['cinto', 1], ['mochila', 1], ['animais', 1], ['imoveis', 1]]);
+    expect([...document.querySelectorAll('[data-secao]')].map((x) => [x.dataset.secao, x.querySelectorAll('.inv-card').length]).sort())
+      .toEqual([['animais', 1], ['cinto', 1], ['imoveis', 1], ['mochila', 1]]);   // a ordem é a do encaixe nas fileiras
   });
   it('a linha e o nome do recipiente abrem o item', () => {
     const onAbrir = vi.fn();
