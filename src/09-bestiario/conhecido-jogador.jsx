@@ -136,7 +136,7 @@ function useConhecidoDoJogador(ativo) {
 
         const { data, error } = await supabaseClient
           .from('personagens')
-          .select('id, magias, tecnicas, habilidades, inventario')
+          .select('id, magias, tecnicas, habilidades, inventario, estado_atual')
           .eq('user_id', userId)
           .eq('id', pjAtivoId);
         if (!vivo) return;
@@ -154,15 +154,23 @@ function useConhecidoDoJogador(ativo) {
         if (pjIds.length) {
           const { data: hs, error: errH } = await supabaseClient
             .from('historias')
-            .select('id, criatura_ids, lore_acesso_pj, protagonista_ids')
+            .select('id, criatura_ids, lore_acesso_pj, protagonista_ids, data_jogo_atual, created_at')
             .overlaps('protagonista_ids', pjIds);
           if (!vivo) return;
           // Falhar aqui não pode esvaziar o resto: as outras 4 categorias
           // já foram calculadas e não dependem de história nenhuma.
           if (errH) setErro(errH); else historias = hs || [];
         }
+        /* `paraUsar` (23/12/2026): o personagem como a ficha o usa, com o
+           conhecimento do Ritual de Sangue enquanto vale. É da busca do Ctrl+K,
+           que abre a janela de usar; as listas do Compêndio seguem no que ele
+           conhece. A data é a da mesa mais nova, como na ficha. */
+        const mesa = [...historias].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0];
+        const paraUsar = pjs[0] && typeof window.pjComConhecimentoRoubado === 'function'
+          ? window.pjComConhecimentoRoubado(pjs[0], mesa && mesa.data_jogo_atual) : (pjs[0] || null);
         setConhecido({
           ...conhecidoDoJogador(pjs),
+          paraUsar,
           criaturas: criaturasLiberadas(historias, pjIds),
         });
       } catch (e) {

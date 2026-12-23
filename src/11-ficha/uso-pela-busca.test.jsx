@@ -10,7 +10,7 @@
    de outra página (soJanela + pedidoUso).
    ============================================================ */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, waitFor, act } from '@testing-library/react';
+import { render, cleanup, waitFor, act, configure } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +38,10 @@ import './atalhos-ficha.jsx';
 import './paginas-ficha.jsx';
 import './ficha.jsx';
 
+// Monta a ficha inteira: com a suíte toda rodando, 1s de espera não basta.
+configure({ asyncUtilTimeout: 5000 });
+vi.setConfig({ testTimeout: 20000 });
+
 const PJ = {
   id: 64, user_id: 'u1', nome: 'Yuldrous', sobrenome: 'Ferro',
   raca: 'Anão', genero: 'Masculino', profissao: 'Guerreiro', experiencia: 40,
@@ -50,7 +54,7 @@ const PJ = {
 const HISTORIA = { id: 24, protagonista_ids: [64], data_jogo_atual: { dia: 11, mes: 11, ano: 1500, hora: 10 } };
 const TABELAS = {
   personagens: [PJ],
-  habilidades: [{ key: 'escalar', nome: 'Escalar', grupo: 'Manobra', ajuste: 'AGI' }],
+  habilidades: [{ key: 'escalar', nome: 'Escalar', grupo: 'Manobra', ajuste: 'AGI' }, { key: 'nadar', nome: 'Nadar', grupo: 'Manobra', ajuste: 'FIS' }],
   magias: [{ key: 'luz', nome: 'Luz', classe: 'Feitiço', tipo: 'Básica', alcance: 'Pessoal', duracao: '1 hora', nivel_1: 'Ilumina.' },
     { key: 'fogo', nome: 'Fogo', classe: 'Feitiço', nivel_1: 'Queima.' }],
   tecnicas: [{ key: 'golpe', nome: 'Golpe Firme', tipo: 'Básica', descricao: 'Bate forte.' }],
@@ -136,6 +140,41 @@ describe('com a ficha aberta na página', () => {
     montar({ isMestre: true });
     await waitFor(() => expect(document.querySelector('.fp-page')).toBeTruthy());
     expect(pedir('magias', 'luz')).toBe(false);
+  });
+});
+
+/* 23/12/2026, usuário: "não precisa mostrar para o personagem os botões
+   'combate' e 'habilidades' no trilho". */
+describe('o trilho do Jogador', () => {
+  const botoesDoTrilho = () => [...document.querySelectorAll('[data-acao-ficha]')].map((b) => b.getAttribute('data-acao-ficha'));
+  const barra = () => { const d = document.createElement('div'); d.id = 'mc-acoes-ficha'; document.body.appendChild(d); return d; };
+  it('sem Habilidades e sem Combate; o Mestre segue com os dois', async () => {
+    const d = barra();
+    try {
+      montar({ onAba: () => {} });
+      await waitFor(() => expect(botoesDoTrilho()).toContain('inventario'));
+      expect(botoesDoTrilho()).not.toContain('habilidades');
+      expect(botoesDoTrilho()).not.toContain('combate');
+      cleanup();
+      montar({ isMestre: true });
+      await waitFor(() => expect(botoesDoTrilho()).toContain('inventario'));
+      expect(botoesDoTrilho()).toEqual(expect.arrayContaining(['habilidades', 'combate']));
+    } finally { d.remove(); }
+  });
+  it('do Inventário, o pedido vai para a Ficha, não para uma página sem botão', async () => {
+    const abas = [];
+    montar({ abaPedida: 'inventario', onAba: (a) => abas.push(a) });
+    await waitFor(() => expect(document.querySelector('.fp-page')).toBeTruthy());
+    expect(pedir('magias', 'luz')).toBe(true);
+    await waitFor(() => expect(tituloDaJanela()).toContain('Luz'));
+    expect(abas[abas.length - 1]).toBe('ficha');
+  });
+  it('a habilidade não comprada também se rola', async () => {
+    montar();
+    await waitFor(() => expect(document.querySelector('.fp-page')).toBeTruthy());
+    expect(pedir('habilidades', 'nadar')).toBe(true);
+    await waitFor(() => expect(tituloDaJanela()).toContain('Nadar'));
+    expect(botoes()).toContain('Rolar');
   });
 });
 

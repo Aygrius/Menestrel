@@ -2756,7 +2756,7 @@ function MagiasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tril
     if (q && !(m.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
-  if (modoJogador) filtered = filtered.filter((m) => conhecido.magias.has(m.key));
+  if (modoJogador) filtered = filtered.filter((m) => conhecido.magias.has(m.key) || (pedido && pedido.chave === m.key));
   // Submenu de Treinamento › Magias: "tipo|classe" (separarFiltroMenu). Por
   // CLASSE desde 22/10/2026 — antes era a profissão, pela permissão que saiu.
   const fMenu = separarFiltroMenu(filtro);
@@ -2876,7 +2876,7 @@ function HabilidadesList({ ac, lang, modoJogador, filtro, titulo, pedido = null,
     if (q && !(h.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
-  if (modoJogador) filtered = filtered.filter((h) => conhecido.habilidades.has(h.key));
+  if (modoJogador) filtered = filtered.filter((h) => conhecido.habilidades.has(h.key) || (pedido && pedido.chave === h.key));   // o pedido é da busca, que já conferiu (23/12/2026)
   // Submenu de Treinamento › Habilidades (26/09/2026): o grupo da habilidade.
   if (filtro) filtered = filtered.filter((h) => h.grupo === filtro);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -3105,7 +3105,7 @@ function TecnicasList({ ac, lang, modoJogador, filtro, titulo, pedido = null, tr
     if (q && !(t.nome || '').toLowerCase().includes(q)) return false;
     return true;
   });
-  if (modoJogador) filtered = filtered.filter((t) => conhecido.tecnicas.has(t.key));
+  if (modoJogador) filtered = filtered.filter((t) => conhecido.tecnicas.has(t.key) || (pedido && pedido.chave === t.key));
   // Submenu de Treinamento › Técnicas (26/09/2026) — ver categoriaTecnica.
   // Sem a profissão desde 22/10/2026: a permissão saiu, como nas magias.
   const fMenu = separarFiltroMenu(filtro);
@@ -4236,11 +4236,11 @@ function carregarIndiceDoLivro() {
   const junta = (...xs) => xs.filter((x) => x != null && String(x).trim() !== '').join(' · ');
   const linhas = (secao, campo, detalhe) => ({ data, error }) => {
     if (error) throw error;
-    return (data || []).map((r) => ({ secao, chave: r[campo], nome: r.nome || '', detalhe: detalhe ? detalhe(r) : '' }));
+    return (data || []).map((r) => ({ secao, chave: r[campo], nome: r.nome || '', detalhe: detalhe ? detalhe(r) : '', linha: r }));
   };
   indiceDoLivro = Promise.all([
     supabaseClient.from('criaturas').select('id, nome, tipo, subtipo').then(linhas('criaturas', 'id', (r) => junta(r.tipo, r.subtipo))),
-    fetchTabelaPaginada('itens', { colunas: 'slug, nome, grupo', ordem: ['nome'] }).then(linhas('itens', 'slug', (r) => junta(r.grupo))),
+    fetchTabelaPaginada('itens', { colunas: 'slug, nome, grupo, tipo, magia, nivel_magia', ordem: ['nome'] }).then(linhas('itens', 'slug', (r) => junta(r.grupo))),
     supabaseClient.from('magias').select('key, nome, tipo, classe').then(linhas('magias', 'key', (r) => junta(r.classe, r.tipo))),
     supabaseClient.from('tecnicas').select('key, nome, tipo').then(linhas('tecnicas', 'key', (r) => junta(r.tipo))),
     supabaseClient.from('habilidades').select('key, nome, grupo').then(linhas('habilidades', 'key', (r) => junta(r.grupo))),
@@ -4315,7 +4315,25 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
     if (!indice) return null;
     if (!modoJogador) return indice;
     if (carregandoConhecido || !conhecido) return null;
+    /* O QUE O PERSONAGEM PODE USAR (23/12/2026, usuário: "mesmo as habilidades
+       que o personagem não tenha comprado, mas ele pode usar, deve aparecer para
+       ele usar"). Habilidades e Combate saíram do trilho do Jogador, então a
+       busca acha o que elas mostravam: o catálogo inteiro de habilidades (a que
+       exige compra abre com o porquê e o Evoluir, o único caminho para
+       aprendê-la), a magia que um item em uso empresta e o conhecimento roubado. */
+    const pjUso = conhecido.paraUsar || null;
+    const deItem = new Set();
+    const fnItem = window.MotorBatalha && window.MotorBatalha.magiasDeItensDoAtor;
+    if (pjUso && typeof fnItem === 'function') {
+      const por = (secao) => Object.fromEntries(indice.filter((r) => r.secao === secao).map((r) => [r.chave, r.linha]));
+      fnItem({ tipo: 'pj', ref_id: pjUso.id }, { pjById: { [pjUso.id]: pjUso }, catalogoBySlug: por('itens'), magiasByKey: por('magias') })
+        .forEach((x) => deItem.add(x.key));
+    }
+    const usa = (r) => !!pjUso && (r.secao === 'habilidades'
+      || (r.secao === 'magias' && (deItem.has(r.chave) || Number((pjUso.magias || {})[r.chave]) > 0))
+      || (r.secao === 'tecnicas' && Object.prototype.hasOwnProperty.call(pjUso.tecnicas || {}, r.chave)));
     return indice.filter((r) => {
+      if (usa(r)) return true;
       const t = LIVRO_TIPOS.find((x) => x.secao === r.secao);
       const set = t && conhecido[t.conhecido];
       return set ? set.has(r.chave) : false;

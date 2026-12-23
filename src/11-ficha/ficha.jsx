@@ -7331,7 +7331,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      é a volta das outras páginas; Inventário e Loja, fora delas mesmas. */
   /* HABILIDADES, MAGIAS E AMIGOS SÃO PÁGINAS (02/11/2026). "Itens" saiu do
      trilho: os itens moram no Inventário. */
-  const verPaginasDoPj = podeEditarFoto || !!isMestre;
   /* MAGIAS PARA TODOS (05/11/2026, usuário: "Como agora todo personagem pode
      comprar magia, essa tela precisa estar aberta mesmo que o personagem não
      saiba magia nenhuma"). Qualquer profissão aprende pelo item desde
@@ -7342,10 +7341,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      ("Técnicas precisa aparecer para todos também"). */
   const navBotoes = (
     <>
-      {verPaginasDoPj && botaoPagina('habilidades', 'ti-brain', 'Habilidades', 'Skills')}
+      {/* SÓ PARA O MESTRE (23/12/2026, usuário: "Agora que o mesmo conteúdo aparece no
+          control+k, não precisa mostrar para o personagem os botões 'combate' e
+          'habilidades' no trilho"): o Jogador usa os dois pela busca (abrirUsoRef). */}
+      {!!isMestre && botaoPagina('habilidades', 'ti-brain', 'Habilidades', 'Skills')}
       {/* TÉCNICAS E MAGIAS VIRARAM COMBATE (09/12/2026, usuário: "Vamos transformar as
           páginas 'Técnicas' e 'Magias' em uma página chamada 'Combate'"). */}
-      {verPaginasDoPj && botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')}
+      {!!isMestre && botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')}
       {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}
@@ -7566,17 +7568,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     const limpar = () => { setAtalhoDireto(null); setTecnicaUso(null); setItemUso(null); };
     /* Inventário e Loja guardam a própria cópia da mochila e do estado: usar
        dali correria com elas (ver o topo de atalhos-ficha.jsx). Nessas duas
-       abas a ficha vai para a página da coisa, e a janela abre lá. */
+       abas a ficha volta para a página Ficha, e a janela abre lá. */
     if (secao === 'habilidades') {
       if (!_AtalhosFicha || !habsByKey[chave]) return false;
-      limpar(); if (abaComCopia) setFpTab('habilidades');
+      limpar(); if (abaComCopia) setFpTab('ficha');
       setAtalhoDireto({ tipo: 'habilidade', id: chave });
       return true;
     }
     if (secao === 'magias') {
       const tem = Object.prototype.hasOwnProperty.call(pjUso.magias || {}, chave) || !!magiasDeItemPj[chave];
       if (!_AtalhosFicha || !tem || !magiasByKey[chave]) return false;
-      limpar(); if (abaComCopia) setFpTab('combate');
+      limpar(); if (abaComCopia) setFpTab('ficha');
       setAtalhoDireto({ tipo: 'magia', id: chave });
       return true;
     }

@@ -141,4 +141,27 @@ describe('BuscaLivro', () => {
       expect(b.nomes()).toEqual(['Fogo Vivo']);
     } finally { window.useConhecidoDoJogador = antes; }
   });
+
+  /* 23/12/2026, usuário: "mesmo as habilidades que o personagem não tenha
+     comprado, mas ele pode usar, deve aparecer para ele usar". Combate e
+     Habilidades saíram do trilho: a busca tem de achar o que elas mostravam. */
+  it('com `paraUsar`: toda habilidade, a magia do item em uso e o conhecimento roubado', async () => {
+    const antes = window.useConhecidoDoJogador, motor = window.MotorBatalha;
+    const visto = [];
+    window.MotorBatalha = { magiasDeItensDoAtor: (ator, cats) => { visto.push([ator, cats]); return [{ key: 'luz' }]; } };
+    window.useConhecidoDoJogador = () => ({ carregando: false, erro: null, conhecido: {
+      criaturas: new Set(), itens: new Set(), magias: new Set(), tecnicas: new Set(), habilidades: new Set(),
+      paraUsar: { id: 64, inventario: { itens: [] }, magias: {}, tecnicas: { golpe: 1 } },
+    } });
+    try {
+      const b = await abrir({ modoJogador: true });
+      await b.digitar('furtividade'); expect(b.nomes()).toEqual(['Furtividade']);
+      await b.digitar('luz'); expect(b.nomes()).toEqual(['Luz']);
+      await b.digitar('golpe'); expect(b.nomes()).toEqual(['Golpe Firme']);
+      await b.digitar('bola'); expect(b.nomes()).toEqual([]);
+      expect(visto[0][0]).toEqual({ tipo: 'pj', ref_id: 64 });
+      expect(visto[0][1].magiasByKey.luz.nome).toBe('Luz');
+      expect(visto[0][1].catalogoBySlug['fogo-vivo'].nome).toBe('Fogo Vivo');
+    } finally { window.useConhecidoDoJogador = antes; window.MotorBatalha = motor; }
+  });
 });
