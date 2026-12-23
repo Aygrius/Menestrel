@@ -86,8 +86,7 @@ import './09-bestiario/bestiario.jsx'
 import './09-bestiario/sugestoes-magias.jsx'
 import './09-bestiario/itens-campanha.jsx'
 import './10-shell/shell.jsx'
-import './10-shell/pagina-colunas.jsx'        // Ambientação e Compêndio numa página de colunas (09/12/2026); antes do shell
-import './10-shell/novo-padrao.jsx'          // "Nova ambientação"/"Novo compêndio": o pedido e o campo Tipo (02/12/2026)
+import './10-shell/novo-padrao.jsx'          // os "Novo …" da busca: o pedido e o campo Tipo (02/12/2026)
 import './10-shell/ritual-de-sangue-modal.jsx'   // a janela do Mestre no Ritual de Sangue (07/11/2026)
 // A galeria das pinturas ("Imagens", menu do usuário) — usa o ModalShell do shell.
 import './10-shell/galeria-imagens.jsx'
@@ -114,6 +113,7 @@ import './13-diario/diario.jsx'
 import './13-diario/catalogo-mundo.jsx' // Entidades e Grupos editáveis: código + banco (15/11/2026)
 import './13-diario/entidades.jsx'    // a página Entidades da Ambientação (08/11/2026)
 import './13-diario/grupos.jsx'       // a página Grupos da Ambientação; usa EntidadeLista (13/11/2026)
+import './13-diario/mundo-da-busca.jsx' // a Ambientação dentro do Ctrl+K (23/12/2026)
 import './13-diario/mapa.css'
 import './13-diario/mapa.jsx'         // a página Mapa: a pintura em ladrilhos e o que o Mestre desenha (15/11/2026)
 // Fórum (15/11/2026): salas, tópicos e respostas; usa o ModalShell do shell e o BestBuscaENovo do bestiário.

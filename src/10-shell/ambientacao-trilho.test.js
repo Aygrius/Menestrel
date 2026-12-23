@@ -23,72 +23,30 @@ const nav = (() => {
   return janela;
 })();
 
-describe('a Ambientação do Mestre', () => {
-  const amb = nav.NAV_MESA.master.mesa.find((n) => n.rotulo && n.rotulo.pt === 'Ambientação');
-
-  it('é um grupo de trilho, com as cinco folhas na ordem (Entidades em 08/11/2026)', () => {
-    expect(amb).toBeTruthy();
-    expect(amb.trilho).toBe(true);
-    expect(amb.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos']);
+/* 23/12/2026, usuário: "Ambientação e Compêndio também vão para o control+k,
+   assim como o botão de nova criatura, novo item, etc. Depois que finalizado,
+   não teremos o botão no topo e assim não teremos a página com as colunas." */
+describe('Ambientação e Compêndio só no Ctrl+K', () => {
+  it('nenhum dos dois no menu, nem as folhas deles', () => {
+    ['master', 'player'].forEach((p) => {
+      expect(nav.NAV_MESA[p].mesa.map((n) => n.id), p).not.toContain('compendio');
+      expect(nav.NAV_MESA[p].mesa.map((n) => n.id), p).not.toContain('diario');
+      const folhas = nav.folhasDoMenu(nav.NAV_MESA[p].mesa).map((f) => f.secao);
+      ['lugares', 'memorias', 'entidades', 'criaturas', 'itens'].forEach((s) => expect(folhas, p).not.toContain(s));
+    });
   });
-
-  it('as folhas seguem contando como páginas do menu (título e acesso)', () => {
-    const folhas = nav.folhasDoMenu(nav.NAV_MESA.master.mesa).map((f) => f.secao);
-    expect(folhas).toEqual(expect.arrayContaining(['lugares', 'cidades', 'locais', 'npcs']));
+  it('as seções deixam de ser página: o endereço antigo cai na primeira', () => {
+    expect(shell).toContain("const SECOES_DO_COMPENDIO = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];");
+    expect(shell).toContain("const SECOES_DO_MUNDO = ['lugares', 'cidades', 'locais', 'npcs', 'memorias', 'entidades', 'grupos'];");
+    expect(shell).toMatch(/const SECTIONS_OCULTAS = SECOES_DA_BUSCA;/);
+    expect(shell).not.toMatch(/PaginaDeColunas/);
   });
-
-  /* No menu do topo (28/11/2026, usuário: 'ao selecionar os menus "mesa,
-     personagens, ambientação, etc", deve abrir um menu lista igual é no
-     seletor de mesa'): o clique abre a lista das folhas, não navega. */
-  it('no menu é um item só, que abre a lista das folhas', () => {
-    expect(shell).toContain('setGrupoMenu((g) => (g && g.id === no.id ? null : { id: no.id, rect }));');
-    // As folhas que viraram colunas (09/12/2026) saem da lista: emColunaNoGrupo.
-    expect(shell).toContain('{grupo.filhos.filter(podeMostrarFilho).filter((f) => !emColunaNoGrupo(grupo, f)).map((f) => {');
-    expect(shell).toContain('mc-ident-menu mc-ident-menu--solto mc-grupo-menu');
+  it('pedir uma delas (o campo Tipo do editor) abre fora da vista, sem trocar de página', () => {
+    expect(shell).toMatch(/if \(SECOES_DA_BUSCA\.includes\(secao\)\) \{\s*setUsoAvulso\(null\);\s*setLivroFlutuante\([^\n]*\);\s*return;\s*\}\s*setCurrentId\(secao\);/);
   });
-
-  /* Dentro da página, não numa faixa acima (04/11/2026, usuário: 'na ficha o
-     trilho fica dentro da página e não fora. Você só vai unir o trilho atual
-     de buscar com o trilho novo'). */
-  /* As páginas SAÍRAM do trilho em 28/11/2026 ('o trilho "cena, batalha" não
-     vai existir mais, teremos apenas a barra de busca'): a prop segue nas
-     páginas, vazia, e elas desenham só a busca e o +. */
-  it('as páginas não estão mais no trilho da página, só a busca', () => {
-    expect(shell).toMatch(/const trilhoPaginas = null;/);
-    expect(shell).not.toMatch(/trilho-paginas/);
-    expect(shell).toMatch(/<LoreDaMesa[\s\S]{0,300}trilhoPaginas=\{trilhoPaginas\}/);
-    const best = readFileSync(resolve(__dirname, '../09-bestiario/bestiario.jsx'), 'utf8');
-    expect(best).toMatch(/const busca = \(\s*<div className="best-header-acoes">\s*<div className="best-search">/);
-  });
-
-  it('cada folha tem ícone próprio, não o pontinho de recuo', () => {
-    expect(shell).toMatch(/lugares: 'ti-crown', cidades: 'ti-building', locais: 'ti-map-pin', npcs: 'ti-user'/);
-  });
-});
-
-/* COMPÊNDIO (15/11/2026, usuário: "Adicione um novo menu, abaixo de
-   ambientação, chamado de compêndio [...] o conteúdo será aquele de itens,
-   criaturas, magias, etc que temos no ctrl + k"). */
-describe('o Compêndio', () => {
-  const LISTAS = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];
-  it('vem logo abaixo da Ambientação (Mestre) e do Diário (Jogador)', () => {
-    const m = nav.NAV_MESA.master.mesa;
-    const iAmb = m.findIndex((n) => n.rotulo && n.rotulo.pt === 'Ambientação');
-    // O Mapa saiu da Ambientação para a faixa do topo (29/11/2026) e fica entre os dois.
-    expect(m[iAmb + 1].secao).toBe('mapa');
-    expect(m[iAmb + 2].id).toBe('compendio');
-    const p = nav.NAV_MESA.player.mesa;
-    expect(p[p.findIndex((n) => n.id === 'diario') + 1].secao).toBe('mapa');
-    expect(p[p.findIndex((n) => n.id === 'diario') + 2].id).toBe('compendio');
-  });
-  it('é grupo de trilho com as cinco listas da busca, na ordem do trilho do livro', () => {
-    const c = nav.NAV_MESA.master.mesa.find((n) => n.id === 'compendio');
-    expect(c.trilho).toBe(true);
-    expect(c.rotulo.pt).toBe('Compêndio');
-    expect(c.filhos.map((f) => f.secao)).toEqual(LISTAS);
-  });
-  it('tem ícone próprio', () => {
-    expect(shell).toMatch(/compendio: 'ti-book',/);
+  it('a busca recebe o mundo e o que quem olha pode criar', () => {
+    expect(shell).toMatch(/<BuscaLivro [^\n]*\n\s*abrirMundo=/);
+    expect(shell).toMatch(/criaveis=\{window\.tiposDeNovo \?/);
   });
 });
 
@@ -148,9 +106,9 @@ describe('o rodapé da Mesa nas três páginas', () => {
    houver personagem vinculado a nenhuma mesa. E o menu 'Diário' ficará
    inativo se não houver personagem criado." */
 describe('Mesa e Diário do Jogador inativos', () => {
-  it('Mesa apaga sem personagem em mesa; Diário, sem personagem', () => {
+  it('Mesa apaga sem personagem em mesa; o Diário saiu do menu (23/12/2026)', () => {
     expect(shell).toMatch(/no\.secao === 'aventuras' && !acessoJogador\.temMesa/);
-    expect(shell).toMatch(/no\.id === 'diario' && !acessoJogador\.temPj/);
+    expect(shell).not.toMatch(/no\.id === 'diario'/);
   });
   it('vale qualquer personagem do Jogador, não só o ativo', () => {
     expect(shell).toMatch(/from\('personagens'\)\.select\('id'\)\.eq\('user_id', user\.id\)/);

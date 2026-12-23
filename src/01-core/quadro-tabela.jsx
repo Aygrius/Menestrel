@@ -206,14 +206,11 @@ function useLinhasQueCabem(quadroRef, chave) {
   return atual || TABELA_SEM_MEDIDA;
 }
 
-/* A PÁGINA DE COLUNAS (09/12/2026, usuário: "Eu quero que as tabelas de
-   'Ambientação' e de 'Compêndio' sejam iguais as tabelas de 'Identificação,
-   Habilidades, Combate'"). A página monta as listas de sempre (com as janelas,
-   o editor e as permissões delas) fora da vista e dá a cada uma a SUA coluna
-   por este contexto: { alvo, busca }. Dentro dele a tabela não se desenha —
-   manda só os nomes, em ordem, para a coluna (QuadroDaColuna). As janelas
-   zeram o contexto (SemColunaDaPagina), para a tabela de dentro delas seguir
-   tabela. */
+/* A LISTA FORA DA VISTA (23/12/2026): o Ctrl+K monta a lista do mundo só pela
+   janela da entrada (.livro-flutuante, 10-shell/shell.jsx). Dentro deste
+   contexto a tabela não se desenha. As janelas o zeram (SemColunaDaPagina),
+   para a tabela de dentro delas seguir tabela. Nasceu com a página de colunas
+   de 09/12/2026, que saiu. */
 // Criado no primeiro uso: na carga do módulo o React global pode ainda não existir (testes).
 let _colunaDaPagina = null;
 function ctxColunaDaPagina() {
@@ -224,26 +221,10 @@ function SemColunaDaPagina({ children }) {
   const C = ctxColunaDaPagina();
   return C ? <C.Provider value={null}>{children}</C.Provider> : children;
 }
-function QuadroDaColuna({ col, linhas = [], chaveDe, nomeDe, onAbrir, sel = null, apagadaDe = null, lang = 'pt' }) {
-  const Quadro = (typeof QuadroDeLinhas === 'function' ? QuadroDeLinhas : (typeof window !== 'undefined' && window.QuadroDeLinhas)) || null;
-  if (!col.alvo || !Quadro || typeof ReactDOM === 'undefined') return null;
-  const termo = _normal(col.busca);
-  const visiveis = (linhas || [])
-    .map((l) => ({ l, chave: chaveDe(l), nome: String(nomeDe(l) == null ? '' : nomeDe(l)) }))
-    .filter((x) => !termo || _normal(x.nome).includes(termo))
-    .sort((a, b) => _compararTexto(a.nome, b.nome));
-  const corpo = visiveis.length
-    // Sem a linha acesa (09/12/2026, usuário: "quando eu clico, aparece uma cor de fundo").
-    ? <Quadro className="is-coluna" rotuloLista={col.titulo} sel={null}
-        linhas={visiveis.map((x) => ({ chave: x.chave, nome: x.nome, apagada: !!(apagadaDe && apagadaDe(x.l)) }))}
-        onAbrir={(chave) => { if (onAbrir) onAbrir(chave); }} />
-    : <p className="pc-lista-vazia">—</p>;
-  return ReactDOM.createPortal(corpo, col.alvo);
-}
 function QuadroTabela(props) {
   const C = ctxColunaDaPagina();
   const col = C ? React.useContext(C) : null;
-  return col ? <QuadroDaColuna col={col} {...props} /> : <QuadroTabelaInteira {...props} />;
+  return col ? null : <QuadroTabelaInteira {...props} />;
 }
 function QuadroTabelaInteira({ linhas = [], grupo = null, chaveDe, nomeDe, cantoDe = null, grupoDe, colunasDe,
   onAbrir, sel = null, versao = null, lang = 'pt', rotuloNome = null, apagadaDe = null, semFolhas = false,

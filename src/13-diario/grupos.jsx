@@ -66,7 +66,7 @@ function GrupoDetalhe({ grupo: g, lang, onClose, onEditar = null }) {
   );
 }
 
-function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
+function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null, pedido = null }) {
   const en = lang === 'en';
   /* EDITÁVEL DESDE 15/11/2026 (13-diario/catalogo-mundo.jsx), como Entidades. */
   const vigentes = (_grp('useCatalogoMundo') || (() => null))('grupo');
@@ -80,6 +80,11 @@ function GruposView({ lang, trilhoPaginas = null, grupos , conhece = null }) {
   const esperando = !grupos && !Array.isArray(vigentes);   // null = carregando; 'erro' = o banco falhou
   const [query, setQuery] = React.useState('');
   const [aberto, setAberto] = React.useState(null);
+  (window.usePedidoDaBusca || (() => {}))(pedido, {
+    pronto: !esperando, podeNovo: !!ehAdmin, novo: () => setEditando({ entrada: null }), lang,
+    abrir: (slug) => { if (!lista0.some((e) => e.slug === slug)) return false; setAberto(slug); return true; },
+    erro: vigentes === 'erro' ? (en ? 'Could not load the catalogue.' : 'Não foi possível carregar os grupos.') : null,
+  });
   const q = query.trim().toLowerCase();
   const tipoDe = (typeof tipoDoGrupo === 'function' ? tipoDoGrupo : _grp('tipoDoGrupo')) || (() => '');
   const lista = lista0

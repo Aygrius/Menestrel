@@ -780,18 +780,12 @@ const PARTES_DA_FICHA = [
 ];
 
 const ROTULO_LIVRO = R('Livro de Regras', 'Rulebook');
-/* COMPÊNDIO (15/11/2026, usuário: "Adicione um novo menu, abaixo de
-   ambientação, chamado de compêndio, lá teremos basicamente uma página
-   parecida com a página de ambientação, mas o conteúdo será aquele de itens,
-   criaturas, magias, etc que temos no ctrl + k"). Grupo de trilho como a
-   Ambientação: um item no menu lateral; as cinco listas do livro trocam pelo
-   trilho delas (livro-trilho, 10-shell), que já tem busca e filtro. */
-const COMPENDIO = {
-  id: 'compendio', rotulo: R('Compêndio', 'Compendium'), trilho: true, filhos: [
-    { secao: 'criaturas' }, { secao: 'itens' }, { secao: 'magias' },
-    { secao: 'tecnicas' }, { secao: 'habilidades' },
-  ],
-};
+/* COMPÊNDIO E AMBIENTAÇÃO SAÍRAM DO MENU (23/12/2026, usuário: "Ambientação e
+   Compêndio também vão para o control+k [...] não teremos o botão no topo e
+   assim não teremos a página com as colunas. É uma solução simples e
+   elegante"). O Diário do Jogador, que é a Ambientação dele, foi junto. Quem os
+   lista é a BuscaLivro (09-bestiario); as seções estão em SECOES_DA_BUSCA
+   (10-shell/shell.jsx). */
 const NAV_MESA = {
   master: {
     mesa: [
@@ -813,22 +807,10 @@ const NAV_MESA = {
       { secao: 'cena', rotulo: R('Capítulos', 'Chapters'), lista: true },
       { secao: 'batalha', rotulo: R('Batalhas', 'Battles'), lista: true },
       { secao: 'personagens_m' },
-      /* AMBIENTAÇÃO (23/10/2026): "O menu diário pode ser alterado para
-         'Ambientação'. Diário será o menu pessoal de cada jogador, a respeito
-         da ambientação." Mesmas folhas (Reinos, Cidades, Locais, Pessoas). */
-      /* AS PÁGINAS NUM TRILHO (04/11/2026, usuário: "Ao clicar no menu
-         ambientação, a navegação pelas páginas será por um trilho superior
-         parecido com o trilho da ficha. Mas os menus serão reinos, cidades,
-         etc."). `trilho`: no menu lateral é UM item, sem gaveta — o clique
-         abre a primeira folha (Reinos) —, e as folhas viram os botões do
-         trilho no topo das páginas (10-shell). Os filhos continuam na árvore:
-         é por eles que as páginas ganham título e passam no "está no menu?". */
-      { ...diario(false, false), rotulo: R('Ambientação', 'Setting'), trilho: true },
       /* O MAPA NA FAIXA DO TOPO (29/11/2026, usuário: 'O menu mapa vai ficar
          no trilho superior e sair da lista suspensa de ambientação'). */
       { secao: 'mapa' },
-      COMPENDIO,
-      // FÓRUM (15/11/2026): as salas de conversa, abaixo do Compêndio.
+      // FÓRUM (15/11/2026): as salas de conversa.
       { secao: 'forum' },
       /* "Itens da Campanha" saiu do menu em 23/10/2026 (não chegava a lugar
          nenhum); a página continua no código. */
@@ -884,9 +866,7 @@ const NAV_MESA = {
            Inventário.
          · Mesa é um item só, a página da mesa. Loja e Amigos, que eram a
            gaveta dela, também já são botões do trilho da ficha.
-         · Diário é um grupo de TRILHO, como a Ambientação do Mestre: um item
-           no menu lateral; Reinos, Cidades, Locais, Pessoas e Memórias na
-           pílula da página (10-shell, grupoDoTrilho). */
+         · Diário saiu em 23/12/2026: mora no Ctrl+K. */
       /* O `id` é o da seção para o ícone vir de ICONE_NAV; o rótulo sai do
          caso do Jogador em `rotuloDe` ("aventuras" chama-se Mesa para ele). */
       /* A ARENA (01/12/2026, usuário: "Crie uma nova página chamada 'Arena',
@@ -895,11 +875,9 @@ const NAV_MESA = {
       { id: 'mesa_jogador', rotulo: R('Mesa', 'Table'), trilho: true, filhos: [
         { secao: 'aventuras' }, { secao: 'arena' },
       ] },
-      { ...diario(true, false), trilho: true },
-      // O Mapa na faixa do topo, fora do Diário (29/11/2026).
+      // O Mapa na faixa do topo (29/11/2026).
       { secao: 'mapa' },
-      COMPENDIO,
-      // FÓRUM (15/11/2026): as salas de conversa, abaixo do Compêndio.
+      // FÓRUM (15/11/2026): as salas de conversa.
       { secao: 'forum' },
     ],
     regras: [

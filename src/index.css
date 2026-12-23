@@ -9869,6 +9869,8 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 #root .menestrel-ui .busca-livro-voltar:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
 #root .menestrel-ui .busca-livro-linha .busca-livro-seta { flex: none; margin-left: auto; color: var(--tinta-3); }
 #root .menestrel-ui .busca-livro-lista > .busca-livro-aviso { list-style: none; }
+/* O "Novo …" na busca (23/12/2026): o + em ouro já diz que cria; o nome, no tom das outras linhas. */
+#root .menestrel-ui .busca-livro-linha--novo .busca-livro-ic { color: var(--vivo); }
 
 /* ── DIÁRIO: AJUSTES DO USUÁRIO (23/10/2026) ──────────────────────────────────
    "O botão de buscar e o + podem usar uma cor sólida, e não transparente."
@@ -20586,21 +20588,6 @@ html, body,
    tela média; uma no celular (a regra da .pc-tabela até 768px).
    A fonte é a lista de antes, montada fora da vista: altura zero e o que
    transborda cortado. As janelas dela são fixas na tela, então aparecem. */
-#root .menestrel-ui .pg-colunas-fonte { height: 0; overflow: hidden; }
-#root .menestrel-ui .pg-colunas-pagina > .pc-tabela { margin-top: 8px; }
-@media (min-width: 1101px) {
-  #root .menestrel-ui .pc-tabela.pg-colunas--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; }
-  #root .menestrel-ui .pc-tabela.pg-colunas--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 24px; }
-}
-#root .menestrel-ui .pg-colunas .mn-linha-nome { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
-/* Coluna sem lista (a de origem mostra o aviso dela, fora da vista): o travessão. */
-#root .menestrel-ui .pg-coluna-alvo:empty::after { content: '—'; display: block; text-align: center; color: var(--tinta-3); }
-/* Na página de colunas o clique não acende a linha (09/12/2026, usuário: "quando
-   eu clico, aparece uma cor de fundo"): só o texto muda, como no hover. */
-#root .menestrel-ui .pg-colunas .mn-linha,
-#root .menestrel-ui .pg-colunas .mn-linha:hover,
-#root .menestrel-ui .pg-colunas .mn-linha:active { background: transparent; -webkit-tap-highlight-color: transparent; }
-
 /* OS EFEITOS NO EDITOR DE ITEM COMO OS OUTROS CAMPOS (09/12/2026, usuário: 'O
    modal de "editar item" tem vários campos desformatados e sem estilo, como
    "vitalidade, condições, etc"'). Cada barra deixa a caixa com borda e o campo

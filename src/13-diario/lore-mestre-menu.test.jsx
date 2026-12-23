@@ -90,12 +90,13 @@ describe('o menu do Mestre ganhou os dois destinos', () => {
    contrato no fonte — mesmo caminho de log-eventos.test.jsx. */
 describe('o shell manda cada perfil para a tela certa', () => {
   const shell = readFileSync(resolve(raiz, '10-shell/shell.jsx'), 'utf8');
-  const i = shell.indexOf("(current.id === 'lugares' || current.id === 'cidades' || current.id === 'locais' || current.id === 'npcs' || current.id === 'memorias')");
-  const trecho = shell.slice(i, i + 2200);
+  // Desde 23/12/2026 a lista abre pela busca, fora da vista (listaDoMundo).
+  const i = shell.indexOf('const listaDoMundo = (pedido) => {');
+  const trecho = shell.slice(i, i + 1400);
 
   it('Mestre em Lugares/NPCs cai no lore da MESA ativa', () => {
     expect(i, 'não achei o ramo das seções do diário').toBeGreaterThan(-1);
-    expect(trecho).toMatch(/profile === 'master' && current\.id !== 'memorias'/);
+    expect(trecho).toMatch(/if \(profile === 'master'\) return/);
     expect(trecho).toMatch(/<LoreDaMesa/);
     expect(trecho).toMatch(/historiaId=\{mesaAtivaId\}/);
   });
@@ -108,7 +109,7 @@ describe('o shell manda cada perfil para a tela certa', () => {
   /* Reinos mostra só reinos e Cidades só cidades desde 26/09/2026 — era a aba
      mista 'lugar'. */
   it('Reinos vai com o tipo reino, Cidades com o tipo cidade, Locais com o tipo local', () => {
-    expect(trecho).toMatch(/\{ lugares: 'reino', cidades: 'cidade', locais: 'local' \}/);
+    expect(trecho).toMatch(/\{ lugares: 'reino', cidades: 'cidade', locais: 'local', npcs: 'npc' \}/);
     expect(trecho).not.toMatch(/tipoFixo=\{current\.id === 'lugares' \? 'lugar'/);
   });
 });

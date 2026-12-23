@@ -445,6 +445,8 @@ No computador é a faixa do topo descrita em Layout (desde 28/11/2026); a ordem 
 - **Cabeçalho de página:** faixa de 70px com só o título em Spectral SC; no celular ganha à esquerda o botão que abre o menu.
 - **Celular (≤768px):** o menu vira folha de min(320px, 86vw) em couro de folha que desliza da esquerda (240ms, `cubic-bezier(.16,1,.3,1)`) sobre véu a 62%, com X para fechar. A barra inferior traz os quatro primeiros destinos do grupo Mesa (gaveta vale pelo primeiro filho; o Diário fica no "Mais") e "Mais", que abre a folha. Item: 56px, ícone 22px, rótulo 12px 700 em tinta discreta; ativo em ouro vivo sobre fundo vivo.
 
+**Compêndio e Ambientação no Ctrl+K (23/12/2026).** Os dois (e o Diário do Jogador) não têm botão nem página: a busca é o único caminho, com um rótulo por grupo e o "Novo …" (+ em ouro) como primeira linha de cada tipo. Vale sobre o que esta seção ainda diz de Diário e Livro de Regras no menu.
+
 **The Mesa Primeiro Rule.** A navegação nasce da mesa ativa (Mestre: Cena, Batalha, Personagens, Diário, Loja, Jogadores) ou do personagem ativo (Jogador: Ficha, Inventário, Loja, Diário, Mesa). Abaixo da régua, o Livro de Regras; a conta no pé. Itens da Campanha moram na Loja da mesa. Trocar e sair da mesa acontecem só no seletor de contexto.
 
 **The Rótulo Sempre Rule.** No desktop todo destino mostra ícone e rótulo; nome em tooltip não conta como rótulo. O trilho de 64px só de ícones (decisão de 12/09/2026) foi substituído pelo menu de 232px com rótulos por escolha do usuário em 22/10/2026, e este pela faixa do topo, também com rótulos, em 28/11/2026.

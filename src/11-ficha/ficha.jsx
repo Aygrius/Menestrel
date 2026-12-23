@@ -7341,13 +7341,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      ("Técnicas precisa aparecer para todos também"). */
   const navBotoes = (
     <>
-      {/* SÓ PARA O MESTRE (23/12/2026, usuário: "Agora que o mesmo conteúdo aparece no
-          control+k, não precisa mostrar para o personagem os botões 'combate' e
-          'habilidades' no trilho"): o Jogador usa os dois pela busca (abrirUsoRef). */}
-      {!!isMestre && botaoPagina('habilidades', 'ti-brain', 'Habilidades', 'Skills')}
-      {/* TÉCNICAS E MAGIAS VIRARAM COMBATE (09/12/2026, usuário: "Vamos transformar as
-          páginas 'Técnicas' e 'Magias' em uma página chamada 'Combate'"). */}
-      {!!isMestre && botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')}
+      {/* SEM HABILIDADES E SEM COMBATE (23/12/2026, usuário: "Agora que o mesmo conteúdo
+          aparece no control+k, não precisa mostrar para o personagem os botões
+          'combate' e 'habilidades' no trilho"; e, no mesmo dia: "O mestre não precisa
+          ficar com os dois botões"). O Jogador usa os dois pela busca (abrirUsoRef). */}
       {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}

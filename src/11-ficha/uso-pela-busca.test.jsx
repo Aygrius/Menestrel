@@ -144,11 +144,12 @@ describe('com a ficha aberta na página', () => {
 });
 
 /* 23/12/2026, usuário: "não precisa mostrar para o personagem os botões
-   'combate' e 'habilidades' no trilho". */
-describe('o trilho do Jogador', () => {
+   'combate' e 'habilidades' no trilho"; depois: "O mestre não precisa ficar com
+   os dois botões." */
+describe('o trilho da ficha', () => {
   const botoesDoTrilho = () => [...document.querySelectorAll('[data-acao-ficha]')].map((b) => b.getAttribute('data-acao-ficha'));
   const barra = () => { const d = document.createElement('div'); d.id = 'mc-acoes-ficha'; document.body.appendChild(d); return d; };
-  it('sem Habilidades e sem Combate; o Mestre segue com os dois', async () => {
+  it('sem Habilidades e sem Combate, para o Jogador e para o Mestre', async () => {
     const d = barra();
     try {
       montar({ onAba: () => {} });
@@ -158,7 +159,8 @@ describe('o trilho do Jogador', () => {
       cleanup();
       montar({ isMestre: true });
       await waitFor(() => expect(botoesDoTrilho()).toContain('inventario'));
-      expect(botoesDoTrilho()).toEqual(expect.arrayContaining(['habilidades', 'combate']));
+      expect(botoesDoTrilho()).not.toContain('habilidades');
+      expect(botoesDoTrilho()).not.toContain('combate');
     } finally { d.remove(); }
   });
   it('do Inventário, o pedido vai para a Ficha, não para uma página sem botão', async () => {

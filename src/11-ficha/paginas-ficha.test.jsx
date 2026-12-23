@@ -142,9 +142,9 @@ describe('o trilho da ficha', () => {
   it('as páginas novas têm botão no trilho', () => {
     // Atividades virou lista suspensa (29/11/2026): FichaAtividadesMenu.
     expect(ficha).toContain('<FichaAtividadesMenu');
-    // Técnicas e Magias viraram Combate (09/12/2026).
+    // Habilidades e Combate saíram em 23/12/2026: moram no Ctrl+K.
     ['habilidades', 'combate'].forEach((aba) => {
-      expect(ficha, aba).toMatch(new RegExp(`botaoPagina\\('${aba}'`));
+      expect(ficha, aba).not.toMatch(new RegExp(`botaoPagina\\('${aba}'`));
     });
     // 06/12/2026: "Remove o sistema de amigos."
     expect(ficha).not.toMatch(/botaoPagina\('amigos'/);

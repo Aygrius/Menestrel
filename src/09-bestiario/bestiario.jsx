@@ -4228,6 +4228,25 @@ const LIVRO_TIPOS = [
   { secao: 'tecnicas',    icone: 'ti-sword',    pt: 'Técnica',    en: 'Technique', conhecido: 'tecnicas',    ptP: 'Técnicas',    enP: 'Techniques', todos: ['Ver todas as técnicas', 'See all techniques'] },
   { secao: 'habilidades', icone: 'ti-bolt',     pt: 'Habilidade', en: 'Skill',     conhecido: 'habilidades', ptP: 'Habilidades', enP: 'Skills',     todos: ['Ver todas as habilidades', 'See all skills'] },
 ];
+/* O MUNDO NA BUSCA (23/12/2026, usuário: "Ambientação e Compêndio também vão
+   para o control+k, assim como o botão de nova criatura, novo item, etc.").
+   As linhas vêm de `abrirMundo` (mundoDaBusca, 13-diario/mundo-da-busca.jsx). */
+const MUNDO_TIPOS = [
+  { secao: 'lugares',   icone: 'ti-crown',    ptP: 'Reinos',    enP: 'Kingdoms' },
+  { secao: 'cidades',   icone: 'ti-building', ptP: 'Cidades',   enP: 'Cities' },
+  { secao: 'locais',    icone: 'ti-map-pin',  ptP: 'Locais',    enP: 'Places' },
+  { secao: 'npcs',      icone: 'ti-user',     ptP: 'Pessoas',   enP: 'People' },
+  { secao: 'memorias',  icone: 'ti-feather',  ptP: 'Memórias',  enP: 'Memories', soJogador: true },
+  { secao: 'entidades', icone: 'ti-sun',      ptP: 'Entidades', enP: 'Entities' },
+  { secao: 'grupos',    icone: 'ti-flag',     ptP: 'Grupos',    enP: 'Groups' },
+];
+const NOVO_NA_BUSCA = {
+  criaturas: ['Nova criatura', 'New creature'], itens: ['Novo item', 'New item'], magias: ['Nova magia', 'New spell'],
+  tecnicas: ['Nova técnica', 'New technique'], habilidades: ['Nova habilidade', 'New skill'],
+  lugares: ['Novo reino', 'New kingdom'], cidades: ['Nova cidade', 'New city'], locais: ['Novo local', 'New place'],
+  npcs: ['Nova pessoa', 'New person'], memorias: ['Nova memória', 'New memory'],
+  entidades: ['Nova entidade', 'New entity'], grupos: ['Novo grupo', 'New group'],
+};
 let indiceDoLivro = null;   // Promise<Array<{ secao, chave, nome }>>
 function carregarIndiceDoLivro() {
   if (indiceDoLivro) return indiceDoLivro;
@@ -4286,14 +4305,16 @@ function DestaqueNoNome({ nome, termo }) {
   if (i < 0) return nome;
   return <>{nome.slice(0, i)}<mark>{nome.slice(i, i + q.length)}</mark>{nome.slice(i + q.length)}</>;
 }
-function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
+/* `abrirMundo()` → { agora, chegada }; `criaveis` = as seções em que quem olha
+   pode criar (o "Novo …" chama onEscolher com { secao, novo: true }). */
+function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abrirMundo = null, criaveis = [] }) {
   const en = lang === 'en';
   const [indice, setIndice] = useState(null);
   const [erro, setErro] = useState(null);
   const [termo, setTermo] = useState('');
   // O tipo escolhido na paleta vazia (null = os cinco tipos / busca em tudo).
   const [tipo, setTipo] = useState(null);
-  const [ativo, setAtivo] = useState(0);
+  const [ativoEscolhido, setAtivo] = useState(null);   // null = a linha padrão (`primeira`)
   const inputRef = useRef(null);
   const listaRef = useRef(null);
   const { carregando: carregandoConhecido, conhecido } = useConhecidoDoJogador(modoJogador);
@@ -4304,6 +4325,24 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
       .catch((e) => { console.error('[busca no livro]', e); if (vivo) setErro(e.message || String(e)); });
     return () => { vivo = false; };
   }, []);
+  const [mundo, setMundo] = useState(null);   // null = ainda não chegou
+  const [mundoFalhou, setMundoFalhou] = useState(false);
+  useEffect(() => {
+    if (!abrirMundo) return undefined;
+    let vivo = true;
+    const { agora, chegada } = abrirMundo();
+    if (agora) setMundo(agora);
+    chegada.then(({ linhas, falhou }) => { if (vivo) { setMundo(linhas); setMundoFalhou(!!falhou); } })
+      .catch((e) => { console.error('[busca no mundo]', e); if (vivo) { setMundo((m) => m || []); setMundoFalhou(true); } });
+    return () => { vivo = false; };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const secoes = useMemo(() => [
+    { id: 'compendio', rotulo: en ? 'Compendium' : 'Compêndio', tipos: LIVRO_TIPOS },
+    ...(abrirMundo ? [{ id: 'mundo', rotulo: modoJogador ? (en ? 'Journal' : 'Diário') : (en ? 'Setting' : 'Ambientação'),
+      tipos: MUNDO_TIPOS.filter((t) => !t.soJogador || modoJogador) }] : []),
+  ], [en, modoJogador, !!abrirMundo]);
+  const tipos = secoes.flatMap((s) => s.tipos);
+  const ehDoMundo = (secao) => MUNDO_TIPOS.some((t) => t.secao === secao);
   useEffect(() => { if (inputRef.current) inputRef.current.focus(); }, []);
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
@@ -4311,7 +4350,7 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
     return () => document.removeEventListener('keydown', esc, true);
   }, [onClose]);
 
-  const visivel = useMemo(() => {
+  const doLivro = useMemo(() => {
     if (!indice) return null;
     if (!modoJogador) return indice;
     if (carregandoConhecido || !conhecido) return null;
@@ -4339,6 +4378,8 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
       return set ? set.has(r.chave) : false;
     });
   }, [indice, modoJogador, carregandoConhecido, conhecido]);
+  const visivel = useMemo(() => (doLivro ? [...doLivro, ...(mundo || [])] : null), [doLivro, mundo]);
+  const esperandoMundo = !!abrirMundo && mundo === null;
 
   const temTermo = !!termo.trim();
   /* Os grupos. Com um tipo escolhido, um grupo só, com TODAS as entradas
@@ -4362,39 +4403,54 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
     }
     return ordem.map((secao) => ({ secao, itens: por[secao].slice(0, 10), total: por[secao].length }));
   }, [visivel, termo, temTermo, tipo]);
-  // As linhas navegáveis: os cinco tipos (paleta vazia) ou as entradas.
+  /* O "NOVO …" (23/12/2026): a primeira linha do tipo aberto; na busca em tudo,
+     no fim, quando se digita o nome dele ("nova cri"). Volta atrás do pedido de
+     15/11/2026, que o tirou daqui quando criar morava na página do Compêndio. */
+  const rotuloNovo = (secao) => NOVO_NA_BUSCA[secao][en ? 1 : 0];
+  const novos = useMemo(() => {
+    const pode = criaveis.filter((s) => NOVO_NA_BUSCA[s]);
+    if (tipo) return pode.includes(tipo) && (!temTermo || !grupos[0]?.itens.length) ? [tipo] : [];
+    const q = semAcento(termo).trim();
+    if (q.length < 3) return [];
+    return pode.filter((s) => { const r = semAcento(rotuloNovo(s)); return r.startsWith(q) || r.split(' ').some((p) => p.startsWith(q)); });
+  }, [criaveis, tipo, termo, temTermo, grupos]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // As linhas navegáveis: os tipos (paleta vazia) ou as entradas, com o "Novo".
   const mostraTipos = !tipo && !temTermo;
   const plano = useMemo(() => (mostraTipos
-    ? LIVRO_TIPOS.map((t) => ({ tipoLinha: t.secao }))
-    : grupos.flatMap((g) => g.itens)), [mostraTipos, grupos]);
-  useEffect(() => { setAtivo(0); }, [termo, tipo]);
+    ? tipos.map((t) => ({ tipoLinha: t.secao }))
+    : tipo ? [...novos.map((secao) => ({ secao, novo: true })), ...grupos.flatMap((g) => g.itens)]
+    : [...grupos.flatMap((g) => g.itens), ...novos.map((secao) => ({ secao, novo: true }))]), [mostraTipos, grupos, novos, secoes]);
+  // No tipo aberto, o Enter abre a primeira ENTRADA; o "Novo" fica uma seta acima.
+  const primeira = tipo && novos.length && plano.length > novos.length ? novos.length : 0;
+  const ativo = ativoEscolhido == null ? primeira : Math.min(ativoEscolhido, Math.max(plano.length - 1, 0));
+  useEffect(() => { setAtivo(null); }, [termo]);
   useEffect(() => {
     const el = listaRef.current && listaRef.current.querySelector('[data-ativo="true"]');
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }, [ativo]);
 
-  const entrarNoTipo = (secao) => { setTipo(secao); setTermo(''); if (inputRef.current) inputRef.current.focus(); };
-  const voltarAosTipos = () => { setTipo(null); if (inputRef.current) inputRef.current.focus(); };
+  const entrarNoTipo = (secao) => { setTipo(secao); setTermo(''); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
+  const voltarAosTipos = () => { setTipo(null); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
   const escolher = (r) => {
     if (!r) return;
     if (r.tipoLinha) entrarNoTipo(r.tipoLinha);
     else onEscolher(r);
   };
   const teclado = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setAtivo((a) => Math.min(a + 1, plano.length - 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo((a) => Math.max(a - 1, 0)); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAtivo(Math.min(ativo + 1, plano.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo(Math.max(ativo - 1, 0)); }
     else if (e.key === 'Enter') { e.preventDefault(); escolher(plano[ativo]); }
     else if (e.key === 'Backspace' && !termo && tipo) { e.preventDefault(); voltarAosTipos(); }
   };
 
   const carregando = !erro && visivel === null;
-  const tipoAtual = tipo && LIVRO_TIPOS.find((x) => x.secao === tipo);
+  const tipoAtual = tipo && tipos.find((x) => x.secao === tipo);
   const idOpcao = (i) => 'busca-livro-op-' + i;
   // Uma linha da paleta — a MESMA para tipo e entrada.
-  const linha = (i, chave, icone, nome, aoClicar, seta) => (
+  const linha = (i, chave, icone, nome, aoClicar, seta, extra = '') => (
     <li key={chave} id={idOpcao(i)} role="option" aria-selected={i === ativo}
       data-ativo={i === ativo ? 'true' : undefined}
-      className={'busca-livro-linha' + (i === ativo ? ' is-ativa' : '')}
+      className={'busca-livro-linha' + extra + (i === ativo ? ' is-ativa' : '')}
       onMouseMove={() => { if (i !== ativo) setAtivo(i); }}
       onMouseDown={(e) => e.preventDefault()}
       onClick={aoClicar}>
@@ -4411,14 +4467,19 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
     </li>
   );
   let n = -1;
+  const linhasNovo = () => novos.map((secao) => {
+    n += 1;
+    return linha(n, 'novo:' + secao, 'ti-plus', rotuloNovo(secao), () => escolher({ secao, novo: true }), false, ' busca-livro-linha--novo');
+  });
   return ReactDOM.createPortal(
     <div className="menestrel-ui busca-livro-veu" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="busca-livro" role="dialog" aria-modal="true" aria-label={en ? 'Search the rulebook' : 'Buscar no Livro de Regras'}>
+      <div className="busca-livro" role="dialog" aria-modal="true" aria-label={en ? 'Search' : 'Buscar'}>
         <div className="busca-livro-campo">
           <i className="ti ti-eye" aria-hidden="true" />
           <input ref={inputRef} type="text" value={termo} onChange={(e) => setTermo(e.target.value)} onKeyDown={teclado}
             placeholder={tipoAtual
               ? (en ? 'Search in ' + tipoAtual.enP : 'Buscar em ' + tipoAtual.ptP)
+              : abrirMundo ? (en ? 'Creature, spell, city, person…' : 'Criatura, magia, cidade, pessoa…')
               : (en ? 'Creature, item, spell, technique or skill' : 'Criatura, item, magia, técnica ou habilidade')}
             role="combobox" aria-expanded={plano.length > 0} aria-controls="busca-livro-lista"
             aria-activedescendant={plano.length ? idOpcao(ativo) : undefined} autoComplete="off" spellCheck={false} />
@@ -4437,12 +4498,17 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
             <p className="busca-livro-aviso">{en ? 'Opening the rulebook…' : 'Abrindo o Livro de Regras…'}</p>
           ) : mostraTipos ? (
             <ul id="busca-livro-lista" ref={listaRef} className="busca-livro-lista" role="listbox">
-              {LIVRO_TIPOS.map((t, i) => linha(i, t.secao, t.icone, en ? t.enP : t.ptP, () => entrarNoTipo(t.secao), true))}
+              {secoes.map((s) => (
+                <React.Fragment key={s.id}>
+                  {secoes.length > 1 && <li className="busca-livro-grupo" role="presentation"><span>{s.rotulo}</span></li>}
+                  {s.tipos.map((t) => { n += 1; return linha(n, t.secao, t.icone, en ? t.enP : t.ptP, () => entrarNoTipo(t.secao), true); })}
+                </React.Fragment>
+              ))}
             </ul>
           ) : (
             <ul id="busca-livro-lista" ref={listaRef} className="busca-livro-lista" role="listbox">
               {grupos.map((g) => {
-                const t = LIVRO_TIPOS.find((x) => x.secao === g.secao);
+                const t = tipos.find((x) => x.secao === g.secao);
                 return (
                   <React.Fragment key={g.secao}>
                     <li className="busca-livro-grupo" role="presentation">
@@ -4453,11 +4519,8 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
                         </button>
                       )}
                       <span>{en ? t.enP : t.ptP} · {g.total}</span>
-                      {/* O "+ Novo" SAIU daqui em 15/11/2026 (usuário: "No
-                          ctrl + k vamos remover apenas o '+ novo item', agora as
-                          novas entradas serão pelo compêndio"). Criar é o + do
-                          trilho de cada página do Compêndio. */}
                     </li>
+                    {tipo && linhasNovo()}
                     {g.itens.map((r) => {
                       n += 1;
                       return linha(n, r.secao + ':' + r.chave, null, <DestaqueNoNome nome={r.nome} termo={termo} />, () => escolher(r));
@@ -4465,13 +4528,24 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher }) {
                   </React.Fragment>
                 );
               })}
-              {plano.length === 0 && (
+              {!tipo && novos.length > 0 && (
+                <>
+                  <li className="busca-livro-grupo" role="presentation"><span>{en ? 'Create' : 'Criar'}</span></li>
+                  {linhasNovo()}
+                </>
+              )}
+              {esperandoMundo && (!tipo || ehDoMundo(tipo)) ? (
+                <li className="busca-livro-aviso" role="presentation">{en ? 'Loading the setting…' : 'Carregando a ambientação…'}</li>
+              ) : !grupos.some((g) => g.itens.length) && !(novos.length && !tipo) && (
                 <li className="busca-livro-aviso" role="presentation">
                   {temTermo
-                    ? (en ? 'Nothing named “' + termo.trim() + '” in the rulebook.' : 'Nada com “' + termo.trim() + '” no Livro de Regras.')
+                    ? (en ? 'Nothing named “' + termo.trim() + '”.' : 'Nada com “' + termo.trim() + '”.')
                     : (en ? 'Nothing here yet.' : 'Nada aqui ainda.')}
                   {modoJogador && (en ? ' You only see what your character knows.' : ' Você só vê o que seu personagem conhece.')}
                 </li>
+              )}
+              {mundoFalhou && (!tipo || ehDoMundo(tipo)) && (
+                <li className="busca-livro-aviso is-erro" role="presentation">{en ? 'Part of the setting did not load. Close and open the search to try again.' : 'Parte da ambientação não carregou. Feche e abra a busca para tentar de novo.'}</li>
               )}
             </ul>
           )}

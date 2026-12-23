@@ -1458,7 +1458,7 @@ function useGridDimensions() {
   return [setGridEl, dims];
 }
 
-function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilhoPaginas = null }) {
+function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilhoPaginas = null, pedido = null }) {
   const en = lang === 'en';
   const pjId = pj?.id;
   // Fallback: quantas linhas mostrar antes de useFitPageSize medir a tela.
@@ -1771,6 +1771,17 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     const c = criarRef.current;
     if (c && !c.desativado && c.onNovo) c.onNovo();
   }, !!secaoNovo);
+  // A entrada que o Ctrl+K pediu (23/12/2026). `abrirRef` recebe o abrirDoIndice de baixo.
+  const abrirRef = React.useRef(null);
+  (window.usePedidoDaBusca || (() => {}))(pedido, {
+    pronto: lore !== null, lang, erro: editando ? null : error,
+    abrir: (chave) => (abrirRef.current ? abrirRef.current(chave) : false),
+    novo: () => {
+      const c = criarRef.current;
+      if (c && !c.desativado) c.onNovo();
+      else if (window.avisarNaTela) window.avisarNaTela(en ? 'Your character needs a table to add this to the journal.' : 'Seu personagem precisa estar numa mesa para criar isto no diário.');
+    },
+  });
 
   // ── Early returns ─────────────────────────────────────────────
   if (!pjId) return null;
@@ -2178,11 +2189,13 @@ function DiarioView({ pj, lang, papel, currentUserId, isMestre, tipoFixo, trilho
     };
   const abrirDoIndice = (chave) => {
     const x = cartoes.find((c) => chaveDoCartao(c) === chave);
-    if (!x) return;
+    if (!x) return false;
     if (tipoAba === 'criatura') abrirCriatura(x);
     else if (tipoAba === 'memoria') setMemoriaAberta(x);
     else { setLixeiraArmada(false); setViewingLore(x); }
+    return true;
   };
+  abrirRef.current = abrirDoIndice;
   const abertaNoIndice = tipoAba === 'memoria'
     ? (memoriaAberta && memoriaAberta.id != null ? String(memoriaAberta.id) : null)
     : (viewingLore ? (tipoAba === 'criatura' ? String(viewingLore.id) : chaveDoCartao(viewingLore)) : null);
@@ -2957,7 +2970,7 @@ function PermissaoEntradaModal({ entrada, historia, protagonistas, lang, onClose
    Com tipoFixo, também some o "voltar": quem chegou pelo menu lateral não veio
    de lugar nenhum. É por isso que o botão depende de `onClose`, e não de uma
    flag própria. */
-function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilhoPaginas = null }) {
+function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilhoPaginas = null, pedido = null }) {
   const en = lang === 'en';
   // Fallback: quantas linhas mostrar antes de useFitPageSize medir a tela.
   // Mesmo arranjo do DiarioView do Jogador.
@@ -3448,6 +3461,11 @@ function GerenciarLoreView({ historia, lang, onClose, onChanged, tipoFixo, trilh
   /* O "Nova ambientação" do menu (02/12/2026): esta página abre o editor vazio
      do tipo dela. O + da busca saiu. */
   (window.useNovoPedido || (() => {}))(secaoNovoLore, abrirNovoLugar, !!(secaoNovoLore && podeCriar));
+  // A entrada que o Ctrl+K pediu (23/12/2026).
+  (window.usePedidoDaBusca || (() => {}))(pedido, {
+    pronto: lore !== null, podeNovo: podeCriar, novo: abrirNovoLugar, lang, erro: editando ? null : error,
+    abrir: (chave) => { if (!pagina.some((e) => chaveDa(e) === chave)) return false; setExpandida(chave); return true; },
+  });
 
   /* A PÁGINA (23/10/2026): como a de Personagens — os cartões direto na
      página, sem o painel com cabeçalho em volta (o nome da seção já está no
@@ -3552,7 +3570,7 @@ function motivoLoreLegivel(motivo) {
   return MOTIVOS_LORE[motivo] || motivo || 'erro';
 }
 
-function LoreDaMesa({ historiaId, lang, tipoFixo, vazio, trilhoPaginas = null }) {
+function LoreDaMesa({ historiaId, lang, tipoFixo, vazio, trilhoPaginas = null, pedido = null }) {
   const [historia, setHistoria] = useState(null);   // null = carregando
   const [erro, setErro] = useState(null);
   useEffect(() => {
@@ -3568,6 +3586,7 @@ function LoreDaMesa({ historiaId, lang, tipoFixo, vazio, trilhoPaginas = null })
     })();
     return () => { cancel = true; };
   }, [historiaId]);
+  React.useEffect(() => { if (pedido && erro && window.avisarNaTela) window.avisarNaTela(erro); }, [pedido, erro]);
 
   /* Sem mesa, o catálogo do mundo em leitura (26/09/2026) — ver `semMesa` em
      GerenciarLoreView. `vazio` fica para quem quiser a tela vazia. */
@@ -3575,7 +3594,7 @@ function LoreDaMesa({ historiaId, lang, tipoFixo, vazio, trilhoPaginas = null })
     /* O trilho das páginas vale também fora das mesas (15/11/2026, usuário:
        "quando eu saio das mesas, só vejo algumas"): sem ele, a Ambientação
        parava na primeira página e as outras ficavam sem caminho. */
-    ? <GerenciarLoreView historia={null} lang={lang} tipoFixo={tipoFixo} trilhoPaginas={trilhoPaginas} key={tipoFixo + ':mundo'} />
+    ? <GerenciarLoreView historia={null} lang={lang} tipoFixo={tipoFixo} trilhoPaginas={trilhoPaginas} pedido={pedido} key={tipoFixo + ':mundo'} />
     : (vazio || null);
   if (erro) return <DiarioErrorBox error={erro} hint={lang === 'en' ? 'Could not load the table lore.' : 'Não consegui carregar o lore da mesa.'} />;
   if (!historia) return <DiarioLoading lang={lang} />;
@@ -3585,6 +3604,7 @@ function LoreDaMesa({ historiaId, lang, tipoFixo, vazio, trilhoPaginas = null })
       lang={lang}
       tipoFixo={tipoFixo}
       trilhoPaginas={trilhoPaginas}
+      pedido={pedido}
       key={tipoFixo + ':' + historia.id}
     />
   );

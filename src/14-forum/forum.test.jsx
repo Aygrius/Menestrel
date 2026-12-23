@@ -176,11 +176,11 @@ describe('onde o fórum mora', () => {
     expect(i).toBeGreaterThan(mainFonte.indexOf("import './10-shell/shell.jsx'"));
     expect(i).toBeGreaterThan(mainFonte.indexOf("import './09-bestiario/bestiario.jsx'"));
   });
-  it('abaixo do Compêndio, para o Mestre e para o Jogador', () => {
+  it('depois do Mapa, para o Mestre e para o Jogador', () => {
     const nav = window.NAV_MESA;
     ['master', 'player'].forEach((p) => {
       const ids = nav[p].mesa.map((n) => n.id || n.secao);
-      expect(ids[ids.indexOf('compendio') + 1]).toBe('forum');
+      expect(ids[ids.indexOf('mapa') + 1]).toBe('forum');
     });
   });
   // 29/11/2026: 'O menu fórum vai sair do trilho superior, e vai ficar no menu entre configurações e convite'.

@@ -119,11 +119,11 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
   const mesa = nav.NAV_MESA.player.mesa;
   const acha = (id) => mesa.find((n) => n.id === id);
 
-  // Compêndio (15/11/2026): as listas do livro, grupo de trilho depois do Diário.
-  it('quatro itens, nenhuma gaveta', () => {
+  // Diário e Compêndio saíram em 23/12/2026: moram no Ctrl+K.
+  it('Ficha e Mesa, nenhuma gaveta', () => {
     // Fórum (15/11/2026): as salas de conversa, depois do Compêndio.
     // Arena (01/12/2026): a Mesa virou lista com a página da mesa e a Arena.
-    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'mesa_jogador', 'diario', 'mapa', 'compendio', 'forum']);
+    expect(mesa.map((n) => n.id || n.secao)).toEqual(['ficha_ficha', 'mesa_jogador', 'mapa', 'forum']);
     expect(acha('ficha_ficha').filhos).toBeUndefined();
     expect(acha('mesa_jogador').trilho).toBe(true);
     expect(acha('mesa_jogador').filhos.map((f) => f.secao)).toEqual(['aventuras', 'arena']);
@@ -137,20 +137,8 @@ describe('o menu do Jogador: Ficha, Mesa e Diário', () => {
     expect(ficha).not.toMatch(/botaoPagina\('conhecimento'/);
   });
 
-  it('o Diário é grupo de trilho, com as seis páginas na ordem (Entidades em 08/11/2026)', () => {
-    const diario = acha('diario');
-    expect(diario.trilho).toBe(true);
-    expect(diario.filhos.map((f) => f.secao)).toEqual(['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos', 'memorias']);
-  });
-
   it('as páginas seguem sendo destino, e por isso têm título', () => {
     const titulos = nav.folhasDoMenu(mesa).map((f) => f.secao + (f.filtro ? '/' + f.filtro : ''));
-    expect(titulos).toEqual(expect.arrayContaining(['ficha/ficha', 'aventuras', 'lugares', 'memorias']));
-  });
-
-  it('o trilho do Diário chega à página do Jogador', () => {
-    const diarioJsx = readFileSync(resolve(__dirname, '../13-diario/diario.jsx'), 'utf8');
-    expect(shell).toMatch(/<DiarioView[\s\S]{0,400}trilhoPaginas=\{trilhoPaginas\}/);
-    expect(diarioJsx).toMatch(/function DiarioView\(\{[^}]*trilhoPaginas = null \}\)/);
+    expect(titulos).toEqual(expect.arrayContaining(['ficha/ficha', 'aventuras', 'arena', 'mapa']));
   });
 });

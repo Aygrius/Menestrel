@@ -43,10 +43,11 @@ const daFaixa = (perfil) => window.NAV_MESA[perfil].mesa
 const chave = (n) => n.secao || n.id;
 
 describe('1. a barra inferior do celular', () => {
-  it('Jogador: Ficha, Inventário, Mesa e Compêndio', () => {
+  // O Compêndio saiu do menu em 23/12/2026: mora no Ctrl+K.
+  it('Jogador: Ficha, Inventário e Mesa', () => {
     expect(window.destinosDaBarraInferior).toBeTypeOf('function');
     const nos = window.destinosDaBarraInferior(daFaixa('player'), 'player');
-    expect(nos.map(chave)).toEqual(['ficha', 'inventario', 'mesa_jogador', 'compendio']);
+    expect(nos.map(chave)).toEqual(['ficha', 'inventario', 'mesa_jogador']);
   });
   it('o Inventário leva à seção do inventário, sem filtro', () => {
     const inv = window.destinosDaBarraInferior(daFaixa('player'), 'player')[1];
@@ -60,7 +61,7 @@ describe('1. a barra inferior do celular', () => {
   });
   it('Mestre: como estava — nada de inventário', () => {
     const nos = window.destinosDaBarraInferior(daFaixa('master'), 'master');
-    expect(nos.map(chave)).toEqual(['cena', 'batalha', 'personagens_m', 'compendio']);
+    expect(nos.map(chave)).toEqual(['cena', 'batalha', 'personagens_m']);
   });
   it('nunca passa de quatro (o quinto lugar é o "Mais")', () => {
     const muitos = [...daFaixa('player'), { secao: 'forum' }, { secao: 'arena' }];
@@ -148,6 +149,6 @@ describe('o que ficou como o usuário fixou', () => {
 describe('a Mesa sem capítulo apaga também na lista suspensa', () => {
   it('a lista do grupo usa bloqueioJogador', () => {
     const shell = readFileSync(resolve(__dirname, 'shell.jsx'), 'utf8');
-    expect(shell).toMatch(/const vazia = \(!atual && motivoPaginaVazia\(f\.secao\)\) \|\| bloqueioJogador\(f\);/);
+    expect(shell).toMatch(/const vazia = bloqueioJogador\(f\);/);
   });
 });

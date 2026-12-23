@@ -328,10 +328,18 @@ a Ficha (`.fp-ficha`/`.mc-content--ficha`) e o Estoque mantêm a largura de
 antes. É o DOM da antiga `.mc-sidebar`, reordenado por CSS ("O MENU NO TOPO"
 no fim do `index.css`). O Mestre navega pela **mesa ativa**; o Jogador, pelo **personagem ativo**.
 
-`novo-padrao.jsx` (02/12/2026) é o "Nova ambientação" / "Novo compêndio" das
-listas do menu: `TIPOS_DE_NOVO`, `pedirNovo(secao)` (evento `menestrel:novo` +
+**Ambientação, Diário e Compêndio não são páginas (23/12/2026): moram no Ctrl+K.**
+A `BuscaLivro` (09-bestiario) lista os dois grupos e o "Novo …" de cada tipo; o
+índice do mundo vem de `mundoDaBusca` (13-diario/mundo-da-busca.jsx), com a
+mesma chave das listas. Escolher monta a lista do tipo fora da vista
+(`livroFlutuante`, no shell) e ela abre só a janela: o Compêndio por
+`useAbrirDoLivro`, o mundo por `usePedidoDaBusca` (novo-padrao). As seções
+estão em `SECOES_DA_BUSCA`; `ir()` com uma delas abre a lista em vez de navegar.
+Habilidades e Combate também saíram do trilho da ficha.
+
+`novo-padrao.jsx` (02/12/2026) é o pedido de criação: `TIPOS_DE_NOVO`, `pedirNovo(secao)` (evento `menestrel:novo` +
 carimbo `window.__novoPedido`, para a página que ainda vai montar),
-`useNovoPedido(secao, abrir)` — que cada página de Ambientação e do Compêndio
+`useNovoPedido(secao, abrir)` — que cada lista de Ambientação e do Compêndio
 chama para abrir o editor vazio (o + da busca saiu) — e `SeletorTipoNovo`, o
 campo Tipo no topo do editor de criação. O Personagens do Mestre também virou
 lista (pjsDoMenu, do cache de `usePersonagensData`), com "Novo personagem" no fim.
@@ -384,7 +392,7 @@ todos veem não leva sinal. O olho da linha saiu — nunca foi botão: a
 visibilidade muda no olho do alto da janela da entrada
 (`PermissaoEntradaModal`). O Jogador só recebe do banco o que pode ver.
 
-`entidades.jsx` (08/11/2026) é a página **Entidades** da Ambientação/Diário:
+`entidades.jsx` (08/11/2026) é a lista **Entidades** da Ambientação/Diário (aberta pelo Ctrl+K):
 lê o catálogo do banco (ver
 `catalogo-mundo.jsx`), igual para Mestre e Jogador, sem mesa nem PJ. A ficha abre no `BestDetalheModal`, uma aba por tópico (Prefácio,
 Descrição, Relações, Locais, Feriados, Itens). O texto é escrito com a skill

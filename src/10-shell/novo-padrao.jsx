@@ -85,7 +85,26 @@ function SeletorTipoNovo({ secao, lang, onTrocar, jogador = false }) {
     </div>
   );
 }
-Object.assign(window, { TIPOS_DE_NOVO, grupoDoNovo, tiposDeNovo, pedirNovo, useNovoPedido, SeletorTipoNovo });
+/* A ENTRADA PEDIDA PELO CTRL+K (23/12/2026): a lista do mundo monta fora da
+   vista (.livro-flutuante, no shell) e abre a janela da entrada, ou o editor
+   vazio. pedido = { chave, novo, token }; `pronto` = os dados chegaram;
+   `podeNovo` pode virar verdade depois (a conta de admin é lida do banco).
+   `abrir` devolve false quando a entrada não está mais lá. Fora da vista, o
+   erro da lista não tem onde aparecer: vai para o aviso da tela. */
+function usePedidoDaBusca(pedido, { pronto, abrir, novo, podeNovo = true, erro = null, lang = 'pt' }) {
+  const visto = React.useRef(null);
+  const avisar = (t) => { if (window.avisarNaTela) window.avisarNaTela(t); };
+  React.useEffect(() => {
+    if (!pedido || !pronto || visto.current === pedido.token) return;
+    if (pedido.novo) { if (!podeNovo) return; visto.current = pedido.token; novo(); return; }
+    visto.current = pedido.token;
+    if (pedido.chave != null && abrir(pedido.chave) === false) {
+      avisar(lang === 'en' ? 'This entry is no longer available.' : 'Esta entrada não está mais disponível.');
+    }
+  }, [pedido, pronto, podeNovo]);   // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (pedido && erro) avisar(erro); }, [pedido, erro]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+Object.assign(window, { usePedidoDaBusca, TIPOS_DE_NOVO, grupoDoNovo, tiposDeNovo, pedirNovo, useNovoPedido, SeletorTipoNovo });
 
 /* ── ABRIR UM ITEM PELA LISTA DO MENU (02/12/2026) ─────────────────────────
    Usuário: 'O menu "Mesa" se chamará "Capítulos", e teremos um menu

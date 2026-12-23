@@ -107,7 +107,7 @@ function EntidadeDetalhe({ entidade: e, lang, onClose, onEditar = null }) {
   );
 }
 
-function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null }) {
+function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null, pedido = null }) {
   const en = lang === 'en';
   /* EDITÁVEL DESDE 15/11/2026 (13-diario/catalogo-mundo.jsx): o código junto
      com o que o admin editou no banco; o admin ganha o + e o lápis. */
@@ -122,6 +122,11 @@ function EntidadesView({ lang, trilhoPaginas = null, entidades , conhece = null 
   const esperando = !entidades && !Array.isArray(vigentes);   // null = carregando; 'erro' = o banco falhou
   const [query, setQuery] = React.useState('');
   const [aberta, setAberta] = React.useState(null);
+  (window.usePedidoDaBusca || (() => {}))(pedido, {
+    pronto: !esperando, podeNovo: !!ehAdmin, novo: () => setEditando({ entrada: null }), lang,
+    abrir: (slug) => { if (!lista0.some((e) => e.slug === slug)) return false; setAberta(slug); return true; },
+    erro: vigentes === 'erro' ? (en ? 'Could not load the catalogue.' : 'Não foi possível carregar as entidades.') : null,
+  });
   const q = query.trim().toLowerCase();
   const classeDe = (typeof classeDaEntidade === 'function' ? classeDaEntidade : _ent('classeDaEntidade')) || (() => '');
   const lista = lista0

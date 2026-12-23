@@ -629,10 +629,13 @@ function AdminEmpty({ ac, sectionLabel }) {
 // do que se quer.
 const MODAIS_ABERTOS = [];
 
-/* As folhas da Ambientação e do Compêndio que são COLUNAS da página de colunas
- (09/12/2026, 10-shell/pagina-colunas.jsx). */
-const COLUNAS_DA_AMBIENTACAO = ['lugares', 'cidades', 'locais', 'npcs', 'entidades', 'grupos'];
-const COLUNAS_DO_COMPENDIO = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];
+/* O QUE SÓ EXISTE NA BUSCA (23/12/2026, usuário: "Ambientação e Compêndio também
+   vão para o control+k [...] não teremos o botão no topo e assim não teremos a
+   página com as colunas"). Estas seções não são página: pedir uma delas abre a
+   lista fora da vista (livroFlutuante), que só mostra a janela da entrada. */
+const SECOES_DO_COMPENDIO = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];
+const SECOES_DO_MUNDO = ['lugares', 'cidades', 'locais', 'npcs', 'memorias', 'entidades', 'grupos'];
+const SECOES_DA_BUSCA = [...SECOES_DO_COMPENDIO, ...SECOES_DO_MUNDO];
 
 function ModalShell({
   title,
@@ -4875,7 +4878,7 @@ function devePersistirPerfil(noServidor, local) {
    O Diário fica no "Mais" (várias folhas de mesmo peso), como antes. */
 function destinosDaBarraInferior(nos, profile) {
   return (nos || [])
-    .filter((n) => n.id !== 'diario' && !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha'))
+    .filter((n) => !(n.secao === 'ficha' && n.filtro && n.filtro !== 'ficha'))
     .flatMap((n) => (profile === 'player' && n.secao === 'ficha' ? [n, { secao: 'inventario' }] : [n]))
     .slice(0, 4);
 }
@@ -5026,7 +5029,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   /* MESA EM SESSÃO (22/10/2026): os destinos novos (Cena, Batalha, Loja da
      mesa, Jogadores; Ficha, Inventário, Loja) vêm de SECOES_DA_MESA e entram
      na FRENTE — a primeira seção é a porta de entrada de cada perfil. */
-  const SECTIONS_OCULTAS = [];
+  const SECTIONS_OCULTAS = SECOES_DA_BUSCA;
   const SECTIONS_ESPECIAIS = ['guia_personagem', 'historias'];
   const _extras = ((typeof SECOES_DA_MESA !== 'undefined' && SECOES_DA_MESA[profile]) || []).map((e) => ({ id: e.id, icone: e.icone, rotulo: e.rotulo }));
   const sections = [
@@ -5169,12 +5172,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   /* A folha aberta. Filtro que não existe na seção atual (ficou de uma visita
      antiga, ou a seção veio por outro caminho) cai na PRIMEIRA folha da
      seção — não há "Todas" desde 26/09/2026. */
-  /* No Livro de Regras (23/10/2026) filtro vazio quer dizer TODOS: o filtro
-     agora é escolhido no trilho, e sem ele a página abria só a primeira folha
-     (Criaturas mostrava só os animais, sem dizer). */
-  const LIVRO_SECOES = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'];
   const folhaAtual = folhas.find((f) => f.secao === currentId && (f.filtro || '') === secaoFiltro)
-    || (LIVRO_SECOES.includes(currentId) ? null : folhas.find((f) => f.secao === currentId)) || null;
+    || folhas.find((f) => f.secao === currentId) || null;
   const filtroAtual = folhaAtual ? (folhaAtual.filtro || '') : '';
   const tituloDaFolha = folhaAtual && (folhaAtual.titulo || (folhaAtual.filtro ? folhaAtual.rotulo : null));
   const tituloPagina = tituloDaFolha ? (tituloDaFolha[lang] || tituloDaFolha.pt) : undefined;
@@ -5401,56 +5400,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     })();
     return () => { cancel = true; };
   }, [user, profile, currentId, aventurasReloadToken]);
-  /* AS PÁGINAS VAZIAS ESMAECEM (17/11/2026, usuário: "Quando não houver nenhum
-     reino, capítulo, itens, magias que o personagem conheça, o menu fica
-     esmaecido e não abre"). Para o Jogador, cada página do Diário e do
-     Compêndio que não tem nada para o personagem ativo fica apagada no trilho.
-     MEMÓRIAS TAMBÉM APAGA (09/12/2026, usuário: "Na página 'Memórias', quando
-     não houver entrada, a página não vai abrir"); era sempre aberta, por ser o
-     Jogador quem as escreve. A primeira memória nasce pelo "Nova memória" do
-     menu de criar (novo-padrao), que não passa por aqui. Entidades, Grupos e Mapa
-     são o catálogo do mundo e nunca estão vazios.
-
-     As contas são as mesmas das páginas: o Compêndio pela regra de
-     conhecidoDoJogador/criaturasLiberadas (09-bestiario), o Diário pelos
-     dois RPCs do DiarioView (o que o personagem tem e o que o Mestre
-     liberou). null = ainda não sabe: nada apaga. */
-  const [paginasVazias, setPaginasVazias] = useState(null);   // Set de seções
-  const pjAtivoIdMenu = pjAtivo && pjAtivo.id;
-  useEffect(() => {
-    if (profile !== 'player' || !user || !user.id) { setPaginasVazias(null); return undefined; }
-    if (!pjAtivoIdMenu) { setPaginasVazias(new Set(['lugares', 'cidades', 'locais', 'npcs', 'criaturas', 'itens', 'magias', 'tecnicas', 'habilidades', 'memorias'])); return undefined; }
-    let cancel = false;
-    (async () => {
-      const [{ data: pjs, error: e1 }, { data: hs, error: e2 }, { data: lore, error: e3 }, { data: disp, error: e4 }] = await Promise.all([
-        supabaseClient.from('personagens').select('id, magias, tecnicas, habilidades, inventario').eq('id', pjAtivoIdMenu),
-        supabaseClient.from('historias').select('id, criatura_ids, lore_acesso_pj').overlaps('protagonista_ids', [pjAtivoIdMenu]),
-        supabaseClient.rpc('listar_diario_lore', { p_personagem_id: pjAtivoIdMenu }),
-        supabaseClient.rpc('listar_diario_disponivel', { p_personagem_id: pjAtivoIdMenu }),
-      ]);
-      if (cancel) return;
-      const vazias = new Set();
-      // Uma consulta que falhou não apaga nada: na dúvida, a página abre.
-      if (!e1 && !e2 && window.conhecidoDoJogador && window.criaturasLiberadas) {
-        const c = window.conhecidoDoJogador(pjs || []);
-        if (!c.magias.size) vazias.add('magias');
-        if (!c.tecnicas.size) vazias.add('tecnicas');
-        if (!c.habilidades.size) vazias.add('habilidades');
-        if (!c.itens.size) vazias.add('itens');
-        if (!window.criaturasLiberadas(hs || [], [pjAtivoIdMenu]).size) vazias.add('criaturas');
-      }
-      if (!e3 && !e4 && lore && lore.ok !== false && disp && disp.ok !== false) {
-        const tipos = [...(lore.entradas || []), ...(disp.lore || [])].map((e) => e && e.tipo);
-        [['reino', 'lugares'], ['cidade', 'cidades'], ['local', 'locais'], ['npc', 'npcs']]
-          .forEach(([tipo, secao]) => { if (!tipos.includes(tipo)) vazias.add(secao); });
-        // As memórias do personagem: o mesmo filtro do DiarioView (as escritas por ele).
-        const minhas = (disp.memorias || []).filter((m) => m && (m.autor_id == null || String(m.autor_id) === String(pjAtivoIdMenu)));
-        if (!minhas.length) vazias.add('memorias');
-      }
-      setPaginasVazias(vazias);
-    })();
-    return () => { cancel = true; };
-  }, [user, profile, pjAtivoIdMenu, currentId]);
   /* O QUE O PERSONAGEM CONHECE DO MUNDO (17/11/2026, usuário: "só será possível
      ver as informações das entidades e grupos que conhece" — escolha:
      "Automático pela ficha"). Conhece o deus que cultua (personagens.deus) e o
@@ -5468,23 +5417,15 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     if (tipo === 'entidade') return (e) => !!deus && sem(e && e.nome) === deus;
     return (g) => !!espNome && sem(g && g.nome) === espNome;
   };
-  /* O porquê da página apagada, no balão. */
-  const motivoPaginaVazia = (secao) => {
-    if (profile !== 'player' || !paginasVazias || !paginasVazias.has(secao)) return null;
-    const en = lang === 'en';
-    const M = {
-      lugares: ['Your character does not know any kingdom yet.', 'Seu personagem ainda não conhece nenhum reino.'],
-      cidades: ['Your character does not know any city yet.', 'Seu personagem ainda não conhece nenhuma cidade.'],
-      locais: ['Your character does not know any place yet.', 'Seu personagem ainda não conhece nenhum local.'],
-      npcs: ['Your character does not know anyone yet.', 'Seu personagem ainda não conhece ninguém.'],
-      criaturas: ['No creature has been revealed to your character yet.', 'Nenhuma criatura foi revelada ao seu personagem.'],
-      itens: ['Your character has no items yet.', 'Seu personagem ainda não tem nenhum item.'],
-      magias: ['Your character does not know any spell yet.', 'Seu personagem ainda não conhece nenhuma magia.'],
-      tecnicas: ['Your character does not know any technique yet.', 'Seu personagem ainda não conhece nenhuma técnica.'],
-      habilidades: ['Your character has no skills yet.', 'Seu personagem ainda não tem nenhuma habilidade.'],
-      memorias: ['Your character has not written any memory yet.', 'Seu personagem ainda não escreveu nenhuma memória.'],
-    }[secao];
-    return M ? M[en ? 0 : 1] : null;
+  /* A lista do mundo que abre a entrada pedida pela busca (23/12/2026). Mestre: o
+     lore da mesa ativa (sem mesa, o catálogo do mundo); Jogador: o diário do
+     personagem ativo. */
+  const listaDoMundo = (pedido) => {
+    if (pedido.secao === 'entidades') return <EntidadesView lang={lang} conhece={conheceNoMundo('entidade')} pedido={pedido} />;
+    if (pedido.secao === 'grupos') return <GruposView lang={lang} conhece={conheceNoMundo('grupo')} pedido={pedido} />;
+    const tipo = { lugares: 'reino', cidades: 'cidade', locais: 'local', npcs: 'npc' }[pedido.secao] || 'memoria';
+    if (profile === 'master') return <LoreDaMesa historiaId={mesaAtivaId} lang={lang} tipoFixo={tipo} pedido={pedido} />;
+    return pjAtivo ? <DiarioView pj={pjAtivo} lang={lang} currentUserId={user.id} isMestre={false} tipoFixo={tipo} pedido={pedido} /> : null;
   };
   /* O porquê do item apagado, no balão do menu. */
   const bloqueioJogador = (no) => {
@@ -5502,11 +5443,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
       const caps = acessoJogador.capitulos, ids = Object.keys(caps);
       const daMesa = mesaAtivaId != null && caps[mesaAtivaId] != null ? caps[mesaAtivaId] : (ids.length ? caps[ids[0]] : 0);
       if (!daMesa) return en ? 'The table has no chapter yet.' : 'A mesa ainda não tem nenhum capítulo.';
-    }
-    if (no.id === 'diario' && !acessoJogador.temPj) return en ? 'Create a character to open the journal.' : 'Crie um personagem para abrir o diário.';
-    // Grupo de trilho com TODAS as páginas vazias (o Compêndio de quem não sabe nada).
-    if (no.trilho && no.filhos && no.filhos.every((f) => motivoPaginaVazia(f.secao))) {
-      return en ? 'Your character does not know anything here yet.' : 'Seu personagem ainda não conhece nada daqui.';
     }
     return null;
   };
@@ -5715,11 +5651,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   }, [navExpandida]);
   useEffect(() => () => { if (fecharNavRef.current) clearTimeout(fecharNavRef.current); }, []);
   /* Busca no Livro de Regras (22/10/2026): Ctrl+K em qualquer tela, ou o
-     campo do menu. `pedidoLivro` leva à lista a entrada escolhida, para ela
-     abrir a janela daquela linha (ver useAbrirDoLivro em 09-bestiario). */
+     campo do menu. A entrada escolhida abre em `livroFlutuante`. */
   const [buscaAberta, setBuscaAberta] = useState(false);
   const [fichaTemAnimais, setFichaTemAnimais] = useState(false);
-  const [pedidoLivro, setPedidoLivro] = useState(null);
   // A entrada escolhida na busca, aberta só em janela (23/10/2026).
   const [livroFlutuante, setLivroFlutuante] = useState(null);
   /* A JANELA DE USAR, PELA BUSCA (23/12/2026, usuário: "Quando um personagem
@@ -5765,7 +5699,12 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      mesma rodada; então aqui ele não sobe. */
   const ir = (secao, filtro, semVoltar) => {
     setPainelMenu(null); setNavAberta(false); setIdentAberto(false);
-    setPedidoLivro(null);
+    // Não é página (23/12/2026): a lista monta fora da vista, por cima desta.
+    if (SECOES_DA_BUSCA.includes(secao)) {
+      setUsoAvulso(null);
+      setLivroFlutuante({ secao, chave: null, nome: null, novo: false, token: Date.now() });
+      return;
+    }
     setCurrentId(secao);
     setSecaoFiltro(filtro || '');
     if (!semVoltar) setNavToken((n) => n + 1);
@@ -5810,10 +5749,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const contemSecao = (no) => folhasDoMenu([no]).some((f) => f.secao === secaoMarcada);
   const mesaAtiva = (minhasHistorias || []).find((h) => h.id === mesaAtivaId) || null;
   const nomePersonagem = (pjAtivo && [pjAtivo.nome, pjAtivo.sobrenome].filter(Boolean).join(' ')) || nomePjAtivo || null;
-  /* Vindo da busca, a lista abre INTEIRA (sem a folha do submenu): a entrada
-     escolhida pode ser de qualquer grupo, e não existe folha "Todos". */
-  const viaBusca = !!(pedidoLivro && pedidoLivro.secao === current.id);
-  const tituloAtual = (viaBusca ? null : tituloPagina) || rotuloDe({ secao: secaoMarcada });
+  const tituloAtual = tituloPagina || rotuloDe({ secao: secaoMarcada });
   useEffect(() => {
     const g = nav.mesa.find((n) => n.filhos && contemSecao(n));
     if (g) setGavetas((v) => (v[g.id] ? v : { ...v, [g.id]: true }));
@@ -5823,15 +5759,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
 
   /* Ir para um nó. Folha de personagem (Personagens › Eco › Ficha) pede a
      ficha daquele PJ naquela aba; o resto navega como sempre. */
-  /* As folhas que viraram COLUNA (09/12/2026) saem da lista do botão do topo;
-     a lista só abre se sobrar alguma folha ou o "Novo". */
-  const emColunaNoGrupo = (grupo, f) => (grupo.id === 'diario' && COLUNAS_DA_AMBIENTACAO.includes(f.secao))
-    || (grupo.id === 'compendio' && COLUNAS_DO_COMPENDIO.includes(f.secao));
-  const temListaDoGrupo = (grupo) => {
-    if ((grupo.filhos || []).some((f) => podeMostrarFilho(f) && !emColunaNoGrupo(grupo, f))) return true;
-    const g = grupo.id === 'compendio' ? 'compendio' : 'ambientacao';
-    return !!(window.tiposDeNovo && window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell }).length);
-  };
   const irPara = (no) => {
     const d = destinoDe(no);
     /* FOLHA DE AÇÃO POR EVENTO (27/10/2026): o item não é página nenhuma —
@@ -5859,16 +5786,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      04/11/2026 as folhas iam para a pílula da busca; a prop segue nas páginas,
      vazia, e cada uma desenha só a busca e o +. */
   const trilhoPaginas = null;
-  /* O COMPÊNDIO IGUAL À AMBIENTAÇÃO (15/11/2026, usuário: "ao abrir eu tenho
-     menu de 'verificação' que eu não quero, o botão de buscar está do lado
-     errado, há uma lista com visualização, ou seja, não está igual
-     ambientação"). O trilho das cinco listas é o da Ambientação: as páginas
-     (as folhas do Compêndio, `trilhoPaginas`), a busca e o +, numa pílula só,
-     DENTRO da página — cada lista o desenha (BestPageHeader, 09-bestiario).
-     O FILTRO SAIU (15/11/2026, usuário: "Remova o filtro do compêndio, deixe
-     apenas o botão de buscar"); sem ele, as listas abrem sempre inteiras. */
-  const ehLivro = ['criaturas', 'itens', 'magias', 'tecnicas', 'habilidades'].includes(current.id);
-  const trilhoLivro = ehLivro ? { antes: trilhoPaginas } : null;
   const itemNav = (no, extraClasse) => {
     // As partes da ficha dividem a seção; quem marca é a aba aberta (23/10/2026).
     const ativo = !no.filhos && no.secao === secaoMarcada
@@ -6010,15 +5927,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           onClick={(e) => {
             if (bloqueio) return;
             const rect = e.currentTarget.getBoundingClientRect();
-            /* A PÁGINA DE COLUNAS (09/12/2026): Ambientação e Compêndio levam à
-               página das colunas; a lista abaixo do botão fica só com o "Nova
-               ambientação"/"Novo compêndio" (e as Memórias do Jogador). */
-            if (no.id === 'diario' || no.id === 'compendio') {
-              const emColuna = no.id === 'compendio' ? COLUNAS_DO_COMPENDIO : COLUNAS_DA_AMBIENTACAO;
-              const primeira = no.filhos.find((f) => emColuna.includes(f.secao) && podeMostrarFilho(f));
-              if (primeira && !emColuna.includes(currentId)) irPara(primeira);
-              if (!temListaDoGrupo(no)) { setGrupoMenu(null); return; }
-            }
             setGrupoMenu((g) => (g && g.id === no.id ? null : { id: no.id, rect }));
           }}>
           <i className={'ti ' + iconeDe(no)} aria-hidden="true" />
@@ -6446,13 +6354,13 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               <div className="mc-ident-menu mc-ident-menu--solto mc-grupo-menu menestrel-ui" role="menu"
                 aria-label={rotuloDe(grupo)}
                 style={{ position: 'fixed', top: r.bottom + 8, left: r.left, width: 'auto', minWidth: Math.max(220, r.width) }}>
-                {grupo.filhos.filter(podeMostrarFilho).filter((f) => !emColunaNoGrupo(grupo, f)).map((f) => {
+                {grupo.filhos.filter(podeMostrarFilho).map((f) => {
                   const atual = f.secao === secaoMarcada;
                   /* O BLOQUEIO DO JOGADOR NA LISTA (06/12/2026, usuário: "Quando
                      não houver capítulo escrito, o menu ficará desativado"): a
                      Mesa sem capítulo (bloqueioJogador) apaga aqui também, não
                      só no menu lateral. */
-                  const vazia = (!atual && motivoPaginaVazia(f.secao)) || bloqueioJogador(f);
+                  const vazia = bloqueioJogador(f);
                   return (
                     <button key={f.secao} type="button" role="menuitemradio" aria-checked={atual}
                       aria-disabled={vazia ? true : undefined}
@@ -6465,32 +6373,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                     </button>
                   );
                 })}
-                {/* "NOVA AMBIENTAÇÃO" / "NOVO COMPÊNDIO" (02/12/2026, usuário: 'Adicione
-                    um botão "Nova ambientação" na lista suspensa "ambientação"'; "deve
-                    ter uma lista separadora dos outros menus, igual no seletor de
-                    aventura"). Vai à página do tipo — a aberta, se for do grupo — e
-                    pede o editor vazio (pedirNovo). */}
-                {(() => {
-                  const g = grupo.id === 'compendio' ? 'compendio' : grupo.id === 'diario' ? 'ambientacao' : null;
-                  if (!g) return null;
-                  const tipos = window.tiposDeNovo ? window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell }) : [];
-                  if (!tipos.length) return null;
-                  const alvo = (tipos.find((t) => t.secao === currentId) || tipos[0]).secao;
-                  /* A régua só separa quando há folhas acima (09/12/2026, usuário: "está
-                     aparecendo um espaçamento no topo do menu que sobrou"). */
-                  const temFolhaAcima = grupo.filhos.some((f) => podeMostrarFilho(f) && !emColunaNoGrupo(grupo, f));
-                  return (
-                    <>
-                      {temFolhaAcima && <div className="mc-menu-regua" role="separator" />}
-                      <button type="button" role="menuitem" className="mc-menu-item mc-menu-item--criar"
-                        onClick={() => { setGrupoMenu(null); setNavAberta(false); ir(alvo); if (window.pedirNovo) window.pedirNovo(alvo); }}>
-                        <span>{g === 'compendio'
-                          ? (lang === 'en' ? 'New compendium entry' : 'Novo compêndio')
-                          : (lang === 'en' ? 'New setting entry' : 'Nova ambientação')}</span>
-                      </button>
-                    </>
-                  );
-                })()}
               </div>,
               document.getElementById('root') || document.body
             );
@@ -6519,6 +6401,13 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
           {mesaAtivaId && <div id="mc-sino-lateral" className="mc-sino-lateral" />}
           {buscaAberta && (
             <BuscaLivro lang={lang} modoJogador={profile === 'player'} onClose={() => setBuscaAberta(false)}
+              abrirMundo={window.mundoDaBusca ? () => window.mundoDaBusca({
+                jogador: profile === 'player', historiaId: mesaAtivaId, pjId: pjAtivo ? pjAtivo.id : null,
+                conheceEntidade: conheceNoMundo('entidade'), conheceGrupo: conheceNoMundo('grupo'),
+              }) : null}
+              /* O Jogador escreve no diário do personagem: sem personagem, nada a criar. */
+              criaveis={window.tiposDeNovo ? ['compendio', ...(profile === 'player' && !pjAtivo ? [] : ['ambientacao'])]
+                .flatMap((g) => window.tiposDeNovo(g, { jogador: profile !== 'master', admin: ehAdminShell })).map((x) => x.secao) : []}
               onEscolher={(r) => {
                 /* Só a janela da entrada, sem sair da página (23/10/2026, "ao
                    clicar em um item, ele volta a mostrar tabela, o certo
@@ -6532,7 +6421,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 /* O que é do personagem abre para USAR (23/12/2026). A ficha na
                    tela atende primeiro; sem ficha, ela vem só como janela. Na
                    batalha e na Arena fica a consulta: lá se usa pela luta. */
-                if (profile === 'player' && pjAtivo && !r.novo && r.secao !== 'criaturas') {
+                if (profile === 'player' && pjAtivo && !r.novo && ['itens', 'magias', 'tecnicas', 'habilidades'].includes(r.secao)) {
                   const uso = { secao: r.secao, chave: r.chave, nome: r.nome, pjId: pjAtivo.id };
                   const atendido = !window.dispatchEvent(new CustomEvent('menestrel:usar-da-ficha', { cancelable: true, detail: uso }));
                   if (atendido) return;
@@ -6551,7 +6440,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 const Lista = { criaturas: CriaturasList, magias: MagiasList, habilidades: HabilidadesList,
                   tecnicas: TecnicasList, itens: ItensList }[livroFlutuante.secao];
                 const Ctx = window.PainelLivroCtx;
-                const lista = Lista ? (
+                // Fora da vista a tabela não se desenha: só a janela (01-core/quadro-tabela).
+                const SemTabela = (window.ctxColunaDaPagina && window.ctxColunaDaPagina()) || null;
+                const mundo = SECOES_DO_MUNDO.includes(livroFlutuante.secao) ? listaDoMundo(livroFlutuante) : null;
+                const lista = mundo ? (SemTabela ? <SemTabela.Provider value={true}>{mundo}</SemTabela.Provider> : mundo) : Lista ? (
                   <Lista ac={ac} lang={lang} modoJogador={profile === 'player'} historiaId={mesaAtivaId}
                     filtro="" pedido={livroFlutuante} />
                 ) : null;
@@ -6690,40 +6582,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 entram aqui por portal; vazia, ela some (:empty). Eram botões
                 redondos flutuando nas bordas, por cima do título e da marca. */}
             {(fichaAtiva || current.id === 'personagens_m') && <div id="mc-acoes-ficha" className="mc-acoes-ficha" role="toolbar" aria-label={lang === 'en' ? 'Sheet actions' : 'Ações da ficha'} />}
-            {(COLUNAS_DA_AMBIENTACAO.includes(current.id) || COLUNAS_DO_COMPENDIO.includes(current.id)) && window.PaginaDeColunas ? (
-              /* AMBIENTAÇÃO E COMPÊNDIO EM COLUNAS (09/12/2026, usuário: "clicando em
-                 ambientação teremos as 6 colunas 'Reinos, Cidades, Locais, Pessoas,
-                 Entidades, Grupos'. E clicando em compêndio teremos 5 colunas
-                 'Criaturas, Itens, Magias, Técnicas, Habilidades'"). Qualquer folha
-                 do grupo abre a mesma página; cada coluna é a lista de antes, que
-                 segue abrindo a janela, editando e atendendo o "Novo"
-                 (10-shell/pagina-colunas.jsx). */
-              <window.PaginaDeColunas lang={lang} key={COLUNAS_DO_COMPENDIO.includes(current.id) ? 'compendio' : 'ambientacao'}
-                colunas={COLUNAS_DO_COMPENDIO.includes(current.id) ? [
-                  { chave: 'criaturas', titulo: lang === 'en' ? 'Creatures' : 'Criaturas', el: <CriaturasList ac={ac} lang={lang} modoJogador={profile === 'player'} historiaId={mesaAtivaId} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'criaturas' ? pedidoLivro : null} /> },
-                  { chave: 'itens', titulo: lang === 'en' ? 'Items' : 'Itens', el: <ItensList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'itens' ? pedidoLivro : null} /> },
-                  { chave: 'magias', titulo: lang === 'en' ? 'Spells' : 'Magias', el: <MagiasList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'magias' ? pedidoLivro : null} /> },
-                  { chave: 'tecnicas', titulo: lang === 'en' ? 'Techniques' : 'Técnicas', el: <TecnicasList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'tecnicas' ? pedidoLivro : null} /> },
-                  { chave: 'habilidades', titulo: lang === 'en' ? 'Skills' : 'Habilidades', el: <HabilidadesList ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" pedido={pedidoLivro && pedidoLivro.secao === 'habilidades' ? pedidoLivro : null} /> },
-                ] : [
-                  ...[['lugares', 'reino', 'Reinos', 'Kingdoms'], ['cidades', 'cidade', 'Cidades', 'Cities'], ['locais', 'local', 'Locais', 'Places'], ['npcs', 'npc', 'Pessoas', 'People']].map(([secao, tipo, pt, ing]) => ({
-                    chave: secao, titulo: lang === 'en' ? ing : pt,
-                    el: profile === 'master'
-                      ? <LoreDaMesa historiaId={mesaAtivaId} lang={lang} tipoFixo={tipo} />
-                      : (pjAtivo ? <DiarioView pj={pjAtivo} lang={lang} currentUserId={user.id} isMestre={false} tipoFixo={tipo} key={secao + ':' + pjAtivo.id} /> : null),
-                  })),
-                  { chave: 'entidades', titulo: lang === 'en' ? 'Entities' : 'Entidades', el: <EntidadesView lang={lang} conhece={conheceNoMundo('entidade')} /> },
-                  { chave: 'grupos', titulo: lang === 'en' ? 'Groups' : 'Grupos', el: <GruposView lang={lang} conhece={conheceNoMundo('grupo')} /> },
-                ]} />
-            ) : current.id === 'criaturas' ? (
-              /* `historiaId` (17/09/2026): habilita o botão de OLHO na tabela
-                 — quem pode ver cada criatura NA MESA ATIVA. Disponibilizar
-                 criatura pra história era a aba "Criatura" do Lore, que só se
-                 alcançava por Histórias → card da mesa → botão "Lore"; o
-                 botão saiu no mesmo dia e a função veio pra cá. O Jogador
-                 recebe o id igual e a CriaturasList ignora (modoJogador). */
-              <CriaturasList trilho={trilhoLivro} ac={ac} lang={lang} modoJogador={profile === 'player'} historiaId={mesaAtivaId} filtro="" titulo={viaBusca ? undefined : tituloPagina} pedido={pedidoLivro && pedidoLivro.secao === 'criaturas' ? pedidoLivro : null} />
-            ) : (profile === 'player' && ABAS_DA_FICHA[current.id]) ? (
+            {(profile === 'player' && ABAS_DA_FICHA[current.id]) ? (
               /* Ficha, Inventário e Loja (22/10/2026): a ficha do personagem
                  ativo, aberta na aba que o menu pediu. Sem personagem ativo, a
                  lista para escolher — "Ficha" é a porta do Jogador. */
@@ -6763,14 +6622,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 onCompanheiros={setCompsDaMesa}
                 compPedidoId={compPedido.id} compPedidoToken={compPedido.token}
                 compPedidoParte={compPedido.parte} />
-            ) : current.id === 'magias' ? (
-              <MagiasList trilho={trilhoLivro} ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" titulo={viaBusca ? undefined : tituloPagina} pedido={pedidoLivro && pedidoLivro.secao === 'magias' ? pedidoLivro : null} />
-            ) : current.id === 'habilidades' ? (
-              <HabilidadesList trilho={trilhoLivro} ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" titulo={viaBusca ? undefined : tituloPagina} pedido={pedidoLivro && pedidoLivro.secao === 'habilidades' ? pedidoLivro : null} />
-            ) : current.id === 'tecnicas' ? (
-              <TecnicasList trilho={trilhoLivro} ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" titulo={viaBusca ? undefined : tituloPagina} pedido={pedidoLivro && pedidoLivro.secao === 'tecnicas' ? pedidoLivro : null} />
-            ) : current.id === 'itens' ? (
-              <ItensList trilho={trilhoLivro} ac={ac} lang={lang} modoJogador={profile === 'player'} filtro="" titulo={viaBusca ? undefined : tituloPagina} pedido={pedidoLivro && pedidoLivro.secao === 'itens' ? pedidoLivro : null} />
             ) : current.id === 'itens_campanha' ? (
               /* A mesa ativa (23/10/2026): sem ela a página buscava os itens de
                  história nenhuma e ficava sempre vazia. */
@@ -6781,15 +6632,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                  numa leva à Cena dela. */
               <HistoriasList ac={ac} t={t} lang={lang} currentUserId={user.id} userProfile={userProfile} mesaAtivaId={null} abrirNovaHistoriaRef={abrirNovaHistoriaRef} onDentroDeMenu={setHistoriasDentroDeMenu} onEntrarMesa={(id) => { setMesaAtivaId(id); ir('cena'); }}
                 pedirNova={pedirNovaMesa} onNovaAtendida={novaMesaAtendida} onHistorias={aoListarHistorias} />
-            ) : current.id === 'entidades' ? (
-              /* ENTIDADES (08/11/2026): deuses, titãs e príncipes. Catálogo do
-                 mundo, igual para Mestre e Jogador e sem mesa nem PJ — o que
-                 um deus é não muda de uma aventura para outra. */
-              <EntidadesView lang={lang} trilhoPaginas={trilhoPaginas} conhece={conheceNoMundo('entidade')} />
-            ) : current.id === 'grupos' ? (
-              /* GRUPOS (13/11/2026): os colégios de magia. Catálogo do mundo,
-                 como Entidades — mesma página, outro catálogo. */
-              <GruposView lang={lang} trilhoPaginas={trilhoPaginas} conhece={conheceNoMundo('grupo')} />
             ) : current.id === 'mapa' ? (
               /* MAPA (15/11/2026): o mapa de Tagmar DA MESA. O Mestre desenha
                  sobre a mesa ativa (cidades, pontos, caminhos, rotas, onde está
@@ -6802,37 +6644,6 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
               /* FÓRUM (15/11/2026): as salas de conversa (14-forum/forum.jsx).
                  Não depende de mesa nem de personagem: é da conta. */
               typeof ForumView !== 'undefined' ? <ForumView lang={lang} /> : null
-            ) : (current.id === 'lugares' || current.id === 'cidades' || current.id === 'locais' || current.id === 'npcs' || current.id === 'memorias') ? (
-              /* AS TRÊS QUE VIERAM DO DIÁRIO. Para o JOGADOR são o mesmo
-                 DiarioView travado num tipo (ver `tipoFixo`), e sem personagem
-                 ativo não há diário de ninguém — a tela diz isso em vez de
-                 aparecer vazia.
-
-                 Para o MESTRE (17/09/2026) Lugares e NPCs são outra coisa: o
-                 lore DA MESA, o mesmo que ele já administrava em Histórias →
-                 "Lore", agora também no menu lateral e preso à mesa ativa. Ele
-                 não tem PJ, então o que falta aqui é mesa, não personagem.
-                 Memórias segue só do Jogador: memória é do personagem. */
-              profile === 'master' && current.id !== 'memorias' ? (
-                <LoreDaMesa
-                  historiaId={mesaAtivaId}
-                  lang={lang}
-                  tipoFixo={{ lugares: 'reino', cidades: 'cidade', locais: 'local' }[current.id] || 'npc'}
-                  trilhoPaginas={trilhoPaginas}
-                />
-              ) : !pjAtivo ? (
-                <AdminEmpty ac={ac} sectionLabel={sectionMeta.label} />
-              ) : (
-                <DiarioView
-                  pj={pjAtivo}
-                  lang={lang}
-                  currentUserId={user.id}
-                  isMestre={false}
-                  tipoFixo={{ lugares: 'reino', cidades: 'cidade', locais: 'local', npcs: 'npc' }[current.id] || 'memoria'}
-                  trilhoPaginas={trilhoPaginas}
-                  key={current.id + ':' + pjAtivo.id}
-                />
-              )
             ) : current.id === 'aventuras' ? (
               <AventurasJogador t={t} lang={lang} currentUserId={user.id} reloadToken={aventurasReloadToken}
                 mesaAtivaId={mesaAtivaId} pjAtivoId={pjAtivo ? pjAtivo.id : null} />

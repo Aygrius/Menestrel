@@ -104,7 +104,7 @@ describe('o menu', () => {
     const { resolve } = await import('node:path');
     const shell = readFileSync(resolve(__dirname, '../10-shell/shell.jsx'), 'utf8');
     // conhece (17/11/2026): o Jogador só abre a entidade que o personagem conhece.
-    expect(shell).toMatch(/current\.id === 'entidades' \? \([\s\S]{0,300}<EntidadesView lang=\{lang\} trilhoPaginas=\{trilhoPaginas\} conhece=\{conheceNoMundo\('entidade'\)\} \/>/);
+    expect(shell).toMatch(/pedido\.secao === 'entidades'\) return <EntidadesView lang=\{lang\} conhece=\{conheceNoMundo\('entidade'\)\} pedido=\{pedido\} \/>/);
   });
 });
 

@@ -173,13 +173,13 @@ describe('sem a coluna Armas', () => {
 describe('o trilho da ficha', () => {
   const fonte = readFileSync(resolve(__dirname, 'ficha.jsx'), 'utf8');
   /* 09/12/2026, usuário: "Vamos transformar as páginas 'Técnicas' e 'Magias' em
-     uma página chamada 'Combate'": um botão só, depois de Habilidades. */
-  it('sem Conhecimento; Técnicas e Magias viraram Combate, depois de Habilidades', () => {
+     uma página chamada 'Combate'". Em 23/12/2026 os botões Habilidades e Combate
+     saíram do trilho ("o mesmo conteúdo aparece no control+k"), também do Mestre. */
+  it('sem Conhecimento, Técnicas, Magias, Habilidades nem Combate', () => {
     expect(fonte).not.toMatch(/botaoPagina\('conhecimento'/);
     expect(fonte).not.toMatch(/data-aba-ficha="conhecimento"/);
-    const hab = fonte.indexOf("botaoPagina('habilidades'");
-    const comb = fonte.indexOf("botaoPagina('combate', 'ti-swords', 'Combate', 'Combat')");
-    expect(comb).toBeGreaterThan(hab);
+    expect(fonte).not.toMatch(/botaoPagina\('habilidades'/);
+    expect(fonte).not.toMatch(/botaoPagina\('combate'/);
     expect(fonte).not.toMatch(/botaoPagina\('tecnicas'/);
     expect(fonte).not.toMatch(/botaoPagina\('magias'/);
     expect(fonte).toMatch(/<PaginaCombate lang=\{lang\} tecnicas=\{paginaTecnicas\} magias=\{atalhoMagias\}/);

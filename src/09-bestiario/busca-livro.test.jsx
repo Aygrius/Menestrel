@@ -110,24 +110,64 @@ describe('BuscaLivro', () => {
     expect(b.nomes()).toHaveLength(5);
   });
 
-  /* O + SAIU DA PALETA (15/11/2026, usuário: "No ctrl + k vamos remover
-     apenas o '+ novo item', agora as novas entradas serão pelo compêndio"). */
-  it('nem quem cria no catálogo vê o + na paleta: criar é pelo Compêndio', async () => {
-    window.__ehAdmin = true;
-    try {
-      await abrir({});
-      fireEvent.click(screen.getByText('Magias'));
-      await act(async () => {});
-      expect(document.querySelector('.busca-livro-novo')).toBeNull();
-      expect(screen.queryByText('Nova magia')).toBeNull();
-    } finally { window.__ehAdmin = false; }
+  /* 23/12/2026, usuário: "Ambientação e Compêndio também vão para o control+k,
+     assim como o botão de nova criatura, novo item, etc." — volta atrás do
+     15/11/2026 ("vamos remover apenas o '+ novo item'"). */
+  const MUNDO = [
+    { secao: 'lugares', chave: 'g:reino:verrogar', nome: 'Verrogar' },
+    { secao: 'npcs', chave: 'g:npc:lobo', nome: 'Lobo Velho' },
+    { secao: 'entidades', chave: 'crezir', nome: 'Crezir' },
+  ];
+  const mundoPronto = () => ({ agora: null, chegada: Promise.resolve({ linhas: MUNDO, falhou: false }) });
+  it('com o mundo: dois grupos de tipos; Memórias só para o Jogador', async () => {
+    const b = await abrir({ abrirMundo: mundoPronto });
+    expect([...document.querySelectorAll('.busca-livro-grupo')].map((g) => g.textContent)).toEqual(['Compêndio', 'Ambientação']);
+    expect(b.nomes()).toEqual(['Criaturas', 'Itens', 'Magias', 'Técnicas', 'Habilidades', 'Reinos', 'Cidades', 'Locais', 'Pessoas', 'Entidades', 'Grupos']);
   });
-
-  it('quem não cria não vê o +', async () => {
-    await abrir({});
+  it('acha no mundo e no livro de uma vez, e escolhe a entrada', async () => {
+    let escolhido = null;
+    const b = await abrir({ abrirMundo: mundoPronto, onEscolher: (r) => { escolhido = r; } });
+    await b.digitar('lobo');
+    expect(b.nomes()).toEqual(['Lobo', 'Lobo Velho']);
+    await b.digitar('verr');
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    expect(escolhido).toMatchObject({ secao: 'lugares', chave: 'g:reino:verrogar' });
+  });
+  it('enquanto o mundo não chega diz que carrega; se falha, diz que falta parte', async () => {
+    const b = await abrir({ abrirMundo: () => ({ agora: null, chegada: new Promise(() => {}) }) });
+    await b.digitar('verr');
+    expect(document.body.textContent).toContain('Carregando a ambientação');
+    expect(document.body.textContent).not.toContain('Nada com');
+    cleanup();
+    const c = await abrir({ abrirMundo: () => ({ agora: null, chegada: Promise.resolve({ linhas: [], falhou: true }) }) });
+    await c.digitar('verr');
+    expect(document.body.textContent).toContain('Parte da ambientação não carregou');
+  });
+  it('o "Novo …" é a primeira linha do tipo; o Enter ainda abre a primeira entrada', async () => {
+    let escolhido = null;
+    const b = await abrir({ criaveis: ['magias', 'lugares'], abrirMundo: mundoPronto, onEscolher: (r) => { escolhido = r; } });
     fireEvent.click(screen.getByText('Magias'));
     await act(async () => {});
-    expect(document.querySelector('.busca-livro-novo')).toBeNull();
+    expect(b.nomes()).toEqual(['Nova magia', 'Bola de Fogo', 'Luz']);
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    expect(escolhido).toMatchObject({ secao: 'magias', chave: 'bola_de_fogo' });
+    fireEvent.keyDown(b.input, { key: 'ArrowUp' });
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    expect(escolhido).toEqual({ secao: 'magias', novo: true });
+  });
+  it('digitar o nome do "Novo …" o acha na busca em tudo, depois das entradas', async () => {
+    let escolhido = null;
+    const b = await abrir({ criaveis: ['magias', 'lugares'], abrirMundo: mundoPronto, onEscolher: (r) => { escolhido = r; } });
+    await b.digitar('novo re');
+    expect(b.nomes()).toEqual(['Novo reino']);
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    expect(escolhido).toEqual({ secao: 'lugares', novo: true });
+  });
+  it('quem não pode criar não vê o "Novo …"', async () => {
+    const b = await abrir({ abrirMundo: mundoPronto });
+    fireEvent.click(screen.getByText('Magias'));
+    await act(async () => {});
+    expect(b.nomes()).toEqual(['Bola de Fogo', 'Luz']);
   });
 
   it('o Jogador só acha o que conhece', async () => {

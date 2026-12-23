@@ -255,12 +255,11 @@ describe('a fiação no shell', () => {
   const shell = readFileSync(resolve(__dirname, '..', '10-shell', 'shell.jsx'), 'utf8');
 
   it('a CriaturasList recebe a mesa ativa', () => {
-    const i = shell.indexOf("current.id === 'criaturas' ?");
-    expect(i, 'não achei o ramo da seção Criaturas').toBeGreaterThan(-1);
-    // Janela larga: entre o `?` e o <CriaturasList> há o comentário que
-    // explica de onde a prop veio.
+    // Desde 23/12/2026 a lista só monta pela busca, fora da vista.
+    const i = shell.indexOf('const Lista = { criaturas: CriaturasList');
+    expect(i, 'não achei a lista da busca').toBeGreaterThan(-1);
     const trecho = shell.slice(i, i + 1200);
-    expect(trecho).toMatch(/<CriaturasList/);
+    expect(trecho).toMatch(/<Lista /);
     expect(trecho).toMatch(/historiaId=\{mesaAtivaId\}/);
   });
 });
