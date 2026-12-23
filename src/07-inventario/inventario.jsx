@@ -2182,7 +2182,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   );
 
   const darItemEl = isMestre ? (
-    <button type="button" className="mc-acao inv-dar-acao" onClick={() => setDarAberto(true)}>
+    <button type="button" className={(janela ? 'btn-ghost btn-sm' : 'mc-acao') + ' inv-dar-acao'} onClick={() => setDarAberto(true)}>
       <i className="ti ti-gift" aria-hidden="true" />
       <span className="mc-acao-rotulo">{lang === 'en' ? 'Give item' : 'Dar item'}</span>
     </button>

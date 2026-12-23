@@ -20689,14 +20689,17 @@ html, body,
 
 /* ══ O INVENTÁRIO EM JANELA (23/12/2026) ═══════════════════════════════════
    "Teremos tamanhos de modal padrão para navegação, tablet e celular."
-   Três tamanhos fixos, 972×640, 720×860 e a tela toda; a janela não cresce
+   Três tamanhos fixos, 1320×860, 720×860 e a tela toda; a janela não cresce
    nem encolhe com o que há dentro: quem rola é cada coluna. Os !important
    vencem o .ms-com-trilho, que estica à tela toda. Componente:
    07-inventario/inventario-janela.jsx. */
 #root .menestrel-ui .ms-modal.modal-inventario {
-  --inv-casa: 62px; --inv-casa-vao: 6px; --invj-cols: 9;
-  width: 972px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
-  height: min(640px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
+  /* 1320 e casas de 92px (eram 972 e 62px: "a versão de navegador ficou muito
+     pequena, as imagens ficaram pequenas também"). Em tela mais estreita a casa
+     encolhe até 62px para o Em uso não perder os 300px dele. */
+  --inv-casa: clamp(62px, calc((100vw / var(--uz, 1) - 424px) / 9), 92px); --inv-casa-vao: 6px; --invj-cols: 9; --invj-pintura: 56px;
+  width: 1320px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  height: min(860px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
   display: flex; flex-direction: column;
 }
 /* A janela já entrou com o "Carregando"; pronta, ela não entra de novo. */
@@ -20708,6 +20711,10 @@ html, body,
 #root .menestrel-ui .modal-inventario > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
 #root .menestrel-ui .modal-inventario > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
 #root .menestrel-ui .modal-inventario .fp3-rodape-trilho { border: 0; padding: 0; }
+/* Título, abas, Dar item (Mestre) e X, nesta ordem. */
+#root .menestrel-ui .modal-inventario .ms-header > .ms-header-extra { order: 1; }
+#root .menestrel-ui .modal-inventario .ms-header > .ms-close { order: 2; }
+#root .menestrel-ui .modal-inventario .ms-header:not(:has(.ms-header-trilho)) > .ms-title { flex: 1 1 auto; }
 
 #root .menestrel-ui .invj { flex: 1 1 auto; min-height: 0; display: flex; }
 #root .menestrel-ui .invj > section { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; padding: 14px 18px 18px; }
@@ -20736,15 +20743,15 @@ html, body,
 #root .menestrel-ui .invj-topo:hover { color: var(--tinta); }
 
 #root .menestrel-ui .invj-linha {
-  width: 100%; min-height: 46px; padding: 3px 6px 3px 4px; display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: calc(var(--invj-pintura) + 8px); padding: 3px 6px 3px 4px; display: flex; align-items: center; gap: 12px;
   border: 0; border-bottom: 1px solid var(--regua-forte); border-radius: 0; background: none; text-align: left; cursor: pointer;
   font-family: var(--font-body); font-size: var(--fs-md); font-weight: 600; line-height: 1.2; color: var(--tinta);
 }
 #root .menestrel-ui .invj-linha:hover { background: var(--chao-celula-opaco); }
 #root .menestrel-ui :is(.invj-linha, .invj-topo):focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; border-radius: 6px; }
 #root .menestrel-ui .invj-pintura {
-  position: relative; flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
-  border-radius: 6px; overflow: hidden; font-size: 20px; color: var(--tinta-2);
+  position: relative; flex: none; width: var(--invj-pintura); height: var(--invj-pintura); display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; overflow: hidden; font-size: calc(var(--invj-pintura) * .52); color: var(--tinta-2);
 }
 #root .menestrel-ui .invj-pintura img { width: 100%; height: 100%; object-fit: cover; }
 #root .menestrel-ui .invj-nome { flex: 1 1 auto; min-width: 0; }
@@ -20756,7 +20763,7 @@ html, body,
 
 @media (max-width: 1011px) {
   #root .menestrel-ui .ms-modal.modal-inventario {
-    --inv-casa: 60px; --invj-cols: 6;
+    --inv-casa: 60px; --invj-cols: 6; --invj-pintura: 38px;
     width: 720px !important; height: min(860px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important;
   }
   #root .menestrel-ui .invj > section { padding-inline: 14px; }
@@ -20766,12 +20773,10 @@ html, body,
   #root .menestrel-ui.ms-backdrop:has(> .modal-inventario) { padding: 0; }
   #root .menestrel-ui .ms-modal.modal-inventario {
     width: 100% !important; max-width: none !important; height: calc(100dvh / var(--uz, 1)) !important;
-    border: 0; border-radius: 0;
+    border: 0; border-radius: 0; --invj-pintura: 46px;
   }
   #root .menestrel-ui .invj > section { flex: 1 1 auto; width: auto; box-sizing: border-box; border: 0; padding: 4px 16px 16px; }
   #root .menestrel-ui .invj-guardados { display: flex; flex-direction: column; gap: 18px; }
   #root .menestrel-ui .invj-topo { padding-top: 12px; min-height: 44px; align-items: flex-end; }
-  #root .menestrel-ui .invj-linha { min-height: 54px; }
-  #root .menestrel-ui .invj-pintura { width: 46px; height: 46px; }
   #root .menestrel-ui .modal-inventario .ms-header-trilho > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 }

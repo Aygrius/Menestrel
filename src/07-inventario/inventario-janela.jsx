@@ -11,7 +11,7 @@ import React from 'react';
     guardados", com as casas por recipiente.
 
    Três tamanhos, e só três (index.css, .modal-inventario):
-     computador  972 × 640
+     computador  1320 × 860 (era 972 × 640: "ficou muito pequena", 23/12/2026)
      tablet      720 × 860   (até 1011px)
      celular     a tela toda (até 768px)
 
