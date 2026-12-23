@@ -738,7 +738,9 @@ function invComPadroes(inventario) {
 
    Espelha o que `onInventarioChange` já fazia pro inventário. Cobertura:
    11-ficha/estado-handoff.test.js. */
-function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange, onEstadoChange, estadoAtualSeed, maximos, isMestre }) {
+/* `abrirItem` = { id, n } (23/12/2026): o item que a busca do Ctrl+K pediu, aberto
+   na janela de sempre. `soJanela`: sem a mochila nem o peso, só as janelas. */
+function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange, onEstadoChange, estadoAtualSeed, maximos, isMestre, abrirItem = null, soJanela = false }) {
   // Dentro da ficha o peso vai para o trilho de baixo dela (PesoNoRodape).
   const rodapeDaFicha = (typeof useAlvoPortal === 'function' ? useAlvoPortal : (() => null))('fp-rodape-slot');
   const [pjs, setPjs] = useState(null);
@@ -1209,6 +1211,13 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     });
   }, [inv, instanceDetalhes, catalogoBySlug, localDoPj]);
 
+  // O item pedido pela busca, assim que a mochila carrega (depois do reset da troca de PJ).
+  const invCarregado = !!inv;
+  useEffect(() => {
+    if (!abrirItem || !invCarregado) return;
+    setLeque(null); setVoltarPara(null); setAcaoInicial(null); setContainerAberto(null);
+    setDetalhesId(abrirItem.id);
+  }, [abrirItem, invCarregado]);
   // Fechar modal se instância sumiu
   useEffect(() => {
     if (detalhesId && !instanceDetalhes) setDetalhesId(null);
@@ -2057,7 +2066,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
 
   // ── Render ────────────────────────────────────────────────
   if (pjs === null || catalogo === null) {
-    return <Carregando lang={lang} />;
+    return soJanela ? null : <Carregando lang={lang} />;
   }
   if (error) {
     return (
@@ -2158,7 +2167,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   );
 
   return (
-    <div className="inv">
+    <div className="inv" style={soJanela ? { display: 'contents' } : undefined}>
       {!pjIdFixo && pjs.length > 1 && (
         <div className="inv-pj-tabs">
           {pjs.map((pj) => (
@@ -2174,7 +2183,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
         <>
           {/* A bolsa foi para o trilho, ao lado da busca, e a carga desceu para o
               rodapé (23/10/2026) — ver BauCargaRodape, depois da grade. */}
-          <div className={'bau-corpo' + (bauLargo ? ' bau-corpo--painel' : '')}>
+          {!soJanela && <div className={'bau-corpo' + (bauLargo ? ' bau-corpo--painel' : '')}>
           <InvItemsTable
             itens={inv.itens}
             catalogoBySlug={catalogoBySlug}
@@ -2212,8 +2221,8 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
               )}
             </aside>
           )}
-          </div>
-          {rodapeDaFicha
+          </div>}
+          {soJanela ? null : rodapeDaFicha
             ? ReactDOM.createPortal(<PesoNoRodape carga={carga} lang={lang} />, rodapeDaFicha)
             : <BauCargaRodape carga={carga} lang={lang} />}
           {avisoInv && (

@@ -5722,6 +5722,13 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const [pedidoLivro, setPedidoLivro] = useState(null);
   // A entrada escolhida na busca, aberta só em janela (23/10/2026).
   const [livroFlutuante, setLivroFlutuante] = useState(null);
+  /* A JANELA DE USAR, PELA BUSCA (23/12/2026, usuário: "Quando um personagem
+     aperta control+k e digita o nome de uma habilidade, magia, etc, deve abrir
+     o mesmo modal que abre quando ele vai em suas habilidades, magias, etc, com
+     opção de usar"). { secao, chave, nome, pjId, token }: a ficha montada só com
+     as janelas, por cima da página aberta. Trocar de página a desmonta. */
+  const [usoAvulso, setUsoAvulso] = useState(null);
+  useEffect(() => { setUsoAvulso(null); }, [currentId]);
   useEffect(() => {
     const atalho = (e) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
@@ -6520,6 +6527,20 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                    janela vem por portal. A lista fica montada até a próxima
                    escolha: Editar abre o editor a partir dela. */
                 setBuscaAberta(false);
+                setUsoAvulso(null);
+                setLivroFlutuante(null);
+                /* O que é do personagem abre para USAR (23/12/2026). A ficha na
+                   tela atende primeiro; sem ficha, ela vem só como janela. Na
+                   batalha e na Arena fica a consulta: lá se usa pela luta. */
+                if (profile === 'player' && pjAtivo && !r.novo && r.secao !== 'criaturas') {
+                  const uso = { secao: r.secao, chave: r.chave, nome: r.nome, pjId: pjAtivo.id };
+                  const atendido = !window.dispatchEvent(new CustomEvent('menestrel:usar-da-ficha', { cancelable: true, detail: uso }));
+                  if (atendido) return;
+                  if (window.FichaPersonagem && !ABAS_DA_FICHA[current.id] && !['personagens_j', 'arena'].includes(current.id)) {
+                    setUsoAvulso({ ...uso, token: Date.now() });
+                    return;
+                  }
+                }
                 setLivroFlutuante({ secao: r.secao, chave: r.novo ? null : r.chave, nome: r.novo ? null : r.nome, novo: !!r.novo, token: Date.now() });
               }} />
           )}
@@ -6538,6 +6559,12 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 return Ctx ? <Ctx.Provider value={{ el: null, desligado: true, dentro: false }}>{lista}</Ctx.Provider> : lista;
               })()}
             </div>,
+            (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
+          )}
+          {usoAvulso && window.FichaPersonagem && ReactDOM.createPortal(
+            <window.FichaPersonagem key={usoAvulso.token} ac={ac} lang={lang} currentUserId={user.id} pjAtivoId={usoAvulso.pjId}
+              soJanela pedidoUso={usoAvulso}
+              onSemUso={() => { setUsoAvulso(null); setLivroFlutuante({ secao: usoAvulso.secao, chave: usoAvulso.chave, nome: usoAvulso.nome, novo: false, token: Date.now() }); }} />,
             (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
           )}
           {painelMenu && (

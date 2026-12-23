@@ -523,6 +523,30 @@ function CorpoDaTecnica({ t, lang }) {
   );
 }
 
+/* A JANELA DA TÉCNICA AVULSA (23/12/2026): a mesma janela que a página abre no
+   clique, para a busca do Ctrl+K, que não passa pela página. */
+function JanelaDaTecnica({ t, lang, onSubir = null, onClose }) {
+  const [tip, abrirTip, fecharTip, manterTip] = usePortalTooltip(60);
+  const Shell = (typeof ModalShell !== 'undefined' && ModalShell) || window.ModalShell || null;
+  if (!t || !Shell) return null;
+  const b = botaoSubir(t.subir, onSubir);
+  return (
+    <Shell title={t.nome} lang={lang} size="md" extraClass="modal-detalhes modal-item-padrao modal-compendio" onClose={onClose}
+      footerLeft={b ? (
+        <button type="button" className={'btn-ghost btn-md' + (b.desativado ? ' is-desativado' : '')}
+          aria-disabled={b.desativado ? 'true' : undefined}
+          onClick={() => { if (!b.desativado) onSubir(t.key); }}
+          onMouseEnter={b.dica ? (e) => abrirTip(e, { desc: b.dica }) : undefined}
+          onMouseLeave={b.dica ? fecharTip : undefined}>
+          {b.rotulo}
+        </button>
+      ) : null}>
+      <CorpoDaTecnica t={t} lang={lang} />
+      <PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+    </Shell>
+  );
+}
+
 function PaginaTecnicas({ lang, tecnicas, pontos = null, onSubir = null }) {
   const en = lang === 'en';
   const siglas = window.siglasDeArma || ((v) => v);
@@ -914,6 +938,6 @@ function PaginaCompanheiros({ lang, animais, onAbrir }) {
 
 
 Object.assign(window, {
-  PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, PaginaMagias, PaginaCombate, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
+  PaginaCasas, SeloPontos, QuadroDaMagia, tipoDasCriaturas, PaginaHabilidades, PaginaTecnicas, JanelaDaTecnica, PaginaMagias, PaginaCombate, PaginaStatus, BancadaReceitas, bancadaDoPersonagem,
   PaginaCompanheiros, ICONE_GRUPO_HAB,
 });

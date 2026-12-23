@@ -4446,7 +4446,8 @@ function TooltipFlipGuard() {
    Personagens já usa. O estado de qual está aberto continua aqui. */
 function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEditar, onExcluir, onEvoluir = null, isMestre, navSlot, onBatalha, abaPedida = null, abaToken = 0, onAba = null,
   onCompanheiros = null, compPedidoId = null, compPedidoToken = 0,
-  compPedidoParte = null, somenteLeitura = false }) {
+  compPedidoParte = null, somenteLeitura = false,
+  soJanela = false, pedidoUso = null, onSemUso = null }) {
   const en = lang === 'en';
   /* Barra de ações da ficha (22/10/2026): os atalhos e o pacto de amizade
      moram nela quando o console a oferece (#mc-acoes-ficha, 10-shell). */
@@ -4574,6 +4575,35 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   const [compAberto, setCompAberto] = useState(false);
   const [statusEscolhido, setStatusEscolhido] = useState(null);
   const [atalhoDireto, setAtalhoDireto] = useState(null);
+  /* A BUSCA DO CTRL+K ABRE A JANELA DE USAR (23/12/2026, usuário: "deve abrir o
+     mesmo modal que abre quando ele vai em suas habilidades, magias, etc, com
+     opção de usar"). Dois caminhos, a mesma `abrirUsoRef` (preenchida no render,
+     depois dos catálogos; devolve false para o que o personagem não tem):
+       · a ficha está na tela: ela ouve `menestrel:usar-da-ficha` e atende com
+         preventDefault — duas fichas montadas gravariam por cima uma da outra;
+       · outra página: o shell monta esta ficha com `soJanela`, que não desenha
+         nada além das janelas, e `pedidoUso` = { secao, chave }. */
+  const [tecnicaUso, setTecnicaUso] = useState(null);   // key da técnica
+  const [itemUso, setItemUso] = useState(null);         // { id, n } da mochila
+  const abrirUsoRef = useRef(null);
+  const pedidoAtendidoRef = useRef(null);
+  abrirUsoRef.current = null;   // enquanto carrega, ninguém atende
+  useEffect(() => {
+    if (!soJanela || !pedidoUso || pedidoAtendidoRef.current === pedidoUso) return;
+    if (!error && !abrirUsoRef.current) return;
+    pedidoAtendidoRef.current = pedidoUso;
+    if ((error || !abrirUsoRef.current(pedidoUso)) && onSemUso) onSemUso();
+  });
+  useEffect(() => {
+    if (soJanela || isMestre || somenteLeitura) return undefined;
+    const atender = (e) => {
+      const d = e.detail || {};
+      if (d.pjId === pjAtivoId && abrirUsoRef.current && abrirUsoRef.current(d)) e.preventDefault();
+    };
+    window.addEventListener('menestrel:usar-da-ficha', atender);
+    return () => window.removeEventListener('menestrel:usar-da-ficha', atender);
+  }, [soJanela, isMestre, somenteLeitura, pjAtivoId]);
+  useEffect(() => { setTecnicaUso(null); setItemUso(null); }, [fpTab]);
   // A vaga de Atividades no topo (03/12/2026): o botão vai para lá por portal.
   const alvoAtividadesTopo = (window.useAlvoPortal || (() => null))('mc-atividades-topo');
   /* TODA PÁGINA DA FICHA COM A ALTURA DA FICHA (02/11/2026, usuário: "É
@@ -4999,6 +5029,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   );
 
   // Loading / error.
+  if (soJanela && error) return null;   // quem pediu abre a consulta (onSemUso)
   if (error) {
     return (
       <div className="admin-error">
@@ -5008,13 +5039,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     );
   }
   if (!pj || catalogo === null || magias === null || tecnicas === null || habilidades === null) {
-    return <Carregando lang={lang} />;
+    return soJanela ? null : <Carregando lang={lang} />;
   }
   /* O Jogador espera a história ser resolvida ANTES de ver qualquer coisa —
      ver historiaResolvida. O Mestre não espera: ele entra em mesa pausada de
      qualquer jeito, e para ele esta busca só alimenta a lista de alvos. */
   if (!isMestre && !historiaResolvida) {
-    return <Carregando lang={lang} />;
+    return soJanela ? null : <Carregando lang={lang} />;
   }
 
   // História pausada pelo Mestre → bloqueia o ACESSO à ficha, mas só pro
@@ -7497,8 +7528,12 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      item continuam sendo o que o PJ tem — esses não se usam sem ter. */
   const _AtalhosFicha = (typeof AtalhosFicha !== 'undefined' ? AtalhosFicha : null) || window.AtalhosFicha || null;
   const _itemUsavel = (typeof itemUsavelNoAtalho !== 'undefined' ? itemUsavelNoAtalho : null) || window.itemUsavelNoAtalho || (() => false);
+  // Inventário e Loja guardam cópia própria da mochila e do estado: sem atalhos nelas.
+  const abaComCopia = ['inventario', 'loja'].includes(fpTab);
   // O Mestre também tem os atalhos na barra (23/10/2026).
-  const mostrarAtalhos = !!_AtalhosFicha && (podeEditarFoto || isMestre) && (fpTab === 'habilidades' || fpTab === 'magias' || fpTab === 'combate');
+  const mostrarAtalhos = !!_AtalhosFicha && (podeEditarFoto || isMestre) && (fpTab === 'habilidades' || fpTab === 'magias' || fpTab === 'combate'
+    // A janela pedida pela busca (23/12/2026), em qualquer aba sem cópia própria da mochila.
+    || (!!atalhoDireto && !abaComCopia));
   /* `descricao`, `ajuste` e `restricao` entram em 28/10/2026: a janela nova
      mostra o que a habilidade É antes de pedir a dificuldade, e esses três
      campos já estavam no catálogo — só não chegavam aqui.
@@ -7525,6 +7560,41 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       });
     return out;
   })();
+  // O pedido da busca (ver abrirUsoRef): só o dono, e só o que o personagem tem.
+  abrirUsoRef.current = ({ secao, chave }) => {
+    if (!podeEditarFoto) return false;
+    const limpar = () => { setAtalhoDireto(null); setTecnicaUso(null); setItemUso(null); };
+    /* Inventário e Loja guardam a própria cópia da mochila e do estado: usar
+       dali correria com elas (ver o topo de atalhos-ficha.jsx). Nessas duas
+       abas a ficha vai para a página da coisa, e a janela abre lá. */
+    if (secao === 'habilidades') {
+      if (!_AtalhosFicha || !habsByKey[chave]) return false;
+      limpar(); if (abaComCopia) setFpTab('habilidades');
+      setAtalhoDireto({ tipo: 'habilidade', id: chave });
+      return true;
+    }
+    if (secao === 'magias') {
+      const tem = Object.prototype.hasOwnProperty.call(pjUso.magias || {}, chave) || !!magiasDeItemPj[chave];
+      if (!_AtalhosFicha || !tem || !magiasByKey[chave]) return false;
+      limpar(); if (abaComCopia) setFpTab('combate');
+      setAtalhoDireto({ tipo: 'magia', id: chave });
+      return true;
+    }
+    if (secao === 'tecnicas') {
+      if (!window.JanelaDaTecnica || !tecnicasByKey[chave]
+        || !Object.prototype.hasOwnProperty.call(pjUso.tecnicas || {}, chave)) return false;
+      limpar(); setTecnicaUso(chave);
+      return true;
+    }
+    if (secao === 'itens') {
+      const meus = itensPj.filter((it) => it.slug === chave && (Number(it.quantidade) || 0) > 0);
+      const alvo = meus.find((it) => !estaAVenda(it)) || meus[0];
+      if (!alvo || !catalogoBySlug[chave]) return false;
+      limpar(); setItemUso({ id: alvo.instanceId, n: Date.now() });
+      return true;
+    }
+    return false;
+  };
   const atalhoHabilidades = mostrarAtalhos
     ? Object.values(habsByKey).map((h) => ({
         key: h.key, nome: h.nome, grupo: h.grupo,
@@ -7579,7 +7649,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* A página Técnicas (04/11/2026): o que o PJ tem, com o total da mesma
      conta da ficha (_totTec) e o que o catálogo conta dela. Só leitura —
      técnica se usa na batalha, não daqui. */
-  const paginaTecnicas = (fpTab === 'tecnicas' || fpTab === 'combate')
+  const paginaTecnicas = (fpTab === 'tecnicas' || fpTab === 'combate' || !!tecnicaUso)
     ? Object.keys(pjUso.tecnicas || {}).map((k) => tecnicasByKey[k]).filter(Boolean).map((t) => ({
         key: t.key, nome: t.nome, tipo: t.tipo,
         cat: t,   // a linha do catálogo, para as Características do Compêndio (09/12/2026)
@@ -7992,7 +8062,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
 
   return (
     <>
-    <div className={'menestrel-ui fp-page fp-ficha' + (fpFull ? ' is-full' : '') + (paginaDeCasas ? ' is-inv is-inventario' : '') + (somenteLeitura ? ' fp-somente-leitura' : '')}>
+    {!soJanela && <div className={'menestrel-ui fp-page fp-ficha' + (fpFull ? ' is-full' : '') + (paginaDeCasas ? ' is-inv is-inventario' : '') + (somenteLeitura ? ' fp-somente-leitura' : '')}>
 
       {abasMestreEl}
       {/* O trilho de busca e moedas do Inventário mora fora do painel, logo
@@ -8132,7 +8202,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
               desequiparFicha) apagava o efeito do item usado no Inventário.
               `estadoAtualSeed` fecha o sentido inverso — ver o cabeçalho do
               InventarioList e 11-ficha/estado-handoff.test.js. */}
-          <InventarioList ac={ac} lang={lang} currentUserId={pj?.user_id ?? currentUserId} pjIdFixo={pjAtivoId} key={pjAtivoId} onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)} onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)} estadoAtualSeed={pj?.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} isMestre={!!isMestre} />
+          <InventarioList ac={ac} lang={lang} currentUserId={pj?.user_id ?? currentUserId} pjIdFixo={pjAtivoId} key={pjAtivoId} onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)} onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)} estadoAtualSeed={pj?.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} isMestre={!!isMestre} abrirItem={itemUso} />
         </div>
       ) : fpTab === 'loja' ? (
         <div className="fp-invtab">
@@ -8209,7 +8279,29 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         <div className="fp3-rodape-pagina" hidden style={{ display: 'none' }}>{rodapeEl}</div>
       )}
       </div>{/* /fp-card */}
-    </div>
+    </div>}
+    {/* As janelas da busca do Ctrl+K fora da página delas (23/12/2026). As
+        páginas de casas já desenham a confirmação do Evoluir. */}
+    {tecnicaUso && window.JanelaDaTecnica && (
+      <window.JanelaDaTecnica t={paginaTecnicas.find((x) => x.key === tecnicaUso)} lang={lang}
+        onSubir={podeEditarFoto ? (key) => { pedirSubir('tecnica', key); setTecnicaUso(null); } : null}
+        onClose={() => setTecnicaUso(null)} />
+    )}
+    {itemUso && fpTab !== 'inventario' && (
+      <InventarioList ac={ac} lang={lang} currentUserId={pj.user_id} pjIdFixo={pjAtivoId} key={'uso:' + itemUso.n}
+        soJanela abrirItem={itemUso}
+        onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)}
+        onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)}
+        estadoAtualSeed={pj.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} />
+    )}
+    {!['habilidades', 'combate', 'tecnicas', 'magias'].includes(fpTab) && (<>
+      {subirModalEl}
+      {subirErro && (
+        <ModalShell title={en ? 'Raise' : 'Evoluir'} lang={lang} size="sm" onClose={() => setSubirErro(null)}>
+          <p className="mn-janela-frase" role="alert">{subirErro}</p>
+        </ModalShell>
+      )}
+    </>)}
     {/* Tooltips portados para #root — escapam de qualquer stacking context da
         árvore do App (ex.: .fp-page.is-full tem position:fixed, que cria um
         stacking context) para poderem renderizar ACIMA do card de Joias, que
