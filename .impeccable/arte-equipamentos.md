@@ -934,7 +934,7 @@ Variar a pose (04/12/2026, usuário: "Ficaram todos muito parecidos e olhando pa
 
 Os objetos antigos viraram item (04/12/2026, usuário): cond-vicio → itens/cerveja, cond-fome → itens/pao (itens novos Pão, Pão Élfico, Pão Orc), cond-sede → itens/agua (Água e Água Suja), cond-doenca → itens/veneno (Pandaemonium, Toxina, Peçonha). Os arquivos em public/cond/ continuam para personagem sem gênero. Banco: scripts/sql/cerveja-pao-agua-veneno-2026-12-04.sql.
 
-## Armas mágicas: uma pintura por arma (22/12/2026 — 9 de 22, EM ANDAMENTO)
+## Armas mágicas: uma pintura por arma (22 e 24/12/2026 — ✔ 22 de 22)
 
 Pedido do usuário: "Com nossos créditos restantes, faça uma arte para cada
 arma, de uma arma mágica, diferente e bonita. Se os créditos acabarem, a gente
@@ -943,8 +943,8 @@ salva o progresso para continuar depois."
 O catálogo tem 23 armas mágicas (`itens.magico`, categoria arma). O Cetro
 Dourado já tinha a sua (`arma-cetro-dourado`); as outras 22 usavam a genérica.
 
-**Crédito esgotado em 22/12/2026**, depois do Jagan. Volta em
-**24/12/2026 01:44 UTC** (23/12, 22:44 de Brasília).
+Crédito esgotado em 22/12/2026, depois do Jagan; as 13 restantes saíram em
+24/12/2026, com o crédito novo (13 chamadas, nenhuma refeita).
 
 Molde (gemini-3.1-flash-image, 1024×1024; bastão, lança e foice: "about 85%"):
 
@@ -968,20 +968,20 @@ Molde (gemini-3.1-flash-image, 1024×1024; bastão, lança e foice: "about 85%")
 | ✔ arma-daeva-do-mar | cimitarra_daeva_do_mar | cimitarra em onda, pérola e náutilo |
 | ✔ arma-hongor-tun | clava_hongor_tun | clava de metal azulado com cavalos e crina |
 | ✔ arma-jagan | espada_jagan | lâmina negra de fio violeta, olho de serpente |
-| ☐ arma-kronagar | espada_montante_kronagar | two-handed greatsword, forged to slay colossal beasts: a massive very wide slab-like blade of rough forged grey steel with visible hammer marks, a row of dragon-tooth notches near the base, a deep central channel glowing with icy blue-white light, broad blocky iron crossguard with riveted plates, long grip in thick black leather, heavy octagonal iron pommel |
-| ☐ arma-sagae | espada_longa_sagae | royal longsword of ancient kings: a long straight blade of bright steel with thin blue-white lightning veins frozen inside the metal, golden straight crossguard with fine engraving, pommel a carved roaring lion head of polished reddish wood, grip of matching carved wood with gold wire |
-| ☐ arma-lanca-de-tronum | lanca_pique_ur | long pike spear, relic of a northern royal army: slender ash-wood shaft with worn royal-blue lacquer and silver spiral bands, tall leaf-shaped spearhead of white steel with a golden sun-like core glowing softly, two small side wings below the head, a short faded blue cloth pennant tied under the blade, silver butt spike |
-| ☐ arma-libano-da-luz | cajado_libano_da_luz | holy staff of pale honey-colored cedar wood, smooth and straight, its top opening like cedar branches cradling a clear crystal orb filled with soft white-gold light, small cedar cones and needles carved in the wood, thin white-gold bands, a strip of white linen tied below the head |
-| ☐ arma-necroptum | cajado_necroptum | necromancer staff: gnarled twisted staff of dead black wood, its top splitting into claw-like roots gripping an old yellowed human skull, sickly green ghost light in the eye sockets and seeping through cracks along the wood, thin tarnished chains and small bone charms, strips of grey burial cloth around the grip |
-| ☐ arma-machado-de-blator | machado_blurico_de_blator | dwarven battle axe consecrated to a god of war: one very broad single-bitted blade of dark blue-grey steel with bold geometric dwarven knotwork inlaid in gold glowing like molten metal, a square hammer face on the back, thick short haft of dark oak with golden collars, brown leather grip, heavy gold-capped pommel |
-| ☐ arma-machado-siel | machado_de_guerra_siel | ancient double-bitted war axe unearthed from a tomb: two crescent-moon blades of dark pitted steel turning deep glowing red toward the edges like a blood moon, a round moonstone at the center of the head, long haft of charred wood with verdigris bronze rings, grip in worn black leather |
-| ☐ arma-mangual-do-dragao | mangual_do_dragao | one-handed flail: the striking head is a sculpted red dragon head of crimson-enameled steel with horns, open fanged jaws and a glowing ember fire in the throat and eyes, hanging from a short dark steel chain, handle wrapped in red scaly leather with a golden dragon-claw pommel |
-| ☐ arma-punhal-de-cruine | punhal_de_cruine | ritual dagger of a god of death: slim straight double-edged blade of pale grey moonlit steel, a single silver eye with a milky glowing opal iris set in the guard, guard shaped as two folded raven wings of dark silver, grip of black velvet cord |
-| ☐ arma-punhal-de-ocantir | punhal_de_ocantir | refined dagger, a master smith's gift in memory of lost children: slender leaf blade of flawless steel with delicate white-gold filigree, two small entwined silver lilies forming the guard, a teardrop sapphire glowing softly at the center, ivory grip |
-| ☐ arma-punhal-dos-mortos | punhal_dos_mortos | cruel sorcerer-king's dagger: short jagged wavy blade of black obsidian with ghostly pale-blue faces barely visible trapped inside, guard of fused bones, grip bound in rusty chain links, pommel a small iron cage holding a glowing pale-blue soul-light |
-| ☐ arma-reshanta | foice_longa_reshanta | long war scythe: long elegantly curved haft of dark violet-black wood, one sweeping crescent blade of silver steel with a glowing magenta hunting-mark sigil shape (abstract, not a letter) etched near the base, small raptor-feather and silver charms where blade meets haft |
-| ☐ arma-tridente-de-theobomos | tridente_de_theobomos | sea trident: three long barbed prongs of golden-green bronze, luminous aqua water-light flowing between them, shaft of white coral and bronze spirals with small barnacles, a large turquoise at the base of the prongs, fish-tail bronze butt |
+| ✔ arma-kronagar | espada_montante_kronagar | two-handed greatsword, forged to slay colossal beasts: a massive very wide slab-like blade of rough forged grey steel with visible hammer marks, a row of dragon-tooth notches near the base, a deep central channel glowing with icy blue-white light, broad blocky iron crossguard with riveted plates, long grip in thick black leather, heavy octagonal iron pommel |
+| ✔ arma-sagae | espada_longa_sagae | royal longsword of ancient kings: a long straight blade of bright steel with thin blue-white lightning veins frozen inside the metal, golden straight crossguard with fine engraving, pommel a carved roaring lion head of polished reddish wood, grip of matching carved wood with gold wire |
+| ✔ arma-lanca-de-tronum | lanca_pique_ur | long pike spear, relic of a northern royal army: slender ash-wood shaft with worn royal-blue lacquer and silver spiral bands, tall leaf-shaped spearhead of white steel with a golden sun-like core glowing softly, two small side wings below the head, a short faded blue cloth pennant tied under the blade, silver butt spike |
+| ✔ arma-libano-da-luz | cajado_libano_da_luz | holy staff of pale honey-colored cedar wood, smooth and straight, its top opening like cedar branches cradling a clear crystal orb filled with soft white-gold light, small cedar cones and needles carved in the wood, thin white-gold bands, a strip of white linen tied below the head |
+| ✔ arma-necroptum | cajado_necroptum | necromancer staff: gnarled twisted staff of dead black wood, its top splitting into claw-like roots gripping an old yellowed human skull, sickly green ghost light in the eye sockets and seeping through cracks along the wood, thin tarnished chains and small bone charms, strips of grey burial cloth around the grip |
+| ✔ arma-machado-de-blator | machado_blurico_de_blator | dwarven battle axe consecrated to a god of war: one very broad single-bitted blade of dark blue-grey steel with bold geometric dwarven knotwork inlaid in gold glowing like molten metal, a square hammer face on the back, thick short haft of dark oak with golden collars, brown leather grip, heavy gold-capped pommel |
+| ✔ arma-machado-siel | machado_de_guerra_siel | ancient double-bitted war axe unearthed from a tomb: two crescent-moon blades of dark pitted steel turning deep glowing red toward the edges like a blood moon, a round moonstone at the center of the head, long haft of charred wood with verdigris bronze rings, grip in worn black leather |
+| ✔ arma-mangual-do-dragao | mangual_do_dragao | one-handed flail: the striking head is a sculpted red dragon head of crimson-enameled steel with horns, open fanged jaws and a glowing ember fire in the throat and eyes, hanging from a short dark steel chain, handle wrapped in red scaly leather with a golden dragon-claw pommel |
+| ✔ arma-punhal-de-cruine | punhal_de_cruine | ritual dagger of a god of death: slim straight double-edged blade of pale grey moonlit steel, a single silver eye with a milky glowing opal iris set in the guard, guard shaped as two folded raven wings of dark silver, grip of black velvet cord |
+| ✔ arma-punhal-de-ocantir | punhal_de_ocantir | refined dagger, a master smith's gift in memory of lost children: slender leaf blade of flawless steel with delicate white-gold filigree, two small entwined silver lilies forming the guard, a teardrop sapphire glowing softly at the center, ivory grip |
+| ✔ arma-punhal-dos-mortos | punhal_dos_mortos | cruel sorcerer-king's dagger: short jagged wavy blade of black obsidian with ghostly pale-blue faces barely visible trapped inside, guard of fused bones, grip bound in rusty chain links, pommel a small iron cage holding a glowing pale-blue soul-light |
+| ✔ arma-reshanta | foice_longa_reshanta | long war scythe: long elegantly curved haft of dark violet-black wood, one sweeping crescent blade of silver steel with a glowing magenta hunting-mark sigil shape (abstract, not a letter) etched near the base, small raptor-feather and silver charms where blade meets haft |
+| ✔ arma-tridente-de-theobomos | tridente_de_theobomos | sea trident: three long barbed prongs of golden-green bronze, luminous aqua water-light flowing between them, shaft of white coral and bronze spirals with small barnacles, a large turquoise at the base of the prongs, fish-tail bronze butt |
 
-Para continuar: gerar as ☐ → PNG em `preview/equip-arte/` → WebP de 320px em
+Caminho usado: gerar → PNG em `preview/equip-arte/` → WebP de 320px em
 `public/equip/` → nome em ARTE_PINTADA (11-ficha/ficha.jsx) → `itens.arte` no
-banco (modelo em `scripts/sql/armas-magicas-pintura-2026-12-22.sql`).
+banco (`scripts/sql/armas-magicas-pintura-2026-12-22.sql` e `-2026-12-24.sql`).
