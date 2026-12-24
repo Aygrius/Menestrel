@@ -43,6 +43,20 @@ const ARTE_CRIATURA = [
   [/^fada\b/, 'fada', 'Fada'],
   [/^fenix\b/, 'fenix', 'Fênix'],
   [/^feratus\b/, 'feratus', 'Feratus'],
+  // Elementais: um rosto por elemento, do Menor ao III (24/12/2026)
+  [/^elemental da agua\b/, 'elemental_agua', 'Elemental da Água (Menor, I a III)'],
+  [/^elemental da terra\b/, 'elemental_terra', 'Elemental da Terra (Menor, I a III)'],
+  [/^elemental do ar\b/, 'elemental_ar', 'Elemental do Ar (Menor, I a III)'],
+  [/^elemental do fogo\b/, 'elemental_fogo', 'Elemental do Fogo (Menor, I a III)'],
+  [/^paraelemental eletrico\b/, 'paraelemental_eletrico', 'Paraelemental Elétrico'],
+  [/^paraelemental etereo\b/, 'paraelemental_etereo', 'Paraelemental Etéreo'],
+  [/^paraelemental viscoso\b/, 'paraelemental_viscoso', 'Paraelemental Viscoso'],
+  [/^paraelemental vulcanico\b/, 'paraelemental_vulcanico', 'Paraelemental Vulcânico'],
+  // Dragões (24/12/2026)
+  [/^dragao\b/, 'dragao', 'Dragão (Jovem, Ancião)'],
+  [/^drake\b/, 'drake', 'Drake (Jovem, Ancião)'],
+  [/^draquae\b/, 'draquae', 'Draquae (Jovem, Ancião)'],
+  [/^dradenar\b/, 'dradenar', 'Dradenar (Jovem, Ancião)'],
 ];
 
 /* OS ANIMAIS VÃO PELO SUBTIPO (28/11/2026, usuário: "para todos os tipos de

@@ -1047,3 +1047,19 @@ Mesmo molde. Com eles, todo item mágico único tem a sua pintura.
 | ✔ pedra-vidente | perola_pedra_vidente | gema escura com a visão de uma torre dentro |
 | ✔ moeda-de-alfiates | moeda_ouro_de_alfiates | ouro perfeito com símbolo desconhecido (a descrição diz prata; valeu o nome) |
 | ✔ barco-perola-fantasma | caravela_perola_negra | caravela de velas triangulares sumindo na popa |
+
+## Rostos das criaturas — elementais e dragões (24/12/2026 — ✔ 12)
+
+Regra confirmada pelo usuário no dia: rosto em close, quadro inteiro, um por
+tipo. Traços tirados da descrição do Bestiário. Todos na primeira chamada.
+
+| arquivo | serve a |
+|---|---|
+| ✔ elemental_agua · _terra · _ar · _fogo | do Menor ao III |
+| ✔ paraelemental_eletrico · _etereo · _viscoso · _vulcanico | cada um o seu |
+| ✔ dragao | vermelho, chifres para trás, brasa na garganta |
+| ✔ drake | ocre, sem asas, cabeça de rocha |
+| ✔ draquae | serpente marinha azul, cristas de nadadeira |
+| ✔ dradenar | cinza-azulado, asas no lugar das patas da frente |
+
+Faltam: mortos (11), místicos (15), animais (17), Mocna e Ricutatis, Sobek (sem subtipo).

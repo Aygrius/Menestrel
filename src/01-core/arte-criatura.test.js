@@ -88,3 +88,24 @@ describe('místicos, parcela 1 (28/11/2026)', () => {
     expect(arteDaCriatura({ nome, tipo: 'Místico', subtipo: nome })).toBe('/criaturas/' + arq + '.webp');
   });
 });
+
+describe('elementais e dragões (24/12/2026)', () => {
+  it.each([
+    ['Elemental da Água', 'elemental_agua'], ['Elemental da Terra', 'elemental_terra'],
+    ['Elemental do Ar', 'elemental_ar'], ['Elemental do Fogo', 'elemental_fogo'],
+  ])('%s: um rosto do Menor ao III', (nome, arq) => {
+    for (const grau of ['Menor', 'I', 'II', 'III']) {
+      expect(arteDaCriatura({ nome: nome + ' ' + grau })).toBe('/criaturas/' + arq + '.webp');
+    }
+  });
+  it.each([['Elétrico', 'eletrico'], ['Etéreo', 'etereo'], ['Viscoso', 'viscoso'], ['Vulcânico', 'vulcanico']])(
+    'Paraelemental %s', (nome, arq) => {
+      expect(arteDaCriatura({ nome: 'Paraelemental ' + nome })).toBe('/criaturas/paraelemental_' + arq + '.webp');
+    });
+  it.each([['Dragão', 'dragao'], ['Drake', 'drake'], ['Draquae', 'draquae'], ['Dradenar', 'dradenar']])(
+    '%s: jovem, adulto e ancião dividem o rosto', (nome, arq) => {
+      for (const n of [nome, nome + ' Jovem', nome + ' Ancião']) {
+        expect(arteDaCriatura({ nome: n })).toBe('/criaturas/' + arq + '.webp');
+      }
+    });
+});
