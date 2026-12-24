@@ -986,11 +986,14 @@ Caminho usado: gerar → PNG em `preview/equip-arte/` → WebP de 320px em
 `public/equip/` → nome em ARTE_PINTADA (11-ficha/ficha.jsx) → `itens.arte` no
 banco (`scripts/sql/armas-magicas-pintura-2026-12-22.sql` e `-2026-12-24.sql`).
 
-## Soqueira (24/12/2026 — 1 pintura)
+## Soqueira, Rede, Shuriken e Zarabatana (24/12/2026 — 4 pinturas)
 
-Pedido do usuário. Era a adaga genérica (`arma-leve`). Uma peça só, não o par;
-ligada pelo nome em ARMA_POR_NOME, como a boleadeira.
+Pedido do usuário. Eram a adaga genérica (`arma-leve`). Soqueira: uma peça só,
+não o par. Ligadas pelo nome em ARMA_POR_NOME, como a boleadeira.
 
 | Arquivo | Objeto |
 |---|---|
 | ✔ arma-soqueira | knuckle-duster of dark forged iron, four finger holes, leather-wrapped palm bar, blunt pyramid studs |
+| ✔ arma-rede | weighted throwing net of knotted hemp, lead weights, coiled cord |
+| ✔ arma-shuriken | one flat dark steel star, four curved points, round hole |
+| ✔ arma-zarabatana | bamboo blowgun, wooden mouthpiece, red-brown cord, one feathered dart |

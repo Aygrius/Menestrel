@@ -318,8 +318,11 @@ describe('as bases dos itens excluídos saíram (28/11/2026)', () => {
 
 describe('ajustes de armas, braceletes, coroa e água (28/11/2026)', () => {
   const arma = (nome, grupo_armas) => window.arteDoItem({ nome, slug: nome, categoria_equip: 'arma', grupo_armas, slot_equip: 'mao' });
-  it('soqueira, boleadeira, bumerangue, fundíbulo e cimitarra têm pintura própria', () => {
+  it('soqueira, rede, shuriken, zarabatana, boleadeira, bumerangue, fundíbulo e cimitarra têm pintura própria', () => {
     expect(arma('Soqueira', 'CD')).toBe('/equip/arma-soqueira.webp');
+    expect(arma('Rede', 'CI')).toBe('/equip/arma-rede.webp');
+    expect(arma('Shuriken', 'PL')).toBe('/equip/arma-shuriken.webp');
+    expect(arma('Zarabatana', 'PL')).toBe('/equip/arma-zarabatana.webp');
     expect(arma('Boleadeira', 'CI')).toBe('/equip/arma-boleadeira.webp');
     expect(arma('Bumerangue de Caça', 'CL')).toBe('/equip/arma-bumerangue.webp');
     expect(arma('Fundíbulo', 'EL')).toBe('/equip/arma-fundibulo.webp');
