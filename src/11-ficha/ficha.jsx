@@ -2216,6 +2216,7 @@ const ARTE_PINTADA = new Set([
   // as armas pelo tipo (23/10/2026) — ver ARMA_POR_NOME
   'arma-arco', 'arma-besta', 'arma-tridente', 'arma-maca', 'arma-martelo',
   'arma-mangual', 'arma-cajado', 'arma-cetro', 'arma-chicote', 'arma-foice',
+  'arma-soqueira', // 24/12/2026
   'arma-boleadeira', 'arma-bumerangue', 'arma-fundibulo', 'arma-cimitarra', 'arma-cetro-dourado',
   /* 27/10/2026 — as 21 pinturas novas, já no vocabulário do TIPO: joia pelo
      metal, veste pelo tecido. "Brinco Nobre não existe mais, agora é Brinco de
@@ -2384,12 +2385,13 @@ function versaoDaArte(base, cat, profissao) {
    dano (CL, CM, PM…) —, então ele sai do nome; as armas de nome próprio vão
    pela descrição do catálogo (Crissaegrim é rapieira, Galadhrim é arco…).
    Arma de duas mãos já é espelhada nas duas casas (ocupanteDefesa). Sem tipo
-   reconhecido (arremesso, soqueira…), fica a pintura pelo peso, como antes. */
+   reconhecido (rede, zarabatana…), fica a pintura pelo peso, como antes. */
 const ARMA_POR_NOME = [
   /* Tipos com pintura própria desde 28/11/2026 (usuário: "A imagem de
      boleadeira está errada", "O bumerangue está com a imagem errada", "A
      cimitarra é uma espada curva", "O fundíbulo é um estilingue"). O Cetro
      Dourado guarda a pintura dourada; o cetro comum é de madeira com uma pedra. */
+  ['soqueira', /\bsoqueira\b/],
   ['boleadeira', /\bboleadeira\b/],
   ['bumerangue', /\bbumerangue\b/],
   ['fundibulo', /\b(fundibulo|estilingue)\b/],
@@ -2874,7 +2876,7 @@ const ARMA_TIPO_NOME = {
   espada: 'Espada', machado: 'Machado', lanca: 'Lança', arco: 'Arco', besta: 'Besta',
   tridente: 'Tridente', foice: 'Foice', chicote: 'Chicote', mangual: 'Mangual',
   martelo: 'Martelo', maca: 'Maça', cetro: 'Cetro', cajado: 'Cajado', adaga: 'Adaga',
-  boleadeira: 'Boleadeira', bumerangue: 'Bumerangue', fundibulo: 'Fundíbulo', cimitarra: 'Cimitarra',
+  soqueira: 'Soqueira', boleadeira: 'Boleadeira', bumerangue: 'Bumerangue', fundibulo: 'Fundíbulo', cimitarra: 'Cimitarra',
   'cetro-dourado': 'Cetro Dourado',
 };
 function artesDaBase(slugBase) {

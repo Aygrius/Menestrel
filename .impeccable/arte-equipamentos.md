@@ -985,3 +985,12 @@ Molde (gemini-3.1-flash-image, 1024×1024; bastão, lança e foice: "about 85%")
 Caminho usado: gerar → PNG em `preview/equip-arte/` → WebP de 320px em
 `public/equip/` → nome em ARTE_PINTADA (11-ficha/ficha.jsx) → `itens.arte` no
 banco (`scripts/sql/armas-magicas-pintura-2026-12-22.sql` e `-2026-12-24.sql`).
+
+## Soqueira (24/12/2026 — 1 pintura)
+
+Pedido do usuário. Era a adaga genérica (`arma-leve`). Uma peça só, não o par;
+ligada pelo nome em ARMA_POR_NOME, como a boleadeira.
+
+| Arquivo | Objeto |
+|---|---|
+| ✔ arma-soqueira | knuckle-duster of dark forged iron, four finger holes, leather-wrapped palm bar, blunt pyramid studs |
