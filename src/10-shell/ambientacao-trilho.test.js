@@ -68,15 +68,22 @@ describe('a Mesa do Mestre', () => {
     expect(mesa.filter((n) => n.secao === 'loja_mesa')).toHaveLength(0);
   });
 
-  it('o trilho chega às três páginas, no início da pílula delas', () => {
+  it('o trilho chega à Cena e à Batalha, no início da pílula delas', () => {
     expect(shell).toMatch(/<HistoriasList[\s\S]{0,700}trilhoPaginas=\{trilhoPaginas\}/);
     const hist = readFileSync(resolve(__dirname, '../06-historias/historias.jsx'), 'utf8');
     expect(hist).toMatch(/<CenaCronica [^\n]*trilhoPaginas=\{trilhoPaginas\}/);
     expect(hist).toMatch(/antes=\{trilhoPaginas\}/);
     const bat = readFileSync(resolve(__dirname, '../12-batalha/batalha.jsx'), 'utf8');
     expect(bat).toMatch(/antes=\{trilhoPaginas\}/);
-    const est = readFileSync(resolve(__dirname, '../06-historias/estoque-mestre.jsx'), 'utf8');
-    expect(est).toMatch(/\{trilhoPaginas && <div className="best-header-acoes">\{trilhoPaginas\}<\/div>\}\s*<div className="best-header-acoes">/);
+  });
+
+  /* 23/12/2026, usuário: 'A página "loja mesa" precisa de uma reformulação,
+     para ser também um modal para o mestre controlar os itens da loja.' */
+  it('a Loja é janela por cima do mapa, não página', () => {
+    expect(shell).toMatch(/if \(secao === 'loja_mesa'\) \{ setLojaDoMestre\(true\); return; \}/);
+    expect(shell).toMatch(/<window\.LojaDoMestre key=\{mesaAtivaId\} historiaId=\{mesaAtivaId\}/);
+    expect(shell).toMatch(/loja_mesa: 'mapa'/);   // quem parou na página antiga entra no mapa
+    expect(constantes).not.toMatch(/id: 'loja_mesa'/);
   });
 });
 
@@ -94,11 +101,9 @@ describe('o rodapé da Mesa nas três páginas', () => {
   });
   /* Sempre aberto desde 28/11/2026: era o trilho das páginas que dizia
      'estou na Mesa', e ele saiu. Vazio, o .pg-rodape some sozinho. */
-  it('Batalha e Loja abrem o espaço do rodapé, como a Cena', () => {
+  it('a Batalha abre o espaço do rodapé, como a Cena', () => {
     const bat = readFileSync(resolve(__dirname, '../12-batalha/batalha.jsx'), 'utf8');
-    const est = readFileSync(resolve(__dirname, '../06-historias/estoque-mestre.jsx'), 'utf8');
     expect(bat).toMatch(/\n\s*<div id="pg-rodape-slot" className="pg-rodape" \/>/);
-    expect(est).toMatch(/\n\s*<div id="pg-rodape-slot" className="pg-rodape estoque-rodape" \/>/);
   });
 });
 

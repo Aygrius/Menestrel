@@ -741,13 +741,12 @@ const ADMIN_MENU = {
    lado (NavMenuPainel) segue abrindo os filtros que o usuário ditou.
 
    Destinos novos (não estão em ADMIN_SECTIONS; o console os soma):
-     cena, batalha, loja_mesa, jogadores — telas da história ativa (Mestre);
+     cena, batalha, jogadores           — telas da história ativa (Mestre);
      ficha, inventario, loja            — abas da ficha do personagem ativo. */
 const SECOES_DA_MESA = {
   master: [
     { id: 'cena',      icone: 'ti-building-castle',         rotulo: R('Cena', 'Scene') },
     { id: 'batalha',   icone: 'ti-sword',          rotulo: R('Batalha', 'Battle') },   // ti-sword (03/12/2026, usuário)
-    { id: 'loja_mesa', icone: 'ti-building-store', rotulo: R('Loja', 'Shop') },
     { id: 'jogadores', icone: 'ti-mail',           rotulo: R('Jogadores', 'Players') },
   ],
   player: [
@@ -797,8 +796,8 @@ const NAV_MESA = {
          o Estoque (lojas por cidade e propostas de venda, 23/10/2026). */
       /* A LOJA SAIU DO TRILHO (15/11/2026, usuário: "O botão 'loja' ainda
          está aparecendo em 'mesa', agora ele só deve aparecer no mapa ao
-         clicar na cidade"). A seção loja_mesa continua existindo: é para
-         onde o botão Loja do passe da cidade leva (13-diario/mapa.jsx). */
+         clicar na cidade"). Desde 23/12/2026 é uma janela por cima do mapa
+         (LojaDoMestre, 06-historias), aberta pelo botão Loja da cidade. */
       /* CAPÍTULOS E BATALHAS (02/12/2026, usuário: 'O menu "Mesa" se chamará
          "Capítulos", e teremos um menu "Batalhas", ou seja vamos dividir os
          menus e eles serão lista suspensa com "Novo capítulo" e "Nova

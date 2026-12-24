@@ -1,7 +1,11 @@
 /* ============================================================
-   ESTOQUE DO MESTRE — lojas por cidade e propostas de venda
+   A LOJA DO MESTRE — lojas por cidade e propostas de venda
    (23/10/2026, aprovado na prévia: "Ficou ótimo, pode aplicar.")
    ============================================================
+   - É UMA JANELA desde 23/12/2026 (usuário: 'A página "loja mesa" precisa de
+     uma reformulação, para ser também um modal para o mestre controlar os itens
+     da loja.'), nos tamanhos do Inventário e da Loja do personagem. Abre por
+     cima do mapa, no botão Loja da cidade (10-shell, `lojaDoMestre`).
    - Uma loja por cidade: historias.estoque_loja.comercios[] ganha `lugar`
      (o nome da cidade/local). A Loja do jogador mostra só a loja da cidade
      onde a mesa está (get_loja_pj) — desde 28/10/2026 a loja SEM cidade não
@@ -10,7 +14,9 @@
      abrir o Estoque e sem botão de excluir (30/10/2026). O "+" que criava
      loja escolhendo a cidade saiu junto, e o "Refazer estoque pela
      economia" também (30/10/2026): o Mestre monta cada loja à mão.
-   - O estoque usa as mesmas casas e o mesmo painel do Inventário.
+   - Computador: fileiras de dez com pintura, nome, preço e quantidade, e à
+     direita a loja (Aberta, Propostas) e o item escolhido. Tablet e celular:
+     uma seção por fileira, e o item abre numa janela por cima.
    - Propostas: as vendas propostas pelos jogadores (anuncios_loja com status
      'proposta'/'contraproposta'). Aceitar paga o jogador e põe o item no
      estoque da loja escolhida pelo preço de tabela (RPC
@@ -21,8 +27,8 @@
 
    Depende de: supabaseClient, fetchCatalogoCompleto (01-core),
    invItemIcon/MoedaPills/CampoPreco (07-inventario, no window),
-   migrarEstoqueLoja (06-historias/historias.jsx), useAlvoPortal.
-   Exporta (window): EstoqueMestreView
+   migrarEstoqueLoja (06-historias/historias.jsx), ModalShell (10-shell).
+   Exporta (window): LojaDoMestre, EstoqueMestreView, ajustarEstoque
    ============================================================ */
 
 function estNovoId() {
@@ -188,8 +194,70 @@ function estComFileira(comercio, f, aberta) {
   return { ...comercio, fileiras: flags };
 }
 
-function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) {
+/* O tamanho das casas, para as fileiras caberem sem rolar. Pura. As medidas
+   fixas são as do index.css (.lojam-*): lados 18+18, bordas 14+14, a língueta
+   com o vão (38), vãos 6 e 10, e os 73 do nome em três linhas com o preço. */
+const GRADE_LOJA = { LADO: 36, BORDA: 28, LINGUETA: 38, VAO: 6, VAO_LINHA: 10, TEXTO: 73, BARRA: 12, PINTURA: [48, 132], ROLANDO: 64 };
+function ajustarEstoque({ largura, altura, linhas }) {
+  const G = GRADE_LOJA, n = Math.max(1, linhas);
+  const casaEm = (l) => Math.floor((l - G.LADO - G.LINGUETA - (EST_POR_FILEIRA - 1) * G.VAO) / EST_POR_FILEIRA);
+  const casa = casaEm(largura);
+  const pintura = Math.floor(Math.min(casa, (altura - G.BORDA - (n - 1) * G.VAO_LINHA) / n - G.TEXTO, G.PINTURA[1]));
+  if (pintura >= G.PINTURA[0]) return { casa, pintura, rola: false };
+  const estreita = casaEm(largura - G.BARRA);
+  return { casa: estreita, pintura: Math.min(estreita, G.ROLANDO), rola: true };
+}
+
+// O tablet e o celular (até 899px) não têm largura para dez por fileira.
+function useTelaPequena() {
+  const consulta = '(max-width: 899px)';
+  const ler = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(consulta).matches;
+  const [sim, setSim] = useState(ler);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(consulta), mudar = () => setSim(mq.matches);
+    mudar();
+    if (mq.addEventListener) mq.addEventListener('change', mudar);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudar); };
+  }, []);
+  return sim;
+}
+
+const tituloDaLojaM = (en) => <><i className="ti ti-building-store det-title-ic" aria-hidden="true" /> {en ? 'Shop' : 'Loja'}</>;
+
+/* Quem o shell monta: busca a mesa e abre a janela. */
+function LojaDoMestre({ historiaId, lang, onClose }) {
+  const { ModalShell } = window;
   const en = lang === 'en';
+  const invalidar = window.useInvalidar();
+  const [historia, setHistoria] = useState(null);
+  const [erro, setErro] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const { data, error } = await supabaseClient.from('historias')
+        .select('id, estoque_loja, data_jogo_atual').eq('id', historiaId).maybeSingle();
+      if (!vivo) return;
+      if (error || !data) setErro((error && error.message) || (en ? 'Table not found.' : 'Mesa não encontrada.'));
+      else setHistoria(data);
+    })();
+    return () => { vivo = false; };
+  }, [historiaId]);
+  if (historia) {
+    return <EstoqueMestreView historia={historia} lang={lang} onClose={onClose} onChanged={() => invalidar(['historias'])} />;
+  }
+  return (
+    <ModalShell title={tituloDaLojaM(en)} lang={lang} size="lg" extraClass="modal-loja-mestre" onClose={onClose}>
+      {erro ? <div className="err-msg lojam-erro">{erro}</div>
+        : <p className="lojam-vazio">{en ? 'Loading…' : 'Carregando…'}</p>}
+    </ModalShell>
+  );
+}
+
+function EstoqueMestreView({ historia, lang, onChanged, onClose = null }) {
+  const { ModalShell } = window;
+  const en = lang === 'en';
+  const pequena = useTelaPequena();
   const { Input } = (typeof UI !== 'undefined' ? UI : {});
   const migrar = window.migrarEstoqueLoja || ((x) => x || { comercios: [] });
   const icone = (cat) => (window.invItemIcon ? window.invItemIcon(cat) : 'ti-box');
@@ -252,11 +320,24 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
   const [propSel, setPropSel] = useState(null);       // id da proposta aberta no painel (04/11/2026)
   const [contra, setContra] = useState({});         // id -> latão da contraproposta
   const [destino, setDestino] = useState({});       // id -> comercio id
-  const alvoTrilho = (typeof useAlvoPortal === 'function') ? useAlvoPortal('estoque-trilho-slot') : null;
-  void alvoTrilho;
   const [lugares, setLugares] = useState(null);    // cidades e reinos que ganham loja (sem ruína)
   const [lugaresFixos, setLugaresFixos] = useState(null); // todos, ruína incluída: a loja deles não se exclui
-  const [recado, setRecado] = useState(null);
+  // A área da grade, medida: dela sai o tamanho das casas.
+  const areaRef = React.useRef(null);
+  const [area, setArea] = useState({ l: 1260, a: 940 });
+  React.useLayoutEffect(() => {
+    const el = areaRef.current;
+    if (!el) return undefined;
+    const medir = () => {
+      if (!el.clientHeight) return;
+      setArea((x) => (x.l === el.offsetWidth && x.a === el.clientHeight ? x : { l: el.offsetWidth, a: el.clientHeight }));
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [pequena, aba, catalogo === null, !!est.comercios.length]);
 
   // catálogo inteiro
   useEffect(() => {
@@ -443,14 +524,15 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
      Mestre uma casa vazia para onde mover. Com busca, a grade é o resultado da
      busca (mais o catálogo para adicionar), e aí as etiquetas saem de cena. */
   const comEtiquetas = !termo && !!loja;
-  /* OITO FILEIRAS, COMO O BAÚ DO PERSONAGEM (04/11/2026, usuário: "Na loja do
-     mestre, deve ter 8 linhas igual no inventário e loja do personagem").
-     Eram 6. O número é o LINHAS_BAU do 07-inventario, o mesmo do Inventário e
-     da Loja da ficha — os três baús andam juntos. */
-  const LINHAS = window.LINHAS_BAU || 8;
-  const total = termo
-    ? Math.max(COLS * LINHAS, Math.ceil((visiveis.length + doCatalogo.length + 1) / COLS) * COLS)
-    : Math.max(COLS * LINHAS, Math.ceil((maiorCasa + 2) / COLS) * COLS);
+  /* AS FILEIRAS COM ITEM, NO MÍNIMO QUATRO (23/12/2026). Eram oito
+     fixas desde 04/11/2026, "igual no inventário e loja do personagem"; os dois
+     viraram janelas que medem o que têm, e esta acompanha: menos fileira vazia
+     é pintura maior. Com um item na mão entra uma livre no fim, sem mudar o
+     tamanho das outras. */
+  const usadas = termo ? Math.ceil((visiveis.length + doCatalogo.length) / COLS) : estFileiraDoIndice(maiorCasa) + (maiorCasa >= 0 ? 1 : 0);
+  const medidas = ajustarEstoque({ largura: area.l, altura: area.a, linhas: Math.max(4, usadas) });
+  const linhas = Math.max(4, usadas + (movendo ? 1 : 0));
+  const total = linhas * COLS;
   const casas = termo
     ? [
       ...visiveis.map(naCasa),
@@ -481,84 +563,39 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
     }
   };
 
-  // ── o trilho
-  const trilho = (
-    <div className={'cartoes-barra inv-trilho estoque-trilho' + (trilhoPaginas ? ' trilho-unido' : '')}>
-      {/* As páginas da Mesa no início do trilho (04/11/2026), numa pílula só
-          delas desde 15/11/2026 — a busca e o seletor de loja vêm na seguinte. */}
-      {trilhoPaginas && <div className="best-header-acoes">{trilhoPaginas}</div>}
-      <div className="best-header-acoes">
-        {aba === 'loja' && (
-          <div className="best-search">
-            <i className="ti ti-eye busca-ic" aria-hidden="true" />
-            {Input && <Input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); }}
-              placeholder={en ? 'Search' : 'Buscar'} aria-label={en ? 'Search the shop and catalog' : 'Buscar na loja e no catálogo'} />}
-          </div>
-        )}
-        {/* ── AS LOJAS NUMA LISTA SUSPENSA (28/10/2026, pedido do usuário:
-            "ao clicar em 'lojas das cidades', usar lista suspensa para o
-            trilho não ficar muito grande").
-
-            Era um botão por loja. Com uma ou duas, o trilho lia bem; com as
-            doze cidades que "Lojas das cidades" abre de uma vez, ele dava
-            duas voltas na tela e empurrava Propostas para fora da vista.
-
-            O seletor tem largura FIXA, então o trilho não cresce mais com o
-            número de cidades — é a propriedade que o pedido quer. Com uma
-            loja só ele continua aparecendo: saber em qual cidade se está
-            editando vale mais do que economizar uma pílula, e um trilho que
-            muda de forma conforme a conta de lojas é pior que um estável. */}
-        {/* ── O SELETOR NÃO PODE SUMIR (28/10/2026) ────────────────────────
-            "Está aparecendo o texto 'As 9 lojas de cidade já existem — escolha
-            no seletor ao lado' mas a lista suspensa não aparece." (usuário)
-
-            Não reproduzi: com os mesmos dez comércios do banco dele, o
-            seletor monta no teste e na prévia do componente inteiro
-            (preview/loja-mestre.html). O que sobrou como explicação possível
-            foi `window.SelectPill` ausente na hora do render — e aí a
-            condição `&& SelectPill` apagava a única porta de entrada do
-            estoque, em silêncio.
-
-            Então a condição saiu. O SelectPill continua sendo o dropdown do
-            sistema quando está lá; sem ele, entra um <select> nativo com a
-            mesma pele. Trocar a aparência é um preço pequeno perto de o
-            Mestre não ter como abrir a própria loja. */}
-        {comercios.length > 0 && (
-          <div className={'estoque-seletor-loja' + (aba === 'loja' ? ' is-ativo' : '')}>
-            {SelectPill ? (
-              <SelectPill
-                value={loja ? loja.id : ''}
-                onChange={(v) => { setAba('loja'); setLojaId(v); setSel(null); }}
-                placeholder={en ? 'Shop' : 'Loja'}
-                options={comercios.map((c) => ({ value: c.id, label: c.lugar || c.nome }))} />
-            ) : (
-              <select className="estoque-seletor-nativo" value={loja ? loja.id : ''}
-                aria-label={en ? 'Shop' : 'Loja'}
-                onChange={(e) => { setAba('loja'); setLojaId(e.target.value); setSel(null); }}>
-                {comercios.map((c) => (
-                  <option key={c.id} value={c.id}>{c.lugar || c.nome}</option>
-                ))}
-              </select>
-            )}
-          </div>
-        )}
-        {/* PROPOSTAS COLADO NAS LOJAS, O "+" NO FIM (28/10/2026, usuário:
-            "o botão 'propostas' fica ao lado de 'estoque', e o + fica à
-            direita").
-
-            O "+" estava no meio do trilho, entre a última loja e Propostas —
-            e separava duas coisas que são a mesma: as abas do que se está
-            vendo. Criar loja não é uma aba, é uma AÇÃO, e ação mora na ponta.
-            Agora o trilho lê: buscar · lojas · propostas | criar. */}
-        {/* Propostas saiu do trilho (11/11/2026): mora no painel da loja, à
-            direita, abaixo de "Aberta" — ver o painel da loja. */}
-
-        {/* O "Nova loja" saiu em 30/10/2026: toda cidade e todo reino já têm
-            a sua, criada sozinha ao abrir o Estoque (ver lojasQueFaltam). */}
+  const irPara = (id) => { setAba('loja'); setLojaId(id); setSel(null); setMovendo(null); };
+  /* O cabeçalho: a cidade e a busca (na loja e no catálogo). Sem o SelectPill no
+     window entra um <select>, para o Mestre nunca ficar sem escolher a loja
+     (28/10/2026: "a lista suspensa não aparece"). */
+  const topo = aba === 'propostas' ? (
+    <button type="button" className="btn-ghost btn-md" onClick={() => setAba('loja')}>
+      <i className="ti ti-arrow-left" aria-hidden="true" /> {en ? 'Back to the shop' : 'Voltar à loja'}
+    </button>
+  ) : (
+    <div className="estoque-trilho lojam-topo">
+      {comercios.length > 0 && (
+        <div className="estoque-seletor-loja is-ativo">
+          {SelectPill ? (
+            <SelectPill
+              value={loja ? loja.id : ''}
+              onChange={irPara}
+              placeholder={en ? 'Shop' : 'Loja'}
+              options={comercios.map((c) => ({ value: c.id, label: c.lugar || c.nome }))} />
+          ) : (
+            <select className="estoque-seletor-nativo" value={loja ? loja.id : ''}
+              aria-label={en ? 'Shop' : 'Loja'} onChange={(e) => irPara(e.target.value)}>
+              {comercios.map((c) => (
+                <option key={c.id} value={c.id}>{c.lugar || c.nome}</option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+      <div className="best-search">
+        <i className="ti ti-eye busca-ic" aria-hidden="true" />
+        {Input && <Input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); setMovendo(null); }}
+          placeholder={en ? 'Search' : 'Buscar'} aria-label={en ? 'Search the shop and catalog' : 'Buscar na loja e no catálogo'} />}
       </div>
-      {/* O que a ação fez, na mesma linha do erro: "3 lojas abertas" ou "toda
-          cidade já tem loja". Some ao primeiro clique seguinte. */}
-      {recado && <p className="estoque-recado">{recado}</p>}
     </div>
   );
 
@@ -656,83 +693,61 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
     );
   };
 
-  // ── o painel do item / da loja
-  const painelItem = () => {
-    if (!loja) return null;
+  /* ── A LOJA: ABERTA E PROPOSTAS ─────────────────────────────────────────
+     Sempre à vista (no painel da direita, abaixo de "Aberta" como pedido em
+     11/11/2026; no rodapé em tela pequena): antes sumiam ao escolher um item. A
+     pílula Sim | Não é de 31/10/2026. Loja de cidade ou reino não se exclui
+     (30/10/2026); sem `lugaresFixos` carregado, o botão espera. */
+  const controles = loja && (
+    <>
+      <div className="lojam-aberta">
+        <span className="mn-rotulo">{en ? 'Open' : 'Aberta'}</span>
+        <div className="fp-pop-stepper estoque-step estoque-sim-nao" role="radiogroup" aria-label={en ? 'Open' : 'Aberta'}>
+          {[[true, en ? 'Yes' : 'Sim'], [false, en ? 'No' : 'Não']].map(([valor, rot]) => {
+            const marcada = (loja.ativo !== false) === valor;
+            return (
+              <button key={rot} type="button" role="radio" aria-checked={marcada}
+                className={'estoque-sim-nao-op' + (marcada ? ' is-on' : '')} disabled={ocupado}
+                onClick={() => { if (!marcada) alterar(naLoja(loja.id, (c) => ({ ...c, ativo: valor }))); }}>
+                {rot}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <button type="button" className="btn-ghost estoque-propostas-btn"
+        onClick={() => { setAba('propostas'); setSel(null); setMovendo(null); }}>
+        <i className="ti ti-scale" aria-hidden="true" />
+        {en ? 'Offers' : 'Propostas'}
+        {pendentes.length > 0 && <span className="estoque-num">{pendentes.length}</span>}
+      </button>
+      {lugaresFixos && !lojaEhFixa(loja, lugaresFixos) && (
+        <button type="button" className="btn-ghost btn-sm estoque-excluir" disabled={ocupado}
+          onClick={async () => { if (await alterar((x) => ({ ...x, comercios: x.comercios.filter((c) => c.id !== loja.id) }))) setLojaId(null); }}>
+          <i className="ti ti-trash" aria-hidden="true" /> {en ? 'Delete this shop' : 'Excluir esta loja'}
+        </button>
+      )}
+    </>
+  );
+
+  // ── o que se faz com o item: no leque (computador) e no pé da janela dele
+  const tirarDaLoja = async (entryId) => {
+    if (await alterar(naLoja(loja.id, (c) => ({ ...c, itens: c.itens.filter((x) => x.entryId !== entryId) })))) setSel(null);
+  };
+  const porNaLoja = async (slug) => {
+    const entryId = estNovoId();
+    // estComCasas carimba a casa do recém-chegado — a primeira vaga.
+    const ok = await alterar(naLoja(loja.id, (c) => estComCasas({ ...c, itens: [...c.itens, { slug, entryId, estoque: 1, preco_latao_override: null }] })));
+    if (ok) { setBusca(''); setSel({ tipo: 'entrada', id: entryId }); }
+  };
+  const pegar = (entryId) => { setBusca(''); setMovendo(entryId); };
+
+  // ── o item escolhido; na janela dele, o nome já está no título
+  const painelItem = (semNome) => {
     if (!escolhida) {
       return (
         <div className="estoque-painel-corpo">
-          {/* Sem o ícone ao lado do nome, também na loja (31/10/2026, usuário,
-              com print: "ainda aparece o ícone na loja junto com o nome"). */}
-          <div className="loja-painel-cab">
-            <div>
-              <h3 className="loja-painel-nome">{loja.lugar || loja.nome}</h3>
-              <p className="loja-painel-sub">{entradas.length} {en ? 'items' : 'itens'}</p>
-            </div>
-          </div>
-          {/* ── A CIDADE NÃO É UM CAMPO, EM NENHUM CASO (29/10/2026) ─────────
-              "Se a loja já existe com o nome da cidade, não preciso dizer ali
-              em qual cidade ela está." (usuário, reafirmando o pedido anterior)
-
-              A loja nasce com cidade pelos dois caminhos que a criam — o "+"
-              pede a cidade, "Lojas das cidades" grava o nome dela —, e a cidade
-              é o TÍTULO deste painel. O campo repetia o título e abria a porta
-              de apagá-la, o que esconde a loja de todos
-              (scripts/sql/loja-so-na-cidade-2026-10-28.sql).
-
-              A loja legada "Estoque", que veio do formato antigo sem cidade
-              (migrarEstoqueLoja), continua com saída: "Excluir esta loja" —
-              liberado logo abaixo mesmo quando ela é a única — e as lojas fixas
-              de cada cidade e reino, que nascem sozinhas. */}
-          <dl className="loja-painel-dados">
-            {/* SIM | NÃO NA PÍLULA DO SELETOR (31/10/2026, usuário: "pode ser
-                um botão parecido com o seletor de quantidade, mas em pílula
-                com Sim ou Não"). A mesma casca do QuantidadeStepper
-                (.fp-pop-stepper, 160px como a quantidade e o preço), com as
-                duas respostas à vista: a valendo acende em ouro, e clicar na
-                outra troca. Antes era um botão só, que dizia o estado e
-                escondia a outra opção. */}
-            <div><dt>{en ? 'Open' : 'Aberta'}</dt><dd>
-              <div className="fp-pop-stepper estoque-step estoque-sim-nao" role="radiogroup" aria-label={en ? 'Open' : 'Aberta'}>
-                {[[true, en ? 'Yes' : 'Sim'], [false, en ? 'No' : 'Não']].map(([valor, rot]) => {
-                  const marcada = (loja.ativo !== false) === valor;
-                  return (
-                    <button key={rot} type="button" role="radio" aria-checked={marcada}
-                      className={'estoque-sim-nao-op' + (marcada ? ' is-on' : '')} disabled={ocupado}
-                      onClick={() => { if (!marcada) alterar(naLoja(loja.id, (c) => ({ ...c, ativo: valor }))); }}>
-                      {rot}
-                    </button>
-                  );
-                })}
-              </div>
-            </dd></div>
-          </dl>
-          {/* PROPOSTAS NO PAINEL (11/11/2026, usuário: "No menu loja do mestre,
-              o botão 'propostas' fica no menu lateral direito, abaixo de
-              'aberta (sim/não)'"). Saiu do trilho de cima; o número diz
-              quantas esperam resposta. */}
-          <button type="button" className="btn-ghost estoque-propostas-btn"
-            onClick={() => { setAba('propostas'); setSel(null); }}>
-            <i className="ti ti-scale" aria-hidden="true" />
-            {en ? 'Offers' : 'Propostas'}
-            {pendentes.length > 0 && <span className="estoque-num">{pendentes.length}</span>}
-          </button>
           <p className="loja-painel-desc">{en ? 'Choose an item to edit it, or search to add one from the catalog.' : 'Escolha um item para editá-lo, ou busque para pôr um do catálogo.'}</p>
-          {/* EXCLUIR VALE TAMBÉM PARA A ÚLTIMA LOJA (29/10/2026) — sem o campo
-              "Cidade", uma cidade digitada errada no "+" não tem mais conserto
-              pelo painel; se ela fosse a única loja, a trava `length > 1`
-              deixava o Mestre preso com uma loja que jogador nenhum vê. A tela
-              sem loja já tem seu vazio ("Nenhuma loja ainda. Crie uma pelo +"). */}
-          {/* LOJA DE CIDADE OU REINO NÃO SE EXCLUI (30/10/2026, usuário: "essas
-              lojas são fixas e não podem ser excluídas"). Sem `lugaresFixos`
-              carregado ainda, o botão espera — mostrá-lo e tirá-lo um instante
-              depois seria oferecer o que não se pode. */}
-          {lugaresFixos && !lojaEhFixa(loja, lugaresFixos) && (
-            <button type="button" className="btn-ghost btn-sm estoque-excluir" disabled={ocupado}
-              onClick={async () => { if (await alterar((x) => ({ ...x, comercios: x.comercios.filter((c) => c.id !== loja.id) }))) setLojaId(null); }}>
-              <i className="ti ti-trash" aria-hidden="true" /> {en ? 'Delete this shop' : 'Excluir esta loja'}
-            </button>
-          )}
         </div>
       );
     }
@@ -740,9 +755,11 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
     if (escolhida.tipo === 'catalogo') {
       return (
         <div className="estoque-painel-corpo">
-          <div className="loja-painel-cab">
-            <div><h3 className="loja-painel-nome">{cat.nome}</h3>{cat.grupo && <p className="loja-painel-sub">{cat.grupo}</p>}</div>
-          </div>
+          {!semNome && (
+            <div className="loja-painel-cab">
+              <div><h3 className="loja-painel-nome">{cat.nome}</h3>{cat.grupo && <p className="loja-painel-sub">{cat.grupo}</p>}</div>
+            </div>
+          )}
           <dl className="loja-painel-dados">
             <div><dt>{en ? 'Price' : 'Preço'}</dt><dd>{porExtenso(Number(cat.valor_latao) || 0)}</dd></div>
           </dl>
@@ -772,9 +789,11 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
       <div className="estoque-painel-corpo">
         {/* Sem o ícone ao lado do nome (31/10/2026, usuário, com print deste
             painel): vale para o painel do item do catálogo, logo acima. */}
-        <div className="loja-painel-cab">
-          <div><h3 className="loja-painel-nome">{cat.nome}</h3>{cat.grupo && <p className="loja-painel-sub">{cat.grupo}</p>}</div>
-        </div>
+        {!semNome && (
+          <div className="loja-painel-cab">
+            <div><h3 className="loja-painel-nome">{cat.nome}</h3>{cat.grupo && <p className="loja-painel-sub">{cat.grupo}</p>}</div>
+          </div>
+        )}
         <dl className="loja-painel-dados">
           {/* ── O ∞ MORA NO FIM DA ESCADA (28/10/2026) ────────────────────
               "Remova o campo 'ilimitado'." (usuário)
@@ -991,201 +1010,231 @@ function EstoqueMestreView({ historia, lang, onChanged, trilhoPaginas = null }) 
     );
   };
 
-  /* A LÍNGUETA DA FILEIRA — diz o estado e é o botão que o troca ─────────────
-     Fileira ainda sem item nenhum não ganha língueta (não há o que abrir), mas
-     ganha a vaga da altura dela: sem isso, a língueta da fileira seguinte
-     subiria uma linha e passaria a apontar para a fileira errada.
-
-     A faixa de itens ("11–20") vai no rótulo acessível porque é assim que o
-     pedido foi escrito — "do item 1 ao item 10" —, contando de 1. */
-  const etiquetaDaFileira = (f) => {
-    const temItem = casas.slice(f * COLS, f * COLS + COLS).some(Boolean);
-    if (!temItem) return <span key={'f' + f} className="estoque-lingueta-vaga" aria-hidden="true" />;
+  /* ── A FILEIRA: ABERTA OU FECHADA ───────────────────────────────────────
+     No computador, a língueta à esquerda e FORA da grade, apontada para a
+     fileira (29/10/2026); em tela pequena, o título da seção. Fileira sem item
+     não tem o que abrir, mas guarda a vaga da altura dela: sem isso a língueta
+     seguinte apontaria para a fileira errada. A faixa ("11–20") conta de 1. */
+  const temItemNaFileira = (f) => casas.slice(f * COLS, f * COLS + COLS).some(Boolean);
+  const dadosDaFileira = (f) => {
     const aberta = estFileiraAberta(loja, f);
-    const de = f * COLS + 1;
-    const ate = f * COLS + COLS;
-    const rotulo = en
-      ? `Items ${de}–${ate}: ${aberta ? 'open' : 'closed'} for purchase. Click to ${aberta ? 'close' : 'open'}.`
-      : `Itens ${de}–${ate}: ${aberta ? 'aberta' : 'fechada'} para compra. Clique para ${aberta ? 'fechar' : 'abrir'}.`;
+    const faixa = `${f * COLS + 1}–${f * COLS + COLS}`;
+    return {
+      aberta, faixa,
+      rotulo: en
+        ? `Items ${faixa}: ${aberta ? 'open' : 'closed'} for purchase. Click to ${aberta ? 'close' : 'open'}.`
+        : `Itens ${faixa}: ${aberta ? 'aberta' : 'fechada'} para compra. Clique para ${aberta ? 'fechar' : 'abrir'}.`,
+      trocar: () => alterar(naLoja(loja.id, (c) => estComFileira(c, f, !aberta))),
+    };
+  };
+  const etiquetaDaFileira = (f) => {
+    if (!temItemNaFileira(f)) return <span key={'f' + f} className="estoque-lingueta-vaga" aria-hidden="true" />;
+    const d = dadosDaFileira(f);
     return (
       <button key={'f' + f} type="button" disabled={ocupado}
-        className={'estoque-lingueta' + (aberta ? ' is-aberta' : ' is-fechada')}
-        onClick={() => alterar(naLoja(loja.id, (c) => estComFileira(c, f, !aberta)))}
-        aria-label={rotulo} {...propsTip(abrirTip, fecharTip, rotulo)}>
-        <i className={'ti ' + (aberta ? 'ti-lock-open' : 'ti-lock')} aria-hidden="true" />
+        className={'estoque-lingueta' + (d.aberta ? ' is-aberta' : ' is-fechada')}
+        onClick={d.trocar} aria-label={d.rotulo} {...propsTip(abrirTip, fecharTip, d.rotulo)}>
+        <i className={'ti ' + (d.aberta ? 'ti-lock-open' : 'ti-lock')} aria-hidden="true" />
       </button>
     );
   };
 
-  /* O MESMO DESENHO DAS PÁGINAS DA FICHA (02/11/2026, usuário: "Na loja,
-     visão do mestre, aplique o mesmo layout com o trilho interno, etc."). Um
-     cartão só, com o trilho DENTRO dele, na largura e na altura de toda
-     página (--fp-largura e --pg-altura, "A MOLDURA DE PÁGINA" no index.css). */
+  const pintura = (cat) => (window.ItemIcone ? <window.ItemIcone cat={cat} icon={icone(cat)} /> : <i className={'ti ' + icone(cat)} />);
+  /* UMA CASA. Com um item "na mão" (29/10/2026), TODA casa é destino: a vazia o
+     recebe, a ocupada troca de lugar com ele. Sem item na mão, a vazia não é
+     botão — não há o que fazer nela. */
+  const casaEl = (i) => {
+    const c = casas[i];
+    if (movendo && !termo) {
+      const euMesmo = c && c.tipo === 'entrada' && c.id === movendo;
+      return (
+        <button key={'d' + i} type="button" disabled={ocupado}
+          className={'loja-casa estoque-casa--destino' + (c ? '' : ' estoque-casa--vazia') + (euMesmo ? ' is-sel' : '')}
+          aria-label={c
+            ? (en ? `Swap with ${c.cat.nome} (slot ${i + 1})` : `Trocar com ${c.cat.nome} (casa ${i + 1})`)
+            : (en ? `Move here (slot ${i + 1}, row ${estFileiraDoIndice(i) + 1})` : `Mover para cá (casa ${i + 1}, fileira ${estFileiraDoIndice(i) + 1})`)}
+          onClick={async () => {
+            if (euMesmo) { setMovendo(null); return; }
+            if (await alterar(naLoja(loja.id, (x) => estMoverCasa(x, movendo, i)))) setMovendo(null);
+          }}>
+          <span className="lojam-pintura" aria-hidden="true">{c ? pintura(c.cat) : <i className="ti ti-arrow-move-down" />}</span>
+          {c && <span className="lojam-nome">{c.cat.nome}</span>}
+        </button>
+      );
+    }
+    if (!c) return termo ? null : <span key={'g' + i} className="lojam-vaga" aria-hidden="true" />;
+    const doCat = c.tipo === 'catalogo';
+    const preco = doCat ? Number(c.cat.valor_latao) || 0 : precoEntrada(c.it, c.cat, catBySlug);
+    const qtd = doCat ? null : (c.it.estoque == null ? '∞' : c.it.estoque);
+    const fechada = !doCat && !estFileiraAberta(loja, c.fileira);
+    return (
+      <button key={c.tipo + c.id} type="button"
+        aria-label={c.cat.nome + (doCat ? (en ? ', in the catalog' : ', do catálogo') : `, ${qtd === '∞' ? (en ? 'unlimited' : 'ilimitado') : qtd}`) + (preco > 0 ? ', ' + porExtenso(preco) : '')}
+        className={'loja-casa' + (sel && sel.tipo === c.tipo && sel.id === c.id ? ' is-sel' : '') + (doCat ? ' estoque-casa--catalogo' : '') + (fechada ? ' estoque-casa--fechada' : '')}
+        aria-haspopup={pequena ? 'dialog' : 'menu'}
+        onClick={(e) => { setSel({ tipo: c.tipo, id: c.id }); if (!pequena) setLequeEst({ tipo: c.tipo, id: c.id, ancora: e.currentTarget }); }}>
+        <span className="lojam-pintura" aria-hidden="true">
+          {pintura(c.cat)}
+          <span className="lojam-qtd">{doCat ? <i className="ti ti-plus" /> : qtd}</span>
+        </span>
+        <span className="lojam-nome">{c.cat.nome}</span>
+        <span className="lojam-preco">{preco > 0 && <Moedas latao={preco} lang={lang} tamanho="sm" />}</span>
+      </button>
+    );
+  };
 
-  return (
-    <div className="fp-page is-inv is-inventario estoque-pagina">
-      {/* O balão das línguetas (um só para a tela, como nas outras fases). */}
-      <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
-      <div className="fp-card estoque-card">
-      {/* O trilho é a .cartoes-barra das listas (Cena, Personagens…), no alto do
-          cartão: a mesma pílula em toda página que não é da ficha. */}
-      <div className="fp3-pagina-topo estoque-topo">{trilho}</div>
-      {erro && <div className="err-msg" style={{ margin: '0 auto 12px', maxWidth: 600 }}>{erro}</div>}
-      {aba === 'propostas' ? (() => {
-        const todas = [...pendentes, ...aguardando];
-        // Sem escolha, abre a primeira que espera o Mestre — é a que pede resposta.
-        const aberta = todas.find((p) => p.id === propSel) || todas[0] || null;
-        return (
-          <div className="estoque-conteudo estoque-conteudo--propostas">
-            <div className="bau-corpo bau-corpo--painel estoque-props">
-              <div className="mn-quadro estoque-props-quadro">
-                {propostas === null ? <p className="estoque-prop-vazio">{en ? 'Loading…' : 'Carregando…'}</p> : (
-                  <>
-                    {grupoDePropostas(en ? 'Waiting for you' : 'Esperando você', pendentes, en ? 'No offer waiting for you.' : 'Nenhuma proposta esperando você.')}
-                    {grupoDePropostas(en ? 'Waiting for the player' : 'Esperando o jogador', aguardando, en ? 'No counteroffer waiting.' : 'Nenhuma contraproposta esperando.')}
-                  </>
-                )}
-              </div>
-              <aside className="bau-painel loja-painel" aria-label={en ? 'Offer' : 'Proposta'}>
-                {aberta ? painelProposta(aberta) : (
-                  <div className="bau-painel-vazio">
-                    <i className="ti ti-scale" aria-hidden="true" />
-                    <p>{en ? 'When a player offers to sell an item, the offer shows up here.' : 'Quando um jogador propuser vender um item, a proposta aparece aqui.'}</p>
-                  </div>
-                )}
-              </aside>
-            </div>
+  const leque = () => {
+    const Leque = window.LequeDoItem;
+    if (!lequeEst || !Leque) return null;
+    const ent = lequeEst.tipo === 'entrada' ? ((loja && loja.itens) || []).find((x) => x.entryId === lequeEst.id) : null;
+    const catL = lequeEst.tipo === 'entrada' ? (ent && catBySlug[ent.slug]) : catBySlug[lequeEst.id];
+    if (!catL) return null;
+    const fileira = ent ? (fileiraPorEntry[ent.entryId] || 0) + 1 : 0;
+    const acoes = ent ? [
+      { chave: 'mover', icone: 'ti-arrows-move', desativado: ocupado,
+        rotulo: en ? `Move slot (row ${fileira})` : `Mudar de casa (fileira ${fileira})` },
+      { chave: 'tirar', icone: 'ti-trash', perigo: true, desativado: ocupado,
+        rotulo: en ? 'Remove from the shop' : 'Tirar da loja' },
+    ] : [
+      { chave: 'por', icone: 'ti-plus', desativado: ocupado, rotulo: en ? 'Put in the shop' : 'Pôr na loja' },
+    ];
+    return (
+      <Leque acoes={acoes} ancora={lequeEst.ancora} rotulo={catL.nome}
+        onClose={() => setLequeEst(null)}
+        onEscolher={(a) => {
+          setLequeEst(null);
+          if (a.chave === 'mover') pegar(ent.entryId);
+          if (a.chave === 'tirar') tirarDaLoja(ent.entryId);
+          if (a.chave === 'por') porNaLoja(catL.slug);
+        }} />
+    );
+  };
+
+  // A grade de dez, com as línguetas (computador).
+  const gradeEl = () => (
+    <div className="lojam">
+      <div className={'lojam-rola' + (medidas.pintura < 72 ? ' is-miuda' : '')} ref={areaRef}
+        style={{ '--inv-casa': medidas.casa + 'px', '--lojam-pintura': medidas.pintura + 'px' }}>
+        {comEtiquetas && (
+          <div className="estoque-linguetas">
+            {Array.from({ length: linhas }, (_, f) => etiquetaDaFileira(f))}
           </div>
-        );
-      })() : !loja ? (
-        <div className="best-empty">{lugares && !lugares.length
-          ? (en ? 'No city or kingdom in the catalog yet. Each one gets its shop here.' : 'Nenhuma cidade ou reino no catálogo ainda. Cada um ganha a sua loja aqui.')
-          : (en ? 'Opening the shops…' : 'Abrindo as lojas…')}</div>
-      ) : (
-        <div className="estoque-conteudo">
-          <div className="bau-corpo bau-corpo--painel estoque-bau">
-            {/* ── A LÍNGUETA FICA FORA DA LOJA (29/10/2026) ─────────────────
-                "Essa etiqueta na loja pode ser um ícone em formato de língueta,
-                do lado esquerdo e fora da loja, apontado para a fileira."
-                (usuário)
+        )}
+        <div className={'lojam-grade' + (movendo ? ' estoque-grade--movendo' : '')}
+          style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
+          {Array.from({ length: total }, (_, i) => casaEl(i))}
+        </div>
+      </div>
+      <aside className="lojam-lado">
+        <div className="lojam-loja">{controles}</div>
+        {painelItem()}
+      </aside>
+      {leque()}
+    </div>
+  );
 
-                A primeira volta punha a etiqueta como 11ª coluna DA grade, com
-                a palavra "Aberta"/"Fechada" — isto é, dentro da loja, como se
-                fosse estoque. Agora é uma coluna própria à esquerda, fora da
-                grade: línguetas de 78px (a altura da casa) com o mesmo vão de
-                6px, de modo que cada uma fica na linha da sua fileira, com a
-                ponta virada para ela. O estado está na forma do cadeado e na
-                cor; o texto vive no aria-label e no title, para quem usa leitor
-                de tela ou pousa o ponteiro. */}
-            <div className="estoque-com-linguetas">
-              {comEtiquetas && catalogo !== null && (
-                <div className="estoque-linguetas">
-                  {Array.from({ length: Math.ceil(total / COLS) }, (_, f) => etiquetaDaFileira(f))}
+  // Uma seção por fileira (tablet e celular). Vazia, só aparece como destino.
+  const secoesEl = () => (
+    <div className={'lojam-secoes' + (movendo ? ' estoque-grade--movendo' : '')}>
+      {termo ? <div className="lojam-grade">{casas.map((_, i) => casaEl(i))}</div>
+        : Array.from({ length: movendo ? usadas + 1 : usadas }, (_, f) => {
+          const cheia = temItemNaFileira(f);
+          if (!cheia && !movendo) return null;
+          const d = dadosDaFileira(f);
+          const indices = Array.from({ length: COLS }, (__, k) => f * COLS + k).filter((i) => movendo || casas[i]);
+          return (
+            <section key={'s' + f}>
+              {cheia ? (
+                <button type="button" className={'lojam-secao-topo' + (d.aberta ? '' : ' is-fechada')} disabled={ocupado} aria-label={d.rotulo} onClick={d.trocar}>
+                  <span>{en ? 'Items' : 'Itens'} {d.faixa}</span>
+                  <span className="lojam-secao-estado">{d.aberta ? (en ? 'Open' : 'Aberta') : (en ? 'Closed' : 'Fechada')} <i className={'ti ' + (d.aberta ? 'ti-lock-open' : 'ti-lock')} aria-hidden="true" /></span>
+                </button>
+              ) : <p className="lojam-secao-topo">{en ? 'Items' : 'Itens'} {d.faixa}</p>}
+              <div className="lojam-grade">{indices.map(casaEl)}</div>
+            </section>
+          );
+        })}
+      {!movendo && !casas.some(Boolean) && (
+        <p className="lojam-vazio">{termo ? (en ? 'Nothing found.' : 'Nada encontrado.')
+          : (en ? 'Empty shop. Search to add an item from the catalog.' : 'Loja vazia. Busque para pôr um item do catálogo.')}</p>
+      )}
+    </div>
+  );
+
+  const propostasEl = () => {
+    const todas = [...pendentes, ...aguardando];
+    // Sem escolha, abre a primeira que espera o Mestre — é a que pede resposta.
+    const aberta = todas.find((p) => p.id === propSel) || todas[0] || null;
+    return (
+          <div className="bau-corpo bau-corpo--painel estoque-props">
+            <div className="mn-quadro estoque-props-quadro">
+              {propostas === null ? <p className="estoque-prop-vazio">{en ? 'Loading…' : 'Carregando…'}</p> : (
+                <>
+                  {grupoDePropostas(en ? 'Waiting for you' : 'Esperando você', pendentes, en ? 'No offer waiting for you.' : 'Nenhuma proposta esperando você.')}
+                  {grupoDePropostas(en ? 'Waiting for the player' : 'Esperando o jogador', aguardando, en ? 'No counteroffer waiting.' : 'Nenhuma contraproposta esperando.')}
+                </>
+              )}
+            </div>
+            <aside className="bau-painel loja-painel" aria-label={en ? 'Offer' : 'Proposta'}>
+              {aberta ? painelProposta(aberta) : (
+                <div className="bau-painel-vazio">
+                  <i className="ti ti-scale" aria-hidden="true" />
+                  <p>{en ? 'When a player offers to sell an item, the offer shows up here.' : 'Quando um jogador propuser vender um item, a proposta aparece aqui.'}</p>
                 </div>
               )}
-              <div className="inv-grid-wrap">
-                <div className={'inv-bag-grid inv-bag-grid--slots' + (movendo ? ' estoque-grade--movendo' : '')}
-                  style={{ gridTemplateColumns: `repeat(${COLS}, var(--inv-casa))` }}>
-                  {catalogo === null ? null : Array.from({ length: total }, (_, i) => {
-                    const c = casas[i];
-                    /* ── SOLTAR NUMA CASA (29/10/2026) ──────────────────────
-                       Com um item "na mão", TODA casa é destino: a vazia o
-                       recebe, a ocupada troca de lugar com ele. Sem item na
-                       mão, a casa vazia não é botão — não há o que fazer nela,
-                       e um botão que não faz nada é ruído para o teclado e
-                       para o leitor de tela. */
-                    if (movendo && !termo) {
-                      const euMesmo = c && c.tipo === 'entrada' && c.id === movendo;
-                      return (
-                        <button key={'d' + i} type="button"
-                          className={'inv-card loja-casa estoque-casa--destino'
-                            + (c ? '' : ' estoque-casa--vazia')
-                            + (euMesmo ? ' is-sel' : '')}
-                          disabled={ocupado}
-                          aria-label={c
-                            ? (en ? `Swap with ${c.cat.nome} (slot ${i + 1})` : `Trocar com ${c.cat.nome} (casa ${i + 1})`)
-                            : (en ? `Move here (slot ${i + 1}, row ${estFileiraDoIndice(i) + 1})` : `Mover para cá (casa ${i + 1}, fileira ${estFileiraDoIndice(i) + 1})`)}
-                          onClick={async () => {
-                            if (euMesmo) { setMovendo(null); return; }
-                            const ok = await alterar(naLoja(loja.id, (x) => estMoverCasa(x, movendo, i)));
-                            if (ok) setMovendo(null);
-                          }}>
-                          {c && (
-                            <span className="inv-card-head"><span className="inv-card-ic">{window.ItemIcone ? <window.ItemIcone cat={c.cat} icon={icone(c.cat)} /> : <i className={'ti ' + icone(c.cat)} aria-hidden="true" />}</span></span>
-                          )}
-                          {!c && <i className="ti ti-arrow-move-down estoque-alvo" aria-hidden="true" />}
-                        </button>
-                      );
-                    }
-                    if (!c) return <span key={'g' + i} className="inv-slot-ghost" aria-hidden="true" />;
-                    const escolhidaAqui = sel && sel.tipo === c.tipo && sel.id === c.id;
-                    const fechada = c.tipo === 'entrada' && !estFileiraAberta(loja, c.fileira);
-                    return (
-                      <button key={c.tipo + c.id} type="button" aria-label={c.cat.nome}
-                        className={'inv-card loja-casa' + (escolhidaAqui ? ' is-sel' : '') + (c.tipo === 'catalogo' ? ' estoque-casa--catalogo' : '') + (c.cat.magico ? ' is-magico' : '') + (fechada ? ' estoque-casa--fechada' : '')
-                          + (lequeEst && lequeEst.tipo === c.tipo && lequeEst.id === c.id ? ' inv-card--leque' : '')}
-                        aria-haspopup="menu"
-                        onClick={(e) => { setSel({ tipo: c.tipo, id: c.id }); setLequeEst({ tipo: c.tipo, id: c.id, ancora: e.currentTarget }); }}>
-                        <span className="inv-card-head"><span className="inv-card-ic">{window.ItemIcone ? <window.ItemIcone cat={c.cat} icon={icone(c.cat)} /> : <i className={'ti ' + icone(c.cat)} aria-hidden="true" />}</span></span>
-                        {c.tipo === 'entrada' && <span className="estoque-qtd">{c.it.estoque == null ? '∞' : c.it.estoque}</span>}
-                        {c.tipo === 'catalogo' && <span className="estoque-mais" aria-hidden="true"><i className="ti ti-plus" /></span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-            <aside className="bau-painel loja-painel">{painelItem()}</aside>
-            {lequeEst && window.LequeDoItem && (() => {
-              const Leque = window.LequeDoItem;
-              const ent = lequeEst.tipo === 'entrada' ? ((loja && loja.itens) || []).find((x) => x.entryId === lequeEst.id) : null;
-              const catL = lequeEst.tipo === 'entrada' ? (ent && catBySlug[ent.slug]) : catBySlug[lequeEst.id];
-              if (!catL || (lequeEst.tipo === 'entrada' && !ent)) return null;
-              const fileira = ent ? (fileiraPorEntry[ent.entryId] || 0) + 1 : 0;
-              const acoes = lequeEst.tipo === 'entrada' ? [
-                { chave: 'mover', icone: 'ti-arrows-move', desativado: ocupado,
-                  rotulo: en ? `Move slot (row ${fileira})` : `Mudar de casa (fileira ${fileira})` },
-                { chave: 'tirar', icone: 'ti-trash', perigo: true, desativado: ocupado,
-                  rotulo: en ? 'Remove from the shop' : 'Tirar da loja' },
-              ] : [
-                { chave: 'por', icone: 'ti-plus', desativado: ocupado, rotulo: en ? 'Put in the shop' : 'Pôr na loja' },
-              ];
-              return (
-                <Leque acoes={acoes} ancora={lequeEst.ancora} rotulo={catL.nome}
-                  onClose={() => setLequeEst(null)}
-                  onEscolher={async (a) => {
-                    setLequeEst(null);
-                    /* Sem "Detalhes" (31/10/2026, usuário: "a descrição abre ao
-                       selecionar o item"): o item já está no painel desde o clique. */
-                    if (a.chave === 'mover') { setBusca(''); setMovendo(ent.entryId); return; }
-                    if (a.chave === 'tirar') {
-                      if (await alterar(naLoja(loja.id, (c) => ({ ...c, itens: c.itens.filter((x) => x.entryId !== ent.entryId) })))) setSel(null);
-                      return;
-                    }
-                    if (a.chave === 'por') {
-                      const entryId = estNovoId();
-                      // estComCasas carimba a casa do recém-chegado — a primeira vaga.
-                      const ok = await alterar(naLoja(loja.id, (c) => estComCasas({ ...c, itens: [...c.itens, { slug: catL.slug, entryId, estoque: 1, preco_latao_override: null }] })));
-                      if (ok) { setBusca(''); setSel({ tipo: 'entrada', id: entryId }); }
-                    }
-                  }} />
-              );
-            })()}
+            </aside>
           </div>
-        </div>
+    );
+  };
+
+  const corpo = () => {
+    if (aba === 'propostas') return propostasEl();
+    if (!loja) {
+      return (
+        <p className="lojam-vazio">{lugares && !lugares.length
+          ? (en ? 'No city or kingdom in the catalog yet. Each one gets its shop here.' : 'Nenhuma cidade ou reino no catálogo ainda. Cada um ganha a sua loja aqui.')
+          : (en ? 'Opening the shops…' : 'Abrindo as lojas…')}</p>
+      );
+    }
+    if (catalogo === null) return <p className="lojam-vazio">{en ? 'Loading…' : 'Carregando…'}</p>;
+    return pequena ? secoesEl() : gradeEl();
+  };
+
+  const rodape = !pequena || aba !== 'loja' || !loja ? null : movendo ? (
+    <button type="button" className="estoque-mover is-ativo" onClick={() => setMovendo(null)}>
+      <i className="ti ti-target" aria-hidden="true" /> {en ? 'Pick a slot, or tap here to cancel' : 'Escolha a casa, ou toque aqui para desistir'}
+    </button>
+  ) : <div className="lojam-pe">{controles}</div>;
+
+  const entradaSel = escolhida && escolhida.tipo === 'entrada' ? escolhida.it.entryId : null;
+  return (
+    <ModalShell
+      title={aba === 'propostas'
+        ? <><i className="ti ti-scale det-title-ic" aria-hidden="true" /> {en ? 'Offers' : 'Propostas'}</> : tituloDaLojaM(en)}
+      lang={lang} size="lg" extraClass="modal-loja-mestre is-pronta" onClose={onClose}
+      headerExtra={topo} footerCenter={rodape}>
+      {/* O balão das línguetas (um só para a janela). */}
+      <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+      {erro && <div className="err-msg lojam-erro">{erro}</div>}
+      {corpo()}
+      {pequena && escolhida && !movendo && aba === 'loja' && (
+        <ModalShell title={escolhida.cat.nome} lang={lang} size="md" extraClass="modal-loja-item" onClose={() => setSel(null)}
+          footerLeft={entradaSel && (
+            <button type="button" className="btn-ghost btn-md estoque-prop-recusar" disabled={ocupado} onClick={() => tirarDaLoja(entradaSel)}>{en ? 'Remove' : 'Tirar da loja'}</button>
+          )}
+          footerBeforeConfirm={entradaSel && (
+            <button type="button" className="btn-ghost btn-md" disabled={ocupado} onClick={() => pegar(entradaSel)}>{en ? 'Move slot' : 'Mudar de casa'}</button>
+          )}
+          onConfirm={entradaSel ? null : () => porNaLoja(escolhida.id)} confirmLabel={en ? 'Put in the shop' : 'Pôr na loja'} confirmDisabled={ocupado}>
+          {painelItem(true)}
+        </ModalShell>
       )}
-      {/* O RODAPÉ DA MESA (04/11/2026): a data, o lugar, a hora e o clima da
-          Cena também na Loja — as três são uma página só. O CardDataJogoAtual
-          (10-shell) entra por portal. */}
-      {/* Sempre aberto (28/11/2026): era o trilho que dizia "estou na Mesa"; vazio, o .pg-rodape some. */}
-      <div id="pg-rodape-slot" className="pg-rodape estoque-rodape" />
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 
 Object.assign(window, {
-  EstoqueMestreView,
+  LojaDoMestre, EstoqueMestreView, ajustarEstoque,
   // Regras puras das fileiras e das casas, no window para o teste e para quem
   // precisar ler o mesmo critério do servidor
   // (src/06-historias/fileiras-e-conteudo-da-loja.test.jsx).

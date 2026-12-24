@@ -5039,7 +5039,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const [currentId, setCurrentId] = useState(() => {
     /* A porta antiga vira a nova (22/10/2026): quem parou em Histórias entra
        na Cena; quem parou em Meus Personagens, na Ficha. */
-    const MIGRA = { historias: 'cena', personagens_j: 'ficha' };
+    // loja_mesa: a Loja do Mestre é janela sobre o mapa desde 23/12/2026.
+    const MIGRA = { historias: 'cena', personagens_j: 'ficha', loja_mesa: 'mapa' };
     /* O ENDEREÇO vence a memória (05/12/2026): quem abre um link com
        ?pagina=… cai nela; a guarda logo abaixo devolve à primeira se a página
        não existir para este perfil. */
@@ -5189,7 +5190,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      batalha, loja, etc."). As três são uma página só (o grupo Mesa), então o
      trilho de baixo é o mesmo nas três — sempre DENTRO da página (soNoRodape),
      nunca fixo no alto. */
-  const rodapeDaMesa = profile === 'master' && ['batalha', 'loja_mesa'].includes(currentId);
+  const rodapeDaMesa = profile === 'master' && currentId === 'batalha';
   // As telas em que uma ficha pode estar aberta (o trilho de baixo dela leva a data).
   const fichaNaTela = profile === 'master' ? currentId === 'personagens_m' : ['ficha', 'inventario', 'loja', 'personagens_j'].includes(currentId);
   const sectionMeta = ac.sections[current.id] || { label: current.id };
@@ -5253,7 +5254,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   /* SEM MESA, SÓ O QUE NÃO DEPENDE DELA (23/10/2026): "Quando não há mesa
      selecionada, não precisa mostrar o menu cena, batalha, personagens, loja,
      jogadores." Fica a Ambientação (o catálogo do mundo abre sem mesa). */
-  const SECOES_SO_COM_MESA = ['cena', 'batalha', 'personagens_m', 'loja_mesa', 'jogadores'];
+  const SECOES_SO_COM_MESA = ['cena', 'batalha', 'personagens_m', 'jogadores'];
   /* O MENU SEM OS PERSONAGENS (08/11/2026, usuário: "No menu lateral
      esquerdo, remova os botões editar e excluir do personagem, assim como a
      página de cada personagem. Ao clicar em personagem, vai aparecer a página
@@ -5656,6 +5657,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   const [fichaTemAnimais, setFichaTemAnimais] = useState(false);
   // A entrada escolhida na busca, aberta só em janela (23/10/2026).
   const [livroFlutuante, setLivroFlutuante] = useState(null);
+  const [lojaDoMestre, setLojaDoMestre] = useState(false);
   /* A JANELA DE USAR, PELA BUSCA (23/12/2026, usuário: "Quando um personagem
      aperta control+k e digita o nome de uma habilidade, magia, etc, deve abrir
      o mesmo modal que abre quando ele vai em suas habilidades, magias, etc, com
@@ -5699,6 +5701,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      mesma rodada; então aqui ele não sobe. */
   const ir = (secao, filtro, semVoltar) => {
     setPainelMenu(null); setNavAberta(false); setIdentAberto(false);
+    // A Loja do Mestre é janela por cima da página (23/12/2026).
+    if (secao === 'loja_mesa') { setLojaDoMestre(true); return; }
     // Não é página (23/12/2026): a lista monta fora da vista, por cima desta.
     if (SECOES_DA_BUSCA.includes(secao)) {
       setUsoAvulso(null);
@@ -5713,7 +5717,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   if (typeof window !== 'undefined') window.__irParaSecao = (s) => ir(s);
   // Ícones que dizem o que são (a crítica achou balança, alvo e morcego opacos).
   const ICONE_NAV = {
-    cena: 'ti-building-castle', batalha: 'ti-sword', personagens_m: 'ti-users', loja_mesa: 'ti-building-store',
+    cena: 'ti-building-castle', batalha: 'ti-sword', personagens_m: 'ti-users',
     jogadores: 'ti-mail', ficha: 'ti-id', inventario: 'ti-treasure-chest', loja: 'ti-building-store',
     ficha_ficha: 'ti-layout-dashboard', ficha_ident: 'ti-id', ficha_conhec: 'ti-book', ficha_comp: 'ti-paw',
     /* AMIGOS (27/10/2026, pedido do usuário: "o ícone de 'amigos' no menu
@@ -5726,8 +5730,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
     aventuras: 'ti-map-2', criaturas: 'ti-skull', itens: 'ti-backpack', magias: 'ti-sparkles',
     tecnicas: 'ti-sword', habilidades: 'ti-bolt', itens_campanha: 'ti-box', diario: 'ti-notebook',
     bestiario: 'ti-skull', comercio: 'ti-backpack', historias: 'ti-books',
-    /* As folhas da Ambientação no trilho do topo (04/11/2026): todas com
-       versão filled (src/tabler-filled.css). */
+    /* As folhas da Ambientação no trilho do topo (04/11/2026). */
     lugares: 'ti-crown', cidades: 'ti-building', locais: 'ti-map-pin', npcs: 'ti-user', entidades: 'ti-sun', grupos: 'ti-flag', mapa: 'ti-map', forum: 'ti-messages', memorias: 'ti-feather',
     // A Mesa do Mestre (Cena, Batalha, Loja): o glifo da Mesa do Jogador.
     mesa_mestre: 'ti-map-2',
@@ -6453,6 +6456,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             </div>,
             (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
           )}
+          {lojaDoMestre && profile === 'master' && mesaAtivaId && window.LojaDoMestre && ReactDOM.createPortal(
+            <window.LojaDoMestre key={mesaAtivaId} historiaId={mesaAtivaId} lang={lang} onClose={() => setLojaDoMestre(false)} />,
+            (document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui')) || document.body
+          )}
           {usoAvulso && window.FichaPersonagem && ReactDOM.createPortal(
             <window.FichaPersonagem key={usoAvulso.token} ac={ac} lang={lang} currentUserId={user.id} pjAtivoId={usoAvulso.pjId}
               soJanela pedidoUso={usoAvulso}
@@ -6591,15 +6598,15 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                    o filtro cru passa, senão cairia na primeira folha. */
                 abaFicha={current.id === 'ficha' ? ((secaoFiltro === 'amigos' ? 'amigos' : filtroAtual) || 'ficha') : ABAS_DA_FICHA[current.id]} abaToken={navToken}
                 onAbaFicha={(aba, extra) => { setAbaFichaAtual(aba); if (extra) setFichaTemAnimais(!!extra.temAnimais); }} sairToken={sairToken} sairTratado={sairTratado} onSairTratado={setSairTratado} />
-            ) : (profile === 'master' && ['cena', 'batalha', 'loja_mesa', 'jogadores'].includes(current.id)) ? (
+            ) : (profile === 'master' && ['cena', 'batalha', 'jogadores'].includes(current.id)) ? (
               /* A MESA ATIVA (22/10/2026): Cena é o card da história; Batalha,
                  Loja e Jogadores abrem direto as páginas que eram botões dentro
                  dele. Sem mesa escolhida, todas as mesas para escolher uma. */
               <HistoriasList ac={ac} t={t} lang={lang} currentUserId={user.id} userProfile={userProfile} mesaAtivaId={mesaAtivaId} abrirNovaHistoriaRef={abrirNovaHistoriaRef} onDentroDeMenu={setHistoriasDentroDeMenu}
-                pedirNova={pedirNovaMesa && !['batalha', 'loja_mesa', 'jogadores'].includes(current.id)} onNovaAtendida={novaMesaAtendida} onHistorias={aoListarHistorias}
+                pedirNova={pedirNovaMesa && !['batalha', 'jogadores'].includes(current.id)} onNovaAtendida={novaMesaAtendida} onHistorias={aoListarHistorias}
                 onEntrarMesa={(id) => { setMesaAtivaId(id); }}
                 acaoMesa={acaoMesa}
-                vista={{ batalha: 'batalha', loja_mesa: 'loja', jogadores: 'convites' }[current.id] || null}
+                vista={{ batalha: 'batalha', jogadores: 'convites' }[current.id] || null}
                 trilhoPaginas={trilhoPaginas}
                 onFecharVista={() => ir('cena')} />
             ) : current.id === 'personagens_j' ? (

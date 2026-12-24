@@ -26,7 +26,7 @@ const { useState: useStateF, useEffect: useEffectF, useMemo: useMemoF, useCallba
 const _f = (nome) => (typeof window !== 'undefined' ? window[nome] : undefined);
 
 /* OS ÍCONES DAS SALAS (16/11/2026, usuário escolheu 'Um ícone para cada sala').
-   Todos com versão preenchida (src/tabler-filled.css). Sem escolha, o balão. */
+   Sem escolha, o balão. */
 const FORUM_ICONE_PADRAO = 'ti-messages';
 const FORUM_ICONES = ['ti-messages', 'ti-book', 'ti-crown', 'ti-flame', 'ti-dice-5', 'ti-shield', 'ti-compass', 'ti-feather',
   'ti-flag', 'ti-star', 'ti-sun', 'ti-moon', 'ti-bulb', 'ti-help-circle', 'ti-bell', 'ti-heart'];
@@ -122,8 +122,7 @@ async function forumCurtir({ topicoId = null, respostaId = null, curtido, eu }) 
      novo     a carta LACRADA, em ouro — o que está vivo (o título sobe a 700);
      lido     a carta ABERTA, na tinta apagada — nada a ler;
      fechado  o cadeado, na tinta apagada — vale mais que os outros dois.
-   Os três ícones têm versão preenchida (src/tabler-filled.css), então quem
-   separa um do outro é a FORMA e a COR, nunca contorno contra cheio. O nome
+   Quem separa um do outro é a FORMA e a COR. O nome
    do estado vai no aria-label e na legenda, que mora no pé da lista. */
 const ESTADOS_DO_TOPICO = {
   novo:    { icone: 'ti-mail',        pt: 'Mensagens novas',     en: 'New messages' },

@@ -476,24 +476,17 @@ function DiarioCard({ entrada, lang, onClick, onTipHover, onTipLeave }) {
   );
 }
 
-// ---------- DiarioModalNome: título dos modais de detalhe — thumb + ícone + nome ----------
+// ---------- DiarioModalNome: título dos modais de detalhe — ícone + nome ----------
+// Sem miniatura (23/12/2026, usuário: "Eu não quero uma miniatura de imagem no
+// modal, ao lado do nome e ícone"): a imagem já abre o corpo da janela.
 // Passado como React node no prop title={} do ModalShell.
 // O ms-title agora tem display:flex (patch em index.css), então os filhos
-// alinham horizontalmente: img-thumb (se houver) → ícone de tipo → nome truncado.
+// alinham horizontalmente: ícone de tipo → nome truncado.
 // nomeOverride: permite substituir entrada.nome por uma string montada (ex: criatura c/ estágio).
 function DiarioModalNome({ entrada, nomeOverride }) {
   const nome = nomeOverride || entrada.nome;
   return (
     <>
-      {entrada.imagem_url && (
-        <img
-          src={entrada.imagem_url}
-          alt=""
-          aria-hidden="true"
-          style={{ width: 32, height: 32, borderRadius: 4, objectFit: 'cover', flexShrink: 0,
-                   border: '1px solid rgba(var(--ouro-rgb),0.22)', display: 'block' }}
-        />
-      )}
       <i
         className={'ti ' + (DIARIO_TIPO_ICON[entrada.tipo] || 'ti-help')}
         aria-hidden="true"

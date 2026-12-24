@@ -39,7 +39,7 @@ Plataforma de mesa feita para o Tagmar especificamente — as regras do sistema 
 - **Redesenho completo autorizado, cores incluídas** (usuário, 22/10/2026, depois das etapas 1 e 2): "Estou disposto a mudar completamente o design do ambiente." A paleta couro/ouro/brasa/magia deixou de ser fixa — é o ponto de partida, não um compromisso. Antes disso, no mesmo dia, ela tinha sido fixada; essa restrição foi retirada pelo próprio usuário.
 - Identidade: RPG de mesa voltado para ambientação e narrativa, era medieval — daí o nome Menestrel (o trovador que conta a história).
 - Fontes podem ser trocadas, todas (22/10/2026).
-- Ícones Tabler, preferindo as versões filled.
+- Só ícones Tabler, em contorno.
 - Seletor de quantidade único do sistema (`QuantidadeStepper`): pílula com − e + em círculos nas pontas.
 - Botões de confirmação dos modais no rodapé.
 

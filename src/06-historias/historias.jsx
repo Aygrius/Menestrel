@@ -168,15 +168,6 @@ function HistoriasList({ ac, t, lang, currentUserId, userProfile = null, mesaAti
         lang={lang} currentUserId={currentUserId} onClose={fecharVista} trilhoPaginas={trilhoPaginas} />
     );
   }
-  if (mesaDaVista && vista === 'loja') {
-    /* O ESTOQUE NOVO (23/10/2026, aprovado na prévia): lojas por cidade e as
-       propostas de venda dos jogadores — ver 06-historias/estoque-mestre.jsx. */
-    const Estoque = window.EstoqueMestreView;
-    return Estoque
-      ? <Estoque historia={mesaDaVista} lang={lang} onChanged={() => refetch()} trilhoPaginas={trilhoPaginas} />
-      : <GerenciarLojaView historia={mesaDaVista} t={t} lang={lang}
-          onClose={fecharVista} onSaved={() => { refetch(); fecharVista(); }} />;
-  }
   if (mesaDaVista && vista === 'convites') {
     return (
       <ConvitesHistoriaView historia={mesaDaVista} t={t} lang={lang}
@@ -1596,7 +1587,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
                     agora mora na linha do título da página, à direita. */}
                 {lojaData.comercios.length === 0 ? (
                   <div className="loja-mng-v4-sidebar-empty">
-                    <i className="ti ti-store-off" aria-hidden="true" />
+                    <i className="ti ti-building-store" aria-hidden="true" />
                     <span>{en ? 'No commerces yet' : 'Nenhum comércio ainda'}</span>
                   </div>
                 ) : (
@@ -1636,7 +1627,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
               <div className="loja-mng-v4-main">
                 {!comercioSel ? (
                   <div className="loja-mng-v4-no-sel">
-                    <i className="ti ti-store" aria-hidden="true" />
+                    <i className="ti ti-building-store" aria-hidden="true" />
                     <span>
                       {lojaData.comercios.length === 0
                         ? (en ? 'Create a commerce to start adding items.' : 'Crie um comércio para começar a adicionar itens.')
@@ -1765,7 +1756,7 @@ function GerenciarLojaView({ historia, t: tc, lang, onClose, onSaved }) {
                             {/* Só o nome do comércio: o prefixo "Adicionando em:"
                                 saiu a pedido do usuário (15/09/2026). */}
                             <p className="subhead loja-add-modal-destino">
-                              <i className="ti ti-store" aria-hidden="true" />{' '}
+                              <i className="ti ti-building-store" aria-hidden="true" />{' '}
                               <strong>{comercioSel.nome}</strong>
                             </p>
                             <div className="loja-add-modal-campos">

@@ -3633,15 +3633,6 @@
     50%      { transform: scale(1.03); }
   }
 
-@font-face {
-  font-family: "tabler-icons-filled";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url("https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/fonts/tabler-icons-filled.woff2") format("woff2"),
-       url("https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/fonts/tabler-icons-filled.woff") format("woff");
-}
-
 @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, 4px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 @keyframes ficha-shimmer {
@@ -10751,8 +10742,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .cena-modal-texto .cena-cap-texto { max-width: none; }
 
 /* ── ESTOQUE DO MESTRE (23/10/2026, aprovado na prévia) ─────────────────── */
-#root .menestrel-ui .estoque-pagina { display: flex; flex-direction: column; }
-#root .menestrel-ui .estoque-trilho { margin: 0 0 16px; }
 #root .menestrel-ui .estoque-trilho .mc-acao {
   height: 34px; padding: 0 12px 0 10px; gap: 7px; display: inline-flex; align-items: center;
   border: 1px solid transparent; border-radius: 999px; background: none; cursor: pointer;
@@ -10764,12 +10753,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .estoque-trilho .mc-acao-rotulo { font: 700 15px var(--font-body); }
 #root .menestrel-ui .estoque-num { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--alerta); color: var(--sobre-vivo);
   font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; }
-/* O recado de "Lojas das cidades" (28/10/2026): quantas abriram, ou que todas
-   já existiam. Não é erro — por isso tinta-3, e não brasa. */
-#root .menestrel-ui .estoque-recado {
-  margin: 8px 0 0; font-size: var(--fs-sm, 15px); color: var(--tinta-3);
-}
-
 /* ── O SELETOR DE LOJA NO TRILHO (28/10/2026) ──────────────────────────────
    "Usar lista suspensa para o trilho não ficar muito grande." Largura FIXA é
    o ponto: era um botão por loja, e doze cidades davam duas voltas na tela.
@@ -10777,36 +10760,6 @@ body { background-color: var(--p-pagina); }
 
    A pílula veste a mesma pele dos botões ao lado (.estoque-trilho .mc-acao),
    senão o seletor seria o único elemento com cara de formulário na fileira. */
-/* ── O TRILHO NÃO PODE SANGRAR PARA FORA DA TELA (28/10/2026) ──────────────
-   "A lista suspensa não aparece." (usuário) — e não aparecia mesmo: medida no
-   navegador, a pílula estava em x = −145, fora da borda esquerda.
-
-   A causa é a soma de duas regras inocentes. `.cartoes-barra` centraliza
-   (`justify-content: center`), e a cápsula de dentro (`.best-header-acoes`)
-   não quebra linha. Quando o conteúdo passa da largura disponível, um flex
-   centralizado transborda PELOS DOIS LADOS — e o que vai para a esquerda fica
-   inalcançável, porque não há rolagem para trás. É a mesma armadilha que o
-   tabuleiro documenta ao explicar por que ele centraliza com `margin:auto`.
-
-   Na Loja o trilho ficou largo: busca + seletor + Propostas + Lojas das
-   cidades + "+" passam de 800px. Numa janela com o menu lateral de 208px,
-   isso estoura antes dos 1100 de janela — e quem some primeiro é justamente o
-   seletor, segundo a contar da esquerda.
-
-   Conserto em duas camadas: a busca encolhe antes de todo mundo (é o campo
-   mais gordo e o que menos sofre com isso), e a cápsula ganha teto de largura
-   com rolagem própria — assim nada fica fora de alcance, nem no pior caso. */
-#root .menestrel-ui .estoque-trilho .best-header-acoes {
-  max-width: 100%; overflow-x: auto; scrollbar-width: none;
-}
-#root .menestrel-ui .estoque-trilho .best-header-acoes::-webkit-scrollbar { display: none; }
-#root .menestrel-ui .estoque-trilho .best-search { min-width: 0; flex: 0 1 auto; }
-#root .menestrel-ui .estoque-trilho .best-search input { min-width: 90px; }
-/* O que NÃO encolhe: as pílulas de ação e o seletor de loja medem o que
-   medem — texto cortado pela metade não é economia de espaço. */
-#root .menestrel-ui .estoque-trilho .best-header-acoes > .mc-acao,
-#root .menestrel-ui .estoque-trilho .estoque-seletor-loja { flex: none; }
-
 #root .menestrel-ui .estoque-trilho .estoque-seletor-loja { display: flex; }
 #root .menestrel-ui .estoque-trilho .estoque-seletor-loja .motor-field { margin: 0; }
 #root .menestrel-ui .estoque-trilho .estoque-seletor-loja .select-pill-btn {
@@ -10847,18 +10800,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .estoque-trilho .estoque-seletor-nativo option {
   background: var(--chao-celula-opaco); color: var(--tinta);
 }
-/* O cartão da Loja do Mestre é o das páginas da ficha (02/11/2026): mesma
-   largura (.fp-page), trilho dentro, e o painel ocupa o que sobra ao lado da
-   grade e das línguetas. */
-#root .menestrel-ui .estoque-card > .estoque-conteudo { flex: 1 1 auto; }
-#root .menestrel-ui .estoque-conteudo--propostas { padding: 0 calc(16px * var(--fp-z, 1)) 20px; }
-#root .menestrel-ui .estoque-bau { grid-template-columns: max-content minmax(360px, 1fr); }
-#root .menestrel-ui .fp-page.is-inventario .estoque-bau { grid-template-columns: max-content minmax(360px, 1fr); }
-#root .menestrel-ui .mc-acoes-ficha .estoque-trilho { margin: 0; }
-#root .menestrel-ui .estoque-bau .inv-bag-grid--slots { padding: 0; justify-content: start; }
-#root .menestrel-ui .estoque-qtd { position: absolute; right: 4px; bottom: 2px; font-size: var(--fs-rotulo); font-weight: 800; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
-#root .menestrel-ui .estoque-casa--catalogo { border-style: dashed !important; opacity: .8; }
-#root .menestrel-ui .estoque-mais { position: absolute; right: 3px; bottom: 1px; font-size: var(--fs-rotulo); color: var(--vivo); }
 #root .menestrel-ui .estoque-painel-corpo { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
 #root .menestrel-ui .estoque-campo { width: 170px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--regua-forte);
   background: var(--p-fundo); color: var(--tinta); font: 700 14px var(--font-body); text-align: right; }
@@ -10900,23 +10841,21 @@ body { background-color: var(--p-pagina); }
 
    A primeira volta era uma pílula com a palavra "Aberta", na 11ª coluna da
    grade — dentro da loja, como se a etiqueta fosse estoque. Agora é uma coluna
-   fora da grade, à esquerda: cada língueta tem a ALTURA DA CASA (78px) e o vão
-   da grade (6px), e por isso cai exatamente na linha da sua fileira; a ponta
-   do clip-path aponta para ela.
+   fora da grade, à esquerda: cada língueta tem a ALTURA DA PINTURA, e por isso
+   cai exatamente na linha da sua fileira; a ponta do clip-path aponta para ela.
 
    ABERTA é o normal, logo é QUIETA: fundo de chão, cadeado aberto em tinta-3,
    nenhum ouro — ouro aqui é do que está vivo, e seis línguetas douradas
    gritariam mais que as sessenta casas ao lado. FECHADA é a exceção que
    BLOQUEIA a compra, e aí entra a brasa (--alerta). A casa da fileira fechada
    desbota junto: o estado se lê na língueta e se confirma nas peças. */
-#root .menestrel-ui .estoque-com-linguetas { display: flex; align-items: flex-start; }
 #root .menestrel-ui .estoque-linguetas {
-  display: flex; flex-direction: column; gap: var(--inv-casa-vao, 6px);
+  display: flex; flex-direction: column; gap: 83px; /* 73 do nome e do preço + 10 do vão */
   margin-right: 8px; flex: 0 0 auto;
 }
 #root .menestrel-ui .estoque-lingueta,
 #root .menestrel-ui .estoque-lingueta-vaga {
-  width: 30px; height: var(--inv-casa); flex: 0 0 auto;
+  width: 30px; height: var(--lojam-pintura); flex: 0 0 auto;
 }
 #root .menestrel-ui .estoque-lingueta {
   display: grid; place-items: center; padding: 0 6px 0 0; border: 0; cursor: pointer;
@@ -10948,23 +10887,9 @@ body { background-color: var(--p-pagina); }
    de voz: as casas vazias, que no resto do tempo são buraco, ganham aro
    pontilhado e a seta de soltar. É o único momento em que o ouro (--vivo) entra
    na grade do estoque, porque é o único em que a tela está perguntando algo. */
-/* A casa da grade tem `border: … !important` em `.inv-bag-grid--slots
-   .inv-card` (1 id + 3 classes): para desenhar a casa vazia é preciso ser mais
-   específico que ela, não só gritar !important — foi o que esta regra aprendeu
-   na prévia, onde o tracejado simplesmente não aparecia (29/10/2026). */
 #root .menestrel-ui .estoque-grade--movendo .estoque-casa--destino { cursor: pointer; }
-#root .menestrel-ui .inv-bag-grid--slots .inv-card.estoque-casa--vazia {
-  border: 1px dashed var(--vivo-aro) !important;
-  background: none !important; box-shadow: none !important; color: var(--tinta-3);
-}
-#root .menestrel-ui .inv-bag-grid--slots .inv-card.estoque-casa--vazia:hover:not(:disabled) {
-  border-style: solid !important; border-color: var(--vivo) !important;
-  background: var(--vivo-fundo) !important; color: var(--tinta);
-}
-#root .menestrel-ui .estoque-alvo { font-size: 20px; opacity: .75; }
-#root .menestrel-ui .inv-bag-grid--slots .inv-card.estoque-casa--destino:not(.estoque-casa--vazia):hover:not(:disabled) {
-  border-color: var(--vivo) !important;
-}
+#root .menestrel-ui .estoque-casa--vazia .lojam-pintura { border: 1px dashed var(--vivo-aro); color: var(--tinta-3); }
+#root .menestrel-ui .estoque-casa--destino:hover:not(:disabled) .lojam-pintura { outline: 2px solid var(--vivo); }
 /* O botão que põe o item na mão: fantasma como "Tirar da loja", e em ouro
    enquanto está perguntando a casa. */
 #root .menestrel-ui .estoque-mover {
@@ -11027,13 +10952,9 @@ body { background-color: var(--p-pagina); }
    grade: dois grupos rotulados, linhas de 56px com a pintura do item, quem
    vende e onde, a quantidade e a oferta. O painel é o .loja-painel de sempre,
    com o .mn-passe dos números e as respostas no pé. */
-/* A lista ocupa a largura; o painel tem a medida de sempre. O seletor dobra
-   a classe da página porque `.fp-page.is-inventario .bau-corpo--painel` (o
-   do baú, que mede a grade pelo conteúdo) é mais específico. */
-#root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.estoque-props,
+/* A lista ocupa a largura; o painel tem a medida de sempre. */
 #root .menestrel-ui .estoque-props { grid-template-columns: minmax(0, 1fr) var(--bau-painel-w); }
 @media (max-width: 900px) {
-  #root .menestrel-ui .fp-page.is-inventario .bau-corpo--painel.estoque-props,
   #root .menestrel-ui .estoque-props { grid-template-columns: minmax(0, 1fr); }
 }
 #root .menestrel-ui .estoque-props-quadro { min-width: 0; padding-top: 4px; }
@@ -11111,22 +11032,6 @@ body { background-color: var(--p-pagina); }
 #root .menestrel-ui .trilho-unido .best-search input:focus { background: rgba(var(--bronze-rgb),0.16); outline: none; box-shadow: none; }
 #root .menestrel-ui .trilho-unido .best-botao-novo { background: none; border: 0; }
 
-/* ── A LOJA DO MESTRE IGUAL À CENA E À BATALHA (04/11/2026) ─────────────────
-   "O menu 'loja' do mestre está muito diferente de cena e batalha, o rodapé
-   está diferente e a página está ligeiramente bugada." (usuário) Medido no
-   app, as três lado a lado: a Loja é um .fp-card (sem respiro, fundo
-   opaco), e as outras duas, .pjs (respiro e véu). O rodapé herdava das
-   listas as margens negativas que compensam aquele respiro — sem ele, a
-   faixa vazava 17px para fora do cartão de cada lado e descia 10px. E a
-   pílula do trilho tinha o vão de 10px do Estoque contra 2px das outras.
-   Só quando a Loja é página da Mesa (tem o rodapé). */
-/* Sólido desde 07/11/2026, como toda página (ver "TODA PÁGINA COM FUNDO SÓLIDO"). */
-#root .menestrel-ui .estoque-card:has(> .estoque-rodape) { background: var(--mc-card-solido, rgb(var(--chao-rgb))); }
-#root .menestrel-ui .estoque-card > .pg-rodape.estoque-rodape {
-  margin: auto 0 0;
-  padding: calc(var(--pg-vao) * var(--fp-z)) calc(16px * var(--fp-z));
-}
-#root .menestrel-ui .estoque-trilho.trilho-unido .best-header-acoes { gap: 2px; padding: 5px; min-height: 46px; box-sizing: border-box; }
 /* o cartão: lista e painel lado a lado */
 #root .menestrel-ui .fp-card.best:has(.livro-corpo) > .fp-card-top { display: none; }
 #root .menestrel-ui .livro-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; padding: 20px; align-items: start; }
@@ -13508,12 +13413,6 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
   border-radius: 10px; padding: 14px 14px 16px;
 }
 
-/* O trilho da Loja do Mestre (02/11/2026): a .cartoes-barra das listas, no
-   alto do cartão e a 14px do conteúdo, como nelas. */
-#root .menestrel-ui .estoque-topo > .estoque-trilho { margin: 0 0 calc(14px * var(--fp-z)) !important; }
-/* A grade a 14px do trilho e alinhada com as bordas dele, como no Inventário. */
-#root .menestrel-ui .estoque-pagina .estoque-conteudo > .bau-corpo { padding: 0 calc(16px * var(--fp-z, 1)) !important; }
-
 /* A FAIXA DA DATA NO PÉ DA CENA (02/11/2026): a mesma faixa (CardDataJogoAtual),
    agora dentro do cartão da Cena, no trilho de baixo. Sai do fixo no alto da
    tela; as regras que abrem espaço para ela lá em cima perguntam por
@@ -13522,7 +13421,6 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
   position: static !important; inset: auto !important; padding: 0 !important; margin: 0;
   display: flex; justify-content: center; flex-wrap: nowrap; pointer-events: auto; z-index: auto;
 }
-#root .menestrel-ui .estoque-topo > .estoque-trilho .best-header-acoes { height: 44px; box-sizing: border-box; }
 
 /* ── O TRILHO DE BAIXO EM TRÊS (02/11/2026) ────────────────────────────────
    "Experiência, Peso e 'Data, Localização, Clima, etc', dividindo a tela
@@ -13589,7 +13487,6 @@ body.inv-leque-aberto #root .menestrel-ui .inv-slot:not(.inv-slot--leque) { opac
   margin-bottom: calc(var(--pg-vao) * var(--fp-z)); border-bottom: var(--pg-regua);
 }
 #root .menestrel-ui .fp3-pagina-topo > .fp3-heroi { padding: 0 2px; margin: 0; border: none; }
-#root .menestrel-ui .estoque-topo > .estoque-trilho { margin: 0 !important; padding: 0; border: none; }
 #root .menestrel-ui .fp3-rodape-pagina {
   margin-top: calc(var(--pg-vao) * var(--fp-z)); border-top: var(--pg-regua);
   padding: calc(var(--pg-vao) * var(--fp-z)) calc(16px * var(--fp-z));
@@ -14862,10 +14759,8 @@ html[data-mesa-auto] .dado-overlay-backdrop {
 
 /* ══ A BATALHA E A MESA (08/11/2026) ════════════════════════════════════════
    Em tela cheia o menu lateral some: os cards de mensagem passam a se centrar
-   na janela inteira (eles descontavam a largura do menu) e a Loja sai do
-   trilho de páginas — "Durante a batalha, não quero o botão de 'loja'". */
+   na janela inteira (eles descontavam a largura do menu). */
 html:has(.fp-card.batalha-mng-page .batalha-mesa) .menestrel-ui.cm-root { --cm-sidebar: 0px !important; }
-#root .menestrel-ui .fp-card.batalha-mng-page:has(.batalha-mesa) .trilho-paginas [data-secao="loja_mesa"] { display: none; }
 
 /* O card da mensagem no pé da tela, na batalha (08/11/2026, usuário: "Coloque a
    notificação centralizado na parte de baixo da tela, para não atrapalhar a
@@ -16804,13 +16699,13 @@ html, body,
   /* A coluna: a mesma em todas as páginas... */
   #root .menestrel-ui .mc-content { width: var(--mc-coluna); }
   /* ...menos na Ficha e no Estoque, que ficam do tamanho de antes. */
-  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina)) { width: min(1060px, calc(100% - 48px)); }
+  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha)) { width: min(1060px, calc(100% - 48px)); }
 }
 @media (min-width: 1600px) {
-  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina)) { width: min(1440px, calc(100% - 64px)); }
+  #root .menestrel-ui .mc-content:is(.mc-content--ficha, :has(.fp-ficha)) { width: min(1440px, calc(100% - 64px)); }
   /* As outras páginas ocupam a coluna inteira; a Ficha e o Estoque seguem
      com a largura do baú ou da Ficha no zoom, como antes. */
-  #root .menestrel-ui .mc-content:not(:is(.mc-content--ficha, :has(.fp-ficha, .estoque-pagina))) { --fp-largura: 100%; }
+  #root .menestrel-ui .mc-content:not(:is(.mc-content--ficha, :has(.fp-ficha))) { --fp-largura: 100%; }
 }
 /* A seta dos destinos que abrem lista (28/11/2026). */
 @media (min-width: 769px) {
@@ -20704,14 +20599,14 @@ html, body,
   display: flex; flex-direction: column;
 }
 /* A janela já entrou com o "Carregando"; pronta, ela não entra de novo. */
-#root .menestrel-ui .ms-backdrop:has(> .modal-inventario.is-pronta),
-#root .menestrel-ui.ms-backdrop:has(> .modal-inventario.is-pronta),
-#root .menestrel-ui .ms-modal.modal-inventario.is-pronta { animation: none; }
-#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-header { flex: none; min-height: 60px; }
-#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
-#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
-#root .menestrel-ui :is(.modal-inventario, .modal-vitrine) .fp3-rodape-trilho { border: 0; padding: 0; }
+#root .menestrel-ui .ms-backdrop:has(> :is(.modal-inventario, .modal-loja-mestre).is-pronta),
+#root .menestrel-ui.ms-backdrop:has(> :is(.modal-inventario, .modal-loja-mestre).is-pronta),
+#root .menestrel-ui .ms-modal:is(.modal-inventario, .modal-loja-mestre).is-pronta { animation: none; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine, .modal-loja-mestre) > .ms-header { flex: none; min-height: 60px; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine, .modal-loja-mestre) > .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine, .modal-loja-mestre) > .ms-footer { flex: none; flex-direction: row; align-items: center; padding: 7px 14px; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine, .modal-loja-mestre) > .ms-footer > :is(.ms-footer-left, .ms-footer-right) { display: none; }
+#root .menestrel-ui :is(.modal-inventario, .modal-vitrine, .modal-loja-mestre) .fp3-rodape-trilho { border: 0; padding: 0; }
 /* Título, abas, Dar item (Mestre) e X, nesta ordem. */
 #root .menestrel-ui .modal-inventario .ms-header > .ms-header-extra { order: 1; }
 #root .menestrel-ui .modal-inventario .ms-header > .ms-close { order: 2; }
@@ -20781,7 +20676,7 @@ html, body,
    (07-inventario/loja.jsx) escolhe quantos por fileira e o tamanho da pintura
    para caber sem rolar; borda 14+14, lado 18+18, vãos 10 e 16 e os 80 do texto
    são as constantes de lá. */
-#root .menestrel-ui .ms-modal.modal-vitrine {
+#root .menestrel-ui .ms-modal:is(.modal-vitrine, .modal-loja-mestre) {
   width: min(1640px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; max-width: none !important;
   height: min(1100px, calc(calc(100dvh / var(--uz, 1)) - 32px)) !important; max-height: none !important;
   display: flex; flex-direction: column;
@@ -20821,12 +20716,12 @@ html, body,
 #root .menestrel-ui .vitrine-item:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
 
 @media (max-width: 899px) {
-  #root .menestrel-ui .ms-modal.modal-vitrine { width: min(720px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; }
+  #root .menestrel-ui .ms-modal:is(.modal-vitrine, .modal-loja-mestre) { width: min(720px, calc(calc(100vw / var(--uz, 1)) - 32px)) !important; }
 }
 @media (max-width: 768px) {
-  #root .menestrel-ui .ms-backdrop:has(> .modal-vitrine),
-  #root .menestrel-ui.ms-backdrop:has(> .modal-vitrine) { padding: 0; }
-  #root .menestrel-ui .ms-modal.modal-vitrine {
+  #root .menestrel-ui .ms-backdrop:has(> :is(.modal-vitrine, .modal-loja-mestre)),
+  #root .menestrel-ui.ms-backdrop:has(> :is(.modal-vitrine, .modal-loja-mestre)) { padding: 0; }
+  #root .menestrel-ui .ms-modal:is(.modal-vitrine, .modal-loja-mestre) {
     width: 100% !important; height: calc(100dvh / var(--uz, 1)) !important; border: 0; border-radius: 0;
   }
   /* Em linhas, como as demais listas do celular. */
@@ -20838,3 +20733,120 @@ html, body,
   #root .menestrel-ui .vitrine-nome { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; font-size: var(--fs-md); line-height: 1.2; padding: 3px 0; }
   #root .menestrel-ui .vitrine-preco { flex: none; margin: 0; }
 }
+
+/* ══ A LOJA DO MESTRE EM JANELA (23/12/2026) ═══════════════════════════════
+   Os tamanhos da Loja do personagem (regras acima). No computador, as fileiras
+   de dez à esquerda e, à direita, a loja e o item escolhido; tablet e celular,
+   uma seção por fileira. ajustarEstoque (06-historias/estoque-mestre.jsx)
+   escolhe o tamanho da casa: bordas 14+14, lados 18+18, língueta 38, vãos 6 e
+   10 e os 73 do nome e do preço são as constantes de lá. */
+#root .menestrel-ui .modal-loja-mestre > .ms-header { padding-top: 10px; padding-bottom: 10px; }
+#root .menestrel-ui .modal-loja-mestre > .ms-header > .ms-title { flex: 1 1 auto; }
+#root .menestrel-ui .lojam-topo { display: flex; align-items: center; gap: 10px; }
+#root .menestrel-ui .lojam-topo .select-pill-btn,
+#root .menestrel-ui .lojam-topo .estoque-seletor-nativo { width: 220px !important; height: 36px !important; border: 1px solid var(--regua-forte) !important; }
+#root .menestrel-ui .lojam-topo .best-search { flex: 0 1 280px; min-width: 0; }
+#root .menestrel-ui .lojam-topo .best-search input { width: 100%; height: 36px; border: 1px solid var(--regua-forte); border-radius: 999px; font-size: var(--fs-md); }
+#root .menestrel-ui .lojam-erro { flex: none; margin: 14px 18px 0; }
+#root .menestrel-ui .lojam-vazio { flex: 1 1 auto; margin: 0; padding: 24px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-md); color: var(--tinta-2); }
+
+#root .menestrel-ui .lojam { flex: 1 1 auto; min-height: 0; display: flex; }
+#root .menestrel-ui .lojam-rola {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; padding: 14px 18px; box-sizing: border-box;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
+}
+#root .menestrel-ui .lojam-grade { display: grid; gap: 10px 6px; }
+#root .menestrel-ui .lojam-grade > .loja-casa {
+  position: relative; min-width: 0; height: calc(var(--lojam-pintura) + 73px); padding: 0; display: flex; flex-direction: column; align-items: center;
+  border: 0; border-radius: 8px; background: none; color: var(--tinta); font-family: var(--font-body); text-align: center; cursor: pointer;
+}
+#root .menestrel-ui .lojam-grade > .loja-casa:hover { background: var(--chao-celula-opaco); }
+#root .menestrel-ui .lojam-grade > .loja-casa.is-sel { background: var(--vivo-fundo); outline: 2px solid var(--vivo); outline-offset: 2px; }
+#root .menestrel-ui .lojam-grade > .loja-casa:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+#root .menestrel-ui .lojam-pintura {
+  position: relative; flex: none; width: var(--lojam-pintura); height: var(--lojam-pintura); display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; overflow: hidden; box-sizing: border-box; font-size: calc(var(--lojam-pintura) * .5); color: var(--tinta-2);
+}
+#root .menestrel-ui .lojam-pintura img { width: 100%; height: 100%; object-fit: cover; }
+#root .menestrel-ui .lojam-vaga { width: var(--lojam-pintura); height: var(--lojam-pintura); justify-self: center; box-sizing: border-box; border: 1px solid var(--regua); border-radius: 8px; }
+#root .menestrel-ui .lojam-qtd {
+  position: absolute; right: 0; bottom: 0; min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center;
+  border-radius: 8px 0 0 0; background: var(--chao-celula-opaco); color: var(--tinta); font-size: var(--fs-sm); font-weight: 700; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#root .menestrel-ui .lojam-nome {
+  width: 100%; margin-top: 4px; font-size: var(--fs-sm); font-weight: 600; line-height: 17px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: break-word; hyphens: auto;
+}
+#root .menestrel-ui .lojam-preco { display: flex; justify-content: center; min-height: 17px; }
+#root .menestrel-ui .lojam-preco .moeda-pills { flex-wrap: nowrap; gap: 4px; }
+#root .menestrel-ui .lojam-preco .moeda-pill { gap: 1px; }
+#root .menestrel-ui .lojam-preco .moeda-pill-ic { width: 14px; height: 14px; border: 0; background: none; font-size: 13px; }
+#root .menestrel-ui .is-miuda .lojam-qtd { min-width: 18px; height: 16px; padding: 0 3px; font-size: var(--fs-rotulo); }
+#root .menestrel-ui .estoque-casa--catalogo .lojam-pintura { border: 1px dashed var(--regua-forte); }
+#root .menestrel-ui .estoque-casa--catalogo .lojam-qtd { color: var(--vivo); }
+
+#root .menestrel-ui .lojam-lado { flex: none; width: 340px; box-sizing: border-box; border-left: 1px solid var(--regua-forte); display: flex; flex-direction: column; min-height: 0; }
+#root .menestrel-ui .lojam-loja { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--regua-forte); }
+#root .menestrel-ui .lojam-aberta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#root .menestrel-ui .lojam-loja > :is(.estoque-propostas-btn, .estoque-excluir) { margin: 0; }
+#root .menestrel-ui .lojam-lado > .estoque-painel-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+#root .menestrel-ui :is(.lojam-lado, .modal-loja-item) .loja-painel-desc { flex: none; overflow: visible; }
+#root .menestrel-ui .modal-loja-item .estoque-painel-corpo { padding: 0; }
+#root .menestrel-ui .modal-loja-item .loja-painel-dados { border-top: 0; }
+@media (max-width: 1439px) { #root .menestrel-ui .lojam-lado { width: 312px; } }
+
+#root .menestrel-ui .modal-loja-mestre .estoque-props { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr) 440px; }
+#root .menestrel-ui .modal-loja-mestre .estoque-props-quadro { padding: 14px 18px; overflow-y: auto; }
+#root .menestrel-ui .modal-loja-mestre .estoque-props > .bau-painel { border: 0; border-left: 1px solid var(--regua-forte); border-radius: 0; background: none; overflow-y: auto; }
+
+@media (max-width: 899px) {
+  #root .menestrel-ui .lojam-secoes { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; padding: 0 18px 18px; --lojam-pintura: 96px; }
+  #root .menestrel-ui .lojam-secoes > .lojam-grade { padding-top: 14px; }
+  #root .menestrel-ui .lojam-secoes .lojam-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #root .menestrel-ui .lojam-secoes.estoque-grade--movendo .loja-casa { height: auto; }
+  #root .menestrel-ui .lojam-secoes.estoque-grade--movendo .lojam-nome { display: none; }
+  #root .menestrel-ui .lojam-secao-topo {
+    width: 100%; min-height: 48px; margin: 0 0 10px; padding: 12px 0 8px; display: flex; align-items: flex-end; justify-content: space-between; box-sizing: border-box;
+    border: 0; border-bottom: 1px solid var(--regua-forte); background: none; font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; color: var(--tinta-2);
+  }
+  #root .menestrel-ui button.lojam-secao-topo { cursor: pointer; }
+  #root .menestrel-ui .lojam-secao-estado { display: flex; align-items: center; gap: 6px; }
+  #root .menestrel-ui .lojam-secao-topo.is-fechada .lojam-secao-estado { color: var(--alerta); }
+  #root .menestrel-ui .lojam-pe { display: flex; align-items: center; gap: 10px; }
+  #root .menestrel-ui .lojam-pe > .estoque-propostas-btn { width: auto; margin: 0; }
+  #root .menestrel-ui .lojam-pe .estoque-excluir { margin: 0; align-self: center; }
+  #root .menestrel-ui .modal-loja-mestre .estoque-props { display: block; overflow-y: auto; }
+  #root .menestrel-ui .modal-loja-mestre .estoque-props > .bau-painel { border-left: 0; border-top: 1px solid var(--regua-forte); }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .modal-loja-mestre > .ms-header { flex-wrap: wrap; row-gap: 10px; }
+  #root .menestrel-ui .modal-loja-mestre > .ms-header > .ms-header-extra:has(.lojam-topo) { order: 3; flex: 1 1 100%; }
+  #root .menestrel-ui .lojam-topo .select-pill-btn,
+  #root .menestrel-ui .lojam-topo .estoque-seletor-nativo { width: 160px !important; height: 40px !important; }
+  #root .menestrel-ui .lojam-topo .best-search { flex: 1 1 auto; }
+  #root .menestrel-ui .lojam-topo .best-search input { height: 40px; }
+  /* Em linhas, como as demais listas do celular; na mudança de casa, a grade. */
+  #root .menestrel-ui .lojam-secoes { padding: 0 16px 16px; --lojam-pintura: 46px; }
+  #root .menestrel-ui .lojam-secoes:not(.estoque-grade--movendo) .lojam-grade { display: block; }
+  #root .menestrel-ui .lojam-secoes:not(.estoque-grade--movendo) .loja-casa {
+    width: 100%; height: auto; min-height: 54px; flex-direction: row; gap: 12px; text-align: left; border-bottom: 1px solid var(--regua-forte); border-radius: 0;
+  }
+  #root .menestrel-ui .lojam-secoes:not(.estoque-grade--movendo) .lojam-secao-topo { margin-bottom: 0; }
+  #root .menestrel-ui .lojam-nome { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding: 3px 0; font-size: var(--fs-md); line-height: 1.2; }
+  #root .menestrel-ui .lojam-preco { flex: none; }
+  #root .menestrel-ui .lojam-qtd { min-width: 18px; height: 18px; padding: 0 4px; font-size: var(--fs-rotulo); }
+  #root .menestrel-ui .lojam-secoes.estoque-grade--movendo { --lojam-pintura: 60px; }
+}
+
+/* ── A BORDA DA PINTURA NAS JANELAS (23/12/2026) ─────────────────────────────
+   Usuário: "Quando eu abro um ítem, a imagem tem uma borda dourada, aplique
+   essa borda dourada no inventário e na loja." O mesmo filete da .ms-pintura.
+   Na casa do Inventário a pintura vai até a beira, por isso ele vem por cima. */
+#root .menestrel-ui :is(.invj-pintura, .vitrine-pintura, .lojam-pintura) { box-sizing: border-box; border: 1px solid var(--regua-forte); }
+#root .menestrel-ui .modal-inventario .inv-bag-grid--slots .inv-card { position: relative; }
+#root .menestrel-ui .modal-inventario .inv-bag-grid--slots .inv-card::after {
+  content: '' !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; background: none !important; opacity: 1 !important; transform: none !important; z-index: 3 !important; pointer-events: none;
+  border: 1px solid var(--regua-forte) !important; border-radius: inherit !important; box-shadow: none !important;
+}
+#root .menestrel-ui .modal-inventario .inv-bag-grid--slots .inv-card:focus-visible::after { border-color: var(--vivo) !important; }

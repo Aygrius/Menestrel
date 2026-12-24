@@ -187,12 +187,12 @@ describe('a língueta de cada fileira, na tela do Mestre', () => {
     expect(porRotulo(/Itens 1–10: aberta para compra/)).toBeTruthy();
     expect(porRotulo(/Itens 11–20: aberta para compra/)).toBeTruthy();
     // Fora da loja: a língueta não é casa da grade, e vem ANTES dela.
-    expect(document.querySelector('.inv-bag-grid .estoque-lingueta')).toBeFalsy();
+    expect(document.querySelector('.lojam-grade .estoque-lingueta')).toBeFalsy();
     const col = document.querySelector('.estoque-linguetas');
-    expect(col.nextElementSibling.classList.contains('inv-grid-wrap')).toBe(true);
+    expect(col.nextElementSibling.classList.contains('lojam-grade')).toBe(true);
     // As fileiras vazias guardam a vaga, senão a língueta aponta para a fileira errada.
-    // 8 fileiras desde 04/11/2026 (eram 6), como o baú do personagem: 2 com item, 6 vagas.
-    expect(document.querySelectorAll('.estoque-lingueta-vaga').length).toBe(6);
+    // No mínimo quatro fileiras desde 23/12/2026 (a janela): 2 com item, 2 vagas.
+    expect(document.querySelectorAll('.estoque-lingueta-vaga').length).toBe(2);
     expect(etiquetas()[0].querySelector('.ti-lock-open')).toBeTruthy();
   });
 

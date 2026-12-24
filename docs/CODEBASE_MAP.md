@@ -38,7 +38,7 @@ dentro de um `onClick`, em silêncio.
 ```mermaid
 graph TB
     boot["bootstrap-globals<br/>(React, ReactDOM, THREE, supabase)"]
-    css["index.css + tabler-filled.css<br/>+ tabler-filled-menestrel.css"]
+    css["index.css"]
     ui["components/ui-bridge → window.UI (shadcn)"]
 
     subgraph core["01-core — vocabulário e regras puras"]
@@ -113,8 +113,6 @@ e `inventario-casas` entram por `import` ES de dentro de `inventario-helpers`, e
 | `src/components/` | Kit shadcn + a ponte `window.UI`. |
 | `src/index.css` | 15 000 linhas, 1 MB: tokens, design system e o diário datado da UI. |
 | `scripts/sql/` | As migrações, uma por pedido, com conferência no rodapé. |
-| `src/tabler-filled.css` · `src/tabler-filled-menestrel.css` | Ícones Tabler preenchidos: o primeiro, gerado do pacote oficial; o segundo (02/12/2026), os que o Tabler não tem preenchidos, numa fonte própria (`public/fonts/menestrel-filled`). |
-| `scripts/icones-filled/` | O gerador desses preenchidos (contorno → preenchido → fonte); passo a passo em `LEIAME.md`. |
 | `docs/superpowers/` | Specs e planos das features grandes. |
 
 ---
@@ -193,7 +191,9 @@ ficha com `janela={{ onClose }}`. **A Loja também** (`LojaJogador`, `loja.jsx`)
 `VitrineDaLoja` desenha e a pura `ajustarVitrine` escolhe colunas e pintura. Na
 ficha, `inventario` e `loja` não são mais `fpTab`: são `janelaAberta`, e `onAba`
 avisa o shell enquanto uma está aberta. As duas guardam cópia própria da mochila
-e nunca ficam montadas juntas.
+e nunca ficam montadas juntas. **A Loja do Mestre** idem: `LojaDoMestre`
+(`06-historias/estoque-mestre.jsx`) busca a mesa e monta `EstoqueMestreView`; o
+shell a abre em `ir('loja_mesa')` (estado `lojaDoMestre`), que não é mais seção.
 
 `public.itens` é **global**: a linha "Casa" é a mesma para todas as mesas.
 `personagens.inventario.itens[]` é a **instância**, e é nela que mora tudo que é
@@ -333,7 +333,7 @@ do efeito tem uma fonte e um tamanho (`--fx-texto`); só o tom muda.
 topo (no computador; no celular segue a folha + barra inferior): marca,
 seletor da mesa/personagem, destinos, "Mais" abaixo de 1280px, busca, sino e
 conta. A faixa e o conteúdo usam a mesma coluna (`--mc-coluna`, até 1680px);
-a Ficha (`.fp-ficha`/`.mc-content--ficha`) e o Estoque mantêm a largura de
+a Ficha (`.fp-ficha`/`.mc-content--ficha`) mantém a largura de
 antes. É o DOM da antiga `.mc-sidebar`, reordenado por CSS ("O MENU NO TOPO"
 no fim do `index.css`). O Mestre navega pela **mesa ativa**; o Jogador, pelo **personagem ativo**.
 
