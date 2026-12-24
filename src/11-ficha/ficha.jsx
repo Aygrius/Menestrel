@@ -2250,6 +2250,15 @@ const ARTE_PINTADA = new Set([
   'arma-necroptum', 'arma-machado-de-blator', 'arma-machado-siel',
   'arma-mangual-do-dragao', 'arma-punhal-de-cruine', 'arma-punhal-de-ocantir',
   'arma-punhal-dos-mortos', 'arma-reshanta', 'arma-tridente-de-theobomos',
+  // As 23 joias e vestes mágicas (24/12/2026), ligadas por `itens.arte` como as armas.
+  'amuleto-da-brasa', 'amuleto-da-mare', 'amuleto-da-rocha',
+  'amuleto-do-vento', 'anel-bankdi', 'anel-camburiano',
+  'anel-coringa', 'anel-juizo-perfeito', 'anel-khazad',
+  'anel-lagrimas-de-ganis', 'anel-narya', 'anel-nenya',
+  'anel-outras-memorias', 'anel-vilya', 'bracelete-maldicao-de-menard',
+  'brinco-desejo-de-lena', 'capa-sombra-de-maira', 'chapeu-bencao-de-sevides',
+  'coroa-abaddorim', 'mascara-olhar-da-infamia', 'sandalia-aleteias',
+  'tiara-do-conhecimento', 'traje-selimonio',
   // "O marfim são ossos" (usuário, 28/11/2026): a coroa de marfim é de osso, não a de prata.
   // Braceletes com pintura própria (28/11/2026); antes emprestavam a do anel.
   'bracelete-ouro', 'bracelete-prata', 'bracelete-latao', 'bracelete-marfim',

@@ -997,3 +997,37 @@ não o par. Ligadas pelo nome em ARMA_POR_NOME, como a boleadeira.
 | ✔ arma-rede | weighted throwing net of knotted hemp, lead weights, coiled cord |
 | ✔ arma-shuriken | one flat dark steel star, four curved points, round hole |
 | ✔ arma-zarabatana | bamboo blowgun, wooden mouthpiece, red-brown cord, one feathered dart |
+
+## Joias e vestes mágicas: uma pintura por peça (24/12/2026 — ✔ 23 de 23)
+
+Usuário: "Faça as armas comuns, depois armaduras mágicas". Não há armadura
+mágica no catálogo; ele escolheu as 23 peças mágicas de vestir. Materiais e
+símbolos vêm da descrição do item. Mesmo molde das armas mágicas; brinco e
+sandália, uma peça só. A tiara foi refeita: a 1ª trouxe estrela de Davi, a 2ª
+parecia bracelete. Pedir "no real-world religious symbols" quando houver símbolo.
+
+| Arquivo | slug do item | Objeto |
+|---|---|---|
+| ✔ amuleto-da-brasa | amuleto_da_brasa | cobre martelado, brasa viva em vidro |
+| ✔ amuleto-da-mare | amuleto_da_mare | onda de madrepérola molhada, cordão de pérolas |
+| ✔ amuleto-da-rocha | amuleto_da_rocha | pedra polida com veio de luz âmbar |
+| ✔ amuleto-do-vento | amuleto_do_vento | esfera de prata vazada com sopro azul dentro |
+| ✔ anel-bankdi | anel_bankdi | marfim, 13 na pedra roxa |
+| ✔ anel-camburiano | anel_camburiano | ouro, círculo sobre setas em todas as direções |
+| ✔ anel-coringa | anel_coringa | prata com guizos, 7 em esmalte vermelho |
+| ✔ anel-juizo-perfeito | anel_juizo_perfeito | prata, diamante solitário |
+| ✔ anel-khazad | anel_khazad | prata anã angular com granadas |
+| ✔ anel-lagrimas-de-ganis | anel_lagrima_de_ganis | prata em onda, topázios em gota |
+| ✔ anel-narya | anel_narya | ouro em chamas, rubis |
+| ✔ anel-nenya | anel_nenya | prata em nenúfar, diamantes |
+| ✔ anel-outras-memorias | anel_outras_memorias | prata antiga, cristais de várias cores |
+| ✔ anel-vilya | anel_vilya | ouro em asas, safiras |
+| ✔ bracelete-maldicao-de-menard | bracelete_maldicao_de_menard | marfim rústico, nariz torto e olho aguçado |
+| ✔ brinco-desejo-de-lena | brinco_desejo_de_lena | um brinco só, prata e quartzo rosa |
+| ✔ capa-sombra-de-maira | capa_sombra_de_maira | linho verde, mulher de três faces nas costas |
+| ✔ chapeu-bencao-de-sevides | chapeu_bencao_de_sevides | couro com espigas e penas |
+| ✔ coroa-abaddorim | coroa_abaddorim | ouro em torres de cidade, pedras preciosas |
+| ✔ mascara-olhar-da-infamia | mascara_olhar_da_infamia | cobre em gaiola, cadeado, luz verde |
+| ✔ sandalia-aleteias | sandalias_aleteias | uma sandália só, asas no tornozelo |
+| ✔ tiara-do-conhecimento | tiara_conhecimento_de_palier | ouro e prata, livro e olho, pedra clara |
+| ✔ traje-selimonio | traje_selimonio | seda clara, bordado de prata, véus |
