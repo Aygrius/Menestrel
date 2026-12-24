@@ -1031,3 +1031,19 @@ parecia bracelete. Pedir "no real-world religious symbols" quando houver símbol
 | ✔ sandalia-aleteias | sandalias_aleteias | uma sandália só, asas no tornozelo |
 | ✔ tiara-do-conhecimento | tiara_conhecimento_de_palier | ouro e prata, livro e olho, pedra clara |
 | ✔ traje-selimonio | traje_selimonio | seda clara, bordado de prata, véus |
+
+## Itens mágicos soltos (24/12/2026 — ✔ 8 de 8)
+
+Mesmo molde. Com eles, todo item mágico único tem a sua pintura.
+**Criaturas: só depois de mostrar regra e lista ao usuário e ele confirmar.**
+
+| Arquivo | slug do item | Objeto |
+|---|---|---|
+| ✔ alaude-sonho-de-helena | alaude_sonho_de_helena | alaúde de costas abauladas, rosácea em luz de luar |
+| ✔ tambor-tormund | tambor_tormund | tambor de guerra com presas, pele com garras em brasa |
+| ✔ bussola-astralicia | bussola_mapa_astral | bússola com mapa de estrelas e agulha azul |
+| ✔ livro-das-revelacoes | livro_revelacoes | capa de tábuas queimadas, páginas de couro negro |
+| ✔ luneta-olhos-de-ganis | luneta_olhos_de_ganis | latão e esmalte verde-mar, lente como olho |
+| ✔ pedra-vidente | perola_pedra_vidente | gema escura com a visão de uma torre dentro |
+| ✔ moeda-de-alfiates | moeda_ouro_de_alfiates | ouro perfeito com símbolo desconhecido (a descrição diz prata; valeu o nome) |
+| ✔ barco-perola-fantasma | caravela_perola_negra | caravela de velas triangulares sumindo na popa |

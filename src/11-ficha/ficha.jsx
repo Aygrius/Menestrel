@@ -2259,6 +2259,10 @@ const ARTE_PINTADA = new Set([
   'brinco-desejo-de-lena', 'capa-sombra-de-maira', 'chapeu-bencao-de-sevides',
   'coroa-abaddorim', 'mascara-olhar-da-infamia', 'sandalia-aleteias',
   'tiara-do-conhecimento', 'traje-selimonio',
+  // Os 8 itens mágicos soltos (24/12/2026), também por `itens.arte`.
+  'alaude-sonho-de-helena', 'tambor-tormund', 'bussola-astralicia',
+  'livro-das-revelacoes', 'luneta-olhos-de-ganis', 'pedra-vidente',
+  'moeda-de-alfiates', 'barco-perola-fantasma',
   // "O marfim são ossos" (usuário, 28/11/2026): a coroa de marfim é de osso, não a de prata.
   // Braceletes com pintura própria (28/11/2026); antes emprestavam a do anel.
   'bracelete-ouro', 'bracelete-prata', 'bracelete-latao', 'bracelete-marfim',
