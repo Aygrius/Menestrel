@@ -1071,7 +1071,28 @@ rosto em close, quadro inteiro. Todos na primeira chamada.
 
 - ✔ Místicos (16): gargula, djin, ifrit, gnomo, grifo, harpia, laracna, lobisomem, medusa, megalodonte, minotauro, quimera, sereia, shai_hulud, trol, unicornio.
 - ✔ Animais (17), pelo subtipo: leao, lince, lobo, mamute, morcego, mula, pombo, ponei, puma, raposa, rinoceronte, serpente, tigre, touro, tubarao, urso, vaca.
-- Sobek e Urso Polar estão sem subtipo no banco: usam crocodilo e urso pelo
-  nome (`ANIMAL_SEM_SUBTIPO`). O Tigre-dente-de-sabre divide o rosto do tigre.
+- O Sobek está sem subtipo no banco: usa o crocodilo pelo nome
+  (`ANIMAL_SEM_SUBTIPO`).
 
-Faltam: mortos (11), Mocna e Ricutatis.
+## Rostos das criaturas — mortos, dente-de-sabre e urso polar (25/12/2026 — ✔ 13)
+
+Pedido: "Faça os mortos, dente de sabre e urso polar." No banco só o Vampiro
+tem descrição; os outros traços vieram das técnicas (amálgama de corpos,
+placas do Vingador, necromante) e de separar os quatro espectros pela cor.
+
+| arquivo | traço |
+|---|---|
+| ✔ abominacao | corpos costurados, segundo rosto no pescoço |
+| ✔ aparicao | capuz de gelo azul |
+| ✔ assombracao | verde, grito, cabelo flutuando |
+| ✔ esqueleto | sem elmo (a 1ª tinha elmo que lembrava o do séc. XX) |
+| ✔ fantasma | viúva prateada e triste (a 1ª lembrava um ator real) |
+| ✔ mumia | bandagens, colar de ouro e turquesa |
+| ✔ necroarcano | caveira coroada, fogo roxo nos olhos |
+| ✔ sombra | fumaça violeta, só os olhos |
+| ✔ vampiro | também Vladimir |
+| ✔ vingador | cavaleiro morto em placas negras |
+| ✔ zumbi | também Reanimado |
+| ✔ tigre_dente_de_sabre · urso_polar | regra pelo nome, antes do subtipo |
+
+Faltam só Mocna e Ricutatis (Infernal, Ctônico).

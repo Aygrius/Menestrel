@@ -74,6 +74,21 @@ const ARTE_CRIATURA = [
   [/^drake\b/, 'drake', 'Drake (Jovem, Ancião)'],
   [/^draquae\b/, 'draquae', 'Draquae (Jovem, Ancião)'],
   [/^dradenar\b/, 'dradenar', 'Dradenar (Jovem, Ancião)'],
+  // Mortos (25/12/2026)
+  [/^abominacao\b/, 'abominacao', 'Abominação'],
+  [/^aparicao\b/, 'aparicao', 'Aparição'],
+  [/^assombracao\b/, 'assombracao', 'Assombração'],
+  [/^esqueleto\b/, 'esqueleto', 'Esqueleto'],
+  [/^fantasma\b/, 'fantasma', 'Fantasma'],
+  [/^mumia\b/, 'mumia', 'Múmia'],
+  [/^necroarcano\b/, 'necroarcano', 'Necroarcano'],
+  [/^sombra\b/, 'sombra', 'Sombra'],
+  [/^(vampiro|vladimir)\b/, 'vampiro', 'Vampiro (Vladimir)'],
+  [/^vingador\b/, 'vingador', 'Vingador'],
+  [/^(zumbi|reanimado)\b/, 'zumbi', 'Zumbi (Reanimado)'],
+  // Animais com rosto próprio, fora o do subtipo (25/12/2026, usuário: "dente de sabre e urso polar")
+  [/^tigre-dente-de-sabre\b/, 'tigre_dente_de_sabre', 'Tigre-dente-de-sabre'],
+  [/^urso polar\b/, 'urso_polar', 'Urso Polar'],
 ];
 
 /* OS ANIMAIS VÃO PELO SUBTIPO (28/11/2026, usuário: "para todos os tipos de
@@ -116,15 +131,15 @@ const ARTE_ANIMAL = [
   ['raposa', 'raposa', 'Raposa'],
   ['rinoceronte', 'rinoceronte', 'Rinoceronte'],
   ['serpente', 'serpente', 'Serpente (Cascavel)'],
-  ['tigre', 'tigre', 'Tigre (de-bengala, Dente-de-sabre)'],
+  ['tigre', 'tigre', 'Tigre (de-bengala)'],
   ['touro', 'touro', 'Touro'],
   ['tubarao', 'tubarao', 'Tubarão (Branco, Tigre)'],
-  ['urso', 'urso', 'Urso (Negro, Pardo, Polar)'],
+  ['urso', 'urso', 'Urso (Negro, Pardo)'],
   ['vaca', 'vaca', 'Vaca'],
 ];
 
 /* Animais sem subtipo na ficha: a espécie sai do nome (25/12/2026). */
-const ANIMAL_SEM_SUBTIPO = { sobek: 'crocodilo', 'urso polar': 'urso' };
+const ANIMAL_SEM_SUBTIPO = { sobek: 'crocodilo' };
 
 const _normal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 

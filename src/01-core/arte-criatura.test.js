@@ -150,14 +150,35 @@ describe('animais, parcela 3 (25/12/2026)', () => {
     ['Raposa-vermelha', 'Raposa', 'raposa'],
     ['Rinoceronte-branco', 'Rinoceronte', 'rinoceronte'],
     ['Cascavel', 'Serpente', 'serpente'],
-    ['Tigre-dente-de-sabre', 'Tigre', 'tigre'],
+    ['Tigre-de-bengala', 'Tigre', 'tigre'],
+    ['Tigre-dente-de-sabre', 'Tigre', 'tigre_dente_de_sabre'],
     ['Touro Angus', 'Touro', 'touro'],
     ['Tubarão-tigre', 'Tubarão', 'tubarao'],
     ['Urso Negro', 'Urso', 'urso'],
     ['Vaca-Abrasileira', 'Vaca', 'vaca'],
     ['Sobek', null, 'crocodilo'],
-    ['Urso Polar', null, 'urso'],
+    ['Urso Polar', null, 'urso_polar'],
   ])('%s (%s) → %s', (nome, subtipo, arq) => {
     expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo })).toBe('/criaturas/' + arq + '.webp');
+  });
+});
+
+describe('mortos (25/12/2026)', () => {
+  it.each([
+    ['Abominação', 'abominacao'],
+    ['Aparição', 'aparicao'],
+    ['Assombração', 'assombracao'],
+    ['Esqueleto', 'esqueleto'],
+    ['Fantasma', 'fantasma'],
+    ['Múmia', 'mumia'],
+    ['Necroarcano', 'necroarcano'],
+    ['Sombra', 'sombra'],
+    ['Vampiro', 'vampiro'],
+    ['Vladimir', 'vampiro'],
+    ['Vingador', 'vingador'],
+    ['Zumbi', 'zumbi'],
+    ['Reanimado', 'zumbi'],
+  ])('%s → %s', (nome, arq) => {
+    expect(arteDaCriatura({ nome, tipo: 'Morto' })).toBe('/criaturas/' + arq + '.webp');
   });
 });
