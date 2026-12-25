@@ -1063,3 +1063,15 @@ tipo. Traços tirados da descrição do Bestiário. Todos na primeira chamada.
 | ✔ dradenar | cinza-azulado, asas no lugar das patas da frente |
 
 Faltam: mortos (11), místicos (15), animais (17), Mocna e Ricutatis, Sobek (sem subtipo).
+
+## Rostos das criaturas — místicos, parcela 2, e animais, parcela 3 (25/12/2026 — ✔ 33)
+
+Pedido: "Vamos fazer os místicos e o restante dos animais." Mesma regra do
+rosto em close, quadro inteiro. Todos na primeira chamada.
+
+- ✔ Místicos (16): gargula, djin, ifrit, gnomo, grifo, harpia, laracna, lobisomem, medusa, megalodonte, minotauro, quimera, sereia, shai_hulud, trol, unicornio.
+- ✔ Animais (17), pelo subtipo: leao, lince, lobo, mamute, morcego, mula, pombo, ponei, puma, raposa, rinoceronte, serpente, tigre, touro, tubarao, urso, vaca.
+- Sobek e Urso Polar estão sem subtipo no banco: usam crocodilo e urso pelo
+  nome (`ANIMAL_SEM_SUBTIPO`). O Tigre-dente-de-sabre divide o rosto do tigre.
+
+Faltam: mortos (11), Mocna e Ricutatis.

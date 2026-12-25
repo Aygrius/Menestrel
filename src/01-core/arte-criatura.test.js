@@ -109,3 +109,55 @@ describe('elementais e dragões (24/12/2026)', () => {
       }
     });
 });
+
+describe('místicos, parcela 2 (25/12/2026)', () => {
+  it.each([
+    ['Gárgula', 'gargula'],
+    ['Djin', 'djin'],
+    ['Ifrit', 'ifrit'],
+    ['Gnomo', 'gnomo'],
+    ['Grifo', 'grifo'],
+    ['Harpia', 'harpia'],
+    ['Laracna', 'laracna'],
+    ['Lobisomem', 'lobisomem'],
+    ['Medusa', 'medusa'],
+    ['Megalodonte', 'megalodonte'],
+    ['Minotauro', 'minotauro'],
+    ['Quimera', 'quimera'],
+    ['Sereia', 'sereia'],
+    ['Shai-Hulud', 'shai_hulud'],
+    ['Trol', 'trol'],
+    ['Unicórnio', 'unicornio'],
+  ])('%s → %s', (nome, arq) => {
+    expect(arteDaCriatura({ nome, tipo: 'Místico' })).toBe('/criaturas/' + arq + '.webp');
+  });
+  it('o Megalodonte (Místico, subtipo Tubarão) não pega o rosto do tubarão', () => {
+    expect(arteDaCriatura({ nome: 'Megalodonte', tipo: 'Místico', subtipo: 'Tubarão' })).toBe('/criaturas/megalodonte.webp');
+  });
+});
+
+describe('animais, parcela 3 (25/12/2026)', () => {
+  it.each([
+    ['Leão do Império', 'Leão', 'leao'],
+    ['Lince Abadrim', 'Lince', 'lince'],
+    ['Lobo-cinzento', 'Lobo', 'lobo'],
+    ['Mamute das Geleiras', 'Mamute', 'mamute'],
+    ['Morcego-negro', 'Morcego', 'morcego'],
+    ['Mula-somali', 'Mula', 'mula'],
+    ['Pombo-das-rochas', 'Pombo', 'pombo'],
+    ['Pônei-de-telas', 'Pônei', 'ponei'],
+    ['Onça-parda', 'Puma', 'puma'],
+    ['Raposa-vermelha', 'Raposa', 'raposa'],
+    ['Rinoceronte-branco', 'Rinoceronte', 'rinoceronte'],
+    ['Cascavel', 'Serpente', 'serpente'],
+    ['Tigre-dente-de-sabre', 'Tigre', 'tigre'],
+    ['Touro Angus', 'Touro', 'touro'],
+    ['Tubarão-tigre', 'Tubarão', 'tubarao'],
+    ['Urso Negro', 'Urso', 'urso'],
+    ['Vaca-Abrasileira', 'Vaca', 'vaca'],
+    ['Sobek', null, 'crocodilo'],
+    ['Urso Polar', null, 'urso'],
+  ])('%s (%s) → %s', (nome, subtipo, arq) => {
+    expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo })).toBe('/criaturas/' + arq + '.webp');
+  });
+});

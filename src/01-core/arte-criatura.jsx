@@ -43,6 +43,23 @@ const ARTE_CRIATURA = [
   [/^fada\b/, 'fada', 'Fada'],
   [/^fenix\b/, 'fenix', 'Fênix'],
   [/^feratus\b/, 'feratus', 'Feratus'],
+  // Místicos, parcela 2 (25/12/2026)
+  [/^gargula\b/, 'gargula', 'Gárgula'],
+  [/^djin\b/, 'djin', 'Djin'],
+  [/^ifrit\b/, 'ifrit', 'Ifrit'],
+  [/^gnomo\b/, 'gnomo', 'Gnomo'],
+  [/^grifo\b/, 'grifo', 'Grifo'],
+  [/^harpia\b/, 'harpia', 'Harpia'],
+  [/^laracna\b/, 'laracna', 'Laracna'],
+  [/^lobisomem\b/, 'lobisomem', 'Lobisomem'],
+  [/^medusa\b/, 'medusa', 'Medusa'],
+  [/^megalodonte\b/, 'megalodonte', 'Megalodonte'],
+  [/^minotauro\b/, 'minotauro', 'Minotauro'],
+  [/^quimera\b/, 'quimera', 'Quimera'],
+  [/^sereia\b/, 'sereia', 'Sereia'],
+  [/^shai-hulud\b/, 'shai_hulud', 'Shai-Hulud'],
+  [/^trol\b/, 'trol', 'Trol'],
+  [/^unicornio\b/, 'unicornio', 'Unicórnio'],
   // Elementais: um rosto por elemento, do Menor ao III (24/12/2026)
   [/^elemental da agua\b/, 'elemental_agua', 'Elemental da Água (Menor, I a III)'],
   [/^elemental da terra\b/, 'elemental_terra', 'Elemental da Terra (Menor, I a III)'],
@@ -77,7 +94,7 @@ const ARTE_ANIMAL = [
   ['coruja', 'coruja', 'Coruja'],
   // Parcela 2 (28/11/2026)
   ['corvo', 'corvo', 'Corvo'],
-  ['crocodilo', 'crocodilo', 'Crocodilo'],
+  ['crocodilo', 'crocodilo', 'Crocodilo (Sobek)'],
   ['elefante', 'elefante', 'Elefante'],
   ['falcao', 'falcao', 'Falcão'],
   ['gato', 'gato', 'Gato'],
@@ -86,7 +103,28 @@ const ARTE_ANIMAL = [
   ['jaguar', 'jaguar', 'Jaguar (Onça-pintada)'],
   ['jaguatirica', 'jaguatirica', 'Jaguatirica'],
   ['javali', 'javali', 'Javali'],
+  // Parcela 3 (25/12/2026)
+  ['leao', 'leao', 'Leão'],
+  ['lince', 'lince', 'Lince'],
+  ['lobo', 'lobo', 'Lobo'],
+  ['mamute', 'mamute', 'Mamute'],
+  ['morcego', 'morcego', 'Morcego'],
+  ['mula', 'mula', 'Mula'],
+  ['pombo', 'pombo', 'Pombo'],
+  ['ponei', 'ponei', 'Pônei'],
+  ['puma', 'puma', 'Puma (Onça-parda)'],
+  ['raposa', 'raposa', 'Raposa'],
+  ['rinoceronte', 'rinoceronte', 'Rinoceronte'],
+  ['serpente', 'serpente', 'Serpente (Cascavel)'],
+  ['tigre', 'tigre', 'Tigre (de-bengala, Dente-de-sabre)'],
+  ['touro', 'touro', 'Touro'],
+  ['tubarao', 'tubarao', 'Tubarão (Branco, Tigre)'],
+  ['urso', 'urso', 'Urso (Negro, Pardo, Polar)'],
+  ['vaca', 'vaca', 'Vaca'],
 ];
+
+/* Animais sem subtipo na ficha: a espécie sai do nome (25/12/2026). */
+const ANIMAL_SEM_SUBTIPO = { sobek: 'crocodilo', 'urso polar': 'urso' };
 
 const _normal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -99,7 +137,7 @@ function arteDaCriatura(criatura) {
     }
   }
   if (_normal(criatura.tipo) === 'animal') {
-    const sub = _normal(criatura.subtipo);
+    const sub = _normal(criatura.subtipo) || ANIMAL_SEM_SUBTIPO[n];
     const achou = sub && ARTE_ANIMAL.find(([chave]) => chave === sub);
     if (achou) return '/criaturas/' + achou[1] + '.webp';
   }
