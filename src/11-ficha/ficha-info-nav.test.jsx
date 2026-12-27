@@ -75,7 +75,7 @@ describe('FichaInfoView — Identificação sem páginas internas', () => {
     montar();
     // Sem Armas (03/12/2026, usuário: 'remova a coluna "armas"').
     // "Informações" desde 03/12/2026 ("mude essa coluna para informações").
-    expect(titulos()).toEqual(['Informações', 'Atributos', 'Derivadas', 'Grupo de Armas', 'Caracterizações', 'Condições']);   // Condições: 09/12/2026
+    expect(titulos()).toEqual(['Informações', 'Atributos', 'Derivadas', 'Grupo de Armas', 'Caracterizações']);   // Condições entrou em 09/12 e saiu em 27/12/2026
     expect(document.querySelectorAll('.fp-info-tabela .mn-linhas').length).toBeGreaterThan(0);
   });
 

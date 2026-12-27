@@ -71,3 +71,17 @@ describe('quem saiu do campo também entra (29/11/2026)', () => {
     expect(env.lado).toBe('aliados');
   });
 });
+
+/* TREINO NÃO SUGERE EXPERIÊNCIA (27/12/2026, usuário: "Não há sugestão de
+   experiência para treinos"). Teste de fonte: o fim da batalha marca as
+   estatísticas do treino e a janela não monta a seção. */
+describe('treino não sugere experiência', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ler = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  it('o fim da batalha de treino marca as estatísticas', () => {
+    expect(ler('./batalha.jsx')).toMatch(/if \(_est && treino\) _est\.treino = true;/);
+  });
+  it('a janela só mostra a seção para o Mestre e fora do treino', () => {
+    expect(ler('./estatisticas-batalha.jsx')).toMatch(/\{ehMestre && !estat\.treino && <section className="est-xp">/);
+  });
+});

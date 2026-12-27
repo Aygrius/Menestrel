@@ -20911,19 +20911,19 @@ html, body,
    Usuário: 'A página "Identificação" também será um modal com tamanho próprio
    e fixo para computador, tablet e celular'. Um tamanho por aparelho, sempre
    o mesmo, seja qual for o personagem:
-     computador  1640 × 700, os seis quadros lado a lado, sem rolar;
+     computador  1380 × 700, os cinco quadros lado a lado, sem rolar;
      tablet       860 × 900, três por fileira, o corpo rola;
      celular      a tela inteira, um quadro por linha, o corpo rola.
    Os !important vencem o tamanho do .ms-modal de size="lg". */
 #root .menestrel-ui .ms-modal.modal-identificacao {
-  width: 1640px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  width: 1380px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
   height: 700px !important; max-height: calc(calc(100dvh / var(--uz, 1)) - 32px) !important;
   display: flex; flex-direction: column;
 }
 #root .menestrel-ui .modal-identificacao > .ms-header { flex: none; }
 #root .menestrel-ui .modal-identificacao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 20px 20px; }
-#root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-@media (max-width: 1660px) {
+#root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1400px) {
   #root .menestrel-ui .ms-modal.modal-identificacao { width: 860px !important; height: 900px !important; }
   #root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 22px; }
 }

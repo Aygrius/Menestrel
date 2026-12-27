@@ -309,7 +309,8 @@ function EstatisticasBatalhaModal({ estat, lang = 'pt', onClose, ehMestre = fals
           </div>
         </section>
 
-        {ehMestre && <section className="est-xp">
+        {/* Treino não sugere experiência (27/12/2026): estat.treino vem do fim da batalha. */}
+        {ehMestre && !estat.treino && <section className="est-xp">
           <div className="est-xp-cab">
             <h4 className="mn-rotulo">{en ? 'Suggested experience' : 'Experiência sugerida'}</h4>
             <label className="est-xp-total">

@@ -3708,23 +3708,9 @@ function FichaInfoView({
     </SecaoInfo>
   );
 
-  /* A COLUNA CONDIÇÕES (09/12/2026, usuário: "Na página 'Identificação', vamos
-     adicionar mais uma coluna chamada 'Condições' e teremos ali a porcentagem das
-     condições"): as nove barras da ficha, na ordem dos medalhões, em %. */
-  const _ce = condicoesEfetivas || {};
-  const _pct = (k) => Math.max(0, Math.min(100, Math.round(Number(_ce[k]) || 0))) + '%';
-  const CONDS_INFO = [
-    ['vitalidade', 'Doença', 'Illness'], ['animo', 'Sono', 'Sleepiness'], ['hidratacao', 'Sede', 'Thirst'],
-    ['nutricao', 'Fome', 'Hunger'], ['frio', 'Frio', 'Cold'], ['calor', 'Calor', 'Heat'],
-    ['euforia', 'Vício', 'Addiction'], ['sanidade', 'Loucura', 'Madness'], ['reputacao', 'Malfalado', 'Ill repute'],
-  ];
-  const secCondicoes = (
-    <SecaoInfo titulo={en ? 'Conditions' : 'Condições'}>
-      <CelulasInfo onAbrir={abrirCelula} celulas={CONDS_INFO.map(([k, pt, ing]) => ({
-        chave: 'cond-' + k, rotulo: en ? ing : pt, valor: _pct(k),
-        explica: { frases: [(TEXTO_DA_CONDICAO[k] || [])[en ? 1 : 0]] } }))} />
-    </SecaoInfo>
-  );
+  /* SEM A COLUNA CONDIÇÕES (27/12/2026, usuário: 'No modal "Identificação"
+     não precisa mostrar mais a coluna "Condições"'). Ela tinha entrado em
+     09/12/2026; as condições seguem nos medalhões da ficha. */
 
   return (
     /* `fp-info-uma`: a fila de páginas do personagem. A mesma classe-irmã da
@@ -3748,7 +3734,6 @@ function FichaInfoView({
       {secDerivadas}
       {secGrupoArmas}
       {secCaract}
-      {secCondicoes}
       <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
       <JanelaDaCelula explica={explica} lang={lang || (en ? 'en' : 'pt')} onClose={() => setExplica(null)} />
     </div>

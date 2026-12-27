@@ -353,17 +353,23 @@ function BatalhasHistoriaView({ historia, personagens = [], criaturas = [], lang
                 criarRef={novaBatalhaRef}
                 onStateChange={setNovaState}
                 onCriar={async (participantes) => {
-                  const { error: err } = await supabaseClient.from('batalhas').insert({
+                  const { data: criada, error: err } = await supabaseClient.from('batalhas').insert({
                     historia_id: historia.id,
                     mestre_id: currentUserId,
                     estado: 'setup',
                     participantes,
                     // Só vai a chave quando é treino: batalha comum segue igual.
                     ...(treino ? { treinamento: true } : {}),
-                  });
+                  }).select().single();
                   if (err) { setError(err.message); return; }
                   setTreino(false);
                   setNovaAberta(false);
+                  /* CRIAR JÁ ENTRA (27/12/2026, usuário: 'Cliquei em criar um
+                     treino, e apareceu a mensagem "Escolha uma batalha na
+                     lista Batalhas do menu" ao invés de seguir para o
+                     treino'). Sem os cartões (02/12), ficar na lista era
+                     ficar no aviso: a batalha criada abre na hora. */
+                  if (criada) { fecharTip(); setHeaderActions(null); setAbrindo(criada); }
                   carregar();
                 }}
               />
@@ -13184,6 +13190,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         p_meta: { icone: 'ti-chart-bar', estatisticas: _est, destaque: true },
       }).then(({ error: rpcErr }) => { if (rpcErr) console.error('[batalha] registrar estatísticas falhou:', rpcErr); });
     }
+    /* TREINO NÃO SUGERE EXPERIÊNCIA (27/12/2026, usuário: "Não há sugestão de
+       experiência para treinos"): a marca vai com as estatísticas e a janela
+       não monta a seção. */
+    if (_est && treino) _est.treino = true;
     if (_est && typeof window.abrirEstatisticasBatalha === 'function') window.abrirEstatisticasBatalha(_est);
     /* 5) O relógio anda a duração da luta — DEPOIS das fichas: a cobrança de
        fome e sede relê o PJ inteiro e grava o estado_atual, e não pode correr
