@@ -1,0 +1,458 @@
+8904|O avambraço é uma calha de aço que protege o antebraço, do pulso ao cotovelo, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6388|O avambraço de Arqueiro é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos arqueiros.
+6244|O avambraço de Blator é uma calha de aço que protege o antebraço, do pulso ao cotovelo, com os símbolos de Blator gravados.
+6148|O avambraço de Calco é uma calha de aço que protege o antebraço, do pulso ao cotovelo, feito no estilo de Calco.
+6364|O avambraço de Cavaleiro é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos cavaleiros.
+6268|O avambraço de Crezir é uma calha de aço que protege o antebraço, do pulso ao cotovelo, com os símbolos de Crezir gravados.
+6292|O avambraço de Crizagom é uma calha de aço que protege o antebraço, do pulso ao cotovelo, com os símbolos de Crizagom gravados.
+6172|O avambraço de Dantsem é uma calha de aço que protege o antebraço, do pulso ao cotovelo, feito no estilo de Dantsem.
+6220|O avambraço de Eredra é uma calha de aço que protege o antebraço, do pulso ao cotovelo, feito no estilo de Eredra.
+6340|O avambraço de Gladiador é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos gladiadores.
+6436|O avambraço de Livre é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos homens livres.
+6484|O avambraço de Mercenário é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos mercenários.
+6412|O avambraço de Nobre é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos nobres.
+6316|O avambraço de Parom é uma calha de aço que protege o antebraço, do pulso ao cotovelo, com os símbolos de Parom gravados.
+6460|O avambraço de Selvagem é uma calha de aço que protege o antebraço, do pulso ao cotovelo, no feitio dos selvagens.
+6196|O avambraço de Verrogar é uma calha de aço que protege o antebraço, do pulso ao cotovelo, feito no estilo de Verrogar.
+1666|A barda é a armadura completa da montaria, com flancos, garupa e ancas cobertos de placas rebitadas sobre loriga; custa mais que o animal que a veste, pesa como um homem armado e é o que separa um cavalo de guerra de um cavalo morto.
+8901|A bota é uma bota de couro grosso reforçada com chapas de ferro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6391|A bota de Arqueiro é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos arqueiros.
+6247|A bota de Blator é uma bota de couro grosso reforçada com chapas de ferro, com os símbolos de Blator gravados.
+6151|A bota de Calco é uma bota de couro grosso reforçada com chapas de ferro, feita no estilo de Calco.
+6367|A bota de Cavaleiro é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos cavaleiros.
+6271|A bota de Crezir é uma bota de couro grosso reforçada com chapas de ferro, com os símbolos de Crezir gravados.
+6295|A bota de Crizagom é uma bota de couro grosso reforçada com chapas de ferro, com os símbolos de Crizagom gravados.
+6175|A bota de Dantsem é uma bota de couro grosso reforçada com chapas de ferro, feita no estilo de Dantsem.
+6223|A bota de Eredra é uma bota de couro grosso reforçada com chapas de ferro, feita no estilo de Eredra.
+6343|A bota de Gladiador é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos gladiadores.
+6439|A bota de Livre é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos homens livres.
+6487|A bota de Mercenário é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos mercenários.
+6415|A bota de Nobre é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos nobres.
+6319|A bota de Parom é uma bota de couro grosso reforçada com chapas de ferro, com os símbolos de Parom gravados.
+6463|A bota de Selvagem é uma bota de couro grosso reforçada com chapas de ferro, no feitio dos selvagens.
+6199|A bota de Verrogar é uma bota de couro grosso reforçada com chapas de ferro, feita no estilo de Verrogar.
+8902|A bota pesada é um calçado de placas de aço articuladas sobre couro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6399|A bota pesada de Arqueiro é um calçado de placas de aço articuladas sobre couro, no feitio dos arqueiros.
+6255|A bota pesada de Blator é um calçado de placas de aço articuladas sobre couro, com os símbolos de Blator gravados.
+6159|A bota pesada de Calco é um calçado de placas de aço articuladas sobre couro, feita no estilo de Calco.
+6375|A bota pesada de Cavaleiro é um calçado de placas de aço articuladas sobre couro, no feitio dos cavaleiros.
+6279|A bota pesada de Crezir é um calçado de placas de aço articuladas sobre couro, com os símbolos de Crezir gravados.
+6303|A bota pesada de Crizagom é um calçado de placas de aço articuladas sobre couro, com os símbolos de Crizagom gravados.
+6183|A bota pesada de Dantsem é um calçado de placas de aço articuladas sobre couro, feita no estilo de Dantsem.
+6231|A bota pesada de Eredra é um calçado de placas de aço articuladas sobre couro, feita no estilo de Eredra.
+6351|A bota pesada de Gladiador é um calçado de placas de aço articuladas sobre couro, no feitio dos gladiadores.
+6447|A bota pesada de Livre é um calçado de placas de aço articuladas sobre couro, no feitio dos homens livres.
+6495|A bota pesada de Mercenário é um calçado de placas de aço articuladas sobre couro, no feitio dos mercenários.
+6423|A bota pesada de Nobre é um calçado de placas de aço articuladas sobre couro, no feitio dos nobres.
+6327|A bota pesada de Parom é um calçado de placas de aço articuladas sobre couro, com os símbolos de Parom gravados.
+6471|A bota pesada de Selvagem é um calçado de placas de aço articuladas sobre couro, no feitio dos selvagens.
+6207|A bota pesada de Verrogar é um calçado de placas de aço articuladas sobre couro, feita no estilo de Verrogar.
+8903|A braçadeira é uma tira de couro grosso afivelada ao antebraço, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6380|A braçadeira de Arqueiro é uma tira de couro grosso afivelada ao antebraço, no feitio dos arqueiros.
+6236|A braçadeira de Blator é uma tira de couro grosso afivelada ao antebraço, com os símbolos de Blator gravados.
+6140|A braçadeira de Calco é uma tira de couro grosso afivelada ao antebraço, feita no estilo de Calco.
+6356|A braçadeira de Cavaleiro é uma tira de couro grosso afivelada ao antebraço, no feitio dos cavaleiros.
+6260|A braçadeira de Crezir é uma tira de couro grosso afivelada ao antebraço, com os símbolos de Crezir gravados.
+6284|A braçadeira de Crizagom é uma tira de couro grosso afivelada ao antebraço, com os símbolos de Crizagom gravados.
+6164|A braçadeira de Dantsem é uma tira de couro grosso afivelada ao antebraço, feita no estilo de Dantsem.
+6212|A braçadeira de Eredra é uma tira de couro grosso afivelada ao antebraço, feita no estilo de Eredra.
+6332|A braçadeira de Gladiador é uma tira de couro grosso afivelada ao antebraço, no feitio dos gladiadores.
+6428|A braçadeira de Livre é uma tira de couro grosso afivelada ao antebraço, no feitio dos homens livres.
+6476|A braçadeira de Mercenário é uma tira de couro grosso afivelada ao antebraço, no feitio dos mercenários.
+6404|A braçadeira de Nobre é uma tira de couro grosso afivelada ao antebraço, no feitio dos nobres.
+6308|A braçadeira de Parom é uma tira de couro grosso afivelada ao antebraço, com os símbolos de Parom gravados.
+6452|A braçadeira de Selvagem é uma tira de couro grosso afivelada ao antebraço, no feitio dos selvagens.
+6188|A braçadeira de Verrogar é uma tira de couro grosso afivelada ao antebraço, feita no estilo de Verrogar.
+8921|A calça é uma calça de couro reforçado, que protege as coxas sem prender o passo, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6381|A calça de Arqueiro é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos arqueiros.
+6237|A calça de Blator é uma calça de couro reforçado, que protege as coxas sem prender o passo, com os símbolos de Blator gravados.
+6141|A calça de Calco é uma calça de couro reforçado, que protege as coxas sem prender o passo, feita no estilo de Calco.
+6357|A calça de Cavaleiro é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos cavaleiros.
+6261|A calça de Crezir é uma calça de couro reforçado, que protege as coxas sem prender o passo, com os símbolos de Crezir gravados.
+6285|A calça de Crizagom é uma calça de couro reforçado, que protege as coxas sem prender o passo, com os símbolos de Crizagom gravados.
+6165|A calça de Dantsem é uma calça de couro reforçado, que protege as coxas sem prender o passo, feita no estilo de Dantsem.
+6213|A calça de Eredra é uma calça de couro reforçado, que protege as coxas sem prender o passo, feita no estilo de Eredra.
+6333|A calça de Gladiador é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos gladiadores.
+6429|A calça de Livre é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos homens livres.
+6477|A calça de Mercenário é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos mercenários.
+6405|A calça de Nobre é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos nobres.
+6309|A calça de Parom é uma calça de couro reforçado, que protege as coxas sem prender o passo, com os símbolos de Parom gravados.
+6453|A calça de Selvagem é uma calça de couro reforçado, que protege as coxas sem prender o passo, no feitio dos selvagens.
+6189|A calça de Verrogar é uma calça de couro reforçado, que protege as coxas sem prender o passo, feita no estilo de Verrogar.
+8906|A caneleira é uma peça de couro cozido afivelada à canela, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6382|A caneleira de Arqueiro é uma peça de couro cozido afivelada à canela, no feitio dos arqueiros.
+6238|A caneleira de Blator é uma peça de couro cozido afivelada à canela, com os símbolos de Blator gravados.
+6142|A caneleira de Calco é uma peça de couro cozido afivelada à canela, feita no estilo de Calco.
+6358|A caneleira de Cavaleiro é uma peça de couro cozido afivelada à canela, no feitio dos cavaleiros.
+6262|A caneleira de Crezir é uma peça de couro cozido afivelada à canela, com os símbolos de Crezir gravados.
+6286|A caneleira de Crizagom é uma peça de couro cozido afivelada à canela, com os símbolos de Crizagom gravados.
+6166|A caneleira de Dantsem é uma peça de couro cozido afivelada à canela, feita no estilo de Dantsem.
+6214|A caneleira de Eredra é uma peça de couro cozido afivelada à canela, feita no estilo de Eredra.
+6334|A caneleira de Gladiador é uma peça de couro cozido afivelada à canela, no feitio dos gladiadores.
+6430|A caneleira de Livre é uma peça de couro cozido afivelada à canela, no feitio dos homens livres.
+6478|A caneleira de Mercenário é uma peça de couro cozido afivelada à canela, no feitio dos mercenários.
+6406|A caneleira de Nobre é uma peça de couro cozido afivelada à canela, no feitio dos nobres.
+6310|A caneleira de Parom é uma peça de couro cozido afivelada à canela, com os símbolos de Parom gravados.
+6454|A caneleira de Selvagem é uma peça de couro cozido afivelada à canela, no feitio dos selvagens.
+6190|A caneleira de Verrogar é uma peça de couro cozido afivelada à canela, feita no estilo de Verrogar.
+1662|As caneleiras de montaria são lâminas de couro cozido afiveladas às canelas do animal, que guardam as pernas, por onde a infantaria tenta derrubar uma montaria.
+10900|A carapaça da cabeça é armadura natural pesada, parte do corpo da própria criatura.
+10905|A carapaça das canelas é armadura natural pesada, parte do corpo da própria criatura.
+10887|A carapaça das patas é armadura natural pesada, parte do corpo da própria criatura.
+10904|A carapaça das pernas é armadura natural pesada, parte do corpo da própria criatura.
+10901|A carapaça do dorso é armadura natural pesada, parte do corpo da própria criatura.
+10903|A carapaça dos braços é armadura natural pesada, parte do corpo da própria criatura.
+10902|A carapaça dos ombros é armadura natural pesada, parte do corpo da própria criatura.
+1665|O chanfron é uma máscara de aço moldada sobre a cara do animal, com copos sobre os olhos e um chifre curto no meio da testa, que fecha o alvo mais fácil de uma montaria em carga.
+8918|O colete é uma veste sem mangas de couro acolchoado, que protege o tronco, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6377|O colete de Arqueiro é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos arqueiros.
+6233|O colete de Blator é uma veste sem mangas de couro acolchoado, que protege o tronco, com os símbolos de Blator gravados.
+6137|O colete de Calco é uma veste sem mangas de couro acolchoado, que protege o tronco, feito no estilo de Calco.
+6353|O colete de Cavaleiro é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos cavaleiros.
+6257|O colete de Crezir é uma veste sem mangas de couro acolchoado, que protege o tronco, com os símbolos de Crezir gravados.
+6281|O colete de Crizagom é uma veste sem mangas de couro acolchoado, que protege o tronco, com os símbolos de Crizagom gravados.
+6161|O colete de Dantsem é uma veste sem mangas de couro acolchoado, que protege o tronco, feito no estilo de Dantsem.
+6209|O colete de Eredra é uma veste sem mangas de couro acolchoado, que protege o tronco, feito no estilo de Eredra.
+6329|O colete de Gladiador é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos gladiadores.
+6425|O colete de Livre é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos homens livres.
+6473|O colete de Mercenário é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos mercenários.
+6401|O colete de Nobre é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos nobres.
+6305|O colete de Parom é uma veste sem mangas de couro acolchoado, que protege o tronco, com os símbolos de Parom gravados.
+6449|O colete de Selvagem é uma veste sem mangas de couro acolchoado, que protege o tronco, no feitio dos selvagens.
+6185|O colete de Verrogar é uma veste sem mangas de couro acolchoado, que protege o tronco, feito no estilo de Verrogar.
+6526|O conjunto de armadura leve no feitio dos arqueiros é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6508|O conjunto de armadura leve com os símbolos de Blator é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6496|O conjunto de armadura leve no estilo de Calco é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6523|O conjunto de armadura leve no feitio dos cavaleiros é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6511|O conjunto de armadura leve com os símbolos de Crezir é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6514|O conjunto de armadura leve com os símbolos de Crizagom é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6499|O conjunto de armadura leve no estilo de Dantsem é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6505|O conjunto de armadura leve no estilo de Eredra é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6520|O conjunto de armadura leve no feitio dos gladiadores é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6532|O conjunto de armadura leve no feitio dos homens livres é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6538|O conjunto de armadura leve no feitio dos mercenários é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6529|O conjunto de armadura leve no feitio dos nobres é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6517|O conjunto de armadura leve com os símbolos de Parom é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6535|O conjunto de armadura leve no feitio dos selvagens é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6502|O conjunto de armadura leve no estilo de Verrogar é a armadura inteira, da cabeça aos pés. Peças: Gálea, Colete, Ombreira, Escudo Broquel, Braçadeira, Calça, Caneleira e Coturno. Com todas vestidas, idênticas e inteiras: +2 de Absorção e +4 de Defesa.
+6527|O conjunto de armadura média no feitio dos arqueiros é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6509|O conjunto de armadura média com os símbolos de Blator é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6497|O conjunto de armadura média no estilo de Calco é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6524|O conjunto de armadura média no feitio dos cavaleiros é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6512|O conjunto de armadura média com os símbolos de Crezir é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6515|O conjunto de armadura média com os símbolos de Crizagom é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6500|O conjunto de armadura média no estilo de Dantsem é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6506|O conjunto de armadura média no estilo de Eredra é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6521|O conjunto de armadura média no feitio dos gladiadores é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6533|O conjunto de armadura média no feitio dos homens livres é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6539|O conjunto de armadura média no feitio dos mercenários é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6530|O conjunto de armadura média no feitio dos nobres é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6518|O conjunto de armadura média com os símbolos de Parom é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6536|O conjunto de armadura média no feitio dos selvagens é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+6503|O conjunto de armadura média no estilo de Verrogar é a armadura inteira, da cabeça aos pés. Peças: Elmo Aberto, Cota Parcial, Espaldar, Escudo Aquecedor, Avambraço, Greva, Perneira e Bota. Com todas vestidas, idênticas e inteiras: +3 de Absorção e +3 de Defesa.
+10906|O conjunto de armadura natural leve é a proteção de pele grossa que cobre o corpo inteiro de certas criaturas. Peças: cabeça, ombros, dorso, braços, pernas, canelas e patas. Com todas, inteiras: o bônus do conjunto leve.
+10907|O conjunto de armadura natural média é a proteção de escamas que cobre o corpo inteiro de certas criaturas. Peças: cabeça, ombros, dorso, braços, pernas, canelas e patas. Com todas, inteiras: o bônus do conjunto média.
+10908|O conjunto de armadura natural pesada é a proteção de carapaça que cobre o corpo inteiro de certas criaturas. Peças: cabeça, ombros, dorso, braços, pernas, canelas e patas. Com todas, inteiras: o bônus do conjunto pesada.
+6528|O conjunto de armadura pesada no feitio dos arqueiros é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6510|O conjunto de armadura pesada com os símbolos de Blator é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6498|O conjunto de armadura pesada no estilo de Calco é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6525|O conjunto de armadura pesada no feitio dos cavaleiros é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6513|O conjunto de armadura pesada com os símbolos de Crezir é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6516|O conjunto de armadura pesada com os símbolos de Crizagom é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6501|O conjunto de armadura pesada no estilo de Dantsem é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6507|O conjunto de armadura pesada no estilo de Eredra é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6522|O conjunto de armadura pesada no feitio dos gladiadores é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6534|O conjunto de armadura pesada no feitio dos homens livres é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6540|O conjunto de armadura pesada no feitio dos mercenários é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6531|O conjunto de armadura pesada no feitio dos nobres é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6519|O conjunto de armadura pesada com os símbolos de Parom é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6537|O conjunto de armadura pesada no feitio dos selvagens é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+6504|O conjunto de armadura pesada no estilo de Verrogar é a armadura inteira, da cabeça aos pés. Peças: Elmo Fechado, Cota Completa, Espaldar Pesado, Escudo Pipa, Manopla, Greva Fechada, Perneira Pesada e Bota Pesada. Com todas vestidas, idênticas e inteiras: +4 de Absorção e +2 de Defesa.
+8920|A cota completa é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6393|A cota completa de Arqueiro é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos arqueiros.
+6249|A cota completa de Blator é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, com os símbolos de Blator gravados.
+6153|A cota completa de Calco é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, feita no estilo de Calco.
+6369|A cota completa de Cavaleiro é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos cavaleiros.
+6273|A cota completa de Crezir é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, com os símbolos de Crezir gravados.
+6297|A cota completa de Crizagom é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, com os símbolos de Crizagom gravados.
+6177|A cota completa de Dantsem é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, feita no estilo de Dantsem.
+6225|A cota completa de Eredra é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, feita no estilo de Eredra.
+6345|A cota completa de Gladiador é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos gladiadores.
+6441|A cota completa de Livre é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos homens livres.
+6489|A cota completa de Mercenário é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos mercenários.
+6417|A cota completa de Nobre é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos nobres.
+6321|A cota completa de Parom é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, com os símbolos de Parom gravados.
+6465|A cota completa de Selvagem é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, no feitio dos selvagens.
+6201|A cota completa de Verrogar é uma armadura de placas de aço sobre malha, que cobre o tronco inteiro, feita no estilo de Verrogar.
+8919|A cota parcial é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6385|A cota parcial de Arqueiro é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos arqueiros.
+6241|A cota parcial de Blator é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, com os símbolos de Blator gravados.
+6145|A cota parcial de Calco é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, feita no estilo de Calco.
+6361|A cota parcial de Cavaleiro é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos cavaleiros.
+6265|A cota parcial de Crezir é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, com os símbolos de Crezir gravados.
+6289|A cota parcial de Crizagom é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, com os símbolos de Crizagom gravados.
+6169|A cota parcial de Dantsem é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, feita no estilo de Dantsem.
+6217|A cota parcial de Eredra é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, feita no estilo de Eredra.
+6337|A cota parcial de Gladiador é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos gladiadores.
+6433|A cota parcial de Livre é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos homens livres.
+6481|A cota parcial de Mercenário é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos mercenários.
+6409|A cota parcial de Nobre é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos nobres.
+6313|A cota parcial de Parom é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, com os símbolos de Parom gravados.
+6457|A cota parcial de Selvagem é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, no feitio dos selvagens.
+6193|A cota parcial de Verrogar é uma camisa de anéis de ferro entrelaçados, que cobre o tronco e os braços até o cotovelo, feita no estilo de Verrogar.
+8900|O coturno é uma bota de couro de cano médio, amarrada com cadarços, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6383|O coturno de Arqueiro é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos arqueiros.
+6239|O coturno de Blator é uma bota de couro de cano médio, amarrada com cadarços, com os símbolos de Blator gravados.
+6143|O coturno de Calco é uma bota de couro de cano médio, amarrada com cadarços, feito no estilo de Calco.
+6359|O coturno de Cavaleiro é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos cavaleiros.
+6263|O coturno de Crezir é uma bota de couro de cano médio, amarrada com cadarços, com os símbolos de Crezir gravados.
+6287|O coturno de Crizagom é uma bota de couro de cano médio, amarrada com cadarços, com os símbolos de Crizagom gravados.
+6167|O coturno de Dantsem é uma bota de couro de cano médio, amarrada com cadarços, feito no estilo de Dantsem.
+6215|O coturno de Eredra é uma bota de couro de cano médio, amarrada com cadarços, feito no estilo de Eredra.
+6335|O coturno de Gladiador é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos gladiadores.
+6431|O coturno de Livre é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos homens livres.
+6479|O coturno de Mercenário é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos mercenários.
+6407|O coturno de Nobre é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos nobres.
+6311|O coturno de Parom é uma bota de couro de cano médio, amarrada com cadarços, com os símbolos de Parom gravados.
+6455|O coturno de Selvagem é uma bota de couro de cano médio, amarrada com cadarços, no feitio dos selvagens.
+6191|O coturno de Verrogar é uma bota de couro de cano médio, amarrada com cadarços, feito no estilo de Verrogar.
+1664|O crinum é uma fileira de escamas de aço articuladas que acompanha o pescoço do animal, da crina à cernelha, e protege a única parte dele que fica alta, exposta e ao alcance de uma espada.
+8910|O elmo aberto é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6384|O elmo aberto de Arqueiro é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos arqueiros.
+6240|O elmo aberto de Blator é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, com os símbolos de Blator gravados.
+6144|O elmo aberto de Calco é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, feito no estilo de Calco.
+6360|O elmo aberto de Cavaleiro é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos cavaleiros.
+6264|O elmo aberto de Crezir é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, com os símbolos de Crezir gravados.
+6288|O elmo aberto de Crizagom é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, com os símbolos de Crizagom gravados.
+6168|O elmo aberto de Dantsem é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, feito no estilo de Dantsem.
+6216|O elmo aberto de Eredra é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, feito no estilo de Eredra.
+6336|O elmo aberto de Gladiador é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos gladiadores.
+6432|O elmo aberto de Livre é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos homens livres.
+6480|O elmo aberto de Mercenário é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos mercenários.
+6408|O elmo aberto de Nobre é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos nobres.
+6312|O elmo aberto de Parom é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, com os símbolos de Parom gravados.
+6456|O elmo aberto de Selvagem é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, no feitio dos selvagens.
+6192|O elmo aberto de Verrogar é um capacete de aço que protege o crânio e a nuca e deixa o rosto descoberto, feito no estilo de Verrogar.
+8911|O elmo fechado é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6392|O elmo fechado de Arqueiro é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos arqueiros.
+6248|O elmo fechado de Blator é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, com os símbolos de Blator gravados.
+6152|O elmo fechado de Calco é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, feito no estilo de Calco.
+6368|O elmo fechado de Cavaleiro é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos cavaleiros.
+6272|O elmo fechado de Crezir é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, com os símbolos de Crezir gravados.
+6296|O elmo fechado de Crizagom é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, com os símbolos de Crizagom gravados.
+6176|O elmo fechado de Dantsem é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, feito no estilo de Dantsem.
+6224|O elmo fechado de Eredra é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, feito no estilo de Eredra.
+6344|O elmo fechado de Gladiador é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos gladiadores.
+6440|O elmo fechado de Livre é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos homens livres.
+6488|O elmo fechado de Mercenário é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos mercenários.
+6416|O elmo fechado de Nobre é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos nobres.
+6320|O elmo fechado de Parom é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, com os símbolos de Parom gravados.
+6464|O elmo fechado de Selvagem é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, no feitio dos selvagens.
+6200|O elmo fechado de Verrogar é um capacete de aço que envolve toda a cabeça, com uma viseira estreita para os olhos, feito no estilo de Verrogar.
+10885|As escamas da cabeça são armadura natural média, parte do corpo da própria criatura.
+10898|As escamas das canelas são armadura natural média, parte do corpo da própria criatura.
+10899|As escamas das patas são armadura natural média, parte do corpo da própria criatura.
+10897|As escamas das pernas são armadura natural média, parte do corpo da própria criatura.
+10886|As escamas do dorso são armadura natural média, parte do corpo da própria criatura.
+10896|As escamas dos braços são armadura natural média, parte do corpo da própria criatura.
+10895|As escamas dos ombros são armadura natural média, parte do corpo da própria criatura.
+8913|O escudo aquecedor é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6387|O escudo aquecedor de Arqueiro é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos arqueiros.
+6243|O escudo aquecedor de Blator é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, com os símbolos de Blator gravados.
+6147|O escudo aquecedor de Calco é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, feito no estilo de Calco.
+6363|O escudo aquecedor de Cavaleiro é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos cavaleiros.
+6267|O escudo aquecedor de Crezir é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, com os símbolos de Crezir gravados.
+6291|O escudo aquecedor de Crizagom é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, com os símbolos de Crizagom gravados.
+6171|O escudo aquecedor de Dantsem é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, feito no estilo de Dantsem.
+6219|O escudo aquecedor de Eredra é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, feito no estilo de Eredra.
+6339|O escudo aquecedor de Gladiador é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos gladiadores.
+6435|O escudo aquecedor de Livre é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos homens livres.
+6483|O escudo aquecedor de Mercenário é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos mercenários.
+6411|O escudo aquecedor de Nobre é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos nobres.
+6315|O escudo aquecedor de Parom é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, com os símbolos de Parom gravados.
+6459|O escudo aquecedor de Selvagem é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, no feitio dos selvagens.
+6195|O escudo aquecedor de Verrogar é um escudo de madeira coberta de couro, de topo reto e ponta afilada, levado no braço, feito no estilo de Verrogar.
+8912|O escudo broquel é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6379|O escudo broquel de Arqueiro é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos arqueiros.
+6235|O escudo broquel de Blator é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, com os símbolos de Blator gravados.
+6139|O escudo broquel de Calco é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, feito no estilo de Calco.
+6355|O escudo broquel de Cavaleiro é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos cavaleiros.
+6259|O escudo broquel de Crezir é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, com os símbolos de Crezir gravados.
+6283|O escudo broquel de Crizagom é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, com os símbolos de Crizagom gravados.
+6163|O escudo broquel de Dantsem é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, feito no estilo de Dantsem.
+6211|O escudo broquel de Eredra é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, feito no estilo de Eredra.
+6331|O escudo broquel de Gladiador é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos gladiadores.
+6427|O escudo broquel de Livre é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos homens livres.
+6475|O escudo broquel de Mercenário é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos mercenários.
+6403|O escudo broquel de Nobre é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos nobres.
+6307|O escudo broquel de Parom é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, com os símbolos de Parom gravados.
+6451|O escudo broquel de Selvagem é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, no feitio dos selvagens.
+6187|O escudo broquel de Verrogar é um pequeno escudo redondo de madeira e couro, empunhado pelo centro e ágil para aparar golpes, feito no estilo de Verrogar.
+8914|O escudo pipa é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6395|O escudo pipa de Arqueiro é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos arqueiros.
+6251|O escudo pipa de Blator é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, com os símbolos de Blator gravados.
+6155|O escudo pipa de Calco é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, feito no estilo de Calco.
+6371|O escudo pipa de Cavaleiro é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos cavaleiros.
+6275|O escudo pipa de Crezir é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, com os símbolos de Crezir gravados.
+6299|O escudo pipa de Crizagom é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, com os símbolos de Crizagom gravados.
+6179|O escudo pipa de Dantsem é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, feito no estilo de Dantsem.
+6227|O escudo pipa de Eredra é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, feito no estilo de Eredra.
+6347|O escudo pipa de Gladiador é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos gladiadores.
+6443|O escudo pipa de Livre é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos homens livres.
+6491|O escudo pipa de Mercenário é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos mercenários.
+6419|O escudo pipa de Nobre é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos nobres.
+6323|O escudo pipa de Parom é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, com os símbolos de Parom gravados.
+6467|O escudo pipa de Selvagem é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, no feitio dos selvagens.
+6203|O escudo pipa de Verrogar é um escudo alto de madeira e ferro, largo em cima e afilado embaixo, que cobre do ombro ao joelho, feito no estilo de Verrogar.
+8916|O espaldar é uma placa de aço articulada que cobre o ombro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6386|O espaldar de Arqueiro é uma placa de aço articulada que cobre o ombro, no feitio dos arqueiros.
+6242|O espaldar de Blator é uma placa de aço articulada que cobre o ombro, com os símbolos de Blator gravados.
+6146|O espaldar de Calco é uma placa de aço articulada que cobre o ombro, feito no estilo de Calco.
+6362|O espaldar de Cavaleiro é uma placa de aço articulada que cobre o ombro, no feitio dos cavaleiros.
+6266|O espaldar de Crezir é uma placa de aço articulada que cobre o ombro, com os símbolos de Crezir gravados.
+6290|O espaldar de Crizagom é uma placa de aço articulada que cobre o ombro, com os símbolos de Crizagom gravados.
+6170|O espaldar de Dantsem é uma placa de aço articulada que cobre o ombro, feito no estilo de Dantsem.
+6218|O espaldar de Eredra é uma placa de aço articulada que cobre o ombro, feito no estilo de Eredra.
+6338|O espaldar de Gladiador é uma placa de aço articulada que cobre o ombro, no feitio dos gladiadores.
+6434|O espaldar de Livre é uma placa de aço articulada que cobre o ombro, no feitio dos homens livres.
+6482|O espaldar de Mercenário é uma placa de aço articulada que cobre o ombro, no feitio dos mercenários.
+6410|O espaldar de Nobre é uma placa de aço articulada que cobre o ombro, no feitio dos nobres.
+6314|O espaldar de Parom é uma placa de aço articulada que cobre o ombro, com os símbolos de Parom gravados.
+6458|O espaldar de Selvagem é uma placa de aço articulada que cobre o ombro, no feitio dos selvagens.
+6194|O espaldar de Verrogar é uma placa de aço articulada que cobre o ombro, feito no estilo de Verrogar.
+8917|O espaldar pesado é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6394|O espaldar pesado de Arqueiro é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos arqueiros.
+6250|O espaldar pesado de Blator é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, com os símbolos de Blator gravados.
+6154|O espaldar pesado de Calco é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, feito no estilo de Calco.
+6370|O espaldar pesado de Cavaleiro é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos cavaleiros.
+6274|O espaldar pesado de Crezir é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, com os símbolos de Crezir gravados.
+6298|O espaldar pesado de Crizagom é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, com os símbolos de Crizagom gravados.
+6178|O espaldar pesado de Dantsem é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, feito no estilo de Dantsem.
+6226|O espaldar pesado de Eredra é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, feito no estilo de Eredra.
+6346|O espaldar pesado de Gladiador é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos gladiadores.
+6442|O espaldar pesado de Livre é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos homens livres.
+6490|O espaldar pesado de Mercenário é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos mercenários.
+6418|O espaldar pesado de Nobre é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos nobres.
+6322|O espaldar pesado de Parom é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, com os símbolos de Parom gravados.
+6466|O espaldar pesado de Selvagem é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, no feitio dos selvagens.
+6202|O espaldar pesado de Verrogar é um conjunto de placas largas de aço sobrepostas, que cobre o ombro e o alto do braço, feito no estilo de Verrogar.
+8909|A gálea é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6376|A gálea de Arqueiro é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos arqueiros.
+6232|A gálea de Blator é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, com os símbolos de Blator gravados.
+6136|A gálea de Calco é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, feita no estilo de Calco.
+6352|A gálea de Cavaleiro é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos cavaleiros.
+6256|A gálea de Crezir é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, com os símbolos de Crezir gravados.
+6280|A gálea de Crizagom é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, com os símbolos de Crizagom gravados.
+6160|A gálea de Dantsem é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, feita no estilo de Dantsem.
+6208|A gálea de Eredra é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, feita no estilo de Eredra.
+6328|A gálea de Gladiador é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos gladiadores.
+6424|A gálea de Livre é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos homens livres.
+6472|A gálea de Mercenário é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos mercenários.
+6400|A gálea de Nobre é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos nobres.
+6304|A gálea de Parom é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, com os símbolos de Parom gravados.
+6448|A gálea de Selvagem é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, no feitio dos selvagens.
+6184|A gálea de Verrogar é um capacete de couro cozido reforçado com tiras de ferro, que cobre o alto da cabeça e deixa o rosto livre, feita no estilo de Verrogar.
+8922|A greva é uma peça de malha e placas que protege a coxa, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6389|A greva de Arqueiro é uma peça de malha e placas que protege a coxa, no feitio dos arqueiros.
+6245|A greva de Blator é uma peça de malha e placas que protege a coxa, com os símbolos de Blator gravados.
+6149|A greva de Calco é uma peça de malha e placas que protege a coxa, feita no estilo de Calco.
+6365|A greva de Cavaleiro é uma peça de malha e placas que protege a coxa, no feitio dos cavaleiros.
+6269|A greva de Crezir é uma peça de malha e placas que protege a coxa, com os símbolos de Crezir gravados.
+6293|A greva de Crizagom é uma peça de malha e placas que protege a coxa, com os símbolos de Crizagom gravados.
+6173|A greva de Dantsem é uma peça de malha e placas que protege a coxa, feita no estilo de Dantsem.
+6221|A greva de Eredra é uma peça de malha e placas que protege a coxa, feita no estilo de Eredra.
+6341|A greva de Gladiador é uma peça de malha e placas que protege a coxa, no feitio dos gladiadores.
+6437|A greva de Livre é uma peça de malha e placas que protege a coxa, no feitio dos homens livres.
+6485|A greva de Mercenário é uma peça de malha e placas que protege a coxa, no feitio dos mercenários.
+6413|A greva de Nobre é uma peça de malha e placas que protege a coxa, no feitio dos nobres.
+6317|A greva de Parom é uma peça de malha e placas que protege a coxa, com os símbolos de Parom gravados.
+6461|A greva de Selvagem é uma peça de malha e placas que protege a coxa, no feitio dos selvagens.
+6197|A greva de Verrogar é uma peça de malha e placas que protege a coxa, feita no estilo de Verrogar.
+8923|A greva fechada é uma peça de placas de aço que envolve a coxa por inteiro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6397|A greva fechada de Arqueiro é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos arqueiros.
+6253|A greva fechada de Blator é uma peça de placas de aço que envolve a coxa por inteiro, com os símbolos de Blator gravados.
+6157|A greva fechada de Calco é uma peça de placas de aço que envolve a coxa por inteiro, feita no estilo de Calco.
+6373|A greva fechada de Cavaleiro é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos cavaleiros.
+6277|A greva fechada de Crezir é uma peça de placas de aço que envolve a coxa por inteiro, com os símbolos de Crezir gravados.
+6301|A greva fechada de Crizagom é uma peça de placas de aço que envolve a coxa por inteiro, com os símbolos de Crizagom gravados.
+6181|A greva fechada de Dantsem é uma peça de placas de aço que envolve a coxa por inteiro, feita no estilo de Dantsem.
+6229|A greva fechada de Eredra é uma peça de placas de aço que envolve a coxa por inteiro, feita no estilo de Eredra.
+6349|A greva fechada de Gladiador é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos gladiadores.
+6445|A greva fechada de Livre é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos homens livres.
+6493|A greva fechada de Mercenário é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos mercenários.
+6421|A greva fechada de Nobre é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos nobres.
+6325|A greva fechada de Parom é uma peça de placas de aço que envolve a coxa por inteiro, com os símbolos de Parom gravados.
+6469|A greva fechada de Selvagem é uma peça de placas de aço que envolve a coxa por inteiro, no feitio dos selvagens.
+6205|A greva fechada de Verrogar é uma peça de placas de aço que envolve a coxa por inteiro, feita no estilo de Verrogar.
+8905|A manopla é uma luva de placas de aço articuladas, que protege a mão e o antebraço, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6396|A manopla de Arqueiro é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos arqueiros.
+6252|A manopla de Blator é uma luva de placas de aço articuladas, que protege a mão e o antebraço, com os símbolos de Blator gravados.
+6156|A manopla de Calco é uma luva de placas de aço articuladas, que protege a mão e o antebraço, feita no estilo de Calco.
+6372|A manopla de Cavaleiro é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos cavaleiros.
+6276|A manopla de Crezir é uma luva de placas de aço articuladas, que protege a mão e o antebraço, com os símbolos de Crezir gravados.
+6300|A manopla de Crizagom é uma luva de placas de aço articuladas, que protege a mão e o antebraço, com os símbolos de Crizagom gravados.
+6180|A manopla de Dantsem é uma luva de placas de aço articuladas, que protege a mão e o antebraço, feita no estilo de Dantsem.
+6228|A manopla de Eredra é uma luva de placas de aço articuladas, que protege a mão e o antebraço, feita no estilo de Eredra.
+6348|A manopla de Gladiador é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos gladiadores.
+6444|A manopla de Livre é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos homens livres.
+6492|A manopla de Mercenário é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos mercenários.
+6420|A manopla de Nobre é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos nobres.
+6324|A manopla de Parom é uma luva de placas de aço articuladas, que protege a mão e o antebraço, com os símbolos de Parom gravados.
+6468|A manopla de Selvagem é uma luva de placas de aço articuladas, que protege a mão e o antebraço, no feitio dos selvagens.
+6204|A manopla de Verrogar é uma luva de placas de aço articuladas, que protege a mão e o antebraço, feita no estilo de Verrogar.
+8915|A ombreira é uma peça de couro moldado presa por correias, que protege o ombro, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6378|A ombreira de Arqueiro é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos arqueiros.
+6234|A ombreira de Blator é uma peça de couro moldado presa por correias, que protege o ombro, com os símbolos de Blator gravados.
+6138|A ombreira de Calco é uma peça de couro moldado presa por correias, que protege o ombro, feita no estilo de Calco.
+6354|A ombreira de Cavaleiro é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos cavaleiros.
+6258|A ombreira de Crezir é uma peça de couro moldado presa por correias, que protege o ombro, com os símbolos de Crezir gravados.
+6282|A ombreira de Crizagom é uma peça de couro moldado presa por correias, que protege o ombro, com os símbolos de Crizagom gravados.
+6162|A ombreira de Dantsem é uma peça de couro moldado presa por correias, que protege o ombro, feita no estilo de Dantsem.
+6210|A ombreira de Eredra é uma peça de couro moldado presa por correias, que protege o ombro, feita no estilo de Eredra.
+6330|A ombreira de Gladiador é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos gladiadores.
+6426|A ombreira de Livre é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos homens livres.
+6474|A ombreira de Mercenário é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos mercenários.
+6402|A ombreira de Nobre é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos nobres.
+6306|A ombreira de Parom é uma peça de couro moldado presa por correias, que protege o ombro, com os símbolos de Parom gravados.
+6450|A ombreira de Selvagem é uma peça de couro moldado presa por correias, que protege o ombro, no feitio dos selvagens.
+6186|A ombreira de Verrogar é uma peça de couro moldado presa por correias, que protege o ombro, feita no estilo de Verrogar.
+1663|O peitoral de montaria é uma placa curva de aço pendurada do arreio sobre o peito do animal, que recebe o que vem de frente, pois na carga a montaria toma o golpe antes do cavaleiro.
+10888|A pele grossa da cabeça é armadura natural leve, parte do corpo da própria criatura.
+10893|A pele grossa das canelas é armadura natural leve, parte do corpo da própria criatura.
+10894|A pele grossa das patas é armadura natural leve, parte do corpo da própria criatura.
+10892|A pele grossa das pernas é armadura natural leve, parte do corpo da própria criatura.
+10889|A pele grossa do dorso é armadura natural leve, parte do corpo da própria criatura.
+10891|A pele grossa dos braços é armadura natural leve, parte do corpo da própria criatura.
+10890|A pele grossa dos ombros é armadura natural leve, parte do corpo da própria criatura.
+8907|A perneira é uma placa de aço afivelada sobre a canela, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6390|A perneira de Arqueiro é uma placa de aço afivelada sobre a canela, no feitio dos arqueiros.
+6246|A perneira de Blator é uma placa de aço afivelada sobre a canela, com os símbolos de Blator gravados.
+6150|A perneira de Calco é uma placa de aço afivelada sobre a canela, feita no estilo de Calco.
+6366|A perneira de Cavaleiro é uma placa de aço afivelada sobre a canela, no feitio dos cavaleiros.
+6270|A perneira de Crezir é uma placa de aço afivelada sobre a canela, com os símbolos de Crezir gravados.
+6294|A perneira de Crizagom é uma placa de aço afivelada sobre a canela, com os símbolos de Crizagom gravados.
+6174|A perneira de Dantsem é uma placa de aço afivelada sobre a canela, feita no estilo de Dantsem.
+6222|A perneira de Eredra é uma placa de aço afivelada sobre a canela, feita no estilo de Eredra.
+6342|A perneira de Gladiador é uma placa de aço afivelada sobre a canela, no feitio dos gladiadores.
+6438|A perneira de Livre é uma placa de aço afivelada sobre a canela, no feitio dos homens livres.
+6486|A perneira de Mercenário é uma placa de aço afivelada sobre a canela, no feitio dos mercenários.
+6414|A perneira de Nobre é uma placa de aço afivelada sobre a canela, no feitio dos nobres.
+6318|A perneira de Parom é uma placa de aço afivelada sobre a canela, com os símbolos de Parom gravados.
+6462|A perneira de Selvagem é uma placa de aço afivelada sobre a canela, no feitio dos selvagens.
+6198|A perneira de Verrogar é uma placa de aço afivelada sobre a canela, feita no estilo de Verrogar.
+8908|A perneira pesada é uma placa de aço que envolve a canela e o joelho, sem marca de cultura, como sai da bancada de quem aprendeu a receita.
+6398|A perneira pesada de Arqueiro é uma placa de aço que envolve a canela e o joelho, no feitio dos arqueiros.
+6254|A perneira pesada de Blator é uma placa de aço que envolve a canela e o joelho, com os símbolos de Blator gravados.
+6158|A perneira pesada de Calco é uma placa de aço que envolve a canela e o joelho, feita no estilo de Calco.
+6374|A perneira pesada de Cavaleiro é uma placa de aço que envolve a canela e o joelho, no feitio dos cavaleiros.
+6278|A perneira pesada de Crezir é uma placa de aço que envolve a canela e o joelho, com os símbolos de Crezir gravados.
+6302|A perneira pesada de Crizagom é uma placa de aço que envolve a canela e o joelho, com os símbolos de Crizagom gravados.
+6182|A perneira pesada de Dantsem é uma placa de aço que envolve a canela e o joelho, feita no estilo de Dantsem.
+6230|A perneira pesada de Eredra é uma placa de aço que envolve a canela e o joelho, feita no estilo de Eredra.
+6350|A perneira pesada de Gladiador é uma placa de aço que envolve a canela e o joelho, no feitio dos gladiadores.
+6446|A perneira pesada de Livre é uma placa de aço que envolve a canela e o joelho, no feitio dos homens livres.
+6494|A perneira pesada de Mercenário é uma placa de aço que envolve a canela e o joelho, no feitio dos mercenários.
+6422|A perneira pesada de Nobre é uma placa de aço que envolve a canela e o joelho, no feitio dos nobres.
+6326|A perneira pesada de Parom é uma placa de aço que envolve a canela e o joelho, com os símbolos de Parom gravados.
+6470|A perneira pesada de Selvagem é uma placa de aço que envolve a canela e o joelho, no feitio dos selvagens.
+6206|A perneira pesada de Verrogar é uma placa de aço que envolve a canela e o joelho, feita no estilo de Verrogar.

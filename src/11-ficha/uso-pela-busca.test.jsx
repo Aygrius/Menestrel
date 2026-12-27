@@ -62,7 +62,8 @@ const TABELAS = {
   magias: [{ key: 'luz', nome: 'Luz', classe: 'Feitiço', tipo: 'Básica', alcance: 'Pessoal', duracao: '1 hora', nivel_1: 'Ilumina.' },
     { key: 'fogo', nome: 'Fogo', classe: 'Feitiço', nivel_1: 'Queima.' }],
   tecnicas: [{ key: 'golpe', nome: 'Golpe Firme', tipo: 'Básica', descricao: 'Bate forte.' }],
-  itens: [{ slug: 'pocao', nome: 'Poção de Cura', grupo: 'Consumíveis', tipo: 'L' }],
+  // Com efeito: consumível sem efeito não tem Usar desde 27/12/2026.
+  itens: [{ slug: 'pocao', nome: 'Poção de Cura', grupo: 'Consumíveis', tipo: 'L', efeito_positivo: 'Aumenta 5 de Energia Física.' }],
 };
 
 beforeEach(() => {

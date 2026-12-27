@@ -440,8 +440,14 @@ Object.assign(window, { conteudoDaEntrada, valorDoConteudo, ocupaDoConteudo, pre
    livre e meio quilo de folga recebe uma tocha, não uma corda. */
 const PORTE_RECIPIENTE = {
   pequeno:      { casas: 3,  pt: 'Pequeno',      en: 'Small' },
+  /* O PORTE DAS ALGIBEIRAS (27/12/2026, usuário: "Aumente a capacidade de casas
+     da algibeira e a algibeira grande para 5"; e, em seguida, "Na verdade, use o
+     padrão 4 para as algibeiras"). Só declarado: a escada de peso
+     não chega nele. O banco conta igual (_menestrel_casas_do_porte). */
+  bolsa:        { casas: 4,  pt: 'Bolsa',        en: 'Pouch' },
   medio:        { casas: 6,  pt: 'Médio',        en: 'Medium' },
-  grande:       { casas: 9,  pt: 'Grande',       en: 'Large' },
+  // 8 desde 27/12/2026 (usuário: "Os itens que possuem 9 slots, terão 8"); eram 9.
+  grande:       { casas: 8,  pt: 'Grande',       en: 'Large' },
   muito_grande: { casas: 15, pt: 'Muito grande', en: 'Very large' },
   /* O QUINTO PORTE (29/10/2026, usuário: "crie um quinto com 16/30 casas").
      Ele nasceu de uma consequência dos quatro primeiros: com o limite de
@@ -449,8 +455,12 @@ const PORTE_RECIPIENTE = {
      guardava 15 itens. Este porte é o das construções e das embarcações — o
      que não se carrega nas costas. */
   colossal:     { casas: 30, pt: 'Colossal',     en: 'Colossal' },
+  /* O PORTE DOS IMÓVEIS (27/12/2026, usuário: "Os itens tipo imóveis terão 14
+     casas para armazenamento"). Só declarado, como o das algibeiras: todo o
+     grupo Propriedades o traz no catálogo. O banco conta igual. */
+  imovel:       { casas: 14, pt: 'Imóvel',       en: 'Property' },
 };
-const PORTES_RECIPIENTE = ['pequeno', 'medio', 'grande', 'muito_grande', 'colossal'];
+const PORTES_RECIPIENTE = ['pequeno', 'bolsa', 'medio', 'grande', 'muito_grande', 'colossal', 'imovel'];
 
 /* A escada de PESO que dá o porte a quem ainda não tem um declarado. Ela é
    rede, não regra: o campo `porte` do catálogo manda, e o Mestre pode fazer
@@ -472,7 +482,7 @@ function porteDoRecipiente(cat) {
   if (peso <= 75) return 'muito_grande';
   return 'colossal';
 }
-// Quantas casas o recipiente mostra — 3, 6, 9, 15 ou 30.
+// Quantas casas o recipiente mostra — 3, 4, 6, 8, 15 ou 30.
 /* RECIPIENTE DE LÍQUIDO TEM UMA CASA SÓ (04/12/2026, usuário: "O frasco, e
    outros itens recipientes de água, só precisam de um campo para 'volume',
    pois não é possível ter mais de um líquido misturado."). Um líquido por
@@ -2217,6 +2227,86 @@ function prepararCarne(itens, instanceId, resultado, novoId, opts = {}) {
   }];
 }
 
+/* ============================== A carne apodrece (27/12/2026) ==============================
+   Usuário: 'O item tipo "Carne" apodrece em 24 horas, caso não seja preparado
+   ou se transformado em outro tipo de item. Virando carne podre.'
+
+   As carnes são as de RECEITAS_CARNE (as que se preparam). Cada pilha leva
+   `frescor`: as horas de relógio que ainda aguenta; sem o campo, são as 24
+   inteiras — a carne que já estava nas bolsas começa a contar de agora. O
+   relógio da mesa desconta (10-shell, junto do desgaste dos animais) e, no
+   zero, a pilha vira Carne Podre no mesmo lugar, com a mesma quantidade. O
+   prato pronto (ração, refeição, banquete) é outro item e não apodrece.
+
+   À venda é intocável (como no preparo): trocar o item de um anúncio aberto
+   deixaria a loja vendendo o que não está mais lá.
+
+   Mesmo contrato do desgaste dos animais: aceita a lista ou o `{ itens }` do
+   alterarInventario, e devolve o MESMO objeto quando nada muda (nada é
+   gravado). */
+const HORAS_DA_CARNE = 24;
+const CARNE_PODRE = 'carne_podre';
+/* OS SANGUES TAMBÉM (27/12/2026, usuário: 'Os itens tipo "sangue" também são
+   perecíveis, sangue comum 12 horas, sangue titânico 48 horas, os demais 24
+   horas, depois desse tempo todos viram sangue podre'). A tabela dos
+   perecíveis: quantas horas cada um aguenta e no que vira. O Sangue Podre e
+   a Carne Podre são o fim da linha e não estão aqui. Perecível novo entra
+   nesta tabela e ganha o relógio e a barra sem mais nada. */
+const SANGUE_PODRE = 'sangue_podre';
+const PERECIVEIS = {
+  ...Object.fromEntries(Object.keys(RECEITAS_CARNE).map((s) => [s, { horas: HORAS_DA_CARNE, vira: CARNE_PODRE }])),
+  sangue_animal:    { horas: 12, vira: SANGUE_PODRE },   // Sangue (comum)
+  sangue_draconico: { horas: 48, vira: SANGUE_PODRE },   // Sangue Titânico
+  sangue_celestial: { horas: 24, vira: SANGUE_PODRE },   // Sangue Sagrado
+  sangue_demoniaco: { horas: 24, vira: SANGUE_PODRE },   // Sangue Profano
+  sangue_mistico:   { horas: 24, vira: SANGUE_PODRE },   // Sangue Arcano
+};
+function regraDoPerecivel(it) {
+  return (it && Object.prototype.hasOwnProperty.call(PERECIVEIS, it.slug)) ? PERECIVEIS[it.slug] : null;
+}
+function ehCarneFresca(it) {
+  return !!(it && Object.prototype.hasOwnProperty.call(RECEITAS_CARNE, it.slug));
+}
+// Horas que a pilha ainda aguenta; null para o que não perece. (O nome é da
+// primeira versão, só de carne; vale para todo perecível.)
+function frescorDaCarne(it) {
+  const regra = regraDoPerecivel(it);
+  if (!regra) return null;
+  const f = Number(it.frescor);
+  return Number.isFinite(f) && it.frescor != null ? Math.max(0, Math.min(regra.horas, f)) : regra.horas;
+}
+/* O PERECÍVEL NA TELA (27/12/2026, usuário: 'O "apodrece em 24h" sai, e vira
+   uma barra vermelha no rodapé da imagem. Todos os itens perecíveis terão
+   essa funcionalidade'). Uma porta só para a barra: quanto resta e de
+   quanto. Hoje os perecíveis são as carnes; o que vier a perecer entra aqui
+   e ganha a barra sem tocar na tela. */
+function validadeDoItem(it) {
+  const resta = frescorDaCarne(it);
+  if (resta == null) return null;
+  const total = regraDoPerecivel(it).horas;
+  return { resta, total, fracao: resta / total };
+}
+function comCarneApodrecendo(inv, horas) {
+  if (!Array.isArray(inv)) {
+    if (!inv || typeof inv !== 'object' || !Array.isArray(inv.itens)) return inv;
+    const itens = comCarneApodrecendo(inv.itens, horas);
+    return itens === inv.itens ? inv : { ...inv, itens };
+  }
+  const n = Math.max(0, Math.trunc(Number(horas) || 0));
+  if (!n) return inv;
+  let mudou = false;
+  const out = inv.map((it) => {
+    const regra = regraDoPerecivel(it);
+    if (!regra || estaAVenda(it)) return it;
+    mudou = true;
+    const resta = frescorDaCarne(it) - n;
+    if (resta > 0) return { ...it, frescor: resta };
+    const { frescor: _f, ...podre } = it;
+    return { ...podre, slug: regra.vira };
+  });
+  return mudou ? out : inv;
+}
+
 /* tiposAceitos — os grupos que um recipiente aceita (itens.tipo_item). Desde
    27/09/2026 pode ser mais de um, separados por vírgula ("Consumíveis,
    Moedas"). Lista vazia = aceita qualquer grupo. */
@@ -2265,6 +2355,7 @@ Object.assign(window, {
   itemCasaBusca, adicionarAoInventario,
   PORTE_RECIPIENTE, PORTES_RECIPIENTE, porteDoRecipiente, casasDoRecipiente,
   RECEITAS_CARNE, receitasDaCarne, carneDisponivel, prepararCarne, HABILIDADE_DO_PREPARO,
+  HORAS_DA_CARNE, CARNE_PODRE, SANGUE_PODRE, PERECIVEIS, regraDoPerecivel, ehCarneFresca, frescorDaCarne, validadeDoItem, comCarneApodrecendo,
   estaAVenda, itensLivres,
   ehFlecha, ehArco, ehVenenoDeArma, venenoEfDoItem, armaAceitaVeneno, venenoDaArma, nomeComVeneno,
   envenenarNoInventario, flechasNoInventario, gastarAcaoDoVeneno, FLECHA_DO_VENENO, VENENO_ACOES_ARMA,

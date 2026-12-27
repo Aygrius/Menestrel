@@ -75,7 +75,7 @@ describe('os caminhos', () => {
   });
   it('é a estrada do Google: miolo branco, borda cinza, e o miolo zera de longe', () => {
     expect(fonte).toContain("elMundo.style.setProperty('--rota-w', rotaTela.largura + 'px');");
-    expect(css).toMatch(/\.mp-cam-borda \{ stroke: #A3ACB9; stroke-opacity: var\(--rota-o, 1\)/);
+    expect(css).toMatch(/\.mp-cam-borda \{ stroke: #6B7480; stroke-opacity: var\(--rota-o, 1\)/);
     expect(css).toMatch(/\.mp-cam \{ stroke: #FFFFFF; stroke-opacity: var\(--rota-o, 1\); stroke-width: calc\(\(var\(--rota-w, 4px\) - 1\.5px\) \/ var\(--s, 1\)\)/);
   });
 });

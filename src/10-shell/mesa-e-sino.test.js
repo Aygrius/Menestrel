@@ -149,8 +149,8 @@ describe('o trilho da cena mostra ícone e texto, e o balão diz o que é', () =
     expect(shell).toMatch(/propsTip\(abrirTip, fecharTip, soIcones \? [^\n]* : \(en \? 'Time' : 'Horário'\)\)/);
     expect(shell).toMatch(/if \(n === 12\) return en \? 'Noon' : 'Meio-Dia';/);
     expect(shell).toMatch(/if \(n === 0\) return en \? 'Midnight' : 'Meia-Noite';/);
-    // O resto reusa o vocabulário que o log já usa ("13h da tarde").
-    expect(shell).toMatch(/return `\$\{n\}h \$\{periodoDoDia\(n, en\)\}`;/);
+    // O resto é só a hora (27/12/2026: "deixe apenas 23h"); o período segue no log.
+    expect(shell).toMatch(/return `\$\{n\}h`;/);
   });
   it('o balão do sino diz só a palavra — o contador já está na brasa', () => {
     expect(shell).toMatch(/const rotuloSino = en \? 'Notifications' : 'Notificações';/);

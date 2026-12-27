@@ -159,22 +159,20 @@ describe('as lojas fixas de cidade e reino', () => {
     expect(botao(/Excluir esta loja/)).toBeFalsy();
   });
 
-  /* 31/10/2026, usuário: "O botão da loja aberta ou fechada pode ser um botão
-     parecido com o seletor de quantidade, mas em pílula com Sim ou Não". */
-  it('Aberta é uma pílula Sim | Não, e Não fecha a loja', async () => {
+  /* 27/12/2026, usuário: 'Remova o "Aberta" sim ou não, pois o que diz se a
+     loja está aberta é o símbolo de cadeado da linha.' A pílula de 31/10 saiu. */
+  it('não há mais o "Aberta" Sim | Não', async () => {
     const { tabelas } = montar({
       cidades: [CIDADES[1]],
       estoque_loja: { comercios: [
         { id: 'd1', nome: 'Deiamon', lugar: 'Deiamon', ativo: true, itens: [] },
       ], editando_em: null },
     });
-    await waitFor(() => expect(document.querySelector('.estoque-sim-nao')).toBeTruthy());
-    const ops = [...document.querySelectorAll('.estoque-sim-nao [role="radio"]')];
-    expect(ops.map((b) => [b.textContent, b.getAttribute('aria-checked')])).toEqual([['Sim', 'true'], ['Não', 'false']]);
+    await waitFor(() => expect(document.querySelector('.estoque-painel-corpo')).toBeTruthy());
+    expect(document.querySelector('.estoque-sim-nao')).toBeNull();
     // Sem o ícone da loja ao lado do nome.
     expect(document.querySelector('.estoque-painel-corpo .loja-painel-ic')).toBeNull();
-    fireEvent.click(ops[1]);
-    await waitFor(() => expect(tabelas.historias[0].estoque_loja.comercios[0].ativo).toBe(false));
+    expect(tabelas.historias[0].estoque_loja.comercios[0].ativo).toBe(true);
   });
 
   it('o "Nova loja" e o "Lojas das cidades" não existem mais', async () => {

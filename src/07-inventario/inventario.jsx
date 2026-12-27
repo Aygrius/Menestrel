@@ -2181,12 +2181,17 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     />
   );
 
-  const darItemEl = isMestre ? (
-    <button type="button" className={(janela ? 'btn-ghost btn-sm' : 'mc-acao') + ' inv-dar-acao'} onClick={() => setDarAberto(true)}>
+  /* Na janela, o Dar item é só o ícone, ao lado do X e com a pele dele
+     (27/12/2026, usuário: 'O botão no topo "dar item" será apenas um ícone ao
+     lado do X'); o balão diz a ação. No trilho da página segue com o rótulo. */
+  const darItemEl = !isMestre ? null : janela ? (
+    <BotaoDarItemIcone lang={lang} onClick={() => setDarAberto(true)} />
+  ) : (
+    <button type="button" className="mc-acao inv-dar-acao" onClick={() => setDarAberto(true)}>
       <i className="ti ti-gift" aria-hidden="true" />
       <span className="mc-acao-rotulo">{lang === 'en' ? 'Give item' : 'Dar item'}</span>
     </button>
-  ) : null;
+  );
   const avisoEl = avisoInv && (
     <div key={avisoInv.id} className={'inv-aviso inv-aviso--' + avisoInv.tipo} role="status">
       <i className={'ti ' + (avisoInv.tipo === 'ok' ? 'ti-package-import' : 'ti-alert-triangle')} aria-hidden="true" />
@@ -3392,7 +3397,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onMouseLeave={fecharTip}
         onPointerDown={(e) => onCardPointerDown(e, idx, it.instanceId)}
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
-        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
+        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
         <span className="inv-card-head">
           <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
         </span>
@@ -3443,7 +3448,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onMouseLeave={fecharTip}
         onPointerDown={(e) => onCardPointerDown(e, idx, it.instanceId)}
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
-        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
+        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
         <span className="inv-card-head">
           <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
         </span>
@@ -4551,6 +4556,50 @@ function motivoAprenderLabel(motivo, en, dados) {
    quantidade também fica centralizado. O número de quantidade precisa ter o
    mesmo tamanho da fonte de equipado'). Era o glifo ti-number-N-small no
    canto; agora é o número escrito, na letra do "E" (.inv-pill-letra). */
+/* A BARRA DO PERECÍVEL NA CASA (27/12/2026, usuário: "Quero." à barra também
+   na casa do inventário): o mesmo trilho da pintura da janela, no rodapé da
+   casa. Só aparece no que perece (validadeDoItem, 01-core). */
+function BarraDoPerecivel({ it, lang }) {
+  const v = typeof window !== 'undefined' && window.validadeDoItem ? window.validadeDoItem(it) : null;
+  if (!v) return null;
+  return (
+    <span className="inv-card-validade" role="img"
+      aria-label={(lang === 'en' ? 'Spoils in ' : 'Estraga em ') + v.resta + ' h'}>
+      <span style={{ width: Math.max(0, Math.min(100, v.fracao * 100)) + '%' }} />
+    </span>
+  );
+}
+/* O ÍCONE DO USAR (27/12/2026, usuário: 'Itens líquidos que tem hidratação
+   recebem o ícone ti-mug em usar, itens sólidos que tem alimentação
+   ti-tools-kitchen-2'). Beber e comer se leem no próprio botão; o resto
+   segue com a mão. Vale na barra da janela e no leque. */
+/* O item faz alguma coisa quando usado: efeito escrito, magia ou técnica. */
+function temEfeitoAoUsar(cat) {
+  if (!cat) return false;
+  const texto = (v) => typeof v === 'string' && v.trim() !== '';
+  return texto(cat.efeito_positivo) || texto(cat.efeito_negativo) || texto(cat.efeito)
+    || texto(cat.magia) || texto(cat.tecnica);
+}
+function iconeDeUsar(cat) {
+  const efs = (typeof efeitosDoItem === 'function' ? efeitosDoItem : window.efeitosDoItem)(cat, 1) || [];
+  const mexe = (key) => efs.some((e) => e && e.scope === 'condicoes' && e.key === key);
+  if (cat && cat.tipo === 'L' && mexe('hidratacao')) return 'ti-mug';
+  if (cat && cat.tipo !== 'L' && mexe('nutricao')) return 'ti-tools-kitchen-2';
+  return 'ti-hand-finger';
+}
+function BotaoDarItemIcone({ lang, onClick }) {
+  const [tip, abrirTip, fecharTip] = usePortalTooltip(80);
+  const nome = lang === 'en' ? 'Give item' : 'Dar item';
+  return (
+    <>
+      <button type="button" className="ms-close ms-acao inv-dar-acao" aria-label={nome}
+        onClick={() => { fecharTip(); onClick(); }} {...propsTip(abrirTip, fecharTip, nome)}>
+        <i className="ti ti-gift" aria-hidden="true" />
+      </button>
+      <PortalTooltip tip={tip} />
+    </>
+  );
+}
 function QtdDoCard({ n }) {
   const v = Number(n);
   return (
@@ -4604,7 +4653,7 @@ function useColunasDaGrade(ref, padrao = 5) {
 
    Antes disto o número de casas era inventado — pela largura da janela, ou
    (meu erro de 28/10) pelo peso que o recipiente suporta. Agora ele é uma
-   propriedade do recipiente: `casasDoRecipiente` (01-core), 3, 6, 9 ou 15.
+   propriedade do recipiente: `casasDoRecipiente` (01-core), 3, 4, 6, 8, 15 ou 30.
 
    O que continua saindo do modal são as COLUNAS: cabem tantas casas de 78px
    quantas a largura permitir, e as casas do porte se distribuem nelas. Assim
@@ -4636,7 +4685,7 @@ function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = nu
             }}
             aria-label={nome + (it.quantidade > 1 ? ' ×' + it.quantidade : '')}
             {...propsTip(abrirTip, fecharTip, { title: nome })}>
-            {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}
+            {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
             <span className="inv-card-head">
               <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
             </span>
@@ -5023,14 +5072,13 @@ function DetalhesItemModal({
     } else {
       maosReq = getMaosRequeridas(cat, raca);
       if (!maosReq) bloqueioEquipar = en ? `Forbidden for ${raca}.` : `Proibido para ${raca}.`;
-      else {
-        const livres = (slotsState.mao_d ? 0 : 1) + (slotsState.mao_e ? 0 : 1);
-        /* Sem "mão(s) livre(s)" (22/10/2026): singular e plural de verdade. */
-        if (livres < maosReq) bloqueioEquipar = en
-          ? `Needs ${maosReq} free hand${maosReq === 1 ? '' : 's'}; ${livres === 0 ? 'none' : livres} free.`
-          : `Precisa de ${maosReq} ${maosReq === 1 ? 'mão livre' : 'mãos livres'}; ${livres === 0 ? 'nenhuma livre' : livres === 1 ? '1 livre' : livres + ' livres'}.`;
-        else podeEquipar = true;
-      }
+      /* MÃO OCUPADA NÃO BLOQUEIA (27/12/2026, usuário: "Se o jogador quiser
+         equipar um item que ocupa duas mãos, tudo que estiver nas mãos dele
+         atualmente vão para o inventário"). A regra já existia desde
+         03/12/2026 (liberarMaosPara, 01-core: quem chega tira o que está na
+         mão, e o banco guarda num recipiente), mas esta janela ainda apagava
+         o Equipar com "Precisa de 2 mãos livres" e ninguém chegava nela. */
+      else podeEquipar = true;
     }
   }
 
@@ -5106,8 +5154,13 @@ function DetalhesItemModal({
   const receitaDoItem = /^receita_/.test(String(cat.slug || '')) ? String(cat.slug).slice('receita_'.length) : null;
   const receitaJaSabida = !!receitaDoItem && ((pjAprendiz && pjAprendiz.receitas_aprendidas) || []).includes(receitaDoItem);
   // Frasco alquímico e flecha não se usam pela mão (28/09/2026).
+  /* SEM EFEITO, SEM USAR (27/12/2026, usuário: 'O item tipo "pena" não precisa
+     do botão "usar", pois ele não aplica nenhum efeito' — e "Sim." a tirar de
+     todos os consumíveis sem efeito): matéria-prima (couro, osso, tecido,
+     lenha, carne crua…) não se usa pela mão; o Usar só gastava uma unidade e
+     avisava a mesa. */
   const podeUsar = consumivel && !equipavel && !isContainer && !ehPergaminhoQueEnsina && !ehFlecha(cat)
-    && !ehItemDeMagiaEmBatalha(cat);
+    && !ehItemDeMagiaEmBatalha(cat) && temEfeitoAoUsar(cat);
   const acoesTopo = [
     acoesPesadas && onVender && cat.grupo !== 'Moedas' && {
       chave: 'vender', icone: 'ti-coins', ativo: mostrarVender,
@@ -5493,6 +5546,15 @@ function DetalhesItemModal({
     <button type="button" className="btn-ghost btn-md" onClick={fecharEtapas}>{en ? 'Cancel' : 'Cancelar'}</button>
   );
 
+  const armazenarEm = (contId) => {
+    fecharTip();
+    const r = onMoverParaContainer(instance.instanceId, contId || null, qtdEscolhida);
+    // Moveu direto: fecha a janela. Pilha: fecha quando a quantidade for
+    // confirmada (executarAcaoPendente).
+    if (r === 'feito') { onClose(); return; }
+    fecharEtapas();
+  };
+
   let corpoEtapa = null;
   if (confirmandoDestruir) {
     corpoEtapa = etapa(temMultiplos
@@ -5751,14 +5813,6 @@ function DetalhesItemModal({
   } else if (mostrarArmazenar) {
     /* ARMAZENAR no mesmo padrão da transferência: o card marca o recipiente,
        o botão do rodapé armazena (27/09/2026). */
-    const armazenarEm = (contId) => {
-      fecharTip();
-      const r = onMoverParaContainer(instance.instanceId, contId || null, qtdEscolhida);
-      // Moveu direto: fecha a janela. Pilha: fecha quando a quantidade for
-      // confirmada (executarAcaoPendente).
-      if (r === 'feito') { onClose(); return; }
-      fecharEtapas();
-    };
     corpoEtapa = (
       <div className="det-etapa det-uso">
         <div className="det-uso-alvos det-uso-alvos--grade" role="radiogroup" aria-label={en ? 'Compartment' : 'Compartimento'}>
@@ -5813,6 +5867,48 @@ function DetalhesItemModal({
         {en ? 'Use' : 'Usar'}
       </button>
     ),
+  } : null;
+
+  /* O USAR NA BARRA (27/12/2026, usuário: 'O botão de "usar" também ficará
+     junto com estes botões, ao invés de ficar no rodapé, ao clicar em usar, o
+     botão irá expandir suavemente em uma animação para o seletor de
+     quantidade'). Supera o "Usar direto no rodapé" de 22/10 onde a janela tem
+     a barra; sem barra (o item aberto pela ficha), o rodapé continua. Com uma
+     unidade não há o que escolher: o clique usa. */
+  const usarNaBarra = contexto !== 'ficha' && !alvoPainel;
+  const usarAgora = () => { onUsar(instance.instanceId, qtdEscolhida); onClose(); };
+  /* O DESCARTAR TAMBÉM (27/12/2026, usuário: "Descartar terá a mesma
+     funcionalidade de expandir que o usar"). Na barra, a lixeira abre o
+     seletor (na pilha) e o confirmar em brasa; com uma unidade, só o
+     confirmar — descartar não tem volta, então o primeiro clique nunca
+     descarta. A etapa do rodapé segue para quem chega pelo leque. */
+  /* E O ARMAZENAR (27/12/2026, usuário: "Armazenar também terá o novo botão
+     seletor expandido"). Ele precisa de um destino, então os recipientes
+     seguem no corpo, como cards que marcam; o seletor de quantidade e o
+     confirmar saem do rodapé e abrem na barra. A janela é quem diz se está
+     aberto (`expande.aberta`), porque abrir troca o corpo também. */
+  const comArmazenarNaBarra = (lista) => (!usarNaBarra ? lista : lista.map((a) => (
+    a && a.chave === 'armazenar' && !a.desativado ? {
+      ...a, ativo: false,
+      expande: { aberta: !!mostrarArmazenar, conteudo: seletorQtd, confirmar: {
+        rotulo: en ? 'Store' : 'Armazenar', desativado: !armazContId,
+        onClick: () => armazenarEm(armazContId),
+      } },
+    } : a)));
+  const comDescartarNaBarra = (lista) => (!usarNaBarra || etapaAberta ? lista : lista.map((a) => (
+    a && a.chave === 'descartar' && !a.desativado ? {
+      ...a, armado: false,
+      expande: { conteudo: seletorQtd, confirmar: {
+        perigo: true,
+        rotulo: (en ? 'Discard' : 'Descartar') + (temMultiplos ? ' ' + qtdEscolhida : ''),
+        onClick: () => { onDestruir(instance.instanceId, qtdEscolhida); onClose(); },
+      } },
+    } : a)));
+  const acaoUsar = (usarNaBarra && !etapaAberta && podeUsar && onUsar) ? {
+    chave: 'usar', icone: iconeDeUsar(cat), rotulo: en ? 'Use' : 'Usar',
+    ...(temMultiplos
+      ? { expande: { conteudo: seletorQtd, confirmar: { rotulo: (en ? 'Use ' : 'Usar ') + qtdEscolhida, onClick: usarAgora } } }
+      : { onClick: usarAgora }),
   } : null;
 
   /* MODO LEQUE (30/10/2026): as mesmas ações da janela, em volta da casa.
@@ -5910,7 +6006,7 @@ function DetalhesItemModal({
       ...lequeExtras,
       ...kitNoLeque,
       ...(podeUsar && onUsar ? [{
-        chave: 'usar', icone: 'ti-hand-finger', rotulo: en ? 'Use' : 'Usar',
+        chave: 'usar', icone: iconeDeUsar(cat), rotulo: en ? 'Use' : 'Usar',
         desativado: aVenda, dica: aVenda ? { desc: dicaAVenda } : null,
       }] : []),
       // Descartar segue por último; o Bônus entra logo antes dele.
@@ -5961,6 +6057,12 @@ function DetalhesItemModal({
            imagem dele"): desfaz o 26/10, no formato do Compêndio — a pintura no
            alto do corpo, acima do texto (BestDetalheModal `pintura`). */
         pintura={typeof window !== 'undefined' && window.arteDoItem && (catDoFilho || cat) ? window.arteDoItem(catDoFilho || cat) : null}
+        /* O PERECÍVEL (27/12/2026, usuário: 'O "apodrece em 24h" sai, e vira uma
+           barra vermelha no rodapé da imagem'): quanto do prazo ainda resta. */
+        pinturaBarra={(() => {
+          const v = window.validadeDoItem ? window.validadeDoItem(filhoEmFoco || instance) : null;
+          return v ? { fracao: v.fracao, rotulo: (en ? 'Spoils in ' : 'Estraga em ') + v.resta + ' h' } : null;
+        })()}
         topo={passe.topo} semAbas
         /* NO PAINEL, SEM A FILEIRA DE AÇÕES (30/10/2026, usuário: "Sim" a
            tirá-la, porque repetia o leque que abre ao clicar no item). Fica
@@ -5971,12 +6073,12 @@ function DetalhesItemModal({
            aparecer no leque. Remova o botão de voltar, pois apenas o ícone
            de voltar vai ficar ao lado do x de fechar"): sem a barra, a
            janela desenha as ações como ícones mudos junto do X. */
-        acoesEmBarra={contexto !== 'ficha'}
-        acoes={(alvoPainel || contexto === 'ficha') ? acoesDaJanela.filter((a) => a.chave === 'voltar') : acoesDaJanela}
+        acoesEmBarra={contexto !== 'ficha'} acoesSoIcones
+        acoes={(alvoPainel || contexto === 'ficha') ? acoesDaJanela.filter((a) => a.chave === 'voltar') : [acaoUsar, ...comArmazenarNaBarra(comDescartarNaBarra(acoesDaJanela))]}
         /* NO PAINEL, SEM O USAR (30/10/2026, usuário: "remove os campos de
            usar, pois ele agora aparece no leque"). A janela (tela estreita)
            continua com ele. */
-        rodape={etapaAberta ? rodapeEtapa : (alvoPainel ? null : rodapeUsar)}>
+        rodape={etapaAberta ? (mostrarArmazenar && usarNaBarra ? null : rodapeEtapa) : (alvoPainel || usarNaBarra ? null : rodapeUsar)}>
         {etapaAberta ? corpoEtapa : (
           /* A peça de dentro em cima; o Conteúdo da bolsa continua embaixo.
              A MESMA árvore nos dois casos (só as props mudam): trocar de
@@ -6198,6 +6300,9 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
   const escolhido = (catalogo || []).find((c) => c.slug === slug) || null;
   const pedeCidade = !!(escolhido && ehPropriedade(escolhido));
   const dar = () => { if (escolhido && (!pedeCidade || cidade)) onDar(escolhido.slug, qtd, pedeCidade ? { cidade } : undefined); };
+  const escolher = (s) => { setSlug(s); setQtd(1); setCidade(''); };
+  const Janela = (typeof BestDetalheModal !== 'undefined' && BestDetalheModal) || window.BestDetalheModal;
+  const Ficha = (typeof BestItemFicha !== 'undefined' && BestItemFicha) || window.BestItemFicha;
 
   /* NO PADRÃO DE JANELAS (09/12/2026, usuário: 'Arrume o modal "Dar item" para
      ficar no nosso padrão novo.'): a janela de uso — 680 de largura, cresce
@@ -6206,19 +6311,21 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
      (e a cidade, quando o item é um imóvel). Saem a paginação de 03/12 e a
      fileira busca + quantidade + Dar de 16/11: a lista inteira, uma coluna,
      rola dentro da janela como as outras. */
+  /* O ITEM ABRE NA JANELA DE ITEM (27/12/2026, usuário: 'O modal "Dar item"
+     está fora de padrão, ao clicar em um item, vai abrir o mesmo modal de item
+     com botões "voltar, dar com seletor de quantidade"'). A lista fica só com
+     a busca e o X; escolher uma linha abre a janela do item por cima, com a
+     barra de ícones: Voltar e Dar — e o Dar se expande no seletor de
+     quantidade (e na cidade, quando é imóvel) com o confirmar. Sai o rodapé
+     Cancelar / quantidade / Dar de 09/12. */
   return (
+    <>
     <ModalShell
       title={<><i className="ti ti-gift det-title-ic" aria-hidden="true" /> {en ? 'Give item' : 'Dar item'}</>}
       lang={lang}
       size="md"
       extraClass="modal-detalhes modal-item-padrao modal-dar-item"
       onClose={onClose}
-      onCancel={onClose}
-      footerCenter={<QuantidadeStepper className="dar-item-qtd" value={qtd} min={1} onChange={setQtd}
-        label={en ? 'Quantity' : 'Quantidade'} />}
-      onConfirm={dar}
-      confirmLabel={en ? 'Give' : 'Dar'}
-      confirmDisabled={!escolhido || (pedeCidade && !cidade)}
     >
       <div className="dar-item-topo">
         <div className="best-search dar-item-busca">
@@ -6230,12 +6337,6 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
         {/* O IMÓVEL PEDE A CIDADE (06/12/2026, usuário: "Quando um personagem
             compra ou adquire um imóvel, ou ganha, o mestre deve definir o
             local daquele imóvel, nomeando a cidade"). */}
-        {pedeCidade && (
-          <div className="dar-item-cidade">
-            <SelectPill options={cidades || []} value={cidade} onChange={setCidade}
-              placeholder={cidades === null ? (en ? 'Loading…' : 'Carregando…') : (en ? 'City' : 'Cidade')} />
-          </div>
-        )}
       </div>
 
       {achados.length === 0 ? (
@@ -6249,11 +6350,42 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
           {React.createElement((typeof QuadroTabela === 'function' ? QuadroTabela : window.QuadroTabela), {
             linhas: achados, chaveDe: (c) => c.slug, nomeDe: (c) => c.nome,
             grupoDe: (c) => (c.grupo && String(c.grupo).trim()) || null, colunasDe: () => [],
-            onAbrir: (s) => setSlug(s), sel: slug, lang, semFolhas: true, versao: busca,
+            onAbrir: escolher, sel: slug, lang, semFolhas: true, versao: busca,
           })}
         </div>
       )}
     </ModalShell>
+    {escolhido && Janela && (
+      <Janela
+        title={escolhido.nome} lang={lang} onClose={() => setSlug(null)}
+        extraClass="modal-dar-item-ficha"
+        pintura={typeof window !== 'undefined' && window.arteDoItem ? window.arteDoItem(escolhido) : null}
+        semAbas acoesEmBarra acoesSoIcones
+        acoes={[
+          { chave: 'voltar', icone: 'ti-arrow-back-up', rotulo: en ? 'Back' : 'Voltar', onClick: () => setSlug(null) },
+          { chave: 'dar', icone: 'ti-gift', rotulo: en ? 'Give' : 'Dar',
+            expande: {
+              conteudo: (
+                <>
+                  {/* O IMÓVEL PEDE A CIDADE (06/12/2026, usuário: "Quando um personagem
+                      compra ou adquire um imóvel, ou ganha, o mestre deve definir o
+                      local daquele imóvel, nomeando a cidade"). */}
+                  {pedeCidade && (
+                    <span className="dar-item-cidade">
+                      <SelectPill options={cidades || []} value={cidade} onChange={setCidade}
+                        placeholder={cidades === null ? (en ? 'Loading…' : 'Carregando…') : (en ? 'City' : 'Cidade')} />
+                    </span>
+                  )}
+                  <QuantidadeStepper value={qtd} min={1} onChange={setQtd} label={en ? 'Quantity' : 'Quantidade'} />
+                </>
+              ),
+              confirmar: { rotulo: (en ? 'Give ' : 'Dar ') + qtd, desativado: pedeCidade && !cidade, onClick: dar },
+            } },
+        ]}>
+        {Ficha ? <Ficha it={escolhido} lang={lang} /> : null}
+      </Janela>
+    )}
+    </>
   );
 }
 
@@ -6576,7 +6708,21 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
      é novo. */
   const nivelTexto = (l) => (semNivel(l) ? '—'
     : <>{l.atual != null ? l.atual : <span className="estudar-novo">{en ? 'New' : 'Novo'}</span>} → {l.proximo != null ? l.proximo : (en ? 'max' : 'máx.')}</>);
-  const custoTexto = (l) => (semNivel(l) || l.custoPasso == null ? '—' : String(l.custoPasso));
+  /* O TOTAL JUNTO DO CUSTO (27/12/2026, usuário: "eu quero que o total apareça
+     junto com o custo, e não no título da aba. Por exemplo, bola de fogo
+     ficaria 4/13"): custo / total de pontos do personagem naquele tipo. É o
+     total, e não o saldo: saldo negativo daria "2/-9". As duas partes do
+     mesmo tamanho e peso; só o tom muda, e a linha que não cabe no que sobra
+     fala em brasa. */
+  const custoTexto = (l) => {
+    if (semNivel(l) || l.custoPasso == null) return '—';
+    const p = pontosDo(l.tipo), saldo = p.total - p.gasto;
+    return (
+      <span className={'estudar-custo-de' + (l.custoPasso > saldo ? ' estudar-custo-de--falta' : '')}>
+        {l.custoPasso}<span className="estudar-custo-saldo">/{p.total}</span>
+      </span>
+    );
+  };
 
   const celulaPontos = (tipo) => {
     const p = pontosDo(tipo);
@@ -6694,25 +6840,18 @@ function EstudarMagiaModal({ titulo, magias, tecnicas, habilidades, pj, magiasDb
      rola e cortava o brilho por cima, e o chão da pílula era outro tom. Agora
      é o trilho dos editores (AbasDoFormulario): a faixa própria da janela,
      fora do corpo, com a régua de borda a borda, e os mesmos botões .mc-acao.
-     Os pontos seguem na aba (17/11/2026: "Magias 2/2"), no contador dela. */
+     Os pontos saíram da aba em 27/12/2026 (usuário: "o total apareça junto
+     com o custo, e não no título da aba"): estão em cada linha, no Custo. */
   const abasEl = tiposPresentes.length > 1 ? (
     <div className="form-abas-barra">
       <div className="trilho-solto livro-trilho form-abas estudar-abas" role="tablist" aria-label={en ? 'What this item teaches' : 'O que este item ensina'}>
         {tiposPresentes.map((t) => {
-          /* Saldo/total do tipo; com uma linha escolhida nesta aba, o saldo
-             depois de aprender, em brasa se não couber. */
-          const p = pontosDo(t), saldo = p.total - p.gasto;
-          const depois = sel && sel.tipo === t && !semNivel(sel) && sel.custoPasso != null ? saldo - sel.custoPasso : null;
-          const falta = (depois != null ? depois : saldo) < 0;
           return (
             <button key={t} type="button" role="tab" aria-selected={aba === t} data-aba={t}
               className={'mc-acao' + (aba === t ? ' is-ativo' : '')}
               onClick={() => trocarAba(t)}>
               <i className={'ti ' + ICONE_ABA[t]} aria-hidden="true" />
               <span className="mc-acao-rotulo">{NOME_ABA[t]}</span>
-              <span className={'form-aba-contador estudar-pontos' + (falta ? ' estudar-pontos--excedido' : '')} aria-live="polite">
-                {depois != null ? <>{saldo} → {depois}</> : saldo}/{p.total}
-              </span>
             </button>
           );
         })}
@@ -6993,7 +7132,7 @@ Object.assign(window, {
   FaixaDaCarga,
   BauTopo, BauCargaRodape, PesoNoRodape,
   InventarioList, EquipadoBoard, VestesBoard, MoedaPills, CampoPreco, MOEDA_COR,
-  CabecalhoInvLoja, InvItemsTable, useEmLinhasNoCelular, DetStat, BrilhoMagico, brilhoDoItem, DetalhesItemModal, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
+  CabecalhoInvLoja, InvItemsTable, useEmLinhasNoCelular, DetStat, BrilhoMagico, brilhoDoItem, DetalhesItemModal, iconeDeUsar, temEfeitoAoUsar, LequeDoItem, lequeAngulos, ContainerModal, QuantidadeModal, DarItemModal,
   guardarNoRecipiente, normalizarPilhas, assinaturaDeEstado, estadoDaPilha,
   // Leitura de livro (itens.doc_url) — o bestiário também abre por aqui.
   LeituraDocModal, urlLeituraDoc,

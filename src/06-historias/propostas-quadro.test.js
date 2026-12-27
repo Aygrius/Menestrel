@@ -16,10 +16,15 @@ const fonte = readFileSync(resolve(__dirname, 'estoque-mestre.jsx'), 'utf8');
 const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
 
 describe('as propostas do Estoque', () => {
-  it('lista e painel, no esqueleto do baú', () => {
-    expect(fonte).toMatch(/<div className="bau-corpo bau-corpo--painel estoque-props">/);
+  /* 27/12/2026, usuário: "As propostas devem aparecer no mesmo modal da loja,
+     com espaço próprio com ícone." A tela à parte (e o botão que levava a ela)
+     saiu; o bloco mora no lado direito da janela. */
+  it('moram na própria janela da loja, num bloco com a balança', () => {
+    expect(fonte).toMatch(/<section className="lojam-props"/);
+    expect(fonte).toMatch(/<h3 className="lojam-props-topo">\s*<i className="ti ti-scale" aria-hidden="true" \/>/);
     expect(fonte).toMatch(/<div className="mn-quadro estoque-props-quadro">/);
-    expect(fonte).toMatch(/<aside className="bau-painel loja-painel"/);
+    expect(fonte).toMatch(/\{propAberta \? painelProposta\(propAberta\) : painelItem\(\)\}/);
+    expect(fonte).not.toMatch(/setAba\(|estoque-propostas-btn|Voltar à loja/);
   });
 
   it('dois grupos rotulados, com a contagem', () => {

@@ -48,7 +48,7 @@ afterEach(cleanup);
 
 /* O que o trilho do inventário oferece ao Mestre. */
 const botaoDar = () => [...document.querySelectorAll('button')]
-  .find((b) => /Dar item/i.test(b.textContent || ''));
+  .find((b) => /Dar item/i.test(b.textContent || '') || /Dar item/i.test(b.getAttribute('aria-label') || ''));
 
 const montar = async (isMestre) => {
   const { fakeSupabase } = await import('../test/fake-supabase.js');
@@ -102,15 +102,21 @@ describe('a entrega', () => {
       return l;
     });
     fireEvent.click(linha);
+    /* 27/12/2026, usuário: 'ao clicar em um item, vai abrir o mesmo modal de
+       item com botões "voltar, dar com seletor de quantidade"'. A linha abre a
+       janela do item; o Dar da barra se expande no seletor e no confirmar. */
+    const dar = await vi.waitFor(() => { const b = document.querySelector('.modal-dar-item-ficha [data-acao="dar"]'); expect(b).toBeTruthy(); return b; });
+    expect([...document.querySelectorAll('.modal-dar-item-ficha [data-acao]')].map((b) => b.getAttribute('data-acao'))).toEqual(['voltar', 'dar']);
+    fireEvent.click(dar);
     return linha;
   };
-  const botaoConfirmar = () => [...document.querySelectorAll('.modal-dar-item button')]
-    .find((b) => (b.textContent || '').trim() === 'Dar');
+  const botaoConfirmar = () => document.querySelector('.modal-dar-item-ficha [data-confirmar="dar"]');
 
   it('sem escolher nada, não há o que dar', async () => {
     await montar(true);
     fireEvent.click(await vi.waitFor(() => { const b = botaoDar(); expect(b).toBeTruthy(); return b; }));
-    expect(botaoConfirmar().disabled).toBe(true);
+    expect(botaoConfirmar()).toBeNull();
+    expect(document.querySelector('.modal-dar-item .ms-footer')).toBeNull();
   });
 
   it('o item escolhido entra no inventário e a janela fecha', async () => {
@@ -129,10 +135,11 @@ describe('a entrega', () => {
   it('a quantidade escolhida é a que entra', async () => {
     const { pjs } = await montar(true);
     await escolher('Poção de Cura');
-    const mais = document.querySelector('.dar-item-qtd button[aria-label="+"]');
+    const mais = document.querySelector('.modal-dar-item-ficha .mn-acao-expande button[aria-label="+"]');
     fireEvent.click(mais);
     fireEvent.click(mais);
-    expect(document.querySelector('.dar-item-qtd .fp-pop-stepper-label').textContent).toBe('3');
+    expect(document.querySelector('.modal-dar-item-ficha .fp-pop-stepper-label').textContent).toBe('3');
+    expect(botaoConfirmar().getAttribute('aria-label')).toBe('Dar 3');
     fireEvent.click(botaoConfirmar());
     await vi.waitFor(() => {
       const p = pjs[0].inventario.itens.find((it) => it.slug === 'pocao_cura');
@@ -178,22 +185,25 @@ describe('a entrega', () => {
    usar barra de rolagem, e vamos incluir um menu de navegação de páginas para
    mostrar todos os itens'). Oito por folha, todos os achados alcançáveis. */
 /* NO PADRÃO DE JANELAS (09/12/2026, usuário: 'Arrume o modal "Dar item" para
-   ficar no nosso padrão novo.'): a lista inteira, sem páginas, e o rodapé do
-   padrão — Cancelar à esquerda, a quantidade no centro, Dar à direita. */
+   ficar no nosso padrão novo.'): a lista inteira, sem páginas.
+   27/12/2026: o rodapé (Cancelar, quantidade, Dar) saiu — o item abre na
+   janela de item, e o Voltar devolve à lista. */
 describe('a janela Dar item no padrão', () => {
   const CATALOGO = Array.from({ length: 20 }, (_, i) => ({ slug: 'item' + i, nome: 'Item ' + String(i).padStart(2, '0'), grupo: 'Equipamentos' }));
-  it('lista todos, sem paginação, e o Dar é o botão do rodapé', () => {
+  it('lista todos, sem paginação e sem rodapé; a linha abre a janela do item, e o Voltar devolve à lista', () => {
     const dados = [];
     render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={(...a) => dados.push(a)} onClose={() => {}} /></div>);
     const nomes = [...document.querySelectorAll('.dar-item-lista .mn-tabela-nome')].map((e) => e.textContent);
     expect(nomes).toHaveLength(20);
     expect(document.querySelector('.modal-dar-item .best-pag')).toBeNull();
     expect(document.querySelector('.modal-dar-item').classList.contains('modal-item-padrao')).toBe(true);
-    const rodape = document.querySelector('.modal-dar-item .ms-footer');
-    expect(rodape.querySelector('.ms-footer-left').textContent).toMatch(/Cancelar/);
-    expect(rodape.querySelector('.ms-footer-center .dar-item-qtd')).toBeTruthy();
-    const darBtn = rodape.querySelector('.ms-footer-right button');
-    expect(darBtn.textContent.trim()).toBe('Dar');
-    expect(darBtn.disabled).toBe(true);
+    expect(document.querySelector('.modal-dar-item .ms-footer')).toBeNull();
+    expect(document.querySelector('.modal-dar-item-ficha')).toBeNull();
+    fireEvent.click(document.querySelector('.dar-item-lista tbody tr'));
+    expect(document.querySelector('.modal-dar-item-ficha .ms-title, .modal-dar-item-ficha .ms-header').textContent).toMatch(/Item 00/);
+    fireEvent.click(document.querySelector('.modal-dar-item-ficha [data-acao="voltar"]'));
+    expect(document.querySelector('.modal-dar-item-ficha')).toBeNull();
+    expect(document.querySelector('.modal-dar-item')).toBeTruthy();
+    expect(dados).toHaveLength(0);
   });
 });

@@ -2130,7 +2130,13 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
       {/* ── Página 1: dados da história ── */}
       {pagina === 'historia' && (
         <>
-          <div className="wiz-row-2col">
+          {/* TÍTULO E AS DUAS DATAS NUMA LINHA (27/12/2026, usuário: 'Em "editar
+              mesa" assim como "criar história" teremos os campos título, data
+              de início e data de início do jogo, as três inline. Não precisa
+              de "reino"'). O campo do reino saiu; o valor já gravado na mesa
+              segue como está (o estado `reino` continua indo no salvar). A
+              data do jogo mostra dd/mm/aaaa, como no Salão do Herói. */}
+          <div className="wiz-row-3col hist-linha-titulo">
             <label className="wiz-field">
               <span>{tn.titulo}</span>
               <input type="text" value={titulo} onChange={(e) => setTitulo(e.target.value)}
@@ -2138,52 +2144,12 @@ function NovaHistoriaModal({ t, lang, personagens, currentUserId, onClose, onSav
                 autoFocus />
             </label>
             <div className="wiz-field">
-              <span>{tn.reino}</span>
-              {reinosDisponiveis.length > 0 ? (
-                <div ref={reinoRef} className="hist-reino-wrap">
-                  <button type="button" className="select-pill-btn"
-                    data-open={reinoOpen ? 'true' : 'false'}
-                    data-empty={!reino ? 'true' : 'false'}
-                    onClick={() => setReinoOpen((v) => !v)}>
-                    <span>
-                      {reino || tn.reinoPlaceholder}
-                    </span>
-                    <i className="ti ti-chevron-down select-pill-btn-chevron" aria-hidden="true"
-                      style={{ transform: reinoOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-                  </button>
-                  {reinoOpen && (
-                    <ul className="select-pill-drop">
-                      {[{ nome: '', rotulo: tn.reinoPlaceholder }, ...reinosDisponiveis].map((r, i) => {
-                        const active = String(r.nome) === String(reino);
-                        return (
-                          <li key={r.id ?? `ph-${i}`}
-                            className={active ? 'is-active' : ''}
-                            onClick={() => { setReino(r.nome); setReinoOpen(false); }}>
-                            {/* Como as linhas do SelectPill (16/11/2026): o nome à
-                                esquerda e o ✓ na ponta direita — era o ✓ (ou um
-                                espaçador) antes do nome, e o nome ia para a direita. */}
-                            <span className="select-pill-opt-label">{r.rotulo ?? r.nome}</span>
-                            {active && <i className="ti ti-check select-pill-check" aria-hidden="true" />}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              ) : (
-                <input type="text" value={reino} onChange={(e) => setReino(e.target.value)}
-                  placeholder={tn.reinoPlaceholder} />
-              )}
-            </div>
-          </div>
-          <div className="wiz-row-2col">
-            <div className="wiz-field">
               <span>{tn.dataInicio}</span>
               <CampoData value={dataInicio} onChange={setDataInicio} lang={lang} aria-label={tn.dataInicio} />
             </div>
             <div className="wiz-field">
               <span>{tn.dataInicioJogo}</span>
-              <FantasyDatePicker value={dataJogo} onChange={setDataJogo} lang={lang} />
+              <FantasyDatePicker value={dataJogo} onChange={setDataJogo} lang={lang} numerico />
             </div>
           </div>
           <label className="wiz-field">

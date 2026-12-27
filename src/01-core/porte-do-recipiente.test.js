@@ -41,15 +41,25 @@ beforeAll(async () => {
 });
 
 describe('os cinco portes', () => {
-  it('pequeno 3, médio 6, grande 9, muito grande 15, colossal 30', () => {
+  it('pequeno 3, médio 6, grande 8, muito grande 15, colossal 30', () => {
     expect(PORTE_RECIPIENTE.pequeno.casas).toBe(3);
     expect(PORTE_RECIPIENTE.medio.casas).toBe(6);
-    expect(PORTE_RECIPIENTE.grande.casas).toBe(9);
+    // 27/12/2026, usuário: "Os itens que possuem 9 slots, terão 8."
+    expect(PORTE_RECIPIENTE.grande.casas).toBe(8);
     expect(PORTE_RECIPIENTE.muito_grande.casas).toBe(15);
     /* O quinto (29/10/2026, usuário: "crie um quinto com 16/30 casas"). Ele
        nasceu da consequência dos quatro primeiros: com o limite de casas
        valendo para todos, um Castelo de 5000 de peso guardava 15 itens. */
     expect(PORTE_RECIPIENTE.colossal.casas).toBe(30);
+  });
+
+  /* 27/12/2026, usuário: "Aumente a capacidade de casas da algibeira e a
+     algibeira grande para 5." e, logo depois, "Na verdade, use o padrão 4 para
+     as algibeiras." Um porte só declarado, fora da escada de peso. */
+  it('a bolsa, o porte das algibeiras: 4 casas, só quando declarada', () => {
+    expect(casasDoRecipiente({ armazena: 30, porte: 'bolsa' })).toBe(4);
+    expect(casasDoRecipiente({ armazena: 75, porte: 'bolsa' })).toBe(4);
+    expect([1, 2, 5, 10, 30, 75, 500].map((p) => porteDoRecipiente({ armazena: p }))).not.toContain('bolsa');
   });
 
   it('o porte declarado manda, mesmo contra o peso', () => {
@@ -58,6 +68,8 @@ describe('os cinco portes', () => {
     // E um baú pesado de poucas casas também.
     expect(casasDoRecipiente({ armazena: 500, porte: 'pequeno' })).toBe(3);
     expect(casasDoRecipiente({ armazena: 1, porte: 'colossal' })).toBe(30);
+    // 27/12/2026: "Os itens tipo imóveis terão 14 casas para armazenamento".
+    expect(casasDoRecipiente({ armazena: 100, porte: 'imovel' })).toBe(14);
   });
 
   /* A escada de peso é REDE, para nenhum recipiente antigo ficar sem casas.

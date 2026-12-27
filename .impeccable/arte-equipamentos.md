@@ -1096,3 +1096,21 @@ placas do Vingador, necromante) e de separar os quatro espectros pela cor.
 | ✔ tigre_dente_de_sabre · urso_polar | regra pelo nome, antes do subtipo |
 
 Faltam só Mocna e Ricutatis (Infernal, Ctônico).
+
+## Brasões das profissões (27/12/2026)
+
+Pedido do usuário: "Crie as novas imagens da profissão no Figma, eu quero algo como um brasão." Seis feitos, 1024×1024, `gemini-3.1-flash-image`, nós 426:2 a 426:7 do arquivo de arte; em `public/profissoes/<profissão>.webp` (320px), registrados em `SALAO_SIMBOLOS` (`src/08-personagens/personagens.jsx`), no medalhão do Salão do Herói.
+
+Molde: "Hand-painted digital painting of a medieval heraldic coat of arms: an aged bronze and dark leather heater shield crest bearing {OBJETO} as its charge, the emblem of a {GUILDA}. Classic fantasy RPG icon style […] one crest alone, perfectly centered, seen straight from the front, symmetrical, filling about 70% of the square frame. […] Background: flat very dark warm brown-black (#17110A) […] No text, no letters, no motto ribbon, no border, no frame, no hands, no character."
+
+✔ guerreiro = single upright longsword · ✔ mago = closed ancient spellbook · ✔ ladino = upright short dagger · ✔ rastreador = wooden longbow with a nocked arrow · ✔ sacerdote = round holy shield with a radiant sun boss · ✔ bardo = upright lute
+
+**Reprovados no mesmo dia (27/12/2026).** O usuário: "Os símbolos no Figma ficaram muito ruins, não gaste mais crédito com isso até aprovarmos o primeiro." Saíram da tela e de `public/profissoes/`; `SALAO_SIMBOLOS` voltou vazio. Próxima tentativa: gerar UM, mostrar e esperar a aprovação.
+
+## Carne Podre (27/12/2026 — 1 pintura)
+
+Pedido do usuário: "O item tipo "Carne" apodrece em 24 horas […] Virando carne
+podre (faça o desenho da carne podre no Figma)". Aprovada em 27/12 ("Quero.").
+Nó `427:2` do arquivo de arte; `public/itens/carne_podre.webp` (240px, sharp
+do projeto, qualidade 88); ligada em `ARTE_ITEM_SLUG` (o slug vem antes da
+regra `/^carne\b/`, que emprestaria a dracônica).

@@ -194,6 +194,10 @@ avisa o shell enquanto uma está aberta. As duas guardam cópia própria da moch
 e nunca ficam montadas juntas. **A Loja do Mestre** idem: `LojaDoMestre`
 (`06-historias/estoque-mestre.jsx`) busca a mesa e monta `EstoqueMestreView`; o
 shell a abre em `ir('loja_mesa')` (estado `lojaDoMestre`), que não é mais seção.
+Desde 27/12/2026 ela **só grava no Salvar** do topo: `alterar` enfileira a mudança
+e muda a cópia da tela; `salvar` relê o estoque, refaz a fila e grava uma vez
+(fechar com fila pendente salva antes). As propostas moram na mesma janela
+(`.lojam-props`), e o "Aberta" da loja saiu: quem abre e fecha é a língueta da fileira.
 
 `public.itens` é **global**: a linha "Casa" é a mesma para todas as mesas.
 `personagens.inventario.itens[]` é a **instância**, e é nela que mora tudo que é

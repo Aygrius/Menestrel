@@ -1,0 +1,145 @@
+71|O alforge é uma bolsa de couro ou lona grossa, fechada por correias, que se amarra à montaria para levar bagagem com o peso bem repartido.
+77|O alforge duplo é um par de bolsas de couro ou lona unidas por uma faixa, lançado sobre o lombo da montaria para levar o dobro da bagagem com o peso repartido dos dois lados.
+1660|O alforje de sela é um par de bolsas de couro pendurado atrás da sela, uma de cada lado, que guarda o que não cabe na mochila de quem monta e viaja no lombo do animal, não nas costas do dono.
+53|A algibeira é uma pequena bolsa de couro ou pano, fechada por um cordão e presa ao cinto, onde se guardam moedas, chaves e outros pertences miúdos.
+54|A algibeira grande é uma bolsa de couro e fibras trançadas, presa ao cinto por uma alça, que guarda moedas, chaves e pertences em maior quantidade que a comum.
+52|A aljava é um estojo comprido de couro ou madeira leve, com alça para o ombro ou o cinto, onde se guardam e transportam flechas, virotes e setas.
+55|A aljava dupla é um estojo largo de couro com dois compartimentos e alças reforçadas, que leva o dobro de flechas, virotes ou setas de uma aljava comum.
+1244|O anel de latão é um aro que se leva no dedo, feito de latão polido, que imita o brilho do ouro por pouco preço.
+1255|O anel de marfim é um aro que se leva no dedo, feito de marfim ou osso entalhado, de feitio rústico.
+1256|O anel de ouro é um aro que se leva no dedo, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+1257|O anel de prata é um aro que se leva no dedo, feito de prata com entalhes delicados.
+1655|O arreio é o conjunto de tiras de couro, fivelas e anéis de ferro que reparte a tração pelo peito e pela cernelha do animal, e é o que um veículo precisa encontrar no lugar para ser atrelado.
+6621|A blusa de algodão é uma veste leve que cobre o tronco e os braços, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6620|A blusa de couro é uma veste leve que cobre o tronco e os braços, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6622|A blusa de linho é uma veste leve que cobre o tronco e os braços, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6623|A blusa de seda é uma veste leve que cobre o tronco e os braços, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+3096|A bombacha de algodão é uma calça larga, folgada na coxa e franzida na canela, que não prende o passo de quem trabalha agachado ou montado, feita de algodão fiado e tecido em tear, simples e de uso diário.
+3097|A bombacha de couro é uma calça larga, folgada na coxa e franzida na canela, que não prende o passo de quem trabalha agachado ou montado, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6642|A bombacha de linho é uma calça larga, folgada na coxa e franzida na canela, que não prende o passo de quem trabalha agachado ou montado, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6643|A bombacha de seda é uma calça larga, folgada na coxa e franzida na canela, que não prende o passo de quem trabalha agachado ou montado, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+1276|As botas de cavaleiro são calçados de cano alto, feitos de couro de vaca reforçado, com salto que firma o pé no estribo durante a cavalgada.
+1278|As botas de neve são calçados de couro de cabra forrados de pele, com sola larga, feitos para andar sobre a neve sem afundar nem gelar os pés.
+6652|O bracelete de latão é um aro largo que cinge o pulso ou o antebraço, feito de latão polido, que imita o brilho do ouro por pouco preço.
+1259|O bracelete de marfim é um aro largo que cinge o pulso ou o antebraço, feito de marfim ou osso entalhado, de feitio rústico.
+1262|O bracelete de ouro é um aro largo que cinge o pulso ou o antebraço, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+1263|O bracelete de prata é um aro largo que cinge o pulso ou o antebraço, feito de prata com entalhes delicados.
+1271|O brinco de cobre é um adorno preso ao lóbulo da orelha, feito de cobre batido, simples e ao alcance de artesãos e soldados.
+1272|O brinco de latão é um adorno preso ao lóbulo da orelha, feito de latão polido, que imita o brilho do ouro por pouco preço.
+1270|O brinco de marfim é um adorno preso ao lóbulo da orelha, feito de marfim ou osso entalhado, de feitio rústico.
+1273|O brinco de ouro é um adorno preso ao lóbulo da orelha, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+1274|O brinco de prata é um adorno preso ao lóbulo da orelha, feito de prata com entalhes delicados.
+1265|O broche de cobre é um alfinete ornamentado que fecha a capa ou enfeita o peito, feito de cobre batido, simples e ao alcance de artesãos e soldados.
+1266|O broche de latão é um alfinete ornamentado que fecha a capa ou enfeita o peito, feito de latão polido, que imita o brilho do ouro por pouco preço.
+1264|O broche de marfim é um alfinete ornamentado que fecha a capa ou enfeita o peito, feito de marfim ou osso entalhado, de feitio rústico.
+1267|O broche de ouro é um alfinete ornamentado que fecha a capa ou enfeita o peito, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+1268|O broche de prata é um alfinete ornamentado que fecha a capa ou enfeita o peito, feito de prata com entalhes delicados.
+1654|A cabeçada com rédeas é o correame de couro que abraça a cabeça do animal e termina nas mãos de quem monta; sem ela a montaria vai para onde quer, e por isso é a primeira peça que se compra e a última que se tira.
+3069|O cachecol de algodão é uma faixa comprida enrolada ao pescoço para abrigo do frio, feito de algodão fiado e tecido em tear, simples e de uso diário.
+3068|O cachecol de linho é uma faixa comprida enrolada ao pescoço para abrigo do frio, feito de linho de trama fina, fresco no calor e guardado para as festas.
+3067|O cachecol de seda é uma faixa comprida enrolada ao pescoço para abrigo do frio, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+3090|A calça de algodão é uma veste que cobre as pernas da cintura ao tornozelo, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6636|A calça de couro é uma veste que cobre as pernas da cintura ao tornozelo, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+3095|A calça de linho é uma veste que cobre as pernas da cintura ao tornozelo, feita de linho de trama fina, fresco no calor e guardado para as festas.
+3088|A calça de seda é uma veste que cobre as pernas da cintura ao tornozelo, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+6629|A capa de algodão é um manto sem mangas preso aos ombros, que abriga o viajante da chuva e do vento, feita de algodão fiado e tecido em tear, simples e de uso diário.
+1235|A capa de couro é um manto sem mangas preso aos ombros, que abriga o viajante da chuva e do vento, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6630|A capa de linho é um manto sem mangas preso aos ombros, que abriga o viajante da chuva e do vento, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6631|A capa de seda é um manto sem mangas preso aos ombros, que abriga o viajante da chuva e do vento, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+3060|O capuz de algodão é uma cobertura de cabeça que sombreia o rosto, feito de algodão fiado e tecido em tear, simples e de uso diário.
+3059|O capuz de couro é uma cobertura de cabeça que sombreia o rosto, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+3058|O capuz de seda é uma cobertura de cabeça que sombreia o rosto, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+1239|O casaco de algodão é um agasalho de mangas compridas, aberto na frente, usado contra o frio, feito de algodão fiado e tecido em tear, simples e de uso diário.
+1240|O casaco de couro é um agasalho de mangas compridas, aberto na frente, usado contra o frio, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6626|O casaco de linho é um agasalho de mangas compridas, aberto na frente, usado contra o frio, feito de linho de trama fina, fresco no calor e guardado para as festas.
+6627|O casaco de seda é um agasalho de mangas compridas, aberto na frente, usado contra o frio, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+6542|O chapéu de algodão é uma cobertura de cabeça de aba larga, que protege do sol, feito de algodão fiado e tecido em tear, simples e de uso diário.
+1204|O chapéu de couro é uma cobertura de cabeça de aba larga, que protege do sol, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6544|O chapéu de seda é uma cobertura de cabeça de aba larga, que protege do sol, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+1224|O cinto de acessórios é uma tira larga de couro reforçado, com fivela de ferro, argolas e presilhas, onde se penduram os objetos de uso diário.
+1223|O cinto de suporte é uma tira de couro com laços de corda, simples e barata, onde se penduram os objetos de uso diário.
+1225|O cinto élfico é uma faixa trançada de cânhamo e fibras naturais, leve e resistente, feita pelos elfos para levar à cintura os objetos de uso diário.
+1226|O cinturão de placas é um cinto largo de couro coberto de placas de metal, com presilhas para as armas e o que mais se leva ao combate.
+1227|O cinturão de quadril é um cinto de elos e chapas de metal que assenta sobre os quadris, com ganchos para as armas e o que mais se leva ao combate.
+1228|O cinturão portolivrense é um cinto largo de couro de búfalo, com bolsos e argolas, usado pelos mercadores para levar à cintura o que o comércio pede.
+1283|O colar de Amira é um cordão de ouro com um pingente em forma de pentagrama.
+1279|O colar de cobre é um cordão que se leva ao pescoço, com um pingente, feito de cobre batido, simples e ao alcance de artesãos e soldados.
+1280|O colar de latão é um cordão que se leva ao pescoço, com um pingente, feito de latão polido, que imita o brilho do ouro por pouco preço.
+1285|O colar de marfim é um cordão que se leva ao pescoço, com um pingente, feito de marfim ou osso entalhado, de feitio rústico.
+1286|O colar de ouro é um cordão que se leva ao pescoço, com um pingente, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+1287|O colar de prata é um cordão que se leva ao pescoço, com um pingente, feito de prata com entalhes delicados.
+1282|O colar haalinágeno é um adorno mágico de marfim, feito de ossos e peles ressecadas presos a um cordão.
+1281|O Medalhão da Fome é um colar de cobre com um disco onde está gravada uma mão com uma boca no centro e, nas bordas, a inscrição: "A fome é a fraqueza do meu inimigo".
+1284|O colar Mon é um cordão de prata com um pingente gravado com os símbolos de Maira.
+10871|A coroa de cobre é um aro que cinge a cabeça de reis, chefes e sacerdotes, feita de cobre batido, simples e ao alcance de artesãos e soldados.
+1211|A coroa de marfim é um aro que cinge a cabeça de reis, chefes e sacerdotes, feita de marfim ou osso entalhado, de feitio rústico.
+1207|A coroa de ouro é um aro que cinge a cabeça de reis, chefes e sacerdotes, feita de ouro com acabamento fino, sinal da riqueza de quem usa.
+1212|A coroa de prata é um aro que cinge a cabeça de reis, chefes e sacerdotes, feita de prata com entalhes delicados.
+6601|A dragona de algodão é um adorno preso ao ombro, que marca o posto de quem a veste, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6600|A dragona de couro é um adorno preso ao ombro, que marca o posto de quem a veste, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6602|A dragona de linho é um adorno preso ao ombro, que marca o posto de quem a veste, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6603|A dragona de seda é um adorno preso ao ombro, que marca o posto de quem a veste, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+3091|O estojo é uma caixa rígida de couro moldado, com tampa e fecho, que guarda e transporta objetos pequenos sem que se quebrem.
+7459|A gargantilha de cobre é um aro estreito cingido rente ao pescoço, feita de cobre batido, simples e ao alcance de artesãos e soldados.
+7460|A gargantilha de latão é um aro estreito cingido rente ao pescoço, feita de latão polido, que imita o brilho do ouro por pouco preço.
+6593|A gargantilha de marfim é um aro estreito cingido rente ao pescoço, feita de marfim ou osso entalhado, de feitio rústico.
+3064|A gargantilha de ouro é um aro estreito cingido rente ao pescoço, feita de ouro com acabamento fino, sinal da riqueza de quem usa.
+3065|A gargantilha de prata é um aro estreito cingido rente ao pescoço, feita de prata com entalhes delicados.
+1661|A gualdrapa é uma capa de tecido que cobre o animal dos ombros à garupa, bordada com as cores de quem o monta; não protege de nada, mas diz de quem é a montaria antes que alguém pergunte.
+3072|O lenço de algodão é um pano quadrado levado ao pescoço ou à mão, feito de algodão fiado e tecido em tear, simples e de uso diário.
+3071|O lenço de linho é um pano quadrado levado ao pescoço ou à mão, feito de linho de trama fina, fresco no calor e guardado para as festas.
+3070|O lenço de seda é um pano quadrado levado ao pescoço ou à mão, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+3087|A luva de algodão é uma veste para as mãos, com os dedos separados, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6661|A luva de couro é uma veste para as mãos, com os dedos separados, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+3085|A luva de seda é uma veste para as mãos, com os dedos separados, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+1656|A manta de sela é um pano grosso de lã posto entre o lombo do animal e a sela; custa pouco e poupa a montaria de chegar ao fim do dia com o lombo em carne viva.
+10872|A máscara de couro é uma peça que cobre o rosto e esconde as feições, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+10873|A máscara de ferro é uma peça que cobre o rosto e esconde as feições, feita de ferro rebitado, pesado e sem enfeite.
+6563|A máscara de latão é uma peça que cobre o rosto e esconde as feições, feita de latão polido, que imita o brilho do ouro por pouco preço.
+1213|A máscara de marfim é uma peça que cobre o rosto e esconde as feições, feita de marfim ou osso entalhado, de feitio rústico.
+10874|A máscara de porcelana é uma peça que cobre o rosto e esconde as feições, feita de porcelana pintada à mão, frágil e cara.
+3081|A medalha de cobre é uma peça redonda presa ao peito, concedida em reconhecimento a um feito, feita de cobre batido, simples e ao alcance de artesãos e soldados.
+3079|A medalha de ouro é uma peça redonda presa ao peito, concedida em reconhecimento a um feito, feita de ouro com acabamento fino, sinal da riqueza de quem usa.
+3080|A medalha de prata é uma peça redonda presa ao peito, concedida em reconhecimento a um feito, feita de prata com entalhes delicados.
+7454|O piercing de cobre é um pequeno aro atravessado na orelha, no nariz ou no lábio, feito de cobre batido, simples e ao alcance de artesãos e soldados.
+6578|O piercing de latão é um pequeno aro atravessado na orelha, no nariz ou no lábio, feito de latão polido, que imita o brilho do ouro por pouco preço.
+6579|O piercing de marfim é um pequeno aro atravessado na orelha, no nariz ou no lábio, feito de marfim ou osso entalhado, de feitio rústico.
+3061|O piercing de ouro é um pequeno aro atravessado na orelha, no nariz ou no lábio, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+3062|O piercing de prata é um pequeno aro atravessado na orelha, no nariz ou no lábio, feito de prata com entalhes delicados.
+7457|O pingente de cobre é um pequeno adorno pendurado a um cordão ou corrente, feito de cobre batido, simples e ao alcance de artesãos e soldados.
+7458|O pingente de latão é um pequeno adorno pendurado a um cordão ou corrente, feito de latão polido, que imita o brilho do ouro por pouco preço.
+6589|O pingente de marfim é um pequeno adorno pendurado a um cordão ou corrente, feito de marfim ou osso entalhado, de feitio rústico.
+3082|O pingente de ouro é um pequeno adorno pendurado a um cordão ou corrente, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+3083|O pingente de prata é um pequeno adorno pendurado a um cordão ou corrente, feito de prata com entalhes delicados.
+6657|A pulseira de cobre é uma corrente ou aro fino que rodeia o pulso, feita de cobre batido, simples e ao alcance de artesãos e soldados.
+6658|A pulseira de latão é uma corrente ou aro fino que rodeia o pulso, feita de latão polido, que imita o brilho do ouro por pouco preço.
+6659|A pulseira de marfim é uma corrente ou aro fino que rodeia o pulso, feita de marfim ou osso entalhado, de feitio rústico.
+6654|A pulseira de ouro é uma corrente ou aro fino que rodeia o pulso, feita de ouro com acabamento fino, sinal da riqueza de quem usa.
+6655|A pulseira de prata é uma corrente ou aro fino que rodeia o pulso, feita de prata com entalhes delicados.
+10868|A sandália de algodão é um calçado aberto, preso ao pé por tiras, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6663|A sandália de couro é um calçado aberto, preso ao pé por tiras, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+10869|A sandália de linho é um calçado aberto, preso ao pé por tiras, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6666|A sandália de seda é um calçado aberto, preso ao pé por tiras, feita de seda trazida por mercadores, leve, cara e própria das cortes.
+10870|O sapato de algodão é um calçado fechado e baixo, de sola firme, feito de algodão fiado e tecido em tear, simples e de uso diário.
+6667|O sapato de couro é um calçado fechado e baixo, de sola firme, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6669|O sapato de linho é um calçado fechado e baixo, de sola firme, feito de linho de trama fina, fresco no calor e guardado para as festas.
+6670|O sapato de seda é um calçado fechado e baixo, de sola firme, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+1659|A sela de guerra é uma sela de couro e madeira com arções altos na frente e atrás, que prendem o cavaleiro no assento; pesada e incômoda na estrada, é a única que o segura quando a montaria gira em pleno golpe.
+1657|A sela de jornada é uma sela de couro de abas largas e assento fundo, feita para horas seguidas de caminho; pesa menos que as outras e é a escolha de quem vive na estrada.
+1658|A sela de torneio é uma sela alta de couro trabalhado, com arção dianteiro reforçado e ferragens à vista, feita para aguentar o choque da lança sem derrubar o cavaleiro.
+6633|O sobretudo de algodão é um agasalho longo que cobre dos ombros aos joelhos, abrigo contra o frio e a chuva, feito de algodão fiado e tecido em tear, simples e de uso diário.
+6632|O sobretudo de couro é um agasalho longo que cobre dos ombros aos joelhos, abrigo contra o frio e a chuva, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6634|O sobretudo de linho é um agasalho longo que cobre dos ombros aos joelhos, abrigo contra o frio e a chuva, feito de linho de trama fina, fresco no calor e guardado para as festas.
+6635|O sobretudo de seda é um agasalho longo que cobre dos ombros aos joelhos, abrigo contra o frio e a chuva, feito de seda trazida por mercadores, leve, cara e própria das cortes.
+10867|O tapa-olho de algodão é uma pequena peça que cobre um olho ferido ou cego, presa por um cordão, feito de algodão fiado e tecido em tear, simples e de uso diário.
+10866|O tapa-olho de couro é uma pequena peça que cobre um olho ferido ou cego, presa por um cordão, feito de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6569|O tapa-olho de marfim é uma pequena peça que cobre um olho ferido ou cego, presa por um cordão, feito de marfim ou osso entalhado, de feitio rústico.
+6565|O tapa-olho de ouro é uma pequena peça que cobre um olho ferido ou cego, presa por um cordão, feito de ouro com acabamento fino, sinal da riqueza de quem usa.
+10875|O tapa-olho de prata é uma pequena peça que cobre um olho ferido ou cego, presa por um cordão, feito de prata com entalhes delicados.
+1217|A tiara de cobre é um arco que se leva sobre os cabelos, feita de cobre batido, simples e ao alcance de artesãos e soldados.
+1221|A tiara de ouro é um arco que se leva sobre os cabelos, feita de ouro com acabamento fino, sinal da riqueza de quem usa.
+1222|A tiara de prata é um arco que se leva sobre os cabelos, feita de prata com entalhes delicados.
+6617|A túnica de algodão é uma veste solta que cai dos ombros até os joelhos, cingida por um cinto, feita de algodão fiado e tecido em tear, simples e de uso diário.
+6616|A túnica de couro é uma veste solta que cai dos ombros até os joelhos, cingida por um cinto, feita de couro curtido e costurado com tendão, resistente ao trabalho e à estrada.
+6618|A túnica de linho é uma veste solta que cai dos ombros até os joelhos, cingida por um cinto, feita de linho de trama fina, fresco no calor e guardado para as festas.
+6619|A túnica de seda é uma veste solta que cai dos ombros até os joelhos, cingida por um cinto, feita de seda trazida por mercadores, leve, cara e própria das cortes.

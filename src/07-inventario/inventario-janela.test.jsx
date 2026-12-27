@@ -22,7 +22,7 @@ const CAT = Object.fromEntries([
   { slug: 'corda', nome: 'Corda', grupo: 'Itens', ocupa: 1 },
   { slug: 'racao', nome: 'Ração', grupo: 'Itens', ocupa: 1 },
   { slug: 'cavalo', nome: 'Cavalo', grupo: 'Animais' },
-  { slug: 'casa', nome: 'Casa', grupo: 'Propriedades', tipo: 'S', armazena: 900 },
+  { slug: 'casa', nome: 'Casa', grupo: 'Propriedades', tipo: 'S', armazena: 900, porte: 'imovel' },
 ].map((c) => [c.slug, c]));
 const it_ = (slug, x = {}) => ({ instanceId: slug, slug, quantidade: 1, containerId: null, ...x });
 const ITENS = [
@@ -38,10 +38,10 @@ describe('separarInventario', () => {
     const p = separar(ITENS);
     expect(p.emUso.map((i) => i.slug)).toEqual(['espada', 'elmo', 'cinto']);      // mãos, cabeça … cintura
     expect(p.recipientes.map((r) => [r.inst.slug, r.casas, r.filhos.map((f) => f.slug)]))
-      .toEqual([['cinto', 3, ['racao']], ['mochila', 15, ['corda']]]);            // o vestido vem antes
+      .toEqual([['cinto', 3, ['racao']], ['mochila', 15, ['corda']], ['casa', 14, []]]);   // o vestido vem antes; o imóvel mostra as 14 casas (27/12/2026)
     expect(p.soltos).toEqual([]);
     expect(p.blocos.map((b) => [b.chave, b.itens.map((i) => i.slug)]))
-      .toEqual([['animais', ['cavalo']], ['imoveis', ['casa']]]);                 // montado segue no bloco; a Casa não é bolsa
+      .toEqual([['animais', ['cavalo']]]);                                        // montado segue no bloco; a Casa virou seção de recipiente
   });
   it('a mochila dentro do alforje também mostra o que guarda (dado antigo do Nihil)', () => {
     const p = separar([it_('mochila', { vestido: true }), it_('cinto', { containerId: 'mochila', casa: 0 }), it_('racao', { containerId: 'cinto', casa: 0 })]);
@@ -61,14 +61,27 @@ describe('ajustarJanela — a maior casa que cabe sem rolar', () => {
     expect(window.ajustarJanela({ larguraMax: 1638, altura: 790, secoes: PESADO }).casa).toBeGreaterThanOrEqual(80);
     expect(window.ajustarJanela({ larguraMax: 1298, altura: 511, secoes: PESADO }).casa).toBeGreaterThan(44);
   });
-  it('a janela fecha na grade: toda fileira vai de ponta a ponta e nenhuma seção se perde', () => {
+  /* 27/12/2026: cada recipiente na largura exata das casas dele. A última da
+     fileira ia até a borda (usuário: "parece que o frasco está ocupando 4
+     espaços"), e o mínimo de duas também saiu ('O item "frasco" só possui 1
+     casa, mas no inventário ele está ocupando 2'). */
+  it('a janela fecha na grade: nenhuma fileira passa das colunas, cada recipiente na sua largura, e nenhuma seção se perde', () => {
     [[1638, 790], [1298, 511], [718, 920]].forEach(([larguraMax, altura]) => [PESADO, [9, 9, 9, 3, 3, 1, 1, 1, 1], [6], [15, 1]].forEach((secoes) => {
       const r = window.ajustarJanela({ larguraMax, altura, secoes });
-      r.fileiras.forEach((x) => expect(x.reduce((t, [, w]) => t + w, 0)).toBe(r.cols));
+      r.fileiras.forEach((x) => expect(x.reduce((t, [, w]) => t + w, 0)).toBeLessThanOrEqual(r.cols));
+      r.fileiras.flat().forEach(([i, w]) => expect(w).toBe(Math.min(secoes[i], r.cols)));
       expect(r.fileiras.flat().map(([i]) => i).sort((a, b) => a - b)).toEqual(secoes.map((_, i) => i));
       expect(r.largura).toBeLessThanOrEqual(larguraMax);
       expect(r.largura).toBe(r.larguraUso + 36 + r.cols * (r.casa + 6) - 6 + (r.rola ? 12 : 0));
     }));
+  });
+  /* "Você diminuiu a quantidade de colunas de 8 para 6, porque?" (usuário,
+     27/12/2026): Algibeira Grande (4), dois Frascos (1) e Mochila (8) ficam em
+     oito colunas, com a Mochila inteira numa linha. */
+  it('o recipiente de 8 casas não quebra para a janela ficar em 6 colunas', () => {
+    const r = window.ajustarJanela({ larguraMax: 1638, altura: 790, secoes: [4, 1, 1, 8] });
+    expect(r.cols).toBe(8);
+    expect(r.fileiras).toEqual([[[0, 4], [1, 1], [2, 1]], [[3, 8]]]);
   });
   it('com pouca coisa, a casa cheia; sem espaço, avisa que rola', () => {
     expect(window.ajustarJanela({ larguraMax: 1638, altura: 780, secoes: [6] }).casa).toBe(104);
@@ -103,7 +116,12 @@ describe('a janela', () => {
     // Sem aba para Imóveis e os outros: são seções da mesma janela.
     expect(abas()).toEqual([]);
     expect([...document.querySelectorAll('[data-secao]')].map((x) => [x.dataset.secao, x.querySelectorAll('.inv-card').length]).sort())
-      .toEqual([['animais', 1], ['cinto', 1], ['imoveis', 1], ['mochila', 1]]);   // a ordem é a do encaixe nas fileiras
+      .toEqual([['animais', 1], ['casa', 0], ['cinto', 1], ['mochila', 1]]);      // a ordem é a do encaixe nas fileiras
+    /* "Os itens tipo imóveis terão 14 casas para armazenamento, porque não vejo
+       os slots do imóvel do nihil?" (usuário, 27/12/2026). */
+    const casa = document.querySelector('.invj-recipiente[data-recipiente-id="casa"]');
+    expect(casa.querySelector('.invj-topo').textContent).toBe('Casa0/14');
+    expect(casa.querySelectorAll('[data-slot-idx]').length).toBe(14);
   });
   it('a linha e o nome do recipiente abrem o item', () => {
     const onAbrir = vi.fn();
@@ -114,7 +132,7 @@ describe('a janela', () => {
   });
   it('sem nada nos blocos, a seção deles não aparece', () => {
     montar({ itens: ITENS.filter((i) => !['cavalo', 'casa'].includes(i.slug)) });
-    expect([...document.querySelectorAll('[data-secao]')].map((x) => x.dataset.secao)).toEqual(['cinto', 'mochila']);
+    expect([...document.querySelectorAll('[data-secao]')].map((x) => x.dataset.secao).sort()).toEqual(['cinto', 'mochila']);
   });
   it('no celular são duas abas, Em uso e Guardados, e tudo é linha', () => {
     largura = 390;
@@ -124,6 +142,6 @@ describe('a janela', () => {
     fireEvent.click([...document.querySelectorAll('.modal-inventario [role="tab"]')][1]);
     expect(document.querySelector('[data-slot-idx]')).toBeNull();
     expect(document.querySelector('.invj-linha[data-item="racao"]').textContent).toBe('Ração×5');
-    expect(document.querySelector('.invj-linha[data-item="casa"]')).toBeTruthy();
+    expect(document.querySelector('[data-recipiente-id="casa"]')).toBeTruthy();
   });
 });

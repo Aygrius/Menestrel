@@ -500,9 +500,13 @@
    borda visível o foco precisa de um sinal próprio. Todos os campos leem
    daqui; mudar a pele é mudar estes valores. */
 #root .menestrel-ui {
-  --campo-bg: rgba(var(--bronze-rgb),0.12);
-  --campo-bg-hover: rgba(var(--bronze-rgb),0.20);
-  --campo-borda: transparent;
+  /* 27/12/2026, usuário: "Em todo o nosso sistema, usaremos um estilo único
+     para os campos, que é de fundo transparente e borda." Supera a "tinta
+     quente, sem borda" de 25/09; a regra que garante isso em todo campo está
+     no fim do arquivo. */
+  --campo-bg: transparent;
+  --campo-bg-hover: transparent;
+  --campo-borda: var(--regua-forte);
   --campo-borda-foco: rgba(var(--ouro-rgb),0.55);
   --campo-tinta: var(--tinta);
   --campo-placeholder: var(--tinta-3);
@@ -3753,285 +3757,11 @@
   --mc-veu-sidebar: rgba(var(--chao-rgb),0.52);
   --mc-veu-blur: blur(16px);
 }
-/* ── mc-clima: o tempo da mesa pintado no fundo do console (20/09/2026) ──────
-   Chuva, areia, vento, insolação e neve. Cada trilha da barra do topo acende
-   no máximo uma camada (ver CLIMA_EFEITOS em 10-shell/shell.jsx), e o
-   `data-int` é o degrau: quanto maior, mais denso, mais rápido e mais opaco.
-
-   TUDO anima só `transform` e `opacity` — as duas propriedades que o
-   navegador resolve na GPU sem refazer layout nem repintar. É o que permite
-   as três trilhas no máximo ao mesmo tempo, numa tela onde a mesa passa a
-   sessão inteira, sem o ventilador ligar. Nada de `background-position`, que
-   repinta a cada quadro.
-
-   Cada camada é desenhada três vezes (o elemento + ::before + ::after) com
-   tamanhos e velocidades diferentes: é o que dá profundidade — a chuva de
-   perto cai mais rápido que a do fundo.
-
-   `--clima-vento` (0 a 4) vem do JSX e inclina o que CAI DO CÉU. Um temporal
-   com vendaval cai torto, e é esse detalhe que denuncia a força do vento sem
-   precisar de rótulo nenhum. */
-#root .menestrel-ui .mc-clima {
-  position: absolute; inset: 0; pointer-events: none;
-  overflow: hidden; z-index: 1;
-  --clima-vento: 0;
-}
-#root .menestrel-ui .mc-clima::before,
-#root .menestrel-ui .mc-clima::after { content: ''; position: absolute; }
-/* O <i> é a terceira camada de profundidade da chuva e da neve — as outras
-   duas são os pseudo-elementos. Nos demais efeitos ele fica vazio e sem
-   desenho nenhum. */
-#root .menestrel-ui .mc-clima > i { position: absolute; inset: 0; font-style: normal; }
-
-/* A folga negativa é obrigatória em tudo que gira: sem ela a rotação mostra o
-   canto vazio da camada na diagonal da tela. */
-#root .menestrel-ui .mc-clima-chuva::before,
-#root .menestrel-ui .mc-clima-chuva::after,
-#root .menestrel-ui .mc-clima-chuva > i,
-#root .menestrel-ui .mc-clima-neve::before,
-#root .menestrel-ui .mc-clima-neve::after,
-#root .menestrel-ui .mc-clima-neve > i { inset: -60%; display: block; }
-
-/* ---- Chuva ---- */
-/* Riscos verticais de 1px cortados em tracinhos pela máscara: o degradê
-   sozinho daria fios contínuos de cima a baixo, que lê como cortina, não como
-   chuva. O tracinho é o que faz a gota.
-
-   DESFOQUE (`--desf`, 20/09/2026): o risco de 1px nítido lê como arranhão na
-   tela, não como água. O borrão cresce com a DISTÂNCIA da camada — a chuva do
-   fundo sai mais fora de foco que a da frente, que é o que dá profundidade
-   sem precisar de mais camadas. O raio é pequeno de propósito (abaixo de 2px):
-   o desfoque é constante, então o navegador guarda a textura borrada e só
-   recompõe o transform a cada quadro — subir o raio joga isso fora. */
-#root .menestrel-ui .mc-clima-chuva::before,
-#root .menestrel-ui .mc-clima-chuva::after,
-#root .menestrel-ui .mc-clima-chuva > i {
-  /* Os 6deg fixos são a diagonal de base ("pode ser em diagonal"): mesmo sem
-     vento nenhum a chuva desce levemente torta, que é como ela cai de verdade
-     — prumo perfeito é coisa de régua. O vento soma 4deg por degrau em cima
-     disso, até 22deg no tornado. Pra voltar à queda a prumo sem vento, é só
-     zerar a primeira parcela. A neve tem a sua própria conta, sem base: floco
-     parado no ar não tem direção nenhuma. */
-  --ang: calc(6deg + var(--clima-vento) * 4deg);
-  background-image: repeating-linear-gradient(90deg,
-    rgba(196,219,242,0.55) 0 1px, transparent 1px var(--gap, 26px));
-  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 52px);
-  mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 52px);
-  filter: blur(var(--desf, .7px));
-  animation: mc-chuva-cai var(--vel, .62s) linear infinite;
-}
-/* Mais rápida e mais borrada (20/09/2026, pedido do usuário). As duas coisas
-   andam juntas e é por isso que ficou melhor: gota que cai rápido É um risco
-   borrado — o borrão aqui não suaviza, ele conta a velocidade. Os tempos
-   caíram cerca de um terço e os raios subiram cerca de 50%.
-
-   AS OPACIDADES VOLTARAM A SUBIR no mesmo dia ("vejo, mas fraco demais").
-   Elas tinham sido cortadas ~35% quando o pedido era "mais transparência", e
-   o blur subiu logo depois — as duas coisas se somaram até quase apagar o
-   efeito. A lição que vale pras próximas: quem entrega a SENSAÇÃO de
-   transparência aqui é o desfoque, não a opacidade. O desfoque espalha a
-   mesma tinta por mais pixels, então a camada fica macia e vazada mesmo com
-   opacidade alta. Cortar os dois ao mesmo tempo é cortar duas vezes. */
-#root .menestrel-ui .mc-clima-chuva::before { --gap: 26px; --vel: .30s; --desf: 1.1px; opacity: .52; }
-#root .menestrel-ui .mc-clima-chuva > i     { --gap: 38px; --vel: .42s; --desf: 2px;   opacity: .38; }
-#root .menestrel-ui .mc-clima-chuva::after  { --gap: 19px; --vel: .22s; --desf: .7px;  opacity: .30; }
-#root .menestrel-ui .mc-clima-chuva[data-int="2"]::before { --gap: 14px; --vel: .18s; --desf: 1.5px; opacity: .82; }
-#root .menestrel-ui .mc-clima-chuva[data-int="2"] > i     { --gap: 21px; --vel: .25s; --desf: 2.6px; opacity: .62; }
-#root .menestrel-ui .mc-clima-chuva[data-int="2"]::after  { --gap: 11px; --vel: .14s; --desf: .9px;  opacity: .48; }
-/* QUEDA LINEAR, SEM ZIG-ZAGUE (20/09/2026). Esta animação já teve rajada —
-   desvio lateral e velocidade variável dentro do ciclo, como a neve tem. Saiu
-   inteira: "a chuva não deve cair em zig-zague, o movimento deve ser linear"
-   (usuário), e ele tem razão sobre a física. Floco de neve tem superfície
-   demais pro peso e o ar o joga de um lado pro outro; gota de chuva atinge a
-   velocidade terminal e desce reta. O balanço que dá vida à neve é exatamente
-   o que faz a chuva parecer errada.
-
-   A diagonal continua, e vem de outro lugar: é o `rotate(var(--ang))`, que
-   inclina a camada INTEIRA de uma vez. Inclinar não é zigue-zaguear — a gota
-   segue reta, só que numa reta torta. */
-@keyframes mc-chuva-cai {
-  from { transform: rotate(var(--ang)) translateY(0); }
-  to   { transform: rotate(var(--ang)) translateY(52px); }
-}
-
-/* ---- Neve ---- */
-/* Campo de pontos, três tamanhos. O balanço lateral no meio do ciclo é o que
-   separa neve de chuva branca: floco não cai em linha reta. */
-#root .menestrel-ui .mc-clima-neve::before,
-#root .menestrel-ui .mc-clima-neve::after,
-#root .menestrel-ui .mc-clima-neve > i {
-  --ang: calc(var(--clima-vento) * 7deg);
-  background-image: radial-gradient(circle at 50% 50%,
-    rgba(238,246,255,0.92) 0 var(--r, 1.5px), transparent calc(var(--r, 1.5px) + 1px));
-  background-size: var(--tile, 70px) var(--tile, 70px);
-  filter: blur(var(--desf, 1px));
-  animation: mc-neve-cai var(--vel, 11s) linear infinite;
-}
-/* O floco grande é o que está MAIS PERTO, então é o menos borrado; o campo
-   miúdo do fundo é quase uma poeira fora de foco. Inverter isso achata a
-   cena — vira um chuvisco de pontos todos no mesmo plano. */
-#root .menestrel-ui .mc-clima-neve::before { --r: 1.6px; --tile: 66px;  --vel: 10s; --desf: 1px;   opacity: .55; }
-#root .menestrel-ui .mc-clima-neve > i     { --r: 1.1px; --tile: 44px;  --vel: 15s; --desf: 1.8px; opacity: .38; }
-#root .menestrel-ui .mc-clima-neve::after  { --r: 2.3px; --tile: 104px; --vel: 7s;  --desf: .5px;  opacity: .40; }
-#root .menestrel-ui .mc-clima-neve[data-int="2"]::before { --tile: 42px; --vel: 6.5s; --desf: 1.2px; opacity: .85; }
-#root .menestrel-ui .mc-clima-neve[data-int="2"] > i     { --tile: 29px; --vel: 9s;   --desf: 2.1px; opacity: .64; }
-#root .menestrel-ui .mc-clima-neve[data-int="2"]::after  { --tile: 68px; --vel: 4.5s; --desf: .6px;  opacity: .68; }
-/* RAJADA: o balanço lateral ficou assimétrico (8px pra um lado, 7px pro
-   outro, em momentos diferentes) e a queda deixou de ser uniforme — aos 25%
-   do ciclo o floco desceu 22% do caminho, aos 75% já foi 74%. Floco de neve
-   não tem velocidade terminal constante: ele para no ar e despenca. Os dois
-   desvios laterais voltam a zero no fim, senão o laço não fecha. */
-@keyframes mc-neve-cai {
-  0%   { transform: rotate(var(--ang)) translate(0, 0); }
-  25%  { transform: rotate(var(--ang)) translate(8px, calc(var(--tile, 70px) * .22)); }
-  50%  { transform: rotate(var(--ang)) translate(2px, calc(var(--tile, 70px) * .52)); }
-  75%  { transform: rotate(var(--ang)) translate(-7px, calc(var(--tile, 70px) * .74)); }
-  100% { transform: rotate(var(--ang)) translate(0, var(--tile, 70px)); }
-}
-
-/* ---- Areia ---- */
-/* Névoa ocre rasante, não partícula: no deserto o que se vê é a poeira em
-   suspensão contra a luz, e grão de areia individual a essa distância não
-   existe. Por isso são faixas largas e moles correndo na horizontal, mais o
-   véu preso ao rodapé. */
-#root .menestrel-ui .mc-clima-areia::before,
-#root .menestrel-ui .mc-clima-areia::after {
-  inset: -20% -60%;
-  background-image: repeating-linear-gradient(74deg,
-    transparent 0 40px, rgba(198,154,88,0.16) 40px 120px, transparent 120px 210px);
-  filter: blur(9px);
-  animation: mc-areia-passa var(--vel, 17s) linear infinite;
-}
-/* `--dx` é o período da faixa DIVIDIDO pelo seno do ângulo dela — a distância
-   horizontal que devolve o desenho exatamente onde começou. Andar o período
-   cru (210px numa faixa a 74°) deixa a volta 8px fora de fase, e o laço dá um
-   tranco visível a cada ciclo. */
-#root .menestrel-ui .mc-clima-areia::before { --vel: 17s; --dx: 218.5px; opacity: .55; }
-/* O segundo véu corre com outro ângulo e outra velocidade — duas faixas
-   idênticas defasadas só fariam moiré. */
-#root .menestrel-ui .mc-clima-areia::after  {
-  --vel: 26s; --dx: 262px; opacity: .40;
-  background-image: repeating-linear-gradient(97deg,
-    transparent 0 60px, rgba(214,170,102,0.13) 60px 150px, transparent 150px 260px);
-}
-#root .menestrel-ui .mc-clima-areia {
-  background-image: radial-gradient(120% 55% at 50% 108%, rgba(190,143,76,0.22), transparent 72%),
-    radial-gradient(90% 40% at 12% 100%, rgba(214,170,102,0.14), transparent 70%);
-}
-#root .menestrel-ui .mc-clima-areia[data-int="2"]::before { --vel: 9s; opacity: .95; }
-#root .menestrel-ui .mc-clima-areia[data-int="2"]::after  { --vel: 14s; opacity: .70; }
-#root .menestrel-ui .mc-clima-areia[data-int="2"] {
-  background-image: radial-gradient(130% 70% at 50% 108%, rgba(196,146,72,0.34), transparent 74%),
-    radial-gradient(100% 52% at 12% 100%, rgba(220,175,104,0.22), transparent 72%);
-}
-@keyframes mc-areia-passa {
-  from { transform: translateX(0); }
-  to   { transform: translateX(calc(var(--dx, 218.5px) * -1)); }
-}
-
-/* ---- Vento ---- */
-/* Riscos longos e horizontais, quase transparentes — rajada é o rastro que
-   ela deixa, não o ar. Os quatro degraus mudam densidade, velocidade e
-   opacidade juntos: no tornado a tela inteira risca. */
-#root .menestrel-ui .mc-clima-vento::before,
-#root .menestrel-ui .mc-clima-vento::after {
-  /* A folga vertical subiu de 10% pra 25% por causa da ONDA: o `skewY` da
-     rajada inclina a camada inteira, e numa faixa que já é 220% da largura da
-     tela uma inclinação de 1.4° desloca as pontas dezenas de pixels. Com a
-     folga antiga a borda superior aparecia no canto. */
-  inset: -25% -60%;
-  background-image: repeating-linear-gradient(180deg,
-    transparent 0 var(--gap, 96px), rgba(226,216,196,0.30) var(--gap, 96px) calc(var(--gap, 96px) + 1px), transparent calc(var(--gap, 96px) + 1px) calc(var(--gap, 96px) * 2));
-  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0 60px, #000 110px 260px, transparent 320px 400px);
-  mask-image: repeating-linear-gradient(90deg, transparent 0 60px, #000 110px 260px, transparent 320px 400px);
-  filter: blur(var(--desf, 1.2px));
-  animation: mc-vento-passa var(--vel, 6s) linear infinite;
-}
-/* O borrão aqui faz mais trabalho que na chuva: um risco de 1px nítido
-   atravessando a tela lê como falha de renderização. Borrado, vira o rastro
-   que a rajada deixa — que é a única coisa que se vê de vento mesmo. */
-#root .menestrel-ui .mc-clima-vento::before { --gap: 96px;  --vel: 6s;   --onda: .6;   --desf: 1.2px; opacity: .32; }
-#root .menestrel-ui .mc-clima-vento::after  { --gap: 148px; --vel: 9s; --onda: -.75; --desf: 2px;   opacity: .23; }
-#root .menestrel-ui .mc-clima-vento[data-int="2"]::before { --gap: 74px;  --vel: 4.2s; --onda: 1;    --desf: 1.3px; opacity: .50; }
-#root .menestrel-ui .mc-clima-vento[data-int="2"]::after  { --gap: 112px; --vel: 6.4s; --onda: -1.2; --desf: 2.1px; opacity: .36; }
-#root .menestrel-ui .mc-clima-vento[data-int="3"]::before { --gap: 52px;  --vel: 2.6s; --onda: 1.5;  --desf: 1.5px; opacity: .70; }
-#root .menestrel-ui .mc-clima-vento[data-int="3"]::after  { --gap: 80px;  --vel: 4s; --onda: -1.8; --desf: 2.4px; opacity: .52; }
-#root .menestrel-ui .mc-clima-vento[data-int="4"]::before { --gap: 34px;  --vel: 1.4s; --onda: 2.1;  --desf: 1.8px; opacity: .95; }
-#root .menestrel-ui .mc-clima-vento[data-int="4"]::after  { --gap: 54px;  --vel: 2.1s; --onda: -2.5; --desf: 2.8px; opacity: .72; }
-/* RAJADA + ONDA. A rajada é no eixo X: ARRANCA (aos 18% já andou 110 dos
-   400px, contra os 72 que a linha reta daria) e depois arrasta (aos 46%,
-   180px contra 184). É o contrário da chuva, que aperta e afrouxa de leve:
-   vento é sopro, tem começo forte e cauda longa.
-
-   A ONDA é o `skewY` somado ao sobe-e-desce: os riscos inclinam pra um lado,
-   passam pelo plano e inclinam pro outro enquanto atravessam a tela. É isso
-   que faz a rajada ROLAR em vez de deslizar — a inclinação é o que o olho lê
-   como uma onda passando, e o deslocamento vertical sozinho só faria a
-   camada inteira pular.
-
-   `--onda` multiplica a amplitude E o sinal. O segundo véu recebe sempre o
-   valor NEGATIVO e um pouco maior, então ondula ao contrário e mais fundo que
-   o primeiro — duas ondas idênticas em velocidades diferentes acabariam
-   entrando em fase de vez em quando e a tela toda pulsaria junto.
-
-   E a amplitude cresce com o degrau, como todo o resto da trilha: ventos
-   leves ondulam em .6, o tornado em 2.1 (3° de inclinação). Onda fixa faria o
-   vendaval parecer brisa.
-
-   Tudo volta a zero aos 100%, senão o laço dá um tranco a cada volta. */
-@keyframes mc-vento-passa {
-  0%   { transform: translateX(0)      translateY(0)                             skewY(0deg); }
-  18%  { transform: translateX(-110px) translateY(calc(-9px * var(--onda, 1)))   skewY(calc(-1.4deg * var(--onda, 1))); }
-  46%  { transform: translateX(-180px) translateY(calc(6px * var(--onda, 1)))    skewY(calc(1.1deg * var(--onda, 1))); }
-  72%  { transform: translateX(-300px) translateY(calc(-5px * var(--onda, 1)))   skewY(calc(-.8deg * var(--onda, 1))); }
-  100% { transform: translateX(-400px) translateY(0)                             skewY(0deg); }
-}
-
-/* ---- Insolação ---- */
-/* Calor não tem grão: é um clarão quente que pulsa do alto e uma banda de
-   miragem subindo devagar. Partícula aqui pareceria fumaça. */
-#root .menestrel-ui .mc-clima-insolacao {
-  background-image: radial-gradient(130% 62% at 50% -6%, rgba(255,196,102,0.16), transparent 68%);
-  animation: mc-insola-pulsa 7s ease-in-out infinite alternate;
-}
-#root .menestrel-ui .mc-clima-insolacao::before {
-  inset: -10% 0 0 0;
-  background-image: repeating-linear-gradient(180deg,
-    transparent 0 54px, rgba(255,214,150,0.09) 54px 86px, transparent 86px 150px);
-  filter: blur(7px);
-  --dy: 150px;
-  animation: mc-insola-miragem 9s linear infinite;
-}
-#root .menestrel-ui .mc-clima-insolacao[data-int="2"] {
-  background-image: radial-gradient(140% 74% at 50% -6%, rgba(255,182,76,0.30), transparent 72%);
-  animation-duration: 4.2s;
-}
-/* A miragem do calor extremo é mais densa pela PRÓPRIA faixa, não por uma
-   opacidade acima de 1 — que o navegador simplesmente trunca em 1. */
-#root .menestrel-ui .mc-clima-insolacao[data-int="2"]::before {
-  animation-duration: 5.5s;
-  --dy: 110px;
-  background-image: repeating-linear-gradient(180deg,
-    transparent 0 38px, rgba(255,206,132,0.16) 38px 66px, transparent 66px 110px);
-}
-@keyframes mc-insola-pulsa {
-  from { opacity: .58; transform: scale(1); }
-  to   { opacity: 1;   transform: scale(1.05); }
-}
-@keyframes mc-insola-miragem {
-  from { transform: translateY(0); }
-  to   { transform: translateY(calc(var(--dy, 150px) * -1)); }
-}
-
-/* Movimento reduzido: a camada FICA (o clima ainda precisa se ler na tela),
-   só congela. Tirar a camada inteira esconderia informação da mesa de quem
-   pediu menos movimento, que é outra coisa. */
-@media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .mc-clima,
-  #root .menestrel-ui .mc-clima::before,
-  #root .menestrel-ui .mc-clima::after,
-  #root .menestrel-ui .mc-clima > i { animation: none !important; }
-}
+/* OS EFEITOS VISUAIS DO TEMPO SAÍRAM (27/12/2026, usuário: "Remova
+   completamente do sistema os efeitos visuais do tempo, neve, chuva, etc.").
+   Chuva, areia, vento, neve e insolação não pintam mais o fundo. O clima
+   segue valendo como regra (trilhas do topo, frio, desgaste); só o desenho
+   saiu. */
 
 #root .menestrel-ui .mc-sidebar {
   position: relative; z-index: 2; flex: 0 0 208px; height: 100%;
@@ -10850,7 +10580,7 @@ body { background-color: var(--p-pagina); }
    BLOQUEIA a compra, e aí entra a brasa (--alerta). A casa da fileira fechada
    desbota junto: o estado se lê na língueta e se confirma nas peças. */
 #root .menestrel-ui .estoque-linguetas {
-  display: flex; flex-direction: column; gap: 83px; /* 73 do nome e do preço + 10 do vão */
+  display: flex; flex-direction: column; gap: 6px; /* o vão entre as fileiras (.lojam-grade) */
   margin-right: 8px; flex: 0 0 auto;
 }
 #root .menestrel-ui .estoque-lingueta,
@@ -10953,10 +10683,6 @@ body { background-color: var(--p-pagina); }
    vende e onde, a quantidade e a oferta. O painel é o .loja-painel de sempre,
    com o .mn-passe dos números e as respostas no pé. */
 /* A lista ocupa a largura; o painel tem a medida de sempre. */
-#root .menestrel-ui .estoque-props { grid-template-columns: minmax(0, 1fr) var(--bau-painel-w); }
-@media (max-width: 900px) {
-  #root .menestrel-ui .estoque-props { grid-template-columns: minmax(0, 1fr); }
-}
 #root .menestrel-ui .estoque-props-quadro { min-width: 0; padding-top: 4px; }
 #root .menestrel-ui .estoque-prop-conta { font-variant-numeric: tabular-nums; }
 #root .menestrel-ui .estoque-prop-linha {
@@ -14906,14 +14632,7 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .cena-paginas-fluxo { transition: none; }
 }
-/* PROPOSTAS NO PAINEL DA LOJA (11/11/2026): abaixo de "Aberta", de ponta a
-   ponta, com o número das que esperam resposta à direita. */
-#root .menestrel-ui .estoque-propostas-btn {
-  display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; margin-top: 12px; padding: 0 16px;
-  border-radius: 999px; font-weight: 700;
-}
-#root .menestrel-ui .estoque-propostas-btn .ti { color: var(--vivo); font-size: 17px; }
-#root .menestrel-ui .estoque-propostas-btn .estoque-num { margin-left: auto; }
+/* (o botão Propostas do painel saiu em 27/12/2026: elas moram na própria janela, .lojam-props) */
 
 /* ══ AS CARTAS DA REGRA — O GUIA NO PADRÃO DA FICHA (11/11/2026) ═════════════
    O guia de criação (guia_personagem.jsx; contrato em .impeccable/surfaces/
@@ -19034,11 +18753,6 @@ html, body,
      perdem o desfoque — o floco fica um ponto nítido;
    · os véus desfocados (backdrop-filter) viram fundo liso. */
 @media (min-width: 2200px), (min-width: 1600px) and (min-resolution: 1.5dppx) {
-  #root .menestrel-ui :is(.mc-clima-chuva, .mc-clima-neve)::before,
-  #root .menestrel-ui :is(.mc-clima-chuva, .mc-clima-neve)::after,
-  #root .menestrel-ui :is(.mc-clima-chuva, .mc-clima-neve) > i { inset: -15%; filter: none !important; }
-  #root .menestrel-ui .mc-clima :is(*, *::before, *::after),
-  #root .menestrel-ui .mc-clima::before, #root .menestrel-ui .mc-clima::after { filter: none !important; will-change: auto; }
   #root .menestrel-ui { --mc-veu-blur: none; }
   #root .menestrel-ui :is(*, *::before, *::after) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
@@ -19673,6 +19387,15 @@ html, body,
   #root .menestrel-ui .modal-estudar .estudar-abas .mc-acao-rotulo { display: none; }
   #root .menestrel-ui .modal-estudar .estudar-abas .form-aba-contador { white-space: nowrap; font-variant-numeric: tabular-nums; }
 }
+
+/* Os movimentos do Salão do Herói (27/12/2026). Ficam aqui, antes do padrão
+   de páginas, que não admite @keyframes no seu trecho; as regras que os usam
+   estão no fim do arquivo. */
+@keyframes salao-entra { from { opacity: 0; transform: translateY(30px) scale(1.05); } }
+@keyframes salao-letra { from { opacity: 0; transform: translateY(10px); filter: blur(5px); color: var(--vivo); } }
+@keyframes salao-salta { from { transform: translateY(7px) scale(1.35); color: var(--vivo); } }
+@keyframes salao-aro { from { border-color: var(--vivo); box-shadow: 0 0 0 0 rgba(var(--vivo-rgb),0.75); } to { border-color: transparent; box-shadow: 0 0 0 26px rgba(var(--vivo-rgb),0); } }
+@keyframes salao-varre { from { transform: translateY(400%); opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
 
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
@@ -20368,6 +20091,50 @@ html, body,
 #root .menestrel-ui .mn-acoes-faixa--celular .mn-acao > span { display: none; }
 #root .menestrel-ui .mn-acoes-faixa--celular .mn-acao .ti { font-size: 20px; }
 
+/* ── SÓ ÍCONES EM TODA TELA, E O USAR QUE SE EXPANDE (27/12/2026) ────────────
+   Usuário: 'Ao abrir um item, os botões "armazenar", "vender", etc, vão ser
+   apenas ícones, sem o texto, o tooltip dirá a ação. O botão de "usar" também
+   ficará junto com estes botões [...] ao clicar em usar, o botão irá expandir
+   suavemente em uma animação para o seletor de quantidade.' Círculos de 36px
+   (44 no celular, regra acima). A expansão abre pela largura máxima, de 0 ao
+   teto de 480px (o seletor e o confirmar somam uns 210; com a cidade do imóvel, uns 400). A coluna de grade de
+   0fr a 1fr não serviu: dentro da faixa em linha ela fechava no seletor e
+   cortava o botão de confirmar. */
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao,
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao--principal { width: 36px; height: 36px; min-width: 36px; padding: 0; justify-content: center; border-radius: 50%; }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao > span { display: none; }
+/* SEM O CÍRCULO (27/12/2026, usuário: "Remova o círculo e deixe apenas o
+   ícone"). O botão guarda os 36px para o clique, mas não tem chão nem aro: o
+   estado fala pela cor do ícone — ouro no aberto e no confirmar, brasa no
+   destrutivo, apagado no bloqueado. */
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao,
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao:hover:not(:disabled),
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao:disabled,
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao.is-ativo,
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao.is-armado { background: none !important; border-color: transparent !important; box-shadow: none !important; filter: none !important; }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao .ti { font-size: 20px; }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao:hover:not(:disabled) .ti { color: var(--tinta); }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao:is(.is-ativo, .mn-acao--principal):not(:disabled) .ti { color: var(--vivo); }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao--perigo:is(:hover, .is-armado, .is-ativo):not(:disabled) .ti { color: var(--alerta); }
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao:disabled .ti { color: var(--tinta-3); }
+/* O confirmar do Descartar fala em brasa desde o início: é o que não tem volta. */
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao-confirma--perigo .ti,
+#root .menestrel-ui .mn-acoes-faixa--icones .mn-acao-confirma--perigo:hover:not(:disabled) .ti { color: var(--alerta); }
+#root .menestrel-ui .mn-acoes { align-items: center; }
+#root .menestrel-ui .mn-acao-expande { display: inline-flex; align-items: center; }
+#root .menestrel-ui .mn-acao-expansao { display: block; max-width: 0; overflow: hidden; transition: max-width .36s cubic-bezier(.22, 1, .36, 1); }
+#root .menestrel-ui .mn-acao-expande.is-aberta .mn-acao-expansao { max-width: 480px; }
+#root .menestrel-ui .mn-acao-expansao-dentro { width: max-content; display: flex; align-items: center; gap: 8px; padding-left: 8px; opacity: 0; transition: opacity .2s ease; }
+#root .menestrel-ui .mn-acao-expande.is-aberta .mn-acao-expansao-dentro { opacity: 1; transition-delay: .08s; }
+#root .menestrel-ui .mn-acao-expansao-dentro > * { flex: none; }
+/* O seletor tem largura em % (ocupa a linha): aqui ela é fixa, senão empurra o confirmar para fora. */
+#root .menestrel-ui .mn-acao-expansao-dentro .fp-pop-stepper { width: 150px; height: 36px; padding: 0 3px; }
+/* O − e o + concêntricos com a pílula (27/12/2026, usuário: "o círculo de + e - não está um redondo perfeito com o fundo do botão"): na pílula de 36px o botão de 30 sobrava 2px em cima e 4 do lado. Com 28px e 3px de respiro, a folga é a mesma em toda a volta. */
+#root .menestrel-ui .mn-acao-expansao-dentro .fp-pop-stepper .fp-step-btn { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .mn-acao-expansao, #root .menestrel-ui .mn-acao-expansao-dentro { transition: none; }
+}
+
 /* ── O DAR ITEM COM A TABELA DO COMPÊNDIO (09/12/2026) ───────────────────────
    As réguas das linhas de ponta a ponta da janela, como a do alto; o texto
    segue alinhado à busca (24px no computador, 18px no celular). */
@@ -20738,8 +20505,9 @@ html, body,
    Os tamanhos da Loja do personagem (regras acima). No computador, as fileiras
    de dez à esquerda e, à direita, a loja e o item escolhido; tablet e celular,
    uma seção por fileira. ajustarEstoque (06-historias/estoque-mestre.jsx)
-   escolhe o tamanho da casa: bordas 14+14, lados 18+18, língueta 38, vãos 6 e
-   10 e os 73 do nome e do preço são as constantes de lá. */
+   escolhe o tamanho da casa: bordas 14+14, lados 18+18, língueta 38 e vãos de
+   6 são as constantes de lá. A casa é só a pintura, com a quantidade no centro
+   (27/12/2026): nome e preço no balão, como no Inventário. */
 #root .menestrel-ui .modal-loja-mestre > .ms-header { padding-top: 10px; padding-bottom: 10px; }
 #root .menestrel-ui .modal-loja-mestre > .ms-header > .ms-title { flex: 1 1 auto; }
 #root .menestrel-ui .lojam-topo { display: flex; align-items: center; gap: 10px; }
@@ -20747,6 +20515,7 @@ html, body,
 #root .menestrel-ui .lojam-topo .estoque-seletor-nativo { width: 220px !important; height: 36px !important; border: 1px solid var(--regua-forte) !important; }
 #root .menestrel-ui .lojam-topo .best-search { flex: 0 1 280px; min-width: 0; }
 #root .menestrel-ui .lojam-topo .best-search input { width: 100%; height: 36px; border: 1px solid var(--regua-forte); border-radius: 999px; font-size: var(--fs-md); }
+#root .menestrel-ui .lojam-topo .lojam-salvar { flex: none; height: 36px; }
 #root .menestrel-ui .lojam-erro { flex: none; margin: 14px 18px 0; }
 #root .menestrel-ui .lojam-vazio { flex: 1 1 auto; margin: 0; padding: 24px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-md); color: var(--tinta-2); }
 
@@ -20755,13 +20524,13 @@ html, body,
   flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; padding: 14px 18px; box-sizing: border-box;
   overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
 }
-#root .menestrel-ui .lojam-grade { display: grid; gap: 10px 6px; }
+#root .menestrel-ui .lojam-grade { display: grid; gap: 6px; }
 #root .menestrel-ui .lojam-grade > .loja-casa {
-  position: relative; min-width: 0; height: calc(var(--lojam-pintura) + 73px); padding: 0; display: flex; flex-direction: column; align-items: center;
+  position: relative; min-width: 0; height: var(--lojam-pintura); padding: 0; display: flex; flex-direction: column; align-items: center;
   border: 0; border-radius: 8px; background: none; color: var(--tinta); font-family: var(--font-body); text-align: center; cursor: pointer;
 }
-#root .menestrel-ui .lojam-grade > .loja-casa:hover { background: var(--chao-celula-opaco); }
-#root .menestrel-ui .lojam-grade > .loja-casa.is-sel { background: var(--vivo-fundo); outline: 2px solid var(--vivo); outline-offset: 2px; }
+#root .menestrel-ui .lojam-grade > .loja-casa:hover .lojam-pintura { border-color: var(--vivo); }
+#root .menestrel-ui .lojam-grade > .loja-casa.is-sel { outline: 2px solid var(--vivo); outline-offset: 1px; }
 #root .menestrel-ui .lojam-grade > .loja-casa:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
 #root .menestrel-ui .lojam-pintura {
   position: relative; flex: none; width: var(--lojam-pintura); height: var(--lojam-pintura); display: flex; align-items: center; justify-content: center;
@@ -20769,10 +20538,12 @@ html, body,
 }
 #root .menestrel-ui .lojam-pintura img { width: 100%; height: 100%; object-fit: cover; }
 #root .menestrel-ui .lojam-vaga { width: var(--lojam-pintura); height: var(--lojam-pintura); justify-self: center; box-sizing: border-box; border: 1px solid var(--regua); border-radius: 8px; }
+/* A pastilha da quantidade do Inventário (.inv-card-qty): redonda, no centro. */
 #root .menestrel-ui .lojam-qtd {
-  position: absolute; right: 0; bottom: 0; min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center;
-  border-radius: 8px 0 0 0; background: var(--chao-celula-opaco); color: var(--tinta); font-size: var(--fs-sm); font-weight: 700; line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  background: rgba(var(--chao-rgb), .85); box-shadow: inset 0 0 0 1px rgba(var(--tinta-rgb), 0.28);
+  color: var(--tinta); font: 800 13px var(--font-body); line-height: 1; font-variant-numeric: lining-nums tabular-nums;
 }
 #root .menestrel-ui .lojam-nome {
   width: 100%; margin-top: 4px; font-size: var(--fs-sm); font-weight: 600; line-height: 17px;
@@ -20782,30 +20553,38 @@ html, body,
 #root .menestrel-ui .lojam-preco .moeda-pills { flex-wrap: nowrap; gap: 4px; }
 #root .menestrel-ui .lojam-preco .moeda-pill { gap: 1px; }
 #root .menestrel-ui .lojam-preco .moeda-pill-ic { width: 14px; height: 14px; border: 0; background: none; font-size: 13px; }
-#root .menestrel-ui .is-miuda .lojam-qtd { min-width: 18px; height: 16px; padding: 0 3px; font-size: var(--fs-rotulo); }
 #root .menestrel-ui .estoque-casa--catalogo .lojam-pintura { border: 1px dashed var(--regua-forte); }
 #root .menestrel-ui .estoque-casa--catalogo .lojam-qtd { color: var(--vivo); }
 
 #root .menestrel-ui .lojam-lado { flex: none; width: 340px; box-sizing: border-box; border-left: 1px solid var(--regua-forte); display: flex; flex-direction: column; min-height: 0; }
-#root .menestrel-ui .lojam-loja { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--regua-forte); }
-#root .menestrel-ui .lojam-aberta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#root .menestrel-ui .lojam-loja > :is(.estoque-propostas-btn, .estoque-excluir) { margin: 0; }
-#root .menestrel-ui .lojam-lado > .estoque-painel-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+/* As propostas, no espaço delas (27/12/2026): o título com a balança, as linhas
+   e, embaixo, o painel — do item ou da proposta escolhida. */
+#root .menestrel-ui .lojam-props { flex: none; max-height: 42%; display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--regua-forte); }
+#root .menestrel-ui .lojam-props-topo {
+  flex: none; margin: 0; padding: 14px 20px 10px; display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-body); font-size: var(--fs-md); font-weight: 700; line-height: 1.3; color: var(--tinta);
+}
+#root .menestrel-ui .lojam-props-topo .ti { color: var(--tinta-2); font-size: 18px; }
+#root .menestrel-ui .lojam-props-topo .estoque-num { margin-left: auto; }
+#root .menestrel-ui .lojam-props .estoque-props-quadro { flex: 1 1 auto; min-height: 0; padding: 0 8px 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+#root .menestrel-ui .lojam-props .estoque-prop-vazio { padding: 0 12px 8px; }
+#root .menestrel-ui .lojam-props .estoque-prop-linha { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; cursor: pointer; }
+#root .menestrel-ui .lojam-props .estoque-prop-arte { width: 40px; height: 40px; }
+#root .menestrel-ui .lojam-props .estoque-prop-qtd { display: none; }
+#root .menestrel-ui .lojam-lado > :is(.estoque-painel-corpo, .estoque-prop-painel) { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+#root .menestrel-ui .lojam-lado > .estoque-prop-painel { padding: 14px 20px; box-sizing: border-box; }
+#root .menestrel-ui .lojam-lado > .estoque-excluir { flex: none; margin: 0; padding: 0 20px; height: 44px; align-self: stretch; justify-content: flex-start; border-top: 1px solid var(--regua-forte); border-radius: 0; }
 #root .menestrel-ui :is(.lojam-lado, .modal-loja-item) .loja-painel-desc { flex: none; overflow: visible; }
 #root .menestrel-ui .modal-loja-item .estoque-painel-corpo { padding: 0; }
 #root .menestrel-ui .modal-loja-item .loja-painel-dados { border-top: 0; }
 @media (max-width: 1439px) { #root .menestrel-ui .lojam-lado { width: 312px; } }
 
-#root .menestrel-ui .modal-loja-mestre .estoque-props { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr) 440px; }
-#root .menestrel-ui .modal-loja-mestre .estoque-props-quadro { padding: 14px 18px; overflow-y: auto; }
-#root .menestrel-ui .modal-loja-mestre .estoque-props > .bau-painel { border: 0; border-left: 1px solid var(--regua-forte); border-radius: 0; background: none; overflow-y: auto; }
 
 @media (max-width: 899px) {
   #root .menestrel-ui .lojam-secoes { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; padding: 0 18px 18px; --lojam-pintura: 96px; }
   #root .menestrel-ui .lojam-secoes > .lojam-grade { padding-top: 14px; }
   #root .menestrel-ui .lojam-secoes .lojam-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  #root .menestrel-ui .lojam-secoes.estoque-grade--movendo .loja-casa { height: auto; }
-  #root .menestrel-ui .lojam-secoes.estoque-grade--movendo .lojam-nome { display: none; }
+  #root .menestrel-ui .lojam-secoes > .lojam-props { max-height: none; margin: 0 -18px; }
   #root .menestrel-ui .lojam-secao-topo {
     width: 100%; min-height: 48px; margin: 0 0 10px; padding: 12px 0 8px; display: flex; align-items: flex-end; justify-content: space-between; box-sizing: border-box;
     border: 0; border-bottom: 1px solid var(--regua-forte); background: none; font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; color: var(--tinta-2);
@@ -20814,10 +20593,7 @@ html, body,
   #root .menestrel-ui .lojam-secao-estado { display: flex; align-items: center; gap: 6px; }
   #root .menestrel-ui .lojam-secao-topo.is-fechada .lojam-secao-estado { color: var(--alerta); }
   #root .menestrel-ui .lojam-pe { display: flex; align-items: center; gap: 10px; }
-  #root .menestrel-ui .lojam-pe > .estoque-propostas-btn { width: auto; margin: 0; }
   #root .menestrel-ui .lojam-pe .estoque-excluir { margin: 0; align-self: center; }
-  #root .menestrel-ui .modal-loja-mestre .estoque-props { display: block; overflow-y: auto; }
-  #root .menestrel-ui .modal-loja-mestre .estoque-props > .bau-painel { border-left: 0; border-top: 1px solid var(--regua-forte); }
 }
 @media (max-width: 768px) {
   #root .menestrel-ui .modal-loja-mestre > .ms-header { flex-wrap: wrap; row-gap: 10px; }
@@ -20835,7 +20611,7 @@ html, body,
   #root .menestrel-ui .lojam-secoes:not(.estoque-grade--movendo) .lojam-secao-topo { margin-bottom: 0; }
   #root .menestrel-ui .lojam-nome { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding: 3px 0; font-size: var(--fs-md); line-height: 1.2; }
   #root .menestrel-ui .lojam-preco { flex: none; }
-  #root .menestrel-ui .lojam-qtd { min-width: 18px; height: 18px; padding: 0 4px; font-size: var(--fs-rotulo); }
+  #root .menestrel-ui .lojam-secoes > .lojam-props { margin: 0 -16px; }
   #root .menestrel-ui .lojam-secoes.estoque-grade--movendo { --lojam-pintura: 60px; }
 }
 
@@ -20850,3 +20626,315 @@ html, body,
   border: 1px solid var(--regua-forte) !important; border-radius: inherit !important; box-shadow: none !important;
 }
 #root .menestrel-ui .modal-inventario .inv-bag-grid--slots .inv-card:focus-visible::after { border-color: var(--vivo) !important; }
+
+/* ══ O SALÃO DO HERÓI (27/12/2026) ═══════════════════════════════════════════
+   Usuário: "sair do modal tradicional de editar/evoluir personagem e criar
+   algo digno de 'criar e evoluir' o personagem [...] digno de grandes
+   MMORPGs" — e escolheu o Salão entre três prévias. A janela inteira é o
+   palco: um foco de luz sobre o retrato, e dois cartões pousados nele — as
+   escolhas à esquerda (etapas em pílula no topo), a ficha que responde à
+   direita. Gênero sob o nome do herói. Exceção assumida ao padrão de janelas
+   de 09/12 (680px): criar e evoluir é um palco. Tudo sólido; ouro só no que
+   está escolhido ou acende, brasa só no que mudou. Os @keyframes estão antes
+   do padrão de páginas. */
+#root .menestrel-ui .ms-modal.salao-heroi {
+  width: min(1680px, calc(calc(100vw / var(--uz, 1)) - 32px)); max-width: none;
+  height: calc(calc(100dvh / var(--uz, 1)) - 32px); max-height: none;
+  background: radial-gradient(ellipse 36% 70% at 50% 40%, color-mix(in srgb, rgb(var(--bronze-rgb)) 22%, rgb(var(--chao-rgb))) 0%, rgb(var(--chao-rgb)) 100%);
+}
+/* Cabeçalho com régua, como o rodapé (27/12/2026, usuário: "O título da página
+   [...] fica em um cabeçalho, com linha separadora, como no rodapé"). */
+#root .menestrel-ui .ms-modal.salao-heroi .ms-header { padding: 16px 40px; border-bottom: 1px solid var(--regua-forte); background: rgb(var(--chao-rgb)); }
+#root .menestrel-ui .ms-modal.salao-heroi .ms-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; background: none; }
+#root .menestrel-ui .ms-modal.salao-heroi .ms-footer { padding: 16px 40px; border-top: 1px solid var(--regua-forte); background: rgb(var(--chao-rgb)); }
+#root .menestrel-ui .salao { display: grid; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr) 380px; column-gap: 40px; width: 100%; min-height: 0; padding: 28px 40px; }
+
+/* Os dois cartões pousados no palco. */
+#root .menestrel-ui :is(.salao-painel, .salao-ficha) {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); border-radius: 12px;
+}
+#root .menestrel-ui .salao-painel { padding: 16px; gap: 16px; }
+#root .menestrel-ui .salao-passo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 4px; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+
+/* Etapas: a pílula do topo do cartão; a etapa onde se está fica em ouro. */
+#root .menestrel-ui .salao-painel .wiz-fases { padding: 4px; gap: 0; background: rgb(var(--chao-rgb)); border: 1px solid var(--regua-forte); }
+#root .menestrel-ui .salao-painel .wiz-fase { height: 44px; border: 0; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--tinta-2); transition: background-color .18s, color .18s; }
+#root .menestrel-ui .salao-painel .wiz-fase.is-ativa { background: var(--vivo); color: rgb(var(--chao-rgb)); }
+#root .menestrel-ui .salao-painel .wiz-fase.is-feita .ti { display: none; }
+
+/* Pontos para gastar: no topo do cartão, onde a mão já está. */
+#root .menestrel-ui .salao-painel > .wiz-saldo { justify-content: flex-start; padding: 0 4px 12px; border-bottom: 1px solid var(--regua-forte); }
+#root .menestrel-ui .salao-painel > .wiz-saldo .wiz-saldo-texto { font-size: var(--fs-md); color: var(--tinta-2); }
+#root .menestrel-ui .salao-painel > .wiz-saldo .wiz-saldo-texto b { display: inline-block; font-size: var(--fs-md); font-weight: 700; color: var(--tinta); }
+#root .menestrel-ui .salao-painel > .wiz-saldo .wiz-saldo-texto.is-ok b { color: var(--alerta); }
+
+/* Escolhas à vista: raça, profissão e (na tela estreita) gênero. */
+#root .menestrel-ui .salao-campo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+#root .menestrel-ui .salao-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#root .menestrel-ui .salao-op {
+  height: 44px; padding: 0 10px; border: 1px solid var(--regua-forte); border-radius: 8px; background: transparent;
+  font: 600 var(--fs-base) var(--font-body); color: var(--tinta); cursor: pointer;
+  transition: background-color .18s, border-color .18s, color .18s;
+}
+#root .menestrel-ui .salao-op:hover:not(:disabled):not(.is-on) { background: rgba(var(--bronze-rgb),0.10); }
+#root .menestrel-ui .salao-op.is-on { background: color-mix(in srgb, var(--vivo) 18%, rgb(var(--chao-rgb))); border-color: var(--vivo); color: var(--vivo); }
+#root .menestrel-ui .salao-op:disabled { opacity: .4; cursor: default; }
+#root .menestrel-ui .salao-op:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+
+/* Atributos e armas: uma coluna de linhas com régua, o seletor à direita. */
+#root .menestrel-ui .salao-painel .wiz-lista-dupla { columns: 1; }
+#root .menestrel-ui .ms-modal.salao-heroi .salao-painel .wiz-lista-dupla .wiz-item { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0; padding: 0; border-bottom: 1px solid var(--regua); break-inside: avoid; }
+#root .menestrel-ui .ms-modal.salao-heroi .salao-painel .wiz-item .fp-pop-stepper { flex: 0 0 124px; width: 124px; margin: 0; }
+#root .menestrel-ui .salao-passo > .salao-tit { margin: 0 0 14px; }
+#root .menestrel-ui .ms-modal.salao-heroi .salao-painel .wiz-item :is(.wiz-attrs-name, .wiz-hab-name) { font-size: var(--fs-md) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tinta) !important; }
+#root .menestrel-ui .salao-salta { display: inline-block; animation: salao-salta .34s cubic-bezier(.16,1,.3,1); }
+
+/* O palco: retrato, nome, gênero. */
+#root .menestrel-ui .salao-palco {
+  position: relative; min-width: 0; min-height: 0;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; row-gap: 72px; padding-bottom: 8px;
+}
+#root .menestrel-ui .salao-moldura { position: relative; height: 100%; max-height: 720px; max-width: 100%; aspect-ratio: 2 / 3; align-self: center; }
+#root .menestrel-ui .salao-quadro {
+  position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid var(--regua-forte); border-radius: 10px; background: rgb(var(--chao-rgb));
+}
+#root .menestrel-ui .salao-retrato { width: 100%; height: 100%; object-fit: cover; display: block; animation: salao-entra .6s cubic-bezier(.16,1,.3,1); }
+#root .menestrel-ui .salao-inicial { font-family: var(--font-title); font-weight: 600; font-size: clamp(96px, 16vh, 200px); line-height: 1; color: var(--tinta-3); animation: salao-entra .6s cubic-bezier(.16,1,.3,1); }
+/* A sombra de chão sob o retrato saiu (27/12/2026, usuário: "remova a sombra
+   debaixo da imagem"). */
+/* Ao evoluir: o aro de ouro se abre em volta do retrato e a luz sobe por ele. */
+#root .menestrel-ui .salao-aro { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; border: 1px solid transparent; animation: salao-aro .9s cubic-bezier(.16,1,.3,1); }
+#root .menestrel-ui .salao-varre {
+  position: absolute; left: 0; right: 0; top: 0; height: 26%; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(var(--vivo-rgb),0), rgba(var(--vivo-rgb),0.5) 50%, rgba(var(--vivo-rgb),0));
+  animation: salao-varre .8s cubic-bezier(.3,0,.2,1);
+}
+#root .menestrel-ui .salao-nome {
+  margin: 0; max-width: 100%; min-height: 1.1em; text-align: center; overflow-wrap: anywhere;
+  font-family: var(--font-title); font-weight: 600; font-size: clamp(28px, 4.2vh, 38px); line-height: 1.1; color: var(--tinta);
+}
+#root .menestrel-ui .salao-letra { display: inline-block; animation: salao-letra .42s cubic-bezier(.16,1,.3,1); }
+#root .menestrel-ui .salao-nome-vazio { color: var(--tinta-3); }
+/* O medalhão da profissão, pousado na borda de baixo do retrato. */
+#root .menestrel-ui .salao-simbolo {
+  position: absolute; left: 50%; bottom: -56px; width: 112px; height: 112px; margin-left: -56px; overflow: hidden;
+  display: grid; place-items: center; border: 1px solid var(--regua-forte); border-radius: 50%;
+  background: rgb(var(--chao-rgb)); box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+  animation: salao-salta .34s cubic-bezier(.16,1,.3,1);
+}
+#root .menestrel-ui .salao-simbolo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#root .menestrel-ui .salao-simbolo > span { font-family: var(--font-title); font-weight: 600; font-size: 46px; line-height: 1; color: var(--tinta-3); }
+
+/* A ficha que responde. */
+#root .menestrel-ui .salao-ficha { overflow-y: auto; padding: 20px; gap: 18px; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+#root .menestrel-ui .salao-passe { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+#root .menestrel-ui .salao-passe .mn-celula { padding: 12px 14px; }
+#root .menestrel-ui .salao-passe .mn-celula .mn-celula-valor { font-size: var(--fs-md); white-space: normal; display: inline-block; }
+#root .menestrel-ui .salao-bloco { display: flex; flex-direction: column; }
+#root .menestrel-ui .salao-tit { margin-bottom: 6px; font-family: var(--font-title); font-weight: 600; font-size: var(--fs-titulo); line-height: 1.2; color: var(--tinta); }
+#root .menestrel-ui .salao-attr { display: grid; grid-template-columns: 100px minmax(0, 1fr) 30px 26px; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--regua); }
+#root .menestrel-ui .salao-attr-nome { font-size: var(--fs-sm); font-weight: 600; color: var(--tinta-2); }
+#root .menestrel-ui .salao-barra { height: 6px; border-radius: 3px; background: rgb(var(--couro-rgb)); overflow: hidden; }
+#root .menestrel-ui .salao-barra > i { display: block; height: 100%; border-radius: 3px; background: rgb(var(--bronze-rgb)); transition: width .45s cubic-bezier(.16,1,.3,1); }
+#root .menestrel-ui .salao-delta { text-align: right; font-size: var(--fs-sm); font-weight: 700; color: var(--alerta); font-variant-numeric: lining-nums tabular-nums; }
+#root .menestrel-ui .salao-attr-valor { text-align: right; font-size: var(--fs-md); font-weight: 700; color: var(--tinta); font-variant-numeric: lining-nums tabular-nums; }
+#root .menestrel-ui .salao-vazio { margin: 0; font-size: var(--fs-sm); color: var(--tinta-3); }
+#root .menestrel-ui .salao-armas { display: flex; flex-wrap: wrap; gap: 6px; }
+#root .menestrel-ui .salao-arma { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 10px; border: 1px solid var(--regua-forte); border-radius: 8px; background: rgb(var(--couro-rgb)); font-size: var(--fs-sm); font-weight: 600; color: var(--tinta); }
+#root .menestrel-ui .salao-arma > b { font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+#root .menestrel-ui .salao-arma > b.is-mudou { color: var(--alerta); }
+
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui :is(.salao-retrato, .salao-inicial, .salao-letra, .salao-salta, .salao-simbolo, .salao-aro, .salao-varre) { animation: none; }
+  #root .menestrel-ui :is(.salao-barra > i, .salao-op) { transition: none; }
+}
+/* Tela estreita: só as escolhas — o palco e a ficha não cabem; o gênero desce
+   para junto da raça e da profissão. */
+@media (max-width: 1180px) {
+  #root .menestrel-ui .salao { grid-template-columns: minmax(0, 1fr); padding: 8px 12px 12px; }
+  #root .menestrel-ui .ms-modal.salao-heroi .ms-header { padding: 12px 16px; }
+  #root .menestrel-ui .ms-modal.salao-heroi .ms-footer { padding: 12px 16px; }
+  #root .menestrel-ui :is(.salao-palco, .salao-ficha) { display: none; }
+}
+
+/* ══ CAMPO ÚNICO: FUNDO TRANSPARENTE E BORDA (27/12/2026) ═════════════════════
+   Usuário: "Em todo o nosso sistema, usaremos um estilo único para os campos,
+   que é de fundo transparente e borda." Os tokens --campo-* (no topo) já
+   dizem isso; esta regra alcança os campos que pintavam fundo e borda por
+   conta própria. Ficam de fora as caixas de marcar, os controles deslizantes
+   e o número de dentro do seletor de quantidade, que já tem a sua pílula. */
+#root .menestrel-ui :is(.ms-body, .modal, .motor-field, .wiz-field) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .fp-pop-stepper *),
+#root .menestrel-ui :is(button.select-pill-btn, .cal-campo, .diario-input, .diario-textarea, .cv-input) {
+  background-color: transparent !important;
+  border: 1px solid var(--regua-forte) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+#root .menestrel-ui :is(.ms-body, .modal, .motor-field, .wiz-field) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .fp-pop-stepper *):hover:not(:disabled, :focus),
+#root .menestrel-ui :is(button.select-pill-btn, .cal-campo, .diario-input, .diario-textarea, .cv-input):hover:not(:disabled, :focus) {
+  /* No hover o fundo continua transparente; quem responde é a borda
+     (27/12/2026, usuário: "no hover ele fica sem borda e com o fundo claro,
+     claramente o padrão antigo"). */
+  background-color: transparent !important; border: 1px solid rgb(var(--bronze-rgb)) !important;
+}
+#root .menestrel-ui :is(.ms-body, .modal, .motor-field, .wiz-field) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .fp-pop-stepper *):focus,
+#root .menestrel-ui :is(button.select-pill-btn:focus-visible, button.select-pill-btn[data-open="true"], .cal-campo.is-aberto, .cal-campo:focus-visible, .diario-input:focus, .diario-textarea:focus, .cv-input:focus) {
+  border: 1px solid var(--campo-borda-foco) !important;
+}
+
+/* O foco de luz do Salão na ficha (27/12/2026, usuário: "Use esse efeito de
+   fundo de 'novo personagem' na ficha do personagem, centralizado na imagem de
+   perfil do personagem"). O mesmo gradiente sólido da janela do Salão; a
+   posição vem medida do retrato (FocoDoRetrato, em 11-ficha/ficha.jsx). */
+#root .menestrel-ui.fp-ficha .fp-card.tem-foco {
+  background: radial-gradient(ellipse 36% 70% at var(--foco-x, 50%) var(--foco-y, 40%), color-mix(in srgb, rgb(var(--bronze-rgb)) 22%, rgb(var(--chao-rgb))) 0%, rgb(var(--chao-rgb)) 100%);
+}
+/* ── A CASA VAZIA COM O FILETE (27/12/2026) ──────────────────────────────────
+   Usuário: "Os espaços vazios terão a borda dourada também, e fundo
+   transparente." O mesmo filete das casas com item (--regua-forte), na janela
+   do Inventário e na da Loja do Mestre. */
+#root .menestrel-ui .modal-inventario .inv-bag-grid--slots .inv-slot-ghost { border: 1px solid var(--regua-forte) !important; background: transparent !important; }
+#root .menestrel-ui .lojam-vaga { border-color: var(--regua-forte); background: transparent; }
+
+/* ── CARDS DE ESCOLHA: FUNDO TRANSPARENTE E BORDA (27/12/2026) ───────────────
+   Usuário: "Os botões de armazenar, onde aparece os recipientes estão com o
+   design antigo, eu quero fundo transparente e borda." O card de escolha
+   (.det-opt-card) é o mesmo em Armazenar, Transferir, Envenenar e Preparar,
+   então muda nos quatro: sem chão de bronze, borda padrão (--regua-forte), e
+   o círculo do ícone também sem chão. O marcado segue dito pela borda e pelo
+   aro (o vermelho de 26/09), agora sem o preenchimento. */
+#root .menestrel-ui .det-opt-card,
+#root .menestrel-ui .det-opt-card--sel,
+#root .menestrel-ui .det-uso .det-opt-card--sel { background: transparent; }
+#root .menestrel-ui .det-opt-card .det-opt-foto--vazia { background: transparent; }
+
+/* ── A BARRA DO PERECÍVEL (27/12/2026) ───────────────────────────────────────
+   Usuário: 'O "apodrece em 24h" sai, e vira uma barra vermelha no rodapé da
+   imagem. Todos os itens perecíveis terão essa funcionalidade.' Um trilho de
+   4px na base da pintura; a parte cheia, em brasa, é o prazo que resta. */
+#root .menestrel-ui .ms-pintura { position: relative; }
+#root .menestrel-ui .ms-pintura-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--regua-forte); }
+#root .menestrel-ui .ms-pintura-barra > span { display: block; height: 100%; background: var(--alerta); transition: width .3s ease; }
+@media (prefers-reduced-motion: reduce) { #root .menestrel-ui .ms-pintura-barra > span { transition: none; } }
+/* A mesma barra na casa do inventário ("Quero.", usuário, 27/12/2026). */
+#root .menestrel-ui .inv-card { position: relative; }
+#root .menestrel-ui .inv-card-validade { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--regua-forte); pointer-events: none; z-index: 2; }
+#root .menestrel-ui .inv-card-validade > span { display: block; height: 100%; background: var(--alerta); }
+/* Dar item (27/12/2026): a cidade do imóvel dentro da expansão do Dar. */
+#root .menestrel-ui .mn-acao-expansao-dentro .dar-item-cidade { display: inline-flex; width: 180px; }
+
+/* ── JANELA DO ITEM: UM VÃO SÓ ENTRE OS BLOCOS (27/12/2026) ──────────────────
+   Usuário: "o espaçamento entre os blocos seja padronizado e diminuído".
+   Descrição, Características, a magia e o que vier depois ficavam a 36px
+   (22 de cima + 14 de baixo, que na grade do corpo não se fundem) e a pintura
+   somava mais 20. Agora todo bloco fica a 20px do anterior, e nada sobra
+   embaixo. */
+#root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > :is(.best-secao, .best-magia, .ms-pintura) { margin-top: 0; margin-bottom: 0; }
+#root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > * + :is(.best-secao, .best-magia) { margin-top: 20px; }
+#root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > .ms-pintura + .best-secao--descricao { margin-top: 0; }
+
+/* ── ESTUDAR: O SALDO JUNTO DO CUSTO (27/12/2026) ────────────────────────────
+   Usuário: "o total apareça junto com o custo [...] bola de fogo ficaria
+   4/13". Mesmo tamanho e peso nas duas partes; o saldo só muda de tom. */
+#root .menestrel-ui .estudar-custo-saldo { color: var(--tinta-3); }
+#root .menestrel-ui .estudar-custo-de--falta { color: var(--alerta); }
+/* A régua sob o título da magia, como a de Características (27/12/2026,
+   usuário: "você esqueceu da linha separadora"). */
+#root .menestrel-ui .best-magia > .best-magia-titulo + * { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--regua-forte); }
+
+/* ── DAR ITEM: A BUSCA INTEIRA (27/12/2026) ──────────────────────────────────
+   Usuário: 'O botão de buscar no modal "dar item" está cortado.' A busca
+   herdava a tinta escura do tempo do fundo claro (texto e olho sumiam no
+   fundo sólido) e a lâmina do topo passava por cima do campo. Campo único:
+   fundo transparente e borda nos quatro lados. */
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-topo::before { content: none; }
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca input,
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca input:is(:hover, :focus, :focus-visible) {
+  background: transparent !important; color: var(--tinta) !important;
+  border: 1px solid var(--regua-forte) !important; box-shadow: none !important;
+}
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca input::placeholder { color: var(--tinta-3) !important; }
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-busca .busca-ic { color: var(--tinta-2) !important; }
+/* O que cortava a busca: a máscara do cabeçalho fixo da tabela (24px acima
+   do th, opaca) subia sobre a borda de baixo do campo e sobre a régua do
+   topo. Aqui ela cobre só o vão de 6px entre o topo e a tabela. */
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-lista .mn-tabela th::before { top: -6px; height: 6px; }
+
+/* ── MESA: TÍTULO E AS DUAS DATAS NUMA LINHA (27/12/2026) ────────────────────
+   Usuário: 'título, data de início e data de início do jogo, as três inline'.
+   O título leva o espaço que sobra; cada data, a largura do seu campo. */
+#root .menestrel-ui .hist-linha-titulo { display: grid; grid-template-columns: minmax(0, 1fr) 200px 200px; gap: 16px; align-items: start; }
+@media (max-width: 720px) {
+  #root .menestrel-ui .hist-linha-titulo { grid-template-columns: 1fr; }
+}
+/* O CAMPO DE DATA É UM CAMPO SÓ (27/12/2026, usuário: 'O campo "data de
+   início" dentro do modal de editar mesa está bugado'). A regra do campo
+   único (fundo transparente e borda) pegou também o texto de dentro da
+   pílula, e ele ganhou uma segunda borda, com dois traços verticais. A borda
+   é a da pílula; o texto dentro não tem nenhuma. */
+#root#root .menestrel-ui .cal-campo > .cal-campo-txt,
+#root#root .menestrel-ui .cal-campo > .cal-campo-txt:is(:hover, :focus, :focus-visible) {
+  border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none;
+}
+
+/* ── CAPÍTULOS: AS AÇÕES NO CENTRO DO CABEÇALHO (27/12/2026) ─────────────────
+   Usuário: 'os botões "trocar imagem, tirar imagem, anterior, etc" ficam
+   centralizadas no cabeçalho'. Eram ações à esquerda e Anterior/Próximo à
+   direita; agora o conjunto fica no meio, como o trilho da Ficha. */
+#root#root .menestrel-ui .cartoes-barra.cena-barra { justify-content: center; }
+
+/* ── ENERGIAS E CONDIÇÕES: MÍNIMO E MÁXIMO AO LADO DO SELETOR (27/12/2026) ───
+   Usuário: 'coloque do lado esquerdo e direito do seletor de quantidade, um
+   botão para o máximo e mínimo'. Dois círculos da altura do seletor, fundo
+   transparente e a borda padrão; apagam quando o valor já está no extremo. */
+#root .menestrel-ui .barra-ajuste-linha { display: flex; align-items: center; gap: 8px; }
+#root .menestrel-ui .barra-ajuste-linha > .barra-ajuste-stepper { flex: 1 1 auto; min-width: 0; }
+#root .menestrel-ui .barra-ajuste-extremo {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; background: transparent;
+  border: 1px solid var(--regua-forte); color: var(--tinta-2); font-size: 16px; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+#root .menestrel-ui .barra-ajuste-extremo:hover:not(:disabled) { color: var(--vivo); border-color: var(--vivo); }
+#root .menestrel-ui .barra-ajuste-extremo:disabled { opacity: .4; cursor: default; }
+/* Da altura do seletor e círculo perfeito (27/12/2026, usuário: 'os botões de
+   mínimo e máximo devem ter a mesma altura, um círculo perfeito'). A linha
+   estica os dois até a altura do seletor (40px) e a largura segue a altura. */
+#root .menestrel-ui .barra-ajuste-linha { align-items: stretch; }
+#root#root .menestrel-ui .barra-ajuste-extremo {
+  width: 40px; height: 40px; min-width: 40px; min-height: 40px; aspect-ratio: 1 / 1;
+  box-sizing: border-box; line-height: 1; font-size: 18px;
+}
+
+/* ══ A IDENTIFICAÇÃO EM JANELA (27/12/2026) ════════════════════════════════
+   Usuário: 'A página "Identificação" também será um modal com tamanho próprio
+   e fixo para computador, tablet e celular'. Um tamanho por aparelho, sempre
+   o mesmo, seja qual for o personagem:
+     computador  1640 × 700, os seis quadros lado a lado, sem rolar;
+     tablet       860 × 900, três por fileira, o corpo rola;
+     celular      a tela inteira, um quadro por linha, o corpo rola.
+   Os !important vencem o tamanho do .ms-modal de size="lg". */
+#root .menestrel-ui .ms-modal.modal-identificacao {
+  width: 1640px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  height: 700px !important; max-height: calc(calc(100dvh / var(--uz, 1)) - 32px) !important;
+  display: flex; flex-direction: column;
+}
+#root .menestrel-ui .modal-identificacao > .ms-header { flex: none; }
+#root .menestrel-ui .modal-identificacao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 20px 20px; }
+#root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1660px) {
+  #root .menestrel-ui .ms-modal.modal-identificacao { width: 860px !important; height: 900px !important; }
+  #root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 22px; }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-backdrop:has(> .modal-identificacao),
+  #root .menestrel-ui.ms-backdrop:has(> .modal-identificacao) { padding: 0; }
+  #root .menestrel-ui .ms-modal.modal-identificacao {
+    width: 100% !important; max-width: none !important;
+    height: calc(100dvh / var(--uz, 1)) !important; max-height: none !important;
+    border: 0; border-radius: 0;
+  }
+  #root .menestrel-ui .modal-identificacao > .ms-body { padding: 14px 16px 20px; }
+  #root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+}

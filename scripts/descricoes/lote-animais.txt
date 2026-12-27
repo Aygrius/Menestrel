@@ -1,0 +1,60 @@
+831|A águia-careca é uma grande ave de rapina de cabeça branca, conhecida pela força, pela visão extraordinária e pelas garras poderosas.
+872|O cavalo andaluz de guerra é um cavalo andaluz adestrado para o combate, disciplinado e confiável mesmo sob pressão.
+867|O cavalo andaluz é um cavalo elegante e obediente, de crina farta, muito usado por cavaleiros nobres e militares.
+878|O cavalo ardennes de guerra é um cavalo de grande porte, treinado para carregar cavaleiros de armadura pesada.
+876|O cavalo ardennes é um grande cavalo de tração, de patas grossas, muito forte e resistente.
+850|O avestruz de guerra é um avestruz treinado para o combate e a montaria, veloz e agressivo em campo aberto.
+849|O avestruz pardo é a maior ave que existe, incapaz de voar, mas muito veloz na corrida.
+1618|A baleia tagmariana é uma criatura rara, de proporções descomunais; poucos a viram, e menos ainda sobreviveram para contar a história.
+880|O búfalo lanoso é um grande bovino das regiões frias, protegido por uma pelagem espessa.
+877|O búfalo mediterrâneo é um grande bovino de corpo maciço, conhecido pela resistência e pela força.
+871|O camelo bactriano é um grande animal de duas corcovas, adaptado ao deserto e capaz de viajar longas distâncias sem água.
+874|O camelo de guerra é um camelo treinado para suportar armadura, longas campanhas e o combate montado.
+816|O canário-belga é uma pequena ave canora, de canto melodioso e fácil de domesticar.
+863|O cavalo do rei é um dos cavalos mais rápidos e ágeis que existem, excelente em arrancadas e perseguições.
+862|O cavalo ludgrimiano é um cavalo de grande inteligência, resistência e velocidade.
+864|O cavalo puro-sangue eredri é um cavalo de raça nobre, que equilibra velocidade, elegância e resistência.
+828|O coelho é um pequeno animal de orelhas longas e audição aguçada, veloz na fuga e de reprodução rápida.
+821|A coruja-orelhuda é uma ave de rapina de pequeno porte, de voo silencioso, que caça durante a noite.
+822|A coruja-orelhuda adestrada é uma ave de rapina de pequeno porte, treinada para localizar e capturar pequenas presas durante a noite.
+818|O corvo-de-conti mensageiro é uma ave de pequeno porte, treinada para levar pequenas mensagens por longas distâncias.
+817|O corvo-de-conti é uma ave de pequeno porte e muito inteligente, capaz de memorizar rotas e reconhecer pessoas.
+833|O elefante de guerra é um elefante treinado para o combate, capaz de carregar torres no lombo e romper formações inimigas.
+882|O elefante leva é o maior animal terrestre, conhecido pela inteligência, pela força e pela tromba que usa como mão.
+1607|O falcão-peregrino de guerra é uma ave escolhida e treinada desde jovem para resistir ao perigo, fiel ao dono e difícil de assustar.
+825|O falcão-peregrino adestrado é um falcão treinado para a falcoaria e para a caça de presas pequenas e médias.
+823|O falcão-peregrino é uma ave de rapina de médio porte, muito veloz no voo e no mergulho.
+832|O gato-de-bengala é um pequeno felino doméstico, ágil e silencioso, excelente caçador de pequenos animais.
+1610|O gavião de caça é uma ave de rapina de médio a grande porte, de visão excelente, bico curvo e garras fortes.
+827|O gavião treinado é um gavião adestrado para perseguir e capturar presas no voo ou no solo.
+826|O gavião-peneira é uma ave de rapina de médio porte, ágil e de visão excelente.
+853|O gorila-ocidental é um grande primata de enorme força, em geral pacífico.
+837|A jaguatirica dourada é um felino de médio porte, ágil e furtivo, que vive sobretudo nas florestas.
+852|O javali queixada é um porco selvagem de médio porte, resistente, agressivo e de presas afiadas.
+840|O labrador treinado é um cão escolhido para a caça, a guarda ou o rastreamento, conforme a linhagem.
+838|O labrador é um cão doméstico leal, inteligente e fácil de treinar.
+851|O leão do Império é um grande felino que vive em bando, conhecido pela força, pela coragem e pelo mando sobre os seus.
+839|O lince abadrim é um felino de médio porte, de patas largas e audição excelente, hábil em emboscadas.
+845|O lobo alfa é o líder experiente da matilha, maior e mais dominante que os outros lobos.
+842|O lobo beta é o segundo da matilha, que ajuda o alfa a conduzir o grupo.
+843|O lobo-cinzento é um canídeo que vive e caça em matilha, com astúcia e cooperação.
+834|O mamute das geleiras é um parente gigantesco do elefante, coberto de pelagem espessa e adaptado às regiões geladas.
+815|O morcego-negro é um pequeno animal voador, que se orienta pelo eco dos próprios guinchos e não precisa de luz para achar o caminho.
+860|A mula-somali é o cruzamento de cavalo e jumento, conhecida pela força, pela resistência e pelo passo seguro em terreno difícil.
+846|A onça-parda é um grande felino conhecido pela velocidade, pela força e pelo salto impressionante.
+848|A onça-pintada é um grande felino muito forte, capaz de derrubar presas bem maiores que ela.
+830|O pato é uma ave aquática de pequeno porte, boa nadadora e capaz de voos curtos.
+820|O pombo-das-rochas mensageiro é uma ave de pequeno porte, treinada para voltar ao seu abrigo levando pequenas mensagens.
+819|O pombo-das-rochas é uma ave de pequeno porte, acostumada ao convívio com as pessoas e excelente voadora.
+856|O pônei-de-telas é um pequeno cavalo resistente, próprio para a montaria de crianças e para pequenas cargas.
+858|O porco é um pequeno suíno doméstico, criado sobretudo pela carne.
+873|A raia-gigante é um enorme peixe de corpo achatado, que pode chegar a cerca de 315 kg.
+835|A raposa-vermelha é um pequeno canídeo conhecido pela astúcia, pela agilidade e pela discrição.
+881|O rinoceronte-branco é um enorme animal de pele espessa, com um chifre poderoso sobre o focinho.
+854|O tigre-de-bengala é um grande felino solitário, tido como um dos predadores mais poderosos da terra.
+859|O tigre-dente-de-sabre é um grande felino de caninos enormes e grande força.
+879|O touro angus é o macho adulto do gado bovino, conhecido pela força e pela agressividade.
+869|O urso branco é um grande urso do clima polar, excelente nadador e caçador.
+857|O urso negro é um urso robusto, que sobe bem em árvores e come de tudo.
+861|O urso pardo é um grande predador que come de tudo, muito forte e resistente.
+875|A vaca-abrasileira é um grande bovino doméstico, criado para o leite, a carne e a tração leve.

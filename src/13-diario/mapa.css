@@ -199,9 +199,9 @@
    se emendam. O escolhido tem as mesmas cores (21/11/2026, usuário: "Porque
    os caminhos estão cada um de uma cor?"): só a borda engrossa e escurece, e
    ele não some. */
-#root .menestrel-ui .mp-cam-borda { stroke: #A3ACB9; stroke-opacity: var(--rota-o, 1); stroke-width: calc((var(--rota-w, 4px) + 1.5px) / var(--s, 1)); }
+#root .menestrel-ui .mp-cam-borda { stroke: #6B7480; stroke-opacity: var(--rota-o, 1); stroke-width: calc((var(--rota-w, 4px) + 1.5px) / var(--s, 1)); }
 #root .menestrel-ui .mp-cam { stroke: #FFFFFF; stroke-opacity: var(--rota-o, 1); stroke-width: calc((var(--rota-w, 4px) - 1.5px) / var(--s, 1)); }
-#root .menestrel-ui .mp-cam-borda.sel { stroke: #6B7480; stroke-opacity: 1; stroke-width: calc((max(var(--rota-w, 4px), 3px) + 2.5px) / var(--s, 1)); }
+#root .menestrel-ui .mp-cam-borda.sel { stroke: #3A4150; stroke-opacity: 1; stroke-width: calc((max(var(--rota-w, 4px), 3px) + 2.5px) / var(--s, 1)); }
 #root .menestrel-ui .mp-cam.sel { stroke: #FFFFFF; stroke-opacity: 1; stroke-width: calc(max(var(--rota-w, 4px), 3px) / var(--s, 1)); }
 /* A ROTA (21/11/2026, usuário: "Vamos criar uma forma de encontrar a rota para
    determinada origem e destino"): o trajeto azul do "Como chegar" do Google,
@@ -265,7 +265,7 @@
 #root .menestrel-ui .mp-medida-base { stroke: rgba(18,13,6,.85); stroke-width: calc(6px / var(--s, 1)); }
 #root .menestrel-ui .mp-medida { stroke: var(--tinta); stroke-width: calc(2.5px / var(--s, 1)); stroke-dasharray: calc(2px / var(--s, 1)) calc(7px / var(--s, 1)); }
 /* O traçado em curso já é a estrada, sem sumir com o zoom. */
-#root .menestrel-ui .mp-traco-base { stroke: #A3ACB9; stroke-width: calc(6px / var(--s, 1)); }
+#root .menestrel-ui .mp-traco-base { stroke: #6B7480; stroke-width: calc(6px / var(--s, 1)); }
 #root .menestrel-ui .mp-traco { stroke: #FFFFFF; stroke-width: calc(3.5px / var(--s, 1)); }
 
 #root .menestrel-ui .mp-mk { position: absolute; width: 0; height: 0; transform: scale(calc(1 / var(--s, 1))); transform-origin: 0 0; }

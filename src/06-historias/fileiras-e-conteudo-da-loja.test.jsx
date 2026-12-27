@@ -82,6 +82,11 @@ function montar(comercio) {
   return { ...r, tabelas };
 }
 
+/* 27/12/2026: a loja só grava no Salvar do topo. */
+const salvarLoja = async () => {
+  const b = await waitFor(() => { const x = document.querySelector('.lojam-salvar'); expect(x && !x.disabled).toBe(true); return x; });
+  fireEvent.click(b);
+};
 const etiquetas = () => [...document.querySelectorAll('.estoque-lingueta')];
 const porRotulo = (re) => etiquetas().find((b) => re.test(b.getAttribute('aria-label') || ''));
 const itensGravados = (t) => t.historias[0].estoque_loja.comercios[0].itens;
@@ -201,6 +206,7 @@ describe('a língueta de cada fileira, na tela do Mestre', () => {
     await waitFor(() => expect(porRotulo(/Itens 11–20/)).toBeTruthy());
     fireEvent.click(porRotulo(/Itens 11–20/));
 
+    await salvarLoja();
     await waitFor(() => {
       expect(tabelas.historias[0].estoque_loja.comercios[0].fileiras).toEqual([true, false]);
     });
@@ -254,6 +260,7 @@ describe('mudar o item de casa, na tela do Mestre', () => {
     });
     fireEvent.click(destino);
 
+    await salvarLoja();
     await waitFor(() => {
       const gravados = itensGravados(tabelas);
       expect(gravados[0].casa).toBe(14);                     // casa 15 na tela = índice 14
@@ -296,6 +303,7 @@ describe('o "Dentro" da entrada, na tela do Mestre', () => {
     });
     fireEvent.click(achado);
 
+    await salvarLoja();
     await waitFor(() => {
       expect(itensGravados(tabelas)[0].conteudo).toEqual([{ slug: 'moeda_ouro', quantidade: 1 }]);
     });

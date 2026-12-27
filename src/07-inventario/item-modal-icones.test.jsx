@@ -121,34 +121,43 @@ describe('o modal do item do inventário', () => {
     expect(document.body.textContent).not.toMatch(/Forjada por Parom/);
   });
 
-  /* "Nos modais, quando precisar de botão de confirme, use os botões em um
-     rodapé. Mas não precisa de título como 'Descartar item'." (27/09/2026) */
-  it('Descartar: a pergunta no corpo, sem título; Cancelar e Descartar no rodapé', () => {
+  /* 27/12/2026, usuário: "Descartar terá a mesma funcionalidade de expandir
+     que o usar". Supera o Cancelar/Descartar no rodapé de 27/09: a lixeira se
+     abre na barra, e o confirmar em brasa descarta. O primeiro clique nunca
+     descarta. */
+  it('Descartar: expande na barra, sem rodapé; o confirmar em brasa descarta', () => {
     const onDestruir = vi.fn();
     abrir({ instanceId: 'e1', slug: 'espada', quantidade: 1 }, { onDestruir });
+    const lixo = () => document.querySelector('[data-acao="descartar"]');
+    fireEvent.click(lixo());
+    expect(onDestruir).not.toHaveBeenCalled();
     expect(document.querySelector('.ms-footer')).toBeNull();
-    fireEvent.click(document.querySelector('[data-acao="descartar"]'));
-    expect(document.querySelector('[data-acao="descartar"]').getAttribute('aria-pressed')).toBe('true');
-    expect(document.querySelector('.det-act-confirm-title')).toBeNull();
-    expect(document.querySelector('.det-etapa button')).toBeNull();
-    const rodape = [...document.querySelectorAll('.ms-footer button')].map((x) => x.textContent);
-    expect(rodape).toEqual(['Cancelar', 'Descartar']);
-    fireEvent.click([...document.querySelectorAll('.ms-footer button')].find((x) => x.textContent === 'Descartar'));
+    expect(acoes()).toEqual(['descartar']);
+    expect(lixo().getAttribute('aria-label')).toBe('Voltar');
+    const confirmar = document.querySelector('[data-confirmar="descartar"]');
+    expect(confirmar.classList.contains('mn-acao-confirma--perigo')).toBe(true);
+    expect(confirmar.getAttribute('aria-label')).toBe('Descartar');
+    fireEvent.click(confirmar);
     expect(onDestruir).toHaveBeenCalledWith('e1', undefined);
   });
 
-  it('Cancelar no rodapé volta à ficha e o rodapé some', () => {
+  it('o Voltar recolhe o Descartar e as outras ações reaparecem', () => {
     abrir({ instanceId: 'e1', slug: 'espada', quantidade: 1 });
     fireEvent.click(document.querySelector('[data-acao="descartar"]'));
-    fireEvent.click([...document.querySelectorAll('.ms-footer button')].find((x) => x.textContent === 'Cancelar'));
-    expect(document.querySelector('.ms-footer')).toBeNull();
+    fireEvent.click(document.querySelector('[data-acao="descartar"]'));
+    expect(acoes()).toEqual(['equipar', 'vender', 'armazenar', 'descartar']);
     expect(document.querySelector('.best-secao--lista')).toBeTruthy();
   });
 });
 
-/* "Usar um item consumível: o alvo é sempre o próprio personagem" — Usar
-   direto no rodapé, sem aba Usar e sem card do alvo (usuário, 22/10/2026). */
-describe('usar item: direto no rodapé', () => {
+/* "Usar um item consumível: o alvo é sempre o próprio personagem" — sem aba
+   Usar e sem card do alvo (usuário, 22/10/2026).
+   27/12/2026, usuário: 'Ao abrir um item, os botões "armazenar", "vender", etc,
+   vão ser apenas ícones, sem o texto, o tooltip dirá a ação. O botão de "usar"
+   também ficará junto com estes botões, ao invés de ficar no rodapé, ao clicar
+   em usar, o botão irá expandir suavemente em uma animação para o seletor de
+   quantidade.' Supera o Usar no rodapé de 22/10. */
+describe('usar item: na barra de ações', () => {
   /* "EF" não é rótulo do catálogo (o parser conhece "Energia Física") — a
      prosa antiga aparecia na tela sem nunca ter sido lida. Com os efeitos em
      rótulo e número (28/10/2026), fixture que o parser não entende vira linha
@@ -161,11 +170,15 @@ describe('usar item: direto no rodapé', () => {
       onMoverParaContainer={noop} onTransferir={noop} onTransferReset={noop} onVestir={noop} onDespir={noop}
       onRemoverDoContainer={noop} onAbrirDetalhesFilho={noop} usuario={{ nome: 'Thalia' }} {...extra} />,
   );
-  const usar = () => document.querySelector('.ms-footer [data-confirmar="usar"]');
+  const usar = () => document.querySelector('.mn-acoes [data-acao="usar"]');
 
-  it('sem ação Usar na barra, sem aba e sem card; o efeito mora em Características', () => {
+  it('Usar é a primeira ação da barra, só ícone; sem rodapé, sem aba e sem card', () => {
     abrirPocao();
-    expect(document.querySelector('[data-acao="usar"]')).toBeNull();
+    expect(acoes()[0]).toBe('usar');
+    expect(document.querySelector('.mn-acoes-faixa--icones')).toBeTruthy();
+    expect(usar().getAttribute('aria-label')).toBe('Usar');
+    expect(document.querySelector('[data-acao="descartar"]').getAttribute('aria-label')).toBe('Descartar');
+    expect(document.querySelector('.ms-footer')).toBeNull();
     expect(document.querySelector('.best-abas')).toBeNull();
     expect(document.querySelector('[data-alvo-uso]')).toBeNull();
     /* O EFEITO EM RÓTULO E NÚMERO (28/10/2026, usuário: "o sistema de efeitos
@@ -179,7 +192,33 @@ describe('usar item: direto no rodapé', () => {
     expect(document.body.textContent).toMatch(/Energia Física\s*\+10/);
   });
 
-  it('Usar no rodapé já vem ativo: um clique usa e fecha', () => {
+  /* 'Itens líquidos que tem hidratação recebem o ícone ti-mug em usar, itens
+     sólidos que tem alimentação ti-tools-kitchen-2' (usuário, 27/12/2026). */
+  it('o ícone do Usar: caneca para o líquido que hidrata, talheres para o sólido que alimenta', () => {
+    const ic = window.iconeDeUsar;
+    expect(ic({ tipo: 'L', efeito_positivo: 'Reduz 35 de Sede.' })).toBe('ti-mug');
+    expect(ic({ tipo: 'L', efeito_positivo: 'Aumenta 10 de Energia Heroica; reduz 15 de Sede.' })).toBe('ti-mug');
+    expect(ic({ tipo: 'S', efeito_positivo: 'Reduz 20 de Fome.' })).toBe('ti-tools-kitchen-2');
+    // Líquido sem hidratação, e sólido sem alimento, seguem com a mão.
+    expect(ic({ tipo: 'L', efeito_positivo: 'Aumenta 5 de Energia Heroica.' })).toBe('ti-hand-finger');
+    expect(ic(POCAO)).toBe('ti-hand-finger');
+    abrirPocao();
+    expect(usar().querySelector('i').className).toContain('ti-hand-finger');
+  });
+
+  /* 'O item tipo "pena" não precisa do botão "usar", pois ele não aplica
+     nenhum efeito' (usuário, 27/12/2026). */
+  it('consumível sem efeito (a pena, o couro, a lenha) não tem Usar', () => {
+    const tem = window.temEfeitoAoUsar;
+    expect(tem({ slug: 'pena', grupo: 'Consumíveis' })).toBe(false);
+    expect(tem({ slug: 'couro', efeito_positivo: '  ' })).toBe(false);
+    expect(tem({ slug: 'agua', efeito_positivo: 'Reduz 35 de Sede.' })).toBe(true);
+    expect(tem({ slug: 'x', magia: 'bola_de_fogo' })).toBe(true);
+    const fonte = require('node:fs').readFileSync('src/07-inventario/inventario.jsx', 'utf8');
+    expect(fonte).toMatch(/const podeUsar = [^;]*temEfeitoAoUsar\(cat\);/);
+  });
+
+  it('com uma unidade, um clique no Usar usa e fecha', () => {
     const onUsar = vi.fn(); const onClose = vi.fn();
     abrirPocao({ onUsar, onClose });
     expect(usar().disabled).toBe(false);
@@ -188,16 +227,31 @@ describe('usar item: direto no rodapé', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('pilha: o seletor de quantidade no centro do rodapé vai junto no uso', () => {
+  it('pilha: o Usar se expande no seletor de quantidade, e confirmar leva a quantidade', () => {
     const onUsar = vi.fn();
     abrirPocao({ onUsar }, 4);
     // Sem a linha "Quantidade" desde 30/10/2026 — "a quantidade já está na casa".
     expect(celulas().quantidade).toBeUndefined();
-    const stepper = document.querySelector('.ms-footer-center .fp-pop-stepper');
+    const caixa = usar().closest('.mn-acao-expande');
+    expect(caixa.classList.contains('is-aberta')).toBe(false);
+    expect(caixa.querySelector('.mn-acao-expansao').hasAttribute('inert')).toBe(true);
+    fireEvent.click(usar());
+    expect(onUsar).not.toHaveBeenCalled();
+    expect(caixa.classList.contains('is-aberta')).toBe(true);
+    // "Ao clicar em usar, os demais itens somem" (usuário, 27/12/2026).
+    expect(acoes()).toEqual(['usar']);
+    // Aberto, o próprio botão vira o Voltar (usuário, 27/12/2026).
+    expect(usar().querySelector('i').className).toContain('ti-arrow-back-up');
+    expect(usar().getAttribute('aria-label')).toBe('Voltar');
+    expect(usar().getAttribute('aria-expanded')).toBe('true');
+    expect(caixa.querySelector('.mn-acao-expansao').hasAttribute('inert')).toBe(false);
+    const stepper = caixa.querySelector('.fp-pop-stepper');
     expect(stepper.textContent).toMatch(/1\s*de 4/);
     fireEvent.click(stepper.querySelector('[aria-label="+"]'));
     fireEvent.click(stepper.querySelector('[aria-label="+"]'));
-    fireEvent.click(usar());
+    const confirmar = caixa.querySelector('[data-confirmar="usar"]');
+    expect(confirmar.getAttribute('aria-label')).toBe('Usar 3');
+    fireEvent.click(confirmar);
     expect(onUsar).toHaveBeenCalledWith('p1', 3);
   });
 });
@@ -361,14 +415,15 @@ describe('item à venda na janela do inventário', () => {
   });
 });
 
-/* Revisão de 22/10/2026: a principal bloqueada não troca de lugar e diz o
-   porquê sem toque — no tablet, um botão apagado sem explicação falha mudo. */
-describe('principal bloqueada', () => {
-  it('Equipar sem mãos livres: primeiro na barra, apagado, motivo no balão', () => {
+/* 27/12/2026 (usuário: "Se o jogador quiser equipar um item que ocupa duas
+   mãos, tudo que estiver nas mãos dele atualmente vão para o inventário"): mão
+   ocupada não apaga mais o Equipar — quem chega tira o que está na mão
+   (liberarMaosPara, coberto em 01-core/liberar-maos.test.js). Supera o
+   "Precisa de 1 mão livre" de 22/10/2026. */
+describe('Equipar com as mãos ocupadas', () => {
+  it('segue primeiro na barra e aceso', () => {
     abrir({ instanceId: 'e1', slug: 'espada', quantidade: 1 }, { slotsState: { mao_d: 'x', mao_e: 'y' } });
     expect(acoes()[0]).toBe('equipar');
-    expect(document.querySelector('[data-acao="equipar"]').disabled).toBe(true);
-    expect(document.querySelector('[data-acao="equipar"]').closest('.mn-acao-embrulho').getAttribute('aria-label'))
-      .toBe('Equipar: Precisa de 1 mão livre; nenhuma livre.');
+    expect(document.querySelector('[data-acao="equipar"]').disabled).toBe(false);
   });
 });

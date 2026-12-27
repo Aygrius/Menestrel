@@ -172,7 +172,8 @@ describe('descartar uma pilha também escolhe quantos na própria janela', () =>
     const { container } = montar(5, []);
     await abrirPocao(container);
     fireEvent.click(document.querySelector('[data-acao="descartar"]'));
-    expect(document.querySelector('.ms-footer-center .fp-pop-stepper').textContent).toMatch(/1\s*de 5/);
+    // Na barra desde 27/12/2026 ("Descartar terá a mesma funcionalidade de expandir que o usar").
+    expect(document.querySelector('.mn-acao-expande.is-aberta .fp-pop-stepper').textContent).toMatch(/1\s*de 5/);
     expect(screen.queryByText('Destruir Poção')).toBeFalsy();
   });
 });

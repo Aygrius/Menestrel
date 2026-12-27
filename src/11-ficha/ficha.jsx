@@ -976,7 +976,11 @@ function FechaAoSair({ onClose, children, ...props }) {
                   enquanto nada mudou.
 
    Sem atalhos de valor (0, 25%, +25…): saíram a pedido em 15/09/2026, e
-   continuam fora. A conta e a gravação seguem com quem chama (`onChange`,
+   continuam fora — menos DOIS, que voltaram por pedido em 27/12/2026 ('Nos
+   modais de "Energias", "Condições" coloque do lado esquerdo e direito do
+   seletor de quantidade, um botão para o máximo e mínimo'): o mínimo à
+   esquerda e o máximo à direita do seletor, só ícone, com balão. Na
+   experiência não entram: o máximo ali é o fim da tabela. A conta e a gravação seguem com quem chama (`onChange`,
    isto é, aplicarEstado) — a janela só escolhe o número. */
 function BarraAjusteModal({ item, scope, lang, onChange, onClose }) {
   const en = lang === 'en';
@@ -991,6 +995,15 @@ function BarraAjusteModal({ item, scope, lang, onChange, onClose }) {
   const mudou = val !== atual;
   const delta = val - atual;
   const aplicar = () => { if (mudou) onChange(scope, item.key, val); onClose(); };
+  const [tip, abrirTip, fecharTip, manterTip] = useTooltip(80);
+  const extremo = (alvo, icone, rotulo) => (
+    <button type="button" className={'barra-ajuste-extremo barra-ajuste-extremo--' + (alvo === min ? 'min' : 'max')}
+      aria-label={rotulo} disabled={val === alvo}
+      onClick={() => { fecharTip(); fixar(alvo); }}
+      {...propsTip(abrirTip, fecharTip, rotulo)}>
+      <i className={'ti ' + icone} aria-hidden="true" />
+    </button>
+  );
 
   const _calcEstagio = (typeof calcEstagio === 'function' ? calcEstagio : null) || window.calcEstagio || null;
   const terceira = ehXp
@@ -1016,10 +1029,15 @@ function BarraAjusteModal({ item, scope, lang, onChange, onClose }) {
           <span className="mn-celula-valor">{terceira.valor}</span>
         </div>
       </div>
-      <QuantidadeStepper
-        className="barra-ajuste-stepper"
-        value={val} min={min} max={max} label={item.label}
-        onChange={fixar} />
+      <div className="barra-ajuste-linha">
+        {!ehXp && extremo(min, 'ti-chevrons-left', en ? 'Minimum' : 'Mínimo')}
+        <QuantidadeStepper
+          className="barra-ajuste-stepper"
+          value={val} min={min} max={max} label={item.label}
+          onChange={fixar} />
+        {!ehXp && extremo(max, 'ti-chevrons-right', en ? 'Maximum' : 'Máximo')}
+      </div>
+      <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </div>
   );
 
@@ -2539,6 +2557,8 @@ const ARTE_ITEM_SLUG = new Set([
   'pena_draconica', 'couro_demoniaco', 'oleo_draconico', 'sangue_draconico', 'pena_demoniaca',
   'marfim_demoniaca', 'oleo_demoniaco', 'couro_draconico', 'marfim_draconica', 'pena_celestial',
   'carne_draconica',
+  // Carne Podre (27/12/2026): o que a carne vira depois de 24 h de relógio.
+  'carne_podre',
   // os 20 mais comuns seguintes (24/10/2026)
   'alforge', 'cantil', 'equipamento_de_viagem', 'odre', 'algibeira', 'algibeira_grande', 'bolsa',
   'moeda_cobre', 'moeda_latao', 'moeda_prata', 'moeda_ouro', 'frasco', 'aljava', 'aljava_reforcada',
@@ -4467,6 +4487,37 @@ function TooltipFlipGuard() {
    companheiros"). A ficha diz quem são os companheiros deste personagem, e a
    barra lateral pede qual abrir — o mesmo par relatar/pedir que o submenu de
    Personagens já usa. O estado de qual está aberto continua aqui. */
+/* O FOCO DE LUZ DO SALÃO NA FICHA (27/12/2026, usuário: "Use esse efeito de
+   fundo de 'novo personagem' na ficha do personagem, centralizado na imagem de
+   perfil do personagem"). O retrato não fica no meio do cartão, então a
+   posição é medida: o cartão recebe --foco-x/--foco-y e a classe tem-foco; o
+   gradiente é do index.css. Sem retrato na tela (Inventário, Loja), sai. */
+function FocoDoRetrato() {
+  const sonda = useRef(null);
+  useEffect(() => {
+    const pagina = sonda.current && sonda.current.closest('.fp-ficha');
+    const cartao = pagina && pagina.querySelector('.fp-card');
+    if (!cartao) return undefined;
+    const medir = () => {
+      const retrato = cartao.querySelector('.fp3-retrato');
+      const c = cartao.getBoundingClientRect();
+      const r = retrato && retrato.getBoundingClientRect();
+      if (!r || !r.width || !c.width) { cartao.classList.remove('tem-foco'); return; }
+      /* Em fração do cartão: não depende do zoom da interface. */
+      cartao.style.setProperty('--foco-x', (((r.left + r.width / 2 - c.left) / c.width) * 100).toFixed(2) + '%');
+      cartao.style.setProperty('--foco-y', (((r.top + r.height / 2 - c.top) / c.height) * 100).toFixed(2) + '%');
+      cartao.classList.add('tem-foco');
+    };
+    medir();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null;
+    if (ro) ro.observe(cartao);
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(medir) : null;
+    if (mo) mo.observe(cartao, { childList: true, subtree: true });
+    return () => { if (ro) ro.disconnect(); if (mo) mo.disconnect(); cartao.classList.remove('tem-foco'); };
+  }, []);
+  return <span ref={sonda} hidden />;
+}
+
 function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEditar, onExcluir, onEvoluir = null, isMestre, navSlot, onBatalha, abaPedida = null, abaToken = 0, onAba = null,
   onCompanheiros = null, compPedidoId = null, compPedidoToken = 0,
   compPedidoParte = null, somenteLeitura = false,
@@ -4554,17 +4605,21 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      escolha abre aqui mesmo. { nivel, alvo } ou null. */
   const [ritualSangueAberto, setRitualSangueAberto] = useState(null);
   const [fpFull, setFpFull] = useState(false);
-  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura || abaPedida === 'inventario' || abaPedida === 'loja' ? 'ficha' : (abaPedida || 'ficha'));
+  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura || abaPedida === 'inventario' || abaPedida === 'loja' || abaPedida === 'info' ? 'ficha' : (abaPedida || 'ficha'));
   /* O INVENTÁRIO E A LOJA SÃO JANELAS, NÃO PÁGINAS (23/12/2026, usuário: "A
      página 'inventário' vai ser a partir de agora um modal" e "A página 'Loja'
      seguirá o mesmo padrão"). Abrem por cima da página em que a ficha está. Uma
      de cada vez: as duas guardam cópia própria da mochila e não podem estar
      montadas juntas. */
-  const ehJanela = (aba) => aba === 'inventario' || aba === 'loja';
+  /* A IDENTIFICAÇÃO TAMBÉM (27/12/2026, usuário: 'A página "Identificação"
+     também será um modal com tamanho próprio e fixo para computador, tablet e
+     celular'). Ela só lê a ficha, não guarda cópia da mochila. */
+  const ehJanela = (aba) => aba === 'inventario' || aba === 'loja' || aba === 'info';
   const [janelaEstado, setJanelaEstado] = useState(ehJanela(abaPedida) ? abaPedida : null);
   const janelaAberta = somenteLeitura ? null : janelaEstado;
   const invAberto = janelaAberta === 'inventario';
   const lojaAberta = janelaAberta === 'loja';
+  const infoAberta = janelaAberta === 'info';
   const abrirJanela = (qual) => { setItemUso(null); setJanelaEstado(qual); };
   const fecharJanela = () => { setItemUso(null); setJanelaEstado(null); };
   const fpTab = somenteLeitura ? 'ficha' : fpTabEstado;
@@ -7478,7 +7533,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             magias). Ver FichaInfoView, prop `parte`. */}
         <button type="button" className={'fp-tab-ic ' + (fpTab === 'info' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm')} role="tab" aria-selected={fpTab === 'info'}
           data-aba-ficha="info"
-          onClick={() => setFpTab('info')}>
+          onClick={() => abrirJanela('info')}>
           <span className="fp-tab-rotulo">{en ? 'Identity' : 'Identificação'}</span>
         </button>
         {/* Página extra dos animais (e da montaria) — só quando o PJ tem algum. */}
@@ -8102,6 +8157,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     <>
     {!soJanela && <div className={'menestrel-ui fp-page fp-ficha' + (fpFull ? ' is-full' : '') + (paginaDeCasas ? ' is-inv is-inventario' : '') + (somenteLeitura ? ' fp-somente-leitura' : '')}>
 
+      <FocoDoRetrato />
       {abasMestreEl}
       {/* O trilho de busca e moedas do Inventário mora fora do painel, logo
           abaixo do trilho do topo (23/10/2026); a InvItemsTable o põe aqui. */}
@@ -8146,28 +8202,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           </div>
         )}
 
-      {fpTab === 'info' ? (
-        <div className="fp-invtab fp-info-tab">
-          <FichaInfoView
-            pj={pj}
-            condicoesEfetivas={ficha && ficha.condicoesEfetivas}
-            en={en}
-            atributosFinais={atributosFinais}
-            catalogoBySlug={catalogoBySlug}
-            derivadas={_d}
-            estagioNum={estagioNum}
-            xpTotal={xpTotal}
-            velocidade={velocidade}
-            pesoPersonagem={ficha.peso}
-            alturaPersonagem={ficha.altura}
-            titulo={titulo}
-            historiaPj={historiaPj}
-            lang={lang}
-            subracaInfo={subracaInfo}
-            onEscolherSubraca={isMestre ? definirSubraca : undefined}
-          />
-        </div>
-      ) : fpTab === 'animais' && animaisPj.length > 0 && compAberto ? (
+      {fpTab === 'animais' && animaisPj.length > 0 && compAberto ? (
         <div className={'fp-invtab' + (compParte === 'inventario' ? '' : ' fp-info-tab')}>
           {/* A ESCOLHA DO COMPANHEIRO SAIU DA PÁGINA (26/10/2026, pedido do
               usuário): "os botões para selecionar o animal vão ficar no menu
@@ -8310,6 +8345,34 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         onInventarioChange={(novoInv) => setPj((prev) => prev ? { ...prev, inventario: novoInv } : prev)}
         onEstadoChange={(novoEstado) => setPj((prev) => prev ? { ...prev, estado_atual: novoEstado } : prev)}
         estadoAtualSeed={pj?.estado_atual} maximos={{ ef: maxEF, eh: maxEH, ka: maxKA, ar: arMax }} />
+    )}
+    {/* A janela da Identificação (27/12/2026): a mesma FichaInfoView da página
+        antiga, dentro do ModalShell, com tamanho fixo por aparelho
+        (.modal-identificacao em index.css). */}
+    {infoAberta && (
+      <ModalShell title={en ? 'Identity' : 'Identificação'} lang={lang} size="lg"
+        extraClass="modal-identificacao" onClose={fecharJanela}>
+        <div className="fp-info-tab">
+          <FichaInfoView
+          pj={pj}
+          condicoesEfetivas={ficha && ficha.condicoesEfetivas}
+          en={en}
+          atributosFinais={atributosFinais}
+          catalogoBySlug={catalogoBySlug}
+          derivadas={_d}
+          estagioNum={estagioNum}
+          xpTotal={xpTotal}
+          velocidade={velocidade}
+          pesoPersonagem={ficha.peso}
+          alturaPersonagem={ficha.altura}
+          titulo={titulo}
+          historiaPj={historiaPj}
+          lang={lang}
+          subracaInfo={subracaInfo}
+          onEscolherSubraca={isMestre ? definirSubraca : undefined}
+        />
+        </div>
+      </ModalShell>
     )}
     {/* A janela da Loja (23/12/2026). O item pedido pela busca com ela aberta a
         fecha antes: a compra e o uso mexem na mesma mochila. */}

@@ -480,10 +480,12 @@ const CATALOGO_DESCRITORES = {
         tipo: 'opcoes', rotuloKey: 'campoPorte', largura: 'meia',
         opcoes: [
           { value: 'pequeno',      label: 'Pequeno — 3 casas' },
+          { value: 'bolsa',        label: 'Bolsa — 4 casas' },
           { value: 'medio',        label: 'Médio — 6 casas' },
-          { value: 'grande',       label: 'Grande — 9 casas' },
+          { value: 'grande',       label: 'Grande — 8 casas' },
           { value: 'muito_grande', label: 'Muito grande — 15 casas' },
           { value: 'colossal',     label: 'Colossal — 30 casas' },
+          { value: 'imovel',       label: 'Imóvel — 14 casas' },
         ] },
       /* O que o recipiente (ou a vestimenta com bolso) ACEITA guardar — virou
          LISTA em 27/09/2026 ("'tipo de item' deve permitir selecionar

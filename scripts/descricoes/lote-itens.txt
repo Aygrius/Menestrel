@@ -1,0 +1,233 @@
+314|A bússola é uma caixinha de latão com uma agulha imantada que gira livre sobre um pino e aponta sempre o norte de Tagmar.
+524|O busto de Sivon é uma escultura de pedra da cabeça e dos ombros de Sivon, líder dos moldas.
+643|O cachimbo é um fornilho de madeira ou barro com um tubo fino, por onde se fuma tabaco e outras ervas.
+484|A chave é uma haste de ferro com dentes na ponta, que aciona a fechadura para a qual foi feita.
+680|O equipamento de Agricultor é um conjunto de ferramentas de ofício: pás, forcados, arados. Serve à habilidade Agricultura.
+681|O equipamento de Alfaiate é um conjunto de ferramentas de ofício: tesouras, trenas, gizes. Serve à habilidade Artesanato.
+682|O equipamento de Alpinista é um conjunto de ferramentas de ofício: cordas, pítons, ganchos. Serve à habilidade Escalar.
+10848|O equipamento de Alquimista é um conjunto de ferramentas de ofício: alambique, almofariz, balanças e filtros. Serve à habilidade Alquimia.
+10847|O equipamento de Artesão é um conjunto de ferramentas de ofício: facas, sovelas, agulhas e formões. Serve à habilidade Artesanato, Carpintaria e Alfaiataria.
+683|O equipamento de Caçador é um conjunto de ferramentas de ofício: linhas, laços, arapucas. Serve à habilidade Armadilhagem.
+684|O equipamento de Carpinteiro é um conjunto de ferramentas de ofício: serrote, tupias, lixas. Serve à habilidade Carpintaria.
+685|O equipamento de Cartógrafo é um conjunto de ferramentas de ofício: compassos, réguas, pergaminhos. Serve à habilidade Arte.
+686|O equipamento de Cavalheiro é um conjunto de ferramentas de ofício: esporas, luvas, selas. Serve à habilidade Cavalgar.
+687|O equipamento de Chaveiro é um conjunto de ferramentas de ofício: gazuás, agulhas, chaves-mestras. Serve à habilidade Destrancar.
+688|O equipamento de Construtor é um conjunto de ferramentas de ofício: calculadoras, escalas, réguas. Serve à habilidade Engenharia.
+689|O equipamento de Cozinheiro é um conjunto de ferramentas de ofício: panelas, facas, temperos. Serve à habilidade Sobrevivência.
+690|O equipamento de Escrivão é um conjunto de ferramentas de ofício: livros, penas, tintas. Serve à habilidade Alfabetização.
+691|O equipamento de Escultor é um conjunto de ferramentas de ofício: cinzéis, estecas, escorpas. Serve à habilidade Arte.
+692|O equipamento de Ferreiro é um conjunto de ferramentas de ofício: martelo, avental, mangote. Serve à habilidade Metalurgia.
+693|O equipamento de Jogador é um conjunto de ferramentas de ofício: dados viciados, cartas marcadas e dardos alterados. Serve à habilidade Jogar.
+10846|O equipamento de Lenhador é um conjunto de ferramentas de ofício: machado, cunhas e serra de corte. Serve à habilidade Carpintaria.
+694|O equipamento de Maquiador é um conjunto de ferramentas de ofício: espelhos, maquiagens e figurinos. Serve à habilidade Enganar.
+695|O equipamento de Marinheiro é um conjunto de ferramentas de ofício: bússolas, lunetas, mapas. Serve à habilidade Náutica.
+696|O equipamento de Pescador é um conjunto de ferramentas de ofício: linhas, varas, iscas. Serve à habilidade Armadilhagem.
+697|O equipamento de Pintor é um conjunto de ferramentas de ofício: pincéis, brochas, telas. Serve à habilidade Arte.
+698|O equipamento de Torturador é um conjunto de ferramentas de ofício: alicates, facas, enforcadeiras. Serve à habilidade Interrogar.
+699|O equipamento de Toxicologista é um conjunto de ferramentas de ofício: balanças, frascos, medidores. Serve à habilidade Venefício.
+700|O equipamento de Viagem é um conjunto de ferramentas de ofício: tendas, panelas, mosquiteiros. Serve à habilidade Sobrevivência.
+701|O equipamento Eclesiástico é um conjunto de ferramentas de ofício: cruzes, batinas, água-benta. Serve à habilidade Religião.
+702|O equipamento Médico é um conjunto de ferramentas de ofício: bisturis, pinças, trefinas. Serve à habilidade Medicina.
+703|Os equipamentos de estudo são um conjunto de instrumentos de ofício: lentes, marcadores, dicionários. Servem à habilidade Sabedoria.
+485|A escada é uma armação de madeira, de dois montantes e degraus encaixados, usada para subir de um nível a outro.
+519|O espelho é uma chapa de cobre, bronze ou estanho polido, ou de vidro com mercúrio, que devolve um reflexo imperfeito e escuro.
+525|A estátua de Filam é uma escultura de mármore de Filam de Chats, rei da Moldânia inferior.
+526|A estátua de Leônio é uma escultura de mármore do patriarca de Dantsen.
+527|A estátua de Maira é uma escultura de mármore que mostra as três faces da deusa.
+528|A estátua do Cavaleiro Eredri é a escultura de um cavaleiro desconhecido, que traz o símbolo de Eredra.
+65|A jaula é um cercado fechado de grades de ferro ou madeira, feito para conter animais, guardar objetos ou prender pessoas.
+516|A lamparina é um pequeno recipiente de barro ou metal com óleo e pavio, que dá uma luz fraca e um calor contido.
+1296|O livro A Batalha de Blator é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra religiosa com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+1300|O livro A Marcha de Simas é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra de literatura com histórias locais. O texto completo abre na janela de leitura.
+1302|O livro A Natureza Bestial de Mocna é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra religiosa com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+204|O livro da Confraria Arautica é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da confraria dos arautos.
+205|O livro da Confraria Artística é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da confraria dos artistas.
+244|O livro da Confraria Erudita é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da confraria dos eruditos.
+129|O livro da Família Beaufort é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as histórias, os personagens e os mitos da Família Beaufort. O texto completo abre na janela de leitura.
+130|O livro da Levânia é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos da Levânia.
+241|O livro da Ordem dos Diplomatas Dourados é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Cambu.
+242|O livro da Ordem dos Dragões Vermelhos é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Crezir.
+245|O livro da Ordem dos Filhos da Terra é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Sevides.
+246|O livro da Ordem dos Filhos do Mar é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Ganis.
+247|O livro da Ordem dos Filósofos é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio filosófico.
+249|O livro da Ordem dos Justiceiros é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Crizagom.
+250|O livro da Ordem dos Mestres da Forja é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Parom.
+252|O livro da Ordem dos Oráculos é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Plandis.
+253|O livro da Ordem dos Pacificadores é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Selimon.
+254|O livro da Ordem dos Runcaim é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Maira.
+255|O livro da Ordem dos Sábios é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Palier.
+256|O livro da Ordem dos Senhores da Guerra é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Blator.
+257|O livro da Ordem dos Vigários Rosas é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Lena.
+258|O livro da Ordem dos Vingadores Negros é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos da ordem de Cruine.
+2896|O livro da Trilha dos Caçadores é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias da trilha dos caçadores.
+2897|O livro da Trilha dos Exploradores é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias da trilha dos exploradores.
+2898|O livro da Trilha dos Guardiões é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias da trilha dos guardiões.
+131|O livro das Cidades-Estado é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos das Cidades-Estado.
+133|O livro de Abadom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Abadom.
+134|O livro de Acordo é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Acordo.
+135|O livro de Alfabetização é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Alfabetização.
+136|O livro de Âmien é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Âmien.
+137|O livro de Armadilhagem é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Armadilhagem.
+138|O livro de Azanti é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Azanti.
+219|O livro de Blator é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Blator.
+139|O livro de Calco é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Calco.
+220|O livro de Cambu é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Cambu.
+140|O livro de Codificar é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Codificar.
+141|O livro de Conti é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Conti.
+125|O livro de Crezir é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as histórias, os personagens e os dogmas de Crezir.
+221|O livro de Crizagom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Crizagom.
+222|O livro de Cruine é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Cruine.
+142|O livro de Dantsen é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Dantsen.
+143|O livro de Desenho é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Desenho.
+144|O livro de Destrancar é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Destrancar.
+145|O livro de Engenharia é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Engenharia.
+146|O livro de Eredra é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Eredra.
+147|O livro de Escultura é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Escultura.
+148|O livro de Filanti é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Filanti.
+126|O livro de Ganis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as histórias, os personagens e os dogmas de Ganis.
+149|O livro de idiomas Abadrim é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Abadrim. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+150|O livro de idiomas Aktar é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Aktar. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+151|O livro de idiomas Bárbaro é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Bárbaro. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+152|O livro de idiomas Birso é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Birso. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+153|O livro de idiomas Dantseniano é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Dantseniano. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+154|O livro de idiomas Díctio é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Díctio. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+155|O livro de idiomas Élfico é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Élfico. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+156|O livro de idiomas Eredri é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Eredri. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+157|O livro de idiomas Estadunidense é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Estadunidense. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+158|O livro de idiomas Khuzdul é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Khuzdul. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+159|O livro de idiomas Kurng é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Kurng. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+160|O livro de idiomas Lanta é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Lanta. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+161|O livro de idiomas Lazúli é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Lazúli. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+162|O livro de idiomas Leva é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Leva. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+163|O livro de idiomas Lud é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Lud. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+164|O livro de idiomas Lunês é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Lunês. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+165|O livro de idiomas Manganês é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Manganês. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+166|O livro de idiomas Maranês é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Maranês. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+167|O livro de idiomas Planense é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Planense. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+168|O livro de idiomas Rúbeo é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Rúbeo. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+169|O livro de idiomas Runa é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Runa. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+170|O livro de idiomas Shakobsa é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Shakobsa. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+171|O livro de idiomas Tessaldar é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Tessaldar. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+172|O livro de idiomas Verrogari é um volume raro e de alto valor, escrito à mão, com páginas de pergaminho e capas de tábua revestidas de couro, para o aprendizado do idioma Verrogari. Aprender a habilidade Idioma custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+127|O livro de Lena é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as histórias, os personagens e os dogmas de Lena.
+173|O livro de Literatura é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Literatura.
+174|O livro de Ludgrim é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Ludgrim.
+175|O livro de Luna é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Luna.
+128|O livro de Maira é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as histórias, os personagens e os dogmas de Maira.
+176|O livro de Marana é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Marana.
+1293|O Livro de Maudi é um tomo pesado, encadernado em couro escurecido, com cantoneiras de metal na capa. As páginas de pergaminho amarelado têm bordas irregulares e escrita à mão em tinta desbotada, com iluminuras e letras capitulares ornamentadas. O texto completo abre na janela de leitura.
+178|O livro de Medicina é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Medicina.
+179|O livro de Metalurgia é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Metalurgia.
+180|O livro de Militarismo é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Militarismo.
+181|O livro de Misticismo é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Misticismo.
+182|O livro de Música é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Música.
+183|O livro de Náutica é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Náutica.
+223|O livro de Palier é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Palier.
+224|O livro de Parom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Parom.
+184|O livro de Pintura é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina as técnicas, as regras e os conhecimentos de Pintura.
+185|O livro de Plana é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Plana.
+225|O livro de Plandis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Plandis.
+186|O livro de Portis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Portis.
+187|O livro de Porto Livre é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Porto Livre.
+188|O livro de religião Astral é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina a religião Astral. Aprender a habilidade Religião custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+189|O livro de religião Celestial é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina a religião Celestial. Aprender a habilidade Religião custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+190|O livro de religião Elemental é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina a religião Elemental. Aprender a habilidade Religião custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+191|O livro de religião Etérea é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina a religião Etérea. Aprender a habilidade Religião custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+192|O livro de religião Infernal é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que ensina a religião Infernal. Aprender a habilidade Religião custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+193|O livro de Sabedoria Anã é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Anã, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+194|O livro de Sabedoria Élfica é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Élfica, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+195|O livro de Sabedoria Leva é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Leva, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+196|O livro de Sabedoria Marítima é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Marítima, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+197|O livro de Sabedoria Molda é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Molda, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+198|O livro de Sabedoria Runa é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Runa, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+199|O livro de Sabedoria Verrogari é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da Sabedoria Verrogari, especialização da habilidade Sabedoria. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+226|O livro de Selimon é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Selimon.
+227|O livro de Sevides é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias de Sevides.
+200|O livro de Teatro é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado do Teatro, especialização da habilidade Arte. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+201|O livro de Venefício é um volume escrito à mão, com páginas de pergaminho e capa de tábua, para o aprendizado da habilidade Venefício, o saber dos venenos e de seus antídotos. Aprendê-la custa 12 horas de Estudar, e só na primeira vez: com o nível 1 na ficha, os níveis seguintes valem assim que você compra.
+202|O livro de Verrogar é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne histórias, personagens e conflitos de Verrogar.
+2894|O livro do Bardo é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias difundidas entre os bardos.
+203|O livro do Colégio Alquímico é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio alquímico.
+243|O livro do Colégio Elemental é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio elemental.
+248|O livro do Colégio Ilusionista é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio ilusionista.
+259|O livro do Colégio Naturalista é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio naturalista.
+251|O livro do Colégio Necromântico é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que guarda os ensinamentos do colégio necromântico.
+206|O livro do Demônio Anasmadis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Anasmadis.
+207|O livro do Demônio Antredom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Antredom.
+208|O livro do Demônio Branaxis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Branaxis.
+209|O livro do Demônio Diatrimis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Diatrimis.
+210|O livro do Demônio Ekisis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Ekisis.
+211|O livro do Demônio Fulvina é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Fulvina.
+212|O livro do Demônio Heldrom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Heldrom.
+213|O livro do Demônio Mocna é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Mocna.
+214|O livro do Demônio Morrigalti é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Morrigalti.
+215|O livro do Demônio Ricutatis é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Ricutatis.
+216|O livro do Demônio Seinoniz é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Seinoniz.
+217|O livro do Demônio Udoviom é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Udoviom.
+218|O livro do Demônio Vouxiz é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do demônio Vouxiz.
+2893|O livro do Mago é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias difundidas entre os magos.
+2895|O livro do Rastreador é um volume escrito à mão, com páginas de pergaminho e capa de tábua, com as magias difundidas entre os rastreadores.
+228|O livro do Titã Água é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Água.
+229|O livro do Titã Ânimus é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Ânimus.
+230|O livro do Titã Ar é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Ar.
+231|O livro do Titã Crio é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Crio.
+232|O livro do Titã Crônos é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Crônos.
+233|O livro do Titã Entropia é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Entropia.
+234|O livro do Titã Étere é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Étere.
+235|O livro do Titã Fogo é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Fogo.
+236|O livro do Titã Gênese é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Gênese.
+237|O livro do Titã Luz é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Luz.
+238|O livro do Titã Maná é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Maná.
+239|O livro do Titã Terra é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Terra.
+240|O livro do Titã Treva é um volume escrito à mão, com páginas de pergaminho e capa de tábua, que reúne as práticas, os dogmas e as histórias do titã Treva.
+3056|O livro geral de técnicas de combate é um volume escrito à mão que reúne as técnicas ao alcance de qualquer um.
+1297|O livro Grande Sábio é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra religiosa com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+10826|O livro inicial de Blator é o volume que todo sacerdote de Blator recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10827|O livro inicial de Cambu é o volume que todo sacerdote de Cambu recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10828|O livro inicial de Crezir é o volume que todo sacerdote de Crezir recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10829|O livro inicial de Crizagom é o volume que todo sacerdote de Crizagom recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10830|O livro inicial de Cruine é o volume que todo sacerdote de Cruine recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10831|O livro inicial de Ganis é o volume que todo sacerdote de Ganis recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10832|O livro inicial de Lena é o volume que todo sacerdote de Lena recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10833|O livro inicial de Maira é o volume que todo sacerdote de Maira recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10834|O livro inicial de Palier é o volume que todo sacerdote de Palier recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10835|O livro inicial de Parom é o volume que todo sacerdote de Parom recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10836|O livro inicial de Plandis é o volume que todo sacerdote de Plandis recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10837|O livro inicial de Selimon é o volume que todo sacerdote de Selimon recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10838|O livro inicial de Sevides é o volume que todo sacerdote de Sevides recebe ao ser ordenado, com as primeiras magias, técnicas e habilidades da profissão.
+10824|O livro inicial do bardo é o volume que todo bardo recebe ao começar, com as primeiras magias, técnicas e habilidades da profissão.
+10821|O livro inicial do guerreiro é o volume que todo guerreiro recebe ao começar, com as primeiras magias, técnicas e habilidades da profissão.
+10822|O livro inicial do ladino é o volume que todo ladino recebe ao começar, com as primeiras magias, técnicas e habilidades da profissão.
+10823|O livro inicial do mago é o volume que todo mago recebe ao começar, com as primeiras magias, técnicas e habilidades da profissão.
+10825|O livro inicial do rastreador é o volume que todo rastreador recebe ao começar, com as primeiras magias, técnicas e habilidades da profissão.
+1299|O livro Os Quatro Elementos é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra acadêmica com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+1295|O livro Paz e Guerra é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra religiosa com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+1301|O livro Relatos do Anfitrião do Inferno é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra religiosa com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+1294|O livro Tempo das Névoas é um tomo volumoso, encadernado em couro espesso e marcado por relevos desgastados, com uma lombada reforçada por tiras de couro trançado e fechos de bronze. Suas páginas escurecidas pelo tempo são preenchidas por uma caligrafia minuciosa, diagramas complexos, símbolos e ilustrações meticulosamente pintadas à mão, com margens repletas de anotações feitas por diferentes estudiosos ao longo dos séculos. O texto completo abre na janela de leitura.
+1298|O livro Véu da Verdade é um volume escrito à mão, com páginas de pergaminho e capa de tábua, obra acadêmica com práticas, dogmas e histórias. O texto completo abre na janela de leitura.
+676|A luneta é um tubo de latão com lentes de vidro nas pontas, que aproxima e amplia o que está distante.
+3050|O manual da Academia de Arqueiros é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da academia de arqueiros.
+3051|O manual da Academia de Cavaleiros é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da academia de cavaleiros.
+3052|O manual da Academia de Gladiadores é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da academia de gladiadores.
+3049|O manual da Academia de Soldados é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da academia de soldados.
+3053|O manual da Guilda de Assassinos é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da guilda de assassinos.
+3054|O manual da Guilda de Ladrões é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da guilda de ladrões.
+3055|O manual da Guilda de Piratas é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate da guilda de piratas.
+3046|O manual do Bardo é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os bardos.
+3043|O manual do Guerreiro é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os guerreiros.
+3044|O manual do Ladino é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os ladinos.
+3048|O manual do Mago é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os magos.
+3045|O manual do Rastreador é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os rastreadores.
+3047|O manual do Sacerdote é um caderno de folhas costuradas, escrito à mão, com as técnicas de combate difundidas entre os sacerdotes.
+487|O mapa é o desenho de uma região em pergaminho ou papiro, com estradas, rios e cidades, usado para se orientar e planejar o caminho.
+428|O papiro é uma folha de escrita feita das fibras prensadas de uma planta aquática.
+429|O pergaminho é uma folha de escrita feita de pele de animal raspada, esticada e polida.
+520|O Portão de Cruine é uma grande chapa de estanho polido, que devolve um reflexo imperfeito e escuro.
+529|O quadro Aliança dos Povos é uma pintura de 1455, que mostra soldados de vários povos marchando juntos contra os demonistas.
+530|O quadro Dupla Furiosa é uma pintura de 1497, que mostra um meio-elfo e um anão na praça central de Fleuter, sob aplausos.
+531|O quadro Glaurung é uma pintura de 1490, que mostra o grande dragão imperial Glaurung, o Dourado, sobrevoando as montanhas de Abadom.
+532|O quadro Natureza Bestial é uma pintura de 1217, que mostra um homem no meio da transformação em lobo.
+533|O quadro Ponte de Palier é uma pintura élfica de 980, que mostra uma escada etérea em Âmien.
+534|O quadro Rainha Tória é uma pintura de 490, retrato da antiga rainha Tória.
+535|O quadro Sagasta é uma pintura de 1172, que mostra o trono real de Saravossa, o Trono da Aliança.
+304|O sarcófago é uma arca funerária de pedra que guarda o caixão ou o corpo, adornada com esculturas ou inscrições de Cruine.

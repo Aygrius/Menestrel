@@ -80,7 +80,7 @@ async function guardarCorda(container) {
   fireEvent.click(botao('Armazenar'));
   const opcao = Array.from(document.querySelectorAll('.det-opt-card')).find((b) => b.textContent.includes('Alforge'));
   fireEvent.click(opcao);
-  fireEvent.click(document.querySelector('.ms-footer [data-confirmar="armazenar"]'));
+  fireEvent.click(document.querySelector('.mn-acoes [data-confirmar="armazenar"]'));
 }
 const cordaGravada = (tabelas, pjId) => {
   const pj = tabelas.personagens.find((p) => p.id === pjId);

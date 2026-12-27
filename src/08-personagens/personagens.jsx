@@ -1684,14 +1684,15 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
   /* Uma frase por tela (23/10/2026): eram parágrafos, e o da primeira tinha
      um erro ("suas características do seu personagem"). */
   const DESCRICOES_TELA = {
-    'identidade:principal': 'Quem é o seu herói: nome, origem e ofício.',
+    /* 'identidade:principal' não tem frase (27/12/2026, usuário: "Troque o
+       texto 'Quem é o seu herói: nome, origem e ofício.' pelo título
+       'Identidade' e use o estilo da palavra 'Atributos'"). */
     'identidade:fisica':    'Traços físicos opcionais: cada um fortalece uma característica e enfraquece outra.',
     'identidade:social':    'Traços sociais opcionais: cada um dá vantagem num aspecto e limita outro.',
     'identidade:pessoal':   'Traços de personalidade opcionais: cada um fortalece uma característica em troca de outra.',
     'identidade:historica': 'O legado do seu povo, conforme o reino de origem.',
-    'atributos':            'Distribua os pontos entre os atributos básicos.',
-    'grupos_armas':         'Escolha os grupos de armas em que o personagem treinou.',
-    'habilidades':          'Invista pontos nas habilidades que combinam com seu estilo de jogo.',
+    /* Atributos, Armas e Habilidades também trocaram a frase pelo título
+       (27/12/2026, usuário: "Sim"). */
     'magias':               'Escolha as magias que o personagem conhece.',
     'tecnicas':             'Escolha as técnicas de combate que o personagem domina.',
   };
@@ -1915,12 +1916,13 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
     <ModalShell
       title={isEdit ? (lang === 'en' ? 'Edit character' : 'Editar personagem') : (lang === 'en' ? 'New character' : 'Novo personagem')}
       lang={lang}
-      size="md"
-      extraClass="ms-wizard"
+      size="full"
+      extraClass="ms-wizard salao-heroi"
       onClose={onClose}
-      onCancel={onClose}
-      headerExtra={wizStepper}
-      footerCenter={footerSaldo}
+      /* No Salão o rodapé anda nos dois sentidos, como no quadro aprovado:
+         no primeiro passo "Cancelar" fecha; depois dele vira "Voltar". */
+      onCancel={step > 1 ? () => setStep(step - 1) : onClose}
+      cancelLabel={step > 1 ? (lang === 'en' ? 'Back' : 'Voltar') : undefined}
       onConfirm={isUltimoStep ? salvar : () => {
         const proximo = step + 1;
         setStep(proximo);
@@ -1933,7 +1935,14 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
         : (lang === 'en' ? 'Next' : 'Avançar')}
       confirmDisabled={isUltimoStep ? saving : !podeAvancar}
     >
-          {descricaoTela && <p className="wiz-screen-desc">{descricaoTela}</p>}
+        <div className="salao">
+        <section className="salao-painel" aria-label={faseAtual ? faseAtual.rotulo : undefined}>
+          {wizStepper}
+          {footerSaldo}
+          <div className="salao-passo">
+          {(currentId !== 'identidade' || currentSub === 'principal')
+            ? <h3 className="salao-tit">{FASE_DO_PASSO[currentId]}</h3>
+            : (descricaoTela && <p className="wiz-screen-desc">{descricaoTela}</p>)}
           {currentId === 'identidade' && <StepIdentidade form={form} update={update} updateCaract={updateCaract} lang={lang} isEdit={isEdit} dataNascTravada={dataNascTravada} sub={currentSub} caractRestantes={caractRestantes} caractSalva={personagemExistente?.caracterizacao || {}} />}
           {currentId === 'atributos' && (
             <StepAtributos
@@ -1970,8 +1979,157 @@ function NovoPersonagemModal({ lang, onClose, onSaved, personagemExistente = nul
             />
           )}
           {saveError && <div className="err-msg" style={{ marginTop: 14 }}>{saveError}</div>}
+          </div>
+        </section>
+        <SalaoPalco form={form} lang={lang} personagemExistente={personagemExistente} />
+        <SalaoFicha form={form} lang={lang} estagio={estagioForm} isEdit={isEdit} personagemExistente={personagemExistente} />
+        </div>
           <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
     </ModalShell>
+  );
+}
+
+/* ── O SALÃO DO HERÓI (27/12/2026) ───────────────────────────────────────────
+   Usuário: "quero sair do modal tradicional de editar/evoluir personagem e
+   criar algo digno de 'criar e evoluir' o personagem [...] digno de grandes
+   MMORPGs" — e, entre três prévias (Códice, Salão, Sagração), escolheu o
+   Salão. A janela do assistente ocupa a tela: as escolhas do passo à
+   esquerda (os mesmos Step* de antes, com as mesmas regras), o retrato no
+   centro sob um foco de luz, e à direita a ficha que responde a cada escolha.
+
+   O RETRATO é uma pintura por raça, gênero e profissão (72 no total, feitas
+   pelo usuário), em public/retratos/<raça>-<gênero>-<profissão>.webp. Só as
+   que já existem entram em SALAO_RETRATOS; sem pintura, vale a foto do
+   próprio personagem e, sem ela, a inicial. */
+const SALAO_RETRATOS = {
+  'humano-masculino-guerreiro': '/retratos/humano-masculino-guerreiro.webp',
+  'humano-masculino-ladino': '/retratos/humano-masculino-ladino.webp',
+  'humano-masculino-sacerdote': '/retratos/humano-masculino-sacerdote.webp',
+};
+function salaoSlug(txt) {
+  return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function retratoDoSalao(form, personagemExistente) {
+  const chave = [form.raca, form.genero, form.profissao].map(salaoSlug).join('-');
+  return SALAO_RETRATOS[chave] || (personagemExistente && personagemExistente.foto_url) || null;
+}
+/* Quanto o personagem já cresceu nesta janela: a soma dos atributos e dos
+   níveis de arma. Quando ela sobe, o retrato acende. */
+function salaoSoma(form) {
+  return ATRIBUTOS_KEYS.reduce((t, k) => t + (Number(form[`${k}_base`]) || 0), 0)
+    + Object.values(form.grupos_armas || {}).reduce((t, v) => t + (Number(v) || 0), 0);
+}
+/* Uma escolha entre poucas, à vista: botões no lugar da lista que abre. */
+function SalaoOpcoes({ rotulo, opcoes, valor, onPick, disabled = false, className = '' }) {
+  return (
+    <div className={'salao-campo' + (className ? ' ' + className : '')} role="group" aria-label={rotulo}>
+      <span className="mn-rotulo">{rotulo}</span>
+      <div className="salao-opcoes">
+        {opcoes.map((o) => (
+          <button key={o} type="button" className={'salao-op' + (valor === o ? ' is-on' : '')}
+            aria-pressed={valor === o} disabled={disabled && valor !== o} onClick={() => { if (!disabled) onPick(o); }}>
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+/* O SÍMBOLO DA PROFISSÃO (27/12/2026, usuário: "Crie um espaço para mostrar o
+   símbolo da profissão que criaremos no Figma"): Guerreiro, espada; Mago,
+   livro; Ladino, adaga; Rastreador, arco; Sacerdote, escudo; Bardo, alaúde.
+   As pinturas entram em public/profissoes/<profissão>.webp e são registradas
+   aqui; sem pintura, o medalhão mostra a inicial da profissão. Os seis
+   brasões foram pintados no Figma em 27/12/2026 ("quero algo como um brasão"). */
+/* Vazio de novo: os seis brasões do Figma foram reprovados no mesmo dia
+   ("ficaram muito ruins, não gaste mais crédito com isso até aprovarmos o
+   primeiro"). Só entra aqui o que for aprovado. */
+const SALAO_SIMBOLOS = {};
+function SalaoPalco({ form, lang, personagemExistente }) {
+  const en = lang === 'en';
+  const nome = [form.nome, form.sobrenome].map((x) => (x || '').trim()).filter(Boolean).join(' ');
+  const retrato = retratoDoSalao(form, personagemExistente);
+  const soma = salaoSoma(form);
+  const somaAntes = useRef(soma);
+  const [pulso, setPulso] = useState(0);
+  useEffect(() => {
+    if (soma > somaAntes.current) setPulso((p) => p + 1);
+    somaAntes.current = soma;
+  }, [soma]);
+  return (
+    <div className="salao-palco">
+      <div className="salao-moldura">
+        <div className="salao-quadro">
+          {retrato
+            ? <img key={retrato} className="salao-retrato" src={retrato} alt="" draggable={false} />
+            : <span key={[form.raca, form.genero, form.profissao].join('|')} className="salao-inicial" aria-hidden="true">{(nome || form.raca || '?').charAt(0).toUpperCase()}</span>}
+          {pulso > 0 && <i key={pulso} className="salao-varre" aria-hidden="true" />}
+        </div>
+        {pulso > 0 && <i key={'aro' + pulso} className="salao-aro" aria-hidden="true" />}
+        {form.profissao && (
+          <div key={form.profissao} className="salao-simbolo" role="img" aria-label={form.profissao}>
+            {SALAO_SIMBOLOS[salaoSlug(form.profissao)]
+              ? <img src={SALAO_SIMBOLOS[salaoSlug(form.profissao)]} alt="" draggable={false} />
+              : <span aria-hidden="true">{form.profissao.charAt(0)}</span>}
+          </div>
+        )}
+      </div>
+      <h4 className="salao-nome" aria-label={nome || undefined}>
+        {nome
+          ? [...nome].map((c, i) => <span key={i} className="salao-letra" aria-hidden="true">{c === ' ' ? '\u00a0' : c}</span>)
+          : <span className="salao-nome-vazio">{en ? 'Unnamed' : 'Sem nome'}</span>}
+      </h4>
+    </div>
+  );
+}
+function SalaoFicha({ form, lang, estagio, isEdit, personagemExistente }) {
+  const en = lang === 'en';
+  const mods = (GAME_DATA.racas[form.raca] && GAME_DATA.racas[form.raca].mods) || {};
+  const partida = (k) => (isEdit ? (personagemExistente[`${k}_base`] ?? 0) : (mods[k] ?? 0));
+  const armasAntes = (isEdit && personagemExistente.grupos_armas) || {};
+  const armas = Object.entries(form.grupos_armas || {}).filter(([, v]) => (Number(v) || 0) > 0);
+  return (
+    <aside className="salao-ficha" aria-label={en ? 'Character sheet' : 'Ficha do personagem'}>
+      <div className="mn-passe salao-passe">
+        <div className="mn-celula"><span className="mn-rotulo">{en ? 'Race' : 'Raça'}</span><span key={form.raca} className="mn-celula-valor salao-salta">{form.raca}</span></div>
+        <div className="mn-celula"><span className="mn-rotulo">{en ? 'Profession' : 'Profissão'}</span><span key={form.profissao} className="mn-celula-valor salao-salta">{form.profissao}</span></div>
+        <div className="mn-celula"><span className="mn-rotulo">{en ? 'Stage' : 'Estágio'}</span><span className="mn-celula-valor">{estagio}</span></div>
+      </div>
+      <div className="salao-bloco">
+        <div className="salao-tit">{en ? 'Attributes' : 'Atributos'}</div>
+        {ATRIBUTOS_KEYS.map((k) => {
+          const v = Number(form[`${k}_base`]) || 0;
+          const d = v - partida(k);
+          return (
+            <div className="salao-attr" key={k}>
+              <span className="salao-attr-nome">{ATRIBUTOS_LABEL[k]}</span>
+              <span className="salao-barra" aria-hidden="true"><i style={{ width: Math.max(0, Math.min(100, (v + 2) * 10)) + '%' }} /></span>
+              <span className="salao-delta">{d > 0 ? '+' + d : d < 0 ? String(d) : ''}</span>
+              <span key={v} className="salao-attr-valor salao-salta">{v}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="salao-bloco">
+        <div className="salao-tit">{en ? 'Trained weapons' : 'Armas treinadas'}</div>
+        {armas.length === 0
+          ? <p className="salao-vazio">{en ? 'No weapon group yet.' : 'Nenhum grupo de armas ainda.'}</p>
+          : (
+            <div className="salao-armas">
+              {armas.map(([sigla, v]) => {
+                const g = GRUPOS_ARMAS_BY_SIGLA[sigla];
+                const mudou = isEdit && (Number(v) || 0) > (Number(armasAntes[sigla]) || 0);
+                return (
+                  <span className="salao-arma" key={sigla}>
+                    {g ? (en ? g.nomeEn : g.nome) : sigla}
+                    <b key={v} className={'salao-salta' + (mudou ? ' is-mudou' : '')}>{v}</b>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+      </div>
+    </aside>
   );
 }
 
@@ -2180,21 +2338,12 @@ function StepIdentidade({ form, update, lang, isEdit, dataNascTravada = false, s
           </label>
         </div>
 
-        {/* Raça e Gênero inline */}
+        {/* Gênero em lista suspensa e data de nascimento na mesma linha
+            (27/12/2026, usuário: "O campo gênero vira uma lista suspensa, e
+            data de nascimento fica inline"). A data mostra dd/mm/aaaa; a idade
+            é calculada pela data atual do jogo. FantasyDatePicker vive em
+            10-shell e está no window quando esta fase renderiza. */}
         <div className="wiz-row-2col">
-          <SelectPill
-            label={lang === 'en' ? 'Race' : 'Raça'}
-            value={form.raca}
-            onChange={handleRacaChange}
-            disabled={isEdit}
-            /* SÓ AS RAÇAS DE ORIGEM (06/10/2026): vampiro e lobisomem entram
-               em GAME_DATA.racas para a ficha saber calculá-los, mas não são
-               escolha de criação — ninguém nasce lobisomem, vira. A lista
-               filtrada mora em 01-core/forma-raca.jsx; sem ela carregada,
-               vale o catálogo inteiro, que é como era antes das formas. */
-            options={((window.racasJogaveis ? window.racasJogaveis() : Object.keys(GAME_DATA.racas)))
-              .map((r) => ({ value: r, label: r }))}
-          />
           <SelectPill
             label={lang === 'en' ? 'Gender' : 'Gênero'}
             value={form.genero}
@@ -2203,36 +2352,41 @@ function StepIdentidade({ form, update, lang, isEdit, dataNascTravada = false, s
             disabled={isEdit}
             options={GAME_DATA.generos.map((g) => ({ value: g, label: g }))}
           />
+          <div className="motor-field">
+            <span>{lang === 'en' ? 'Date of Birth' : 'Data de Nascimento'}</span>
+            {typeof FantasyDatePicker !== 'undefined' && (
+              <FantasyDatePicker
+                value={form.data_nasc ?? { dia: 1, mes: 1, ano: 0 }}
+                onChange={(v) => { if (!dataNascTravada) update('data_nasc', v); }}
+                disabled={dataNascTravada}
+                lang={lang}
+                numerico
+              />
+            )}
+          </div>
         </div>
+        {/* Raça e profissão em botões (Salão, 27/12/2026). */}
+        <SalaoOpcoes rotulo={lang === 'en' ? 'Race' : 'Raça'} valor={form.raca} onPick={handleRacaChange} disabled={isEdit}
+            /* SÓ AS RAÇAS DE ORIGEM (06/10/2026): vampiro e lobisomem entram
+               em GAME_DATA.racas para a ficha saber calculá-los, mas não são
+               escolha de criação — ninguém nasce lobisomem, vira. A lista
+               filtrada mora em 01-core/forma-raca.jsx; sem ela carregada,
+               vale o catálogo inteiro, que é como era antes das formas. */
+            opcoes={(window.racasJogaveis ? window.racasJogaveis() : Object.keys(GAME_DATA.racas))} />
+        <SalaoOpcoes rotulo={lang === 'en' ? 'Profession' : 'Profissão'} valor={form.profissao} onPick={(v) => update('profissao', v)} disabled={isEdit}
+          opcoes={Object.keys(GAME_DATA.profissoes)} />
 
         {/* Profissão e Especialização inline. O par só não aparece quando a
             profissão não tem especializações no catálogo — aí Profissão volta
             a ocupar a linha inteira, no `else` abaixo. */}
-        {mostraEsp ? (
-          <div className="wiz-row-2col">
-            <SelectPill
-              label={lang === 'en' ? 'Profession' : 'Profissão'}
-              value={form.profissao}
-              onChange={(v) => update('profissao', v)}
-              disabled={isEdit}
-              options={Object.keys(GAME_DATA.profissoes).map((p) => ({ value: p, label: p }))}
-            />
-            <SelectPill
-              label={lang === 'en' ? 'Specialization' : 'Especialização'}
-              value={form.especializacao || ''}
-              onChange={(v) => update('especializacao', v)}
-              placeholder={escolhaLabel}
-              disabled={isEdit && !!form.especializacao}
-              options={opcoesEsp.map((o) => ({ value: o.esp, label: o.esp }))}
-            />
-          </div>
-        ) : (
+        {mostraEsp && (
           <SelectPill
-            label={lang === 'en' ? 'Profession' : 'Profissão'}
-            value={form.profissao}
-            onChange={(v) => update('profissao', v)}
-            disabled={isEdit}
-            options={Object.keys(GAME_DATA.profissoes).map((p) => ({ value: p, label: p }))}
+            label={lang === 'en' ? 'Specialization' : 'Especialização'}
+            value={form.especializacao || ''}
+            onChange={(v) => update('especializacao', v)}
+            placeholder={escolhaLabel}
+            disabled={isEdit && !!form.especializacao}
+            options={opcoesEsp.map((o) => ({ value: o.esp, label: o.esp }))}
           />
         )}
 
@@ -2254,55 +2408,6 @@ function StepIdentidade({ form, update, lang, isEdit, dataNascTravada = false, s
             options={GAME_DATA.deuses.map((d) => ({ value: d, label: d }))}
           />
         </div>
-
-        {/* Data de Nascimento — usa FantasyDatePicker (dia, mês, ano do calendário do jogo).
-            A idade é calculada dinamicamente pela data atual do jogo.
-            FantasyDatePicker vive em 10-shell e está disponível no window quando esta fase renderiza. */}
-        <div className="motor-field">
-          <span>{lang === 'en' ? 'Date of Birth' : 'Data de Nascimento'}</span>
-          {typeof FantasyDatePicker !== 'undefined' ? (
-            <FantasyDatePicker
-              value={form.data_nasc ?? { dia: 1, mes: 1, ano: 0 }}
-              onChange={(v) => { if (!dataNascTravada) update('data_nasc', v); }}
-              disabled={dataNascTravada}
-              lang={lang}
-            />
-          ) : (
-            /* Fallback caso FantasyDatePicker ainda não esteja disponível — 3 inputs inline */
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input
-                type="number" placeholder="Dia" min={1} max={30} step={1}
-                disabled={dataNascTravada}
-                value={form.data_nasc?.dia ?? ''}
-                onChange={(e) => {
-                  const v = e.target.value === '' ? null : Number(e.target.value);
-                  update('data_nasc', { ...(form.data_nasc || {}), dia: v });
-                }}
-                className="diario-input" style={{ ...wizInputStyle(false), width: 64 }}
-              />
-              <input
-                type="number" placeholder="Mês" min={1} max={13} step={1}
-                disabled={dataNascTravada}
-                value={form.data_nasc?.mes ?? ''}
-                onChange={(e) => {
-                  const v = e.target.value === '' ? null : Number(e.target.value);
-                  update('data_nasc', { ...(form.data_nasc || {}), mes: v });
-                }}
-                className="diario-input" style={{ ...wizInputStyle(false), width: 64 }}
-              />
-              <input
-                type="number" placeholder="Ano"
-                disabled={dataNascTravada}
-                value={form.data_nasc?.ano ?? ''}
-                onChange={(e) => {
-                  const v = e.target.value === '' ? null : Number(e.target.value);
-                  update('data_nasc', { ...(form.data_nasc || {}), ano: v });
-                }}
-                className="diario-input" style={{ ...wizInputStyle(false), flex: 1 }}
-              />
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
@@ -2321,7 +2426,7 @@ function WizSaldo({ lang, disponiveis, gastos, restantes, extra }) {
       <span className={'wiz-saldo-texto' + (estado ? ' is-' + estado : '')} role="status">
         {restantes < 0
           ? (en ? <>Over by <b>{-restantes}</b> of {disponiveis}</> : <>Passou <b>{-restantes}</b> de {disponiveis}</>)
-          : (en ? <><b>{restantes}</b> left of {disponiveis}</> : <>Restam <b>{restantes}</b> de {disponiveis}</>)}
+          : (en ? <><b key={restantes} className="salao-salta">{restantes}</b> left of {disponiveis}</> : <>Restam <b key={restantes} className="salao-salta">{restantes}</b> de {disponiveis}</>)}
       </span>
       {extra && (
         <div className="wiz-saldo-stats">
@@ -2477,7 +2582,7 @@ function StepAtributos({ form, update, lang, gastos, totalPontos, restantes, isE
 
             {/* O seletor do sistema (22/10/2026). As regras de pontos e de
                 edição decidem os limites: travado, o teto/piso é o próprio valor. */}
-            <QuantidadeStepper value={base}
+            <QuantidadeStepper value={base} centro={<span key={base} className="salao-salta">{base}</span>}
               min={podeMenos ? -Infinity : base} max={podeMais ? Infinity : base}
               onChange={(nv) => incrementar(k, nv - base)} label={ATRIBUTOS_LABEL[k]}
               propsMais={propsTip(abrirTip, fecharTip, base >= 6 ? (lang === 'en' ? 'Maximum value' : 'Valor máximo') : semSaldoPraMais ? (lang === 'en' ? 'Not enough points' : 'Pontos insuficientes') : undefined)} />
@@ -2547,7 +2652,7 @@ function StepGruposArmas({ form, update, lang, grpTotalPontos, grpGasto, grpRest
             descricao: g.exemplos,
           }) : null}
         />
-        <QuantidadeStepper value={nivel}
+        <QuantidadeStepper value={nivel} centro={<span key={nivel} className="salao-salta">{nivel}</span>}
           min={podeMenos ? -Infinity : nivel} max={podeMais ? Infinity : nivel}
           onChange={(nv) => mudarNivel(g.sigla, nv - nivel)} label={nomeMostrado}
           propsMais={propsTip(abrirTip, fecharTip, acimaDoEstagio ? (lang === 'en' ? `Max for stage (${estagio})` : `Máximo do estágio (${estagio})`) : semSaldoPraMais ? (lang === 'en' ? 'Not enough points' : 'Pontos insuficientes') : undefined)} />

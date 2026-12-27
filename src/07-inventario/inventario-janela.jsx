@@ -57,7 +57,12 @@ function separarInventario(itens, catalogoBySlug) {
   const emUso = fora.filter((it) => estaEmUso(it) && !(it.montado || bloco(it) === 'animais'))
     .sort((a, b) => regiao(a) - regiao(b) || casa(a) - casa(b));
   const noCorpo = new Set(emUso);
-  const ehBolsa = (it) => window.ehContainer(cats[it.slug]) && !bloco(it);
+  /* O IMÓVEL MOSTRA AS SUAS CASAS (27/12/2026, usuário: "porque não vejo os
+     slots do imóvel do nihil?"). Ele morava só no bloco Imóveis, como uma
+     pintura, e o que guardava não aparecia em lugar nenhum. Agora é seção de
+     recipiente como a mochila; os outros blocos (animais, transportes,
+     instrumentos) seguem como estavam. */
+  const ehBolsa = (it) => window.ehContainer(cats[it.slug]) && (!bloco(it) || bloco(it) === 'imoveis');
   const recipientes = [];
   const vistos = new Set();
   const juntar = (inst) => {
@@ -73,7 +78,7 @@ function separarInventario(itens, catalogoBySlug) {
     .forEach(juntar);
   const soltos = fora.filter((it) => !noCorpo.has(it) && !bloco(it) && !window.ehContainer(cats[it.slug]));
   const blocos = (window.INV_BLOCOS || [])
-    .map((b) => ({ ...b, itens: fora.filter((it) => bloco(it) === b.chave && !noCorpo.has(it)).sort((x, y) => casa(x) - casa(y)) }))
+    .map((b) => ({ ...b, itens: fora.filter((it) => bloco(it) === b.chave && !noCorpo.has(it) && !ehBolsa(it)).sort((x, y) => casa(x) - casa(y)) }))
     .filter((b) => b.itens.length > 0);
   return { emUso, recipientes, soltos, blocos };
 }
@@ -88,7 +93,7 @@ function separarInventario(itens, catalogoBySlug) {
 const VAO = 6, VAO_SECAO = 14, TOPO = 34, BORDA = 28, LADO = 36, BARRA = 12;
 const CASA = [44, 104], CASA_ROLANDO = 56, USO = 340;
 function encaixar(secoes, cols) {
-  const largura = (n) => Math.min(Math.max(n, 2), cols);
+  const largura = (n) => Math.min(Math.max(n, 1), cols);
   const fileiras = [];
   // As largas primeiro, as estreitas nos vãos; depois tudo volta à ordem do inventário.
   secoes.map((n, i) => ({ n, i })).sort((a, b) => largura(b.n) - largura(a.n) || a.i - b.i).forEach((x) => {
@@ -110,11 +115,13 @@ function ajustarJanela({ larguraMax, altura, secoes }) {
   const fechar = (cols, casa, fs, rola) => ({
     larguraUso, casa, cols, rola,
     largura: larguraUso + LADO + cols * (casa + VAO) - VAO + (rola ? BARRA : 0),
-    // A última da fileira vai até a borda: a régua dela fecha o alinhamento.
-    fileiras: fs.map((x) => x.itens.map(({ n, i }, k) => {
-      const w = Math.min(Math.max(n, 2), cols);
-      return [i, k === x.itens.length - 1 ? w + x.livre : w];
-    })),
+    /* Cada recipiente na largura EXATA das casas dele. A última da fileira ia
+       até a borda, e um frasco de uma casa parecia ter quatro (27/12/2026,
+       usuário: "parece que o frasco está ocupando 4 espaços"); o mínimo de
+       duas, para o nome caber, saiu no mesmo dia ('O item "frasco" só possui
+       1 casa, mas no inventário ele está ocupando 2'): o nome encurta com
+       reticências e o balão o diz inteiro. */
+    fileiras: fs.map((x) => x.itens.map(({ n, i }) => [i, Math.min(Math.max(n, 1), cols)])),
   });
   let melhor = null;
   const teto = maxCols(CASA[0]);
@@ -123,7 +130,14 @@ function ajustarJanela({ larguraMax, altura, secoes }) {
     let casa = Math.min(CASA[1], Math.floor((paraCasas + VAO) / cols) - VAO);
     while (casa >= CASA[0] && alturaDe(fs, casa) > altura - BORDA) casa--;
     if (casa < CASA[0]) continue;
-    const vazio = fs.reduce((t, x) => t + x.livre, 0) / Math.max(1, fs.length * cols);
+    /* O vazio conta CASA A CASA, inclusive a sobra da última linha de um
+       recipiente que quebra (27/12/2026, usuário: "Você diminuiu a quantidade
+       de colunas de 8 para 6, porque?"). Contando só o fim das fileiras, seis
+       colunas pareciam cheias com a Mochila de 8 partida em 6 + 2, e ganhavam
+       das oito que a mostram inteira. */
+    const casasNaGrade = fs.reduce((t, x) => t + x.linhas * cols, 0);
+    const casasCheias = fs.reduce((t, x) => t + x.itens.reduce((s, y) => s + Math.max(y.n, 1), 0), 0);
+    const vazio = casasNaGrade ? 1 - casasCheias / casasNaGrade : 0;
     const nota = casa * (1 - 0.35 * vazio);
     if (!melhor || nota > melhor.nota + 0.001) melhor = { nota, cols, casa, fs };
   }
@@ -158,7 +172,7 @@ function LinhaDoItem({ it, cat, lang, onAbrir, recebe = false }) {
 }
 
 /* O nome do recipiente abre a janela dele (descrição, equipar, guardar…); o
-   número é de casas, o limite que o porte dá (3, 6, 9 ou 15). */
+   número é de casas, o limite que o porte dá (3, 4, 6, 8, 15 ou 30). */
 function TopoDoRecipiente({ inst, cat, usadas, casas, onAbrir }) {
   return (
     <button type="button" className="invj-topo" data-recipiente-id={inst.instanceId} onClick={() => onAbrir(inst.instanceId)}>

@@ -93,7 +93,6 @@ function SimuladorEH({ children }) {
   return (
     <SimCarta valores={[
       ['Feminino', perc + Math.floor(base * 1.1) * est],
-      ['Neutro', perc + base * est],
       ['Masculino', perc + Math.floor(base * 0.9) * est],
     ]} campos={<>
       <label className="gc-sim-campo"><span className="mn-rotulo">Profissão</span>
@@ -121,7 +120,7 @@ function SimuladorEF({ children }) {
     return Math.ceil(2 * Math.sqrt(Math.max(0, p)) + Math.max(0, fis) - 1e-9) + 1;
   };
   return (
-    <SimCarta valores={[['Feminino', efDe('Feminino')], ['Neutro', efDe('Neutro')], ['Masculino', efDe('Masculino')]]}
+    <SimCarta valores={[['Feminino', efDe('Feminino')], ['Masculino', efDe('Masculino')]]}
       campos={<>
         <label className="gc-sim-campo"><span className="mn-rotulo">Raça</span>
           <GpSelect value={raca} onChange={setRaca} minWidth={170}
@@ -227,7 +226,7 @@ function montarCapitulos() {
        a regra permite. */
     { id: 'genero', icone: 'ti-gender-bigender', titulo: 'Gênero', cartas: [
       { id: 'escolha', titulo: 'Escolha seu gênero', imagem: '/guia/genero.jpg', frase: 'O gênero do seu personagem muda duas coisas: seu tamanho e sua energia heroica. Nenhuma escolha é necessariamente melhor que a outra; depende do seu objetivo.',
-        numeros: [['Feminino', 'Mais corajosa'], ['Masculino', 'Mais alto'], ['Neutro', 'Equilibrado']],
+        numeros: [['Feminino', 'Mais corajosa'], ['Masculino', 'Mais alto']],
         verso: () => (<>
           <p>A <b>energia heroica (EH)</b> é o fôlego, a sorte e os seus reflexos. Quando o adversário ataca você, a primeira energia atingida é a energia heroica.</p>
           <p>A <b>energia física (EF)</b> é a vida, o corpo e a sua saúde. Quanto mais alto e pesado, maior é a sua energia física. Além disso, a sua altura também influencia na sua velocidade.</p>

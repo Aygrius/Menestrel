@@ -52,7 +52,8 @@ describe('data de nascimento', () => {
   it('ao editar, trava — inclusive para o Mestre', async () => {
     const { campo } = await montar({ personagemExistente: { ...PJ, data_nasc: { dia: 3, mes: 2, ano: 1180 } }, isMaster: true });
     expect(campo.disabled).toBe(true);
-    expect(campo.textContent).toContain('3 de Mês da Água, ano 1180');
+    // dd/mm/aaaa desde 27/12/2026 (usuário: "O seletor de data de nascimento terá o padrão 11/01/1990 de data").
+    expect(campo.textContent).toContain('03/02/1180');
   });
 
   it('personagem antigo sem data pode preencher uma vez', async () => {

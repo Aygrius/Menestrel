@@ -1,0 +1,65 @@
+1145|A Assassina de Vampiros é um chicote de couro cujas pontas terminam em lâminas afiadas, famoso pela eficácia contra criaturas vampíricas.
+1168|O Cetro Dourado é um bastão nobre ornamentado com tiras de ouro e gemas preciosas, uma das armas mais importantes do Terceiro Ciclo: foi com ele que a rainha Enora surpreendeu Morrigalti e o prendeu em um cristal mágico. Carrega a magia Prisão Púrpura, evocada no nível 9.
+1165|O Coração de Lena é um grande martelo de cabeça pesada, ligado aos seguidores de Lena, que une a simplicidade do feitio a um enorme poder de destruição.
+1144|Crissaegrim é uma arma de lâmina curva e larga, muito leve e equilibrada, feita para os ataques rápidos e as perfurações precisas dos duelos.
+1143|A Daeva do Mar é uma arma de lâmina curva e larga, forjada à semelhança das ondas, que une velocidade, elegância e precisão nos golpes.
+1188|Galadhrim é um arco feito de madeiras raras da Floresta de Brindel e encantado pelos elfos de Âmien, capaz de disparos muito precisos a grandes distâncias. Carrega a magia Arqueirismo, evocada no nível 7.
+1174|Hongor-Tun é uma arma forjada com metal de Blur e arrematada com couro dos belos cavalos de Eredra, cujo peso a faz temida por inimigos de armadura pesada.
+1190|Impetusion é um arco de longo alcance, obra de um grande artista abadrim, usado na guerra contra a Seita e cobiçado pelos maiores arqueiros de Verrogar. Carrega a magia Dardos de Luz, evocada no nível 5.
+1142|Jagan é uma arma de lâmina elegante e de excelente equilíbrio, estimada pelos guerreiros que unem técnica e velocidade.
+1156|Kronagar é uma arma pesada de duas mãos, criada pelos mestres ferreiros de Eredra, com lâmina feita para atravessar armaduras e enfrentar criaturas colossais.
+1189|A Lança de Tronum é uma lança longa criada e usada pelo exército real abadrim; por muitos anos foi o símbolo da defesa inquebrável dos nortistas, e depois da guerra tornou-se uma relíquia esquecida. Carrega a magia Heroísmo, evocada no nível 1.
+1166|O Líbano da Luz é um bastão talhado em madeira especial, muito usado por sacerdotes e magos ligados a Selimon.
+1158|O Machado de Blator é um machado de feitio anão, de lâmina larga e muito resistente, consagrado a Blator em um ritual antiquíssimo, do tempo em que os anões ainda praticavam a magia. Seu encantamento amplia a força dos golpes sem tirar o equilíbrio de quem o empunha.
+1160|O Machado Siel é um machado cuja lâmina se torna vermelha durante a noite. Sua origem é desconhecida; textos antigos contam que foi achado em uma pilhagem em Porto Livre e enterrado depois da queda do Império Molda.
+1175|O Mangual do Dragão é um mangual leve e ágil, cuja extremidade de metal lembra a cabeça de um dragão vermelho, e que soma um impacto enorme ao alcance da corrente.
+1167|Necroptum é um bastão de madeira envolto em antigos encantamentos sombrios, ligado por tradição aos estudiosos das artes ocultas.
+1183|O Punhal de Ocantir é uma pequena lâmina encantada, de feitio refinado, criada por um grande ferreiro devoto de Cruine e dada de presente ao Colégio Necromântico depois da morte de seus filhos.
+1291|O Punhal dos Mortos é uma pequena lâmina de origem desconhecida; os relatos mais antigos dizem que foi usada no Segundo Ciclo para punir aqueles que negavam a soberania dos Reis Feiticeiros. Carrega a magia Cárcere de Almas, evocada no nível 3.
+1141|Reshanta é uma arma de haste longa e lâmina curva, usada em movimentos amplos que ferem o adversário sem deixá-lo chegar perto.
+1159|Sagae é uma arma longa e bem construída, usada pelos antigos reis moldas e famosa pela precisão e pelo equilíbrio; serve tanto à guerra quanto aos duelos, e traz um leão de madeira na empunhadura.
+1191|O Tridente de Theobomos é uma arma de três pontas, ligada por tradição aos guerreiros e sacerdotes do mar. Carrega a magia Respiração Arcana, evocada no nível 1.
+1157|O Vampirus Escarlate é uma arma longa e pesada, envolta em antigos encantamentos, cuja lâmina rubra é temida sobretudo pelas criaturas das trevas.
+1277|As Aleteias são um par de calçados de couro com pequenas asas presas aos tornozelos ou às laterais dos pés. Carrega a magia Velocidade, evocada no nível 9.
+1633|O Amuleto da Brasa é um amuleto mágico de cobre, com uma brasa que nunca se apaga presa em vidro, que protege do fogo quem o veste. Carrega a magia Piroproteção, evocada no nível 3.
+1635|O Amuleto da Maré é um amuleto mágico de madrepérola, que parece sempre úmido e protege de ataques de água quem o veste. Carrega a magia Hidroproteção, evocada no nível 3.
+1634|O Amuleto da Rocha é um amuleto mágico de pedra polida, pesado e frio ao toque, que protege de ataques de terra quem o veste. Carrega a magia Geoproteção, evocada no nível 3.
+1636|O Amuleto do Vento é um amuleto mágico de prata vazada, que assobia à menor brisa e protege de ataques de ar quem o veste. Carrega a magia Aeroproteção, evocada no nível 3.
+1245|O Anel Bankdi é um anel de marfim de feitio fino, com o número 13 incrustado em uma pedra roxa. Carrega a magia Apontar Sufocante, evocada no nível 3.
+1248|O Anel Camburiano é um anel de ouro de feitio fino, com um círculo sobreposto a setas que apontam em todas as direções. Carrega a magia Amizade, evocada no nível 1.
+1249|O Anel Coringa é um anel de prata de feitio fino, com um número incrustado em vermelho. Carrega a magia Distração, evocada no nível 1.
+1252|O Anel Khazad é um anel de prata de feitio fino, incrustado de pequenas granadas. Carrega a magia Geomanipulação, evocada no nível 9.
+1206|A Bênção de Sevides é um adereço de cabeça de couro e penas, que protege do sol.
+1208|A Coroa Abad'Dorim é uma coroa de ouro com pedras preciosas, que traz os símbolos do antigo reino de Abadom e da cidade de Deiamon.
+1269|O Desejo de Lena é um adorno de prata com um quartzo rosa. Carrega a magia Manjar de Lena, evocada no nível 1.
+1250|O Juízo Perfeito é uma joia de prata de feitio fino, com um pequeno diamante solitário. Carrega a magia Amizade, evocada no nível 9.
+1254|As Lágrimas de Ganis são uma joia de prata de feitio fino, incrustada de pequenos topázios. Carrega a magia Respiração Arcana, evocada no nível 3.
+1258|A Maldição de Menard é uma joia rústica de marfim, com o símbolo de um nariz torto sobre um olho aguçado. Carrega a magia Caçada Marcada, evocada no nível 3.
+1247|Narya é uma joia de ouro de feitio fino, incrustada de pequenos rubis. Carrega a magia Piromanipulação, evocada no nível 9.
+1253|Nenya é uma joia de prata de feitio fino, incrustada de pequenos diamantes. Carrega a magia Hidromanipulação, evocada no nível 9.
+1215|O Olhar da Infâmia é um adorno religioso de rosto, feito de cobre em forma de gaiola. Carrega a magia Conhecimento Natural, evocada no nível 5.
+1251|As Outras Memórias são uma joia de prata de feitio fino, incrustada de cristais de várias cores. Carrega a magia Clarividência, evocada no nível 3.
+1238|A Sombra de Maira é uma veste de linho verde com o símbolo de uma mulher de três faces. Carrega a magia Mimetismo Animal, evocada no nível 1.
+1219|A Tiara do Conhecimento é um adereço de ouro e prata com símbolos arcanos do conhecimento e da mente. Carrega a magia Milagre Análogo, evocada no nível 9.
+1231|O Traje Selimônio é uma veste completa de seda, com detalhes prateados e translúcidos. Carrega a magia Modificar Espírito, evocada no nível 9.
+1246|Vilya é uma joia de ouro de feitio fino, incrustada de pequenas safiras. Carrega a magia Aeromanipulação, evocada no nível 9.
+1627|O frasco cáustico é um vapor esverdeado preso sob rolha e cera, que ao se partir libera uma névoa corrosiva sobre o alvo. Usar evoca Névoa Cáustica no nível 3.
+1624|O frasco da Bênção da Terra é uma lama mineral de aroma terroso, que fecha os ferimentos de quem a bebe e endurece a pele contra ataques de terra. Usar evoca Bênção da Terra no nível 3.
+1630|O frasco da Égide Celestial é água benta destilada com pó de prata, que protege do dano celestial quem a bebe. Usar evoca Égide Celestial no nível 3.
+1628|O frasco de Aeroproteção é um líquido quase transparente, leve como o ar, que ergue ao redor de quem o bebe uma barreira contra ataques de ar. Usar evoca Aeroproteção no nível 3.
+1622|O frasco de Chama Vital é uma tintura rubra e morna, que cauteriza as feridas de quem a bebe e faz o corpo resistir ao fogo. Usar evoca Chama Vital no nível 3.
+1623|O frasco de espinhos é uma mistura de sementes e limalha em lama escura, que ao se quebrar brota em um enxame de espinhos de pedra contra o alvo. Usar evoca Enxame de Espinhos no nível 3.
+1625|O frasco de gelo é uma solução gelada que embaça o vidro e, arremessada, estilhaça em lascas de gelo cortante. Usar evoca Dardos de Gelo no nível 3.
+1626|O frasco de Hidroproteção é uma essência azul e densa, que envolve quem a bebe em uma película contra ataques de água. Usar evoca Hidroproteção no nível 3.
+1629|O frasco de luz ofuscante é um óleo dourado que brilha no escuro e, arremessado, explode em um clarão de luz celestial sobre o alvo. Usar evoca Verdade Ofuscante no nível 3.
+1631|O frasco de Putrefação é um caldo negro de odor pútrido, cuja corrupção infernal apodrece a carne do alvo quando o vidro se parte. Usar evoca Putrefação no nível 3.
+1632|O frasco do Selo Abismal é uma tinta rubro-escura em vidro gravado de runas, que sela contra o dano infernal quem a bebe. Usar evoca Selo Abismal no nível 3.
+1621|O frasco incendiário é um frasco de reagentes instáveis preparado pelos alquimistas, que arremessado se parte contra o alvo e explode em chamas. Usar evoca Frasco Incendiário no nível 3.
+503|O Sonho de Helena é um instrumento de cordas dedilhadas, com caixa de madeira em forma de meia pera e costas abauladas.
+513|Tormund é um tambor mágico, de corpo oco de madeira com uma pele esticada que soa ao ser batida. Carrega a magia Medo, evocada no nível 9.
+315|A Astralícia é um instrumento mágico de orientação, cuja agulha imantada aponta a origem do karma em Tagmar. Carrega a magia Conhecimento Natural, evocada no nível 1.
+132|O Livro das Revelações é um volume escrito à mão, com páginas de couro negro e capa de tábuas de madeira queimada. Carrega a magia Localizar Objeto, evocada no nível 9. O texto completo abre na janela de leitura.
+677|Os Olhos de Ganis são uma luneta mágica, um tubo com lentes que aproxima e amplia o que está distante. Carrega a magia Visão Animal, evocada no nível 9.
+341|A Pedra Vidente é uma gema mágica de tom escuro, feita no Segundo Ciclo. Carrega a magia Visão de Cena, evocada no nível 9.
+312|A moeda de ouro de Alfiates é uma moeda cunhada com uma perfeição que causa estranheza, com um símbolo desconhecido em um dos lados.
+114|A Pérola Fantasma é um navio mágico, leve, rápido e fácil de manobrar, cujas velas triangulares permitem navegar contra o vento; comporta até 120 pessoas. Carrega a magia Invisibilidade, evocada no nível 9.

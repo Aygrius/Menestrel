@@ -266,7 +266,20 @@ function useAbasDoCorpo(corpoRef, ligadas = true) {
 /* compacta (23/10/2026, painel do item ao lado da grade: "os botões [...]
    estão ocupando muito espaço"): uma fileira só — a principal com nome, as
    outras só com o ícone e o nome no balão. */
-function BarraDeAcoes({ acoes, lang, compacta: compactaPedida = false }) {
+/* SÓ ÍCONES (27/12/2026, usuário: 'Ao abrir um item, os botões "armazenar",
+   "vender", etc, vão ser apenas ícones, sem o texto, o tooltip dirá a ação.').
+   `soIcones` leva o desenho do celular para todas as telas: todo botão é um
+   círculo com o ícone, o principal também, e o nome vai no balão.
+
+   A AÇÃO QUE SE EXPANDE (mesmo pedido: 'O botão de "usar" também ficará junto
+   com estes botões [...] ao clicar em usar, o botão irá expandir suavemente em
+   uma animação para o seletor de quantidade'). Uma ação com `expande`
+   ({ conteudo, confirmar: { rotulo, onClick } }) abre ao lado do próprio
+   círculo o que ela traz e o botão de confirmar; clicar de novo recolhe.
+   Com `expande.aberta` (true/false) quem manda é a janela: o clique chama o
+   onClick da ação, e a barra só desenha — é o Armazenar, que abre também os
+   recipientes no corpo. */
+function BarraDeAcoes({ acoes, lang, compacta: compactaPedida = false, soIcones = false }) {
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
   /* SÓ ÍCONES NO CELULAR (09/12/2026, usuário: 'No modo celular, ao abrir um
      item no inventário, os botões "vender, despir, descartar, etc" viram
@@ -282,29 +295,60 @@ function BarraDeAcoes({ acoes, lang, compacta: compactaPedida = false }) {
     if (mq.addEventListener) mq.addEventListener('change', mudar); else if (mq.addListener) mq.addListener(mudar);
     return () => { if (mq.removeEventListener) mq.removeEventListener('change', mudar); else if (mq.removeListener) mq.removeListener(mudar); };
   }, []);
-  const compacta = compactaPedida || celular;
+  const compacta = compactaPedida || celular || soIcones;
+  const tudoIcone = celular || soIcones;
   const [fixo, setFixo] = React.useState(null);
-  const lista = (acoes || []).filter(Boolean);
-  if (!lista.length) return null;
+  const [expandida, setExpandida] = React.useState(null);
+  const todas = (acoes || []).filter(Boolean);
+  if (!todas.length) return null;
+  /* Com uma ação expandida, as outras somem (27/12/2026, usuário: "Ao clicar em
+     usar, os demais itens somem"): fica só ela e o que ela abriu. */
+  const estaAberta = (a) => !!a.expande && !a.desativado
+    && (a.expande.aberta != null ? !!a.expande.aberta : expandida === (a.chave || a.icone));
+  const aExpandida = todas.find(estaAberta);
+  const lista = aExpandida ? [aExpandida] : todas;
   const textoDica = (d) => (d && typeof d === 'object' ? d.desc : d) || '';
   const chaveDe = (a) => a.chave || a.icone;
   return (
-    <div className={'mn-acoes-faixa' + (compacta ? ' mn-acoes-faixa--compacta' : '') + (celular ? ' mn-acoes-faixa--celular' : '')}>
+    <div className={'mn-acoes-faixa' + (compacta ? ' mn-acoes-faixa--compacta' : '') + (celular ? ' mn-acoes-faixa--celular' : '') + (soIcones && !celular ? ' mn-acoes-faixa--icones' : '')}>
       <div className="mn-acoes" role="toolbar" aria-label={lang === 'en' ? 'Item actions' : 'Ações do item'}>
         {lista.map((a) => {
           const k = chaveDe(a);
+          const aberta = estaAberta(a);
+          /* Aberta, a ação vira o Voltar (27/12/2026, usuário: "Ao clicar em
+             usar, o ícone [...] vira um ícone de voltar"): o mesmo botão recolhe. */
+          const nome = aberta ? (lang === 'en' ? 'Back' : 'Voltar') : (a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo);
           const botao = (
             <button key={k} type="button" data-acao={a.chave || undefined}
               className={'mn-acao' + (a.principal ? ' mn-acao--principal' : '') + (a.perigo ? ' mn-acao--perigo' : '')
                 + (a.ativo ? ' is-ativo' : '') + (a.armado ? ' is-armado' : '')}
               aria-pressed={a.ativo || a.armado ? true : undefined}
-              aria-label={compacta && (!a.principal || celular) ? (a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo) : undefined}
-              {...(compacta && !a.principal && !a.desativado ? propsTip(abrirTip, fecharTip, a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo) : {})}
-              disabled={!!a.desativado} onClick={a.onClick}>
-              <i className={'ti ' + a.icone} aria-hidden="true" />
-              <span>{a.armado && a.rotuloArmado ? a.rotuloArmado : a.rotulo}</span>
+              aria-expanded={a.expande ? aberta : undefined}
+              aria-label={compacta && (!a.principal || tudoIcone) ? nome : undefined}
+              {...(compacta && (!a.principal || tudoIcone) && !a.desativado ? propsTip(abrirTip, fecharTip, nome) : {})}
+              disabled={!!a.desativado}
+              onClick={a.expande && a.expande.aberta == null ? () => { fecharTip(); setExpandida(aberta ? null : k); } : a.onClick}>
+              <i className={'ti ' + (aberta ? 'ti-arrow-back-up' : a.icone)} aria-hidden="true" />
+              <span>{nome}</span>
             </button>
           );
+          if (a.expande && !a.desativado) {
+            return (
+              <span key={k} className={'mn-acao-expande' + (aberta ? ' is-aberta' : '')}>
+                {botao}
+                <span className="mn-acao-expansao" inert={!aberta}>
+                  <span className="mn-acao-expansao-dentro">
+                    {a.expande.conteudo}
+                    <button type="button" className={'mn-acao mn-acao-confirma ' + (a.expande.confirmar.perigo ? 'mn-acao-confirma--perigo' : 'mn-acao--principal')} data-confirmar={a.chave}
+                      aria-label={a.expande.confirmar.rotulo} {...propsTip(abrirTip, fecharTip, a.expande.confirmar.rotulo)}
+                      disabled={!!a.expande.confirmar.desativado} onClick={a.expande.confirmar.onClick}>
+                      <i className="ti ti-check" aria-hidden="true" />
+                    </button>
+                  </span>
+                </span>
+              </span>
+            );
+          }
           const dica = textoDica(a.dica);
           if (!a.desativado || !dica) return botao;
           const conteudo = { title: a.rotulo, desc: dica };
@@ -439,7 +483,7 @@ function usePaginasDoCorpo(corpoRef, ligado, chave) {
    espaço para imagem" e "As imagens dos ícones, etc não apareceu"): a pintura
    do item ou da criatura no alto do CORPO, acima do texto, como a imagem do
    reino. Diferente de `arte`, que fica antes do título, no painel. */
-function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, extraClass, arte = null, pintura = null, alvoPainel: alvoPainelProp = null, sub = null }) {
+function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo, semAbas, acoesEmBarra, acoesSoIcones = false, extraClass, arte = null, pintura = null, pinturaBarra = null, alvoPainel: alvoPainelProp = null, sub = null }) {
   const en = lang === 'en';
   /* No Livro de Regras, a ficha abre no painel ao lado da lista (23/10/2026).
      Uma janela aberta DE DENTRO do painel (a consulta de uma magia da
@@ -603,8 +647,8 @@ function BestDetalheModal({ title, lang, onClose, acoes, rodape, children, topo,
           )}
         </div>
         {topo && <div className="best-topo">{topo}</div>}
-        {acoesEmBarra && <BarraDeAcoes acoes={acoes} lang={lang} compacta={!!alvoPainel} />}
-        <div className={'ms-body best-detail' + (paginar && !alvoPainel ? ' best-paginado' : '')} ref={corpoRef} tabIndex={paginar && !alvoPainel ? -1 : undefined}>{pintura && <div className="ms-pintura"><img src={pintura} alt="" draggable="false" /></div>}{conteudoMarcado(children)}</div>
+        {acoesEmBarra && <BarraDeAcoes acoes={acoes} lang={lang} compacta={!!alvoPainel} soIcones={acoesSoIcones} />}
+        <div className={'ms-body best-detail' + (paginar && !alvoPainel ? ' best-paginado' : '')} ref={corpoRef} tabIndex={paginar && !alvoPainel ? -1 : undefined}>{pintura && <div className="ms-pintura"><img src={pintura} alt="" draggable="false" />{pinturaBarra && <span className="ms-pintura-barra" role="img" aria-label={pinturaBarra.rotulo}><span style={{ width: Math.max(0, Math.min(100, pinturaBarra.fracao * 100)) + '%' }} /></span>}</div>}{conteudoMarcado(children)}</div>
         {paginar && !alvoPainel && paginas.total > 1 && (
           <div className="ms-footer ms-footer--centro best-paginas-rodape">
             <div className="ms-footer-left" />
@@ -4035,17 +4079,18 @@ function BestItemMagia({ item, magias, lang, semCabeca }) {
       {/* Página única (22/10/2026): a seção tem título como as outras; o nome
           e o nível já estão no passe do topo, então não se repetem aqui. */}
       {semCabeca && <h4 className="best-secao-titulo">{en ? 'Spell' : 'Magia'}</h4>}
-      {!semCabeca && <div className="best-magia-head">
-        <span className="best-magia-nome">
+      {/* O NOME DA MAGIA É O TÍTULO DO BLOCO (27/12/2026, usuário: "o nome da
+          magia vire o título, de amarelo igual escrito 'Características'"). */}
+      {!semCabeca && (
+        <h4 className="best-secao-titulo best-magia-titulo">
           {magia ? magia.nome : item.magia}
           {nivel != null && ` · ${en ? 'Level' : 'Nível'} ${nivel}`}
-        </span>
-      </div>}
-      {magia && magia.descricao && <TextoDoBanco texto={magia.descricao} className="best-desc" />}
-      {/* Itens do ritual (pergaminho): campo próprio desde 26/09/2026. */}
-      {magia && magia.itens_necessarios && magia.evocacao === 'Ritual' && (
-        <p className="det-itens-ritual"><strong>{en ? 'Required items: ' : 'Itens necessários: '}</strong>{magia.itens_necessarios}</p>
+        </h4>
       )}
+      {magia && magia.descricao && <TextoDoBanco texto={magia.descricao} className="best-desc" />}
+      {/* OS ITENS DO RITUAL SAÍRAM DAQUI (27/12/2026, usuário: "Não precisa
+          informar os itens necessários no pergaminho"). Seguem na ficha da
+          magia, no Compêndio e na janela de evocar. */}
       {textoNivel && <p className="best-efeito">{textoNivel}</p>}
     </div>
   );
@@ -4501,7 +4546,8 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
               {secoes.map((s) => (
                 <React.Fragment key={s.id}>
                   {secoes.length > 1 && <li className="busca-livro-grupo" role="presentation"><span>{s.rotulo}</span></li>}
-                  {s.tipos.map((t) => { n += 1; return linha(n, t.secao, t.icone, en ? t.enP : t.ptP, () => entrarNoTipo(t.secao), true); })}
+                  {s.tipos.map((t) => { n += 1; /* Sem ícone nos menus (27/12/2026, usuário: 'Remova os ícones dos menus no "control + k"'): o nome basta. */
+                    return linha(n, t.secao, null, en ? t.enP : t.ptP, () => entrarNoTipo(t.secao), true); })}
                 </React.Fragment>
               ))}
             </ul>

@@ -45,8 +45,11 @@ const GAME_DATA = {
     'Ricutatis', 'Mocna', 'Antredom', 'Diatrimis', 'Ekisis', 'Heldrom', 'Seinoniz', 'Vouxiz', 'Udoviom', 'Anasmadis', 'Branaxis', 'Fulvina',
   ],  
 
+  /* 'Neutro' saiu das opções (27/12/2026, usuário: "Remova a opção de gênero
+     neutro do sistema"). Nenhum personagem do banco o usava; as contas seguem
+     tratando gênero vazio ou desconhecido sem modificador. */
   generos: [
-    'Masculino', 'Feminino', 'Neutro'
+    'Masculino', 'Feminino'
   ],
 
   // ----------------------------------------------------------

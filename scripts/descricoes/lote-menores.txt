@@ -1,0 +1,130 @@
+502|O alaúde é um instrumento de cordas dedilhadas, com caixa de madeira em forma de meia pera, costas abauladas e braço curto de cravelhas voltadas para trás.
+493|O apito é um pequeno tubo de osso, madeira ou metal que se sopra, usado na música, na sinalização e na caça.
+504|O atabaque é um tambor alto e estreito, de corpo de madeira em forma de barril, com uma das bocas coberta de couro esticado e tocado com as mãos.
+505|O bandolim é um instrumento de cordas duplas tangidas com palheta, de caixa de madeira em forma de gota e som agudo.
+506|O banjo é um instrumento de cordas com uma pele fina esticada sobre um aro de madeira, de som brilhante e seco.
+497|O berrante é um chifre de boi oco, com bocal entalhado, cujo som grave chama o gado e avisa de longe.
+507|A charamela é um instrumento de sopro feito de madeira, com palheta e boca em sino, de som agudo e estridente que se ouve por cima de uma praça cheia.
+494|O chocalho é uma cabaça ou caixinha fechada com sementes e pedrinhas dentro, que soa quando é agitada.
+498|A clarineta é um instrumento de sopro de madeira, de tubo reto com palheta simples e orifícios fechados pelos dedos, de som doce e cheio.
+499|A flauta é um tubo de madeira, osso ou cana com orifícios, que soa quando o músico sopra contra a borda da embocadura.
+495|A gaita é um instrumento de sopro que cabe no bolso, com pequenas palhetas de metal que vibram quando o músico sopra ou aspira.
+508|A harpa é um instrumento de armação triangular de madeira, com cordas de tripa esticadas na vertical e dedilhadas com as duas mãos; é um dos mais antigos que se conhecem.
+500|O pandeiro é um aro de madeira com uma pele esticada e pequenos discos de metal nas laterais, batido e sacudido com as mãos.
+510|A rabeca é um instrumento de cordas tocado com arco, de caixa de madeira talhada e som rouco, apoiado no peito ou no ombro.
+511|O saltério é uma caixa chata de madeira, sem braço, com cordas esticadas sobre o tampo e tangidas com os dedos ou com plectros.
+496|O sino é uma campânula de bronze fundido, oca, que ressoa quando é batida pelo badalo.
+512|O tambor é um corpo oco de madeira com uma pele esticada em uma ou nas duas bocas, batido com as mãos ou com baquetas.
+501|O triângulo é uma haste de ferro dobrada em três lados, com uma ponta aberta, percutida com uma vareta de metal.
+514|A viela é um instrumento de cordas cujo som vem de uma roda girada por manivela, que as fricciona enquanto os dedos apertam as teclas.
+1693|O violão é um instrumento de cordas dedilhadas, de caixa de madeira fina em forma de oito, braço longo e seis cordas.
+509|A zeena é um instrumento mágico de cordas tangidas, de caixa de madeira em forma de gota.
+1680|O aço é ferro endurecido na forja com carvão, de cor cinza-prateada, que brilha quando polido e escurece quando deixado bruto. Resistente e duro, é o metal das armas, armaduras, elmos e escudos.
+322|O aerílium é uma pedra preciosa mágica, de um branco opaco com leve brilho.
+323|A água-marinha é uma pedra preciosa de cor azul-clara ou azul-esverdeada, que lembra o mar em dia calmo.
+324|O âmbar é a resina endurecida de árvores muito antigas, dourada e translúcida, que às vezes guarda um inseto preso dentro.
+325|A ametista é uma pedra roxa e translúcida, muito usada em joias e em objetos de culto.
+326|O arcanitro é uma pedra preciosa mágica, de cor púrpura e muito instável.
+1681|O bronze é uma liga antiga de cobre e estanho, da cor do mel escuro; mais mole que o aço e mais dócil ao molde, é dele que saem sinos, fivelas e estátuas.
+1679|O carvão é lenha queimada sem ar até virar brasa negra e seca, de fogo quente e limpo como a forja pede. Sai de queimar Lenha, metade do peso.
+7451|O cobre é um metal avermelhado, vendido em barra, que esverdeia com o tempo; macio ao martelo, é o metal das joias de quem não pode pagar a prata.
+327|O diamante é uma pedra preciosa transparente e de brilho vivo, a mais dura que se conhece.
+328|O diamante azul é uma pedra preciosa azulada e muito rara, tão dura e brilhante quanto o diamante comum.
+329|O diamante vermelho é uma pedra preciosa carmesim, a mais rara e cobiçada de todas, dura e brilhante.
+330|A esmeralda é uma pedra preciosa de um verde intenso e profundo.
+1678|O ferro é um metal fosco, vendido em barra bruta e pesado para o tamanho; é o metal de tudo o que não precisa ser bonito.
+331|A gravornita é uma pedra preciosa mágica, marrom, de leve brilho e muito pesada.
+332|O ignivar é uma pedra preciosa mágica, vermelha, de leve brilho e morna ao toque.
+333|O inferium é uma pedra preciosa mágica, negra, com um leve brilho vermelho.
+334|O jade é uma pedra ornamental verde, muito dura e compacta, estimada pela beleza e pelo valor que os povos antigos lhe davam.
+7452|O latão é cobre fundido com calamina, amarelo como um ouro pobre; brilha enquanto é novo e é o metal das fivelas, dos dedais e das moedas miúdas.
+10863|O lingote de cobre é cobre fundido e vazado em barra, pronto para a forja.
+10864|O lingote de ferro é ferro fundido e vazado em barra, pronto para a forja.
+10861|O lingote de ouro é ouro fundido e vazado em barra, pronto para o ourives.
+10862|O lingote de prata é prata fundida e vazada em barra, pronta para o ourives.
+335|O luminar é uma pedra preciosa mágica, branca e de leve brilho.
+336|O nautilium é uma pedra mágica azul, de brilho que se vê no escuro.
+337|A obsidiana é um vidro negro nascido dos vulcões, quando a lava esfria depressa; lascada, dá um fio mais cortante que o do aço.
+338|A opala é uma pedra leitosa que solta lampejos de várias cores conforme a luz e o movimento.
+1683|O ouro é um metal amarelo, mole o bastante para se marcar com a unha e pesado o bastante para se notar na mão; não enferruja, não mancha e não perde o brilho.
+339|A pérola é uma pequena esfera dura e lustrosa, criada dentro de ostras e mexilhões em volta de um grão de areia.
+340|A pérola negra é uma pérola rara, de tom escuro natural, criada por uma ostra de lábios negros.
+1682|A prata é um metal branco, vendido em barra, que escurece ao ar e volta a brilhar ao pano; vale pelo preço e, dizem, pelo que se recusa a tocar.
+342|O quartzo é uma pedra comum, dura e brilhante, transparente ou tingida de várias cores.
+343|O rubi é uma pedra preciosa de um vermelho intenso, rara, muito dura e de brilho próprio.
+344|A safira é uma pedra preciosa azul, muito rara e resistente.
+345|O topázio é uma pedra preciosa dura, de brilho vítreo e tons que vão do amarelo ao azul.
+346|A turmalina é uma pedra preciosa conhecida pela grande variedade de cores.
+79|A arca é uma caixa de madeira com tampa e ferragens, onde se guardam roupas, utensílios, armas e outros objetos maiores.
+86|A arca grande é um baú largo de madeira reforçada com cintas de ferro, onde se guardam pertences e objetos de grande volume.
+50|A bainha curta é um estojo rígido de couro ou madeira, preso ao cinto, que guarda e protege pequenas lâminas.
+58|A bainha longa é um estojo rígido de couro ou madeira, preso ao cinto ou às costas, que guarda e protege a lâmina de uma espada.
+7|O barril é um recipiente bojudo de aduelas de madeira presas por aros de ferro, usado para guardar e transportar alimentos.
+8|O barril grande é um recipiente bojudo e alto de aduelas de madeira presas por aros de ferro, usado para guardar e transportar alimentos em grande quantidade.
+75|O baú é uma caixa de madeira com tampa e fechadura, muito usada para guardar joias e objetos de valor.
+82|O baú grande é uma caixa larga de madeira com tampa e fechadura, muito usada para guardar roupas e equipamentos.
+63|A bolsa é um saco de couro ou pano grosso com duas alças, onde se levam objetos e pertences pessoais.
+1|A cabaça é o fruto seco e oco de uma trepadeira, usado como recipiente natural para levar e conservar água fresca.
+72|A caixa é um pequeno recipiente de madeira com tampa, onde se guardam pergaminhos, livros e papiros.
+76|A caixa grande é um recipiente largo de madeira com tampa, onde se guardam pergaminhos, livros e papiros em quantidade.
+5|O cantil é um recipiente de couro costurado e impermeabilizado, com alça, que leva água e outros líquidos.
+4|A caramanhola é um recipiente de couro costurado e impermeabilizado, sem alça, que leva água e outros líquidos.
+2|O frasco é um pequeno recipiente de vidro soprado, fechado com rolha, onde se guardam líquidos.
+56|A gaiola é uma pequena prisão de ferro e madeira para pássaros e aves pequenas.
+3|A jarra é um recipiente de vidro com asa e bico, onde se guardam e servem líquidos.
+73|A mochila é um saco de carga com duas alças para os ombros, feito de couro, linho ou lona grossa.
+6|O odre é um saco flexível feito da pele de cabra, ovelha ou bode, costurado e vedado, que leva água, vinho, azeite ou leite.
+64|O saco é um recipiente de pano grosso de algodão, fechado por um cordão, onde se guardam objetos e pertences.
+9|O tonel é um recipiente muito grande e bojudo de aduelas de madeira presas por aros de ferro, usado para guardar e transportar líquidos.
+51|A urna é um vaso funerário de barro ou metal, com tampa, que guarda as cinzas dos mortos cremados em cerimônias e cultos.
+107|A barcaça é uma embarcação de fundo chato e largo, feita para levar cargas pesadas por rios, canais e portos; comporta 30 pessoas.
+106|O barco é uma embarcação de madeira com mastro e remos, usada para levar pessoas ou cargas pela água; comporta 18 pessoas.
+80|O barco a remo é uma embarcação longa e estreita de madeira, de casco arredondado que desliza com pouco esforço; comporta 2 pessoas.
+84|O barco a remo grande é uma embarcação longa e estreita de madeira, de casco arredondado que desliza com pouco esforço; comporta 6 pessoas.
+66|A canoa é uma embarcação leve e estreita, de pontas afiladas e sem coberta, movida a remo por uma ou mais pessoas sentadas ou ajoelhadas em seu interior.
+113|A caravela é um navio leve, rápido e fácil de manobrar, cujas velas triangulares permitem navegar contra o vento; comporta até 120 pessoas.
+81|O carro de boi é um veículo rústico de madeira, com duas rodas maciças, puxado por bois para o transporte de materiais.
+83|A carroça é um veículo de madeira com rodas grandes, puxado por animais; comporta 4 pessoas.
+85|A carruagem é um veículo fechado e luxuoso de madeira reforçada, com assentos de couro; comporta 6 pessoas.
+96|A carruagem composta é um veículo fechado, grande e luxuoso, de madeira reforçada e assentos de couro; comporta 10 pessoas.
+74|A charrete é um veículo leve de duas rodas, puxado por um animal de tração para levar pessoas.
+110|A nau é um navio a vela de grande porte e bordo alto, muito usado no início do Terceiro Ciclo nas grandes viagens de exploração dos mares.
+67|O trenó é um veículo sem rodas, apoiado em patins de madeira, que desliza sobre neve, gelo ou relva para levar pessoas ou cargas.
+105|O veleiro é uma embarcação movida sobretudo pelo vento em suas velas; comporta até 15 pessoas.
+305|A moeda antiga de cobre é uma moeda de cobre cunhada à mão, com a face de Bazva em um dos lados.
+306|A moeda antiga de latão é uma moeda cunhada à mão, com o desenho do Vale do Frefo em um dos lados.
+307|A moeda antiga de ouro é uma moeda de ouro cunhada à mão, com o rosto do deus Cambu em um dos lados.
+308|A moeda antiga de prata é uma moeda de prata cunhada à mão, com as faces de Sivom e Calco em um dos lados.
+309|A moeda de cobre é uma moeda de cobre cunhada à mão, com a face de Sivom e Sagasta, o Trono da Aliança, em um dos lados.
+10865|A moeda de ferro é uma moeda de ferro cunhada à mão, de pouco valor e muito uso.
+310|A moeda de latão é uma moeda cunhada à mão, com o símbolo da Unificação de 1449 em um dos lados.
+311|A moeda de ouro é uma moeda de ouro cunhada à mão, com os símbolos do antigo reino da Moldânia e da tríade dos Deuses da Guerra, Blator, Crizagom e Crezir, em um dos lados.
+313|A moeda de prata é uma moeda de prata cunhada à mão, que costuma trazer em um dos lados a face da rainha Tória e da primeira dinastia do Império Molda.
+461|A diária em estalagem mercante dá direito a um quarto privado, cama de verdade e refeição quente.
+462|A diária em estalagem nobre dá direito a um aposento espaçoso, roupa de cama lavada e serviço à mesa.
+460|A diária em estalagem popular dá direito a um catre em quarto coletivo e a uma refeição simples.
+463|A diária em hospital dá direito a um leito e aos cuidados dos curandeiros enquanto o corpo se recupera.
+464|A diária no estábulo dá direito a uma baia, feno e trato para a montaria.
+87|A carpintaria é uma oficina de pedra e madeira, de pequenas proporções, com bancadas e ferramentas para o trabalho da madeira.
+97|A casa é uma moradia de madeira, de proporções modestas.
+108|O casarão é uma moradia luxuosa e de grandes proporções, feita de pedra polida, madeira e ferro.
+109|O casebre é uma moradia pobre de pedra e madeira, baixa e de poucos cômodos.
+118|O castelo é uma residência fortificada de pedra, com muralhas e torres, erguida para a defesa e para a moradia de nobres ou reis.
+88|A choupana é uma moradia rústica, pequena e simples, erguida à mão com barro, palha e madeira.
+89|O escritório é um imóvel de pedra e madeira, de pequenas proporções, usado como sala de trabalho ou de estudo.
+90|O estábulo é um abrigo coberto e fechado onde se alojam cavalos, gado e outros animais domésticos.
+98|O farol é uma torre alta erguida em ponto de destaque da costa, com fogo aceso no topo para guiar os navios.
+103|A fazenda é uma grande propriedade rural, com lavouras e criação, que produz para vender.
+92|A forjaria é uma oficina com fornalha, fole e bigorna, onde o metal é aquecido e moldado a martelo.
+115|A fortaleza é uma grande construção militar de muralhas, torres e fossos, feita para resistir a cercos longos.
+111|O forte é uma construção militar de muralhas simples, menor que a fortaleza, feita para resistir a cercos.
+99|A guilda é a casa onde se reúne uma associação de pessoas unidas por ofício, objetivo ou interesse comum.
+101|A hospedaria é uma casa que dá pouso a viajantes mediante o pagamento de uma diária.
+93|A igreja é o templo de uma região, onde os moradores buscam amparo e ouvem os valores e a doutrina de uma divindade.
+112|A mansão é uma residência de luxo e grandes proporções, de acabamento fino e terreno amplo.
+94|O moinho é uma construção com mós de pedra, movidas pela água ou pelo vento, que trituram grãos até virarem farinha.
+95|A padaria é uma casa rústica, quente e escura, com forno a lenha e o cheiro forte de lenha queimada, massa fermentada e farinha no ar.
+117|O palácio é uma residência fortificada e muito luxuosa, erguida para a defesa e para a moradia de nobres ou reis.
+104|O rancho é uma propriedade rural de descanso e convívio da família, em geral próxima a rios e lagos.
+102|A taverna é uma casa onde se vendem e se bebem cerveja, vinho e outras bebidas, quase sempre acompanhadas de refeições simples.
+116|O torreão é uma torre larga e robusta, em geral coroada de ameias.

@@ -183,7 +183,7 @@ describe('as regras vêm do código e conferem com ele (auditoria de 11/11/2026)
       const frase = document.querySelector('.gc-carta-corpo > .gc-frase');
       const passe = frase.nextElementSibling;
       expect(passe.classList.contains('gc-passe')).toBe(true);
-      expect(passe.textContent).toMatch(/^Feminino\d+Neutro\d+Masculino\d+$/);
+      expect(passe.textContent).toMatch(/^Feminino\d+Masculino\d+$/); // sem o Neutro desde 27/12/2026
       expect(passe.nextElementSibling.querySelector('.gc-sim-campos')).toBeTruthy();
     }
     cleanup();

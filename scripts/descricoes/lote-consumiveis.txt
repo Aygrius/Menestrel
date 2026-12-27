@@ -1,0 +1,154 @@
+883|A água é o líquido limpo de fonte, poço ou chuva, sem cor, cheiro nem sabor, que se bebe, se usa no preparo dos alimentos e na higiene do corpo.
+884|A água suja é um líquido turvo de charco ou de lavagem, impróprio para beber, que alguns rituais pedem como ingrediente.
+1685|O algodão é uma fibra branca, cardada e pronta para fiar; barata e quente, é a primeira roupa de quase todo mundo.
+9884|O algodoeiro são capulhos colhidos da planta, ainda com a semente; cinco deles, cardados e fiados, dão uma meada de algodão.
+10854|O antídoto de peçonha é um preparado de ervas guardado em frasco, que neutraliza peçonhas no corpo de quem o bebe.
+10853|O antídoto de toxina é um preparado de ervas guardado em frasco, que neutraliza toxinas no corpo de quem o bebe.
+10855|O antídoto de veneno é um preparado de ervas guardado em frasco, que neutraliza venenos alquímicos no corpo de quem o bebe.
+885|O banquete é uma mesa farta de carnes, pães e frutas, preparada para muitos convivas, que nutre o corpo e restaura as energias.
+1603|O banquete exótico é uma mesa farta preparada com carne dracônica, que nutre o corpo e restaura as energias.
+1606|O banquete mágico é uma mesa farta preparada com carne de criatura mística, que nutre o corpo e restaura as energias.
+1600|O banquete profano é uma mesa farta preparada com carne podre, servida a quem tem estômago ou natureza para ela.
+9885|O bicho-da-seda são casulos inteiros da lagarta; fervidos e desenrolados com paciência, cinco deles dão uma meada de seda.
+1687|O cânhamo é uma fibra grossa e áspera, que arranha a mão e não arrebenta; vira corda, vela de barco e saco de carga.
+886|A carne é um corte de animal abatido, fresco ou salgado, que serve de alimento e de ingrediente em rituais mágicos.
+890|A carne arcana é um corte de criatura mística, que serve de alimento e de ingrediente em rituais mágicos.
+1668|A carne podre é carne arrancada de um morto que já andava; não se come, mas serve de isca, de reagente e de prova de que a coisa existiu.
+888|A carne profana é um corte de criatura infernal, escuro e de cheiro forte, usado em rituais mágicos.
+1667|A carne sagrada é um corte de criatura celestial, firme, morno e com um brilho que não vem da gordura; alimenta e assusta em medidas iguais.
+889|A carne titânica é um corte de dragão, denso e fibroso, que serve de alimento e de ingrediente em rituais mágicos.
+891|A cerveja é uma bebida turva e fraca, fermentada de cevada e temperada com gruit, mistura de zimbro, alecrim, louro e cravo que lhe dá o amargor e a conserva.
+1677|O cinetézio é uma fragrância transparente e refrescante, colhida de um elemental do ar; inalada, concede velocidade e iniciativa.
+892|O cogumelo Aria é um cogumelo laranja que nasce na Floresta Laudis, conhecido por seu forte poder alucinógeno.
+893|O cogumelo Lumenia é um cogumelo vermelho que nasce na Floresta de Girondi, conhecido por seu forte poder alucinógeno.
+894|O cogumelo Rubus é um cogumelo negro que nasce na Floresta Laudis, conhecido por seu forte poder alucinógeno.
+10860|O condimento é uma porção de sal, ervas secas e especiarias, guardada em saquinho de pano, que dá gosto à comida.
+1689|A corda é um cabo de fios torcidos de linho, seda ou cânhamo. Feita com Artesanato e um teste Difícil.
+9889|O couro é pele curtida e pronta para o corte, que a bancada usa em armaduras leves, bainhas, selas e correias.
+895|O couro animal é a pele curtida de animais comuns, usada na fabricação de objetos e em rituais mágicos.
+899|O couro arcano é a pele curtida de criaturas mágicas, usada na fabricação de objetos e em rituais mágicos.
+1670|O couro podre é a pele de mortos-vivos, mole e em decomposição, usada em rituais mágicos.
+897|O couro profano é a pele curtida de criaturas infernais, usada na fabricação de objetos e em rituais mágicos.
+896|O couro sagrado é a pele curtida de criaturas celestiais, usada na fabricação de objetos e em rituais mágicos.
+898|O couro titânico é a pele curtida de dragão, coberta de escamas, usada na fabricação de objetos e em rituais mágicos.
+1644|O dardo é uma agulha leve de madeira com um tufo de penas na base, soprada pela zarabatana; fura pouco, e por isso costuma viajar com a ponta untada.
+1647|O dardo envenenado com pandemônio é uma agulha leve de madeira, com tufo de penas na base e a ponta untada de pandemônio. Se o golpe chegar à energia física do alvo, o veneno age.
+1645|O dardo envenenado com peçonha é uma agulha leve de madeira, com tufo de penas na base e a ponta untada de peçonha. Se o golpe chegar à energia física do alvo, o veneno age.
+1646|O dardo envenenado com toxina é uma agulha leve de madeira, com tufo de penas na base e a ponta untada de toxina. Se o golpe chegar à energia física do alvo, o veneno age.
+9895|O elixir da coragem I é um destilado de cinco Plantas Inina, guardado em frasco de vidro. Restaura 10 de energia heroica.
+9896|O elixir da coragem II é um destilado de cinco Plantas Nex, guardado em frasco de vidro. Restaura 20 de energia heroica.
+9897|O elixir da coragem III é um destilado de cinco Plantas Subella, guardado em frasco de vidro. Restaura 30 de energia heroica.
+9892|O elixir da cura I é um destilado de cinco Ervas Amalil, guardado em frasco de vidro. Cura 5 de energia física.
+9893|O elixir da cura II é um destilado de cinco Ervas Azpha, guardado em frasco de vidro. Cura 10 de energia física.
+9894|O elixir da cura III é um destilado de cinco Ervas Rubashi, guardado em frasco de vidro. Cura 15 de energia física.
+9901|O elixir da euforia I é um destilado de cinco Flores Griffonia, guardado em frasco de vidro. Concede +5 de velocidade por 6 horas.
+9902|O elixir da euforia II é um destilado de cinco Flores Targena, guardado em frasco de vidro. Concede +10 de velocidade por 12 horas.
+9903|O elixir da euforia III é um destilado de cinco Flores Vinna, guardado em frasco de vidro. Concede +15 de velocidade por 36 horas.
+903|O elixir de Cruine é um líquido mágico guardado em frasco, que recupera o corpo e a saúde de quem o bebe.
+905|O elixir de dragão é um líquido mágico guardado em frasco, que recupera o poder e a resistência mágica de quem o bebe.
+906|O elixir de fada é um líquido mágico guardado em frasco, que recupera o poder mágico de quem o bebe.
+908|O elixir de Maira é um líquido mágico guardado em frasco, que recupera o corpo de quem o bebe.
+909|O elixir de Morrigalti é um líquido mágico guardado em frasco, que recupera o corpo e a disposição para a batalha, mas extingue o poder mágico de quem o bebe.
+910|O elixir de Palier é um líquido mágico guardado em frasco, que recupera o poder mágico de quem o bebe.
+914|O elixir de unicórnio é um líquido mágico guardado em frasco, que fortalece a resistência física e mágica de quem o bebe.
+9898|O elixir do espírito I é um destilado de cinco Cogumelos Aria, guardado em frasco de vidro. Restaura 10 de karma.
+9899|O elixir do espírito II é um destilado de cinco Cogumelos Lumenia, guardado em frasco de vidro. Restaura 20 de karma.
+9900|O elixir do espírito III é um destilado de cinco Cogumelos Rubus, guardado em frasco de vidro. Restaura 30 de karma.
+10857|O elixir peçonhento é peçonha diluída em frasco, pronta para ser servida na bebida ou atirada contra o alvo.
+10856|O elixir tóxico é toxina diluída em frasco, pronta para ser servida na bebida ou atirada contra o alvo.
+10858|O elixir venenoso é veneno alquímico diluído em frasco, pronto para ser servido na bebida ou atirado contra o alvo.
+916|A erva Amalil é uma erva aromática de campos e pradarias, a mais branda das três que curam: alivia a doença e repõe pouco do corpo, ao preço de algum vício.
+917|A erva Azpha é uma erva aromática de campos e pradarias, de poder intermediário: cura melhor que a Amalil e vicia na mesma medida.
+918|A erva Rubashi é uma erva aromática de campos e pradarias, a mais potente das três: limpa a doença por inteiro e repõe o corpo, ao preço do vício mais forte.
+1648|O feno é capim ceifado e seco ao sol, atado em molho, que serve de cama no estábulo e de forragem para os animais; mata pouca fome, mas se junta no campo e não custa nada.
+919|A flecha é uma haste fina de madeira com ponta de ferro e penas na cauda, lançada pelo arco na caça e na guerra.
+1639|A flecha envenenada é uma flecha com a ponta untada de veneno. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.
+1637|A flecha paralisante é uma flecha com a ponta untada de peçonha. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.
+1638|A flecha sedativa é uma flecha com a ponta untada de toxina. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.
+923|A flor Griffonia é uma flor amarela que nasce nas encostas dos Montes Solomor e dos Montes Trevas, muito usada no preparo do fumo.
+924|A flor Targena é uma flor lilás que nasce nas encostas dos Montes Palomares e dos Montes Crássios, muito usada no preparo do fumo.
+925|A flor Vinna é uma flor branca que nasce nas encostas das Montanhas Xarar e da Cordilheira de Sotopor, muito usada no preparo do fumo.
+1675|O fogo vivo é uma bebida vermelha, quente e alcoólica, colhida de um elemental do fogo; bebida, concede coragem e sede de batalha.
+10859|A fogueira é lenha arrumada e acesa sobre um círculo de pedras, boa para aquecer, cozinhar e espantar os bichos.
+926|O hidromel é uma bebida alcoólica fermentada de mel diluído em água, muitas vezes aromatizada com frutas, grãos ou especiarias.
+927|O incenso é uma resina aromática em grãos ou varetas, queimada em rituais para perfumar o ar com sua fumaça.
+1676|O karmaquoso é uma bebida azul, gelada e revigorante, colhida de um elemental da água; concentra o karma no corpo de quem a bebe.
+962|As lembas são uma ração de origem élfica, feita de frutas secas e queijos, leve na mochila e de longa duração.
+928|A lenha é madeira seca, cortada em galhos ou toras; produz fogo por 1 hora.
+929|O licor é uma bebida forte, feita pela infusão de ervas, frutas e especiarias em aguardente, de sabor intenso.
+930|O licor élfico é uma bebida forte de origem élfica, feita pela infusão de ervas, frutas e especiarias em aguardente, de sabor intenso.
+931|O licor negro é uma bebida forte dos povos selvagens, feita pela infusão de ervas, frutas e especiarias em aguardente, de sabor intenso.
+1686|O linho é uma fibra longa e fria ao toque, mais forte molhada que seca; veste o verão e amarra o que o algodão não aguenta.
+1684|A madeira é tábua seca e aplainada, pronta para o serrote, de que se fazem cabos, coronhas, aros e cascos.
+9891|O marfim é osso escolhido, limpo e polido, que a bancada usa nas joias de marfim.
+9890|O óleo é gordura decantada e limpa, sem o cheiro do animal de onde veio.
+937|O óleo animal é um líquido espesso extraído da gordura de certos animais, derretida e purificada ao fogo.
+941|O óleo arcano é um líquido espesso extraído da gordura de certas criaturas mágicas, derretida e purificada ao fogo.
+1674|O óleo podre é gordura rançosa derretida de um corpo que não devia ter gordura; queima bem, com fumaça preta e um cheiro que gruda.
+939|O óleo profano é um líquido espesso extraído da gordura de certas criaturas infernais, derretida e purificada ao fogo.
+938|O óleo sagrado é um líquido espesso extraído da gordura de certas criaturas celestiais, derretida e purificada ao fogo.
+940|O óleo titânico é um líquido espesso extraído da gordura de dragões, derretida e purificada ao fogo.
+932|O osso animal é osso ou presa de animal comum, duro, denso e de tom branco ou levemente amarelado.
+936|O osso arcano é osso ou presa de criatura mágica, duro, denso e de tom branco ou levemente amarelado.
+934|O osso demoníaco é osso ou presa de criatura infernal, duro, denso e de tom branco ou levemente amarelado.
+1671|O osso podre é osso ou dente de morto-vivo, cinzento e poroso; quebra mais fácil que o marfim bom e vale pelo que se faz com ele.
+933|O osso sagrado é osso ou presa de criatura celestial, duro, denso e de tom branco ou levemente amarelado.
+935|O osso titânico é osso ou presa de dragão, duro, denso e de tom branco ou levemente amarelado.
+942|O ovo é a postura de aves e outros animais, de casca fina, alimento nutritivo e saudável.
+943|O ovo celestial é a postura de uma criatura celestial, alimento puro que fortalece quem o come.
+945|O ovo dracônico é a postura de um dragão, de casca grossa, alimento revigorante que devolve o vigor.
+944|O ovo infernal é a postura de uma criatura infernal, venenoso e letal para quem o come.
+946|O ovo místico é a postura de uma criatura mágica, alimento poderoso e restaurador.
+971|O pandaemonium é um veneno que não vem de planta nem de bicho, preparado pelos alquimistas a partir de minerais.
+10909|O pão é massa de trigo assada em forno de lenha, de casca dura e miolo macio.
+10910|O pão élfico é um pão leve de receita élfica, com mel e sementes, que se conserva fresco por dias.
+10911|O pão orc é um pão escuro e pesado de centeio grosso, assado na brasa ao modo dos orcs.
+969|A peçonha é o veneno produzido por animais, injetado por mordida ou ferrão.
+947|A pederneira é uma pedra dura que, batida contra um fuzil de aço, solta faíscas para acender o fogo.
+1649|O pêlo é a pelagem de animais comuns, usada na fabricação de objetos e em rituais mágicos.
+1650|O pêlo arcano é a pelagem de criaturas místicas, usada na fabricação de objetos e em rituais mágicos.
+1672|O pêlo podre são tufos que se soltam ao toque, presos a pedaços de couro seco; ninguém tece com isso, mas alguns o queimam.
+1652|O pêlo profano é a pelagem de criaturas infernais, usada na fabricação de objetos e em rituais mágicos.
+1653|O pêlo sagrado é a pelagem de criaturas celestiais, usada na fabricação de objetos e em rituais mágicos.
+1651|O pêlo titânico é a pelagem de criaturas dracônicas, usada na fabricação de objetos e em rituais mágicos.
+948|A pena é a pluma de uma ave, de haste oca e barbas macias.
+952|A pena arcana é a pluma de uma criatura mágica, de haste oca e barbas macias.
+1673|A pena podre é uma pluma sem brilho, de haste rachada; escreve mal e manchado, e por isso há quem a prefira.
+950|A pena profana é a pluma de um demônio, de haste oca e barbas escuras.
+949|A pena sagrada é a pluma de um enviado, de haste oca e barbas claras.
+951|A pena titânica é a pluma de um dragão, de haste grossa e barbas rijas.
+957|A planta Inina é uma planta de folhas largas que cresce na Levânia e no sul de Abadom, conhecida por seu poder relaxante.
+958|A planta Nex é uma planta que cresce nas Cidades-Estado e no norte de Azanti, conhecida por seu poder relaxante.
+959|A planta Subella é uma planta que cresce nas margens do Lago Denégrio, conhecida por seu poder relaxante.
+1694|O pó de diamante é um pó brilhante, de cheiro forte e cítrico, colhido de um elemental da terra; inalado, concede resistência e absorção.
+960|A ração é uma porção de carne salgada, pão duro e frutas secas, preparada para durar na estrada, que nutre o corpo e restaura as energias.
+1601|A ração exótica é uma porção de viagem preparada com carne dracônica, seca para durar na estrada.
+1604|A ração mágica é uma porção de viagem preparada com carne de criatura mística, seca para durar na estrada.
+1598|A ração profana é uma porção de viagem preparada com carne podre, seca para durar na estrada.
+963|A refeição é um prato quente de carne, grãos e legumes, preparado para nutrir o corpo e restaurar as energias.
+1602|A refeição exótica é um prato quente preparado com carne dracônica.
+1605|A refeição mágica é um prato quente preparado com carne de criatura mística.
+1599|A refeição profana é um prato quente preparado com carne podre.
+964|O sangue é o líquido vermelho que corre nas veias das criaturas e as mantém vivas.
+968|O sangue arcano é o líquido azul que corre nas veias das criaturas místicas.
+1669|O sangue podre é um líquido coagulado e escuro, tirado de mortos-vivos, que escorre devagar como piche.
+966|O sangue profano é o líquido negro que corre nas veias das criaturas infernais.
+965|O sangue sagrado é o líquido prateado que corre nas veias das criaturas celestiais.
+967|O sangue titânico é o líquido laranja que corre nas veias das criaturas dracônicas.
+1688|A seda é um fio que escorre entre os dedos e aquece sem peso; é cara por ser difícil de fazer, não por ser rara.
+972|O suco é o sumo espremido de frutas maduras, nutritivo e refrescante.
+10849|O tecido de algodão é uma peça de algodão fiado e tecido em tear, pronta para a costura.
+10850|O tecido de couro é couro curtido cortado em peças finas e uniformes, pronto para a costura.
+10852|O tecido de linho é uma peça de linho tecido, firme e fresco, pronta para a costura.
+10851|O tecido de seda é uma peça de seda tecida, leve e brilhante, pronta para a costura.
+973|A tocha é um bastão de madeira com a ponta envolta em pano embebido em óleo; produz fogo por cerca de uma hora.
+970|A toxina é o veneno tirado de plantas, fungos e de certos animais.
+974|A vela é um cilindro de sebo ou cera de abelha com pavio de algodão, usada para iluminar e em rituais.
+1692|O vidro é areia derretida no forno e soprada até tomar forma.
+975|O vinho é uma bebida alcoólica fermentada do suco de uvas maduras.
+976|O vinho de Conti é uma bebida alcoólica fermentada do suco de uvas maduras, produzida em Conti.
+977|O vinho élfico é uma bebida alcoólica fermentada do suco de uvas maduras, produzida em Ludgrim.
+1640|O virote é uma seta curta e pesada, de haste de madeira dura, empenagem baixa e ponta de aço maciço, disparada pela besta e pela arlabesta para furar armadura de perto.
+1643|O virote envenenado com pandemônio é um virote com a ponta untada de pandemônio. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.
+1641|O virote envenenado com peçonha é um virote com a ponta untada de peçonha. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.
+1642|O virote envenenado com toxina é um virote com a ponta untada de toxina. Se o golpe chegar à energia física do alvo, o veneno age. Serve uma vez só.

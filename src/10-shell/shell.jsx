@@ -386,7 +386,11 @@ function CampoData({ value, onChange, lang = 'pt', disabled = false, id, 'aria-l
    ano, todo ano — o campo mostra só o dia e o mês, sem o dia da semana (que
    muda de um ano para o outro) e sem o ano no quadro. Sem valor, mostra o
    placeholder em vez de fingir que a data é 1º do primeiro mês. */
-function FantasyDatePicker({ value, onChange, disabled = false, lang = 'pt', semAno = false, placeholder = null }) {
+function FantasyDatePicker({ value, onChange, disabled = false, lang = 'pt', semAno = false, placeholder = null,
+  /* numerico (27/12/2026, usuário: "O seletor de data de nascimento terá o
+     padrão 11/01/1990 de data"): o campo mostra dd/mm/aaaa, sem o dia da
+     semana. O quadro que abre continua o do calendário do mundo. */
+  numerico = false }) {
   const en = lang === 'en';
   const vazio = !value;
   const val = value || { dia: 1, mes: 1, ano: 0 };
@@ -418,8 +422,8 @@ function FantasyDatePicker({ value, onChange, disabled = false, lang = 'pt', sem
       <button ref={botaoRef} type="button" className={'cal-campo cal-campo--botao fdp-campo' + (aberto ? ' is-aberto' : '')}
         disabled={disabled} aria-haspopup="dialog" aria-expanded={aberto}
         onClick={() => (aberto ? fechar(false) : abrir())}>
-        <span className={'cal-campo-valor' + (vazio && placeholder ? ' is-vazio' : '')}>{vazio && placeholder ? placeholder : extenso(val.dia, val.mes, val.ano)}</span>
-        {!semAno && !vazio && <span className="cal-campo-semana">{semanaDe(val.ano, val.mes, val.dia)}</span>}
+        <span className={'cal-campo-valor' + (vazio && placeholder ? ' is-vazio' : '')}>{vazio && placeholder ? placeholder : (numerico ? [String(val.dia).padStart(2, '0'), String(val.mes).padStart(2, '0'), String(val.ano).padStart(4, '0')].join('/') : extenso(val.dia, val.mes, val.ano))}</span>
+        {!semAno && !vazio && !numerico && <span className="cal-campo-semana">{semanaDe(val.ano, val.mes, val.dia)}</span>}
         {feriadosVal.length > 0 && <i className="ti ti-star cal-campo-feriado" aria-label={feriadosVal.join(', ')} />}
         <i className="ti ti-calendar cal-campo-icone" aria-hidden="true" />
       </button>
@@ -1484,6 +1488,16 @@ const LOG_CATEGORIAS = {
   informativo: { cor: '#5B92CF', pt: 'Informativo', en: 'Info',    icone: 'ti-info-circle' },
   destaque:    { cor: '#E0BE68', pt: 'Destaque',    en: 'Highlight', icone: 'ti-star' },
 };
+/* A frase de quem terminou um treino: "Eco aprendeu a magia Bola de Fogo." */
+function textoDoAprendizado(nomePj, c, en) {
+  const tipo = c && c.tipo;
+  const oQue = en
+    ? (tipo === 'tecnica' ? 'the technique' : tipo === 'habilidade' ? 'the skill' : 'the spell')
+    : (tipo === 'tecnica' ? 'a técnica' : tipo === 'habilidade' ? 'a habilidade' : 'a magia');
+  const nome = (c && (c.nome || c.key)) || '';
+  const quem = nomePj || (en ? 'Your character' : 'Seu personagem');
+  return en ? `${quem} learned ${oQue} ${nome}.` : `${quem} aprendeu ${oQue} ${nome}.`;
+}
 function categoriaDoLog(tipo, meta) {
   const m = meta && typeof meta === 'object' ? meta : {};
   if (m.destaque) return 'destaque';
@@ -2451,7 +2465,9 @@ function horaPorExtenso(h, en) {
   if (!Number.isFinite(n)) return '';
   if (n === 0) return en ? 'Midnight' : 'Meia-Noite';
   if (n === 12) return en ? 'Noon' : 'Meio-Dia';
-  return `${n}h ${periodoDoDia(n, en)}`;
+  /* Só a hora (27/12/2026, usuário: 'ao invés de escrever "23h da noite",
+     deixe apenas "23h"'). O período segue na frase do log. */
+  return `${n}h`;
 }
 function textoEventoHora(horaAnterior, horaNova, en) {
   const nova = Number(horaNova);
@@ -3250,72 +3266,11 @@ function textoTempo(trilha, degrau, en) {
   return `${en ? trilha.rotulo.en : trilha.rotulo.pt} · ${en ? degrau.en : degrau.pt}`;
 }
 
-/* ============================== [9.4b2] O clima pinta o fundo do console ==============================
-   "Água: efeito de chuva mais forte em tempestade, e efeito de areia mais
-    forte em desértico. Vento: efeito de vento mais forte em tornado, e ir
-    diminuindo. Temperatura: efeito de insolação mais forte em calor extremo,
-    e efeito de neve mais forte em frio extremo." (usuário, 20/09/2026)
-
-   Duas das três trilhas são EIXOS, não escadas: a água vai de deserto a
-   tempestade passando por um meio seco-nem-molhado, e a temperatura vai de
-   frio a calor passando por agradável. Nesses dois, o degrau do meio não
-   desenha nada, e os lados desenham coisas DIFERENTES — areia e chuva não são
-   o mesmo efeito com o sinal trocado, e por isso o mapa é explícito em vez de
-   uma conta sobre o índice do degrau. Vento é a única escada de verdade.
-
-   A tabela repete os ids de TEMPO_TRILHAS de propósito: quem mexer num degrau
-   lá precisa decidir o que ele pinta aqui, e um id órfão simplesmente não
-   desenha (ver efeitosDoTempo) em vez de derrubar a tela. */
-const CLIMA_EFEITOS = {
-  agua: {
-    desertico:  { tipo: 'areia', intensidade: 2 },
-    arido:      { tipo: 'areia', intensidade: 1 },
-    fresco:     null,
-    chuva_fina: { tipo: 'chuva', intensidade: 1 },
-    tempestade: { tipo: 'chuva', intensidade: 2 },
-  },
-  vento: {
-    sem_vento: null,
-    leves:     { tipo: 'vento', intensidade: 1 },
-    ventania:  { tipo: 'vento', intensidade: 2 },
-    vendaval:  { tipo: 'vento', intensidade: 3 },
-    tornado:   { tipo: 'vento', intensidade: 4 },
-  },
-  temperatura: {
-    frio_extremo:  { tipo: 'neve', intensidade: 2 },
-    frio_leve:     { tipo: 'neve', intensidade: 1 },
-    agradavel:     null,
-    calor_leve:    { tipo: 'insolacao', intensidade: 1 },
-    calor_extremo: { tipo: 'insolacao', intensidade: 2 },
-  },
-};
-
-/* `hasOwnProperty` e não `mapa[id]` direto: o id vem de um jsonb do banco, e
-   um valor como "constructor" acharia algo no protótipo e viraria um efeito
-   sem tipo na tela. */
-function efeitoDoDegrau(chave, id) {
-  const mapa = CLIMA_EFEITOS[chave];
-  return Object.prototype.hasOwnProperty.call(mapa, id) ? mapa[id] : null;
-}
-
-/* O que o fundo desenha, na ordem em que as camadas entram. Recebe o jsonb
-   inteiro, não só `.tempo`, porque é assim que é chamada — e mesa sem clima
-   definido, que é a maioria, tem que abrir com a tela limpa: os padrões das
-   três trilhas (fresco, sem vento, agradável) são justamente os neutros. */
-function efeitosDoTempo(data) {
-  const tempo = (data && data.tempo) || {};
-  const ventoEfeito = efeitoDoDegrau('vento', tempo.vento);
-  const vento = ventoEfeito ? ventoEfeito.intensidade : 0;
-  return ['agua', 'vento', 'temperatura'].reduce((acc, chave) => {
-    const e = efeitoDoDegrau(chave, tempo[chave]);
-    if (!e) return acc;
-    // Chuva e neve caem tortas quando venta — o nível viaja junto na camada
-    // em vez de ela ter que ir buscá-lo.
-    const caiDoCeu = e.tipo === 'chuva' || e.tipo === 'neve';
-    acc.push(caiDoCeu ? { ...e, vento } : { ...e });
-    return acc;
-  }, []);
-}
+/* OS EFEITOS VISUAIS DO TEMPO SAÍRAM (27/12/2026, usuário: "Remova
+   completamente do sistema os efeitos visuais do tempo, neve, chuva, etc.").
+   Chuva, areia, vento, neve e insolação não pintam mais o fundo. O clima
+   segue valendo como regra (trilhas do topo, frio, desgaste); só o desenho
+   saiu. */
 
 /* ============================== [9.4c] Dia ou noite — o botão ao lado do clima ==============================
    "Juntamente com os cards de local, data e mesa do topo, adicione um botão
@@ -3891,8 +3846,12 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
   const desgastarAnimaisDoPj = async (pjId, horas, horaInicial, tempo) => {
     if (!pjId || horas <= 0) return;
     const cat = await catalogoDosAnimais();
+    /* A CARNE APODRECE NA MESMA ESCRITA (27/12/2026, usuário: 'O item tipo
+       "Carne" apodrece em 24 horas'): as horas saem do frescor de cada pilha
+       (01-core/inventario-helpers.jsx). Também devolve o mesmo objeto quando
+       não há carne — quem não tem bicho nem carne segue sem pagar escrita. */
     const r = await window.alterarInventario(pjId, (inv) =>
-      window.comDesgasteNosAnimais(inv, horas, horaInicial, tempo, cat));
+      window.comCarneApodrecendo(window.comDesgasteNosAnimais(inv, horas, horaInicial, tempo, cat), horas));
     if (r && !r.ok) console.error('[desgaste] animais do PJ', pjId, r.error);
   };
 
@@ -4037,7 +3996,23 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
           p_meta: { pj_id: pj.id, condicao: a.condicao },
         })).then(({ error: e }) => { if (e) console.error('[aviso] PJ', pj.id, e); })),
         treina && Promise.resolve(supabaseClient.rpc('avancar_treinos', { p_pj_id: pj.id, p_atividade: tipoAtividade, p_horas: horas }))
-          .then(({ error: e }) => { if (e) console.error('[treino] PJ', pj.id, e); }),
+          .then(({ data: feito, error: e }) => {
+            if (e) { console.error('[treino] PJ', pj.id, e); return null; }
+            /* O APRENDIZADO SÓ PARA QUEM APRENDEU (27/12/2026, usuário: "Quando
+               um personagem aprender uma magia, técnica, etc nova, vai aparecer
+               apenas para ele a notificação"). O treino fecha aqui, no relógio
+               do Mestre; a RPC devolve o que terminou (`concluidos`) e cada
+               um vira uma linha com meta.so_pj — o banco entrega só ao dono do
+               personagem (nem o Mestre a vê). */
+            const concluidos = (feito && Array.isArray(feito.concluidos)) ? feito.concluidos : [];
+            return Promise.all(concluidos.map((c) => Promise.resolve(supabaseClient.rpc('registrar_evento_mesa', {
+              p_historia_id: historiaId, p_tipo: 'sistema',
+              p_texto: textoDoAprendizado(pj.nome, c, lang === 'en'),
+              p_meta: { pj_id: pj.id, so_pj: pj.id, aprendeu: { tipo: c.tipo, key: c.key, nivel: c.nivel } },
+            })).then(({ data: r, error: e2 }) => {
+              if (e2 || (r && r.ok === false)) console.error('[aprendizado] PJ', pj.id, e2 || r);
+            })));
+          }),
         // Os bichos do PJ e a bancada, pela porta do compare-and-swap (ver
         // acima) — um depois do outro: os dois gravam o mesmo inventário.
         desgastarAnimaisDoPj(pj.id, horas, horaInicial, tempo)
@@ -6049,27 +6024,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
             ))}
           </div>
 
-          {/* O CLIMA DA MESA, por cima da luz (20/09/2026). Uma camada por
-              trilha acesa — chuva ou areia, vento, neve ou insolação. O
-              desenho inteiro é CSS (.mc-clima em index.css): daqui saem só o
-              tipo, o degrau e, pra chuva e a neve, o quanto está ventando,
-              que é o que as inclina.
-
-              O <i> é a TERCEIRA camada de profundidade: ::before e ::after
-              dão duas, e chuva e neve precisam de três pra não parecerem um
-              papel de parede rolando. */}
-          {/* No guia não há clima (11/11/2026, usuário: "Neste guia não precisamos
-              mostrar o clima"): é página de leitura, sem chuva por cima. */}
-          {(current.id === 'guia_personagem' ? [] : efeitosDoTempo(dataMesa)).map((e) => (
-            <div
-              key={e.tipo}
-              className={'mc-clima mc-clima-' + e.tipo}
-              data-int={e.intensidade}
-              style={e.vento != null ? { '--clima-vento': e.vento } : undefined}
-            >
-              <i aria-hidden="true" />
-            </div>
-          ))}
+          {/* Sem camada de clima aqui desde 27/12/2026: os efeitos visuais do
+              tempo (chuva, neve, areia, vento, insolação) saíram do sistema. */}
 
           {/* Grade de pontos sutil */}
           <div style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(var(--ouro-rgb),0.6) 1px, transparent 0)', backgroundSize: '20px 20px' }} />
@@ -7173,7 +7129,6 @@ Object.assign(window, {
   // Puras, expostas pro teste da luz por horário (10-shell/luz-do-horario.test.js).
   periodoDaHora, faseDoPeriodo, horaDoJogo, luzDaHora, estiloLuzFundo,
   // Pura, exposta pro teste do clima (10-shell/clima-efeitos.test.js).
-  efeitosDoTempo,
   proximaMesaAtiva,
   // Puras, expostas pro teste do log de tempo (10-shell/log-tempo-mesa.test.js).
   feriadosDoDia, refazerFeriadosDoCalendario, rotuloDataJogo, textoEventoData, textoEventoHora, textoEventoLocal, textoEventoTempo,

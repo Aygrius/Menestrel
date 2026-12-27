@@ -86,9 +86,11 @@ async function guardar(container, item, destinoNome) {
   const opcao = Array.from(document.querySelectorAll('.det-opt-card')).find((b) => b.textContent.includes(destinoNome));
   expect(opcao, `o recipiente vestido "${destinoNome}" aparece como opção`).toBeTruthy();
   fireEvent.click(opcao);
-  // O card marca; Armazenar no rodapé confirma (27/09/2026).
+  // O card marca; o confirmar abre na barra, ao lado do seletor (27/12/2026,
+  // usuário: "Armazenar também terá o novo botão seletor expandido").
+  expect(document.querySelector('.ms-footer')).toBeNull();
   expect(opcao.classList.contains('det-opt-card--sel')).toBe(true);
-  const confirmar = document.querySelector('.ms-footer [data-confirmar="armazenar"]');
+  const confirmar = document.querySelector('.mn-acoes [data-confirmar="armazenar"]');
   expect(confirmar.disabled).toBe(false);
   fireEvent.click(confirmar);
 }

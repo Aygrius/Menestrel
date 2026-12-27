@@ -64,7 +64,8 @@ describe('EstudarMagiaModal', () => {
     expect(linhas().map((l) => l.querySelector('.estudar-nome').textContent)).toEqual(['Bola de Fogo', 'Luz']);
     const bola = linhas()[0];
     expect(bola.querySelector('.estudar-nivel').textContent).toMatch(/Novo\s*→\s*1/);
-    expect(bola.querySelector('.estudar-custo').textContent).toMatch(/2/);
+    // 27/12/2026: custo/total ("bola de fogo ficaria 4/13") — 2 dos 10 pontos de magia.
+    expect(bola.querySelector('.estudar-custo').textContent).toBe('2/10');
     // Tipo e classe juntos (22/10/2026).
     expect(bola.querySelector('.estudar-tipo').textContent).toBe('Básica · Feitiço');
   });
@@ -157,9 +158,11 @@ describe('EstudarMagiaModal', () => {
     expect(linhas()).toHaveLength(2);
     fireEvent.click(abas[2]);
     expect(linhas().map((l) => l.querySelector('.estudar-nome').textContent)).toEqual(['Medicina']);
-    // Desde 17/11/2026 os pontos moram na aba ("Habilidades 3/3") e o card saiu.
+    // Desde 27/12/2026 os pontos saíram da aba: estão no Custo de cada linha.
     expect(document.querySelector('.estudar-celula-pontos')).toBeNull();
-    expect(abas[2].querySelector('.estudar-pontos').textContent).toMatch(/^\d+\/\d+$/);
+    expect(abas[2].querySelector('.estudar-pontos')).toBeNull();
+    expect(abas[2].textContent).toBe('Habilidades');
+    expect(linhas()[0].querySelector('.estudar-custo').textContent).toMatch(/^\d+\/\d+$/);
     expect(document.querySelector('.estudar-como').textContent).toMatch(/Habilidade nova leva 12 horas em Treinar/);
     fireEvent.click(abas[1]);
     expect(document.querySelector('.estudar-como').textContent).toMatch(/Técnica nova leva 36 horas em Treinar/);
