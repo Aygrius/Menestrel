@@ -4298,9 +4298,18 @@ function carregarIndiceDoLivro() {
   /* O detalhe ao lado do nome (23/10/2026): o grupo do item, o tipo da
      criatura, o tipo e a classe da magia, o grupo da habilidade. */
   const junta = (...xs) => xs.filter((x) => x != null && String(x).trim() !== '').join(' · ');
+  /* OS GRUPOS DE CADA LINHA (28/12/2026, usuário: "Agrupe por grupos, por
+     exemplo ao clicar em Criaturas, quero navegar nos grupos"): os mesmos das
+     listas do Compêndio — criatura pelo tipo (pode ter mais de um), item e
+     habilidade pelo grupo, magia e técnica pelo tipo (sem tipo, "Básica"). */
+  const lista = (v) => String(v || '').split(',').map((p) => p.trim()).filter(Boolean);
+  const GRUPOS_DE = {
+    criaturas: (r) => lista(r.tipo), itens: (r) => [String(r.grupo || '').trim()].filter(Boolean), habilidades: (r) => [String(r.grupo || '').trim()].filter(Boolean),
+    magias: (r) => [String(r.tipo || '').trim() || 'Básica'], tecnicas: (r) => [String(r.tipo || '').trim() || 'Básica'],
+  };
   const linhas = (secao, campo, detalhe) => ({ data, error }) => {
     if (error) throw error;
-    return (data || []).map((r) => ({ secao, chave: r[campo], nome: r.nome || '', detalhe: detalhe ? detalhe(r) : '', linha: r }));
+    return (data || []).map((r) => ({ secao, chave: r[campo], nome: r.nome || '', detalhe: detalhe ? detalhe(r) : '', grupos: GRUPOS_DE[secao](r), linha: r }));
   };
   indiceDoLivro = Promise.all([
     supabaseClient.from('criaturas').select('id, nome, tipo, subtipo').then(linhas('criaturas', 'id', (r) => junta(r.tipo, r.subtipo))),
@@ -4359,6 +4368,8 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
   const [termo, setTermo] = useState('');
   // O tipo escolhido na paleta vazia (null = os cinco tipos / busca em tudo).
   const [tipo, setTipo] = useState(null);
+  // O grupo aberto dentro do tipo (null = a lista dos grupos do tipo).
+  const [grupo, setGrupo] = useState(null);
   const [ativoEscolhido, setAtivo] = useState(null);   // null = a linha padrão (`primeira`)
   const inputRef = useRef(null);
   const listaRef = useRef(null);
@@ -4430,10 +4441,27 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
   /* Os grupos. Com um tipo escolhido, um grupo só, com TODAS as entradas
      dele (em ordem de nome, ou do melhor resultado se há termo). Sem tipo,
      a busca em tudo, até 10 por grupo. */
+  /* OS GRUPOS DO TIPO ABERTO (28/12/2026): com dois ou mais, o tipo abre
+     neles e cada um abre as suas entradas; digitar no tipo, sem grupo aberto,
+     segue buscando no tipo inteiro. Tipo de um grupo só (ou sem grupo, como
+     Reinos e Memórias) lista as entradas direto, como antes. */
+  const semGrupo = en ? 'No group' : 'Sem grupo';
+  const gruposDe = (r) => (r.grupos && r.grupos.length ? r.grupos : [semGrupo]);
+  const gruposDoTipo = useMemo(() => {
+    if (!visivel || !tipo) return [];
+    const conta = new Map();
+    visivel.forEach((r) => { if (r.secao === tipo) gruposDe(r).forEach((g) => conta.set(g, (conta.get(g) || 0) + 1)); });
+    if (conta.size < 2) return [];
+    return [...conta.entries()].map(([nome, total]) => ({ nome, total }))
+      .sort((x, y) => (x.nome === semGrupo) - (y.nome === semGrupo) || x.nome.localeCompare(y.nome, 'pt-BR', { sensitivity: 'base' }));
+  }, [visivel, tipo, semGrupo]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const grupoAberto = grupo && gruposDoTipo.some((g) => g.nome === grupo) ? grupo : null;
+  const mostraGrupos = !!tipo && !grupoAberto && !temTermo && gruposDoTipo.length > 0;
   const grupos = useMemo(() => {
     if (!visivel) return [];
     if (tipo) {
-      const doTipo = visivel.filter((r) => r.secao === tipo);
+      if (mostraGrupos) return [];
+      const doTipo = visivel.filter((r) => r.secao === tipo && (!grupoAberto || gruposDe(r).includes(grupoAberto)));
       const itens = temTermo
         ? buscarNoLivro(doTipo, termo, 100000)
         : [...doTipo].sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR', { sensitivity: 'base' }));
@@ -4447,7 +4475,7 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
       por[r.secao].push(r);
     }
     return ordem.map((secao) => ({ secao, itens: por[secao].slice(0, 10), total: por[secao].length }));
-  }, [visivel, termo, temTermo, tipo]);
+  }, [visivel, termo, temTermo, tipo, grupoAberto, mostraGrupos]);   // eslint-disable-line react-hooks/exhaustive-deps
   /* O "NOVO …" (23/12/2026): a primeira linha do tipo aberto; na busca em tudo,
      no fim, quando se digita o nome dele ("nova cri"). Volta atrás do pedido de
      15/11/2026, que o tirou daqui quando criar morava na página do Compêndio. */
@@ -4463,8 +4491,9 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
   const mostraTipos = !tipo && !temTermo;
   const plano = useMemo(() => (mostraTipos
     ? tipos.map((t) => ({ tipoLinha: t.secao }))
+    : mostraGrupos ? [...novos.map((secao) => ({ secao, novo: true })), ...gruposDoTipo.map((g) => ({ grupoLinha: g.nome }))]
     : tipo ? [...novos.map((secao) => ({ secao, novo: true })), ...grupos.flatMap((g) => g.itens)]
-    : [...grupos.flatMap((g) => g.itens), ...novos.map((secao) => ({ secao, novo: true }))]), [mostraTipos, grupos, novos, secoes]);
+    : [...grupos.flatMap((g) => g.itens), ...novos.map((secao) => ({ secao, novo: true }))]), [mostraTipos, mostraGrupos, gruposDoTipo, grupos, novos, secoes]);
   // No tipo aberto, o Enter abre a primeira ENTRADA; o "Novo" fica uma seta acima.
   const primeira = tipo && novos.length && plano.length > novos.length ? novos.length : 0;
   const ativo = ativoEscolhido == null ? primeira : Math.min(ativoEscolhido, Math.max(plano.length - 1, 0));
@@ -4474,11 +4503,17 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }, [ativo]);
 
-  const entrarNoTipo = (secao) => { setTipo(secao); setTermo(''); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
-  const voltarAosTipos = () => { setTipo(null); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
+  const entrarNoTipo = (secao) => { setTipo(secao); setGrupo(null); setTermo(''); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
+  const entrarNoGrupo = (nome) => { setGrupo(nome); setTermo(''); setAtivo(null); if (inputRef.current) inputRef.current.focus(); };
+  // A seta sobe um nível: do grupo para os grupos, dos grupos para os tipos.
+  const voltarAosTipos = () => {
+    if (grupoAberto) setGrupo(null); else setTipo(null);
+    setTermo(''); setAtivo(null); if (inputRef.current) inputRef.current.focus();
+  };
   const escolher = (r) => {
     if (!r) return;
     if (r.tipoLinha) entrarNoTipo(r.tipoLinha);
+    else if (r.grupoLinha) entrarNoGrupo(r.grupoLinha);
     else onEscolher(r);
   };
   const teclado = (e) => {
@@ -4523,7 +4558,7 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
           <i className="ti ti-eye" aria-hidden="true" />
           <input ref={inputRef} type="text" value={termo} onChange={(e) => setTermo(e.target.value)} onKeyDown={teclado}
             placeholder={tipoAtual
-              ? (en ? 'Search in ' + tipoAtual.enP : 'Buscar em ' + tipoAtual.ptP)
+              ? (en ? 'Search in ' : 'Buscar em ') + (grupoAberto || (en ? tipoAtual.enP : tipoAtual.ptP))
               : abrirMundo ? (en ? 'Creature, spell, city, person…' : 'Criatura, magia, cidade, pessoa…')
               : (en ? 'Creature, item, spell, technique or skill' : 'Criatura, item, magia, técnica ou habilidade')}
             role="combobox" aria-expanded={plano.length > 0} aria-controls="busca-livro-lista"
@@ -4551,6 +4586,18 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
                 </React.Fragment>
               ))}
             </ul>
+          ) : mostraGrupos ? (
+            <ul id="busca-livro-lista" ref={listaRef} className="busca-livro-lista" role="listbox">
+              <li className="busca-livro-grupo" role="presentation">
+                <button type="button" className="busca-livro-voltar" onClick={voltarAosTipos}
+                  aria-label={en ? 'Back to the types' : 'Voltar aos tipos'}>
+                  <i className="ti ti-arrow-left" aria-hidden="true" />
+                </button>
+                <span>{en ? tipoAtual.enP : tipoAtual.ptP} · {gruposDoTipo.length}</span>
+              </li>
+              {linhasNovo()}
+              {gruposDoTipo.map((g) => { n += 1; return linha(n, 'grupo:' + g.nome, null, g.nome, () => entrarNoGrupo(g.nome), true); })}
+            </ul>
           ) : (
             <ul id="busca-livro-lista" ref={listaRef} className="busca-livro-lista" role="listbox">
               {grupos.map((g) => {
@@ -4560,11 +4607,11 @@ function BuscaLivro({ lang = 'pt', modoJogador = false, onClose, onEscolher, abr
                     <li className="busca-livro-grupo" role="presentation">
                       {tipo && (
                         <button type="button" className="busca-livro-voltar" onClick={voltarAosTipos}
-                          aria-label={en ? 'Back to the types' : 'Voltar aos tipos'}>
+                          aria-label={grupoAberto ? (en ? 'Back to the groups' : 'Voltar aos grupos') : (en ? 'Back to the types' : 'Voltar aos tipos')}>
                           <i className="ti ti-arrow-left" aria-hidden="true" />
                         </button>
                       )}
-                      <span>{en ? t.enP : t.ptP} · {g.total}</span>
+                      <span>{en ? t.enP : t.ptP}{tipo && grupoAberto ? ' · ' + grupoAberto : ''} · {g.total}</span>
                     </li>
                     {tipo && linhasNovo()}
                     {g.itens.map((r) => {

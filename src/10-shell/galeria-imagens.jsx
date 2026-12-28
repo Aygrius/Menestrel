@@ -22,6 +22,11 @@
    Item excluído some daqui sozinho; pintura que nenhum item usa não aparece.
    Fora do catálogo ficam só as imagens do próprio sistema: os rostos das
    criaturas, as condições e as pedras das Energias.
+
+   OS RETRATOS DO SALÃO (28/12/2026). Usuário, sobre os retratos de criar
+   personagem: "Eu quero as imagens lá também." Saem de window.SALAO_RETRATOS
+   (08-personagens), na ordem raça → gênero → profissão, em moldura 2:3. Sem
+   o gênero sob o nome ("Remova o 'Masculino' e 'Feminino' abaixo do nome").
    ============================================================ */
 
 const { useState, useEffect, useMemo } = React;
@@ -49,6 +54,30 @@ const GI_REGIAO_NOME = {
 };
 const GI_ORDEM_REGIAO = Object.keys(GI_REGIAO_NOME);
 
+/* Os retratos do Salão do Herói: a chave é <raça>-<gênero>-<profissão>. */
+const GI_RACA_NOME = {
+  'humano': 'Humano', 'meio-elfo': 'Meio-elfo', 'meio-orc': 'Meio-orc', 'elfo-florestal': 'Elfo florestal',
+  'elfo-dourado': 'Elfo dourado', 'elfo-sombrio': 'Elfo sombrio', 'anao': 'Anão', 'pequenino': 'Pequenino',
+};
+const GI_ORDEM_RACA = Object.keys(GI_RACA_NOME);
+const GI_ORDEM_PROFISSAO = ['guerreiro', 'ladino', 'sacerdote', 'mago', 'rastreador', 'bardo'];
+function giRetratos(registro) {
+  const posicao = (lista, k) => { const i = lista.indexOf(k); return i < 0 ? lista.length : i; };
+  return Object.entries(registro || {})
+    .map(([chave, src]) => {
+      const m = /^(.+)-(masculino|feminino)-(.+)$/.exec(chave);
+      if (!m) return { src, nome: giLegivel(chave), pe: null, ordem: [99, 0, 99] };
+      const [, raca, genero, profissao] = m;
+      return {
+        src,
+        nome: (GI_RACA_NOME[raca] || giLegivel(raca)) + ' · ' + giLegivel(profissao),
+        pe: genero === 'feminino' ? 'Feminino' : 'Masculino',
+        ordem: [posicao(GI_ORDEM_RACA, raca), genero === 'feminino' ? 1 : 0, posicao(GI_ORDEM_PROFISSAO, profissao)],
+      };
+    })
+    .sort((a, b) => a.ordem[0] - b.ordem[0] || a.ordem[1] - b.ordem[1] || a.ordem[2] - b.ordem[2]);
+}
+
 const giNormal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const giArquivo = (src) => String(src || '').replace(/^.*\/|\.webp$/g, '');
 const giLegivel = (k) => { const t = String(k).replace(/[_-]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -59,11 +88,11 @@ const giEhArma = (c) => c.categoria_equip === 'arma' && c.grupo_armas && c.grupo
 /* Uma pintura na parede: moldura quadrada, legenda e o pé. `dica` lista os
    itens que a usam, para o Mestre conferir sem abrir nada — no balão do
    projeto (propsTip), nunca no title nativo. */
-function GiPeca({ src, nome, pe, dica, tip }) {
+function GiPeca({ src, nome, pe, dica, tip, retrato = false }) {
   const comDica = dica && tip ? { tabIndex: 0, ...window.propsTip(tip.abrir, tip.fechar, dica) } : {};
   return (
     <figure className="gi-peca" {...comDica}>
-      <span className="gi-moldura"><img src={src} alt="" loading="lazy" /></span>
+      <span className={'gi-moldura' + (retrato ? ' gi-moldura--retrato' : '')}><img src={src} alt="" loading="lazy" /></span>
       <figcaption className="gi-nome">{nome}</figcaption>
       {pe && <span className="gi-arq">{pe}</span>}
     </figure>
@@ -175,13 +204,14 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
 
   /* As imagens do próprio sistema, que não são de item. */
   const sistema = useMemo(() => {
-    if (typeof window === 'undefined') return { criaturas: [], energia: [] };
+    if (typeof window === 'undefined') return { criaturas: [], energia: [], retratos: [] };
     const NOME_ENERGIA = { ef: 'Energia Física', eh: 'Energia Heroica', ka: 'Karma' };
     return {
       criaturas: (typeof window.rostosDeCriatura === 'function' ? window.rostosDeCriatura() : [])
         .map(({ arq, nome }) => ({ src: '/criaturas/' + arq + '.webp', nome: nome || giLegivel(arq), arq })),
       energia: Object.entries(window.ARTE_GEMA || {})
         .map(([k, src]) => ({ src, nome: NOME_ENERGIA[k] || k, arq: giArquivo(src) })),
+      retratos: giRetratos(window.SALAO_RETRATOS),
     };
   }, []);
 
@@ -224,6 +254,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     .map((s) => ({ ...s, pecas: s.pecas.filter((p) => casa(p.nome, giArquivo(p.src), ...p.itens.map((i) => i.nome))) }))
     .filter((s) => s.pecas.length);
   const criaturasAVista = mostra('criaturas') ? sistema.criaturas.filter((p) => casa(p.nome, p.arq)) : [];
+  const retratosAVista = mostra('retratos') ? sistema.retratos.filter((p) => casa(p.nome, p.pe, giArquivo(p.src))) : [];
   const condAVista = mostra('cond') ? GI_CONDICOES.filter(([a, n]) => casa(n, a)) : [];
   const energiaAVista = mostra('cond') ? sistema.energia.filter((p) => casa(p.nome, p.arq)) : [];
   const faltaAVista = mostra('falta')
@@ -234,7 +265,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
   const sobrandoAVista = mostra('sobrando') ? sobrando.filter((p) => casa(p.nome, p.arq)) : [];
 
   const vazio = catalogo && !armasAVista.length && !secoesAVista.length && !criaturasAVista.length
-    && !condAVista.length && !energiaAVista.length && !faltaAVista.length && !sobrandoAVista.length
+    && !retratosAVista.length && !condAVista.length && !energiaAVista.length && !faltaAVista.length && !sobrandoAVista.length
     && faixa !== 'falta';
 
   return (
@@ -316,6 +347,15 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
           </GiSecao>
         )}
 
+        {retratosAVista.length > 0 && (
+          <GiSecao titulo="Retratos" conta={retratosAVista.length + (retratosAVista.length === 1 ? ' retrato' : ' retratos')}
+            nota="Os retratos do Salão do Herói: um por raça, gênero e profissão.">
+            <div className="gi-grade">
+              {retratosAVista.map((p) => <GiPeca key={p.src} src={p.src} nome={p.nome} retrato />)}
+            </div>
+          </GiSecao>
+        )}
+
         {condAVista.length > 0 && (
           <GiSecao titulo="Condições" conta={condAVista.length + ' pinturas'}>
             <div className="gi-grade">
@@ -373,7 +413,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
         <p className="gi-rodape">
           A pintura de cada item é a mesma da ficha e do inventário: vem da base escolhida no
           editor (<code>itens.base</code>) ou, sem base, do nome. Os arquivos ficam em
-          {' '}<code>public/equip/</code>, <code>public/itens/</code>, <code>public/cond/</code> e <code>public/criaturas/</code>;
+          {' '}<code>public/equip/</code>, <code>public/itens/</code>, <code>public/cond/</code>, <code>public/criaturas/</code> e <code>public/retratos/</code>;
           a pauta do Figma, em <code>.impeccable/arte-equipamentos.md</code>.
         </p>
       </div>

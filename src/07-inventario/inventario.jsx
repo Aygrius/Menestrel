@@ -4956,14 +4956,18 @@ function DetalhesItemModal({
      transfer_item recusa o resto (aventura_diferente, cidade_diferente). */
   const [mostrarTransferir, setMostrarTransferir] = useState(false);
   const [amigos, setAmigos] = useState(null);
+  /* A lista vem ao abrir a janela, não só ao tocar no botão (28/12/2026,
+     usuário: "Quando não há ninguém para transferir um item, o botão fica
+     esmaecido no menu de item"): sem ninguém, o Transferir nasce apagado. */
   useEffect(() => {
-    if (!mostrarTransferir || !pjOrigemId || amigos) return;
+    if (!onTransferir || !pjOrigemId || amigos) return;
     let vivo = true;
     supabaseClient.rpc('get_pjs_historia', { p_pj_id: pjOrigemId }).then(({ data }) => {
       if (vivo) setAmigos(data || []);
     });
     return () => { vivo = false; };
-  }, [mostrarTransferir, pjOrigemId, amigos]);
+  }, [!!onTransferir, pjOrigemId, amigos]);
+  const semQuemReceber = Array.isArray(amigos) && amigos.length === 0;
   const [vendaQtd, setVendaQtd] = useState(1);
   const [vendaPreco, setVendaPreco] = useState(0);
   const [publicando, setPublicando] = useState(false);
@@ -5179,8 +5183,9 @@ function DetalhesItemModal({
     onTransferir && pjOrigemId && cat.grupo !== 'Moedas' && {
       chave: 'transferir', icone: 'ti-arrows-left-right', ativo: mostrarTransferir,
       rotulo: en ? 'Transfer' : 'Transferir',
-      dica: estaAVenda(instance) ? { title: en ? 'Transfer' : 'Transferir', desc: en ? 'This item is for sale in the shop. Withdraw it first.' : 'Este item está à venda na loja. Retire o anúncio antes.' } : null,
-      desativado: estaAVenda(instance),
+      dica: estaAVenda(instance) ? { title: en ? 'Transfer' : 'Transferir', desc: en ? 'This item is for sale in the shop. Withdraw it first.' : 'Este item está à venda na loja. Retire o anúncio antes.' }
+        : semQuemReceber ? { title: en ? 'Transfer' : 'Transferir', desc: en ? 'No one from your table is in this city.' : 'Ninguém da sua mesa está nesta cidade.' } : null,
+      desativado: estaAVenda(instance) || semQuemReceber,
       onClick: () => { if (mostrarTransferir) { fecharEtapas(); return; } abrirEtapa(setMostrarTransferir); },
     },
     /* SÓ NO INVENTÁRIO (09/12/2026, usuário: "Na página 'Ficha', ao clicar sob

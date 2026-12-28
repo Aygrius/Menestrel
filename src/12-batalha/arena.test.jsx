@@ -56,6 +56,57 @@ describe('participantesDaArena', () => {
     expect(Math.max(...xs('aliados'))).toBeLessThan(Math.min(...xs('inimigos')));
   });
 
+  /* 28/12/2026, usuário: "Permita que o jogador selecione alguns inimigos:
+     orcs e goblins." */
+  it('orcs e goblins entram contra o jogador, no automático, cada um com a sua instância', () => {
+    const CRIS = [{ id: 84, nome: 'Orc', subtipo: 'Orc' }, { id: 62, nome: 'Goblin', subtipo: 'Goblin' }, { id: 7, nome: 'Lobo', subtipo: 'Canino' }];
+    const lista = window.participantesDaArena(EU, { 2: 'comigo' }, FICHAS, { 84: 2, 62: 1, 7: 3 }, CRIS);
+    const feras = lista.filter((p) => p.tipo === 'criatura');
+    expect(feras.map((p) => p.ref_id)).toEqual([84, 84, 62]);   // o Lobo não é da lista
+    feras.forEach((p) => { expect(p.lado).toBe('inimigos'); expect(p.auto).toBe(true); expect(window.posValida(p.pos)).toBe(true); });
+    expect(new Set(feras.map((p) => p.inst_id)).size).toBe(3);
+    expect(new Set(lista.map((p) => p.pos.x + ',' + p.pos.y)).size).toBe(lista.length);
+    // Basta um inimigo do bestiário para a trava de "Entrar" abrir.
+    expect(window.contagemDaArena({}, { 84: 2, 62: 1 })).toEqual({ contra: 3, comigo: 0 });
+    // Nunca mais que o teto por tipo.
+    expect(window.participantesDaArena(EU, {}, FICHAS, { 84: 99 }, CRIS).filter((p) => p.tipo === 'criatura')).toHaveLength(window.ARENA_MAX_POR_INIMIGO);
+  });
+
+  it('um lado cheio abre outra coluna, sem repetir casa', () => {
+    const casas = Array.from({ length: 30 }, (_, k) => window.casaDeArena('inimigos', k));
+    expect(new Set(casas.map((c) => c.x + ',' + c.y)).size).toBe(30);
+    casas.forEach((c) => expect(window.posValida(c)).toBe(true));
+  });
+
+  it('a montagem: só armadura (leve, média e pesada livres), técnicas e magias', () => {
+    expect(arena).toMatch(/value: 'leve-livre'/);
+    expect(arena).toMatch(/value: 'media-livre'/);
+    expect(arena).toMatch(/value: 'pesada-livre'/);
+    expect(arena).not.toMatch(/Mão direita|Mão esquerda/);
+    expect(arena).not.toMatch(/\['habilidades', 'Habilidades', 'Skills'\]/);
+  });
+
+  /* 28/12/2026, usuário: "teremos todas as armas (exceto as mágicas)
+     habilitadas no personagem dentro da arena" · "Quero, crie." */
+  it('a luta troca de arma: todas as do catálogo com dano, menos as mágicas', () => {
+    const cat = {
+      espada: { slug: 'espada', nome: 'Espada', categoria_equip: 'arma', dano: 10, grupo_armas: 'CM' },
+      adaga: { slug: 'adaga', nome: 'Adaga', categoria_equip: 'arma', dano: 4, grupo_armas: 'CL' },
+      flamejante: { slug: 'flamejante', nome: 'Espada Flamejante', categoria_equip: 'arma', dano: 14, grupo_armas: 'CM', magico: true },
+      escudo: { slug: 'escudo', nome: 'Escudo', categoria_equip: 'arma', dano: null },
+      elmo: { slug: 'elmo', nome: 'Elmo', categoria_equip: 'armadura' },
+    };
+    expect(window.armasNaoMagicasDaArena(cat).map((it) => it.slug)).toEqual(['adaga', 'espada', 'escudo']);   // o escudo no fim
+    // O botão e a janela só existem na arena, e a escolha refaz a ficha de arena.
+    expect(batalha).toMatch(/data-acao="armas-arena"/);
+    expect(batalha).toMatch(/armasArena && batalha\.arena && catalogos/);
+    expect(batalha).toMatch(/reequiparPj\(eu\.ref_id, fichasCruasRef\.current\[eu\.ref_id\], equip\)/);
+    // A escolha das mãos entra na ficha de arena por cima da ficha de verdade.
+    const ficha = { id: 1, inventario: { itens: [{ instanceId: 'a', slug: 'adaga', equipado: true, slot: 'mao_d' }] } };
+    const nova = window.comEquipamentoDeArena(ficha, { mao_d: 'espada' }, cat);
+    expect(nova.inventario.itens.filter((it) => it.equipado && it.slot === 'mao_d').map((it) => it.slug)).toEqual(['espada']);
+  });
+
   it('a contagem do passe', () => {
     expect(window.contagemDaArena({ 2: 'contra', 3: 'comigo', 4: 'contra', 5: 'fora' })).toEqual({ contra: 2, comigo: 1 });
   });
@@ -101,7 +152,7 @@ describe('a arena na tela de condução', () => {
   });
   it('nasce sem a aprovação do Mestre e sem as ferramentas dele', () => {
     expect(batalha).toMatch(/useState\(!!batalha\.arena\)/);
-    expect(batalha).toMatch(/if \(batalha\.arena\) \{\s*onHeaderActionsChange\(/);
+    expect(batalha).toMatch(/if \(batalha\.arena\) \{\s*const euNaArena = [^\n]*\s*onHeaderActionsChange\(/);
     expect(batalha).toMatch(/estado === 'ativa' && !batalha\.arena && !ehReforco\(p\)/);
     // O nome não abre o menu de estado (envenenar, sangrar, remover).
     expect(batalha).toMatch(/estado === 'ativa' && batalha\.arena \? \(\r?\n\s*<span className=\{'batalha-fighter-nome batalha-nome-estado is-fixo/);

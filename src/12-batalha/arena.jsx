@@ -45,16 +45,31 @@ function nomeDaFicha(p) {
    tabuleiro tem 80 × 44; o token ocupa 2 × 2. */
 const ARENA_X = { aliados: 30, inimigos: 48 };
 const ARENA_MEIO_Y = 21;
+/* Com os inimigos do bestiário (28/12/2026) um lado passa de 13: a coluna
+   enche e a seguinte nasce 3 casas mais para fora. */
+const ARENA_POR_COLUNA = 13;
 function casaDeArena(lado, k) {
-  const passo = Math.ceil(k / 2) * 3;
-  const y = ARENA_MEIO_Y + (k % 2 === 1 ? -passo : passo);
-  return { x: ARENA_X[lado] || ARENA_X.inimigos, y: Math.max(0, Math.min(42, y)) };
+  const coluna = Math.floor(k / ARENA_POR_COLUNA), kk = k % ARENA_POR_COLUNA;
+  const passo = Math.ceil(kk / 2) * 3;
+  const y = ARENA_MEIO_Y + (kk % 2 === 1 ? -passo : passo);
+  const x = (ARENA_X[lado] || ARENA_X.inimigos) + coluna * 3 * (lado === 'aliados' ? -1 : 1);
+  return { x: Math.max(0, Math.min(78, x)), y: Math.max(0, Math.min(42, y)) };
+}
+
+/* OS INIMIGOS DO BESTIÁRIO (28/12/2026, usuário: "Permita que o jogador
+   selecione alguns inimigos: orcs e goblins"). Só estes dois grupos (o subtipo
+   da criatura); cada tipo entra de 0 a ARENA_MAX_POR_INIMIGO, sempre contra o
+   jogador e no automático. */
+const ARENA_INIMIGOS = ['orc', 'goblin'];
+const ARENA_MAX_POR_INIMIGO = 5;
+function ehInimigoDeArena(c) {
+  return !!c && ARENA_INIMIGOS.includes(String(c.subtipo || '').trim().toLowerCase());
 }
 
 /* Os participantes da arena, ainda crus (antes de montarSnapshots): o
    personagem do jogador, sem automático, e cada colega escolhido, no
    automático e do lado escolhido. Pura — arena.test.js. */
-function participantesDaArena(eu, escolhas, fichas) {
+function participantesDaArena(eu, escolhas, fichas, inimigos = null, criaturas = null) {
   if (!eu) return [];
   const porLado = { aliados: 0, inimigos: 0 };
   const casa = (lado) => casaDeArena(lado, porLado[lado]++);
@@ -66,13 +81,27 @@ function participantesDaArena(eu, escolhas, fichas) {
     const lado = e === 'contra' ? 'inimigos' : 'aliados';
     lista.push({ tipo: 'pj', ref_id: f.id, nome: nomeDaFicha(f), lado, auto: true, pos: casa(lado) });
   });
-  return lista;
+  // `inimigos` = { [id da criatura]: quantos }; cada um com inst_id próprio.
+  const feras = [];
+  (criaturas || []).forEach((c) => {
+    if (!ehInimigoDeArena(c)) return;
+    const q = Math.max(0, Math.min(ARENA_MAX_POR_INIMIGO, Math.floor(Number((inimigos || {})[c.id]) || 0)));
+    for (let i = 0; i < q; i++) {
+      feras.push({ tipo: 'criatura', ref_id: c.id, nome: c.nome, inst_id: 'cri:' + c.id + ':arena:' + i + ':' + Math.random().toString(36).slice(2, 7),
+        lado: 'inimigos', auto: true, pos: casa('inimigos') });
+    }
+  });
+  // Cada um com o nome próprio da raça, como na mesa (batizarCriaturas, 01-core).
+  const batizar = window.batizarCriaturas;
+  const comNome = typeof batizar === 'function' ? batizar(feras, (p) => (criaturas || []).find((c) => String(c.id) === String(p.ref_id)), []) : feras;
+  return [...lista, ...comNome];
 }
 
 /* Quantos de cada lado, para o passe e para a trava de "Entrar". */
-function contagemDaArena(escolhas) {
+function contagemDaArena(escolhas, inimigos = null) {
   const v = Object.values(escolhas || {});
-  return { contra: v.filter((e) => e === 'contra').length, comigo: v.filter((e) => e === 'comigo').length };
+  const feras = Object.values(inimigos || {}).reduce((s, q) => s + Math.max(0, Math.floor(Number(q) || 0)), 0);
+  return { contra: v.filter((e) => e === 'contra').length + feras, comigo: v.filter((e) => e === 'comigo').length };
 }
 
 /* ── TUDO LIBERADO NA ARENA (05/12/2026) ────────────────────────────────────
@@ -173,12 +202,14 @@ async function catalogoDaArena(magias) {
 /* Monta a arena e grava a linha já ATIVA: iniciativa (um d10 por personagem,
    como o jogador rola na montagem), os snapshots em forma, a ordem e a vez de
    quem abre a rodada. Os obstáculos o ConduzirBatalhaView sorteia ao abrir. */
-async function criarArena({ historia, eu, escolhas, fichas, equip = null }) {
+async function criarArena({ historia, eu, escolhas, fichas, equip = null, inimigos = null, criaturas = null }) {
   const MB = window.MotorBatalha || {};
-  const crus = participantesDaArena(eu, escolhas, fichas);
+  const crus = participantesDaArena(eu, escolhas, fichas, inimigos, criaturas);
   const d10 = () => 1 + Math.floor(Math.random() * 10);
-  const comIniciativa = typeof MB.rolarIniciativaDosInimigos === 'function'
-    ? MB.rolarIniciativaDosInimigos(crus, d10, (p) => !!p && p.tipo === 'pj')
+  // Um d10 por personagem e um por TIPO de criatura (em duas passadas: os ids não se misturam).
+  const rolar = typeof MB.rolarIniciativaDosInimigos === 'function' ? MB.rolarIniciativaDosInimigos : null;
+  const comIniciativa = rolar
+    ? rolar(rolar(crus, d10, (p) => !!p && p.tipo === 'pj'), d10, (p) => !!p && p.tipo === 'criatura')
     : crus;
   const { data: mags } = await supabaseClient.from('magias').select('*');
   const magiasByKey = {};
@@ -192,8 +223,9 @@ async function criarArena({ historia, eu, escolhas, fichas, equip = null }) {
   /* O snapshot do personagem é montado do zero e não traz `auto` nem `lado`
      (o Mestre os liga depois, na mesa): a arena os devolve aqui. */
   const snaps = snaps0.map((s) => {
-    const cru = crus.find((c) => c.tipo === s.tipo && String(c.ref_id) === String(s.ref_id));
+    const cru = crus.find((c) => (c.inst_id ? c.inst_id === s.inst_id : (c.tipo === s.tipo && String(c.ref_id) === String(s.ref_id))));
     if (!cru) return s;
+    if (s.tipo === 'criatura') return { ...s, auto: true, lado: 'inimigos', pos: s.pos || cru.pos };
     // A escolha viaja no participante: a tela da luta refaz a ficha ao recarregar.
     const meu = s.tipo === 'pj' && String(s.ref_id) === String(eu.id) && equip;
     return { ...s, auto: cru.auto, lado: cru.lado, ...(meu ? { arena_equip: equip } : {}) };
@@ -233,12 +265,17 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   const [fichas, setFichas] = useStateArena(null);
   const [arena, setArena] = useStateArena(undefined);   // undefined = carregando; null = nenhuma
   const [escolhas, setEscolhas] = useStateArena({});
-  // O equipamento do personagem do jogador na arena ('' = o da ficha) e o catálogo que o oferece.
-  const [equipArena, setEquipArena] = useStateArena({ mao_d: '', mao_e: '', conjunto: '' });
-  const [itensCat, setItensCat] = useStateArena([]);
-  // As técnicas, magias e habilidades da arena (09/12/2026): null = as do personagem.
-  const [poderes, setPoderes] = useStateArena({ tecnicas: null, magias: null, habilidades: null });
-  const [poderesCat, setPoderesCat] = useStateArena({ tecnicas: [], magias: [], habilidades: [] });
+  /* A armadura do personagem do jogador na arena ('' = a da ficha). SEM OS
+     SELETORES DE ARMA E DE HABILIDADES (28/12/2026, usuário: "Não precisa de
+     seletor de habilidades e do seletor de armas"): as mãos seguem a ficha e
+     todas as habilidades vão liberadas. */
+  const [equipArena, setEquipArena] = useStateArena({ conjunto: '' });
+  // As técnicas e as magias da arena (09/12/2026): null = as do personagem.
+  const [poderes, setPoderes] = useStateArena({ tecnicas: null, magias: null });
+  const [poderesCat, setPoderesCat] = useStateArena({ tecnicas: [], magias: [] });
+  // Os orcs e goblins do bestiário e quantos de cada entram (28/12/2026).
+  const [ferasCat, setFerasCat] = useStateArena([]);
+  const [inimigos, setInimigos] = useStateArena({});
   const [criando, setCriando] = useStateArena(false);
   const [erro, setErro] = useStateArena(null);
   const [acoesTopo, setAcoesTopo] = useStateArena(null);
@@ -274,14 +311,14 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   useEffectArena(() => { carregar(); }, [carregar]);
   useEffectArena(() => {
     let vivo = true;
-    if (typeof window.fetchCatalogoCompleto !== 'function') return undefined;
-    window.fetchCatalogoCompleto().then((r) => { if (vivo && r && Array.isArray(r.data)) setItensCat(r.data); });
-    return () => { vivo = false; };
-  }, []);
-  useEffectArena(() => {
-    let vivo = true;
-    Promise.all(['tecnicas', 'magias', 'habilidades'].map((t) => supabaseClient.from(t).select('key, nome')))
-      .then(([t, m, h]) => { if (vivo) setPoderesCat({ tecnicas: (t && t.data) || [], magias: (m && m.data) || [], habilidades: (h && h.data) || [] }); })
+    Promise.all([...['tecnicas', 'magias'].map((t) => supabaseClient.from(t).select('key, nome')),
+      supabaseClient.from('criaturas').select('id, nome, tipo, subtipo')])
+      .then(([t, m, c]) => {
+        if (!vivo) return;
+        setPoderesCat({ tecnicas: (t && t.data) || [], magias: (m && m.data) || [] });
+        setFerasCat(((c && c.data) || []).filter(ehInimigoDeArena)
+          .sort((a, b) => String(a.subtipo).localeCompare(String(b.subtipo)) || String(a.nome).localeCompare(String(b.nome))));
+      })
       .catch(() => {});
     return () => { vivo = false; };
   }, []);
@@ -297,10 +334,9 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
     setCriando(true); setErro(null);
     try {
       const eu = fichas.find((f) => String(f.id) === String(pj.id)) || pj;
-      const equip = { mao_d: equipArena.mao_d || null, mao_e: equipArena.mao_e || null, conjunto: equipArena.conjunto || null,
-        tecnicas: poderesDe('tecnicas'), magias: poderesDe('magias'), habilidades: poderesDe('habilidades') };
-      const nova = await criarArena({ historia, eu, escolhas, fichas, equip });
-      setEscolhas({});
+      const equip = { conjunto: equipArena.conjunto || null, tecnicas: poderesDe('tecnicas'), magias: poderesDe('magias') };
+      const nova = await criarArena({ historia, eu, escolhas, fichas, equip, inimigos, criaturas: ferasCat });
+      setEscolhas({}); setInimigos({});
       setArena(nova);
     } catch (e) {
       setErro((e && e.message) || String(e));
@@ -347,7 +383,7 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   const carregando = arena === undefined || (pj && fichas === null);
   const colegas = (fichas || []).filter((f) => pj && String(f.id) !== String(pj.id))
     .sort((a, b) => nomeDaFicha(a).localeCompare(nomeDaFicha(b)));
-  const { contra, comigo } = contagemDaArena(escolhas);
+  const { contra } = contagemDaArena(escolhas, inimigos);
   const motivo = !pj
     ? (isEn ? 'Choose a character to enter the arena.' : 'Escolha um personagem para entrar na arena.')
     : contra === 0
@@ -356,16 +392,16 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
   const escolher = (id, v) => setEscolhas((m) => ({ ...m, [id]: v }));
   const SelectArena = window.SelectPill;
   const daFicha = { value: '', label: isEn ? 'From the sheet' : 'A da ficha' };
-  const armasCat = itensCat.filter((it) => it && it.categoria_equip === 'arma')
-    .sort((a, b) => String(a.grupo_armas || '').localeCompare(String(b.grupo_armas || '')) || String(a.nome).localeCompare(String(b.nome)));
-  const opcoesArma = [daFicha, ...armasCat.map((it) => ({ value: it.slug, label: it.nome + (it.grupo_armas ? ' · ' + it.grupo_armas : '') }))];
-  const nomeDoConjunto = (c) => String(c).split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' · ')
-    .replace(/^Media/, isEn ? 'Medium' : 'Média').replace(/^Leve/, isEn ? 'Light' : 'Leve').replace(/^Pesada/, isEn ? 'Heavy' : 'Pesada');
-  const conjuntos = [...new Set(itensCat.filter((it) => it && it.categoria_equip === 'armadura' && it.conjunto && !/-natural$/.test(it.conjunto)).map((it) => it.conjunto))].sort();
+  /* SÓ AS TRÊS LIVRES (28/12/2026, usuário: "As opções de armadura devem ser
+     leve, médio ou pesada livre"): os conjuntos leve-livre, media-livre e
+     pesada-livre do catálogo, no lugar da lista de todos os conjuntos. */
   const opcoesArmadura = [daFicha, { value: 'nenhuma', label: isEn ? 'No armor' : 'Sem armadura' },
-    ...conjuntos.map((c) => ({ value: c, label: nomeDoConjunto(c) }))];
-  const duasMaosEscolhida = Number((itensCat.find((it) => it.slug === equipArena.mao_d) || {}).maos_outras) === 2;
-  const mudarEquip = (campo, v) => setEquipArena((e) => ({ ...e, [campo]: v, ...(campo === 'mao_d' ? { mao_e: '' } : {}) }));
+    { value: 'leve-livre', label: isEn ? 'Light' : 'Leve' },
+    { value: 'media-livre', label: isEn ? 'Medium' : 'Média' },
+    { value: 'pesada-livre', label: isEn ? 'Heavy' : 'Pesada' }];
+  const mudarEquip = (campo, v) => setEquipArena((e) => ({ ...e, [campo]: v }));
+  const porInimigo = (id, delta) => setInimigos((m) => ({ ...m,
+    [id]: Math.max(0, Math.min(ARENA_MAX_POR_INIMIGO, (Number(m[id]) || 0) + delta)) }));
 
   return (
     <div className="fp-page">
@@ -387,14 +423,10 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
                 catálogo, só para testar; e todos lutam com tudo liberado. */}
             {SelectArena && (
               <div className="arena-equip" role="group" aria-label={isEn ? 'Your gear in the arena' : 'Seu equipamento na arena'}>
-                <SelectArena busca label={isEn ? 'Right hand' : 'Mão direita'} options={opcoesArma} value={equipArena.mao_d}
-                  onChange={(v) => mudarEquip('mao_d', v)} disabled={criando} />
-                <SelectArena busca label={isEn ? 'Left hand' : 'Mão esquerda'} options={opcoesArma} value={duasMaosEscolhida ? '' : equipArena.mao_e}
-                  onChange={(v) => mudarEquip('mao_e', v)} disabled={criando || duasMaosEscolhida} />
-                <SelectArena busca label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
+                <SelectArena label={isEn ? 'Armor' : 'Armadura'} options={opcoesArmadura} value={equipArena.conjunto}
                   onChange={(v) => mudarEquip('conjunto', v)} disabled={criando} />
                 {/* As do personagem vêm marcadas e primeiro; as outras, depois (09/12/2026). */}
-                {window.SelectPillMulti && [['tecnicas', 'Técnicas', 'Techniques'], ['magias', 'Magias', 'Spells'], ['habilidades', 'Habilidades', 'Skills']].map(([tipo, pt, ing]) => {
+                {window.SelectPillMulti && [['tecnicas', 'Técnicas', 'Techniques'], ['magias', 'Magias', 'Spells']].map(([tipo, pt, ing]) => {
                   const suas = new Set(minhas(tipo));
                   const opcoes = [...(poderesCat[tipo] || [])]
                     .sort((a, b) => (suas.has(a.key) ? 0 : 1) - (suas.has(b.key) ? 0 : 1) || String(a.nome).localeCompare(String(b.nome)))
@@ -406,11 +438,7 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
               </div>
             )}
 
-            {colegas.length === 0 ? (
-              <p className="arena-aviso">{isEn
-                ? 'No other character is at this table yet. The arena needs someone to face.'
-                : 'Nenhum outro personagem está nesta mesa. A arena precisa de alguém para enfrentar.'}</p>
-            ) : (
+            {colegas.length > 0 && (
               <div className="mn-quadro">
                 <div className="mn-quadro-grupo" role="table" aria-label={isEn ? 'Characters at the table' : 'Personagens da mesa'}>
                   <div className="mn-quadro-cabeca arena-linha arena-cabeca" role="row">
@@ -447,12 +475,45 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
               </div>
             )}
 
+            {/* OS INIMIGOS DO BESTIÁRIO (28/12/2026): orcs e goblins, de 0 a 5 de cada. */}
+            {ferasCat.length > 0 && (
+              <div className="mn-quadro">
+                <div className="mn-quadro-grupo" role="table" aria-label={isEn ? 'Enemies' : 'Inimigos'}>
+                  <div className="mn-quadro-cabeca arena-linha arena-cabeca" role="row">
+                    <span className="mn-rotulo" role="columnheader">{isEn ? 'Enemies' : 'Inimigos'}</span>
+                    <span className="mn-rotulo arena-num" role="columnheader" />
+                    <span className="mn-rotulo arena-col-escolha" role="columnheader">{isEn ? 'How many' : 'Quantos'}</span>
+                  </div>
+                  {ferasCat.map((c) => {
+                    const q = Number(inimigos[c.id]) || 0;
+                    return (
+                      <div key={c.id} className={'mn-quadro-linha arena-linha' + (q > 0 ? ' is-dentro' : '')} role="row">
+                        <div className="arena-quem" role="cell">
+                          <span className="arena-quem-texto"><span className="arena-nome">{c.nome}</span></span>
+                        </div>
+                        <span className="arena-num" role="cell" />
+                        <span className="fp-pop-stepper arena-quantos" role="group" aria-label={(isEn ? 'How many of ' : 'Quantos de ') + c.nome}>
+                          <button type="button" className="fp-step-btn" aria-label="-" disabled={criando || q <= 0} onClick={() => porInimigo(c.id, -1)}>
+                            <i className="ti ti-minus" aria-hidden="true" />
+                          </button>
+                          <span className="fp-pop-stepper-label">{q}</span>
+                          <button type="button" className="fp-step-btn" aria-label="+" disabled={criando || q >= ARENA_MAX_POR_INIMIGO} onClick={() => porInimigo(c.id, 1)}>
+                            <i className="ti ti-plus" aria-hidden="true" />
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {erro && <p className="arena-aviso is-erro" role="alert">{erro}</p>}
 
             <div className="arena-rodape">
               <div className="arena-entrar">
-                {motivo && colegas.length > 0 && <span className="arena-motivo" role="status">{motivo}</span>}
-                <button type="button" className="btn-primary" disabled={!!motivo || criando || colegas.length === 0}
+                {motivo && <span className="arena-motivo" role="status">{motivo}</span>}
+                <button type="button" className="btn-primary" disabled={!!motivo || criando}
                   onClick={entrar}>
                   <i className="ti ti-trophy" aria-hidden="true" />
                   {criando ? (isEn ? 'Preparing…' : 'Preparando…') : (isEn ? 'Enter the arena' : 'Entrar na arena')}
@@ -469,6 +530,6 @@ function ArenaView({ lang, currentUserId, historiaId, pj }) {
 Object.assign(window, {
   ArenaView,
   // Puras, para arena.test.js.
-  participantesDaArena, contagemDaArena, casaDeArena, ARENA_ESCOLHAS,
+  participantesDaArena, contagemDaArena, casaDeArena, ARENA_ESCOLHAS, ehInimigoDeArena, ARENA_MAX_POR_INIMIGO,
   fichaLiberadaNaArena, comEquipamentoDeArena, fichaDeArena, catalogoDaArena,
 });

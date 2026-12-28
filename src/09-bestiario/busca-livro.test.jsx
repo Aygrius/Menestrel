@@ -18,7 +18,7 @@ import './conhecido-jogador.jsx';
 import './bestiario.jsx';
 
 const TABELAS = {
-  criaturas: [{ id: 'c1', nome: 'Dragão de Fogo' }, { id: 'c2', nome: 'Lobo' }],
+  criaturas: [{ id: 'c1', nome: 'Dragão de Fogo', tipo: 'Dragão, Mágico' }, { id: 'c2', nome: 'Lobo', tipo: 'Animal' }],
   itens: [{ slug: 'fogo-vivo', nome: 'Fogo Vivo' }, { slug: 'perg', nome: 'Pergaminho Bola de Fogo' }],
   magias: [{ key: 'bola_de_fogo', nome: 'Bola de Fogo' }, { key: 'luz', nome: 'Luz' }],
   tecnicas: [{ key: 'golpe', nome: 'Golpe Firme' }],
@@ -107,6 +107,39 @@ describe('BuscaLivro', () => {
     // A seta do grupo volta aos tipos.
     await b.digitar('');
     fireEvent.click(screen.getByLabelText('Voltar aos tipos'));
+    expect(b.nomes()).toHaveLength(5);
+  });
+
+  /* 28/12/2026, usuário: "Agrupe por grupos, por exemplo ao clicar em
+     Criaturas, quero navegar nos grupos". Tipo com dois grupos ou mais abre
+     neles; a seta sobe um nível por vez. */
+  it('o tipo com grupos abre nos grupos, e o grupo abre as entradas dele', async () => {
+    let escolhido = null;
+    const b = await abrir({ onEscolher: (r) => { escolhido = r; } });
+    fireEvent.click(screen.getByText('Criaturas'));
+    await act(async () => {});
+    expect(b.nomes()).toEqual(['Animal', 'Dragão', 'Mágico']);
+    // Digitar no tipo, sem grupo aberto, busca no tipo inteiro.
+    await b.digitar('lobo');
+    expect(b.nomes()).toEqual(['Lobo']);
+    await b.digitar('');
+    fireEvent.click(screen.getByText('Mágico'));
+    await act(async () => {});
+    expect(b.nomes()).toEqual(['Dragão de Fogo']);
+    expect(document.querySelector('.busca-livro-grupo').textContent).toBe('Criaturas · Mágico · 1');
+    expect(escolhido).toBeNull();
+    fireEvent.click(screen.getByLabelText('Voltar aos grupos'));
+    expect(b.nomes()).toEqual(['Animal', 'Dragão', 'Mágico']);
+    // Enter abre o primeiro grupo, e nele a primeira entrada.
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    await act(async () => {});
+    expect(b.nomes()).toEqual(['Lobo']);
+    fireEvent.keyDown(b.input, { key: 'Enter' });
+    expect(escolhido).toMatchObject({ secao: 'criaturas', chave: 'c2' });
+    // Apagar com o campo vazio sobe: grupo → grupos → tipos.
+    fireEvent.keyDown(b.input, { key: 'Backspace' });
+    expect(b.nomes()).toEqual(['Animal', 'Dragão', 'Mágico']);
+    fireEvent.keyDown(b.input, { key: 'Backspace' });
     expect(b.nomes()).toHaveLength(5);
   });
 

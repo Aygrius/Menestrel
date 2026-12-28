@@ -4782,6 +4782,95 @@ function atualizarDaFicha(velho, novo) {
   return out;
 }
 
+/* O EQUIPAMENTO MUDOU NO MEIO DA LUTA (28/12/2026, usuário: "Eu quero que
+   equipar um escudo durante a batalha surta efeito, e se o personagem de fato
+   trocar de escudo ou armadura em combate? Inclusive, se uma armadura ou escudo
+   são quebrados, o sistema precisa atualizar isso").
+
+   O personagem entra como CÓPIA da ficha: a defesa, a absorção e as peças
+   ficavam as da largada, e trocar de escudo ou de armadura na ficha não mudava
+   nada na luta. `novo` é o snapshot refeito da ficha de agora (montarSnapshots);
+   daqui sai só o que é do EQUIPAMENTO — a defesa, o limiar de absorção, a
+   resistência, as peças, o bônus de conjunto e a carga. O resto é o ESTADO da
+   luta e fica como está: energias, condições, posição, vez, status.
+
+   O QUE JÁ QUEBROU CONTINUA QUEBRADO: a peça que segue no corpo guarda o
+   desgaste desta luta (o `res` menor e o `quebrada`), e a quebrada sai da
+   defesa e da absorção de novo — e leva o bônus do conjunto, se era dele —,
+   como em desgastarAtor. A absorção acima do máximo (o elixir) se mantém. */
+const idDaPeca = (pc) => (pc ? String(pc.instanceId || pc.slug) : '');
+function reequiparSnapshot(velho, novo) {
+  if (!velho || !novo || velho.tipo !== 'pj') return velho;
+  const antigas = new Map((Array.isArray(velho.armadura_pecas) ? velho.armadura_pecas : []).filter(Boolean).map((pc) => [idDaPeca(pc), pc]));
+  const pecas = (Array.isArray(novo.armadura_pecas) ? novo.armadura_pecas : []).map((pc) => {
+    const a = pc && antigas.get(idDaPeca(pc));
+    if (!a) return pc;
+    return a.quebrada ? { ...pc, res: 0, quebrada: true } : { ...pc, res: Math.min(Number(pc.res) || 0, Number(a.res) || 0) };
+  });
+  let abs = 0, def = 0;
+  let conjunto = novo.conjunto_bonus || null;
+  pecas.forEach((pc) => {
+    if (!pc || !pc.quebrada) return;
+    abs += Number(pc.abs) || 0; def += Number(pc.def) || 0;
+    if (conjunto && pc.conjunto && pc.conjunto === conjunto.conjunto) {
+      abs += Number(conjunto.abs) || 0; def += Number(conjunto.def) || 0;
+      conjunto = null;
+    }
+  });
+  const arMax = Math.max(0, (Number(novo.ar_max) || 0) - abs);
+  const sobra = Math.max(0, (Number(velho.ar) || 0) - (Number(velho.ar_max) || 0));
+  return {
+    ...velho,
+    armadura_pecas: pecas, res: somaRes(pecas), res_max: Number(novo.res_max) || 0,
+    conjunto_bonus: conjunto,
+    ar_max: arMax, ar: arMax + sobra,
+    defesa_sigla: novo.defesa_sigla || velho.defesa_sigla,
+    defesa_valor: (Number(novo.defesa_valor) || 0) - def,
+    carga_pct: novo.carga_pct, sem_acao_extra: novo.sem_acao_extra,
+  };
+}
+/* O que está no corpo e nas mãos, numa linha: muda quando o equipamento muda.
+   `parte`: 'maos' (arma e escudo), 'corpo' (a armadura) ou tudo. Com o
+   catálogo, 'corpo' é só PEÇA DE ARMADURA: anel, capa e mochila não são
+   "trocar armadura" e não custam ação; sem ele, é tudo o que não está na mão. */
+const SLOTS_DAS_MAOS = ['mao_d', 'mao_e'];
+function assinaturaDoEquipamento(pj, parte = null, catalogoBySlug = null, semQuebra = false) {
+  const ehArmadura = (it) => !catalogoBySlug || ((catalogoBySlug[it.slug] || {}).categoria_equip === 'armadura');
+  return (((pj && pj.inventario && pj.inventario.itens) || [])
+    .filter((it) => it && (it.equipado || it.vestido))
+    .filter((it) => !parte || (parte === 'maos' ? SLOTS_DAS_MAOS.includes(it.slot) : (!SLOTS_DAS_MAOS.includes(it.slot) && ehArmadura(it))))
+    .map((it) => [it.instanceId || it.slug, it.slot || '', it.quebrada && !semQuebra ? 'q' : ''].join(':'))
+    .sort().join('|'));
+}
+/* O PREÇO DA TROCA (28/12/2026, usuário: "Armas e Escudos podem ser trocados 1
+   vez por rodada sem consumir ação, trocar armadura consome sempre 1 ação").
+   A primeira troca de mãos da rodada é de graça; da segunda em diante, cada
+   uma custa 1 ação (leitura minha do "1 vez por rodada sem consumir ação").
+   Mexer no que está no corpo custa 1 ação sempre.
+   → { maos, corpo, custo } */
+function custoDaTroca(fichaVelha, fichaNova, participante, rodada, catalogoBySlug = null) {
+  // Quebrar não é trocar: a peça que só quebrou atualiza a luta, mas não custa ação.
+  const maos = assinaturaDoEquipamento(fichaVelha, 'maos', null, true) !== assinaturaDoEquipamento(fichaNova, 'maos', null, true);
+  const corpo = assinaturaDoEquipamento(fichaVelha, 'corpo', catalogoBySlug, true) !== assinaturaDoEquipamento(fichaNova, 'corpo', catalogoBySlug, true);
+  const jaTrocou = !!participante && participante.troca_maos_rodada != null && Number(participante.troca_maos_rodada) === Number(rodada);
+  return { maos, corpo, custo: (corpo ? 1 : 0) + (maos && jaTrocou ? 1 : 0) };
+}
+/* Cobra a troca: tira das ações desta rodada; o que faltar fica devendo para a
+   próxima (`pa_divida`, que acoesDaRodadaNova desconta). */
+function cobrarTroca(p, troca, rodada) {
+  if (!p || !troca) return p;
+  const custo = Math.max(0, Number(troca.custo) || 0);
+  const tem = Math.max(0, Number(p.pa_rest) || 0);
+  const pago = Math.min(tem, custo);
+  const out = { ...p };
+  if (troca.maos) out.troca_maos_rodada = rodada;
+  if (custo) {
+    out.pa_rest = tem - pago;
+    if (custo > pago) out.pa_divida = (Number(p.pa_divida) || 0) + (custo - pago);
+  }
+  return out;
+}
+
 function MenuConfigBatalha({ isEn, itens, disabled }) {
   const [menu, setMenu] = React.useState(null);
   const btnRef = React.useRef(null);
@@ -4991,6 +5080,16 @@ function proximoAtivo(parts, fromOrdem) {
     .find((p) => p.ordem > fromOrdem && p.status === 'ativo'
       && !statusTemEfeito(p, 'sem_acoes') && !evocacaoPrendeAcao(p)
       && !ehMontariaEmUso(p, parts)) || null;
+}
+
+/* O que a Arena oferece para as mãos (28/12/2026): toda arma e todo escudo do
+   catálogo, menos os mágicos. As armas por grupo e nome; os escudos (a peça de
+   mão sem dano) no fim. */
+function armasNaoMagicasDaArena(catalogoBySlug) {
+  return Object.values(catalogoBySlug || {})
+    .filter((it) => it && it.categoria_equip === 'arma' && !it.magico)
+    .sort((a, b) => (a.dano == null) - (b.dano == null)
+      || String(a.grupo_armas || '').localeCompare(String(b.grupo_armas || '')) || String(a.nome).localeCompare(String(b.nome)));
 }
 
 /* ── Ataques disponíveis para o ator ──────────────────────────── */
@@ -6869,7 +6968,9 @@ function acoesDaRodadaNova(p) {
   /* A AÇÃO (01/12/2026): "Ação negativa remove pontos de ação" — e a atenção
      negativa tira um. O mod_pa das condições entra no PA de cada rodada nova,
      sem passar de zero (zero passa a vez sozinho, temAcaoRestante). */
-  return { ...p, pa_rest: Math.max(0, paDaRodada(p.pa_max, vbEf, p.sem_acao_extra) + somaEfeitosStatus(p, 'mod_pa')),
+  // A ação que a troca de equipamento ficou devendo (cobrarTroca) sai daqui.
+  return { ...p, pa_rest: Math.max(0, paDaRodada(p.pa_max, vbEf, p.sem_acao_extra) + somaEfeitosStatus(p, 'mod_pa') - (Number(p.pa_divida) || 0)),
+              ...(p.pa_divida ? { pa_divida: 0 } : {}),
               // O ponto exclusivo de técnica volta cheio, como o pa_rest.
               // Não acumula entre rodadas: quem não usou, perdeu.
               pa_tecnica_rest: p.pa_tecnica_max || 0,
@@ -10930,6 +11031,20 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   const efeitosDaAcao = React.useRef([]);
   const aposGravar = (fn) => { efeitosDaAcao.current.push(fn); };
   const [saqueDe, setSaqueDe] = useState(null);   // inst_id da criatura sendo saqueada (25/09/2026)
+  /* AS ARMAS DA ARENA (28/12/2026, usuário: "teremos todas as armas (exceto as
+     mágicas) habilitadas no personagem dentro da arena" · "Quero, crie."). O
+     botão Armas do topo abre a janela; a escolha vai para o `arena_equip` do
+     participante do jogador e reequiparPj refaz a ficha de arena e o participante. */
+  const [armasArena, setArmasArena] = useState(null);   // null = fechada; { mao_d, mao_e } = o rascunho
+  // As fichas como vieram do banco (a de arena é refeita por cima delas) e o
+  // estado mais novo, para quem roda fora do render (realtime, espera de rede).
+  const fichasCruasRef = React.useRef({});
+  const participantesRef = React.useRef(participantes);
+  participantesRef.current = participantes;
+  const catalogosRef = React.useRef(catalogos);
+  catalogosRef.current = catalogos;
+  const persistirRef = React.useRef(null);
+  const rodadaRef = React.useRef(1);
   const persistir = async (campos, locais) => {
     const efeitos = efeitosDaAcao.current;
     efeitosDaAcao.current = [];
@@ -11035,6 +11150,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         return (part && part.arena_equip) || null;
       };
       (pjRes.data  || []).forEach((p) => {
+        fichasCruasRef.current[p.id] = p;
         const ficha = fazerFichaDeArena ? fazerFichaDeArena(p, catArena, equipDaArena(p.id)) : p;
         cat.pjById[p.id] = comRouboNaBatalha(batalha.arena ? pjEmForma(ficha) : ficha, historia && historia.data_jogo_atual);
       });
@@ -11167,6 +11283,83 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
 
     return { pools, magiasByKey, dataJogo };
   };
+
+  /* REEQUIPAR NO MEIO DA LUTA (28/12/2026) — ver reequiparSnapshot. `fichaCrua`
+     é a ficha de agora; na Arena, `equip` é a escolha nova das mãos, que
+     entra na ficha de arena e viaja no participante. */
+  persistirRef.current = persistir;
+  rodadaRef.current = rodada || 1;
+  const reequiparPj = async (pjId, fichaCrua, equip = null) => {
+    const cat = catalogosRef.current;
+    const velho = (participantesRef.current || []).find((x) => x && x.tipo === 'pj' && String(x.ref_id) === String(pjId));
+    if (!cat || !velho || !fichaCrua) return;
+    try {
+      const dataJogo = (historia && historia.data_jogo_atual) || null;
+      fichasCruasRef.current[pjId] = fichaCrua;
+      const fazer = batalha.arena && typeof window.fichaDeArena === 'function' ? window.fichaDeArena : null;
+      const equipVale = equip || velho.arena_equip || null;
+      const ficha = fazer ? fazer(fichaCrua, {
+        magias: Object.keys(cat.magiasByKey || {}), tecnicas: Object.keys(cat.tecnicasByKey || {}),
+        habilidades: Object.keys(cat.habilidadesByKey || {}), itensBySlug: cat.catalogoBySlug,
+      }, equipVale) : fichaCrua;
+      const [novo] = await montarSnapshots([{ tipo: 'pj', ref_id: velho.ref_id, nome: velho.nome, inst_id: velho.inst_id }],
+        {}, cat.magiasByKey, dataJogo, { pjs: [ficha], emForma: !!batalha.arena });
+      if (!novo) return;
+      await filaGravacao.current;
+      // O preço: mãos de graça uma vez por rodada, corpo sempre 1 ação (custoDaTroca).
+      // Igual com igual: a ficha nova já EM FORMA, como a guardada (na Arena a
+      // peça quebrada da ficha real não conta como troca).
+      const pronta = comRouboNaBatalha(batalha.arena ? pjEmForma(ficha) : ficha, dataJogo);
+      const troca = custoDaTroca(cat.pjById && cat.pjById[pjId], pronta, velho, rodadaRef.current, cat.catalogoBySlug);
+      const next = (participantesRef.current || []).map((x) => (x && x.inst_id === velho.inst_id
+        ? { ...cobrarTroca(reequiparSnapshot(x, novo), troca, rodadaRef.current), ...(equip ? { arena_equip: equip } : {}) } : x));
+      if (!batalha.arena && historia && historia.id && (troca.maos || troca.corpo)) {
+        const oQue = troca.corpo ? (isEn ? 'armor' : 'de armadura') : (isEn ? 'weapon or shield' : 'de arma ou escudo');
+        const preco = troca.custo ? (isEn ? ` (${troca.custo} action${troca.custo > 1 ? 's' : ''})` : ` (${troca.custo} ${troca.custo > 1 ? 'ações' : 'ação'})`) : '';
+        aposGravar(() => supabaseClient.rpc('registrar_evento_mesa', {
+          p_historia_id: historia.id, p_tipo: 'aviso',
+          p_texto: (isEn ? `${velho.nome} changed ${oQue}` : `${velho.nome} trocou ${oQue}`) + preco + '.',
+          p_meta: { batalha_id: batalha.id, rodada: rodadaRef.current },
+        }).then(({ error: e }) => { if (e) console.error('[batalha] evento troca de equipamento', e); }));
+      }
+      setCatalogos((c) => (c ? { ...c, pjById: { ...c.pjById, [pjId]: pronta } } : c));
+      persistirRef.current({ participantes: next }, () => setParticipantes(next));
+    } catch (e) {
+      console.error('[batalha] reequipar falhou:', e);
+      setError(isEn ? 'Could not update the equipment in the battle.' : 'Não foi possível atualizar o equipamento na batalha.');
+    }
+  };
+  const reequiparRef = React.useRef(reequiparPj);
+  reequiparRef.current = reequiparPj;
+  /* A ficha mudou durante a luta: se o que está no corpo ou nas mãos é outro,
+     o participante é refeito. A Arena não ouve — lá a ficha é a de arena, e a
+     troca vem da janela Armas. */
+  useEffect(() => {
+    if (!batalha || !batalha.id || batalha.arena || estado !== 'ativa' || typeof supabaseClient.channel !== 'function') return undefined;
+    const esperas = {};
+    let parado = false;
+    const ch = supabaseClient
+      .channel('batalha_fichas_' + batalha.id + '_' + Math.random().toString(36).slice(2))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'personagens' }, (payload) => {
+        const id = payload && payload.new && payload.new.id;
+        if (id == null || !catalogosRef.current) return;
+        if (!(participantesRef.current || []).some((x) => x && x.tipo === 'pj' && String(x.ref_id) === String(id))) return;
+        /* A LINHA É RELIDA (como a ficha aberta, 11-ficha): o aviso pode vir
+           sem o jsonb grande (TOAST), e uma ficha pela metade daria defesa
+           errada. Um pouco de espera junta as gravações seguidas da ficha. */
+        clearTimeout(esperas[id]);
+        esperas[id] = setTimeout(async () => {
+          const { data: nova } = await supabaseClient.from('personagens').select('*').eq('id', id).maybeSingle();
+          const cat = catalogosRef.current;
+          const antes = cat && cat.pjById && cat.pjById[id];
+          if (parado || !nova || !nova.inventario || !antes || assinaturaDoEquipamento(antes) === assinaturaDoEquipamento(nova)) return;
+          reequiparRef.current(id, nova);
+        }, 400);
+      })
+      .subscribe();
+    return () => { parado = true; Object.values(esperas).forEach(clearTimeout); supabaseClient.removeChannel(ch); };
+    // eslint-disable-next-line
+  }, [batalha && batalha.id, estado]);
 
   const iniciar = async () => {
     setIniciando(true); setError(null);
@@ -12928,11 +13121,22 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     /* A ARENA (01/12/2026) não tem as ferramentas do Mestre — luz, reforços,
        dado real, restaurar: o jogador só luta e sai. */
     if (batalha.arena) {
+      const euNaArena = participantes.find((x) => x && x.tipo === 'pj' && !x.auto) || null;
       onHeaderActionsChange(
-        /* SAIR NUNCA ESPERA A ROLAGEM (09/12/2026, usuário: "ao clicar no botão
+        <>
+        {euNaArena && (
+          <button type="button" className="mc-acao" data-acao="armas-arena"
+            onMouseEnter={(e) => abrirTip(e, isEn ? 'Change weapon or shield' : 'Trocar de arma ou escudo')} onMouseLeave={fecharTip}
+            disabled={salvando || !catalogos}
+            onClick={() => { fecharTip(); const e = euNaArena.arena_equip || {}; setArmasArena({ mao_d: e.mao_d || '', mao_e: e.mao_e || '' }); }}>
+            <i className="ti ti-swords" aria-hidden="true" />
+            <span className="mc-acao-rotulo">{isEn ? 'Weapons' : 'Armas'}</span>
+          </button>
+        )}
+        {/* SAIR NUNCA ESPERA A ROLAGEM (09/12/2026, usuário: "ao clicar no botão
            de 'sair da arena', a tela fica congelada na arena"). A luta cobre a
            tela toda e este é o único caminho para fora; na arena nada vai para
-           a ficha, então uma rolagem pendente não tem o que proteger. */
+           a ficha, então uma rolagem pendente não tem o que proteger. */}
         <button type="button" className="mc-acao" data-acao="sair-arena"
           onMouseEnter={(e) => abrirTip(e, isEn ? 'Leave the arena' : 'Sair da arena')} onMouseLeave={fecharTip}
           disabled={salvando}
@@ -12940,6 +13144,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           <i className="ti ti-door-exit" aria-hidden="true" />
           <span className="mc-acao-rotulo">{isEn ? 'Leave the arena' : 'Sair da arena'}</span>
         </button>
+        </>
       );
       return;
     }
@@ -14009,6 +14214,33 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
           adicionarReforcos(iniReforco.crus, valores);
         }} />
     )}
+    {armasArena && batalha.arena && catalogos && (() => {
+      const armas = armasNaoMagicasDaArena(catalogos.catalogoBySlug);
+      const daFicha = { value: '', label: isEn ? 'From the sheet' : 'A da ficha' };
+      const opcoes = [daFicha, ...armas.map((it) => ({ value: it.slug, label: it.nome + (it.grupo_armas ? ' · ' + it.grupo_armas : '') }))];
+      const duas = Number((catalogos.catalogoBySlug[armasArena.mao_d] || {}).maos_outras) === 2;
+      // A escolha refaz a ficha de arena E o participante: o escudo novo já defende.
+      const trocar = () => {
+        const eu = participantes.find((x) => x && x.tipo === 'pj' && !x.auto);
+        setArmasArena(null);
+        if (!eu) return;
+        const equip = { ...(eu.arena_equip || {}), mao_d: armasArena.mao_d || null, mao_e: duas ? null : (armasArena.mao_e || null) };
+        reequiparPj(eu.ref_id, fichasCruasRef.current[eu.ref_id], equip);
+      };
+      return (
+        <ModalShell lang={lang} size="sm" extraClass="arena-armas-modal"
+          title={<><i className="ti ti-swords" aria-hidden="true" /> {isEn ? 'Weapons and shields' : 'Armas e escudos'}</>}
+          onClose={() => setArmasArena(null)} onCancel={() => setArmasArena(null)}
+          onConfirm={trocar} confirmLabel={isEn ? 'Change' : 'Trocar'} confirmDisabled={salvando}>
+          <div className="arena-armas">
+            <SelectPill busca label={isEn ? 'Right hand' : 'Mão direita'} options={opcoes} value={armasArena.mao_d}
+              onChange={(v) => setArmasArena((a) => ({ ...a, mao_d: v, mao_e: '' }))} />
+            <SelectPill busca label={isEn ? 'Left hand' : 'Mão esquerda'} options={opcoes} value={duas ? '' : armasArena.mao_e}
+              onChange={(v) => setArmasArena((a) => ({ ...a, mao_e: v }))} disabled={duas} />
+          </div>
+        </ModalShell>
+      );
+    })()}
     {saqueDe && catalogos && !batalha.treinamento && (() => {
       const alvo = participantes.find((q) => q.inst_id === saqueDe);
       if (!alvo) return null;
@@ -17556,6 +17788,28 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     return () => { cancel = true; };
     // eslint-disable-next-line
   }, [batalha && batalha.id, pjAtivoId]);
+  /* A FICHA MUDOU DURANTE A LUTA (28/12/2026): a arma ou o escudo que o jogador
+     pôs na mão pela ficha entra na lista de ataques dele. A defesa e a absorção
+     do participante quem refaz é a tela do Mestre (reequiparSnapshot). */
+  useEffect(() => {
+    if (!batalha || !batalha.id || !pjAtivoId || typeof supabaseClient.channel !== 'function') return undefined;
+    let parado = false;
+    const ch = supabaseClient
+      .channel('batalha_minha_ficha_' + batalha.id + '_' + Math.random().toString(36).slice(2))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'personagens', filter: 'id=eq.' + pjAtivoId }, async () => {
+        // Relida, não do aviso: ele pode vir sem o jsonb grande (TOAST).
+        const { data: nova } = await supabaseClient.from('personagens').select('id, inventario').eq('id', pjAtivoId).maybeSingle();
+        if (parado || !nova || !nova.inventario) return;
+        setCatalogos((c) => {
+          const antes = c && c.pjById && c.pjById[nova.id];
+          if (!antes || assinaturaDoEquipamento(antes) === assinaturaDoEquipamento(nova)) return c;
+          return { ...c, pjById: { ...c.pjById, [nova.id]: { ...antes, inventario: nova.inventario } } };
+        });
+      })
+      .subscribe();
+    return () => { parado = true; supabaseClient.removeChannel(ch); };
+    // eslint-disable-next-line
+  }, [batalha && batalha.id, pjAtivoId]);
 
   // Persistência do jogador — via RPC (não pode escrever direto em `batalhas`).
   // Fila das gravações: rolar e aplicar saem colados (ação automática depois
@@ -18993,7 +19247,7 @@ Object.assign(window, {
   // Dado real (17/11/2026, dado-real.test.jsx).
   DadosReaisCtx, ValorDoDadoReal, ModalDadoReal, DadoOverlay,
   // O d10 da iniciativa extra (11/11/2026, iniciativa-d10.test.js).
-  rolarD10, ehInimigoDoMestre, criaturaDoMestre, rolarIniciativaDosInimigos,
+  rolarD10, ehInimigoDoMestre, criaturaDoMestre, rolarIniciativaDosInimigos, armasNaoMagicasDaArena, reequiparSnapshot, assinaturaDoEquipamento, custoDaTroca, cobrarTroca, acoesDaRodadaNova,
   // O botão de restaurar do treino (11/11/2026).
   restaurarPoolsDoTreino,
   // O resumo da última rodada no card (11/11/2026, resumo-rodada.test.js).

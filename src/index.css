@@ -1946,8 +1946,8 @@
 /* Nome DENTRO da foto, na base, sobre o véu escuro */
 /* No TOPO da foto desde 09/12/2026 ("O nome do personagem fica no topo da
    foto, e o estágio fica no bottom da foto"); o estágio ocupa a base. */
-#root .menestrel-ui .fp2-name-block { position: absolute; left: 0; right: 0; top: 10px; z-index: 2; text-align: center; padding: 0 8px; }
-#root .menestrel-ui .fp2-estagio-block { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; text-align: center; padding: 0 8px; pointer-events: none; }
+#root .menestrel-ui .fp2-name-block { position: absolute; left: 0; right: 0; top: 22px; z-index: 2; text-align: center; padding: 0 18px; }
+#root .menestrel-ui .fp2-estagio-block { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 2; text-align: center; padding: 0 18px; pointer-events: none; }
 /* A letra do nome (09/12/2026, usuário: 'A palavra "Estágio 1" na foto do
    personagem está com uma fonte diferente do nome'): Cinzel 600. E do mesmo
    tamanho do nome (09/12/2026: "está menor que o nome do personagem"). */
@@ -11605,6 +11605,8 @@ body { background-color: var(--p-pagina); }
   position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden;
   background: var(--chao-celula-opaco); border: 1px solid var(--regua);
 }
+/* Os retratos do Salão são 2:3: a moldura acompanha, para não cortar a cabeça. */
+#root .menestrel-ui .gi-moldura--retrato { aspect-ratio: 2 / 3; }
 #root .menestrel-ui .gi-peca img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #root .menestrel-ui .gi-nome {
   font-size: var(--fs-sm); font-weight: 600; line-height: 1.25; color: var(--tinta);
@@ -21176,3 +21178,19 @@ html, body,
 /* A seleção é o próprio cartão da página: sem segunda moldura por dentro. */
 #root#root .menestrel-ui .pjs:has(> .selpj) { padding: 0; }
 #root#root .menestrel-ui .selpj { border: 0; border-radius: 11px; }
+
+/* ARENA DE 28/12/2026 — o "Buscar" da lista suspensa fica ACIMA das opções
+   (elas têm z-index 1 e vêm depois no DOM: ao rolar, o texto delas passava
+   por cima do campo) e não encolhe na coluna flex; a armadura, as técnicas e as magias em três
+   colunas; o "quantos" de cada inimigo à direita da linha. */
+#root .menestrel-ui .select-pill-drop--busca > li { flex: none; }
+#root#root .menestrel-ui .select-pill-drop li.select-pill-busca { z-index: 3; top: -5px; margin: -5px -5px 4px; }
+#root#root .menestrel-ui .arena-equip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { #root#root .menestrel-ui .arena-equip { grid-template-columns: minmax(0, 1fr); } }
+#root .menestrel-ui .arena-quantos { justify-self: end; }
+@media (max-width: 640px) { #root .menestrel-ui .arena-quantos { grid-column: 1 / -1; justify-self: start; } }
+
+/* A janela "Armas da arena" (28/12/2026): as duas mãos lado a lado. */
+#root .menestrel-ui .arena-armas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#root .menestrel-ui .arena-armas .select-pill-btn { width: 100%; }
+@media (max-width: 640px) { #root .menestrel-ui .arena-armas { grid-template-columns: minmax(0, 1fr); } }

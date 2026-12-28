@@ -15,7 +15,10 @@
 
    mundoDaBusca(ctx) → { agora, chegada }
      agora    o que a última abertura leu (ou null), para a lista já aparecer
-     chegada  promessa de { linhas: [{ secao, chave, nome }], falhou }
+     chegada  promessa de { linhas: [{ secao, chave, nome, grupos? }], falhou }
+              `grupos` (28/12/2026) é o grupo da lista que abre a entrada: o
+              reino da cidade, do local e da pessoa; a classe da entidade; a
+              profissão do grupo. Reino e memória não têm.
    ctx = { jogador, historiaId, pjId, conheceEntidade, conheceGrupo }
    ============================================================ */
 const _SECAO_DO_TIPO = { reino: 'lugares', cidade: 'cidades', local: 'locais', npc: 'npcs' };
@@ -33,7 +36,19 @@ function mundoDaBusca({ jogador = false, historiaId = null, pjId = null, conhece
       return data;
     } catch (e) { console.error('[busca no mundo]', nome, e); falhou = true; return {}; }
   };
-  const doTipo = (e, chave) => (_SECAO_DO_TIPO[e.tipo] ? [{ secao: _SECAO_DO_TIPO[e.tipo], chave, nome: e.nome || '' }] : []);
+  const doTipo = (e, chave) => (_SECAO_DO_TIPO[e.tipo] ? [{ secao: _SECAO_DO_TIPO[e.tipo], chave, nome: e.nome || '', _e: e }] : []);
+  /* O reino guarda o slug; o nome sai dos reinos lidos na mesma abertura. */
+  const comReino = (linhas) => {
+    const nomeDoReino = {};
+    linhas.forEach((l) => { if (l.secao === 'lugares' && l._e) [l._e.slug, l._e.id].forEach((k) => { if (k != null) nomeDoReino[String(k)] = l.nome; }); });
+    return linhas.map(({ _e, ...l }) => {
+      if (!_e || l.secao === 'lugares') return l;
+      const attrs = _e.atributos && typeof _e.atributos === 'object' ? _e.atributos : {};
+      const bruto = attrs.reino != null && attrs.reino !== '' ? attrs.reino : _e.reino;
+      const s = bruto == null || bruto === '' ? '' : String(nomeDoReino[String(bruto)] || bruto);
+      return { ...l, grupos: [s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Sem reino'] };
+    });
+  };
 
   const doMestre = async () => {
     const tipos = Object.keys(_SECAO_DO_TIPO);
@@ -41,10 +56,10 @@ function mundoDaBusca({ jogador = false, historiaId = null, pjId = null, conhece
       historiaId ? rpc('listar_lore_historia', { p_historia_id: historiaId }) : {},
       ...tipos.map((t) => rpc('listar_catalogo_global', { p_tipo: t })),
     ]);
-    return [
+    return comReino([
       ...globais.flatMap((g, i) => (g.entradas || []).flatMap((e) => doTipo({ ...e, tipo: tipos[i] }, `g:${tipos[i]}:${String(e.id)}`))),
       ...(mesa.entradas || []).flatMap((e) => doTipo(e, `c:${e.tipo}:${String(e.id)}`)),
-    ];
+    ]);
   };
   const doJogador = async () => {
     if (!pjId) return [];
@@ -62,14 +77,14 @@ function mundoDaBusca({ jogador = false, historiaId = null, pjId = null, conhece
     const memorias = (disp.memorias || [])
       .filter((m) => m.autor_id == null || String(m.autor_id) === String(pjId))
       .map((m) => ({ secao: 'memorias', chave: String(m.id), nome: m.titulo || '(sem título)' }));
-    return [...lore, ...memorias];
+    return [...comReino(lore), ...memorias];
   };
   const doCatalogo = async () => {
     const ok = window.carregarCatalogoMundo ? await window.carregarCatalogoMundo() : null;
     if (!ok || !window.mundoVigente) { falhou = true; return []; }
-    const de = (tipo, secao, conhece) => window.mundoVigente(tipo)
-      .filter((e) => !conhece || conhece(e)).map((e) => ({ secao, chave: e.slug, nome: e.nome || '' }));
-    return [...de('entidade', 'entidades', conheceEntidade), ...de('grupo', 'grupos', conheceGrupo)];
+    const de = (tipo, secao, conhece, grupoDe) => window.mundoVigente(tipo)
+      .filter((e) => !conhece || conhece(e)).map((e) => { const g = grupoDe ? grupoDe(e, 'pt') : ''; return { secao, chave: e.slug, nome: e.nome || '', grupos: g ? [g] : [] }; });
+    return [...de('entidade', 'entidades', conheceEntidade, window.classeDaEntidade), ...de('grupo', 'grupos', conheceGrupo, window.profissaoDoGrupo)];
   };
 
   return {

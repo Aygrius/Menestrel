@@ -69,7 +69,7 @@ const CATALOGO = [
   { slug: 'pocao', nome: 'Poção', grupo: 'Consumíveis', ocupa: 1 },
 ];
 
-function montar(quantidade, chamadasRpc) {
+function montar(quantidade, chamadasRpc, amigos) {
   const pj = {
     id: PJ_ID, user_id: USER, nome: 'Yuldrous', sobrenome: null,
     raca: 'Humano', profissao: 'Guerreiro', forca_base: 3, fisico_base: 3,
@@ -85,7 +85,7 @@ function montar(quantidade, chamadasRpc) {
     historias: [{ id: 9, protagonista_ids: [PJ_ID] }],
     __authUserId: USER,
     __rpc: {
-      get_pjs_historia: [{ id: PJ_DESTINO_ID, nome: 'Ana', sobrenome: null, raca: 'Elfo', profissao: 'Ladina', foto_url: 'https://x/ana.png' }],
+      get_pjs_historia: amigos || [{ id: PJ_DESTINO_ID, nome: 'Ana', sobrenome: null, raca: 'Elfo', profissao: 'Ladina', foto_url: 'https://x/ana.png' }],
       get_loja_pj: { ok: true, historia_titulo: 'Mesa' },
       transfer_item: (args) => { chamadasRpc.push(args); return { ok: true, quantidade: args.p_quantidade ?? quantidade }; },
     },
@@ -157,6 +157,23 @@ describe('transferir: para quem está na mesma mesa e na mesma cidade', () => {
     expect(chamadasRpc[0].p_quantidade).toBe(2);
     expect(chamadasRpc[0].p_instance_id).toBe('corda-1');
     expect(Number(chamadasRpc[0].p_to_pj_id)).toBe(PJ_DESTINO_ID);
+  });
+
+  /* 28/12/2026, usuário: "Quando não há ninguém para transferir um item, o
+     botão fica esmaecido no menu de item". */
+  it('sem ninguém na cidade, o Transferir nasce apagado e não abre a etapa', async () => {
+    const { container } = montar(5, [], []);
+    await abrirPocao(container);
+    await waitFor(() => expect(document.querySelector('[data-acao="transferir"]').disabled).toBe(true));
+    fireEvent.click(document.querySelector('[data-acao="transferir"]'));
+    expect(screen.queryByText('Transferir para quem?')).toBeFalsy();
+  });
+
+  it('com alguém na cidade, o Transferir segue aceso', async () => {
+    const { container } = montar(5, []);
+    await abrirPocao(container);
+    await screen.findByText('Poção');
+    expect(document.querySelector('[data-acao="transferir"]').disabled).toBe(false);
   });
 
   it('o texto não fala mais de amigos nem de pacto', () => {
