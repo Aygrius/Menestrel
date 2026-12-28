@@ -318,6 +318,29 @@ function ForumView({ lang = 'pt' }) {
     while (s && !vistos.has(s.id)) { vistos.add(s.id); passos.unshift(s); s = s.pai_id != null ? porId.get(s.pai_id) : null; }
     return passos;
   };
+  /* A ÁRVORE À VISTA (28/12/2026, usuário: "Melhore o sistema de visualizar a
+     árvore de salas"). Antes a lista mostrava um nível por vez, e as salas de
+     dentro só apareciam entrando na de fora. Agora a lista é a árvore: cada
+     sala com as de dentro logo abaixo, recuadas e ligadas por um fio, e a
+     seta recolhe ou abre o ramo. A busca procura em todos os níveis e
+     devolve a lista corrida, com o caminho no lugar do recuo. */
+  const [recolhidas, setRecolhidas] = useStateF(() => new Set());
+  const alternarRamo = (id) => setRecolhidas((r) => { const n = new Set(r); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const arvoreDe = (pai, nivel = 0, vistos = new Set()) => filhas(pai).flatMap((s) => {
+    if (vistos.has(s.id)) return [];
+    vistos.add(s.id);
+    const dentro = filhas(s.id).length;
+    return [{ ...s, _nivel: nivel, _dentro: dentro },
+      ...(dentro && !recolhidas.has(s.id) ? arvoreDe(s.id, nivel + 1, vistos) : [])];
+  });
+  const descendentesDe = (pai) => arvoreDeTudo(pai);
+  function arvoreDeTudo(pai, vistos = new Set()) {
+    return filhas(pai).flatMap((s) => (vistos.has(s.id) ? [] : (vistos.add(s.id), [s, ...arvoreDeTudo(s.id, vistos)])));
+  }
+  const salasNaBusca = (pai, termo) => descendentesDe(pai)
+    .filter((s) => forumSemAcento(s.nome + ' ' + (s.descricao || '')).includes(termo))
+    .map((s) => ({ ...s, _nivel: 0, _dentro: 0,
+      _caminho: caminhoAte(s.id).slice(0, -1).filter((p) => p.id !== pai).map((p) => p.nome).join(' › ') }));
   const salaFechada = !!(sala && sala.fechada);
   const podeEscreverAqui = papel.podeEscrever && !salaFechada;
   const recarregar = () => {
@@ -331,18 +354,24 @@ function ForumView({ lang = 'pt' }) {
 
   /* O TRILHO: o caminho até aqui, como as páginas da Ambientação — o último
      passo aceso. */
-  const passo = (chave, icone, rotulo, ativo, onClick) => (
-    <button key={chave} type="button" className={'mc-acao' + (ativo ? ' is-ativo' : '')}
-      aria-current={ativo ? 'page' : undefined} onClick={onClick}>
-      <i className={'ti ' + icone} aria-hidden="true" />
-      <span className="mc-acao-rotulo">{rotulo}</span>
-    </button>
+  /* O CAMINHO SAIU DA BARRA (28/12/2026, usuário: "Quando eu clico em uma sala
+     do fórum, aparece os botões de árvore no topo"). A barra de cima fica só
+     com a busca e o botão de novo, como nas outras páginas; o caminho vira
+     uma linha de texto logo abaixo — Salas › Regras › Magias —, cada passo
+     um atalho, o último só o nome de onde se está. */
+  const passo = (chave, rotulo, ativo, onClick) => (
+    <React.Fragment key={chave}>
+      {chave !== 'salas' && <i className="ti ti-chevron-right forum-caminho-sep" aria-hidden="true" />}
+      {ativo
+        ? <span className="forum-caminho-passo is-ativo" aria-current="page"><span className="mc-acao-rotulo">{rotulo}</span></span>
+        : <button type="button" className="forum-caminho-passo" onClick={onClick}><span className="mc-acao-rotulo">{rotulo}</span></button>}
+    </React.Fragment>
   );
   const trilho = (
-    <nav className="mc-acao-grupo trilho-paginas forum-caminho" aria-label={en ? 'Forum path' : 'Caminho no fórum'}>
-      {passo('salas', 'ti-building-castle', en ? 'Rooms' : 'Salas', salaId == null, irSalas)}
-      {salaId != null && caminhoAte(salaId).map((s) => passo('sala-' + s.id, 'ti-door', s.nome, s.id === salaId && topicoId == null, () => irSala(s.id)))}
-      {topico && topicoId != null && passo('topico', 'ti-message', topico.titulo, true, () => {})}
+    <nav className="forum-caminho" aria-label={en ? 'Forum path' : 'Caminho no fórum'}>
+      {passo('salas', en ? 'Rooms' : 'Salas', false, irSalas)}
+      {salaId != null && caminhoAte(salaId).map((s) => passo('sala-' + s.id, s.nome, s.id === salaId && topicoId == null, () => irSala(s.id)))}
+      {topico && topicoId != null && passo('topico', topico.titulo, true, () => {})}
     </nav>
   );
 
@@ -361,7 +390,7 @@ function ForumView({ lang = 'pt' }) {
     if (naRaiz) { setJanela({ tipo: 'sala' }); return; }
     if (naSala && papel.ehImperador) {
       if (menuNovo) { setMenuNovo(null); return; }
-      const b = document.querySelector('.forum .best-botao-novo');
+      const b = document.querySelector('.forum .forum-novo');
       const r = b ? b.getBoundingClientRect() : null;
       setMenuNovo(r ? { top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) } : { top: 80, right: 24 });
       return;
@@ -431,7 +460,8 @@ function ForumView({ lang = 'pt' }) {
   /* As colunas são guardadas pela tabela; o que muda a cada render (quem é
      o Imperador, o recarregar da sala aberta) elas leem daqui. */
   const agoraForum = React.useRef({});
-  agoraForum.current = { ehImperador: papel.ehImperador, curtir: curtirTopico, editar: (s) => setJanela({ tipo: 'sala', sala: s }) };
+  agoraForum.current = { ehImperador: papel.ehImperador, curtir: curtirTopico, editar: (s) => setJanela({ tipo: 'sala', sala: s }),
+    recolhidas, alternarRamo };
   const soLeitor = (t) => <span className="mn-so-leitor">{t}</span>;
   const colunasSala = () => [
     { chave: 'descricao', rotulo: en ? 'Description' : 'Descrição', valor: (s) => s.descricao || null },
@@ -462,10 +492,29 @@ function ForumView({ lang = 'pt' }) {
   const Tabela = _f('QuadroTabela');
   const tabelaSalas = (lista) => Tabela && (
     <div className="forum-tabela">
-      <Tabela linhas={lista} lang={lang} ordemDada semFolhas versao={papel.ehImperador ? 'imperador' : 'leitor'}
+      <Tabela linhas={lista} lang={lang} ordemDada semFolhas
+        versao={[papel.ehImperador ? 'imperador' : 'leitor', [...recolhidas].join(','), lista.map((s) => s.id + ':' + (s._nivel || 0)).join(',')].join('|')}
         rotuloNome={en ? 'Room' : 'Sala'} chaveDe={(s) => s.id} nomeDe={(s) => s.nome} onAbrir={(id) => irSala(id)}
-        classeDe={(s) => 'forum-tab-linha forum-tab-linha--sala' + (s.novas ? ' is-novo' : '')}
-        antesDe={(s) => <span className="forum-sala-ic" aria-hidden="true"><i className={'ti ' + (s.icone || FORUM_ICONE_PADRAO)} /></span>}
+        classeDe={(s) => 'forum-tab-linha forum-tab-linha--sala' + (s.novas ? ' is-novo' : '') + (s._nivel ? ' forum-tab-linha--dentro' : '')}
+        antesDe={(s) => {
+          const temRamos = lista.some((x) => x._dentro > 0 || x._nivel > 0);
+          const recolhida = agoraForum.current.recolhidas.has(s.id);
+          return (
+            <span className="forum-ramo" data-nivel={s._nivel || 0} style={{ '--forum-nivel': s._nivel || 0 }}>
+              {s._nivel > 0 && <span className="forum-ramo-fio" aria-hidden="true" />}
+              {s._dentro > 0 ? (
+                <button type="button" className="forum-ramo-alterna" aria-expanded={!recolhida}
+                  aria-label={(recolhida ? (en ? 'Show the rooms inside ' : 'Mostrar as salas de dentro de ') : (en ? 'Hide the rooms inside ' : 'Recolher as salas de dentro de ')) + s.nome}
+                  onClick={(e) => { e.stopPropagation(); agoraForum.current.alternarRamo(s.id); }}
+                  onKeyDown={(e) => e.stopPropagation()}>
+                  <i className={'ti ' + (recolhida ? 'ti-chevron-right' : 'ti-chevron-down')} aria-hidden="true" />
+                </button>
+              ) : (temRamos ? <span className="forum-ramo-vao" aria-hidden="true" /> : null)}
+              <span className="forum-sala-ic" aria-hidden="true"><i className={'ti ' + (s.icone || FORUM_ICONE_PADRAO)} /></span>
+              {s._caminho ? <span className="forum-ramo-caminho">{s._caminho + ' ›'}</span> : null}
+            </span>
+          );
+        }}
         cantoDe={(s) => (s.novas || s.fechada) && (
           <span className="forum-tab-canto">
             {s.novas && <span className="forum-novo-ponto" role="img" aria-label={en ? 'New' : 'Novidade'} />}
@@ -491,7 +540,7 @@ function ForumView({ lang = 'pt' }) {
   if (erro && !salas) {
     corpo = <p className="forum-erro" role="alert">{erro}</p>;
   } else if (naRaiz) {
-    const lista = filhas(null).filter((s) => !q || forumSemAcento(s.nome + ' ' + (s.descricao || '')).includes(q));
+    const lista = q ? salasNaBusca(null, q) : arvoreDe(null);
     corpo = salas === null ? <p className="forum-vazio">{en ? 'Opening the forum…' : 'Abrindo o fórum…'}</p>
       : lista.length === 0 ? (
         <p className="forum-vazio">{q ? (en ? `No room with “${query.trim()}”.` : `Nenhuma sala com “${query.trim()}”.`)
@@ -500,7 +549,7 @@ function ForumView({ lang = 'pt' }) {
       ) : tabelaSalas(lista);
   } else if (naSala) {
     const lista = (topicos || []).filter((t) => !q || forumSemAcento(t.titulo + ' ' + (t.autor_nome || '')).includes(q));
-    const subsalas = filhas(salaId).filter((s) => !q || forumSemAcento(s.nome + ' ' + (s.descricao || '')).includes(q));
+    const subsalas = q ? salasNaBusca(salaId, q) : arvoreDe(salaId);
     corpo = (
       <>
         {sala && sala.descricao && <p className="forum-sala-desc">{sala.descricao}</p>}
@@ -629,12 +678,22 @@ function ForumView({ lang = 'pt' }) {
     <div className="pjs diario-pagina forum">
       <div className="diario-pagina-barra cartoes-barra livro-trilho trilho-unido">
         {Busca ? (
+          /* O BOTÃO ESCRITO (28/12/2026, usuário: 'O botão "Nova sala" deve
+             seguir o padrão'): sai o + redondo; o botão diz o que cria. Dentro
+             da sala, o do Imperador segue abrindo a escolha entre tópico e sala. */
           <Busca ac={ac} placeholder={en ? 'Search' : 'Buscar'} query={query} setQuery={setQuery}
-            podeCriar={podeCriar} onNovo={onNovo}
-            dicaNovo={naRaiz ? (en ? 'New room' : 'Nova sala') : (naSala && papel.ehImperador) ? (en ? 'New topic or room' : 'Novo tópico ou sala') : (en ? 'New topic' : 'Novo tópico')}
-            antes={naRaiz ? null : trilho} />
-        ) : (naRaiz ? null : trilho)}
+            podeCriar={false}
+            depois={podeCriar ? (
+              <button type="button" className="btn-ghost btn-md pg-botao-escrito forum-novo" onClick={onNovo}
+                aria-haspopup={naSala && papel.ehImperador ? 'menu' : undefined}>
+                <i className="ti ti-plus" aria-hidden="true" />
+                {naRaiz ? (en ? 'New room' : 'Nova sala') : (naSala && papel.ehImperador) ? (en ? 'New' : 'Novo') : (en ? 'New topic' : 'Novo tópico')}
+              </button>
+            ) : null}
+            />
+        ) : null}
       </div>
+      {naRaiz ? null : trilho}
       {menuNovo && (
         <ForumMenuNovo pos={menuNovo} en={en} onClose={() => setMenuNovo(null)}
           onTopico={() => setJanela({ tipo: 'topico' })}

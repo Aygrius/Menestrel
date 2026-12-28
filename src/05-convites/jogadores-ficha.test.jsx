@@ -41,36 +41,38 @@ function montar() {
     lang="pt" onClose={() => {}} onChanged={() => {}} /></div>);
 }
 
-describe('Jogadores: a ficha pelo card', () => {
-  it('o card com personagem abre o leque com Editar ficha e Excluir ficha', async () => {
+/* 28/12/2026, usuário: 'Na página "jogadores" não tem leque ao clicar sob um
+   convite. O botão de "gerar convite" é um botão escrito.' Editar e excluir a
+   ficha são dois ícones na ponta da linha; o leque de 08/11 saiu. */
+describe('Jogadores: a ficha pela linha, sem leque', () => {
+  it('clicar na linha de quem já entrou não abre leque nenhum', async () => {
     const { container } = montar();
     await waitFor(() => expect(container.querySelector('[data-pj="7"]')).toBeTruthy());
-    fireEvent.click(container.querySelector('[data-pj="7"]'));
-    await waitFor(() => expect(document.querySelector('[data-acao-leque="editar"]')).toBeTruthy());
-    expect([...document.querySelectorAll('[data-acao-leque]')].map((b) => b.dataset.acaoLeque)).toEqual(['editar', 'excluir']);
-    expect(document.querySelector('[data-acao-leque="excluir"]').getAttribute('aria-label')).toBe('Excluir ficha');
-  });
-
-  it('o convite sem personagem não abre leque', async () => {
-    const { container } = montar();
-    await waitFor(() => expect(container.querySelectorAll('.convite-cartao').length).toBe(2));
-    const semPj = [...container.querySelectorAll('.convite-cartao')].find((a) => !a.dataset.pj);
-    fireEvent.click(semPj.closest('tr'));
+    fireEvent.click(container.querySelector('[data-pj="7"]').closest('tr'));
     expect(document.querySelector('[data-acao-leque]')).toBeNull();
   });
-});
 
-/* 08/11/2026: a lixeira do card com personagem passou a excluir a FICHA.
-   28/11/2026: "Na página 'jogadores', não precisa do botão de excluir no card,
-   pois já está no leque" — o card com personagem fica sem lixeira (o leque
-   tem o Excluir ficha); o convite ainda sem ninguém, que não tem leque, a mantém. */
-describe('Jogadores: a lixeira do card', () => {
-  it('o card com personagem não tem lixeira: excluir é pelo leque', async () => {
+  it('a linha com personagem tem Editar ficha e Excluir ficha na ponta', async () => {
     const { container } = montar();
     await waitFor(() => expect(container.querySelector('[data-pj="7"]')).toBeTruthy());
-    // 09/12/2026: o cartão virou linha da tabela; a lixeira, na coluna de ações.
-    expect(container.querySelector('[data-pj="7"]').closest('tr').querySelector('.convite-cartao-botao.is-perigo')).toBeNull();
+    const linha = container.querySelector('[data-pj="7"]').closest('tr');
+    expect([...linha.querySelectorAll('[data-acao-ficha]')].map((b) => b.getAttribute('aria-label'))).toEqual(['Editar ficha', 'Excluir ficha']);
+  });
+
+  it('o convite sem personagem não abre leque e mantém a lixeira dele', async () => {
+    const { container } = montar();
+    await waitFor(() => expect(container.querySelectorAll('.convite-cartao').length).toBe(2));
     const semPj = [...container.querySelectorAll('.convite-cartao')].find((a) => !a.dataset.pj).closest('tr');
-    expect(semPj.querySelector('.convite-cartao-botao.is-perigo')).toBeTruthy();
+    fireEvent.click(semPj);
+    expect(document.querySelector('[data-acao-leque]')).toBeNull();
+    expect(semPj.querySelector('.jog-lixeira')).toBeTruthy();
+    expect(semPj.querySelector('[data-acao-ficha]')).toBeNull();
+  });
+
+  it('gerar convite é um botão escrito, não o + redondo', async () => {
+    const { container } = montar();
+    await waitFor(() => expect(container.querySelector('.jog-gerar')).toBeTruthy());
+    expect(container.querySelector('.jog-gerar').textContent.trim()).toBe('Gerar convite');
+    expect(container.querySelector('.cartoes-barra .best-botao-novo')).toBeNull();
   });
 });

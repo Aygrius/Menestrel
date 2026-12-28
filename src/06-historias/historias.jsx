@@ -466,7 +466,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     if (!v) return;
     const lado = v.closest('.cena-lado') || v;
     const topo = lado.getBoundingClientRect().top;
-    // A faixa de Anterior/Próximo subiu para a linha da busca (02/12/2026): nada a reservar embaixo.
+    // A faixa de Anterior/Próximo voltou para baixo (28/12/2026): a altura dela é reservada.
     const nav = navRef.current ? navRef.current.offsetHeight : 0;
     const rod = document.getElementById('pg-rodape-slot');
     const reserva = nav + (rod ? rod.offsetHeight : 0) + 40;
@@ -498,6 +498,8 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     window.addEventListener('resize', medirVista);
     const ro = typeof ResizeObserver === 'function' && vistaRef.current ? new ResizeObserver(medirVista) : null;
     if (ro) ro.observe(vistaRef.current);
+    // A faixa de baixo também conta na altura (28/12/2026): se ela muda, mede de novo.
+    if (ro && navRef.current) ro.observe(navRef.current);
     return () => { window.removeEventListener('resize', medirVista); if (ro) ro.disconnect(); };
   }, [umPorPagina, folhaChave, medirVista]);
   // Conta as páginas depois de o fluxo assentar (e de novo quando a imagem carrega).
@@ -624,17 +626,24 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
     <>
       <input ref={imgInputRef} type="file" accept="image/*" hidden onChange={inserirImagem} data-testid="cena-imagem-input" />
       <span className="trilho-solto livro-trilho cena-trilho-acoes">
-        {acaoTrilho('ti-photo', imgEnviando ? (en ? 'Saving…' : 'Salvando…')
-          : imagemDe(folha.c) ? (en ? 'Change image' : 'Trocar imagem') : (en ? 'Insert image' : 'Inserir imagem'),
+        {/* A IMAGEM SE TROCA E SE TIRA NELA MESMA (28/12/2026, usuário: 'vamos
+            remover os botões "trocar imagem" e "tirar imagem", pois vai funcionar
+            como a foto do personagem'). Na barra fica só o "Inserir imagem" de
+            quando ainda não há nenhuma. */}
+        {!imagemDe(folha.c) && acaoTrilho('ti-photo', imgEnviando ? (en ? 'Saving…' : 'Salvando…') : (en ? 'Insert image' : 'Inserir imagem'),
           () => imgInputRef.current && imgInputRef.current.click(), imgEnviando || !capId)}
-        {imagemDe(folha.c) && acaoTrilho('ti-trash', en ? 'Remove image' : 'Tirar imagem', tirarImagem, imgEnviando)}
         {/* Só o capítulo da folha (02/12/2026): leva o número dele. */}
         {acaoTrilho('ti-pencil', en ? 'Write' : 'Escrever', () => onEscrever && onEscrever(folha.n))}
       </span>
-      {/* ANTERIOR E PRÓXIMO NA LINHA DA BUSCA (02/12/2026, usuário: 'Na página
-          "cena", os botões "anterior, voltar" ficam na linha do botão de buscar,
-          e não teremos o texto "Capítulo 4 de 4"'). A faixa de baixo saiu. */}
-      <span className="trilho-solto livro-trilho cena-folha-nav-busca">
+    </>
+  ) : null;
+  /* ANTERIOR E PRÓXIMO NO RODAPÉ, CENTRALIZADOS (28/12/2026, usuário: 'Na
+     página de "capítulos", os botões "anterior" e "próximo" ficam no rodapé,
+     centralizados.'). Supera a linha da busca de 02/12/2026; o "Capítulo 4 de
+     4" continua fora. A faixa leva o navRef: a altura dela sai da folha. */
+  const navDaFolha = folha ? (
+    <div ref={navRef} className="cena-barra cena-folha-nav">
+      <span className="trilho-solto livro-trilho cena-folha-nav-botoes">
         <button type="button" className="mc-acao" disabled={!temAnterior} onClick={voltar}>
           <i className="ti ti-chevron-left" aria-hidden="true" /><span className="mc-acao-rotulo">{en ? 'Previous' : 'Anterior'}</span>
         </button>
@@ -642,7 +651,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
           <span className="mc-acao-rotulo">{en ? 'Next' : 'Próximo'}</span><i className="ti ti-chevron-right" aria-hidden="true" />
         </button>
       </span>
-    </>
+    </div>
   ) : null;
 
   return (
@@ -687,6 +696,14 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
               {imagemDe(folha.c) && (
                 <figure className="cena-palco-arte" style={{ height: geo.h ? geo.h + 'px' : undefined }}>
                   <img src={imagemDe(folha.c)} alt={en ? `Image for ${tituloDe(folha.c)}` : `Imagem de ${tituloDe(folha.c)}`} />
+                  {/* SÓ SE TIRA (28/12/2026, usuário: "Para adicionar uma nova imagem,
+                      é necessário excluir a atual"): a imagem não troca no clique;
+                      tira-se pela lixeira e o "Inserir imagem" volta à barra. */}
+                  <button type="button" className="foto-tirar" disabled={imgEnviando} aria-label={en ? 'Remove image' : 'Tirar imagem'}
+                    onMouseEnter={(e) => abrirTip(e, en ? 'Remove image' : 'Tirar imagem')} onMouseLeave={fecharTip}
+                    onClick={() => { fecharTip(); tirarImagem(); }}>
+                    <i className="ti ti-trash" aria-hidden="true" />
+                  </button>
                 </figure>
               )}
               <div className="cena-lado" style={{ height: geo.h ? geo.h + 'px' : undefined }}>
@@ -720,6 +737,7 @@ function CenaCronica({ h, personagens, lang, onEscrever, onNovoCapitulo, onAlter
             </div>
             <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
           </article>
+          {!somenteLeitura && navDaFolha}
         </>
       ) : (
         <>

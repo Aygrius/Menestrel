@@ -26,6 +26,8 @@ import '../07-inventario/inventario.jsx';
 import './historias.jsx';
 import './estoque-mestre.jsx';
 import { fakeSupabase } from '../test/fake-supabase.js';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 let View;
 beforeAll(() => {
@@ -133,13 +135,16 @@ describe('as lojas fixas de cidade e reino', () => {
         { id: 'legado', nome: 'Estoque', ativo: true, itens: [] },
       ], editando_em: null },
     });
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
-    // Espera o catálogo de lugares chegar: antes dele, nenhum dos dois mostra o botão.
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja .select-pill-btn').textContent).toMatch(/Crássia/));
+    await waitFor(() => expect(document.querySelector('.lojam-topo')).toBeTruthy());
+    // Dá tempo de o catálogo de lugares chegar antes de afirmar a ausência.
+    await new Promise((r) => setTimeout(r, 50));
     expect(botao(/Excluir esta loja/)).toBeFalsy();
+    cleanup();
 
-    fireEvent.click(document.querySelector('.estoque-seletor-loja .select-pill-btn'));
-    fireEvent.click([...document.querySelectorAll('.select-pill-drop li')].find((l) => l.textContent.includes('Estoque')));
+    /* Sem o seletor (28/12/2026), a loja sem cidade só abre quando é a única. */
+    montar({ cidades: [],
+      estoque_loja: { comercios: [{ id: 'legado', nome: 'Estoque', ativo: true, itens: [] }], editando_em: null },
+    });
     await waitFor(() => expect(botao(/Excluir esta loja/)).toBeTruthy());
   });
 
@@ -152,8 +157,7 @@ describe('as lojas fixas de cidade e reino', () => {
         { id: 'd1', nome: 'Deiamon', lugar: 'Deiamon', ativo: true, itens: [] },
       ], editando_em: null },
     });
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja .select-pill-btn').textContent).toMatch(/Deiamon/));
+    await waitFor(() => expect(document.querySelector('.lojam-topo')).toBeTruthy());
     // Dá tempo de o catálogo de lugares chegar antes de afirmar a ausência.
     await new Promise((r) => setTimeout(r, 50));
     expect(botao(/Excluir esta loja/)).toBeFalsy();
@@ -177,7 +181,7 @@ describe('as lojas fixas de cidade e reino', () => {
 
   it('o "Nova loja" e o "Lojas das cidades" não existem mais', async () => {
     const { tabelas } = montar();
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.lojam-topo')).toBeTruthy());
     // Espera as lojas fixas gravarem: sem isso a gravação cai depois do
     // afterEach, já no supabase que recusa rede.
     await waitFor(() => expect(lugaresDasLojas(tabelas)).toContain('Crássia'));
@@ -197,93 +201,39 @@ describe('as regras puras das lojas fixas', () => {
   });
 });
 
-/* ── ESCOLHER A LOJA (28/10/2026) ─────────────────────────────────────────
-   "Não consigo escolher a loja para ver os itens." O seletor é o SelectPill,
-   e o teste abre e escolhe como o Mestre abre e escolhe. */
-describe('o seletor de loja do trilho', () => {
-  /* A FORMA DE VERDADE DO BANCO (28/10/2026): dez lojas, a primeira é a
-     legada sem cidade. É a lista que o usuário tinha na tela quando disse
-     "não consigo escolher a loja". */
-  it('lista as dez lojas do banco, a legada inclusive', async () => {
-    const nomes = ['Abrasil', 'Saupami', 'Saravossa', 'Bassani', 'Ilha dos Corvos',
-      'Sula', 'Cidade Dourada', 'Farzelo', 'Haafel'];
-    montar({ cidades: [],
-      estoque_loja: {
-        comercios: [
-          { id: 'legado', nome: 'Estoque', ativo: true, itens: [] },
-          ...nomes.map((n, i) => ({ id: 'c' + i, nome: n, lugar: n, ativo: true,
-            itens: [{ slug: 'ferro', entryId: 'e' + i, estoque: null, preco_latao_override: null }] })),
-        ],
-        editando_em: null,
-      },
-    });
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
-    fireEvent.click(document.querySelector('.estoque-seletor-loja .select-pill-btn'));
-    const opcoes = [...document.querySelectorAll('.select-pill-drop li')].map((l) => l.textContent.trim());
-    expect(opcoes).toEqual(['Estoque', ...nomes]);
-    const haafel = [...document.querySelectorAll('.select-pill-drop li')]
-      .find((l) => l.textContent.includes('Haafel'));
-    fireEvent.click(haafel);
-    await waitFor(() => {
-      expect(document.querySelector('.estoque-seletor-loja .select-pill-btn').textContent).toMatch(/Haafel/);
-    });
+/* ── O SELETOR DE CIDADES SAIU (28/12/2026) ───────────────────────────────
+   Usuário: 'No modal "loja", remova o seletor de cidades.' Supera o seletor
+   de 28/10/2026 ("Não consigo escolher a loja"): a loja que abre é a da cidade
+   clicada no mapa, que chega por window.__mnLojaPedida. */
+describe('a loja sem o seletor de cidades', () => {
+  const duas = () => ({ cidades: [],
+    estoque_loja: {
+      comercios: [
+        { id: 'c1', nome: 'Crássia', lugar: 'Crássia', ativo: true,
+          itens: [{ slug: 'ferro', entryId: 'e1', estoque: null, preco_latao_override: null }] },
+        { id: 'c2', nome: 'Carom', lugar: 'Carom', ativo: true,
+          itens: [{ slug: 'carvao', entryId: 'e2', estoque: null, preco_latao_override: null }] },
+      ],
+      editando_em: null,
+    },
+  });
+  afterEach(() => { window.__mnLojaPedida = null; });
+
+  it('o topo não tem seletor, nem o do sistema nem o nativo', async () => {
+    montar(duas());
+    await waitFor(() => expect(document.querySelector('.lojam-topo')).toBeTruthy());
+    expect(document.querySelector('.estoque-seletor-loja')).toBeNull();
+    expect(document.querySelector('.estoque-seletor-nativo')).toBeNull();
+    expect(document.querySelector('.lojam-topo .select-pill-btn')).toBeNull();
+    expect(document.querySelector('.lojam-topo input[type="search"]')).toBeTruthy();
   });
 
-  /* ── O SELETOR NÃO PODE SUMIR (28/10/2026) ──────────────────────────────
-     "Mas a lista suspensa não aparece." (usuário) — e a única forma de isso
-     acontecer com dez comércios na mão era `window.SelectPill` ausente na
-     hora do render: a condição `&& SelectPill` apagava a porta de entrada do
-     estoque em silêncio. Sem o dropdown do sistema, entra um <select>. */
-  it('sem o SelectPill no window, o Mestre ainda escolhe a loja', async () => {
-    const guardado = window.SelectPill;
-    try {
-      window.SelectPill = undefined;
-      montar({ cidades: [],
-        estoque_loja: {
-          comercios: [
-            { id: 'c1', nome: 'Crássia', lugar: 'Crássia', ativo: true, itens: [] },
-            { id: 'c2', nome: 'Carom', lugar: 'Carom', ativo: true, itens: [] },
-          ],
-          editando_em: null,
-        },
-      });
-      await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
-      const nativo = document.querySelector('.estoque-seletor-nativo');
-      expect(nativo, 'faltou o seletor de reserva').toBeTruthy();
-      expect([...nativo.options].map((o) => o.textContent)).toEqual(['Crássia', 'Carom']);
-      fireEvent.change(nativo, { target: { value: 'c2' } });
-      await waitFor(() => expect(document.querySelector('.estoque-seletor-nativo').value).toBe('c2'));
-    } finally {
-      window.SelectPill = guardado;
-    }
-  });
-
-  it('lista as lojas e trocar nele troca o estoque mostrado', async () => {
-    montar({ cidades: [],
-      lugares: ['Crássia'],
-      estoque_loja: {
-        comercios: [
-          { id: 'c1', nome: 'Crássia', lugar: 'Crássia', ativo: true,
-            itens: [{ slug: 'ferro', entryId: 'e1', estoque: null, preco_latao_override: null }] },
-          { id: 'c2', nome: 'Carom', lugar: 'Carom', ativo: true,
-            itens: [{ slug: 'carvao', entryId: 'e2', estoque: null, preco_latao_override: null }] },
-        ],
-        editando_em: null,
-      },
-    });
-    await waitFor(() => expect(document.querySelector('.estoque-seletor-loja')).toBeTruthy());
-    const pill = document.querySelector('.estoque-seletor-loja .select-pill-btn');
-    expect(pill.textContent).toMatch(/Crássia/);
-
-    fireEvent.click(pill);
-    const opcoes = [...document.querySelectorAll('.select-pill-drop li')].map((l) => l.textContent.trim());
-    expect(opcoes).toEqual(['Crássia', 'Carom']);
-
-    const carom = [...document.querySelectorAll('.select-pill-drop li')]
-      .find((l) => l.textContent.includes('Carom'));
-    fireEvent.click(carom);
-    await waitFor(() => {
-      expect(document.querySelector('.estoque-seletor-loja .select-pill-btn').textContent).toMatch(/Carom/);
-    });
+  it('a cidade pedida pelo mapa é a loja que abre', async () => {
+    window.__mnLojaPedida = 'Carom';
+    montar(duas());
+    await waitFor(() => expect(document.querySelector('.lojam-topo')).toBeTruthy());
+    expect(window.__mnLojaPedida).toBeNull();
+    expect(readFileSync(resolve(process.cwd(), 'src/06-historias/estoque-mestre.jsx'), 'utf8'))
+      .not.toMatch(/estoque-seletor-loja/);
   });
 });

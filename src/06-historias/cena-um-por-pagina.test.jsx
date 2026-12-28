@@ -67,8 +67,12 @@ describe('a Cena do Mestre: um capítulo por página', () => {
     expect(screen.getByRole('heading', { name: 'A Torre' })).toBeTruthy();
     expect(screen.getByText('Ninguém voltou.')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Imagem de A Torre' }).getAttribute('src')).toBe('https://x/torre.jpg');
-    /* Anterior e Próximo na linha da busca, sem "Capítulo 3 de 3" (02/12/2026). */
-    expect(document.querySelector('.cartoes-barra .cena-folha-nav-busca')).toBeTruthy();
+    /* Anterior e Próximo no rodapé, centralizados (28/12/2026), fora da barra
+       de cima; ainda sem "Capítulo 3 de 3" (02/12/2026). */
+    expect(document.querySelector('.cartoes-barra .mc-acao .ti-chevron-left')).toBeNull();
+    const nav = document.querySelector('.cena-folha + .cena-folha-nav');
+    expect(nav).toBeTruthy();
+    expect(nav.querySelectorAll('.mc-acao')).toHaveLength(2);
     expect(document.body.textContent).not.toMatch(/Capítulo\s*\d+\s*de\s*\d+/);
     expect(screen.queryByText('A Estrada')).toBeNull();          // um por página
   });
@@ -104,9 +108,13 @@ describe('a Cena do Mestre: um capítulo por página', () => {
     expect(screen.getByRole('heading', { name: 'A Ponte' })).toBeTruthy();
   });
 
-  it('sem imagem: "Inserir imagem"; com imagem: "Trocar imagem" e o botão de tirar', () => {
+  /* 28/12/2026: trocar e tirar saíram da barra — moram na própria imagem. */
+  it('sem imagem: "Inserir imagem" na barra; com imagem: só a lixeira na própria imagem', () => {
     montar();
-    expect(screen.getByRole('button', { name: /Trocar imagem/ })).toBeTruthy();
+    expect(document.querySelector('.cena-trilho-acoes .ti-photo, .cena-trilho-acoes .ti-trash')).toBeNull();
+    expect(document.querySelector('.cena-palco-arte .foto-trocar')).toBeNull();   // para pôr outra, tira-se a atual
+    expect(document.querySelector('.cena-palco-arte .foto-tirar')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Trocar imagem/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Tirar imagem' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Anterior/ }));
     expect(screen.getByRole('button', { name: /Inserir imagem/ })).toBeTruthy();

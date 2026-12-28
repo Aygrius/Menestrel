@@ -862,9 +862,8 @@ function MenuRow({ children, onClick, disabled, danger, extraStyle, title }) {
 const PALETAS = [
   { id: 'couro', pt: 'Crezir', en: 'Crezir', amostra: ['#120D06', '#17110A', '#F1E6CF', '#E0BE68'] },
   { id: 'ferro', pt: 'Crizagom', en: 'Crizagom', amostra: ['#181A1D', '#202326', '#8E8B85', '#C9D3DE'] },
-  // Nácar e Malaquita (16/11/2026): as cores novas das duas — ver index.css.
-  { id: 'ganis', pt: 'Ganis', en: 'Ganis', amostra: ['#110F1D', '#2A2540', '#6E7FC8', '#9FCFE6'] },
-  { id: 'maira', pt: 'Maira', en: 'Maira', amostra: ['#0A1513', '#1D332E', '#C27B52', '#8FD3A6'] },
+  /* Ganis e Maira saíram (28/12/2026, usuário: 'Remova as cores "Ganis" e
+     "Maira".'). Quem tinha uma delas guardada cai na padrão (aplicarPaleta). */
 ];
 const PALETA_PADRAO = 'couro';
 function aplicarPaleta(id) {

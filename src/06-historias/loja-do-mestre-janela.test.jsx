@@ -78,7 +78,7 @@ describe('a janela', () => {
     expect(casa.querySelector('.lojam-nome, .lojam-preco')).toBeNull();
     expect(casa.querySelector('.lojam-pintura .lojam-qtd').textContent).toBe('3');
     expect(casa.getAttribute('aria-label')).toMatch(/^Espada, 3, /);
-    fireEvent.click(document.querySelector('.ms-close'));
+    fireEvent.click(document.querySelector('.ms-close:not(.ms-acao)'));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 

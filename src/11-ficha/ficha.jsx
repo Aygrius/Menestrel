@@ -2212,6 +2212,8 @@ const ARTE_PINTADA = new Set([
      tecidos, como o traje do peito: algodão cru, couro curtido e seda de
      corte. `pernas-*` continua sendo a armadura; estas são roupa. */
   'calca-algodao', 'calca-couro', 'calca-seda',
+  // A BLUSA DE COURO (28/12/2026, Figma): emprestava a camisa de pano simples.
+  'blusa-couro',
   /* O CHAPÉU (31/10/2026, Figma): até aqui o de couro emprestava o elmo leve
      e os outros ficavam no glifo. O linho usa o de algodão. */
   'chapeu-couro', 'chapeu-algodao', 'chapeu-seda',
@@ -2559,6 +2561,8 @@ const ARTE_ITEM_SLUG = new Set([
   'carne_draconica',
   // Carne Podre (27/12/2026): o que a carne vira depois de 24 h de relógio.
   'carne_podre',
+  // 28/12/2026: uma garrafa para todos os vinhos e um prato para as refeições.
+  'vinho', 'refeicao',
   // os 20 mais comuns seguintes (24/10/2026)
   'alforge', 'cantil', 'equipamento_de_viagem', 'odre', 'algibeira', 'algibeira_grande', 'bolsa',
   'moeda_cobre', 'moeda_latao', 'moeda_prata', 'moeda_ouro', 'frasco', 'aljava', 'aljava_reforcada',
@@ -2649,7 +2653,10 @@ const ARTE_ITEM_TIPO = [
   [/^virote\b/, 'virote'],
   [/^dardo\b/, 'dardo'],
   [/^banquete\b/, 'banquete'],
-  [/^(racao|refeicao|lembas)\b/, 'racao'],
+  /* A Refeição tem o prato dela (28/12/2026, usuário: "um prato medieval com
+     frutas, peixe, carne, queijo"); só as refeições, o Banquete segue o dele. */
+  [/^refeicao\b/, 'refeicao'],
+  [/^(racao|lembas)\b/, 'racao'],
   // A colheita: uma pintura para toda erva, outra para todo cogumelo.
   [/^erva\b/, 'erva'],
   [/^cogumelo\b/, 'cogumelo'],
@@ -2729,7 +2736,9 @@ const ARTE_ITEM_TIPO = [
   [/^(veneno|peconha|toxina|pandaemonium)\b/, 'veneno'],
   [/^cerveja\b/, 'cerveja'],
   [/^pao\b/, 'pao'],
-  [/^(vinho|licor|hidromel|suco)\b/, 'hidromel'],
+  // Todo vinho usa a garrafa (28/12/2026: "uma imagem só para todos").
+  [/^vinho\b/, 'vinho'],
+  [/^(licor|hidromel|suco)\b/, 'hidromel'],
   // Recipientes
   [/^(arca|bau|caixa)\b/, 'bau'],
   [/^(barril|tonel)\b/, 'barril'],
@@ -5322,6 +5331,21 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       setFotoUploading(false);
     }
   };
+  /* TIRAR A FOTO (28/12/2026, usuário: "ao passar o mouse em cima da imagem,
+     vai aparecer um ícone sob a foto para remover. Assim também será na foto
+     de perfil do personagem"). Só desliga a foto_url; o arquivo fica na
+     pasta e é sobrescrito pela próxima. */
+  const removerFoto = async () => {
+    if (fotoUploading) return;
+    setFotoErro(null); setFotoUploading(true);
+    try {
+      const upd = await supabaseClient.from('personagens').update({ foto_url: null }).eq('id', pj.id);
+      if (upd.error) throw upd.error;
+      setPj((prev) => ({ ...prev, foto_url: null }));
+    } catch (err) {
+      setFotoErro((en ? 'Could not remove the photo: ' : 'Não deu para tirar a foto: ') + (err.message || err));
+    } finally { setFotoUploading(false); }
+  };
   const titulo = tituloDoPersonagem(pj);
   const slotLabels = _slotLbls[lang] || _slotLbls.pt || {};
   const slotLbl = (k) => slotLabels[k] || (FP_LABELS_EXTRA[en ? 'en' : 'pt'] || {})[k] || k;
@@ -7081,15 +7105,23 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         {/* retrato no centro — a foto do personagem preenche o vão */}
         <div className="fp2-stage fp3-retrato">
           <div
-            className={'fp2-portrait' + (podeTrocarFoto ? ' is-editable' : '') + (!fotoUrl ? ' is-empty' : '')}
-            onClick={podeTrocarFoto && !fotoUploading ? () => { if (fileFotoRef.current) fileFotoRef.current.click(); } : undefined}
-            onMouseEnter={podeTrocarFoto ? (e) => abrirTip(e, en ? 'Change photo' : 'Trocar foto') : undefined}
-            onMouseLeave={podeTrocarFoto ? fecharTip : undefined}
+            className={'fp2-portrait' + (podeTrocarFoto && !fotoUrl ? ' is-editable' : '') + (podeTrocarFoto ? ' tem-lixeira' : '') + (!fotoUrl ? ' is-empty' : '')}
+            onClick={podeTrocarFoto && !fotoUrl && !fotoUploading ? () => { if (fileFotoRef.current) fileFotoRef.current.click(); } : undefined}
+            /* Sem o balão "Trocar foto", e com foto o clique não envia outra
+               (28/12/2026, usuário: "Para adicionar uma nova imagem, é necessário
+               excluir a atual"): tira-se pela lixeira; vazio, o clique envia. */
+            aria-label={podeTrocarFoto && !fotoUrl ? (en ? 'Add photo' : 'Enviar foto') : undefined}
           >
             {fotoUrl
               ? <img src={fotoUrl} alt={nomeCompleto} className="fp2-portrait-img" />
               : <span className="fp2-mono">{inicial}</span>}
             {podeTrocarFoto && <input ref={fileFotoRef} type="file" accept="image/*" hidden onChange={handleFotoChange} />}
+            {podeTrocarFoto && fotoUrl && (
+              <button type="button" className="foto-tirar" disabled={fotoUploading} aria-label={en ? 'Remove photo' : 'Tirar foto'}
+                onClick={(e) => { e.stopPropagation(); fecharTip(); removerFoto(); }}>
+                <i className="ti ti-trash" aria-hidden="true" />
+              </button>
+            )}
             {/* O NOME NO TOPO DA FOTO E O ESTÁGIO NA BASE (09/12/2026, usuário:
                 "adicione o estágio na página 'ficha'. O nome do personagem fica no
                 topo da foto, e o estágio fica no bottom da foto"). O estágio saiu

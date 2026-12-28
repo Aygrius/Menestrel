@@ -186,8 +186,9 @@ const BASES_ITEM = [
   // A túnica usa a pintura do sobretudo (usuário, 28/11/2026); antes, a da roupa.
   ...comArte(veste('tunica', 'Túnica', ['peito'], TECIDO),
     { seda: 'sobretudo-seda', linho: 'sobretudo-algodao', algodao: 'sobretudo-algodao', couro: 'sobretudo-couro' }),
+  // A de couro tem pintura própria desde 28/12/2026 (blusa-couro, par da calça).
   ...comArte(veste('blusa', 'Blusa', ['peito'], TECIDO),
-    { seda: 'roupa-nobre', linho: 'roupa-ornado', algodao: 'roupa-simples', couro: 'roupa-simples' }),
+    { seda: 'roupa-nobre', linho: 'roupa-ornado', algodao: 'roupa-simples' }),
   ...comArte(veste('casaco', 'Casaco', ['peito'], TECIDO),
     { seda: 'casaco-nobre', linho: 'casaco-algodao', algodao: 'casaco-algodao', couro: 'casaco-couro' }),
   ...comArte(veste('capa', 'Capa', ['costas'], TECIDO),

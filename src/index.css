@@ -10260,37 +10260,7 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
      o grafite de marrom (11/11/2026, "O fundo continua marrom quente"). */
   --luz-dia-rgb: 196,203,212; --luz-dia2-rgb: 124,133,146;
 }
-/* Ganis — NÁCAR E PÚRPURA (16/11/2026, escolhida pelo usuário entre três
-   propostas, preview/paletas.html: "as cores de ganis e maira ficaram muito
-   ruins"). A de 15/11 (púrpura com ciano #4FD8EE) lia como neon. Ganis é a
-   deusa das águas: o chão segue púrpura noturno, e o vivo é a madrepérola —
-   um azul pérola (#9FCFE6) —, com o botão principal indo da pérola à
-   lavanda. A magia segue lilás, longe do vivo. Contraste: tinta-3 5.8:1 na
-   página, sobre-vivo 11:1 no vivo. */
-:root[data-paleta="ganis"], :root[data-paleta="ganis"] .menestrel-ui {
-  --p-pagina: #191628; --p-fundo: #110F1D; --p-chao-2: #2A2540; --pal-chao: #16131F;
-  --pal-tinta: #EEEBF5; --pal-tinta-2: #C2BDD6; --pal-tinta-3: #9690B0;
-  --pal-vivo: #9FCFE6; --ouro: #8EC0DA; --ouro-2: #6E7FC8; --ouro-3: #3E4A7E; --sobre-vivo: #0E1424;
-  --pal-alerta: #F28B95; --alerta-rgb: 242,139,149; --pal-magia: #C9A6F2;
-  --bronze-rgb: 116,104,150; --ouro-rgb: 142,192,218; --vivo-rgb: 159,207,230;
-  --tinta-rgb: 238,235,245; --tinta3-rgb: 150,144,176; --chao-rgb: 17,15,29; --couro-rgb: 34,30,52;
-  --luz-dia-rgb: 159,207,230; --luz-dia2-rgb: 110,127,200;
-}
-/* Maira — MALAQUITA E COBRE (16/11/2026, escolhida pelo usuário entre três
-   propostas, preview/paletas.html). A de 15/11 (verde com amarelo #E8B83A)
-   saía saturada e suja, e o dourado a aproximava de Crezir. Maira é a rainha
-   dos elementos — Maira Mon "comunga entre os minerais" —: o chão é verde
-   pinho, o vivo é a malaquita (#8FD3A6) e o botão principal vai da malaquita
-   ao cobre. Contraste: tinta-3 6.4:1 na página, sobre-vivo 9.6:1 no vivo. */
-:root[data-paleta="maira"], :root[data-paleta="maira"] .menestrel-ui {
-  --p-pagina: #0F1D1A; --p-fundo: #0A1513; --p-chao-2: #1D332E; --pal-chao: #0E1A17;
-  --pal-tinta: #EAF2EC; --pal-tinta-2: #B8CBBF; --pal-tinta-3: #8BA295;
-  --pal-vivo: #8FD3A6; --ouro: #7CC296; --ouro-2: #C27B52; --ouro-3: #6A3F26; --sobre-vivo: #0A2216;
-  --pal-alerta: #F08470; --alerta-rgb: 240,132,112; --pal-magia: #A6B8F2;
-  --bronze-rgb: 110,138,120; --ouro-rgb: 124,194,150; --vivo-rgb: 143,211,166;
-  --tinta-rgb: 234,242,236; --tinta3-rgb: 139,162,149; --chao-rgb: 10,21,19; --couro-rgb: 24,42,37;
-  --luz-dia-rgb: 143,211,166; --luz-dia2-rgb: 194,123,82;
-}
+/* As paletas Ganis e Maira saíram em 28/12/2026 (pedido do usuário). */
 /* O chão da página acompanha a paleta (a luz do fundo continua por cima). */
 #root .menestrel-ui.mc-root { background-color: var(--p-pagina); }
 body { background-color: var(--p-pagina); }
@@ -15056,14 +15026,19 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
    a Regular fica guardada). Escolhida nas Configurações, :root[data-fonte]
    troca o --font-title de todo o app. Cada opção da pílula se escreve na
    própria fonte. */
+/* A GOUDY ENTRA MAIOR (28/12/2026, usuário: 'Quando selecionar a fonte "Goudy",
+   automaticamente o tamanho da fonte deve aumentar, pois a fonte é pequena
+   naturalmente'). Medido a 100px: a minúscula dela tem 42 de altura contra 56
+   da Spectral SC, e a frase sai um terço mais estreita. O size-adjust aumenta
+   o desenho em 30% (20% no primeiro passo; "aumente um pouco mais") em todo lugar que a usa, sem mexer em nenhum font-size. */
 @font-face {
-  font-family: "Goudy Mediaeval"; font-weight: 400 700; font-display: swap;
+  font-family: "Goudy Mediaeval"; font-weight: 400 700; font-display: swap; size-adjust: 130%;
   src: url("/fonts/goudy-mediaeval/goudy-mediaeval-demibold.ttf") format("truetype");
 }
 :root[data-fonte="goudy"] { --font-title: "Goudy Mediaeval", "Spectral SC", Georgia, serif; }
 :root[data-fonte="goudy"] .menestrel-ui { --font-title: "Goudy Mediaeval", "Spectral SC", Georgia, serif; }
 #root .menestrel-ui .estoque-sim-nao-op.cfg-fonte-spectral { font-family: "Spectral SC", Georgia, serif; font-size: 15px; }
-#root .menestrel-ui .estoque-sim-nao-op.cfg-fonte-goudy { font-family: "Goudy Mediaeval", Georgia, serif; font-size: 17px; }
+#root .menestrel-ui .estoque-sim-nao-op.cfg-fonte-goudy { font-family: "Goudy Mediaeval", Georgia, serif; font-size: 14px; }
 
 #root .menestrel-ui.mc-ident-menu--solto {
   z-index: 90; width: 260px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
@@ -20515,7 +20490,8 @@ html, body,
 #root .menestrel-ui .lojam-topo .estoque-seletor-nativo { width: 220px !important; height: 36px !important; border: 1px solid var(--regua-forte) !important; }
 #root .menestrel-ui .lojam-topo .best-search { flex: 0 1 280px; min-width: 0; }
 #root .menestrel-ui .lojam-topo .best-search input { width: 100%; height: 36px; border: 1px solid var(--regua-forte); border-radius: 999px; font-size: var(--fs-md); }
-#root .menestrel-ui .lojam-topo .lojam-salvar { flex: none; height: 36px; }
+/* O Salvar é só o ícone, com a pele do X (28/12/2026): o tamanho vem de .ms-close. */
+#root .menestrel-ui .lojam-topo .lojam-salvar { flex: none; }
 #root .menestrel-ui .lojam-erro { flex: none; margin: 14px 18px 0; }
 #root .menestrel-ui .lojam-vazio { flex: 1 1 auto; margin: 0; padding: 24px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-md); color: var(--tinta-2); }
 
@@ -20860,6 +20836,13 @@ html, body,
    do th, opaca) subia sobre a borda de baixo do campo e sobre a régua do
    topo. Aqui ela cobre só o vão de 6px entre o topo e a tabela. */
 #root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-lista .mn-tabela th::before { top: -6px; height: 6px; }
+/* 28/12/2026, usuário: 'o "nome" e "grupo" ficam fixos, mas dá pra ver o texto
+   passando por cima deles'. O cabeçalho gruda 20px abaixo do topo do corpo (o
+   recuo dele), e a máscara de 6px deixava 14px de fresta por onde as linhas
+   passavam. A máscara volta a cobrir o recuo inteiro, e é a busca que sobe
+   acima dela, para não ser cortada enquanto a lista está no começo. */
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-lista .mn-tabela th::before { top: -24px; height: 24px; }
+#root#root .menestrel-ui .ms-modal.modal-dar-item .dar-item-topo { position: relative; z-index: 3; }
 
 /* ── MESA: TÍTULO E AS DUAS DATAS NUMA LINHA (27/12/2026) ────────────────────
    Usuário: 'título, data de início e data de início do jogo, as três inline'.
@@ -20938,3 +20921,202 @@ html, body,
   #root .menestrel-ui .modal-identificacao > .ms-body { padding: 14px 16px 20px; }
   #root .menestrel-ui .modal-identificacao .fp-info-tabela { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
 }
+
+/* ── A BUSCA DA LOJA DO MESTRE NO CAMPO ÚNICO (28/12/2026) ───────────────────
+   Usuário: "Sim." à proposta de deixar o Buscar da Loja transparente com borda
+   também no foco. Só aqui: a busca das PÁGINAS segue com o ouro chapado ao
+   digitar (29/11/2026); a do Dar item já era assim desde 27/12. */
+#root#root .menestrel-ui .lojam-topo .best-search input:is(:hover, :focus, :focus-visible) {
+  background: transparent !important; color: var(--tinta) !important;
+  border: 1px solid var(--regua-forte) !important; box-shadow: none !important;
+}
+#root#root .menestrel-ui .lojam-topo .best-search:focus-within input::placeholder { color: var(--tinta-3) !important; }
+#root#root .menestrel-ui .lojam-topo .best-search:focus-within > .busca-ic { color: var(--tinta-2) !important; }
+/* O foco aparece na borda (28/12/2026, usuário: "nada mostra que o campo está
+   selecionado"): a mesma resposta dos outros campos — bronze na passagem,
+   --campo-borda-foco com o cursor dentro. Vale para a Loja e para o Dar item. */
+#root#root .menestrel-ui :is(.lojam-topo, .ms-modal.modal-dar-item) .best-search input:hover:not(:focus) { border: 1px solid rgb(var(--bronze-rgb)) !important; }
+#root#root .menestrel-ui :is(.lojam-topo, .ms-modal.modal-dar-item) .best-search input:is(:focus, :focus-visible) { border: 1px solid var(--campo-borda-foco) !important; }
+#root#root .menestrel-ui :is(.lojam-topo, .ms-modal.modal-dar-item) .best-search:focus-within > .busca-ic { color: var(--vivo) !important; }
+
+/* ── CAPÍTULOS: ANTERIOR E PRÓXIMO NO RODAPÉ (28/12/2026) ────────────────────
+   Usuário: 'os botões "anterior" e "próximo" ficam no rodapé, centralizados.'
+   A faixa fica logo abaixo da folha, no meio; a de cima segue com as ações. */
+#root .menestrel-ui .cena-folha-nav { display: flex; justify-content: center; align-items: center; padding: 10px 0 0; }
+#root .menestrel-ui .cena-folha-nav-botoes { display: inline-flex; align-items: center; gap: 4px; }
+/* A régua do rodapé (28/12/2026, usuário: "Cadê a linha divisória do rodapé?"):
+   de borda a borda do cartão, como a da barra de cima. */
+#root .menestrel-ui .pjs.cena-cartoes > .cena-folha-nav {
+  margin: 0 calc(-16px * var(--fp-z, 1)); padding: calc(var(--pg-vao, 9px) * var(--fp-z, 1)) calc(16px * var(--fp-z, 1)) 0;
+  border-top: var(--pg-regua, 1px solid var(--regua-forte));
+}
+#root .menestrel-ui .cena-folhas > .cena-folha { padding-bottom: calc(var(--pg-vao, 9px) * var(--fp-z, 1)); }
+
+/* ── CAPÍTULOS COM O CABEÇALHO E O RODAPÉ DA FICHA (28/12/2026) ──────────────
+   Usuário: 'A página capítulo está com o cabeçalho e rodapé igual da página
+   ficha?' Não estava: os vãos vinham multiplicados por --fp-z (12px em vez de
+   9) e a régua de cima caía 6px abaixo da da Ficha. Aqui os mesmos números
+   dela: 9px acima e abaixo da fileira de 44px, régua de borda a borda. */
+#root#root .menestrel-ui .mc-content > .hist > .pjs.cena-cartoes.cena-folhas { padding-top: 9px; padding-bottom: 9px; }
+#root#root .menestrel-ui .mc-content > .hist > .pjs.cena-folhas > .cartoes-barra.cena-barra {
+  min-height: 44px; box-sizing: content-box; padding-bottom: 9px; margin-bottom: 9px !important;
+}
+#root#root .menestrel-ui .pjs.cena-cartoes.cena-folhas > .cena-folha-nav { min-height: 44px; box-sizing: content-box; padding-top: 9px; padding-bottom: 0; }
+#root#root .menestrel-ui .cena-folhas > .cena-folha { padding-bottom: 9px; }
+
+/* ── CONFIGURAÇÕES: OS BOTÕES NO PADRÃO (28/12/2026) ─────────────────────────
+   Usuário: 'Arrume os botões do modal "configurações" pois estão fora do
+   padrão.' Tinham fundo translúcido e nenhuma borda. Agora: a pílula de
+   escolha é transparente com a borda --regua-forte e a opção valendo é ouro
+   chapado com letra escura (como o destino aceso do menu); o "Abrir" é
+   transparente com borda, e a borda acende na passagem. */
+#root#root .menestrel-ui .cfg-modal .cfg-pilula { background: transparent; border: 1px solid var(--regua-forte); box-shadow: none; }
+#root#root .menestrel-ui .cfg-modal .cfg-pilula .estoque-sim-nao-op { background: transparent; color: var(--tinta-2); box-shadow: none; }
+#root#root .menestrel-ui .cfg-modal .cfg-pilula .estoque-sim-nao-op:not(.is-on):hover { background: transparent; color: var(--tinta); }
+#root#root .menestrel-ui .cfg-modal .cfg-pilula .estoque-sim-nao-op.is-on,
+#root#root .menestrel-ui .cfg-modal .cfg-pilula .estoque-sim-nao-op.is-on:hover { background: var(--vivo); color: var(--sobre-vivo); }
+#root#root .menestrel-ui .cfg-modal .cfg-abrir,
+#root#root .menestrel-ui .cfg-modal a.cfg-abrir { background: transparent; border: 1px solid var(--regua-forte); box-shadow: none; color: var(--tinta); }
+#root#root .menestrel-ui .cfg-modal .cfg-abrir:hover { background: transparent; border-color: var(--vivo); color: var(--tinta); }
+#root#root .menestrel-ui .cfg-modal .cfg-abrir .ti { color: var(--vivo); }
+/* A amostra da paleta sobre o ouro: um aro escuro, senão o dourado dela some. */
+#root#root .menestrel-ui .cfg-modal .cfg-pilula .estoque-sim-nao-op.is-on .mc-um-paleta-amostra i { box-shadow: 0 0 0 1px var(--sobre-vivo); }
+
+/* ── JOGADORES E FÓRUM: A BARRA DE CIMA NO PADRÃO (28/12/2026) ───────────────
+   Usuário: 'A página "Jogadores" também está fora de padrão. O botão de buscar
+   não é assim mais, o botão de gerar convite também não.' e 'A página fórum
+   também precisa do padrão aplicado.' A busca é o campo único — transparente,
+   borda --regua-forte, bronze na passagem, ouro com o cursor dentro —, e o +
+   é só o ícone, com a pele do X das janelas. Os vãos são os da Ficha: 9px
+   acima e abaixo de uma fileira de 44px. */
+#root#root .menestrel-ui .mc-content :is(.pjs.convites-cartoes-pagina, .pjs.forum) { padding-top: 9px; }
+#root#root .menestrel-ui .mc-content :is(.pjs.convites-cartoes-pagina, .pjs.forum) > .cartoes-barra {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: content-box;
+  padding-top: 0; padding-bottom: 9px; margin-top: 0 !important; margin-bottom: 9px !important;
+}
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-header-acoes {
+  display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0;
+}
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-header-acoes::before { content: none; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search { flex: 0 0 280px; width: 280px; min-width: 0; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input,
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:is(:hover, :focus, :focus-visible) {
+  width: 100%; height: 36px; border-radius: 999px; font-size: var(--fs-md);
+  background: transparent !important; color: var(--tinta) !important;
+  border: 1px solid var(--regua-forte) !important; box-shadow: none !important;
+}
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:hover:not(:focus) { border: 1px solid rgb(var(--bronze-rgb)) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:is(:focus, :focus-visible) { border: 1px solid var(--campo-borda-foco) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input::placeholder { color: var(--tinta-3) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search > .busca-ic { color: var(--tinta-2) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search:focus-within > .busca-ic { color: var(--vivo) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo,
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo:hover {
+  flex: none; width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo .ti { font-size: 17px; color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo:hover .ti { color: var(--tinta); }
+/* O "Gerar convite" escrito (28/12/2026): transparente com borda, como o
+   "Abrir" das Configurações; a borda acende na passagem. */
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito {
+  flex: none; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid var(--regua-forte); box-shadow: none; color: var(--tinta); font-weight: 700; font-size: var(--fs-md);
+}
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito:not(:disabled):hover { background: transparent; border-color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito .ti { font-size: 17px; color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito:disabled { opacity: .45; cursor: default; }
+
+/* ── FÓRUM: ÍCONES SOLTOS E A ÁRVORE DE SALAS (28/12/2026) ───────────────────
+   Usuário: 'Na página "fórum" os botões de editar, etc, são apenas os ícones.
+   [...] Melhore o sistema de visualizar a árvore de salas.' Os botões de ícone
+   perdem o círculo; a lista de salas é a árvore, com recuo, fio e seta. */
+#root#root .menestrel-ui .forum :is(.btn-icon, .btn-icon:hover, .btn-icon.is-on) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+#root#root .menestrel-ui .forum .btn-icon:not(.is-perigo, .is-on) .ti { color: var(--vivo); }
+#root#root .menestrel-ui .forum .btn-icon:not(.is-perigo, .is-on):hover .ti { color: var(--tinta); }
+#root#root .menestrel-ui .forum .forum-sala-ic { background: transparent; border: 0; box-shadow: none; }
+
+#root .menestrel-ui .forum-ramo {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-right: 8px;
+  padding-left: calc(var(--forum-nivel, 0) * 28px);
+}
+#root .menestrel-ui .forum-ramo-fio {
+  flex: none; width: 12px; height: 16px; margin: -14px 2px 0 -18px;
+  border-left: 1px solid var(--regua-forte); border-bottom: 1px solid var(--regua-forte); border-bottom-left-radius: 5px;
+}
+#root .menestrel-ui .forum-ramo-alterna {
+  all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; cursor: pointer; color: var(--tinta-2);
+}
+#root .menestrel-ui .forum-ramo-alterna:hover { color: var(--tinta); }
+#root .menestrel-ui .forum-ramo-alterna:focus-visible { outline: 1px solid var(--campo-borda-foco); }
+#root .menestrel-ui .forum-ramo-alterna .ti { font-size: 15px; }
+#root .menestrel-ui .forum-ramo-vao { flex: none; width: 24px; height: 24px; }
+#root .menestrel-ui .forum-ramo-caminho { color: var(--tinta-3); font-size: var(--fs-sm); white-space: nowrap; }
+#root .menestrel-ui .forum-tab-linha--dentro .mn-tabela-nome { font-weight: 400; color: var(--tinta-2); }
+@media (max-width: 720px) {
+  #root .menestrel-ui .forum-ramo { padding-left: calc(var(--forum-nivel, 0) * 16px); }
+}
+/* O fio vai do meio da seta da sala de fora até o ícone da de dentro. */
+#root .menestrel-ui .forum-ramo-fio { width: 14px; margin: -14px 2px 0 -16px; }
+#root .menestrel-ui .forum-ramo-fio:has(+ .forum-ramo-vao) { width: 32px; }
+#root .menestrel-ui .forum-ramo-fio + .forum-ramo-vao { display: none; }
+
+/* O caminho do Fórum, em texto, abaixo da barra (28/12/2026). */
+#root .menestrel-ui .forum > .forum-caminho {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; padding: 0 4px;
+  font-size: var(--fs-sm); color: var(--tinta-3);
+}
+#root .menestrel-ui .forum-caminho-passo { all: unset; box-sizing: border-box; color: var(--tinta-2); }
+#root .menestrel-ui button.forum-caminho-passo { cursor: pointer; }
+#root .menestrel-ui button.forum-caminho-passo:hover { color: var(--vivo); }
+#root .menestrel-ui button.forum-caminho-passo:focus-visible { outline: 1px solid var(--campo-borda-foco); outline-offset: 2px; border-radius: 4px; }
+#root .menestrel-ui .forum-caminho-passo.is-ativo { color: var(--tinta); font-weight: 700; }
+#root .menestrel-ui .forum-caminho-sep { font-size: 13px; color: var(--tinta-3); }
+
+/* ── A FOTO SE TROCA NO CLIQUE E SE TIRA NA LIXEIRA (28/12/2026) ─────────────
+   Usuário: "apenas ao clicar vai dar a opção de enviar outra imagem. E ao
+   passar o mouse em cima da imagem, vai aparecer um ícone sob a foto para
+   remover. Assim também será na foto de perfil do personagem." Vale para a
+   imagem do capítulo e para o retrato da Ficha. */
+#root .menestrel-ui .cena-palco-arte { position: relative; }
+#root .menestrel-ui .foto-trocar { all: unset; position: absolute; inset: 0; cursor: pointer; }
+#root .menestrel-ui .foto-trocar:disabled { cursor: progress; }
+#root .menestrel-ui .foto-trocar:focus-visible { outline: 2px solid var(--campo-borda-foco); outline-offset: -2px; }
+#root .menestrel-ui .foto-tirar {
+  all: unset; box-sizing: border-box; position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte);
+  color: var(--tinta); cursor: pointer; opacity: 0; transition: opacity var(--mov, 160ms) ease;
+}
+#root .menestrel-ui .foto-tirar .ti { font-size: 18px; }
+#root .menestrel-ui :is(.cena-palco-arte, .fp2-portrait):hover .foto-tirar,
+#root .menestrel-ui .foto-tirar:focus-visible { opacity: 1; }
+#root .menestrel-ui .foto-tirar:hover { color: var(--alerta); border-color: var(--alerta); }
+#root .menestrel-ui .foto-tirar:disabled { opacity: .5; cursor: progress; }
+@media (hover: none) { #root .menestrel-ui .foto-tirar { opacity: 1; } }
+/* A LIXEIRA É MARCA D'ÁGUA (28/12/2026, usuário: "O ícone de tirar imagem será
+   um ícone grande como marca dagua"): sai o círculo do canto; o ícone fica
+   grande, no meio da imagem, apagado, e acende quando o mouse chega nele. */
+#root#root .menestrel-ui .foto-tirar {
+  top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%);
+  width: 132px; height: 132px; background: transparent; border: 0; border-radius: 50%;
+  color: #fff; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .7));
+}
+#root#root .menestrel-ui .foto-tirar .ti { font-size: 104px; line-height: 1; }
+#root#root .menestrel-ui :is(.cena-palco-arte, .fp2-portrait):hover .foto-tirar { opacity: .45; }
+#root#root .menestrel-ui :is(.cena-palco-arte, .fp2-portrait) .foto-tirar:is(:hover, :focus-visible) { opacity: .9; color: #fff; }
+#root#root .menestrel-ui .foto-tirar:disabled { opacity: .25; }
+@media (hover: none) { #root#root .menestrel-ui .foto-tirar { opacity: .45; } }
+@media (max-width: 720px) {
+  #root#root .menestrel-ui .foto-tirar { width: 84px; height: 84px; }
+  #root#root .menestrel-ui .foto-tirar .ti { font-size: 64px; }
+}
+/* Com foto, o retrato não é mais clicável: a lixeira aparece para quem pode tirá-la. */
+#root#root .menestrel-ui .fp2-portrait.tem-lixeira:hover .foto-tirar { opacity: .45; }
+
+/* O Salão do Herói com os cantos da janela (28/12/2026, usuário: 'O modal de
+   "novo personagem" está com as bordas quadradas'): o cabeçalho e o rodapé,
+   sólidos, cobriam o raio de 12px do cartão. Acompanham o raio por dentro. */
+#root .menestrel-ui .ms-modal.salao-heroi .ms-header { border-top-left-radius: 11px; border-top-right-radius: 11px; }
+#root .menestrel-ui .ms-modal.salao-heroi .ms-footer { border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }

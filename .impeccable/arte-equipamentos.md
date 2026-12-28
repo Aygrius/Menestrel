@@ -1114,3 +1114,23 @@ podre (faça o desenho da carne podre no Figma)". Aprovada em 27/12 ("Quero.").
 Nó `427:2` do arquivo de arte; `public/itens/carne_podre.webp` (240px, sharp
 do projeto, qualidade 88); ligada em `ARTE_ITEM_SLUG` (o slug vem antes da
 regra `/^carne\b/`, que emprestaria a dracônica).
+
+## Vinho e Refeição (28/12/2026 — 2 pinturas)
+
+Pedidos do usuário: "Faça uma nova imagem para os vinhos, uma imagem só para
+todos" e "uma nova imagem também para refeição, como um prato medieval com
+frutas, peixe, carne, queijo". Aprovadas em 28/12 ("1 - Sim. 2 - Só para as
+refeições."). Nós `430:2` (vinho) e `430:3` (refeição) do arquivo de arte;
+`public/itens/vinho.webp` e `public/itens/refeicao.webp` (240px, qualidade 88).
+Ligadas em `ARTE_ITEM_SLUG` e nas regras `/^vinho\b/` e `/^refeicao\b/` de
+`11-ficha/ficha.jsx`. Licor, hidromel e suco seguem com a do hidromel; Ração e
+Lembas com a da ração; o Banquete com a dele.
+
+## Blusa de Couro (28/12/2026 — aprovada e ligada no mesmo dia)
+
+Pedido: "Faça uma imagem para a blusa de couro, seguindo o exemplo da calça de
+couro." Gerada no nó `431:2` (dobrada, gola com cadarço e ilhoses, o mesmo
+couro caramelo da calça). Ainda NÃO baixada nem ligada: hoje a Blusa de Couro
+usa `roupa-simples` (`comArte` em `01-core/bases-item.jsx`). Ao aprovar:
+`public/equip/blusa-couro.webp`, entrar em `ARTE_PINTADA` e trocar o `couro`
+do mapa da blusa.

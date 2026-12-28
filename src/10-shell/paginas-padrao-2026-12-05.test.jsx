@@ -170,8 +170,9 @@ describe('4. o vazio com ação, só em Jogadores e em Itens da Campanha', () =>
     fireEvent.click(botoes[0]);
     await waitFor(() => expect(rpcs).toContain('gerar_convite_historia'));
   });
-  it('Jogadores: o botão chama a mesma função do + da barra', () => {
-    expect(convites).toMatch(/onNovo=\{gerarConvite\}/);
+  it('Jogadores: o botão chama a mesma função do botão da barra', () => {
+    // 28/12/2026: o + da barra virou o botão escrito "Gerar convite" (.jog-gerar).
+    expect(convites).toMatch(/jog-gerar" disabled=\{loading\} onClick=\{gerarConvite\}/);
     const i = convites.indexOf('className="best-empty best-empty--acao"');
     expect(i).toBeGreaterThan(0);
     expect(convites.slice(i, i + 700)).toMatch(/onClick=\{gerarConvite\}/);

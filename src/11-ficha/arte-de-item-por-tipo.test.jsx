@@ -113,7 +113,9 @@ describe('a variante empresta a pintura que já existe', () => {
     ['Frasco Incendiário', '/itens/frasco.webp'],
     ['Flecha Envenenada (Pandemônio)', '/itens/flecha.webp'],
     ['Banquete Exótico', '/itens/banquete.webp'],   // pintura própria desde 04/12/2026
-    ['Vinho Élfico', '/itens/hidromel.webp'],
+    ['Vinho Élfico', '/itens/vinho.webp'],
+    ['Vinho de Conti', '/itens/vinho.webp'],
+    ['Refeição Profana', '/itens/refeicao.webp'],
     ['Caramanhola', '/itens/cantil.webp'],
   ])('%s → %s', (nome, caminho) => {
     expect(arte(nome)).toBe(caminho);

@@ -226,7 +226,9 @@ function useTelaPequena() {
   return sim;
 }
 
-const tituloDaLojaM = (en) => <><i className="ti ti-building-store det-title-ic" aria-hidden="true" /> {en ? 'Shop' : 'Loja'}</>;
+/* O nome da cidade no título (28/12/2026): sem o seletor, é ele que diz de
+   quem é a loja — "Loja · Carom". */
+const tituloDaLojaM = (en, lugar) => <><i className="ti ti-building-store det-title-ic" aria-hidden="true" /> {en ? 'Shop' : 'Loja'}{lugar ? ' · ' + lugar : ''}</>;
 
 /* Quem o shell monta: busca a mesa e abre a janela. */
 function LojaDoMestre({ historiaId, lang, onClose }) {
@@ -595,37 +597,23 @@ function EstoqueMestreView({ historia, lang, onChanged, onClose = null }) {
     }
   };
 
-  const irPara = (id) => { setLojaId(id); setSel(null); setPropSel(null); setMovendo(null); };
-  /* O cabeçalho: a cidade e a busca (na loja e no catálogo). Sem o SelectPill no
-     window entra um <select>, para o Mestre nunca ficar sem escolher a loja
-     (28/10/2026: "a lista suspensa não aparece"). */
+  /* O cabeçalho: a busca (na loja e no catálogo) e o Salvar. O SELETOR DE
+     CIDADES SAIU (28/12/2026, usuário: 'No modal "loja", remova o seletor de
+     cidades.'): a loja que abre é a da cidade clicada no mapa (ou a de onde a
+     mesa está). Supera o seletor de 28/10/2026. */
   const topo = (
     <div className="estoque-trilho lojam-topo">
-      {comercios.length > 0 && (
-        <div className="estoque-seletor-loja is-ativo">
-          {SelectPill ? (
-            <SelectPill
-              value={loja ? loja.id : ''}
-              onChange={irPara}
-              placeholder={en ? 'Shop' : 'Loja'}
-              options={comercios.map((c) => ({ value: c.id, label: c.lugar || c.nome }))} />
-          ) : (
-            <select className="estoque-seletor-nativo" value={loja ? loja.id : ''}
-              aria-label={en ? 'Shop' : 'Loja'} onChange={(e) => irPara(e.target.value)}>
-              {comercios.map((c) => (
-                <option key={c.id} value={c.id}>{c.lugar || c.nome}</option>
-              ))}
-            </select>
-          )}
-        </div>
-      )}
       <div className="best-search">
         <i className="ti ti-eye busca-ic" aria-hidden="true" />
         {Input && <Input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); setMovendo(null); }}
           placeholder={en ? 'Search' : 'Buscar'} aria-label={en ? 'Search the shop and catalog' : 'Buscar na loja e no catálogo'} />}
       </div>
-      <button type="button" className={'btn-md lojam-salvar ' + (porSalvar ? 'btn-primary' : 'btn-ghost')} disabled={ocupado || !porSalvar} onClick={salvar}>
-        <i className="ti ti-device-floppy" aria-hidden="true" /> {en ? 'Save' : 'Salvar'}
+      {/* SÓ O ÍCONE, COM A PELE DO X (28/12/2026, usuário: 'o botão "salvar"
+          será só um ícone, igual o x'); o balão diz a ação. */}
+      <button type="button" className={'ms-close ms-acao lojam-salvar' + (porSalvar ? ' is-ativo' : '')} disabled={ocupado || !porSalvar}
+        aria-label={en ? 'Save' : 'Salvar'} onClick={() => { fecharTip(); salvar(); }}
+        {...propsTip(abrirTip, fecharTip, en ? 'Save' : 'Salvar')}>
+        <i className="ti ti-device-floppy" aria-hidden="true" />
       </button>
     </div>
   );
@@ -1218,7 +1206,7 @@ function EstoqueMestreView({ historia, lang, onChanged, onClose = null }) {
   const entradaSel = escolhida && escolhida.tipo === 'entrada' ? escolhida.it.entryId : null;
   return (
     <ModalShell
-      title={tituloDaLojaM(en)}
+      title={tituloDaLojaM(en, loja ? (loja.lugar || loja.nome) : '')}
       lang={lang} size="lg" extraClass="modal-loja-mestre is-pronta" onClose={fechar}
       headerExtra={topo} footerCenter={rodape}>
       {/* O balão das línguetas (um só para a janela). */}

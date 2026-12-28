@@ -97,7 +97,8 @@ const entrarNoTopico = async () => {
   fireEvent.click(screen.getByText('Como funciona a cascata?'));
   await waitFor(() => expect(screen.getByText('A EF por último.')).toBeTruthy());
 };
-const novo = () => document.querySelector('.best-botao-novo');
+// 28/12/2026: o + redondo virou o botão escrito ("Nova sala", "Novo tópico", "Novo").
+const novo = () => document.querySelector('.forum-novo');
 
 describe('o Plebeu lê e curte', () => {
   it('vê as salas, sem o + e com o aviso de leitura', async () => {
@@ -207,9 +208,27 @@ describe('onde o fórum mora', () => {
 });
 
 describe('salas dentro de salas e os números', () => {
-  it('no primeiro nível só as salas sem pai; a linha diz tópicos, salas e o último tópico', async () => {
+  /* 28/12/2026, usuário: "Melhore o sistema de visualizar a árvore de salas."
+     A lista é a árvore: a sala de dentro aparece logo abaixo da de fora,
+     recuada, e a seta recolhe o ramo. Supera "só as salas sem pai". */
+  it('a lista é a árvore: a de dentro vem recuada, e a seta recolhe o ramo', async () => {
     await abrir();
-    expect(screen.queryByText('Magias')).toBeNull();
+    const dentro = screen.getByText('Magias').closest('tr');
+    expect(dentro.querySelector('.forum-ramo').getAttribute('data-nivel')).toBe('1');
+    const fora = screen.getByText('Regras').closest('tr');
+    expect(fora.querySelector('.forum-ramo').getAttribute('data-nivel')).toBe('0');
+    const seta = fora.querySelector('.forum-ramo-alterna');
+    expect(seta.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(seta);
+    await waitFor(() => expect(screen.queryByText('Magias')).toBeNull());
+    // Recolher não entra na sala: o caminho não aparece.
+    expect(document.querySelector('.forum-caminho')).toBeNull();
+    fireEvent.click(screen.getByText('Regras').closest('tr').querySelector('.forum-ramo-alterna'));
+    await waitFor(() => expect(screen.getByText('Magias')).toBeTruthy());
+  });
+
+  it('a linha diz tópicos, salas e o último tópico', async () => {
+    await abrir();
     const linha = screen.getByText('Regras').closest('tr');
     // 09/12/2026: a tabela do Compêndio — cada número na sua coluna.
     expect(linha.querySelector('td[data-col="topicos"]').textContent).toBe('3');
@@ -235,7 +254,7 @@ describe('salas dentro de salas e os números', () => {
     fireEvent.click(screen.getByText('Regras'));
     await waitFor(() => expect(screen.getByText('Como funciona a cascata?')).toBeTruthy());
     expect(screen.queryByText('Nova sala aqui')).toBeNull();
-    fireEvent.click(document.querySelector('.best-botao-novo'));
+    fireEvent.click(document.querySelector('.forum-novo'));
     expect(document.querySelector('.forum-menu-novo')).toBeNull();   // quem não é Imperador vai direto ao tópico
     cleanup();
     papel = { escreve: true, imperador: true };
@@ -243,7 +262,7 @@ describe('salas dentro de salas e os números', () => {
     fireEvent.click(screen.getByText('Regras'));
     await waitFor(() => expect(screen.getByText('Como funciona a cascata?')).toBeTruthy());
     expect(screen.queryByText('Nova sala aqui')).toBeNull();
-    fireEvent.click(document.querySelector('.best-botao-novo'));
+    fireEvent.click(document.querySelector('.forum-novo'));
     const menu = document.querySelector('.forum-menu-novo');
     expect(menu).toBeTruthy();
     expect([...menu.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent)).toEqual(['Novo tópico', 'Nova sala']);

@@ -87,7 +87,10 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
      do menu lateral. O card de quem já entrou com um personagem abre o leque
      (o mesmo do inventário) com as duas ações; elas abrem os mesmos modais da
      lista de personagens — o assistente em modo Mestre e a confirmação. */
-  const [lequePj, setLequePj] = useState(null);   // { id, nome, ancora }
+  /* SEM LEQUE (28/12/2026, usuário: 'Na página "jogadores" não tem leque ao
+     clicar sob um convite.'). Editar e excluir a ficha viraram dois ícones na
+     ponta da linha, como a lixeira do convite sem ninguém; a linha de quem já
+     entrou não abre nada. Supera o leque de 08/11 e o "já está no leque" de 28/11. */
   const [editando, setEditando] = useState(null);  // a linha inteira do personagem
   const [excluindo, setExcluindo] = useState(null);
   const carregarPj = async (id) => {
@@ -258,20 +261,29 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
      (a linha apagada); reativar e a lixeira em dois cliques na ponta. */
   const Tabela = window.QuadroTabela;
   const nomeDoConvite = (c) => (c.usado_por ? (c.usado_por_nome || c.usado_por.slice(0, 8)) : c.codigo);
-  const clicavelC = (c) => c.personagem_id != null || (c.status_real || c.status) === 'ativo';
+  const clicavelC = (c) => c.personagem_id == null && (c.status_real || c.status) === 'ativo';
 
+  const botaoGerar = (
+    <button type="button" className="btn-ghost btn-md pg-botao-escrito jog-gerar" disabled={loading} onClick={gerarConvite}>
+      <i className="ti ti-mail-plus" aria-hidden="true" />{tc.mng.novoConvite}
+    </button>
+  );
   return (
     <div className="pjs convites-cartoes-pagina">
-      {BuscaENovo && (
+      {(
         <div className="cartoes-barra">
-          <BuscaENovo
-            ac={ADMIN_COPY[lang] || ADMIN_COPY.pt}
-            placeholder={en ? 'Search' : 'Buscar'}
-            query={busca}
-            setQuery={setBusca}
-            podeCriar={!loading}
-            onNovo={gerarConvite}
-            dicaNovo={tc.mng.novoConvite} />
+          {/* GERAR CONVITE ESCRITO (28/12/2026, usuário: 'O botão de "gerar
+              convite" é um botão escrito.'): sai o + redondo, entra o botão
+              com o nome da ação, ao lado da busca. */}
+          {BuscaENovo ? (
+            <BuscaENovo
+              ac={ADMIN_COPY[lang] || ADMIN_COPY.pt}
+              placeholder={en ? 'Search' : 'Buscar'}
+              query={busca}
+              setQuery={setBusca}
+              podeCriar={false}
+              depois={botaoGerar} />
+          ) : botaoGerar}
         </div>
       )}
 
@@ -315,12 +327,7 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
             onAbrir={(id) => {
               const c = lista.find((x) => x.id === id);
               if (!c) return;
-              if (c.personagem_id != null) {
-                fecharTip();
-                const alvo = document.querySelector('.jog-tabela [data-pj="' + c.personagem_id + '"]');
-                setLequePj({ id: c.personagem_id, nome: c.personagem_nome || nomeDoConvite(c), ancora: (alvo && alvo.closest('tr')) || alvo });
-                return;
-              }
+              if (c.personagem_id != null) return;
               if ((c.status_real || c.status) === 'ativo') copiarCodigo(c.id, c.codigo);
             }}
             colunasDe={() => [
@@ -333,7 +340,7 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
                   ? (en ? 'Joined on ' : 'Entrou em ') + fmtData(c.usado_em)
                   : ((c.status_real || c.status) === 'ativo' ? (en ? 'Expires on ' : 'Vale até ') : (en ? 'Expired on ' : 'Venceu em ')) + fmtData(c.expira_em)) },
               { chave: 'acoes', rotulo: <span className="mn-so-leitor">{en ? 'Actions' : 'Ações'}</span>,
-                valor: (c) => ((c.status_real || c.status) === 'revogado' || c.personagem_id == null ? 1 : null),
+                valor: () => 1,
                 mostra: (c) => {
                   const st = c.status_real || c.status;
                   const armada = lixeira === c.id;
@@ -353,10 +360,27 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
                           <i className="ti ti-refresh" aria-hidden="true" />
                         </button>
                       )}
-                      {/* Excluir em dois cliques, como no Diário e em Batalhas. Só o
-                          convite ainda sem ninguém: o com personagem exclui a ficha
-                          pelo leque (28/11/2026, usuário: "não precisa do botão de
-                          excluir no card, pois já está no leque"). */}
+                      {/* A FICHA DE QUEM JÁ ENTROU (28/12/2026): editar e excluir na
+                          ponta da linha, no lugar do leque. O excluir abre a
+                          confirmação de sempre. */}
+                      {c.personagem_id != null && (
+                        <>
+                          <button type="button" className="btn-icon btn-sm convite-cartao-botao jog-ficha-editar" data-acao-ficha="editar"
+                            aria-label={en ? 'Edit sheet' : 'Editar ficha'}
+                            onClick={() => { fecharTip(); acaoNoPj('editar', c.personagem_id); }}
+                            onMouseEnter={(ev) => abrirTip(ev, en ? 'Edit sheet' : 'Editar ficha')} onMouseLeave={fecharTip}>
+                            <i className="ti ti-pencil" aria-hidden="true" />
+                          </button>
+                          <button type="button" className="btn-icon btn-sm convite-cartao-botao jog-ficha-excluir is-perigo" data-acao-ficha="excluir"
+                            aria-label={en ? 'Delete sheet' : 'Excluir ficha'}
+                            onClick={() => { fecharTip(); acaoNoPj('excluir', c.personagem_id); }}
+                            onMouseEnter={(ev) => abrirTip(ev, en ? 'Delete sheet' : 'Excluir ficha')} onMouseLeave={fecharTip}>
+                            <i className="ti ti-trash" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                      {/* Excluir em dois cliques, como no Diário e em Batalhas: o
+                          convite ainda sem ninguém. */}
                       {c.personagem_id == null && (
                         <button type="button" className={'btn-icon btn-sm convite-cartao-botao jog-lixeira is-perigo' + (armada ? ' is-armada' : '')}
                           disabled={loading}
@@ -375,18 +399,6 @@ function ConvitesHistoriaView({ historia, t, lang, onClose, onChanged }) {
       {window.PortalTooltip
         ? <window.PortalTooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
         : null}
-      {lequePj && window.LequeDoItem && (
-        <window.LequeDoItem
-          key={'leque-pj-' + lequePj.id}
-          ancora={lequePj.ancora}
-          rotulo={lequePj.nome}
-          acoes={[
-            { chave: 'editar', icone: 'ti-pencil', rotulo: en ? 'Edit sheet' : 'Editar ficha' },
-            { chave: 'excluir', icone: 'ti-trash', rotulo: en ? 'Delete sheet' : 'Excluir ficha', perigo: true },
-          ]}
-          onEscolher={(a) => { const id = lequePj.id; setLequePj(null); acaoNoPj(a.chave, id); }}
-          onClose={() => setLequePj(null)} />
-      )}
       {editando && window.NovoPersonagemModal && (
         <window.NovoPersonagemModal
           lang={lang}
