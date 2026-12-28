@@ -65,13 +65,46 @@ describe('o card em página', () => {
   });
 });
 
-describe('a lista do Jogador pagina; a do Mestre segue em grade', () => {
-  it('Jogador: um card por vez, abrindo na página do ativo', () => {
-    expect(fonte).toMatch(/!primeiroPj && !isMaster && listaVisivel\.length > 0/);
-    expect(fonte).toMatch(/const idxAtivo = listaVisivel\.findIndex\(\(q\) => q\.id === pjAtivoNoPerfil\)/);
-    expect(fonte).toMatch(/rodape: total > 1 && Pag \?/);
+/* 28/12/2026, usuário: "Faça uma página nova de seleção de personagem." O
+   card por página saiu da lista do Jogador; entram os retratos lado a lado. */
+describe('a lista do Jogador é a seleção; a do Mestre segue em grade', () => {
+  it('Jogador: a seleção de personagem, sem paginação', () => {
+    expect(fonte).toMatch(/!primeiroPj && !isMaster && \(\r?\n\s*<SelecaoDePersonagem/);
+    expect(fonte).not.toMatch(/rodape: total > 1 && Pag \?/);
   });
   it('Mestre: a grade de sempre', () => {
     expect(fonte).toMatch(/!primeiroPj && isMaster && <div className="pjs-grid">/);
+  });
+});
+
+describe('a seleção de personagem', () => {
+  const S = () => window.SelecaoDePersonagem;
+  const outro = { ...PJ, id: 'pj-2', nome: 'Borin', sobrenome: '', raca: 'Anão', profissao: 'Guerreiro' };
+  it('um retrato por personagem, com nome, raça e profissão; o clique escolhe', () => {
+    const onEscolher = vi.fn();
+    const Sel = S();
+    const { container } = render(<div className="menestrel-ui"><Sel lista={[PJ, outro]} onEscolher={onEscolher} onNovo={() => {}} /></div>);
+    const quadros = [...container.querySelectorAll('.selpj-quadro:not(.selpj-quadro--novo)')];
+    expect(quadros.map((q) => q.querySelector('.selpj-nome').textContent)).toEqual(['Thalia', 'Borin']);
+    expect(quadros[0].querySelector('.selpj-quem').textContent).toBe('Humano · Mago');
+    fireEvent.click(quadros[1].querySelector('.selpj-retrato'));
+    expect(onEscolher).toHaveBeenCalledWith(outro);
+    expect(container.querySelector('.selpj-novo')).toBeTruthy();
+  });
+  it('editar e excluir não escolhem o personagem; sem vaga, sem o quadro de novo', () => {
+    const onEscolher = vi.fn(); const onExcluir = vi.fn();
+    const Sel = S();
+    const { container } = render(<div className="menestrel-ui"><Sel lista={[PJ]} onEscolher={onEscolher} onEditar={() => {}} onExcluir={onExcluir} /></div>);
+    fireEvent.click(container.querySelector('.selpj-acao.is-perigo'));
+    expect(onExcluir).toHaveBeenCalledWith(PJ);
+    expect(onEscolher).not.toHaveBeenCalled();
+    expect(container.querySelector('.selpj-novo')).toBeNull();
+  });
+  it('com um ativo, os outros ficam presos', () => {
+    const Sel = S();
+    const { container } = render(<div className="menestrel-ui"><Sel lista={[PJ, outro]} ativoId="pj-1" /></div>);
+    const botoes = [...container.querySelectorAll('.selpj-retrato')];
+    expect(botoes[0].disabled).toBe(false);
+    expect(botoes[1].disabled).toBe(true);
   });
 });

@@ -21120,3 +21120,59 @@ html, body,
    sólidos, cobriam o raio de 12px do cartão. Acompanham o raio por dentro. */
 #root .menestrel-ui .ms-modal.salao-heroi .ms-header { border-top-left-radius: 11px; border-top-right-radius: 11px; }
 #root .menestrel-ui .ms-modal.salao-heroi .ms-footer { border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
+
+/* ── A SELEÇÃO DE PERSONAGEM (28/12/2026) ─────────────────────────────────────
+   Usuário: "Faça uma página nova de seleção de personagem." O cartão da página
+   com o foco de luz do Salão do Herói; os retratos 2:3 lado a lado, o nome em
+   cima e a raça e a profissão embaixo, como o retrato da Ficha. Ouro só no
+   que o mouse ou o teclado escolhe. */
+#root .menestrel-ui .pjs:has(> .selpj) { padding-top: 0; }
+#root .menestrel-ui .selpj {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--regua-forte); border-radius: var(--pg-cartao-raio, 10px);
+  background: radial-gradient(ellipse 46% 78% at 50% 46%, color-mix(in srgb, rgb(var(--bronze-rgb)) 22%, rgb(var(--chao-rgb))) 0%, rgb(var(--chao-rgb)) 100%);
+}
+#root .menestrel-ui .selpj-cabeca { display: flex; align-items: center; justify-content: center; min-height: 62px; padding: 9px 16px; border-bottom: 1px solid var(--regua-forte); }
+#root .menestrel-ui .selpj-titulo { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--tinta); text-align: center; }
+#root .menestrel-ui .selpj-palco { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px 24px; }
+#root .menestrel-ui .selpj-fila { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+#root .menestrel-ui .selpj-quadro { position: relative; width: clamp(180px, 17vw, 300px); }
+#root .menestrel-ui .selpj-retrato {
+  all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; cursor: pointer;
+  border: 1px solid var(--regua-forte); border-radius: var(--pg-cartao-raio, 10px); background: var(--chao-celula-opaco);
+  transition: border-color var(--mov, 160ms) ease, transform var(--mov, 160ms) ease;
+}
+#root .menestrel-ui .selpj-retrato:is(:hover, :focus-visible):not(:disabled) { border-color: var(--vivo); transform: translateY(-4px); }
+#root .menestrel-ui .selpj-quadro.is-ativo .selpj-retrato { border-color: var(--vivo); }
+#root .menestrel-ui .selpj-retrato:disabled { cursor: default; }
+#root .menestrel-ui .selpj-quadro.is-preso .selpj-foto { filter: grayscale(1) brightness(.55); }
+#root .menestrel-ui .selpj-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+#root .menestrel-ui .selpj-inicial { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-title); font-weight: 600; font-size: 96px; color: var(--vivo); }
+#root .menestrel-ui :is(.selpj-nome, .selpj-quem) { position: absolute; left: 0; right: 0; padding: 0 12px; text-align: center; color: var(--tinta); text-shadow: 0 1px 8px rgba(0, 0, 0, .95), 0 0 2px rgba(0, 0, 0, .9); }
+#root .menestrel-ui .selpj-nome { top: 14px; font-family: var(--font-title); font-weight: 600; font-size: 20px; line-height: 1.15; }
+#root .menestrel-ui .selpj-quem { bottom: 14px; font-size: var(--fs-sm); font-weight: 600; }
+#root .menestrel-ui .selpj-cadeado { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; color: var(--tinta-2); }
+#root .menestrel-ui .selpj-acoes { display: flex; justify-content: center; gap: 4px; margin-top: 8px; min-height: 36px; opacity: 0; transition: opacity var(--mov, 160ms) ease; }
+#root .menestrel-ui .selpj-quadro:is(:hover, :focus-within) .selpj-acoes { opacity: 1; }
+#root .menestrel-ui .selpj-acao { all: unset; box-sizing: border-box; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--tinta-2); cursor: pointer; }
+#root .menestrel-ui .selpj-acao .ti { font-size: 18px; }
+#root .menestrel-ui .selpj-acao:hover { color: var(--vivo); }
+#root .menestrel-ui .selpj-acao.is-perigo:hover { color: var(--alerta); }
+#root .menestrel-ui .selpj-acao:focus-visible { outline: 1px solid var(--campo-borda-foco); }
+#root .menestrel-ui .selpj-novo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: transparent; color: var(--tinta-2); }
+#root .menestrel-ui .selpj-novo .ti { font-size: 40px; color: var(--vivo); }
+#root .menestrel-ui .selpj-novo-rotulo { font-size: var(--fs-md); font-weight: 600; }
+#root .menestrel-ui .selpj-novo:is(:hover, :focus-visible) { color: var(--tinta); }
+#root .menestrel-ui .selpj-aviso { margin: 0; text-align: center; }
+@media (hover: none) { #root .menestrel-ui .selpj-acoes { opacity: 1; } }
+@media (max-width: 720px) {
+  #root .menestrel-ui .selpj-palco { justify-content: flex-start; padding: 16px 12px; }
+  #root .menestrel-ui .selpj-fila { gap: 12px; }
+  #root .menestrel-ui .selpj-quadro { width: calc(50% - 6px); }
+  #root .menestrel-ui .selpj-titulo { font-size: 18px; }
+  #root .menestrel-ui .selpj-nome { font-size: 18px; top: 10px; }
+  #root .menestrel-ui .selpj-inicial { font-size: 64px; }
+}
+/* A seleção é o próprio cartão da página: sem segunda moldura por dentro. */
+#root#root .menestrel-ui .pjs:has(> .selpj) { padding: 0; }
+#root#root .menestrel-ui .selpj { border: 0; border-radius: 11px; }

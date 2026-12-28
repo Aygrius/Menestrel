@@ -497,7 +497,9 @@ describe('os planos do mapa', () => {
   });
   it('só quem conduz troca o plano; o Jogador segue o personagem', () => {
     const fonte = readFileSync(join(aqui, 'mapa.jsx'), 'utf8');
-    expect(fonte).toContain('const podeTrocarPlano = mestre || (semMesa && ehImperador);');
+    // 28/12/2026: nem o Imperador, jogando como Jogador, troca de plano.
+    expect(fonte).toContain('const podeTrocarPlano = !!mestre;');
+    expect(fonte).toContain("if (!mestre && semMesa && plano !== 'material') setPlano('material');");
     expect(fonte).toContain('if (!mestre) { const p = mapaPlanoDe(dadosTodos, pjId); if (p !== plano) { setPlano(p); return; } }');
     // O Mestre leva o personagem para outro plano: o mapa do Jogador vai junto.
     expect(fonte).toContain('if (!mestre) { const p = mapaPlanoDe(dados, pjId); if (p !== plano) { setPlano(p); return; } }');

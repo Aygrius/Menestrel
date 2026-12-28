@@ -6085,8 +6085,9 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                   o medalhão do canto sai — o número já está à vista. Com foto,
                   segue a foto com o medalhão. */}
               {profile === 'player' && (() => {
-                const estagio = pjAtivo && typeof calcEstagio === 'function' ? calcEstagio(Number(pjAtivo.experiencia) || 0) : null;
-                const rotEstagio = estagio != null ? (lang === 'en' ? 'Stage ' : 'Estágio ') + estagio : null;
+                /* SEM O ESTÁGIO NO SELETOR (28/12/2026, usuário: "Remova o estágio
+                   do personagem no seletor de personagem"). Supera o número no
+                   círculo de 06/12/2026: sem foto, fica o ícone de pessoa. */
                 const comFoto = !!(pjAtivo && pjAtivo.foto_url);
                 /* SEM O MEDALHÃO NA FOTO (09/12/2026, usuário: "Remova o número do
                    estágio da foto do personagem, e adicione o estágio na página
@@ -6096,9 +6097,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                   <span className="mc-ident-retrato">
                     {comFoto
                       ? <span className="mc-ident-brasao" aria-hidden="true"><img src={pjAtivo.foto_url} alt="" /></span>
-                      : estagio != null
-                        ? <span className="mc-ident-brasao mc-ident-brasao--estagio" aria-label={rotEstagio}>{estagio}</span>
-                        : <span className="mc-ident-brasao mc-ident-brasao--estagio" aria-hidden="true"><i className="ti ti-user" /></span>}
+                      : <span className="mc-ident-brasao mc-ident-brasao--estagio" aria-hidden="true"><i className="ti ti-user" /></span>}
                   </span>
                 );
               })()}

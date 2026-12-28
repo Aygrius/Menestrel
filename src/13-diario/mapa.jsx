@@ -2063,7 +2063,14 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
      ver; o Jogador vê só o plano onde o personagem dele está — o efeito da
      mesa descobre qual é e acerta aqui. */
   const [plano, setPlano] = React.useState('material');
-  const podeTrocarPlano = mestre || (semMesa && ehImperador);
+  /* SÓ O MESTRE TROCA DE PLANO (28/12/2026, usuário: 'Para o jogador, não será
+     possível ver o mapa "celestial" ou "infernal" a não ser que seu personagem
+     esteja lá'). O Imperador jogando como Jogador, fora de mesa, ainda via o
+     trilho de planos; agora o Jogador fica no plano do personagem (ou no
+     material, sem personagem). */
+  const podeTrocarPlano = !!mestre;
+  // Jogador fora de mesa (ou que acabou de sair do personagem): de volta ao material.
+  React.useEffect(() => { if (!mestre && semMesa && plano !== 'material') setPlano('material'); }, [mestre, semMesa, plano]);
   /* Um chão só no plano material: o mapa vetorial (21/11/2026, usuário: "Não
      precisamos mais dos botões 'mapa antigo' e 'mapa novo'"). */
   const baseDoPlano = plano === 'material' ? (base || MAPA_PINTURA) : (MAPA_CHAO_PLANO[plano] || null);

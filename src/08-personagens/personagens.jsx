@@ -910,7 +910,7 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
           </button>
         </section>
       )}
-      {!primeiroPj && BuscaENovo && (
+      {!primeiroPj && isMaster && BuscaENovo && (
         <div className="cartoes-barra">
           <BuscaENovo
             ac={ac}
@@ -922,37 +922,25 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
             dicaNovo={lang === 'en' ? 'New character' : 'Novo personagem'} />
         </div>
       )}
-      {!primeiroPj && avisoLimitePj && <p className="pjs-limite">{avisoLimitePj}</p>}
-      {termoPj && listaVisivel.length === 0 && (
+      {!primeiroPj && isMaster && avisoLimitePj && <p className="pjs-limite">{avisoLimitePj}</p>}
+      {isMaster && termoPj && listaVisivel.length === 0 && (
         <div className="best-empty">{lang === 'en' ? `No character matches "${busca.trim()}".` : `Nenhum personagem com "${busca.trim()}".`}</div>
       )}
-      {/* UM PERSONAGEM POR PÁGINA, PARA O JOGADOR (17/11/2026, usuário: "Conectado
-          como jogador, a página de personagens vai ter apenas um card por
-          página, com a foto do personagem ocupando metade da tela, e as
-          informações mais importantes do personagem ocupando a outra metade.
-          No rodapé, o menu de navegação (se houver mais de um personagem)").
-          Abre na página do ativo; a busca volta para a primeira. O Mestre
-          segue com a grade. */}
-      {!primeiroPj && !isMaster && listaVisivel.length > 0 && (() => {
-        const total = listaVisivel.length;
-        const idxAtivo = listaVisivel.findIndex((q) => q.id === pjAtivoNoPerfil);
-        const pagina = Math.min(Math.max(1, paginaPj ?? (idxAtivo >= 0 ? idxAtivo + 1 : 1)), total);
-        const Pag = window.BestPagination;
-        return (
-          <div className="pjs-pagina">
-            {cardDoPersonagem(listaVisivel[pagina - 1], {
-              emPagina: true,
-              rodape: total > 1 && Pag ? (
-                <Pag page={pagina} safePage={pagina} totalPages={total} lang={lang}
-                  setPage={(v) => setPaginaPj((atual) => {
-                    const de = atual ?? pagina;
-                    return Math.min(Math.max(1, typeof v === 'function' ? v(de) : v), total);
-                  })} />
-              ) : null,
-            })}
-          </div>
-        );
-      })()}
+      {/* A SELEÇÃO DE PERSONAGEM (28/12/2026, usuário: "Melhore a tela de trocar
+          de personagem. Ela está com o layout antigo. Faça uma página nova de
+          seleção de personagem"). SUPERA o card por página de 17/11/2026: os
+          retratos ficam lado a lado no palco do Salão do Herói, o clique entra
+          no personagem, e o último quadro cria um novo. O Mestre segue com a
+          grade. */}
+      {!primeiroPj && !isMaster && (
+        <SelecaoDePersonagem
+          lista={personagens} lang={lang} ativoId={pjAtivoNoPerfil}
+          semMesaDe={(p) => !idsComMesa.has(p.id)}
+          onEscolher={(p) => (pjAtivoNoPerfil === p.id ? setPjAtivoIdLocal(p.id) : ativarPj(p.id))}
+          onEditar={(p) => setToEdit(p)} onExcluir={(p) => setToDelete(p)}
+          onEntrarMesa={(p) => setConvidarPj({ id: p.id, nome: p.nome, sobrenome: p.sobrenome })}
+          onNovo={podeCriarPj ? () => setModalOpen(true) : null} aviso={avisoLimitePj || null} />
+      )}
       {!primeiroPj && isMaster && <div className="pjs-grid">
         {listaVisivel.map((p) => cardDoPersonagem(p))}
       </div>}
@@ -1031,6 +1019,70 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
    O ícone sai do mapa da própria batalha (ICONE_STATUS, pelo window: a fase 12
    carrega depois desta), para o mesmo status nunca ter dois desenhos. */
 const EF_MORTE_CARD = -15;   // espelha EF_MORTE de 12-batalha/batalha.jsx
+
+/* ============================== A seleção de personagem ==============================
+   28/12/2026. Cada personagem é um retrato alto (2:3, o do Salão do Herói e o
+   da Ficha): o nome em cima, raça e profissão embaixo. O retrato inteiro é o
+   botão de entrar; editar, excluir e entrar numa mesa são ícones que aparecem
+   com o mouse. Sem foto, vale o retrato do Salão para a raça, o gênero e a
+   profissão; sem ele, a inicial. */
+function SelecaoDePersonagem({ lista = [], lang = 'pt', ativoId = null, semMesaDe = () => false, onEscolher, onEditar, onExcluir, onEntrarMesa, onNovo = null, aviso = null }) {
+  const en = lang === 'en';
+  const [tip, abrirTip, fecharTip, manterTip] = useTooltip(60);
+  const acao = (icone, rotulo, fn, perigo) => (
+    <button type="button" className={'selpj-acao' + (perigo ? ' is-perigo' : '')} aria-label={rotulo}
+      {...propsTip(abrirTip, fecharTip, rotulo)} onClick={(e) => { e.stopPropagation(); fecharTip(); fn(); }}>
+      <i className={'ti ' + icone} aria-hidden="true" />
+    </button>
+  );
+  return (
+    <section className="selpj" aria-labelledby="selpj-titulo">
+      <header className="selpj-cabeca">
+        <h2 id="selpj-titulo" className="selpj-titulo">{en ? 'Choose your character' : 'Escolha o seu personagem'}</h2>
+      </header>
+      <div className="selpj-palco">
+        <ul className="selpj-fila">
+          {lista.map((p) => {
+            const nome = [p.nome, p.sobrenome].filter(Boolean).join(' ') || (en ? 'Unnamed' : 'Sem nome');
+            const foto = p.foto_url || p.foto || p.avatar_url || retratoDoSalao(p, null);
+            const ativo = ativoId != null && ativoId === p.id;
+            const preso = ativoId != null && !ativo;
+            const semMesa = semMesaDe(p);
+            return (
+              <li key={p.id} className={'selpj-quadro' + (ativo ? ' is-ativo' : '') + (preso ? ' is-preso' : '')}>
+                <button type="button" className="selpj-retrato" disabled={preso}
+                  aria-label={(en ? 'Play as ' : 'Jogar com ') + nome} aria-current={ativo ? 'true' : undefined}
+                  onClick={() => onEscolher && onEscolher(p)}>
+                  {foto
+                    ? <img src={foto} alt="" className="selpj-foto" loading="lazy" />
+                    : <span className="selpj-inicial" aria-hidden="true">{(p.nome || '?').trim().charAt(0).toUpperCase()}</span>}
+                  <span className="selpj-nome">{p.nome || nome}</span>
+                  <span className="selpj-quem">{[p.raca, p.profissao].filter(Boolean).join(' · ')}</span>
+                  {preso && <i className="ti ti-lock selpj-cadeado" aria-hidden="true" />}
+                </button>
+                <div className="selpj-acoes">
+                  {semMesa && onEntrarMesa && acao('ti-door-enter', en ? 'Join a table' : 'Entrar numa mesa', () => onEntrarMesa(p))}
+                  {onEditar && acao('ti-pencil', en ? 'Edit' : 'Editar', () => onEditar(p))}
+                  {onExcluir && acao('ti-trash', en ? 'Delete' : 'Excluir', () => onExcluir(p), true)}
+                </div>
+              </li>
+            );
+          })}
+          {onNovo && (
+            <li className="selpj-quadro selpj-quadro--novo">
+              <button type="button" className="selpj-retrato selpj-novo" onClick={onNovo}>
+                <i className="ti ti-plus" aria-hidden="true" />
+                <span className="selpj-novo-rotulo">{en ? 'New character' : 'Novo personagem'}</span>
+              </button>
+            </li>
+          )}
+        </ul>
+        {aviso && <p className="pjs-limite selpj-aviso">{aviso}</p>}
+      </div>
+      <Tooltip tip={tip} onEnter={manterTip} onLeave={fecharTip} />
+    </section>
+  );
+}
 
 function statusBaseDoPj(efAtual, maxEF, ehAtual, maxEH) {
   if (maxEF <= 0) return null;
@@ -2914,7 +2966,7 @@ function AprimoramentoInline({ habKey, form, update, lang, slots }) {
 Object.assign(window, {
   // 13/09/2026: snapshot atrasado da batalha não substitui o novo.
   maisNovaOuIgual,
-  PersonagensList, PersonagemCard, ConfirmarExclusaoModal,
+  PersonagensList, PersonagemCard, SelecaoDePersonagem, ConfirmarExclusaoModal,
   NovoPersonagemModal,
   StepIdentidade, StepAtributos, StepGruposArmas, StepHabilidades, AprimoramentoInline,
 });
