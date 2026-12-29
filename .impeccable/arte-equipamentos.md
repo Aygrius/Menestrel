@@ -1188,3 +1188,26 @@ Pedido: "Depois que terminar as armaduras, refaça todas as armas comuns." As 37
   ser excluída." Os 24 arquivos de base (`elmo|peitoral|ombreiras|bracos|pernas|caneleiras|botas|escudo`-`leve|medio|pesado`)
   passaram a ter o conteúdo de `armadura-leao-<peca>`; as antigas estão em `preview/equip-arte/antigas-figma/`.
   Código e banco não mudaram. `luvas-*` ficou como estava (não há peça de mão por peso no desenho do leão).
+
+## Lote de 29/12/2026 (tarde): energias, minerais, frutas, joias e roupas
+
+Tudo pelo ChatGPT, original de 1254px, instalado por `node scripts/arma-magica.cjs <png> <arte> [equip|itens]`
+(`MN_FATOR=0.93` força a escala quando a medida de ocupação erra por causa de vinheta no fundo).
+
+- **Energias:** três gemas brutas com fundo recortado — `public/energia/gema-bruta.webp` (vermelha, EF),
+  `gema-verde.webp` (prisma verde-escuro, EH) e `gema-azul.webp` (drusa azul-escura, KA). Os `simbolo-*` saíram.
+- **Minerais:** 24 pinturas em `public/itens` (gemas, pérolas, opala, turmalina, obsidiana, carvão, quatro
+  lingotes e seis cristais mágicos), cada uma com base própria em `bases-item.jsx`; ligação no banco em
+  `scripts/sql/minerais-bases-e-frutas-2026-12-29.sql`.
+- **Grevas:** refeitas como calça de armadura (leão, nobre, sagrada); `pernas-medio/pesado` copiam as do leão.
+- **Seis consumíveis novos:** Fruta Cenna, Plucar, Ponica, Raiz Innesi, Liconsis e Blicora (mesmo SQL).
+- **Joias:** 61 pinturas (43 comuns e 18 mágicas). Pulseira e gargantilha ganharam arquivo próprio
+  (`pulseira-*`, `gargantilha-*`); os nomes antigos `anel|brincos|colar-simples/ornado/nobre` seguem.
+  As antigas foram apagadas de `preview/equip-arte` a pedido do usuário.
+- **Roupas (EM ANDAMENTO):** 18 de 43 instaladas — roupa×3, cachecol×3, calça×3, capa×3, capuz×3,
+  casaco nobre e couro, chapéu de algodão. **Faltam 25:** casaco-algodao, chapeu-seda, chapeu-couro,
+  lenco×3, luva-pano×3, sapato×3, sobretudo×3, tapa-olho couro e algodão, blusa-couro, cinto×3 e as
+  mágicas capa-sombra-de-maira, chapeu-bencao-de-sevides, traje-selimonio, sandalia-aleteias.
+  Parou no limite DIÁRIO de imagens do ChatGPT (29/12, ~12h; renova em ~15 h). Os pedidos estão no
+  `localStorage` do chatgpt.com: `mnR` (textos), `mnF3` (estilo), `mnH` (escreve), `mnS` (envia), `mnD` (baixa).
+  O limite por minuto aparece a cada ~20 imagens; três por vez, um ciclo a cada 70 s.
