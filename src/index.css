@@ -19399,36 +19399,12 @@ html, body,
   animation: none;
 }
 
-/* ── O BRILHO DO ITEM MÁGICO: UM LUME QUE RESPIRA (29/12/2026) ─────────────
-   Usuário, no mesmo dia: "altere (e deixe mais sutil) o brilho dos itens
-   mágicos", "Altere (crie outro)" e, vistos os ciscos de luz, "Eu não
-   gostei do efeito dos itens mágicos, quero algo mais sutil." Saem as
-   partículas todas — estrelas de 02/12 e ciscos de hoje. Fica um lume só:
-   uma luz azul (--magia, a cor que neste sistema só a magia usa) no centro da
-   casa, atrás da leitura da peça, que acende e apaga bem devagar (6 s), como
-   brasa fria. O degrau (+1 a +9) só muda a força: de quase nada a um azul
-   que se nota. A estrutura do BrilhoMagico (07-inventario) segue a mesma, e
-   as faíscas continuam no DOM, escondidas, para o desenho poder voltar. */
-#root .menestrel-ui .mn-brilho { --brilho-forca: 0.16; }
-#root .menestrel-ui .mn-brilho--3 { --brilho-forca: 0.20; }
-#root .menestrel-ui .mn-brilho--5 { --brilho-forca: 0.24; }
-#root .menestrel-ui .mn-brilho--7 { --brilho-forca: 0.28; }
-#root .menestrel-ui .mn-brilho--9 { --brilho-forca: 0.32; }
-#root .menestrel-ui .mn-brilho-faisca { display: none; }
-#root .menestrel-ui .mn-brilho::before {
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--magia) 85%, white), color-mix(in srgb, var(--magia) 40%, transparent) 55%, transparent 92%);
-  mix-blend-mode: screen;
-  opacity: calc(var(--brilho-forca) * 0.25);
-  animation: mn-brilho-lume 6s ease-in-out infinite;
-}
-@keyframes mn-brilho-lume {
-  0%, 100% { opacity: calc(var(--brilho-forca) * 0.25); }
-  50%      { opacity: var(--brilho-forca); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .mn-brilho::before { animation: none; opacity: calc(var(--brilho-forca) * 0.7); }
-}
+/* ── O ITEM MÁGICO VOLTA ÀS ESTRELAS (29/12/2026) ──────────────────────────
+   No mesmo dia o usuário pediu outro brilho, recusou os ciscos e o lume que
+   pulsava ("Remova esse efeito de brilho pulsante"), viu cinco efeitos parados
+   na casa ("Nenhum ficou bom") e voltou ao de 02/12: "E as pequenas estrelas
+   brilhando e piscando?" Nada se sobrepõe mais às regras de .mn-brilho-faisca
+   lá de cima; este bloco fica só como registro. */
 
 /* ── A ENERGIA ZERADA EM PRETO E BRANCO (29/12/2026) ───────────────────────
    Usuário: "Quando as energias ficarem zeradas, a imagem fica preto e
@@ -19450,12 +19426,6 @@ html, body,
 #root .menestrel-ui .fp-casa--energia > :is(.fp-liquido, .fp-casa-gotas) { display: none; }
 #root .menestrel-ui .fp-casa--energia:not(.is-zerada) > .fp-casa-vazio { display: none; }
 
-/* ── O ITEM MÁGICO SEM O LUME QUE PULSA (29/12/2026) ───────────────────────
-   Usuário: "Remova esse efeito de brilho pulsante na ficha, me ajude com outro
-   tipo de efeito, pode ser um efeito na casa em si." O lume azul sai; o efeito
-   novo está em escolha (preview/magico-efeitos.html). Até lá a peça mágica não
-   tem sinal na casa além do selo de bônus. */
-#root .menestrel-ui .mn-brilho::before { content: none; animation: none; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
