@@ -1172,3 +1172,19 @@ Concluído em 29/12/2026: as 72 pinturas (armadura-<leao|nobre|sagrada>-<peça>)
 ## Armas comuns refeitas no ChatGPT (29/12/2026)
 
 Pedido: "Depois que terminar as armaduras, refaça todas as armas comuns." As 37 pinturas arma-* de tipo (espadas, leve/medio/pesado, arcos, besta, lanças, maças, machados, mangual, martelo, foice, tridente, cajado, cetros, cimitarra, chicote, rede, boleadeira, bumerangue, fundíbulo/estilingue, shuriken, soqueira, zarabatana) foram trocadas no mesmo nome de arquivo, pelas regras das mágicas: simples e sóbrias, retas, vista plana, proporção real, ≤80% do quadro. Lições: o filtro de imagem do ChatGPT barra armas ao acaso ("atividades ilícitas") — reenviar costuma passar; trocar "arma de soldado" por "peça de acervo, exposta como peça de coleção" ajuda; o shuriken só passou descrito como "estrela chata de ferro forjado, de quatro pontas, com furo no centro". Folha: preview/equip-arte/armas-comuns-2026-12-29.jpg.
+
+## Originais em 1254px e armaduras comuns no desenho do leão (29/12/2026)
+
+- Usuário: "você fez o download das imagens com resolução muito baixa" / "Baixe novamente as imagens já feitas."
+  94 pinturas tinham sido recortadas de captura de tela (367px). As 131 (22 armas mágicas, 37 comuns, 72 armaduras)
+  foram reinstaladas a partir dos originais de 1254px (`preview/equip-arte/<arte>-chatgpt.png`), pelo mesmo
+  `scripts/arma-magica.cjs`. O arquivo final continua em 320px, como todas as outras pinturas.
+- Como baixar do ChatGPT: chatgpt.com/images → "Suas imagens" → abrir a pintura (visualizador traz o blob de 1254px)
+  → `fetch(img.src)` + `<a download>`. O Chrome trava downloads em série: é preciso UMA tecla real
+  (ferramenta de teclado) antes de cada download; se travar, só aba nova destrava.
+  A biblioteca mostra uma imagem por conversa: quando a conversa gerou duas, a outra só está na conversa.
+  Nunca instalar a partir de captura de tela.
+- Usuário: "As armaduras comuns vão usar a mesma imagem das armaduras de 'Dantsem, Eredra, etc' a imagem antiga pode
+  ser excluída." Os 24 arquivos de base (`elmo|peitoral|ombreiras|bracos|pernas|caneleiras|botas|escudo`-`leve|medio|pesado`)
+  passaram a ter o conteúdo de `armadura-leao-<peca>`; as antigas estão em `preview/equip-arte/antigas-figma/`.
+  Código e banco não mudaram. `luvas-*` ficou como estava (não há peça de mão por peso no desenho do leão).
