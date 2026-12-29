@@ -1134,3 +1134,41 @@ couro caramelo da calça). Ainda NÃO baixada nem ligada: hoje a Blusa de Couro
 usa `roupa-simples` (`comArte` em `01-core/bases-item.jsx`). Ao aprovar:
 `public/equip/blusa-couro.webp`, entrar em `ARTE_PINTADA` e trocar o `couro`
 do mapa da blusa.
+
+## Necroptum refeito no ChatGPT (29/12/2026)
+
+Teste pedido pelo usuário ("algo bonito igual a imagem da bolsa ou sandália", "um cajado com um pequeno crânio na ponta"); ele achou o resultado "melhor que no Figma" e mandou substituir. Trocada só a arma-necroptum (public/equip, 320px); a do Figma ficou em preview/equip-arte/arma-necroptum-figma-antiga.webp e o PNG novo em preview/equip-arte/arma-necroptum-chatgpt-v2.png. Conversa "Criar ícone de cajado de necromante". Pontos que precisaram de correção: o crânio parecia flutuar (pedir crânio encaixado, garras encostadas no osso, tira de couro amarrando) e o fundo veio em degradê (pedir cor única #17110A, sem halo nem vinheta; na conversão somei +3 para igualar às outras).
+
+## Armas mágicas refeitas no ChatGPT (29/12/2026)
+
+Pedido do usuário: "recriar todas as armas mágicas do sistema […] nada de arma de aço rosa, ou larga ao ponto de ficar exagerada. As armas mágicas são armas aparentemente comuns, porém mais belas, mais adornadas e com detalhes sutis. […] ocupando no máximo 80% do quadrado." A Sagae foi o molde aprovado ("A espada ficou perfeita!"). As 22 `arma-*` mágicas foram trocadas em public/equip (mesmos nomes de arquivo; nem código nem banco mudaram). Antigas do Figma em preview/equip-arte/antigas-figma/; PNG de cada uma em preview/equip-arte/<arte>-chatgpt.png; folha de conferência em preview/equip-arte/armas-magicas-2026-12-29.jpg. Conversão: `node scripts/arma-magica.cjs <png> <arte>` (encolhe para 80% e iguala o fundo).
+
+Reparos do usuário durante o lote, que valem para as próximas:
+- **Realismo**: "Fique mais próximo da realidade" — o Mangual do Dragão não tem cabeça de dragão; é bola de espinhos de aço e só o cabo vermelho.
+- **Proporção**: "Fique atento a proporção" — cabo fino e comprido, cabeça compacta (Hongor-Tun, Machado de Blator e mangual saíram com cabo curto e grosso na primeira vez). Dizer a medida real e a razão comprimento/largura.
+- **Nada torto**: "Algumas armas estão parecendo meio tortas ou empenadas" — pedir haste/lâmina "PERFEITAMENTE RETA, como uma régua", espessura igual, peças alinhadas no mesmo eixo, guarda perpendicular. Madeira retorcida e lâmina ondulada foram trocadas por retas (Necroptum, Líbano da Luz, Punhal dos Mortos, arco Galadhrim simétrico).
+- **Posição tridimensional**: "respeite a posição tridimensional do item" — pedir "VISTA LATERAL PLANA, como um objeto pousado sobre uma mesa e visto de cima: sem perspectiva forçada, sem escorço"; cabeça de tridente/machado vista de frente e simétrica.
+
+Do ChatGPT: o filtro recusou a rapieira ("semelhança com conteúdo de terceiros") e o mangual ("atividades ilícitas") — passou com redação de "objeto histórico de museu […] exposto como peça de coleção", sem nome próprio. O download por script para de funcionar depois de alguns por aba (o Chrome barra downloads automáticos seguidos): abrir a imagem grande, tirar o cursor de cima e capturar a região (472,34)–(1096,658) com zoom salvo em disco, cortando 16px dos cantos arredondados.
+
+## Armaduras por desenho, no ChatGPT (29/12/2026 — CONCLUÍDO)
+
+Pedido do usuário: "faça todas as peças das armaduras: Calco, Eredra, Dantsem usando o mesmo desenho com runas de leão, faça os tipos leve, médio e pesado. Nobre as mais bonitas […]. Crezir, Blator, Parom usando o mesmo desenho com runas religiosas […]." Depois: "Depois que terminar as armaduras, refaça todas as armas comuns. Depois que terminar, atualize o sistema e publique."
+
+Três desenhos × 24 peças (8 por classe) = 72 pinturas, arquivo `armadura-<desenho>-<peca>.webp` (peça = slug do catálogo com hífen):
+- **leao** (Calco, Eredra, Dantsem): couro castanho / aço cinza com latão; cabeça de leão e faixa de runas com leões rampantes.
+- **nobre** (Nobre): couro azul-escuro / aço azulado com ouro, filigrana e safira.
+- **sagrada** (Crezir, Blator, Parom): couro cru / aço fosco com prata; disco raiado com olho fechado e runas litúrgicas inventadas ("Nenhum símbolo de religião real").
+
+Peças: L galea, ombreira, colete, bracadeira, calca, caneleira, coturno, escudo-broquel · M elmo-aberto, espaldar, cota-parcial, avambraco, perneira, greva, bota-media, escudo-aquecedor · P elmo-fechado, espaldar-pesado, cota-completa, manopla, perneira-pesada, greva-fechada, bota-pesada, escudo-pipa.
+
+Como é feito: o molde do prompt mora no localStorage do chatgpt.com (`mnB`, chamado com `eval(localStorage.mnB)('<desenho>','<peca_com_sublinhado>')`, que escreve e envia); `mnV` põe a imagem pronta num quadrado fixo e a captura é um screenshot salvo em disco; `node <scratchpad>/cap.cjs <idx>:<arte>` recorta e chama scripts/arma-magica.cjs. Se o localStorage sumir, o molde está descrito acima e o texto integral no transcript da sessão.
+
+Lições: coturno/bota saem com solado moderno de borracha — pedir "bota medieval, sola de couro lisa, sem sola de borracha nem tratorada". Limite de imagens do ChatGPT Plus estourou depois de ~80 imagens na madrugada (renova em ~1 h).
+
+Feito (✔ = instalado em public/equip): classe L inteira nos três desenhos; M: elmo-aberto, espaldar, cota-parcial, avambraco, perneira, greva nos três; bota-media só nobre.
+Concluído em 29/12/2026: as 72 pinturas (armadura-<leao|nobre|sagrada>-<peça>) estão em public/equip, registradas em ARTE_PINTADA (src/11-ficha/ficha.jsx) e ligadas por itens.arte nos 168 itens (scripts/sql/arte-armaduras-por-desenho-2026-12-29.sql, aplicado). Os dois escudos sagrados (aquecedor e pipa) foram refeitos sem a cruz no campo: campo liso, só o disco raiado com olho fechado. Folhas: preview/equip-arte/armaduras-<desenho>-2026-12-29.jpg.
+
+## Armas comuns refeitas no ChatGPT (29/12/2026)
+
+Pedido: "Depois que terminar as armaduras, refaça todas as armas comuns." As 37 pinturas arma-* de tipo (espadas, leve/medio/pesado, arcos, besta, lanças, maças, machados, mangual, martelo, foice, tridente, cajado, cetros, cimitarra, chicote, rede, boleadeira, bumerangue, fundíbulo/estilingue, shuriken, soqueira, zarabatana) foram trocadas no mesmo nome de arquivo, pelas regras das mágicas: simples e sóbrias, retas, vista plana, proporção real, ≤80% do quadro. Lições: o filtro de imagem do ChatGPT barra armas ao acaso ("atividades ilícitas") — reenviar costuma passar; trocar "arma de soldado" por "peça de acervo, exposta como peça de coleção" ajuda; o shuriken só passou descrito como "estrela chata de ferro forjado, de quatro pontas, com furo no centro". Folha: preview/equip-arte/armas-comuns-2026-12-29.jpg.

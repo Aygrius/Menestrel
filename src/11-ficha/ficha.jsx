@@ -2287,6 +2287,27 @@ const ARTE_PINTADA = new Set([
   // Braceletes com pintura própria (28/11/2026); antes emprestavam a do anel.
   'bracelete-ouro', 'bracelete-prata', 'bracelete-latao', 'bracelete-marfim',
   'coroa-marfim', 'brincos-marfim', 'piercing-marfim', 'colar-marfim', 'pingente-marfim',
+  /* As armaduras por desenho (29/12/2026), ligadas por `itens.arte`: 24 peças
+     (8 leves, 8 médias, 8 pesadas) em três desenhos — leão (Calco, Eredra,
+     Dantsem), nobre e sagrada (Crezir, Blator, Parom). */
+  'armadura-leao-galea', 'armadura-leao-ombreira', 'armadura-leao-colete', 'armadura-leao-bracadeira',
+  'armadura-leao-calca', 'armadura-leao-caneleira', 'armadura-leao-coturno', 'armadura-leao-escudo-broquel',
+  'armadura-leao-elmo-aberto', 'armadura-leao-espaldar', 'armadura-leao-cota-parcial', 'armadura-leao-avambraco',
+  'armadura-leao-perneira', 'armadura-leao-greva', 'armadura-leao-bota-media', 'armadura-leao-escudo-aquecedor',
+  'armadura-leao-elmo-fechado', 'armadura-leao-espaldar-pesado', 'armadura-leao-cota-completa', 'armadura-leao-manopla',
+  'armadura-leao-perneira-pesada', 'armadura-leao-greva-fechada', 'armadura-leao-bota-pesada', 'armadura-leao-escudo-pipa',
+  'armadura-nobre-galea', 'armadura-nobre-ombreira', 'armadura-nobre-colete', 'armadura-nobre-bracadeira',
+  'armadura-nobre-calca', 'armadura-nobre-caneleira', 'armadura-nobre-coturno', 'armadura-nobre-escudo-broquel',
+  'armadura-nobre-elmo-aberto', 'armadura-nobre-espaldar', 'armadura-nobre-cota-parcial', 'armadura-nobre-avambraco',
+  'armadura-nobre-perneira', 'armadura-nobre-greva', 'armadura-nobre-bota-media', 'armadura-nobre-escudo-aquecedor',
+  'armadura-nobre-elmo-fechado', 'armadura-nobre-espaldar-pesado', 'armadura-nobre-cota-completa', 'armadura-nobre-manopla',
+  'armadura-nobre-perneira-pesada', 'armadura-nobre-greva-fechada', 'armadura-nobre-bota-pesada', 'armadura-nobre-escudo-pipa',
+  'armadura-sagrada-galea', 'armadura-sagrada-ombreira', 'armadura-sagrada-colete', 'armadura-sagrada-bracadeira',
+  'armadura-sagrada-calca', 'armadura-sagrada-caneleira', 'armadura-sagrada-coturno', 'armadura-sagrada-escudo-broquel',
+  'armadura-sagrada-elmo-aberto', 'armadura-sagrada-espaldar', 'armadura-sagrada-cota-parcial', 'armadura-sagrada-avambraco',
+  'armadura-sagrada-perneira', 'armadura-sagrada-greva', 'armadura-sagrada-bota-media', 'armadura-sagrada-escudo-aquecedor',
+  'armadura-sagrada-elmo-fechado', 'armadura-sagrada-espaldar-pesado', 'armadura-sagrada-cota-completa', 'armadura-sagrada-manopla',
+  'armadura-sagrada-perneira-pesada', 'armadura-sagrada-greva-fechada', 'armadura-sagrada-bota-pesada', 'armadura-sagrada-escudo-pipa',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas

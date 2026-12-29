@@ -144,3 +144,113 @@ Os pedidos já enviados ficam nas conversas do ChatGPT ("Retrato de ...").
 
 ✔ meio-orc-masculino-guerreiro (28/12, aprovado) — Guerreiro orc ao amanhecer savait.png
 Pedido do usuário para os próximos meio-orcs: "armaduras e armas mais gastas, e com mais aspecto de sujo, algo sutil."
+✔ meio-orc-masculino-ladino (28/12) — Ladino Orc no Porto Nebuloso.png
+(descartado em 28/12: Orc Monge Oferecendo Pão Artesanal.png — monge de hábito; o usuário quer o sacerdote meio-orc como "uma espécie de shaman e bruxo")
+✔ meio-orc-masculino-sacerdote (28/12) — Xamã Orca no Ritual do Pântano.png
+Meio-orc, direção do usuário (28/12): "O meio-orc sacerdote será uma espécie de shaman e bruxo", "Pois os meio-orcs são levemente menos civilizados" — figurino e cenário rústicos/tribais, equipamento gasto, sujeira sutil.
+✔ meio-orc-masculino-mago (28/12) — Orc Xamã com Orbe de Raios.png
+✔ meio-orc-masculino-rastreador (28/12) — Guerreiro Orc ao Amanhecer Montanhoso.png
+✔ meio-orc-masculino-bardo (28/12) — Músico orc em taverna iluminada pelo fogo.png
+✔ meio-orc-feminino-guerreiro (28/12, aprovado) — Guerreira Orc no Acampamento ao Pôr do Sol.png
+Meio-orc, direção do usuário (28/12, depois): "O meio orc ladino, pode ser estilo assassino." e "O mago é tipo um bruxo necromante." — vale para os dois gêneros; REFAZER meio-orc-masculino-ladino e meio-orc-masculino-mago nesse tom (os registrados são ladrão de cais e feiticeiro de relâmpago).
+✔ meio-orc-feminino-ladino (28/12) — Assassina Orca no Beco Sombrio.png
+✔ meio-orc-feminino-sacerdote (28/12) — Xamã Orca e o Caldeirão Espectral.png
+✔ meio-orc-feminino-mago (28/12) — Necromante Orca no Cemitério Sombrio.png
+✔ meio-orc-feminino-rastreador (28/12) — Caçadora Orca na Floresta ao Amanhecer.png
+✔ meio-orc-feminino-bardo (28/12) — Barda orc em taverna medieval.png
+✔ meio-orc-masculino-ladino (28/12) — Assassino Orc no Beco Medieval.png
+✔ meio-orc-masculino-mago (28/12) — Xamã Orque na Cripta Assombrada.png
+Meio-orc COMPLETO (12) em 28/12: ladino e mago masculinos refeitos (assassino, necromante); as versões antigas (Ladino Orc no Porto Nebuloso, Orc Xamã com Orbe de Raios) foram substituídas. Faltam: elfo dourado, elfo sombrio, pequenino — primeiro de cada raça/gênero vai para aprovação.
+
+## Elfo sombrio (estilo novo)
+
+Direção do usuário (28/12): "Faça o elfo-sombrio de forma mais misteriosa, um ser da noite, de pele azul escuro e cinza escuro, cabelo e olhos negro."
+⬇ elfo-sombrio-masculino-guerreiro (28/12) — Elfo Negro sob a Lua Azul.png — baixado, NÃO registrado: espera o "sim" do usuário; conversa "Retrato de elfo sombrio".
+Usuário (28/12) sobre o elfo sombrio: "Use roupas desgastadas, velhas e surradas."
+⬇ elfo-sombrio-masculino-guerreiro 2ª versão (surrada) — Elfo Sombrio nas Ruínas Lunares.png — baixado, NÃO registrado: espera o "sim".
+Usuário (28/12): "Os elfos-sombrios não possuem jóias, e sua pele é um pouco mais escura e com tatuagens tribais."
+⬇ elfo-sombrio-masculino-guerreiro 3ª versão (sem joias, pele mais escura, tatuagens) — Guerreiro Elfo Negro entre Ruínas Lunares.png — baixado, NÃO registrado: espera o "sim".
+✔ elfo-sombrio-masculino-guerreiro (28/12, aprovado, 3ª versão) — Guerreiro Elfo Negro entre Ruínas Lunares.png
+Usuário (28/12): "Na versão feminina, quero ela com cabelos brancos e prateados."
+Modelo elfo sombrio: pele azul-ardósia bem escura, olhos negros, cabelo negro (homens) / branco-prateado (mulheres), tatuagens tribais abstratas (linhas curvas e pontos), NENHUMA joia, roupas velhas e surradas, cena noturna.
+✔ elfo-sombrio-masculino-ladino (28/12) — Ladino Élfico sob a Lua Cheia.png
+✔ elfo-sombrio-masculino-sacerdote (28/12) — Guardião Élfico à Luz da Lua.png
+✔ elfo-sombrio-masculino-mago (28/12) — Elfo Sombrio e o Orbe Cósmico.png
+✔ elfo-sombrio-masculino-rastreador (28/12) — Arqueiro Élfico sob a Lua Cheia.png
+✔ elfo-sombrio-masculino-bardo (28/12) — Elfo Sombrio Tocando Harpa sob a Lua.png
+Elfo sombrio masculino COMPLETO (6) em 28/12.
+✔ elfo-sombrio-feminino-guerreiro (28/12, aprovado) — Guerreira Élfica sob a Lua Azul.png
+Pequenino, direção do usuário (28/12): "Eles são semelhantes aos Hobbits de O Senhor dos Anéis." — gente pequena, pés grandes e peludos, cabelo cacheado, vida rural; personagens ORIGINAIS (nada de personagem/ator dos filmes). Primeiro de cada gênero vai para aprovação.
+✔ elfo-sombrio-feminino-ladino (28/12) — Ladra Élfica Sob a Lua_gbc.png
+✔ elfo-sombrio-feminino-sacerdote (28/12) — Sacerdotisa Élfica sob a Lua.png
+✔ elfo-sombrio-feminino-mago (28/12) — Feiticeira Élfica e o Orbe Cósmico.png
+✔ elfo-sombrio-feminino-rastreador (28/12) — Arqueira Élfica sob a Lua Cheia.png
+✔ elfo-sombrio-feminino-bardo (28/12) — Elfa tocando alaúde sob a lua cheia.png
+Elfo sombrio COMPLETO (12) em 28/12. Faltam: pequenino (12) e elfo dourado (12).
+
+## Pequenino (estilo novo)
+
+✔ pequenino-masculino-guerreiro (28/12, aprovado) — Hobbit Aventureiro com Espada e Escudo.png
+Usuário (28/12): "Pode fazer todos os pequeninos, inclusive as femininas." (sem parar para aprovar a 1ª mulher). Elfo dourado: "é o mais belo de todos, seus cabelos são loiros ou ruivos e possuem muitas joias." — primeiro vai para aprovação.
+✔ pequenino-masculino-ladino (28/12) — Halfling Ladino entre Barris.png
+✔ pequenino-masculino-sacerdote (28/12) — Banquete Rústico do Condado.png
+✔ pequenino-masculino-mago (28/12) — Feiticeiro do Estudo Encantado.png
+✔ pequenino-masculino-rastreador (28/12) — Aventureiro Halfling com Cão na Floresta.png
+✔ pequenino-masculino-bardo (28/12) — Músico Hobbit na Taverna Dourada.png
+✔ pequenino-feminino-guerreiro (28/12) — Aventureira Halfling no Vilarejo Rústico.png
+✔ pequenino-feminino-ladino (28/12) — Ladra Halfling no Mercado Medieval.png
+✔ pequenino-feminino-sacerdote (28/12) — Anfitriã do Chalé das Ervas.png
+✔ pequenino-feminino-mago (28/12) — Bruxa Halfling e Orbe Encantado.png
+✔ pequenino-feminino-rastreador (28/12) — Guardião dos Campos Dourados.png
+✔ pequenino-feminino-bardo (28/12) — Barda Ruiva no Festival Hobbit.png
+Pequenino COMPLETO (12) em 28/12. Falta só o elfo dourado (12).
+
+## Elfo dourado (estilo novo)
+
+Modelo aprovado pelo usuário em 28/12 ("Guerreiro elfo-dourado aprovado"): pele clara levemente dourada, olhos âmbar, cabelo loiro (ou ruivo) liso e comprido, muitas joias de ouro com pedras âmbar (diadema, brincos, colar, anéis, braceletes), tudo novo e rico, cidade de torres brancas e cúpulas douradas, luz de sol.
+
+✔ elfo-dourado-masculino-guerreiro (28/12) — Guerreiro Élfico Dourado com Espada Cerimonial.png
+✔ elfo-dourado-masculino-ladino (28/12) — Príncipe Élfico com Joia Rubra.png
+✔ elfo-dourado-masculino-sacerdote (28/12) — Sacerdote Solar Élfico no Jardim Templo.png
+✔ elfo-dourado-masculino-mago (28/12) — Mago Élfico ao Pôr do Sol.png
+✔ elfo-dourado-masculino-rastreador (28/12) — Caçador Élfico com Águia Dourada.png
+✔ elfo-dourado-masculino-bardo (28/12) — Bardo Élfico no Baile Dourado.png
+✔ elfo-dourado-feminino-guerreiro (28/12, aprovado) — Guerreira Élfica à Luz Dourada.png
+
+## Refazer (pedido do usuário em 28/12)
+
+Conferir SEMPRE as mãos (5 dedos, uma direita e uma esquerda) com zoom antes de registrar.
+
+- [x] meio-elfo-masculino-rastreador — a flecha na mão ficou estranha
+- [x] meio-elfo-masculino-mago — só 4 dedos na mão
+- [x] meio-orc-masculino-ladino — mudar o fundo para uma floresta
+- [x] elfo-florestal-masculino-rastreador — arco e flecha cortados
+- [x] anao-masculino-sacerdote — mãos com 4 dedos e martelo minúsculo
+- [x] humano-feminino-mago — 4 dedos na mão
+- [x] meio-elfo-feminino-ladino — duas mãos direitas
+- [x] meio-orc-feminino-bardo — mãos com 4 dedos
+- [x] meio-orc-feminino-ladino — mãos com 4 dedos; versão num porto ou navio
+- [x] meio-orc-feminino-mago — mão com 4 dedos
+- [x] elfo-florestal-feminino-mago — mãos com 4 dedos
+- [x] anao-feminino-rastreador — lança pequena e desproporcional
+✔ elfo-dourado-feminino-ladino (28/12) — Elfa Dourada no Baile de Máscaras.png
+✔ elfo-dourado-feminino-sacerdote (28/12) — Sacerdotisa Élfica Dourada com Taça Ritual.png
+✔ elfo-dourado-feminino-mago (28/12) — Feiticeira Élfica ao Pôr do Sol.png
+✔ elfo-dourado-feminino-rastreador (28/12) — Elfa Guardiã e Seu Lobo Branco.png
+✔ elfo-dourado-feminino-bardo (28/12) — Elfa Dourada Tocando Alaúde no Palácio.png
+Elfo dourado COMPLETO (12) em 29/12. Os 96 retratos estão registrados; falta refazer os 12 da lista "Refazer".
+✔ meio-elfo-masculino-rastreador (28/12) — Caçador Élfico ao Pôr do Sol (1).png
+✔ meio-elfo-masculino-mago (28/12) — Feiticeiro Celestial com Orbe Azul.png
+✔ meio-orc-masculino-ladino (28/12) — Assassino Orc na Floresta Nebulosa.png
+✔ elfo-florestal-masculino-rastreador (28/12) — Arqueiro Élfico na Floresta Chuvosa (1).png
+✔ anao-masculino-sacerdote (28/12) — Anão Ferreiro com Martelo e Medalhão.png
+✔ humano-feminino-mago (29/12) — Feiticeira do Orbe Violeta.png
+✔ meio-elfo-feminino-ladino (29/12) — Ladra Élfica sob o Luar (1).png
+29/12: o PC reiniciou; o Chrome DESTA máquina passou a ser o Browser 1 (o Browser 2 baixa em outro computador).
+✔ meio-orc-feminino-bardo (29/12) — Barda Orca Tocando Lira na Taverna.png
+✔ meio-orc-feminino-ladino (29/12) — Orc Assassina no Cais Nebuloso.png
+✔ anao-feminino-rastreador (29/12) — Caçadora Anã na Floresta Enevoada.png
+✔ elfo-florestal-feminino-mago (29/12) — Elfa Âmbar no Círculo de Pedras.png
+✔ meio-orc-feminino-mago (29/12) — Xamã orc no cemitério enevoado.png
+Lista "Refazer" COMPLETA (12) em 29/12: os 96 retratos estão registrados e conferidos. Registro dos refeitos: node scripts/retrato-refeito.cjs "<png>" <chave>.
+Lição: palma aberta sai com 4 dedos (falhou na necromante e na elfa maga, 2 vezes); pedir as mãos FECHADAS em volta de um objeto (cajado, arma, tocha) e o efeito mágico flutuando ou no topo do cajado. Pintura de rosto: pedir "três pontos em linha", senão vira cruz de pontos.
