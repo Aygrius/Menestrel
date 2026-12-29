@@ -1211,3 +1211,42 @@ Tudo pelo ChatGPT, original de 1254px, instalado por `node scripts/arma-magica.c
   Parou no limite DIÁRIO de imagens do ChatGPT (29/12, ~12h; renova em ~15 h). Os pedidos estão no
   `localStorage` do chatgpt.com: `mnR` (textos), `mnF3` (estilo), `mnH` (escreve), `mnS` (envia), `mnD` (baixa).
   O limite por minuto aparece a cada ~20 imagens; três por vez, um ciclo a cada 70 s.
+
+## Consumíveis (pedido de 29/12/2026, à espera do limite de imagens)
+
+Usuário: "O próximo passo é refazer todos os itens consumíveis. Um detalhe em relação ao frasco,
+teremos 3 imagens (cheio, metade, vazio), e o líquido nas cores azul (agua), dourado (cerveja),
+vermelho (sangue), bordô (vinho)." Respostas dele às duas dúvidas: só o RECIPIENTE Frasco muda de
+pintura (os líquidos soltos seguem com a deles) e os outros líquidos usam a cor mais próxima das quatro.
+
+- **Pedidos prontos:** `preview/equip-arte/pedidos-consumiveis.json` (61 pinturas de `public/itens`,
+  mesmos nomes de arquivo). Sufixo de estilo: o dos itens (fundo #18100A, no máximo 80% do quadro).
+- **Frasco:** gerar as 9 NUMA SÓ conversa, para ser o mesmo vidro — vazio (`frasco`), depois
+  `frasco_{azul,dourado,vermelho,bordo}_{meio,cheio}`. Registrar os 8 nomes em `ARTE_ITEM_SLUG`.
+- **Código já escrito, NÃO commitado** (o teste só passa com as 8 pinturas): `arteDoFrasco` em
+  `src/11-ficha/ficha.jsx`, prop `pintura` do `ItemIcone` e a janela do item em
+  `src/07-inventario/inventario.jsx`, teste `src/11-ficha/frasco-com-liquido.test.jsx`.
+  O frasco guardado DENTRO de outro recipiente (GradeDoRecipiente) ainda mostra a pintura vazia.
+- Nada foi gerado: o limite diário do ChatGPT renova por volta das 3h de 30/12.
+- **Líquido solto = dose na cuia** (aprovado em 29/12: "vamos seguir sua sugestão!"): Água, Água Suja,
+  Cerveja, Hidromel/licores, Vinhos/Suco, Óleos e Sangues aparecem na MESMA cuia rasa de madeira, só o
+  conteúdo muda (azul, dourado, vermelho, bordô — as cores do frasco). Elixir, veneno, Fogo Vivo,
+  Karmaquoso e frascos alquímicos seguem no vidrinho. O frasco dentro de outro recipiente não muda.
+  Pinturas novas a LIGAR quando chegarem: `agua_suja` (a base hoje aponta para `agua`), `sangue`
+  (comum, Arcano, Podre), `sangue_demoniaco`, `sangue_celestial`; Suco passa a usar a de `vinho`.
+  Os pedidos já estão no JSON (65 pinturas).
+
+### ONDE PARAMOS (29/12/2026, fim do dia) — retomar daqui
+1. Abrir 3 abas em chatgpt.com (os helpers `mnE2`, `mnS`, `mnD`, `mnH`, `mnR`, `mnF3` seguem no localStorage).
+2. **Roupas, 25 que faltam** (`eval(localStorage.mnH)('<arte>')`): casaco-algodao, chapeu-seda, chapeu-couro,
+   lenco-seda/linho/algodao, luva-pano-seda/couro/algodao, sapato-seda/couro/algodao,
+   sobretudo-seda/couro/algodao, tapa-olho-couro/algodao, blusa-couro, cinto-simples/ornado/nobre,
+   capa-sombra-de-maira, chapeu-bencao-de-sevides, traje-selimonio, sandalia-aleteias.
+   As 18 prontas estão no commit ff59ed8, NÃO publicadas.
+3. **Frasco:** 9 imagens numa só conversa (vazio, depois 4 cores × meio/cheio); instalar em `public/itens`
+   com `node scripts/arma-magica.cjs <png> <arquivo> itens`; registrar os 8 nomes em `ARTE_ITEM_SLUG`;
+   trocar `describe.skip` por `describe` em `src/11-ficha/frasco-com-liquido.test.jsx`.
+4. **Consumíveis:** os 65 pedidos de `preview/equip-arte/pedidos-consumiveis.json` (fora do git), com o
+   sufixo de estilo dos itens e chave `itens:<arquivo>`. Depois ligar `agua_suja`, `sangue`,
+   `sangue_demoniaco`, `sangue_celestial` e o Suco na pintura do vinho; apagar as antigas do computador.
+5. `npm test`, `npm run build`, commit na main e perguntar antes de publicar.

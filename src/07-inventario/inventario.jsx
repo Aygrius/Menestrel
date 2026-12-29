@@ -2822,8 +2822,9 @@ const LINHAS_BAU = 8;
 /* O ÍCONE DO ITEM (23/10/2026): a pintura do equipamento quando o item tem
    uma (window.arteDoItem, 11-ficha), o glifo do Tabler quando não. Usado no
    inventário, na loja e no estoque do Mestre. */
-function ItemIcone({ cat, icon, brilho = 0 }) {
-  const arte = cat && typeof window !== 'undefined' && window.arteDoItem ? window.arteDoItem(cat) : null;
+function ItemIcone({ cat, icon, brilho = 0, pintura = null }) {
+  // `pintura` (29/12/2026): quem sabe mais que o catálogo manda a dele — o frasco com líquido.
+  const arte = pintura || (cat && typeof window !== 'undefined' && window.arteDoItem ? window.arteDoItem(cat) : null);
   return (
     <>
       {arte
@@ -3399,7 +3400,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
         {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
         <span className="inv-card-head">
-          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
+          <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} pintura={window.arteDoFrasco ? window.arteDoFrasco(it, cat, itens, catalogoBySlug) : null} /></span>
         </span>
         {/* Container vestido (ex.: cinto) também entra no grid — mesmo pill de "em uso". */}
         {(it.slot || it.vestido || estaAVenda(it)) && (
@@ -6061,7 +6062,7 @@ function DetalhesItemModal({
         /* A IMAGEM VOLTA (09/12/2026, usuário: "Ao abrir o modal do item, mostrar a
            imagem dele"): desfaz o 26/10, no formato do Compêndio — a pintura no
            alto do corpo, acima do texto (BestDetalheModal `pintura`). */
-        pintura={typeof window !== 'undefined' && window.arteDoItem && (catDoFilho || cat) ? window.arteDoItem(catDoFilho || cat) : null}
+        pintura={(!catDoFilho && window.arteDoFrasco && window.arteDoFrasco(instance, cat, todosItens, catalogoBySlug)) || (typeof window !== 'undefined' && window.arteDoItem && (catDoFilho || cat) ? window.arteDoItem(catDoFilho || cat) : null)}
         /* O PERECÍVEL (27/12/2026, usuário: 'O "apodrece em 24h" sai, e vira uma
            barra vermelha no rodapé da imagem'): quanto do prazo ainda resta. */
         pinturaBarra={(() => {

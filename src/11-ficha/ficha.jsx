@@ -2936,6 +2936,30 @@ function arteDoItem(cat) {
   return ARTE_PINTADA.has(nome) ? '/equip/' + nome + '.webp' : null;
 }
 window.arteDoItem = arteDoItem;
+/* O FRASCO MOSTRA O QUE TEM DENTRO (29/12/2026, usuário: "teremos 3 imagens
+   (cheio, metade, vazio), e o líquido nas cores azul (agua), dourado (cerveja),
+   vermelho (sangue), bordô (vinho)"). Só o RECIPIENTE Frasco muda; os líquidos
+   soltos seguem com a pintura deles. Os outros líquidos usam a cor mais
+   próxima das quatro (resposta do usuário no mesmo dia): água suja em azul;
+   hidromel, licores e óleos em dourado; todo sangue em vermelho; vinhos e
+   suco em bordô. Vazio é a pintura de sempre (/itens/frasco.webp), por isso
+   devolve null. Cheio é de três quartos para cima. Enquanto a pintura da cor
+   não estiver registrada em ARTE_ITEM_SLUG, também devolve null. */
+const FRASCO_COR = [[/sangue/, 'vermelho'], [/vinho|suco/, 'bordo'], [/cerveja|hidromel|licor|oleo/, 'dourado'], [/agua/, 'azul']];
+function arteDoFrasco(inst, cat, todosItens, catalogoBySlug) {
+  if (!inst || !cat || cat.base !== 'frasco' || cat.tipo !== 'L' || !(Number(cat.armazena) > 0)) return null;
+  const medir = typeof window !== 'undefined' ? window.capacidadeContainer : null;
+  if (!medir) return null;
+  const { usado, armazena, filhos } = medir(inst, todosItens || [], catalogoBySlug || {});
+  if (!filhos.length || !(usado > 0) || !(armazena > 0)) return null;
+  const fc = (catalogoBySlug || {})[filhos[0].slug] || {};
+  const texto = [filhos[0].slug, fc.nome, fc.base].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const cor = (FRASCO_COR.find(([re]) => re.test(texto)) || [null, 'azul'])[1];
+  const arquivo = 'frasco_' + cor + '_' + (usado / armazena >= 0.75 - 0.0001 ? 'cheio' : 'meio');
+  return ARTE_ITEM_SLUG.has(arquivo) ? '/itens/' + arquivo + '.webp' : null;
+}
+window.arteDoFrasco = arteDoFrasco;
+
 /* A galeria do Mestre (10-shell/galeria-imagens.jsx) conta as pinturas a
    partir desta mesma lista — o placar nunca discorda do que a ficha usa. */
 window.ARTE_PINTADA = ARTE_PINTADA;
