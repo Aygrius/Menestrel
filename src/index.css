@@ -19389,26 +19389,14 @@ html, body,
   background:
     linear-gradient(to top, color-mix(in srgb, var(--cor) 26%, transparent), color-mix(in srgb, var(--cor) 62%, transparent) 80%, color-mix(in srgb, var(--cor) 88%, white 12%));
 }
+/* SEM O PULSO (29/12/2026, usuário, depois de ver: "Remova esse efeito de brilho
+   pulsante na ficha"). Saem o clarão atrás da pedra e o brilho que respirava dentro
+   do líquido — o de hoje e o de 29/11 (fpRespira). O líquido mais claro fica, parado;
+   o menisco, as bolhas e as gotas da queda seguem. O efeito novo, na casa em si, está
+   em escolha (preview/energia-efeitos.html). */
 #root .menestrel-ui .fp-casa--energia > .fp-liquido::after {
-  background: radial-gradient(70% 60% at 50% 62%, color-mix(in srgb, var(--cor) 80%, white 20%), transparent 78%);
-  animation: fpArde 2.8s ease-in-out infinite;
-}
-@keyframes fpArde { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-#root .menestrel-ui .fp-casa.fp-casa--energia::before {
-  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 58%, transparent), color-mix(in srgb, var(--cor) 20%, transparent) 58%, transparent 96%);
-  mix-blend-mode: screen;
-  opacity: calc(.4 * var(--clarao, 0));
-  animation: fpClarao 2.8s ease-in-out infinite;
-}
-@keyframes fpClarao {
-  0%, 100% { opacity: calc(.4 * var(--clarao, 0)); }
-  50%      { opacity: var(--clarao, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .fp-casa--energia > .fp-liquido::after,
-  #root .menestrel-ui .fp-casa.fp-casa--energia::before { animation: none; }
-  #root .menestrel-ui .fp-casa.fp-casa--energia::before { opacity: calc(.7 * var(--clarao, 0)); }
+  background: radial-gradient(70% 60% at 50% 62%, color-mix(in srgb, var(--cor) 55%, transparent), transparent 78%);
+  animation: none;
 }
 
 /* ── O BRILHO DO ITEM MÁGICO: UM LUME QUE RESPIRA (29/12/2026) ─────────────
