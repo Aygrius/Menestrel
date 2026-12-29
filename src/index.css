@@ -19440,6 +19440,23 @@ html, body,
   -webkit-backdrop-filter: grayscale(1) brightness(.82); backdrop-filter: grayscale(1) brightness(.82);
 }
 
+/* ── A PEDRA INTEIRA, A PERDA SÓ NA BARRA (29/12/2026) ─────────────────────
+   Usuário: "O efeito de perder energia vai ficar apenas na barra, mas quando a
+   barra chega a 0, a imagem fica preto e branca." Saem da pedra o líquido, o
+   menisco, as bolhas, as gotas da queda e o véu que apagava a parte vazia: a
+   pintura fica inteira e colorida em qualquer nível, e quem conta a perda é a
+   barra do pé. O véu só volta com a energia em zero, para tirar a cor. O DOM
+   do líquido segue no componente, escondido. */
+#root .menestrel-ui .fp-casa--energia > :is(.fp-liquido, .fp-casa-gotas) { display: none; }
+#root .menestrel-ui .fp-casa--energia:not(.is-zerada) > .fp-casa-vazio { display: none; }
+
+/* ── O ITEM MÁGICO SEM O LUME QUE PULSA (29/12/2026) ───────────────────────
+   Usuário: "Remova esse efeito de brilho pulsante na ficha, me ajude com outro
+   tipo de efeito, pode ser um efeito na casa em si." O lume azul sai; o efeito
+   novo está em escolha (preview/magico-efeitos.html). Até lá a peça mágica não
+   tem sinal na casa além do selo de bônus. */
+#root .menestrel-ui .mn-brilho::before { content: none; animation: none; }
+
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
    Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."
