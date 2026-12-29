@@ -19405,6 +19405,29 @@ html, body,
    na casa ("Nenhum ficou bom") e voltou ao de 02/12: "E as pequenas estrelas
    brilhando e piscando?" Nada se sobrepõe mais às regras de .mn-brilho-faisca
    lá de cima; este bloco fica só como registro. */
+/* ESTRELAS MENORES, MENOS CARICATAS (29/12/2026, usuário: "Faça as estrelas menores,
+   menos caricatas."). Três coisas as faziam parecer desenho: o tamanho (14 a 22% da
+   casa), o giro enquanto piscavam e o halo roxo. Agora medem de 7 a 11% da casa, com
+   pontas mais finas (o traço mudou no componente), acendem e apagam sem girar e têm só
+   um fio de luz azul em volta. A quantidade por degrau e o compasso não mudaram. */
+#root .menestrel-ui .mn-brilho { --brilho-faisca: 7%; }
+#root .menestrel-ui .mn-brilho--3 { --brilho-faisca: 8%; }
+#root .menestrel-ui .mn-brilho--5 { --brilho-faisca: 9%; }
+#root .menestrel-ui .mn-brilho--7 { --brilho-faisca: 10%; }
+#root .menestrel-ui .mn-brilho--9 { --brilho-faisca: 11%; }
+#root .menestrel-ui .mn-brilho-faisca {
+  filter: drop-shadow(0 0 1.5px rgba(170, 225, 255, 0.8));
+  transform: translate(-50%, -50%) scale(0);
+  animation-name: mn-brilho-cintila;
+}
+#root .menestrel-ui .mn-brilho-faisca--miuda { width: calc(var(--brilho-faisca) * 0.6); filter: drop-shadow(0 0 1px rgba(170, 225, 255, 0.7)); }
+@keyframes mn-brilho-cintila {
+  0%, 36%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  18%           { opacity: .92; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .mn-brilho-faisca { animation: none; opacity: 0.8; transform: translate(-50%, -50%) scale(0.8); }
+}
 
 /* ── A ENERGIA ZERADA EM PRETO E BRANCO (29/12/2026) ───────────────────────
    Usuário: "Quando as energias ficarem zeradas, a imagem fica preto e

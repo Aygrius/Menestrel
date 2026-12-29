@@ -2857,7 +2857,8 @@ const BRILHO_MIUDAS = [
 ];
 const BRILHO_DEGRAUS = { 1: 1, 3: 2, 5: 3, 7: 4, 9: 5 };
 const BRILHO_MIUDAS_POR_DEGRAU = { 1: 2, 3: 3, 5: 4, 7: 5, 9: 6 };
-const BRILHO_ESTRELA = 'M10 0C10.7 6.3 13.7 9.3 20 10C13.7 10.7 10.7 13.7 10 20C9.3 13.7 6.3 10.7 0 10C6.3 9.3 9.3 6.3 10 0Z';
+// Pontas mais finas (29/12/2026, usuário: "Faça as estrelas menores, menos caricatas."): um lampejo, não uma estrela de desenho.
+const BRILHO_ESTRELA = 'M10 0C10.3 7.8 12.2 9.7 20 10C12.2 10.3 10.3 12.2 10 20C9.7 12.2 7.8 10.3 0 10C7.8 9.7 9.7 7.8 10 0Z';
 function BrilhoMagico({ nivel }) {
   const degrau = BRILHO_DEGRAUS[nivel] ? nivel : 1;
   const n = BRILHO_DEGRAUS[degrau];
