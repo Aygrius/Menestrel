@@ -19395,8 +19395,16 @@ html, body,
    o menisco, as bolhas e as gotas da queda seguem. O efeito novo, na casa em si, está
    em escolha (preview/energia-efeitos.html). */
 #root .menestrel-ui .fp-casa--energia > .fp-liquido::after {
-  background: radial-gradient(70% 60% at 50% 62%, color-mix(in srgb, var(--cor) 55%, transparent), transparent 78%);
-  animation: none;
+  background: radial-gradient(70% 60% at 50% 62%, color-mix(in srgb, var(--cor) 80%, white 20%), transparent 78%);
+  animation: fpArde 2.8s ease-in-out infinite;
+}
+/* O BRILHO DE DENTRO VOLTA (29/12/2026, usuário: "Acho que você removeu o efeito anterior
+   das energias, parecia que tinha algo dentro das pedras."). O pulso que ele mandou tirar
+   era o do item mágico, não este. Volta a luz que respira dentro da pedra; o clarão por
+   trás da casa continua fora. */
+@keyframes fpArde { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .fp-casa--energia > .fp-liquido::after { animation: none; }
 }
 
 /* ── O ITEM MÁGICO VOLTA ÀS ESTRELAS (29/12/2026) ──────────────────────────
@@ -19454,7 +19462,11 @@ html, body,
    pintura fica inteira e colorida em qualquer nível, e quem conta a perda é a
    barra do pé. O véu só volta com a energia em zero, para tirar a cor. O DOM
    do líquido segue no componente, escondido. */
-#root .menestrel-ui .fp-casa--energia > :is(.fp-liquido, .fp-casa-gotas) { display: none; }
+/* Corrigido no mesmo dia: o que há DENTRO da pedra fica (a luz que respira e as bolhas),
+   só deixa de marcar o nível — o líquido ocupa a pedra inteira, sem a linha da superfície. */
+#root .menestrel-ui .fp-casa--energia > .fp-casa-gotas { display: none; }
+#root .menestrel-ui .fp-casa--energia > .fp-liquido { --falta: 0%; --g-falta: 14%; transition: none; }
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::before { display: none; }
 #root .menestrel-ui .fp-casa--energia:not(.is-zerada) > .fp-casa-vazio { display: none; }
 
 
