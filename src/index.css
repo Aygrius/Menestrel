@@ -19415,18 +19415,26 @@ html, body,
 #root .menestrel-ui .mn-brilho--5 { --brilho-faisca: 9%; }
 #root .menestrel-ui .mn-brilho--7 { --brilho-faisca: 10%; }
 #root .menestrel-ui .mn-brilho--9 { --brilho-faisca: 11%; }
+/* SÓ A PISCADA, COM INTERVALO (29/12/2026, usuário: "Dê um intervalo entre as
+   piscadas. E deixe apenas as piscadas."). A estrela não cresce nem encolhe mais: fica
+   no tamanho dela e só acende e apaga. O ciclo passa de 2,8 s para 6 s — as estrelas
+   da casa piscam uma atrás da outra em pouco mais de 1 s e depois a casa descansa. */
 #root .menestrel-ui .mn-brilho-faisca {
   filter: drop-shadow(0 0 1.5px rgba(170, 225, 255, 0.8));
-  transform: translate(-50%, -50%) scale(0);
-  animation-name: mn-brilho-cintila;
+  transform: translate(-50%, -50%);
+  animation: mn-brilho-pisca 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.22s);
 }
-#root .menestrel-ui .mn-brilho-faisca--miuda { width: calc(var(--brilho-faisca) * 0.6); filter: drop-shadow(0 0 1px rgba(170, 225, 255, 0.7)); }
-@keyframes mn-brilho-cintila {
-  0%, 36%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
-  18%           { opacity: .92; transform: translate(-50%, -50%) scale(1); }
+#root .menestrel-ui .mn-brilho-faisca--miuda {
+  width: calc(var(--brilho-faisca) * 0.6); filter: drop-shadow(0 0 1px rgba(170, 225, 255, 0.7));
+  animation-duration: 6s; animation-delay: calc(var(--i) * 0.22s);
+}
+@keyframes mn-brilho-pisca {
+  0%, 14%, 100% { opacity: 0; }
+  7%            { opacity: .92; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .mn-brilho-faisca { animation: none; opacity: 0.8; transform: translate(-50%, -50%) scale(0.8); }
+  #root .menestrel-ui .mn-brilho-faisca { animation: none; opacity: 0.8; transform: translate(-50%, -50%); }
 }
 
 /* ── A ENERGIA ZERADA EM PRETO E BRANCO (29/12/2026) ───────────────────────
