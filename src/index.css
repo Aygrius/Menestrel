@@ -20475,6 +20475,11 @@ html, body,
 /* O recipiente que vai receber o item arrastado. */
 #root .menestrel-ui [data-recipiente-id].is-alvo { outline: 2px solid var(--vivo); outline-offset: 2px; }
 #root .menestrel-ui .invj-linha.is-alvo { outline-offset: -2px; border-radius: 6px; }
+/* EM USO SEM REALCE E SEM RÉGUA (29/12/2026, usuário: "em \"Em uso\" eu não quero hover ao
+   passar o mouse, também não quero linha separadora"). Só a lista do corpo; as linhas
+   dos Guardados no celular seguem como estavam. */
+#root .menestrel-ui .invj-uso .invj-linha { border-bottom: 0; }
+#root .menestrel-ui .invj-uso .invj-linha:hover { background: none; }
 
 @media (max-width: 899px) {
   #root .menestrel-ui .ms-modal.modal-inventario { --invj-pintura: 46px; }
