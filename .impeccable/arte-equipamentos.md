@@ -1250,3 +1250,11 @@ pintura (os líquidos soltos seguem com a deles) e os outros líquidos usam a co
    sufixo de estilo dos itens e chave `itens:<arquivo>`. Depois ligar `agua_suja`, `sangue`,
    `sangue_demoniaco`, `sangue_celestial` e o Suco na pintura do vinho; apagar as antigas do computador.
 5. `npm test`, `npm run build`, commit na main e perguntar antes de publicar.
+
+### 640px (29/12/2026, noite)
+Usuário: "As armas, por ficarem em uma casa maior, parecem sem qualidade." O `arma-magica.cjs` passou a
+gravar em 640px (q86) e as 239 pinturas com original `-chatgpt.png` foram regravadas, mais as 24 cópias
+das armaduras comuns. Continuam pequenas (sem original grande): 42 em `public/equip` (roupas ainda não
+refeitas, máscaras, luvas, itens mágicos únicos) e 133 em `public/itens` (240 e 320px) — sobem de
+resolução quando forem refeitas. Energia: pedra inteira, perda só na barra, P&B no zero; item mágico sem
+lume, efeito novo em escolha (`preview/magico-efeitos.html`).
