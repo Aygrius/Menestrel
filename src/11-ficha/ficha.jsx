@@ -897,8 +897,8 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd, genero
         const arte = cond ? arteDaCondicao(b.key, genero) : ARTE_GEMA[b.key];
         return (
           <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '')
-              + (cond ? '' : ' fp-casa--energia') + (caindo[b.key] ? ' is-caindo' : '') + m.className}
-            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%', '--nivel': pct + '%', '--cor': cor, ...(arte ? { '--arte': 'url("' + arte + '")' } : {}) }) }} {...m.props}>
+              + (cond ? '' : ' fp-casa--energia' + (pct === 0 ? ' is-zerada' : '')) + (caindo[b.key] ? ' is-caindo' : '') + m.className}
+            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%', '--nivel': pct + '%', '--clarao': (pct / 100).toFixed(2), '--cor': cor, ...(arte ? { '--arte': 'url("' + arte + '")' } : {}) }) }} {...m.props}>
             {!arte && <i className={'ti ' + (b.icon || 'ti-circle')} aria-hidden="true" />}
             {/* O LÍQUIDO MÁGICO (29/11/2026, 3ª versão — usuário: "eu quero um efeito
                 de líquido, como uma jarra com um líquido mágico"; a onda da 2ª não
@@ -2252,6 +2252,9 @@ const ARTE_PINTADA = new Set([
   'broche-ouro', 'broche-prata', 'broche-cobre',
   'medalha-ouro', 'medalha-prata', 'medalha-cobre',
   'pingente-ouro', 'pingente-prata', 'pingente-cobre',
+  // 29/12/2026: as joias refeitas; pulseira e gargantilha ganharam pintura própria.
+  'pulseira-ouro', 'pulseira-prata', 'pulseira-cobre',
+  'gargantilha-ouro', 'gargantilha-prata', 'gargantilha-cobre',
   'capuz-seda', 'capuz-couro', 'capuz-algodao',
   'mascara-porcelana', 'mascara-couro', 'mascara-ferro',
   // "Os próximos itens que eu quero que faça os casacos." (usuário, 26/10/2026)

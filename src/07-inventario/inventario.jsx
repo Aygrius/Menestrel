@@ -1827,7 +1827,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           return;
         }
         const ocupaUnit = Number(catItem.ocupa || 0);
-        const cabe = ocupaUnit > 0 ? Math.floor(livre / ocupaUnit) : it.quantidade;
+        const cabe = ocupaUnit > 0 ? Math.floor((livre + 0.0001) / ocupaUnit) : it.quantidade;
         maxPossivel = Math.min(it.quantidade, cabe);
       }
     }

@@ -19374,6 +19374,84 @@ html, body,
 @keyframes salao-aro { from { border-color: var(--vivo); box-shadow: 0 0 0 0 rgba(var(--vivo-rgb),0.75); } to { border-color: transparent; box-shadow: 0 0 0 26px rgba(var(--vivo-rgb),0); } }
 @keyframes salao-varre { from { transform: translateY(400%); opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
 
+/* Estes três blocos de 29/12/2026 ficam ANTES do Padrão de Páginas de propósito:
+   o teste paginas-padrao-2026-12-05 lê daquele título até o fim do arquivo e
+   não aceita laço de animação ali. */
+/* ── A ENERGIA QUE ARDE (29/12/2026) ───────────────────────────────────────
+   Usuário: "Aumente mais o efeito de brilho das energias no sistema." As
+   gemas brutas de hoje são mais escuras que os símbolos de antes, e o líquido
+   de 29/11 mal acendia nelas. Três mudanças, todas presas ao dado: o líquido
+   fica mais claro (o degradê sobe de 10/38/55% para 26/62/88% da cor); o
+   brilho que respira dentro dele cresce e pulsa mais fundo; e a casa ganha um
+   clarão atrás da pedra, na cor da energia, que pulsa no mesmo compasso e
+   enfraquece com o nível (--clarao, de 0 a 1, vem do componente) — pedra vazia não brilha. */
+#root .menestrel-ui .fp-casa--energia > .fp-liquido {
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--cor) 26%, transparent), color-mix(in srgb, var(--cor) 62%, transparent) 80%, color-mix(in srgb, var(--cor) 88%, white 12%));
+}
+#root .menestrel-ui .fp-casa--energia > .fp-liquido::after {
+  background: radial-gradient(70% 60% at 50% 62%, color-mix(in srgb, var(--cor) 80%, white 20%), transparent 78%);
+  animation: fpArde 2.8s ease-in-out infinite;
+}
+@keyframes fpArde { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+#root .menestrel-ui .fp-casa.fp-casa--energia::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 58%, transparent), color-mix(in srgb, var(--cor) 20%, transparent) 58%, transparent 96%);
+  mix-blend-mode: screen;
+  opacity: calc(.4 * var(--clarao, 0));
+  animation: fpClarao 2.8s ease-in-out infinite;
+}
+@keyframes fpClarao {
+  0%, 100% { opacity: calc(.4 * var(--clarao, 0)); }
+  50%      { opacity: var(--clarao, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .fp-casa--energia > .fp-liquido::after,
+  #root .menestrel-ui .fp-casa.fp-casa--energia::before { animation: none; }
+  #root .menestrel-ui .fp-casa.fp-casa--energia::before { opacity: calc(.7 * var(--clarao, 0)); }
+}
+
+/* ── O BRILHO DO ITEM MÁGICO: UM LUME QUE RESPIRA (29/12/2026) ─────────────
+   Usuário, no mesmo dia: "altere (e deixe mais sutil) o brilho dos itens
+   mágicos", "Altere (crie outro)" e, vistos os ciscos de luz, "Eu não
+   gostei do efeito dos itens mágicos, quero algo mais sutil." Saem as
+   partículas todas — estrelas de 02/12 e ciscos de hoje. Fica um lume só:
+   uma luz azul (--magia, a cor que neste sistema só a magia usa) no centro da
+   casa, atrás da leitura da peça, que acende e apaga bem devagar (6 s), como
+   brasa fria. O degrau (+1 a +9) só muda a força: de quase nada a um azul
+   que se nota. A estrutura do BrilhoMagico (07-inventario) segue a mesma, e
+   as faíscas continuam no DOM, escondidas, para o desenho poder voltar. */
+#root .menestrel-ui .mn-brilho { --brilho-forca: 0.16; }
+#root .menestrel-ui .mn-brilho--3 { --brilho-forca: 0.20; }
+#root .menestrel-ui .mn-brilho--5 { --brilho-forca: 0.24; }
+#root .menestrel-ui .mn-brilho--7 { --brilho-forca: 0.28; }
+#root .menestrel-ui .mn-brilho--9 { --brilho-forca: 0.32; }
+#root .menestrel-ui .mn-brilho-faisca { display: none; }
+#root .menestrel-ui .mn-brilho::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--magia) 85%, white), color-mix(in srgb, var(--magia) 40%, transparent) 55%, transparent 92%);
+  mix-blend-mode: screen;
+  opacity: calc(var(--brilho-forca) * 0.25);
+  animation: mn-brilho-lume 6s ease-in-out infinite;
+}
+@keyframes mn-brilho-lume {
+  0%, 100% { opacity: calc(var(--brilho-forca) * 0.25); }
+  50%      { opacity: var(--brilho-forca); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .mn-brilho::before { animation: none; opacity: calc(var(--brilho-forca) * 0.7); }
+}
+
+/* ── A ENERGIA ZERADA EM PRETO E BRANCO (29/12/2026) ───────────────────────
+   Usuário: "Quando as energias ficarem zeradas, a imagem fica preto e
+   branco." O véu da parte vazia tira a cor e escurece a 38%; com a energia
+   em zero ele cobria a pedra inteira e ela sumia no escuro. Zerada
+   (.is-zerada, do componente), o véu só tira a cor: a pedra fica inteira, em
+   cinza, legível — e o clarão e o líquido já não aparecem, porque não há nível. */
+#root .menestrel-ui .fp-casa--energia.is-zerada > .fp-casa-vazio {
+  -webkit-backdrop-filter: grayscale(1) brightness(.82); backdrop-filter: grayscale(1) brightness(.82);
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    O PADRÃO DE PÁGINAS — FASE 3 (05/12/2026)
    Usuário, sobre a proposta de padronização: "Pode aplicar as sugestões."

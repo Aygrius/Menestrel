@@ -247,7 +247,7 @@ function recipienteParaPertence(equipamento, itemCat, catalogoBySlug) {
   if (comPilha) return comPilha.recipiente;
   const ocupa = (x) => (Number(cats[x.slug] && cats[x.slug].ocupa) || 0) * (Number(x.qtd) || 1);
   const livre = (e) => Number(cats[e.slug].armazena) - conteudoDo(lista, e.recipiente).reduce((t, c) => t + ocupa(c), 0);
-  const comEspaco = aceitam.find((e) => livre(e) >= (Number(itemCat.ocupa) || 0));
+  const comEspaco = aceitam.find((e) => livre(e) + 0.0001 >= (Number(itemCat.ocupa) || 0));
   return (comEspaco || aceitam[0]).recipiente;
 }
 function novoIdRecipiente(lista) {

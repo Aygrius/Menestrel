@@ -176,7 +176,8 @@ const BASES_ITEM = [
   ...comArte(veste('piercing', 'Piercing', ['orelha'], ['ouro', 'prata', 'cobre', 'latao', 'marfim']), { ...METAL_PROPRIO('piercing'), marfim: null }),
   ...comArte(veste('colar', 'Colar', ['pescoco'], METAL), { ...METAL_ANTIGO('colar'), marfim: null }),
   ...comArte(veste('pingente', 'Pingente', ['pescoco'], METAL), { ...METAL_PROPRIO('pingente'), marfim: null }),
-  ...comArte(veste('gargantilha', 'Gargantilha', ['pescoco'], METAL), METAL_ANTIGO('colar')),
+  // Pintura própria desde 29/12/2026 (aro rígido); antes emprestava a do colar.
+  ...comArte(veste('gargantilha', 'Gargantilha', ['pescoco'], METAL), METAL_PROPRIO('gargantilha')),
   ...veste('cachecol', 'Cachecol', ['pescoco'], ['seda', 'linho', 'algodao']),
   ...veste('lenco', 'Lenço', ['pescoco'], ['seda', 'linho', 'algodao']),
   ...comArte(veste('dragona', 'Dragona', ['ombro'], TECIDO),
@@ -201,7 +202,8 @@ const BASES_ITEM = [
   ...comArte(veste('anel', 'Anel', ['dedo'], ['ouro', 'prata', 'latao', 'marfim']), METAL_ANTIGO('anel')),
   // Pintura própria por material desde 28/11/2026 ("Crie imagens para os braceletes"); antes, a do anel.
   ...veste('bracelete', 'Bracelete', ['pulso'], ['ouro', 'prata', 'latao', 'marfim']),
-  ...comArte(veste('pulseira', 'Pulseira', ['pulso'], METAL), METAL_ANTIGO('anel')),
+  // Pintura própria desde 29/12/2026 (corrente de elos); antes emprestava a do anel.
+  ...comArte(veste('pulseira', 'Pulseira', ['pulso'], METAL), METAL_PROPRIO('pulseira')),
   // Pintura própria desde 27/11/2026 (luva-pano-*); antes emprestava a manopla leve.
   ...veste('luva-pano', 'Luva', ['pulso'], ['seda', 'couro', 'algodao']),
   ...veste('sandalia', 'Sandália', ['pe'], TECIDO, BASE_ITEM).map((b) => ({ ...b, arte: 'sandalias' })),

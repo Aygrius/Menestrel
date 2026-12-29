@@ -605,7 +605,11 @@ function podeMoverParaContainer(itemCat, containerCat, containerInst, todosItens
     return { ok: false, motivo: `sem casa livre (${casas} de ${casas})` };
   }
   const ocupa = Number(itemCat?.ocupa || 0);
-  if (ocupa > livre) return { ok: false, motivo: `sem espaço (precisa ${ocupa}, livre ${livre.toFixed(1)})` };
+  /* A FOLGA (29/12/2026, usuário: "O cinto [...] tem 0,9/1 de espaço, e eu não
+     consigo inserir mais um topázio que pesa 0,1"): em ponto flutuante,
+     1 − 0,9 dá 0,09999999999999998, menor que 0,1, e a última peça que cabia
+     exata era recusada. A mesma folga de 0,0001 que o arrastar já usava. */
+  if (ocupa > livre + 0.0001) return { ok: false, motivo: `sem espaço (precisa ${ocupa}, livre ${livre.toFixed(1)})` };
   return { ok: true };
 }
 
