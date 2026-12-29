@@ -540,11 +540,17 @@ const GEMA_AGONIA = {
 /* OS SÍMBOLOS DAS ENERGIAS (04/12/2026, usuário: "o coração, o capacete e o
    olho azul"): no lugar das gemas lapidadas, um símbolo de pedra preciosa
    por energia, com o fundo recortado (transparente) para a máscara do líquido
-   casar com o desenho. O nome ARTE_GEMA ficou: ainda é pedra. */
+   casar com o desenho. O nome ARTE_GEMA ficou: ainda é pedra.
+
+   AS GEMAS BRUTAS (29/12/2026, usuário: "uma gema bruta vermelha que pulsa"
+   e, depois, "formatos parecidos (mas em formatos brutos diferentes) [...]
+   um verde escuro e outro azul escuro"): os três símbolos saíram. Cada
+   energia é uma pedra não lapidada, de talhe próprio — bloco vermelho,
+   prisma verde-escuro, drusa azul-escura —, ainda com o fundo recortado. */
 const ARTE_GEMA = {
-  ef: '/energia/simbolo-coracao.webp',
-  eh: '/energia/simbolo-elmo.webp',
-  ka: '/energia/simbolo-olho.webp',
+  ef: '/energia/gema-bruta.webp',
+  eh: '/energia/gema-verde.webp',
+  ka: '/energia/gema-azul.webp',
 };
 
 /* COMO A PEDRA CONTA O VALOR — E POR QUE SÃO DOIS JEITOS (27/10/2026)
@@ -2595,6 +2601,8 @@ const ARTE_ITEM_SLUG = new Set([
      Profano preto e brasa, Sagrado branco e ouro. As duas gotas saíram em 04/12/2026: a Água e
      a Água Suja usam a do Karmaquoso, pela base, e as pinturas sobravam. */
   'pelo', 'pelo_dourado', 'pelo_podre', 'pelo_maldito', 'pelo_abencoado', 'pelo_de_fogo',
+  // Frutas e raízes (29/12/2026): seis consumíveis novos, cada um com a pintura dele.
+  'fruta_cenna', 'fruta_plucar', 'fruta_ponica', 'raiz_innesi', 'raiz_liconsis', 'blicora',
 ]);
 
 /* ── A PINTURA DO ITEM PELO TIPO (26/10/2026) ──────────────────────────────
@@ -2628,6 +2636,13 @@ const ARTE_ITEM_NOVA = new Set([
      arquivos viraram `erva.webp` e `cogumelo.webp` e a tabela abaixo leva o
      tipo inteiro a eles, como já era com Livro e Manual. */
   'erva', 'cogumelo',
+  /* OS MINERAIS (29/12/2026, pedido do usuário: "Refaça as imagens dos
+     minerais, e crie pelo menos mais 4 tipos"): cada pedra, metal e cristal
+     mágico com a pintura dele, pela base (01-core/bases-item.jsx). */
+  'gema_ametista', 'gema_ambar', 'gema_topazio', 'opala', 'turmalina', 'obsidiana',
+  'perola', 'perola_negra', 'carvao', 'lingote_ferro', 'lingote_cobre', 'lingote_ouro',
+  'lingote_prata', 'cristal_branco', 'cristal_purpura', 'cristal_marrom',
+  'cristal_vermelho', 'cristal_negro', 'cristal_azul',
   // Flor e planta, pela mesma regra (30/10/2026). O slug da flor é `flolha_*`;
   // quem casa é o NOME, que começa com "Flor".
   'flor', 'planta',
