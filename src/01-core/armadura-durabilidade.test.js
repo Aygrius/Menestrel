@@ -89,6 +89,14 @@ describe('reforma das armaduras', () => {
     expect(window.bonusDeConjunto([eq('galea', 'cabeca'), { ...eq('ombreira', 'ombro'), quebrada: true }], CAT2)).toBeNull();
   });
 
+  it('conjunto mágico completo soma o bônus de poço dele (30/12/2026)', () => {
+    const CATM = { e: { slug: 'e', conjunto: 'media-filanti', tipo_armadura: 'M', grupo: 'Armaduras', slot_equip: 'cabeca', absorcao: 2, resistencia: 1 } };
+    expect(window.bonusDeConjunto([eq('e', 'cabeca')], CATM)).toEqual({ conjunto: 'media-filanti', tipo: 'M', abs: 3, def: 1, pocos: { eh: 50 } });
+    expect(window.BONUS_CONJUNTO_MAGICO).toEqual({
+      'leve-elemental': { ka: 50 }, 'media-filanti': { eh: 50 }, 'media-infernal': { ef: 20 }, 'pesada-celestial': { vb: 30 },
+    });
+  });
+
   it('o kit se desmonta nas peças, no mesmo recipiente, e some uma unidade', () => {
     const itens = [{ instanceId: 'k1', slug: 'kit', quantidade: 2, containerId: 'mochila' }];
     const r = window.desmontarKit(itens, 'k1', CAT2);

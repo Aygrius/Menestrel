@@ -850,6 +850,7 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
   let modVelTotal  = 0;    // VEL das peças (mod_vel do catálogo, 26/10/2026)
   let modKarTotal  = 0;    // KAR das peças (mod_kar do catálogo, 26/10/2026)
   let tipoPeitoral = '';
+  let pocoConj = {};       // bônus de poço do conjunto mágico completo (30/12/2026)
   if (catalogoBySlug && p?.inventario?.itens) {
     p.inventario.itens.forEach((it) => {
       // Critério único de "está no corpo" (01-core/inventario-helpers.jsx):
@@ -887,12 +888,13 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
        leve Abs 2 / Def 2, média 3/1, pesada 4/0 (defesa desde 07/11/2026). Ver bonusDeConjunto. */
     const _bonusConj = (typeof bonusDeConjunto === 'function' ? bonusDeConjunto : window.bonusDeConjunto);
     const conj = _bonusConj ? _bonusConj(p.inventario.itens, catalogoBySlug) : null;
-    if (conj) { absorcaoTotal += conj.abs; defesaTotal += conj.def; }
+    if (conj) { absorcaoTotal += conj.abs; defesaTotal += conj.def; pocoConj = conj.pocos || {}; }
   }
   // Os ajustes passivos das peças (proposta de 26/10/2026): botas aceleram,
   // armadura pesada atrasa e abafa o karma; joia de metal arcano abre karma.
-  const velocFinal = Math.max(0, veloc + modVelTotal);
-  const karmaFinal = atributosBase.aura < 1 ? 0 : Math.max(0, karma + modKarTotal);
+  // + o conjunto mágico completo (BONUS_CONJUNTO_MAGICO, inventario-helpers).
+  const velocFinal = Math.max(0, veloc + modVelTotal + (pocoConj.vb || 0));
+  const karmaFinal = atributosBase.aura < 1 ? 0 : Math.max(0, karma + modKarTotal + (pocoConj.ka || 0));
   /* Sem aura não há POÇO, e o bônus com prazo não o ressuscita — a mesma regra
      que o bônus de condição já respeita (ver `karma`, acima). Somá-lo sem a
      guarda fazia um Karma Líquido dar 10 de karma a quem não tem poço nenhum,
@@ -930,8 +932,8 @@ function calcularFicha(p, catalogoBySlug, condicoesAtuais, ventoDegrau, subraca,
          É o que deixa a EH chegar a 35 com máximo 30 e voltar sozinha ao
          fim do prazo. A conta mora em 01-core/efeito-temporario.jsx e chega
          pelo window: esta fase carrega antes daquela. */
-      energiaFisica: ef + _temp.ef,
-      energiaHeroica: eh + _temp.eh,
+      energiaFisica: ef + _temp.ef + (pocoConj.ef || 0),
+      energiaHeroica: eh + _temp.eh + (pocoConj.eh || 0),
       resistenciaFisica: resFisica,
       resistenciaMagica: resMagica,
       absorcao: absorcaoTotal + _temp.ar,

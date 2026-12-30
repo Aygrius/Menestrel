@@ -820,6 +820,19 @@ const BONUS_CONJUNTO = {
   P: { abs: 4, def: 0 },
 };
 
+/* CONJUNTOS MÁGICOS (30/12/2026, usuário): além do bônus da classe, quatro
+   armaduras mágicas dão um bônus de POÇO "se todas as peças forem equipadas":
+   Elemental +50 de karma, Filanti +50 de energia heroica, Infernal +20 de
+   energia física, Celestial +30 de velocidade. A chave é `itens.conjunto`.
+   As outras cinco mágicas levam o encanto em cada peça, no catálogo (peso,
+   força, karma, defesa, resistência ou absorção), e não passam por aqui. */
+const BONUS_CONJUNTO_MAGICO = {
+  'leve-elemental': { ka: 50 },
+  'media-filanti': { eh: 50 },
+  'media-infernal': { ef: 20 },
+  'pesada-celestial': { vb: 30 },
+};
+
 function ehKitDeArmadura(cat) {
   return !!(cat && cat.conjunto && cat.grupo === 'Armaduras' && !cat.slot_equip);
 }
@@ -858,7 +871,8 @@ function bonusDeConjunto(itens, catalogoBySlug) {
     if (precisa.length === 0 || !precisa.every((s) => noCorpo[conjunto].has(s))) continue;
     const tipo = catalogoBySlug[precisa[0]]?.tipo_armadura;
     const b = BONUS_CONJUNTO[tipo];
-    if (b) return { conjunto, tipo, abs: b.abs, def: b.def };
+    const pocos = BONUS_CONJUNTO_MAGICO[conjunto];
+    if (b) return { conjunto, tipo, abs: b.abs, def: b.def, ...(pocos ? { pocos } : {}) };
   }
   return null;
 }
@@ -2395,7 +2409,7 @@ Object.assign(window, {
   LOJA_EDICAO_TTL_MS, lojaEmEdicao,
   calcResistenciaArmadura, resistenciaDeCriatura, FATOR_RESISTENCIA_CRIATURA,
   pecasDeArmadura, distribuirResistencia, inventarioComDesgaste,
-  resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, ehKitDeArmadura, pecasDosConjuntos,
+  resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, BONUS_CONJUNTO_MAGICO, ehKitDeArmadura, pecasDosConjuntos,
   bonusDeConjunto, pecasDoKit, desmontarKit,
   restricaoDaHabilidade, classeDaArmaduraVestida, passosDaArmaduraNaHabilidade, CLASSE_ARMADURA_NOME,
   ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
