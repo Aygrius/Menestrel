@@ -30,7 +30,7 @@ const com = (slug, quantidade) => window.arteDoFrasco(
 /* EM ESPERA (29/12/2026): as oito pinturas ainda não existem (limite diário de
    imagens). Quando chegarem e entrarem em ARTE_ITEM_SLUG, trocar describe.skip
    por describe. */
-describe.skip('a pintura do frasco segue o líquido e o nível', () => {
+describe('a pintura do frasco segue o líquido e o nível', () => {
   it('vazio fica com a pintura de sempre', () => {
     expect(window.arteDoFrasco({ instanceId: 'f1', slug: 'frasco' }, frasco, [{ instanceId: 'f1', slug: 'frasco' }], cat)).toBe(null);
   });

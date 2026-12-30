@@ -2598,6 +2598,15 @@ const ARTE_ITEM_SLUG = new Set([
   'carne_draconica',
   // Carne Podre (27/12/2026): o que a carne vira depois de 24 h de relógio.
   'carne_podre',
+  /* 30/12/2026, usuário: "Precisamos de mais 2 tipos de cogumelo. Falta fazer as
+     demais carnes..." — o Lumenia (vermelho) e o Rubus (negro) ganham a pintura
+     deles; o Aria segue com a laranja do tipo (`cogumelo`). Carne comum, Arcana e
+     Sagrada deixam de emprestar a da Titânica. O slug ganha da tabela por tipo. */
+  'cogumelo_lumenia', 'cogumelo_orichalcum', 'carne', 'carne_mistica', 'carne_celestial',
+  /* O FRASCO COM LÍQUIDO (29/12/2026, pinturas de 30/12): o mesmo vidro, meio ou
+     cheio, nas quatro cores — ver arteDoFrasco. */
+  'frasco_azul_meio', 'frasco_azul_cheio', 'frasco_dourado_meio', 'frasco_dourado_cheio',
+  'frasco_vermelho_meio', 'frasco_vermelho_cheio', 'frasco_bordo_meio', 'frasco_bordo_cheio',
   // 28/12/2026: uma garrafa para todos os vinhos e um prato para as refeições.
   'vinho', 'refeicao',
   // os 20 mais comuns seguintes (24/10/2026)

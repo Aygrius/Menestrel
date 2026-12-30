@@ -138,11 +138,18 @@ describe('a colheita: uma pintura por tipo', () => {
   it.each(['Cogumelo Aria', 'Cogumelo Lumenia', 'Cogumelo Rubus'])('%s usa a pintura de cogumelo', (nome) => {
     expect(arte(nome)).toBe('/itens/cogumelo.webp');
   });
-  /* As pinturas por slug saíram: quem as citasse voltaria a ter uma imagem
-     por item, que é o que o pedido desfez. */
-  it('nenhuma pintura de erva ou cogumelo sobrou amarrada a um slug', () => {
+  /* As ervas seguem com uma imagem só. Os cogumelos mudaram em 30/12/2026
+     (usuário: "Precisamos de mais 2 tipos de cogumelo"): o Lumenia e o Rubus
+     têm a pintura deles pelo slug; o Aria fica com a do tipo. */
+  it('nenhuma pintura de erva sobrou amarrada a um slug; de cogumelo, só as duas novas', () => {
     const presos = [...window.ARTE_ITEM_SLUG].filter((x) => /^(erva|cogumelo)_/.test(x));
-    expect(presos).toEqual([]);
+    expect(presos.sort()).toEqual(['cogumelo_lumenia', 'cogumelo_orichalcum']);
+    expect(arte('Cogumelo Lumenia', { slug: 'cogumelo_lumenia' })).toBe('/itens/cogumelo_lumenia.webp');
+    expect(arte('Cogumelo Rubus', { slug: 'cogumelo_orichalcum' })).toBe('/itens/cogumelo_orichalcum.webp');
+    expect(arte('Cogumelo Aria', { slug: 'cogumelo_aria' })).toBe('/itens/cogumelo.webp');
+    expect(arte('Carne', { slug: 'carne' })).toBe('/itens/carne.webp');
+    expect(arte('Carne Arcana', { slug: 'carne_mistica' })).toBe('/itens/carne_mistica.webp');
+    expect(arte('Carne Sagrada', { slug: 'carne_celestial' })).toBe('/itens/carne_celestial.webp');
   });
   /* Flor e Planta ganharam pintura em 30/10/2026, pela mesma regra: uma para
      todas. O slug da flor é `flolha_*` — quem casa é o nome. */
