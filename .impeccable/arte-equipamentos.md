@@ -1251,6 +1251,15 @@ pintura (os líquidos soltos seguem com a deles) e os outros líquidos usam a co
    `sangue_demoniaco`, `sangue_celestial` e o Suco na pintura do vinho; apagar as antigas do computador.
 5. `npm test`, `npm run build`, commit na main e perguntar antes de publicar.
 
+### Roupas concluídas (30/12/2026)
+As 25 que faltavam foram geradas no ChatGPT (limite renovado), baixadas em 1254px e instaladas em
+`public/equip` por `scripts/arma-magica.cjs` — as 43 roupas estão prontas. Folha:
+`preview/equip-arte/roupas-2026-12-30.jpg`. A capa Sombra de Maira saiu em dobro (frente e costas) no
+pedido guardado e foi refeita vista de costas, uma só. Lições: aba nova herda o rascunho de outra aba
+(limpar o campo antes de escrever — helper `mnN` faz isso e chama o `mnH`); quando o ChatGPT abre a
+tela "Qual opção você prefere?", a imagem fica fora do `main` e o `mnD` não acha: buscar `img` no
+documento inteiro. Restam o item 3 (frasco) e o 4 (consumíveis) da lista acima.
+
 ### 640px (29/12/2026, noite)
 Usuário: "As armas, por ficarem em uma casa maior, parecem sem qualidade." O `arma-magica.cjs` passou a
 gravar em 640px (q86) e as 239 pinturas com original `-chatgpt.png` foram regravadas, mais as 24 cópias
