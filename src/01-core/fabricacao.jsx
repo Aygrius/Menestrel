@@ -91,6 +91,7 @@ function materiaisDaReceita(receita) {
       if (lista.length > 1) out.slugs = lista;
       if (m && m.nome) out.nome = String(m.nome);
       if (m && m.ferramenta) out.ferramenta = true;
+      if (m && m.ferramenta && m.sem_desgaste) out.sem_desgaste = true;
       return out;
     })
     .filter((m) => m.slug && m.qtd > 0);
@@ -98,19 +99,23 @@ function materiaisDaReceita(receita) {
 const _slugsDo = (m) => m.slugs || [m.slug];
 // Quanto do material (com as alternativas) está à mão.
 function disponivelDoMaterial(itens, m) {
-  return _slugsDo(m).reduce((s, slug) => s + materialDisponivel(itens, slug), 0);
+  return _slugsDo(m).reduce((s, slug) => s + materialDisponivel(itens, slug, !!(m && m.sem_desgaste)), 0);
 }
 
 /* Quantas unidades soltas de `slug` o personagem tem. Conta a mochila e o que
    está em recipiente (material guardado na bolsa continua sendo material), e
    ignora o que está à venda, no bicho ou em construção — nenhum dos três está
    à mão da bancada. */
-function materialDisponivel(itens, slug) {
+/* A FERRAMENTA QUE NÃO SE GASTA (30/12/2026, usuário: "Para fazer lenha, é
+   preciso usar uma arma do grupo corte"): { slugs, ferramenta, sem_desgaste }.
+   A arma serve mesmo empunhada (`naMao`), e a tentativa não tira uso dela —
+   um machado não some depois de dez toras. */
+function materialDisponivel(itens, slug, naMao) {
   const aVenda = (typeof estaAVenda === 'function') ? estaAVenda : (() => false);
   return (Array.isArray(itens) ? itens : []).reduce((s, it) => {
     if (!it || it.slug !== slug) return s;
     if (aVenda(it) || it.animal_id || it.construindo) return s;
-    if (it.equipado || it.vestido) return s;
+    if ((it.equipado || it.vestido) && !naMao) return s;
     return s + (Number(it.quantidade) || 0);
   }, 0);
 }
@@ -281,6 +286,7 @@ function consumirMateriais(itens, receita) {
     const slugs = _slugsDo(m);
     // Ferramenta: um uso a menos na primeira que estiver à mão. Acabaram os
     // usos, a unidade some (a pilha perde uma e a seguinte começa nova).
+    if (m.ferramenta && m.sem_desgaste) return;
     if (m.ferramenta) {
       let feito = false;
       out = out.map((it) => {
@@ -482,7 +488,46 @@ function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, aprendi
   return { ok: true, itens: [...semMaterial, novo], sucesso: true, instanceId: novo.instanceId };
 }
 
+/* ── O NÍVEL DO ITEM NA CADEIA (30/12/2026) ─────────────────────────────────
+   Usuário: "Teremos itens em níveis, primários, secundários, terciários...,
+   por exemplo: madeira é primário, lenha é secundário, flecha é terciário."
+   O nível sai da receita e não se digita: sem receita, 1; com receita, um a
+   mais que o material de maior nível (a ferramenta não conta; no material à
+   escolha vale a alternativa de MENOR nível, a que basta ter). `receitas` é a
+   lista ou o mapa por resultado_slug. Devolve { slug: nível }. */
+function niveisDaCadeia(receitas) {
+  const lista = Array.isArray(receitas) ? receitas : Object.values(receitas || {});
+  const porSlug = {};
+  lista.forEach((r) => { if (r && r.resultado_slug) porSlug[r.resultado_slug] = r; });
+  const nivel = {};
+  const andando = new Set();
+  const de = (slug) => {
+    if (nivel[slug]) return nivel[slug];
+    const r = porSlug[slug];
+    if (!r || andando.has(slug)) return 1;   // sem receita, ou laço: primário
+    andando.add(slug);
+    let maior = 0;
+    materiaisDaReceita(r).forEach((m) => {
+      if (m.ferramenta) return;
+      maior = Math.max(maior, Math.min(..._slugsDo(m).map(de)));
+    });
+    andando.delete(slug);
+    nivel[slug] = maior + 1;
+    return nivel[slug];
+  };
+  Object.keys(porSlug).forEach(de);
+  return nivel;
+}
+function nivelNaCadeia(slug, receitas) {
+  return niveisDaCadeia(receitas)[slug] || 1;
+}
+const NOME_DO_NIVEL = ['', 'Primário', 'Secundário', 'Terciário', 'Quaternário', 'Quinário', 'Senário', 'Setenário'];
+function nomeDoNivel(n) {
+  return NOME_DO_NIVEL[n] || (n + 'º nível');
+}
+
 Object.assign(window, {
+  niveisDaCadeia, nivelNaCadeia, nomeDoNivel,
   ehAtaqueNatural,
   materiaisDaReceita, materialDisponivel, conferirMateriais, disponivelDoMaterial, USOS_FERRAMENTA,
   receitaItemSlug, nomeDaReceita, receitaAprendida, temReceitaNaMochila, rendeDaReceita,
