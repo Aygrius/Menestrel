@@ -1007,7 +1007,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       const err = r.error;
       const definitiva = typeof window.recusaDefinitiva === 'function' && window.recusaDefinitiva(err);
       // A entrega do Mestre que esperava esta gravação não aconteceu (03/12/2026).
-      if (darPendenteRef.current && darPendenteRef.current.pjId === pjId) darPendenteRef.current = null;
+      if (darPendenteRef.current && darPendenteRef.current.pjId === pjId) { darPendenteRef.current = null; setItensAntesDeDar(null); }
       if (definitiva) {
         const base = gravadorRef.current.descartar(pjId);
         if (base && selRef.current === pjId) setInvBruto(base);
@@ -1031,6 +1031,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     // A entrega do Mestre gravou: agora sim "Entregue" e a mesa fica sabendo.
     if (r.gravou && darPendenteRef.current && darPendenteRef.current.pjId === pjId) {
       const d = darPendenteRef.current; darPendenteRef.current = null;
+      setItensAntesDeDar(null);
       d.confirmar();
     }
     if (r.gravou) { setSaving('saved'); setTimeout(() => setSaving('idle'), 1500); }
@@ -1596,6 +1597,19 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
      com espaço) depois de a tela já ter dito "Entregue" e contado à mesa.
      Agora o aviso e o registro esperam a gravação. */
   const darPendenteRef = useRef(null);
+  /* A JANELA ESPERA O BANCO (30/12/2026, usuário: 'Ao conceder um item, o modal
+     de "inventário" está com outro tamanho, depois ele altera sozinho'). A
+     tela punha o item SOLTO na hora, e a janela se media com a seção Soltos a
+     mais; meio segundo depois o banco o guardava num recipiente e ela se
+     media de novo. Da entrega até a resposta da gravação, a janela segue
+     mostrando o que havia; o tempo é só a rede de segurança. */
+  const [itensAntesDeDar, setItensAntesDeDar] = useState(null);
+  useEffect(() => {
+    if (!itensAntesDeDar) return undefined;
+    const t = setTimeout(() => setItensAntesDeDar(null), 4000);
+    return () => clearTimeout(t);
+  }, [itensAntesDeDar]);
+  useEffect(() => { setItensAntesDeDar(null); }, [selectedId]);
   const darItem = (slug, qtd, extra) => {
     const cat = catalogoBySlug[slug];
     const pedido = Math.max(1, Math.round(Number(qtd) || 1));
@@ -1646,6 +1660,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           { item: cat.nome, quantidade: n, acao: 'dar' });
       }
     } };
+    if (inv) setItensAntesDeDar(inv.itens);
     setInv((cur) => (cur ? somar(cur, n) : cur));
     setDarAberto(false);
   };
@@ -2218,7 +2233,7 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
           {/* A bolsa foi para o trilho, ao lado da busca, e a carga desceu para o
               rodapé (23/10/2026) — ver BauCargaRodape, depois da grade. */}
           {janela && window.InventarioJanela && (
-            <window.InventarioJanela itens={inv.itens} catalogoBySlug={catalogoBySlug} lang={lang} carga={carga}
+            <window.InventarioJanela itens={itensAntesDeDar || inv.itens} catalogoBySlug={catalogoBySlug} lang={lang} carga={carga}
               onAbrir={abrirDaMochila} onMoverCasa={moverCasa} onGuardarEm={guardarArrastando} longeDe={imovelLonge}
               acoes={darItemEl} aviso={avisoEl} onClose={janela.onClose} />
           )}
@@ -6346,7 +6361,10 @@ function DarItemModal({ catalogo, lang, onDar, onClose, cidades = null }) {
             local daquele imóvel, nomeando a cidade"). */}
       </div>
 
-      {achados.length === 0 ? (
+      {/* SÓ O QUE FOR DIGITADO (30/12/2026, usuário: 'Ao clicar em "dar item", não
+          vai aparecer nenhuma lista. Só aparece o que for digitado.'). A janela
+          abre só com a busca; a lista nasce na primeira letra. */}
+      {!termo ? null : achados.length === 0 ? (
         <p className="dar-item-vazio">{en ? 'Nothing found.' : 'Nada encontrado.'}</p>
       ) : (
         /* A TABELA DO COMPÊNDIO (09/12/2026, usuário: 'No modal "Dar item", a

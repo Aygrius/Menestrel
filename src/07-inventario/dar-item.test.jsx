@@ -96,6 +96,8 @@ describe('a entrega', () => {
      é por onde o teste confere o estado "escolhido". */
   const escolher = async (nome) => {
     fireEvent.click(await vi.waitFor(() => { const b = botaoDar(); expect(b).toBeTruthy(); return b; }));
+    // 30/12/2026: a lista só nasce com a busca.
+    fireEvent.change(document.querySelector('.dar-item-busca input'), { target: { value: nome } });
     const linha = await vi.waitFor(() => {
       const l = [...document.querySelectorAll('.dar-item-lista tbody tr')].find((x) => x.textContent.includes(nome));
       expect(l).toBeTruthy();
@@ -193,6 +195,11 @@ describe('a janela Dar item no padrão', () => {
   it('lista todos, sem paginação e sem rodapé; a linha abre a janela do item, e o Voltar devolve à lista', () => {
     const dados = [];
     render(<div className="menestrel-ui"><window.DarItemModal catalogo={CATALOGO} lang="pt" onDar={(...a) => dados.push(a)} onClose={() => {}} /></div>);
+    /* 30/12/2026, usuário: 'Ao clicar em "dar item", não vai aparecer nenhuma
+       lista. Só aparece o que for digitado.' */
+    expect(document.querySelector('.dar-item-lista')).toBeNull();
+    expect(document.querySelector('.dar-item-vazio')).toBeNull();
+    fireEvent.change(document.querySelector('.dar-item-busca input'), { target: { value: 'item' } });
     const nomes = [...document.querySelectorAll('.dar-item-lista .mn-tabela-nome')].map((e) => e.textContent);
     expect(nomes).toHaveLength(20);
     expect(document.querySelector('.modal-dar-item .best-pag')).toBeNull();
