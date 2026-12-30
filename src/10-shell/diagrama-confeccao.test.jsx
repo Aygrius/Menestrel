@@ -51,3 +51,11 @@ describe('o lugar da página', () => {
     expect(readFileSync('src/main.tsx', 'utf8')).toMatch(/import '\.\/10-shell\/diagrama-confeccao\.jsx'/);
   });
 });
+
+describe('a página abre', () => {
+  it('é seção especial: o shell não a devolve à primeira seção', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/10-shell/shell.jsx', 'utf8');
+    expect(src).toMatch(/SECTIONS_ESPECIAIS = \[[^\]]*'diagrama_confeccao'[^\]]*\]/);
+  });
+});

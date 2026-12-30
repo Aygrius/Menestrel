@@ -5018,7 +5018,8 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
      mesa, Jogadores; Ficha, Inventário, Loja) vêm de SECOES_DA_MESA e entram
      na FRENTE — a primeira seção é a porta de entrada de cada perfil. */
   const SECTIONS_OCULTAS = SECOES_DA_BUSCA;
-  const SECTIONS_ESPECIAIS = ['guia_personagem', 'historias'];
+  // 'diagrama_confeccao' (30/12/2026): aberta pelo menu da conta; fora daqui o efeito abaixo a devolvia à primeira seção.
+  const SECTIONS_ESPECIAIS = ['guia_personagem', 'historias', 'diagrama_confeccao'];
   const _extras = ((typeof SECOES_DA_MESA !== 'undefined' && SECOES_DA_MESA[profile]) || []).map((e) => ({ id: e.id, icone: e.icone, rotulo: e.rotulo }));
   const sections = [
     ..._extras,
