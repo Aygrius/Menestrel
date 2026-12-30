@@ -159,7 +159,8 @@ const BASES_ITEM = [
   // Sem latão e marfim desde 28/11/2026: o usuário excluiu os dois exemplares do catálogo.
   ...comArte(veste('tiara', 'Tiara', ['cabeca'], ['ouro', 'prata', 'cobre']), METAL_PROPRIO('tiara')),
   // Sem linho, cobre: os únicos exemplares eram versões de profissão, removidas em 28/11/2026.
-  ...veste('capuz', 'Capuz', ['cabeca'], ['couro', 'algodao', 'seda']),
+  // O Capuz voltou para o Rosto em 30/12/2026 (usuário: 'O item "Capuz" deve ficar na casa "Rosto"').
+  ...veste('capuz', 'Capuz', ['rosto'], ['couro', 'algodao', 'seda']),
   /* Sem as bases que ficaram sem item (28/11/2026, usuário: "Os itens que eu
      excluí é para saírem"): máscara de ouro, prata e cobre (o Olhar da Infâmia
      passou para latão), tapa-olho de prata, cobre e latão, medalha de latão e

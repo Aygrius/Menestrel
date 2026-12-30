@@ -157,8 +157,8 @@ describe('as opções do editor saem do lugar do item', () => {
     const slugs = opcoes.map((o) => o.value);
     expect(slugs).toContain('mascara-latao');
     expect(slugs).toContain('tapa-olho-ouro');
-    // O capuz subiu para a cabeça em 30/10/2026.
-    expect(slugs).not.toContain('capuz-seda');
+    // O capuz subiu para a cabeça em 30/10/2026 e voltou para o rosto em 30/12/2026.
+    expect(slugs).toContain('capuz-seda');
     expect(slugs).not.toContain('elmo-leve');
     expect(slugs).not.toContain('livro-milagres');
   });
