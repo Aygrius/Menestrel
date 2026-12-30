@@ -291,3 +291,25 @@ describe('as pinturas declaradas estão no disco', () => {
     expect(fora).toEqual([]);
   });
 });
+
+/* 30/12/2026, usuário: "Refaça as imagens de elixir usando um único tipo de frasco, use
+   as cores azul, laranja, roxo, verde, preto e branco, eles serão usados para todos os
+   elixires, venenos, etc." */
+describe('o frasco de elixir: um vidro, seis cores', () => {
+  it.each([
+    ['elixir_espirito_2', 'elixir', 'azul'], ['elixir_de_palier', 'elixir', 'azul'], ['frasco_de_gelo', 'frasco', 'azul'],
+    ['elixir_coragem_1', 'elixir', 'laranja'], ['frasco_incendiario', 'frasco', 'laranja'],
+    ['elixir_euforia_3', 'elixir', 'roxo'], ['frasco_caustico', 'frasco', 'roxo'],
+    ['elixir_venenoso', 'elixir', 'verde'], ['secrecao_blueta', 'veneno', 'verde'], ['frasco_de_espinhos', 'frasco', 'verde'],
+    ['elixir_de_morrigalti', 'elixir', 'preto'], ['frasco_de_putrefacao', 'frasco', 'preto'],
+    ['elixir_cura_1', 'elixir', 'branco'], ['antidoto_de_veneno', 'elixir', 'branco'], ['frasco_de_luz_ofuscante', 'frasco', 'branco'],
+    ['elixir_novo_qualquer', 'elixir', 'azul'], ['veneno_novo_qualquer', 'veneno', 'verde'],
+  ])('%s (%s) é o %s', (slug, base, cor) => {
+    expect(window.arteDoItem({ slug, nome: slug, base, slot_equip: null })).toBe('/itens/elixir_' + cor + '.webp');
+  });
+  it('o Frasco comum segue com o vidro dele, e o Suco passa à pintura do vinho', () => {
+    expect(window.arteDoElixir({ slug: 'frasco', base: 'frasco' })).toBe(null);
+    expect(arte('Suco')).toBe('/itens/vinho.webp');
+    expect(arte('Sangue Sagrado', { slug: 'sangue_celestial' })).toBe('/itens/sangue_celestial.webp');
+  });
+});

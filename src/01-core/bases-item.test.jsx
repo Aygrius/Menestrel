@@ -338,9 +338,11 @@ describe('ajustes de armas, braceletes, coroa e água (28/11/2026)', () => {
     }
     expect(window.arteDaBase('coroa-cobre')).toBe('/equip/coroa-cobre.webp');
   });
-  it('Água e Água Suja usam a pintura da água (o antigo objeto da Sede, 04/12/2026)', () => {
+  /* 29–30/12/2026: líquido solto é dose na cuia, e a Água Suja ganhou a cuia turva dela
+     (antes, desde 04/12, as duas usavam a mesma pintura). */
+  it('Água e Água Suja têm cada uma a sua cuia', () => {
     expect(window.arteDaBase('agua')).toBe('/itens/agua.webp');
-    expect(window.arteDaBase('agua_suja')).toBe('/itens/agua.webp');
+    expect(window.arteDaBase('agua_suja')).toBe('/itens/agua_suja.webp');
   });
 });
 

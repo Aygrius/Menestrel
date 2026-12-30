@@ -1260,6 +1260,24 @@ pedido guardado e foi refeita vista de costas, uma só. Lições: aba nova herda
 tela "Qual opção você prefere?", a imagem fica fora do `main` e o `mnD` não acha: buscar `img` no
 documento inteiro. Restam o item 3 (frasco) e o 4 (consumíveis) da lista acima.
 
+### Frasco, consumíveis e elixires concluídos (30/12/2026)
+- **Frasco:** as 9 numa conversa só (vazio + azul/dourado/vermelho/bordô × meio/cheio), ligadas em
+  `ARTE_ITEM_SLUG`; o teste `frasco-com-liquido` deixou de ser `skip`.
+- **Consumíveis:** 61 dos 64 pedidos refeitos em `public/itens`. O ChatGPT RECUSOU três por "diretrizes
+  sobre violência": `carne_podre` (fica a pintura aprovada em 27/12), `sangue` e `sangue_demoniaco`
+  (seguem com a cuia do Sangue Titânico, pela tabela por tipo). Não reescrever para furar o filtro sem
+  o usuário pedir. Ligados: `agua_suja` (base com arte própria), `sangue_celestial`, Suco na do vinho.
+- **Pedido do dia — cogumelos e carnes:** `cogumelo_lumenia` (vermelho) e `cogumelo_orichalcum` (Rubus,
+  negro) com pintura própria, Aria segue na laranja do tipo; `carne`, `carne_mistica`, `carne_celestial`.
+- **Pedido do dia — elixir em seis cores:** `elixir_{azul,laranja,roxo,verde,preto,branco}`, mesmo
+  frasco facetado. `arteDoElixir` (ficha.jsx) escolhe a cor pelo slug: azul Karma, laranja Energia
+  Heroica/fogo, roxo Euforia/ácido, verde veneno/planta, branco cura/luz, preto podridão/desonra;
+  vale para elixires, antídotos, venenos e frascos alquímicos. A distribuição das cores foi do Claude.
+  `elixir.webp` e `veneno.webp` ficaram sem uso por esses itens.
+- Limite por minuto: apareceu depois de ~95 imagens seguidas ("Aguarde 1 minuto"); duas abas por vez
+  resolveu. Lote de navegador com mais de ~2 min estoura o tempo da ferramenta: um ciclo por lote.
+- Folhas: `preview/equip-arte/consumiveis-{1,2,3}-2026-12-30.jpg`.
+
 ### 640px (29/12/2026, noite)
 Usuário: "As armas, por ficarem em uma casa maior, parecem sem qualidade." O `arma-magica.cjs` passou a
 gravar em 640px (q86) e as 239 pinturas com original `-chatgpt.png` foram regravadas, mais as 24 cópias

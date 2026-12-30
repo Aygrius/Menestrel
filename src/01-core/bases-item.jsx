@@ -278,7 +278,7 @@ const BASES_ITEM = [
   // Água e Água Suja: a do Karmaquoso (28/11/2026), depois o antigo objeto da Sede (04/12/2026, usuário).
   { slug: 'agua', nome: 'Água', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'agua' },
   // A gota turva (30/10/2026): com a base 'agua', a Água Suja pegava a gota limpa.
-  { slug: 'agua_suja', nome: 'Água Suja', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'agua' },
+  { slug: 'agua_suja', nome: 'Água Suja', familia: 'Alimento', grupos: ['Consumíveis'], onde: BASE_ITEM, arte: 'agua_suja' },
   { slug: 'cachimbo', nome: 'Cachimbo', familia: 'Viagem', grupos: ['Itens'], onde: BASE_ITEM },
 
   { slug: 'gema', nome: 'Gema', familia: 'Mineral', grupos: ['Minerais'], onde: BASE_ITEM },

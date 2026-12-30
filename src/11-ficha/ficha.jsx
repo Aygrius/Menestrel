@@ -2607,6 +2607,12 @@ const ARTE_ITEM_SLUG = new Set([
      cheio, nas quatro cores — ver arteDoFrasco. */
   'frasco_azul_meio', 'frasco_azul_cheio', 'frasco_dourado_meio', 'frasco_dourado_cheio',
   'frasco_vermelho_meio', 'frasco_vermelho_cheio', 'frasco_bordo_meio', 'frasco_bordo_cheio',
+  /* O FRASCO DE ELIXIR (30/12/2026, usuário: "Refaça as imagens de elixir usando um
+     único tipo de frasco, use as cores azul, laranja, roxo, verde, preto e branco, eles
+     serão usados para todos os elixires, venenos, etc.") — ver arteDoElixir. */
+  'elixir_azul', 'elixir_laranja', 'elixir_roxo', 'elixir_verde', 'elixir_preto', 'elixir_branco',
+  // A cuia da Água Suja e a do Sangue Sagrado (30/12/2026): líquido solto é dose na cuia.
+  'agua_suja', 'sangue_celestial',
   // 28/12/2026: uma garrafa para todos os vinhos e um prato para as refeições.
   'vinho', 'refeicao',
   // os 20 mais comuns seguintes (24/10/2026)
@@ -2792,8 +2798,8 @@ const ARTE_ITEM_TIPO = [
   [/^cerveja\b/, 'cerveja'],
   [/^pao\b/, 'pao'],
   // Todo vinho usa a garrafa (28/12/2026: "uma imagem só para todos").
-  [/^vinho\b/, 'vinho'],
-  [/^(licor|hidromel|suco)\b/, 'hidromel'],
+  [/^(vinho|suco)\b/, 'vinho'],
+  [/^(licor|hidromel)\b/, 'hidromel'],
   // Recipientes
   [/^(arca|bau|caixa)\b/, 'bau'],
   [/^(barril|tonel)\b/, 'barril'],
@@ -2877,8 +2883,31 @@ function arteDaBase(slugBase) {
   }
   return ARTE_PINTADA.has(arquivo) ? '/equip/' + arquivo + '.webp' : null;
 }
+/* A COR DO FRASCO DE ELIXIR (30/12/2026): um vidro só, seis cores. A cor diz o que o
+   líquido faz — azul para o Karma, laranja para a Energia Heroica e o fogo, roxo para a
+   Euforia e o ácido, verde para veneno e planta, branco para cura e luz, preto para o que
+   apodrece ou desonra. Vale para todo elixir, antídoto, veneno e frasco alquímico; quem
+   chegar depois cai na cor da base (elixir azul, veneno verde). */
+const ELIXIR_COR = [
+  [/^(elixir_(peconhento|toxico|venenoso)|secrecao_|frasco_(de_espinhos|da_bencao_da_terra))/, 'verde'],
+  [/^(elixir_de_morrigalti|frasco_(de_putrefacao|do_selo_abismal))/, 'preto'],
+  [/^(antidoto_|elixir_cura_|elixir_de_(cruine|maira|unicornio)|frasco_(de_luz_ofuscante|da_egide_celestial))/, 'branco'],
+  [/^(elixir_espirito_|elixir_de_(dragao|fada|palier)|frasco_de_(gelo|hidroprotecao|aeroprotecao))/, 'azul'],
+  [/^(elixir_coragem_|frasco_(incendiario|de_chama_vital))/, 'laranja'],
+  [/^(elixir_euforia_|frasco_caustico)/, 'roxo'],
+];
+function arteDoElixir(cat) {
+  if (!cat) return null;
+  const slug = String(cat.slug || '');
+  const achou = ELIXIR_COR.find(([re]) => re.test(slug));
+  const cor = achou ? achou[1] : cat.base === 'elixir' ? 'azul' : cat.base === 'veneno' ? 'verde' : null;
+  return cor && ARTE_ITEM_SLUG.has('elixir_' + cor) ? '/itens/elixir_' + cor + '.webp' : null;
+}
+window.arteDoElixir = arteDoElixir;
 function arteDoItem(cat) {
   if (!cat) return null;
+  const doElixir = arteDoElixir(cat);
+  if (doElixir) return doElixir;
   /* A PINTURA DO PRÓPRIO EXEMPLAR (30/10/2026, usuário: "Os imagens dos itens
      tipo vestimenta de profissão guerreiro, ladino e rastreador são os mais
      simples, os itens de mago e sacerdote são os intermediários, os itens de
