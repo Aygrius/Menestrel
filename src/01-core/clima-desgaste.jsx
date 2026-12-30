@@ -652,17 +652,27 @@ function explicacaoDaAtividade(id, atributos, en) {
     const r = ATIVIDADE_ROTULO[chave];
     return r ? r[en ? 'en' : 'pt'] : chave;
   };
+  /* A condição que a atividade baixa leva o nome do lado bom, com + (30/12/2026,
+     usuário: "Vamos mudar o nome das condições, a depender se for positivo ou
+     negativo"): "Vigília +5", e não mais "Sono −5". A tabela é a dos itens
+     (NOME_DO_LADO_BOM, inventario-helpers), lida pelo window na hora da conta. */
+  const nomeBom = (chave) => {
+    const r = ATIVIDADE_ROTULO[chave];
+    const bom = r && typeof window !== 'undefined' && window.NOME_DO_LADO_BOM ? window.NOME_DO_LADO_BOM[r.pt] : null;
+    return bom ? bom[en ? 1 : 0] : null;
+  };
   const linhaDe = (ef) => {
     const base = Number(ef.base) || 0;
     const somaAttr = ef.attr && attrs ? _num(attrs[ef.attr]) : null;
     // Condição: o ganho TIRA da barra (0 é o ideal), e por isso vai com sinal.
-    const sinal = ef.cond ? -1 : 1;
+    const bom = ef.cond ? nomeBom(ef.cond) : null;
+    const sinal = ef.cond && !bom ? -1 : 1;
     const valor = somaAttr == null
       ? (ef.attr
         ? `${sinal < 0 ? '−' : '+'}${base} + ${ATIVIDADE_ATRIBUTO[ef.attr][en ? 'en' : 'pt']}`
         : `${sinal < 0 ? '−' : '+'}${base}`)
       : `${sinal < 0 ? '−' : '+'}${Math.max(0, base + somaAttr)}`;
-    return { rotulo: nome(ef.cond || ef.vit), valor, atributo: ef.attr || null };
+    return { rotulo: bom || nome(ef.cond || ef.vit), valor, atributo: ef.attr || null };
   };
   /* UMA LISTA SÓ (27/10/2026, pelo recorte que o usuário escreveu):
 

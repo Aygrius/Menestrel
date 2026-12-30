@@ -134,19 +134,25 @@ describe('efeitos e proteções em Características', () => {
   it('protege e causa viram linhas, na cor do status', () => {
     const c = celulas(CAPA);
     expect(c['Frio'].valor).toBe('30');   // só "Frio" desde 09/12/2026 (usuário)
-    expect(c['Malfalado'].valor).toBe('+1');   // o texto antigo "Má Fama" lido com o nome novo (04/12/2026)
-    expect(c['Malfalado'].tom).toBe('roxo');
+    // O texto antigo "Má Fama" lido na barra de hoje; o que sobe chama-se Desonrado (30/12/2026).
+    expect(c['Desonrado'].valor).toBe('+1');
+    expect(c['Desonrado'].tom).toBe('roxo');
+    expect(c['Malfalado']).toBeUndefined();
   });
 
   /* O NOME DO LADO BOM (09/12/2026, usuário: 'Quando um item tem o valor de
      "Sede" positivo, se chamará "Hidratação"' [...]): a condição que desce
-     vira o nome bom, com +. Frio e Calor não têm outro nome e seguem com o −. */
+     vira o nome bom, com +.
+     30/12/2026 (usuário: "Vamos mudar o nome das condições, a depender se for
+     positivo ou negativo"): Vício que desce é Lucidez, e Calor que desce é
+     Esfriamento. */
   it('o que baixa a barra: o nome do lado bom, com +', () => {
     // A água do catálogo, com o texto gravado no banco.
     const c = celulas({ slug: 'agua', nome: 'Água', efeito_positivo: 'Reduz 35 de Sede, 1 de Vício e 5 de Calor.' });
     expect(c['Hidratação'].valor).toBe('+35');
-    expect(c['Sobriedade'].valor).toBe('+1');
-    expect(c['Calor'].valor).toBe('−5');
+    expect(c['Lucidez'].valor).toBe('+1');
+    expect(c['Esfriamento'].valor).toBe('+5');
+    expect(c['Calor']).toBeUndefined();
     expect(c['Sede']).toBeUndefined();
   });
 
@@ -193,5 +199,20 @@ describe('a frase do item sem teto de largura', () => {
       expect(i, sel).toBeGreaterThan(-1);
       expect(css.slice(i, css.indexOf('}', i)), sel).not.toMatch(/max-width:\s*\d+ch/);
     }
+  });
+});
+
+/* A TABELA DOS DOIS LADOS (30/12/2026, usuário: "Vamos mudar o nome das
+   condições, a depender se for positivo ou negativo (inclusive nas
+   características dos itens)"). */
+describe('o nome da condição pelo lado do efeito', () => {
+  const m = (rot, v) => { const r = window.efeitoParaMostrar(rot, v); return r.nome + ' ' + (r.valor > 0 ? '+' : '−') + Math.abs(r.valor); };
+  it('o que faz bem (a barra desce) leva o nome positivo', () => {
+    expect([['Doença', -1], ['Sono', -1], ['Sede', -1], ['Fome', -1], ['Frio', -1], ['Calor', -1], ['Vício', -1], ['Loucura', -1], ['Malfalado', -1]].map(([r, v]) => m(r, v)))
+      .toEqual(['Saúde +1', 'Vigília +1', 'Hidratação +1', 'Saciedade +1', 'Aquecimento +1', 'Esfriamento +1', 'Lucidez +1', 'Sanidade +1', 'Renomado +1']);
+  });
+  it('o que faz mal (a barra sobe) leva o nome negativo', () => {
+    expect([['Doença', 1], ['Sono', 1], ['Sede', 1], ['Fome', 1], ['Frio', 1], ['Calor', 1], ['Vício', 1], ['Loucura', 1], ['Malfalado', 1]].map(([r, v]) => m(r, v)))
+      .toEqual(['Doença +1', 'Sono +1', 'Sede +1', 'Fome +1', 'Esfriamento +1', 'Aquecimento +1', 'Vício +1', 'Loucura +1', 'Desonrado +1']);
   });
 });

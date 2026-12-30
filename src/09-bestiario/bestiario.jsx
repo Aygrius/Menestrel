@@ -3891,7 +3891,7 @@ function efeitosEmCelulas(it, en, num) {
     if (!v) return;
     // A condição que desce tem o nome do lado bom (09/12/2026): "Saciedade +20".
     const m = window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, v, en) : { nome: rot, valor: v, bom: false };
-    out.push({ chave: 'efeito-' + stSemAcento(rot), rotulo: m.bom ? m.nome : nome(rot), valor: (m.valor > 0 ? '+' : '−') + num(Math.abs(m.valor)), tom: tomDoStatus(rot) || 'forte' });
+    out.push({ chave: 'efeito-' + stSemAcento(rot), rotulo: m.bom || m.mau ? m.nome : nome(rot), valor: (m.valor > 0 ? '+' : '−') + num(Math.abs(m.valor)), tom: tomDoStatus(rot) || 'forte' });
   });
   Object.entries((emTetos && emTetos(it)) || {}).forEach(([rot, n]) => {
     if (!(Number(n) > 0)) return;
@@ -3924,7 +3924,9 @@ function fraseDosEfeitos(it, en, num) {
     const v = Number(n);
     if (!v) return;
     const cond = ehCondicao(rot);
-    if (v > 0) (cond ? verbos.causa : verbos.aumenta).push(quanto(rot, v));
+    // A condição que sobe leva o nome do lado mau, quando há um (30/12/2026): "causa 5 de esfriamento".
+    const mau = v > 0 && cond && window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, v, en) : null;
+    if (v > 0) (cond ? verbos.causa : verbos.aumenta).push(quanto(rot, v, mau && mau.mau ? mau.nome : null));
     else {
       // A condição que desce: "aumenta 20 de saciedade" (nome do lado bom, 09/12/2026).
       const m = cond && window.efeitoParaMostrar ? window.efeitoParaMostrar(rot, v, en) : null;

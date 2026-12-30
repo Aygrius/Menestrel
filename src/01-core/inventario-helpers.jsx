@@ -1522,17 +1522,36 @@ const PROTECOES_EDITAVEIS = [
    positivo dele: "reduz 20 de fome") é dito pelo bem que faz: "Saciedade +20".
    Frio e Calor não têm outro nome. Fora da tela nada muda: o número segue
    gravado e lido pela barra de sempre. */
+/* OS DOIS LADOS, COM NOME (30/12/2026, usuário: "Vamos mudar o nome das
+   condições, a depender se for positivo ou negativo (inclusive nas
+   características dos itens)"). A tabela é a dele:
+     Doença    Saúde / Doença          Sono     Vigília / Sono
+     Sede      Hidratação / Sede       Fome     Saciedade / Fome
+     Frio      Aquecimento / Esfriamento
+     Calor     Esfriamento / Aquecimento
+     Vício     Lucidez / Vício         Loucura  Sanidade / Loucura
+     Malfalado Renomado / Desonrado
+   Positivo é o efeito que faz bem (a barra desce); negativo, o que faz mal (a
+   barra sobe). Supera os nomes de 09/12 (Disposição, Sobriedade, Lucidez na
+   Loucura, Afamado) e dá nome ao Frio e ao Calor, que não tinham. */
 const NOME_DO_LADO_BOM = {
-  'Doença': ['Saúde', 'Health'], 'Sono': ['Disposição', 'Alertness'], 'Sede': ['Hidratação', 'Hydration'],
-  'Fome': ['Saciedade', 'Satiety'], 'Vício': ['Sobriedade', 'Sobriety'], 'Loucura': ['Lucidez', 'Lucidity'],
-  'Malfalado': ['Afamado', 'Renown'],
+  'Doença': ['Saúde', 'Health'], 'Sono': ['Vigília', 'Wakefulness'], 'Sede': ['Hidratação', 'Hydration'],
+  'Fome': ['Saciedade', 'Satiety'], 'Frio': ['Aquecimento', 'Warming'], 'Calor': ['Esfriamento', 'Cooling'],
+  'Vício': ['Lucidez', 'Lucidity'], 'Loucura': ['Sanidade', 'Sanity'],
+  'Malfalado': ['Renomado', 'Renowned'],
+};
+// O lado mau só tem nome próprio onde o usuário deu um; nos outros é o da barra.
+const NOME_DO_LADO_MAU = {
+  'Frio': ['Esfriamento', 'Cooling'], 'Calor': ['Aquecimento', 'Warming'], 'Malfalado': ['Desonrado', 'Dishonored'],
 };
 // { nome, valor } para mostrar o efeito: a condição que desce vira o nome bom, com +.
 function efeitoParaMostrar(rotulo, delta, en = false) {
   const v = Number(delta) || 0;
   const bom = NOME_DO_LADO_BOM[rotulo];
-  if (bom && v < 0) return { nome: bom[en ? 1 : 0], valor: -v, bom: true };
-  return { nome: rotulo, valor: v, bom: false };
+  if (bom && v < 0) return { nome: bom[en ? 1 : 0], valor: -v, bom: true, mau: false };
+  const mau = NOME_DO_LADO_MAU[rotulo];
+  if (mau && v > 0) return { nome: mau[en ? 1 : 0], valor: v, bom: false, mau: true };
+  return { nome: rotulo, valor: v, bom: false, mau: false };
 }
 
 /* O item lido como números: { 'Fome': -5, 'Energia Física': 10 }. Só entram
@@ -2382,7 +2401,7 @@ Object.assign(window, {
   ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
   bloqueioDaHabilidade, textoDaRestricao,
   EFEITO_CONDICAO_MAP, parseEfeito, efeitosDoItem, aplicarDeltaCondicao,
-  EFEITOS_EDITAVEIS, NOME_DO_LADO_BOM, efeitoParaMostrar, efeitosEmNumeros, efeitosParaTexto, efeitosCabemNaGrade,
+  EFEITOS_EDITAVEIS, NOME_DO_LADO_BOM, NOME_DO_LADO_MAU, efeitoParaMostrar, efeitosEmNumeros, efeitosParaTexto, efeitosCabemNaGrade,
   PROTECOES_EDITAVEIS, protecoesEmNumeros,
   aplicarEfeitosItem, aplicarEfeitosNaFicha,
 });
