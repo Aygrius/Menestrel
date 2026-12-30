@@ -8,6 +8,9 @@
        atividade fabricar, ao lado deve aparecer as receitas que o personagem
        sabe, e escolher uma para iniciar a atividade. Não será possível
        iniciar a atividade sem selecionar a receita."
+     30/12/2026: 'Remova completamente o sistema de "receitas"' — sem receita
+       aprendida, a lista do modal é a do ofício: o que as habilidades do
+       personagem deixam tentar.
    ============================================================ */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
@@ -44,31 +47,31 @@ const RECEITAS = [
 
 // Desde 29/11/2026 a bancada mora no modal de Fabricar (FichaAtividadesMenu):
 // as pílulas são a BancadaReceitas, e o que trava o Fabricar é bancadaDoPersonagem.
-const montar = (aprendidas, sel = null) => render(
-  <window.BancadaReceitas lang="pt" receitas={RECEITAS} receitasAprendidas={aprendidas} catalogoBySlug={CAT}
-    itens={[]} pjHabilidades={{}} habsByKey={{}} receitaSel={sel} onSel={() => {}} />,
+const montar = (habs, sel = null) => render(
+  <window.BancadaReceitas lang="pt" receitas={RECEITAS} catalogoBySlug={CAT}
+    itens={[]} pjHabilidades={habs} habsByKey={{}} receitaSel={sel} onSel={() => {}} />,
 );
 const receitas = () => Array.from(document.querySelectorAll('button[data-receita]')).map((b) => b.dataset.receita);
-const bancada = (aprendidas, sel) => window.bancadaDoPersonagem(
-  { receitas: RECEITAS, receitasAprendidas: aprendidas, catalogoBySlug: CAT, itens: [], pjHabilidades: {}, en: false }, sel);
+const bancada = (habs, sel) => window.bancadaDoPersonagem(
+  { receitas: RECEITAS, catalogoBySlug: CAT, itens: [], pjHabilidades: habs, en: false }, sel);
 
-describe('a atividade Fabricar mostra só o que o personagem aprendeu', () => {
-  it('sem receita aprendida, nenhuma', () => {
-    montar([]);
+describe('a atividade Fabricar mostra o que o ofício do personagem alcança', () => {
+  it('sem a habilidade, nenhuma', () => {
+    montar({});
     expect(receitas()).toEqual([]);
   });
 
-  it('com uma aprendida, só ela', () => {
-    montar(['anel_de_cobre']);
-    expect(receitas()).toEqual(['anel_de_cobre']);
+  it('com a habilidade, todas as dela — sem receita para aprender', () => {
+    montar({ metalurgia: 1 });
+    expect(receitas()).toEqual(['anel_de_cobre', 'avambraco']);
   });
 });
 
 describe('não se fabrica sem escolher a receita', () => {
   it('sem receita escolhida, o Fabricar está travado', () => {
-    expect(bancada(['anel_de_cobre'], null).trava).toBe('Escolha uma receita primeiro.');
+    expect(bancada({ metalurgia: 1 }, null).trava).toBe('Escolha uma receita primeiro.');
   });
-  it('sem receita aprendida, também', () => {
-    expect(bancada([], null).trava).toBe('Nenhuma receita aprendida.');
+  it('sem habilidade de ofício, também', () => {
+    expect(bancada({}, null).trava).toBe('Nenhuma habilidade de ofício.');
   });
 });

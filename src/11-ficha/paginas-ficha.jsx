@@ -811,15 +811,20 @@ function PaginaStatus({ lang, lista, dataJogo, podeEditar, onAplicar, onRemover 
    catálogo. A escolha é controlada por quem abre (o rodapé do modal precisa
    dela para o botão Fabricar), e `bancadaDoPersonagem` diz o que fabrica e
    por que não. */
-function bancadaDoPersonagem({ receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, en }, receitaSel) {
+/* SEM RECEITA APRENDIDA (30/12/2026, usuário: 'Remova completamente o sistema
+   de "receitas"'): a lista do modal é a do OFÍCIO — o que as habilidades do
+   personagem deixam tentar. O resto, e a cadeia inteira, estão na página
+   Confecção. */
+function bancadaDoPersonagem({ receitas, catalogoBySlug = {}, itens, pjHabilidades, en }, receitaSel) {
   const natural = window.ehAtaqueNatural || (() => false);
-  const aprendida = window.receitaAprendida || (() => false);
+  const testes = window.testesDaReceita || ((r) => [r.habilidade_key]);
+  const temHab = window.temAHabilidade || (() => false);
   const podeFab = window.podeFabricar || (() => ({ ok: false }));
   const minhas = (receitas || [])
-    .filter((r) => aprendida(receitasAprendidas, r, pjHabilidades))
+    .filter((r) => testes(r).every((h) => temHab(pjHabilidades, h)))
     .map((r) => ({ r, cat: catalogoBySlug[r.resultado_slug] }))
     .filter((x) => x.cat && !natural(x.cat))
-    .map((x) => ({ ...x, estado: podeFab(x.r, itens, pjHabilidades, receitasAprendidas) }))
+    .map((x) => ({ ...x, estado: podeFab(x.r, itens, pjHabilidades) }))
     .sort((a, b) => String(a.cat.nome).localeCompare(String(b.cat.nome), 'pt-BR'));
   const escolhida = minhas.find((x) => x.r.resultado_slug === receitaSel) || null;
   const motivoLabel = (estado) => {
@@ -831,19 +836,19 @@ function bancadaDoPersonagem({ receitas, receitasAprendidas, catalogoBySlug = {}
   // Por que não fabrica: sem receita escolhida, ou a escolhida não dá.
   const trava = !escolhida
     ? (minhas.length ? (en ? 'Choose a recipe first.' : 'Escolha uma receita primeiro.')
-                     : (en ? 'No recipes learned yet.' : 'Nenhuma receita aprendida.'))
+                     : (en ? 'No crafting skill yet.' : 'Nenhuma habilidade de ofício.'))
     : motivoLabel(escolhida.estado);
   return { minhas, escolhida, trava, motivoLabel };
 }
 
 function BancadaReceitas({
-  lang, receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
+  lang, receitas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
   receitaSel, onSel, resultado, contraSel = null, onContra = null,
 }) {
   const en = lang === 'en';
   const Corpo = window.ReceitaCorpo || null;
   const { minhas, escolhida, motivoLabel } = bancadaDoPersonagem(
-    { receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel);
+    { receitas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel);
   const nomeDaHab = (key) => { const h = (habsByKey || {})[key]; return (h && h.nome) || key; };
   const nomeDoMaterial = (slug) => { const c = catalogoBySlug[slug]; return (c && c.nome) || slug; };
   const difLabel = (cod) => {
@@ -869,8 +874,8 @@ function BancadaReceitas({
         <h4 className="mn-rotulo">{en ? 'Recipe' : 'Receita'}</h4>
         {minhas.length === 0 ? (
           <p className="mn-janela-detalhe">
-            {en ? 'No recipes learned yet. Buy a "Recipe for …" in a shop and learn it from the inventory.'
-                : 'Nenhuma receita aprendida. Compre uma "Receita de …" na loja e aprenda pelo inventário.'}
+            {en ? 'None of your skills crafts anything yet. The Crafting page shows what each item asks for.'
+                : 'Nenhuma habilidade sua fabrica algo ainda. A página Confecção mostra o que cada item pede.'}
           </p>
         ) : (
           <div className="mn-janela-pilulas" role="radiogroup" aria-label={en ? 'Recipe' : 'Receita'}>

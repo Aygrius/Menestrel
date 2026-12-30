@@ -54,7 +54,7 @@ describe('o material que dá bônus à peça (30/12/2026)', () => {
   const COURO = { resultado_slug: 'couro_curtido', materiais: [{ slugs: ['couro_animal', 'couro_mistico', 'couro_podre'], qtd: 2, nome: 'Couros' }] };
   const BOTA = { resultado_slug: 'bota', materiais: [{ slug: 'couro_curtido', qtd: 2 }] };
   const hab = {};
-  const fab = (itens, r, contra) => window.fabricar(itens, r, hab, true, 0, () => 'novo', [r.resultado_slug], undefined, contra);
+  const fab = (itens, r, contra) => window.fabricar(itens, r, hab, true, 0, () => 'novo', undefined, contra);
 
   it('a variante diz a classe; o comum não', () => {
     expect(window.contraDoMaterial('couro_mistico')).toBe('Morto');

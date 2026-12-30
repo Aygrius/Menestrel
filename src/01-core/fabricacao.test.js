@@ -59,8 +59,6 @@ const VIOLAO = {
 };
 
 const HABS = { artesanato: 3, metalurgia: 2 };
-// personagens.receitas_aprendidas de quem já aprendeu estas receitas.
-const SABE = ['capa_simples', 'adaga', 'violao', 'porcelana'];
 const DIA = (dia) => ({ dia, mes: 1, ano: 100 });
 const ids = () => { let n = 0; return () => `novo${++n}`; };
 const pilha = (slug, qtd, extra) => ({ instanceId: slug + '-1', slug, quantidade: qtd, ...extra });
@@ -114,18 +112,18 @@ describe('podeFabricar — dá para TENTAR', () => {
   const comMaterial = [pilha('algodao', 20)];
 
   it('com a habilidade e o material, dá', () => {
-    expect(podeFabricar(CAPA, comMaterial, HABS, SABE)).toEqual({ ok: true });
+    expect(podeFabricar(CAPA, comMaterial, HABS)).toEqual({ ok: true });
   });
 
   it('sem a habilidade, não dá — nem com o material todo', () => {
-    expect(podeFabricar(CAPA, comMaterial, { metalurgia: 2 }, SABE))
+    expect(podeFabricar(CAPA, comMaterial, { metalurgia: 2 }))
       .toMatchObject({ ok: false, motivo: 'sem_habilidade' });
     // Nível 0 é não ter.
     expect(temAHabilidade({ artesanato: 0 }, 'artesanato')).toBe(false);
   });
 
   it('sem o material, não dá — e o motivo traz a lista', () => {
-    const r = podeFabricar(CAPA, [pilha('algodao', 19)], HABS, SABE);
+    const r = podeFabricar(CAPA, [pilha('algodao', 19)], HABS);
     expect(r.motivo).toBe('sem_material');
     expect(r.faltando).toEqual([{ slug: 'algodao', precisa: 20, tem: 19 }]);
   });
@@ -134,23 +132,15 @@ describe('podeFabricar — dá para TENTAR', () => {
     expect(podeFabricar(null, comMaterial, HABS)).toMatchObject({ ok: false, motivo: 'sem_receita' });
   });
 
-  /* 31/10/2026, usuário: "só é possível fabricar com a receita, e eu quero
-     saber como compra na loja. Mude o nome para 'Receita de Anel de Cobre'". */
-  it('sem ter aprendido a receita, não dá — nem com material e habilidade', () => {
-    expect(podeFabricar(CAPA, [pilha('algodao', 20)], HABS, []))
-      .toMatchObject({ ok: false, motivo: 'sem_receita_item' });
-    /* 31/10/2026, usuário: "Quando o personagem aprende uma receita, o item
-       da receita some e o personagem fica com a receita salva". O item na
-       mochila, ainda por aprender, não fabrica — mas o motivo diz o caminho. */
-    expect(podeFabricar(CAPA, [pilha('algodao', 20), pilha('receita_capa_simples', 1)], HABS, []))
-      .toMatchObject({ ok: false, motivo: 'receita_por_aprender' });
-    // Aprendida, o item já não precisa existir.
-    expect(podeFabricar(CAPA, [pilha('algodao', 20)], HABS, ['capa_simples'])).toEqual({ ok: true });
-  });
-
-  it('a receita se chama "Receita de <item>" e tem o slug receita_<item>', () => {
-    expect(window.receitaItemSlug(CAPA)).toBe('receita_capa_simples');
-    expect(window.nomeDaReceita({ nome: 'Anel de Cobre' })).toBe('Receita de Anel de Cobre');
+  /* 30/12/2026, usuário: 'Remova completamente o sistema de "receitas" para
+     fazer algo, agora todos os personagens podem consultar e fabricar os
+     itens que quiser.' Não há receita para aprender: habilidade e material. */
+  it('não existe receita aprendida: quem tem a habilidade e o material fabrica', () => {
+    expect(podeFabricar(CAPA, [pilha('algodao', 20)], HABS)).toEqual({ ok: true });
+    expect(window.receitaAprendida).toBeUndefined();
+    expect(window.receitaItemSlug).toBeUndefined();
+    expect(window.nomeDaReceita).toBeUndefined();
+    expect(window.temReceitaNaMochila).toBeUndefined();
   });
 });
 
@@ -176,7 +166,7 @@ describe('fabricar — o material é o custo da TENTATIVA', () => {
   const itens = () => [pilha('aco', 20), pilha('madeira', 2), pilha('couro_curtido', 1)];
 
   it('no SUCESSO: material gasto e o item na bancada', () => {
-    const r = fabricar(itens(), ADAGA, HABS, true, 24, ids(), SABE);
+    const r = fabricar(itens(), ADAGA, HABS, true, 24, ids());
     expect(r).toMatchObject({ ok: true, sucesso: true });
     expect(r.itens.filter((x) => x.slug === 'aco')).toHaveLength(0);
     const feito = r.itens.find((x) => x.instanceId === 'novo1');
@@ -186,38 +176,38 @@ describe('fabricar — o material é o custo da TENTATIVA', () => {
   });
 
   it('na FALHA: material gasto do mesmo jeito, e nada de item', () => {
-    const r = fabricar(itens(), ADAGA, HABS, false, 24, ids(), SABE);
+    const r = fabricar(itens(), ADAGA, HABS, false, 24, ids());
     expect(r).toMatchObject({ ok: true, sucesso: false });
     expect(r.itens.filter((x) => x.slug === 'aco')).toHaveLength(0);
     expect(r.itens.some((x) => x.slug === 'adaga')).toBe(false);
   });
 
   it('sem habilidade ou sem material, NADA é gasto — a tentativa nem começa', () => {
-    const semHab = fabricar(itens(), ADAGA, { artesanato: 1 }, true, 24, ids(), SABE);
+    const semHab = fabricar(itens(), ADAGA, { artesanato: 1 }, true, 24, ids());
     expect(semHab).toMatchObject({ ok: false, motivo: 'sem_habilidade' });
     expect(semHab.itens).toBeUndefined();
 
-    const semMat = fabricar([pilha('aco', 19)], ADAGA, HABS, true, 24, ids(), SABE);
+    const semMat = fabricar([pilha('aco', 19)], ADAGA, HABS, true, 24, ids());
     expect(semMat).toMatchObject({ ok: false, motivo: 'sem_material' });
     expect(semMat.itens).toBeUndefined();
   });
 
   it('a receita aprendida fabrica quantas vezes quiser', () => {
-    const uma = fabricar(itens(), ADAGA, HABS, true, 24, ids(), SABE);
-    const outra = fabricar([...uma.itens, ...itens()], ADAGA, HABS, true, 24, ids(), SABE);
+    const uma = fabricar(itens(), ADAGA, HABS, true, 24, ids());
+    const outra = fabricar([...uma.itens, ...itens()], ADAGA, HABS, true, 24, ids());
     expect(outra).toMatchObject({ ok: true, sucesso: true });
   });
 
   it('a receita que rende mais de um entrega a pilha (1 Quartzo → 5 Porcelanas)', () => {
     const PORC = { resultado_slug: 'porcelana', habilidade_key: 'artesanato', dificuldade: 'D', dias: 1,
       rende: 5, materiais: [{ slug: 'quartzo', qtd: 1 }] };
-    const r = fabricar([pilha('quartzo', 1)], PORC, HABS, true, 12, ids(), SABE);
+    const r = fabricar([pilha('quartzo', 1)], PORC, HABS, true, 12, ids());
     expect(r.itens.find((x) => x.slug === 'porcelana')).toMatchObject({ quantidade: 5 });
     expect(r.itens.some((x) => x.slug === 'quartzo')).toBe(false);
   });
 
   it('sem horas, o item nasce pronto — o lado seguro', () => {
-    const r = fabricar(itens(), ADAGA, HABS, true, null, ids(), SABE);
+    const r = fabricar(itens(), ADAGA, HABS, true, null, ids());
     expect(emConstrucao(r.itens.find((x) => x.slug === 'adaga'))).toBe(false);
   });
 });
@@ -354,13 +344,12 @@ describe('a peça com grau', () => {
     resultado_slug: 'peca_cota_completa', habilidade_key: 'metalurgia', dificuldade: 'D', dias: 1,
     materiais: [{ slug: 'aco', qtd: 1 }], testes: ['metalurgia', 'artesanato'],
   };
-  const SABE_COTA = ['peca_cota_completa'];
 
   it('a peça pesada pede as duas habilidades', () => {
     expect(window.testesDaReceita(COTA)).toEqual(['metalurgia', 'artesanato']);
-    expect(podeFabricar(COTA, [pilha('aco', 1)], { metalurgia: 2 }, SABE_COTA))
+    expect(podeFabricar(COTA, [pilha('aco', 1)], { metalurgia: 2 }))
       .toMatchObject({ ok: false, motivo: 'sem_habilidade' });
-    expect(podeFabricar(COTA, [pilha('aco', 1)], { metalurgia: 2, artesanato: 1 }, SABE_COTA)).toEqual({ ok: true });
+    expect(podeFabricar(COTA, [pilha('aco', 1)], { metalurgia: 2, artesanato: 1 })).toEqual({ ok: true });
   });
 
   it('receita sem testes continua com o teste único de sempre', () => {
@@ -376,7 +365,7 @@ describe('a peça com grau', () => {
   });
 
   it('a peça leva o grau e o nome de quem fez', () => {
-    const r = fabricar([pilha('aco', 1)], COTA, { metalurgia: 2, artesanato: 1 }, true, 36, ids(), SABE_COTA,
+    const r = fabricar([pilha('aco', 1)], COTA, { metalurgia: 2, artesanato: 1 }, true, 36, ids(),
       { por: 'Aldren', grau: 'A' });
     const peca = r.itens.find((x) => x.slug === 'peca_cota_completa');
     expect(peca.fabricado).toEqual({ por: 'Aldren', grau: 'A' });
@@ -411,7 +400,6 @@ describe('material à escolha e ferramenta', () => {
     resultado_slug: 'marfim_animal', habilidade_key: 'artesanato', dificuldade: 'D', dias: 1,
     materiais: [{ slugs: ['osso_animal', 'osso_demoniaco'], qtd: 5, nome: 'Ossos' }],
   };
-  const SABE_M = ['marfim_animal'];
 
   it('qualquer mistura dos ossos serve, e sai da que estiver primeiro', () => {
     const itens = [pilha('osso_animal', 3), pilha('osso_demoniaco', 4)];
@@ -420,7 +408,7 @@ describe('material à escolha e ferramenta', () => {
     expect(out.find((x) => x.slug === 'osso_animal')).toBeUndefined();
     expect(out.find((x) => x.slug === 'osso_demoniaco').quantidade).toBe(2);
     expect(conferirMateriais(MARFIM, [pilha('osso_animal', 4)]).faltando[0]).toMatchObject({ precisa: 5, tem: 4 });
-    expect(podeFabricar(MARFIM, itens, HABS, SABE_M)).toEqual({ ok: true });
+    expect(podeFabricar(MARFIM, itens, HABS)).toEqual({ ok: true });
   });
 
   it('a ferramenta perde um uso por tentativa e some no décimo', () => {

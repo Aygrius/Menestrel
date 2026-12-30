@@ -705,7 +705,7 @@ function calcCarga(itens, catalogoBySlug, forcaBase, fisicoBase) {
 // intelecto_base + aura_base (22/10/2026): orçamento de magia (pontosMagiasTotal).
 // deus (22/10/2026): regra dos milagres na janela Estudar (sem religião, sem milagre).
 // localizacao (14/11/2026, auditoria item 34): a Casa só abre na cidade dela.
-const PJ_COLS = 'id,nome,sobrenome,foto_url,raca,subraca,profissao,deus,forca_base,fisico_base,intelecto_base,aura_base,agilidade_base,inventario,estado_atual,magias,tecnicas,habilidades,treinos,experiencia,especializacao,inventario_versao,receitas_aprendidas,localizacao';
+const PJ_COLS = 'id,nome,sobrenome,foto_url,raca,subraca,profissao,deus,forca_base,fisico_base,intelecto_base,aura_base,agilidade_base,inventario,estado_atual,magias,tecnicas,habilidades,treinos,experiencia,especializacao,inventario_versao,localizacao';
 
 // Inventário com os campos que a tela espera, sem mexer no objeto de origem.
 const INV_VAZIO = () => ({ moedas: { ouro: 0, prata: 0, cobre: 0, latao: 0 }, itens: [] });
@@ -2041,20 +2041,6 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     return { ok: true, magiaNome: data.magia_nome, nivel: data.nivel };
   };
 
-  /* APRENDER UMA RECEITA (31/10/2026, usuário: "Quando o personagem aprende
-     uma receita, o item da receita some e o personagem fica com a receita
-     salva para fabricar quantos itens quiser"). A RPC aprender_receita tira
-     uma unidade do item e grava em personagens.receitas_aprendidas, numa
-     transação só — ver scripts/sql/aprender-receita-2026-10-31.sql. */
-  const aprenderReceita = async (instanceId) => {
-    const { data, error } = await supabaseClient.rpc('aprender_receita', { p_pj_id: selectedId, p_instance_id: instanceId });
-    if (error || !data?.ok) {
-      return { ok: false, motivo: error?.message || data?.motivo || 'erro_desconhecido' };
-    }
-    await recarregarPjsDepoisDaRpc();
-    return { ok: true };
-  };
-
   async function recarregarPjsDepoisDaRpc() {
     const { data: pjsAtualizados } = await supabaseClient
       .from('personagens')
@@ -2146,7 +2132,6 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
       onMontar={montar}
       onDesmontar={desmontar}
       onAprenderMagia={authUserIsOwner ? aprenderComItem : undefined}
-      onAprenderReceita={authUserIsOwner ? aprenderReceita : undefined}
       pjAprendiz={(pjs || []).find((x) => x.id === selectedId) || null}
       usuario={(() => { const p = (pjs || []).find((x) => x.id === selectedId); return p ? { nome: [p.nome, p.sobrenome].filter(Boolean).join(' '), foto_url: p.foto_url } : null; })()}
       magiasDb={magiasDb}
@@ -4908,7 +4893,7 @@ function LequeDoItem({ acoes, ancora, rotulo, onEscolher, onClose }) {
 function DetalhesItemModal({
   instance, catalogoBySlug, raca, slotsState, todosItens,
   containersDisponiveis, pjsHistoria, lang,
-  onClose, onVoltar, onEquipar, onDesequipar, onUsar, onPreparar, onPrepararCarne, onAprenderMagia, onAprenderReceita, pjAprendiz, magiasDb, tecnicasDb, vinculos, habilidadesDb, vinculosHab, onDestruir,
+  onClose, onVoltar, onEquipar, onDesequipar, onUsar, onPreparar, onPrepararCarne, onAprenderMagia, pjAprendiz, magiasDb, tecnicasDb, vinculos, habilidadesDb, vinculosHab, onDestruir,
   onMoverParaContainer,
   onVestir, onDespir,
   criaturaMontaria, onMontar, onDesmontar,
@@ -4943,7 +4928,6 @@ function DetalhesItemModal({
 }) {
   const [tip, abrirTip, fecharTip, manterTip] = usePortalTooltip(60);
   const [confirmandoDestruir, setConfirmandoDestruir] = useState(false);
-  const [erroReceita, setErroReceita] = useState(null);
   const [confirmandoUsar, setConfirmandoUsar] = useState(false);
   const [confirmandoPreparar, setConfirmandoPreparar] = useState(false);
   const [abaterErro, setAbaterErro] = useState(null);
@@ -5184,11 +5168,6 @@ function DetalhesItemModal({
   const ensinaTec = tecnicasQueOItemEnsina(cat, vinculos, catalogoBySlug, tecnicasDb);
   const ensinaHab = habilidadesQueOItemEnsina(cat, vinculosHab, habilidadesDb);
   const ehPergaminhoQueEnsina = ehPergaminhoMagia || ehPergaminhoDeTecnica(cat);
-  /* A "Receita de …" (31/10/2026): aprender gasta o item e guarda a receita
-     no personagem (aprenderReceita, na tela do inventário). Já sabida, o
-     botão fica apagado e a dica diz por quê. */
-  const receitaDoItem = /^receita_/.test(String(cat.slug || '')) ? String(cat.slug).slice('receita_'.length) : null;
-  const receitaJaSabida = !!receitaDoItem && ((pjAprendiz && pjAprendiz.receitas_aprendidas) || []).includes(receitaDoItem);
   // Frasco alquímico e flecha não se usam pela mão (28/09/2026).
   /* SEM EFEITO, SEM USAR (27/12/2026, usuário: 'O item tipo "pena" não precisa
      do botão "usar", pois ele não aplica nenhum efeito' — e "Sim." a tirar de
@@ -5307,18 +5286,6 @@ function DetalhesItemModal({
     }),
     /* Aprender/Estudar (22/10/2026): sempre aparece quando o item ensina;
        o porquê de não dar mora na janela Estudar, linha a linha. */
-    acoesPesadas && receitaDoItem && onAprenderReceita && {
-      chave: 'aprender', icone: 'ti-school', rotulo: en ? 'Learn' : 'Aprender',
-      desativado: receitaJaSabida,
-      dica: receitaJaSabida
-        ? { title: en ? 'Learn' : 'Aprender', desc: en ? 'You already know this recipe.' : 'Você já sabe esta receita.' }
-        : (erroReceita ? { title: en ? 'Learn' : 'Aprender', desc: erroReceita } : null),
-      onClick: async () => {
-        const r = await onAprenderReceita(instance.instanceId);
-        if (r && r.ok) onClose();
-        else setErroReceita(en ? 'Could not learn the recipe.' : 'Não foi possível aprender a receita.');
-      },
-    },
     (ensina.length + ensinaTec.length + ensinaHab.length) > 0 && {
       chave: ehPergaminhoQueEnsina ? 'aprender' : 'estudar',
       icone: 'ti-school',

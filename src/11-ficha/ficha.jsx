@@ -1385,8 +1385,8 @@ function FichaAtividadeSeletor({ atividade, podeEditar, lang, onEscolher, treino
    até haver receita escolhida e possível. Com Fabricar ligada, Parar entra
    antes dele. Quem rola, paga e liga a atividade é a ficha (onFabricar). */
 function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos, nomeDoTreino, atributos, bancada, ativo = false, noTopo = false,
-  // A bancada: receitas do catálogo, o que ele aprendeu e o que tem.
-  receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, habsByKey, onFabricar, resultado }) {
+  // A bancada: receitas do catálogo e o que ele tem.
+  receitas, catalogoBySlug, itens, pjHabilidades, habsByKey, onFabricar, resultado }) {
   const en = lang === 'en';
   const [menu, setMenu] = useState(null);       // o retângulo do botão, com a lista aberta
   const [emFoco, setEmFoco] = useState(null);   // a atividade no modal
@@ -1433,7 +1433,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
 
   const _bancada = (typeof bancadaDoPersonagem === 'function' ? bancadaDoPersonagem : window.bancadaDoPersonagem);
   const fab = bancadaEmFoco && _bancada
-    ? _bancada({ receitas, receitasAprendidas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel) : null;
+    ? _bancada({ receitas, catalogoBySlug, itens, pjHabilidades, en }, receitaSel) : null;
   const _Bancada = (typeof BancadaReceitas === 'function' ? BancadaReceitas : window.BancadaReceitas);
 
   const confirmar = () => {
@@ -1527,7 +1527,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
           <_AtividadeExplicacao a={emFoco} en={en} atributos={atributos} fila={fila} />
           {bancadaEmFoco && podeEditar && _Bancada && (
             <div className="mn-janela-corpo fp-ativ-bancada-corpo">
-            <_Bancada lang={lang} receitas={receitas} receitasAprendidas={receitasAprendidas}
+            <_Bancada lang={lang} receitas={receitas}
               catalogoBySlug={catalogoBySlug} itens={itens} pjHabilidades={pjHabilidades} habsByKey={habsByKey}
               receitaSel={receitaSel} onSel={(s) => { setReceitaSel(s); setContraSel(null); }} resultado={resultado}
               contraSel={contraSel} onContra={setContraSel} />
@@ -5977,7 +5977,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     const g = await window.alterarInventario(pj.id, (inv) => {
       r = window.fabricar(
         (inv && inv.itens) || [], b.receita, pjUso.habilidades || {}, sucesso,
-        (window.horasDeFabricacao || (() => 0))(cat, b.receita), undefined, pj.receitas_aprendidas || [],
+        (window.horasDeFabricacao || (() => 0))(cat, b.receita), undefined,
         comGrau && sucesso ? { por: nomePj, grau } : undefined,
         b.contra || null,
       );
@@ -7511,7 +7511,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       atividade={pj.estado_atual && pj.estado_atual.atividade}
       podeEditar={podeEscolherAtividade} lang={lang} atributos={ficha.atributos}
       onEscolher={definirAtividade} treinos={pj.treinos} nomeDoTreino={nomeDoTreinoPj} bancada={bancadaPj}
-      receitas={receitas} receitasAprendidas={pj.receitas_aprendidas || []}
+      receitas={receitas}
       catalogoBySlug={catalogoBySlug} itens={itensPj} pjHabilidades={pjUso.habilidades || {}} habsByKey={habsByKey}
       onFabricar={podeEditarInv && podeEscolherAtividade ? pedirFabricacao : undefined}
       resultado={fabResultado} />
@@ -7641,12 +7641,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       {botaoPagina('inventario', 'ti-treasure-chest', 'Inventário', 'Inventory')}
       {animaisPj.length > 0 && botaoPagina('animais', 'ti-paw', 'Companheiros', 'Companions')}
       {botaoPagina('loja', 'ti-building-store', 'Loja', 'Shop')}
+      {/* CONFECÇÃO AO LADO DA LOJA (30/12/2026, usuário: 'Vamos mudar o Digrama de
+          Confecção para ficar ao lado de "Loja", dentro da ficha, e o nome será
+          apenas "Confecção"'). É página, não janela: o quadro pede a largura toda. */}
+      {botaoPagina('confeccao', 'ti-binary-tree-2', 'Confecção', 'Crafting')}
     </>
   );
   const navNaBarra = (cabecalhoNoMenu || (isMestre && !!alvoAcoes)) && alvoAcoesAtual;
   /* As páginas desenhadas como o Inventário (02/11/2026): grade de casas,
      painel à direita, busca no trilho. Companheiros só enquanto mostra a
      grade — com a ficha do bicho aberta, é a página dele. */
+  const _Confeccao = (typeof DiagramaConfeccaoView === 'function' ? DiagramaConfeccaoView : window.DiagramaConfeccaoView) || null;
   const paginaDeCasas = ['habilidades', 'tecnicas', 'magias', 'combate'].includes(fpTab)
     || (fpTab === 'animais' && !compAberto)
     // O Inventário do companheiro também é de casas (04/11/2026).
@@ -7759,6 +7764,11 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           data-aba-ficha="loja" disabled={lojaTemItens === false && !lojaAberta}
           onClick={() => abrirJanela('loja')}>
           <span className="fp-tab-rotulo">{en ? 'Shop' : 'Loja'}</span>
+        </button>
+        <button type="button" className={'fp-tab-ic ' + (fpTab === 'confeccao' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm')} role="tab" aria-selected={fpTab === 'confeccao'}
+          data-aba-ficha="confeccao"
+          onClick={() => setFpTab('confeccao')}>
+          <span className="fp-tab-rotulo">{en ? 'Crafting' : 'Confecção'}</span>
         </button>
         </>)}
         {/* SAIR É DO JOGADOR (17/09/2026): "o botão de 'sair' não precisa
@@ -8452,6 +8462,16 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           {subirModalEl}
           <PaginaTecnicas lang={lang} tecnicas={paginaTecnicas}
             onSubir={podeEditarFoto ? (key) => pedirSubir('tecnica', key) : null} />
+        </div>
+      ) : fpTab === 'confeccao' && _Confeccao ? (
+        <div className="fp-invtab fp-confeccao">
+          {/* A bancada é a mesma do modal de Fabricar: quem rola o dado, paga
+              o material e liga a atividade é pedirFabricacao. */}
+          <_Confeccao lang={lang} bancada={{
+            itens: itensPj, pjHabilidades: pjUso.habilidades || {},
+            onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
+            resultado: fabResultado,
+          }} />
         </div>
       ) : fpTab === 'magias' ? (
         <div className="fp-invtab">

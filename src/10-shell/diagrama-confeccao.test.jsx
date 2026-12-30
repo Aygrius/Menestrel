@@ -1,4 +1,4 @@
-// O Diagrama de Confecção: o grafo da cadeia e o lugar da página no menu (30/12/2026).
+// A Confecção: o grafo da cadeia, o lugar da página na ficha e a bancada (30/12/2026).
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 
@@ -39,23 +39,29 @@ describe('o grafo do Diagrama de Confecção', () => {
 
 describe('o lugar da página', () => {
   const shell = readFileSync('src/10-shell/shell.jsx', 'utf8');
-  it('fica entre Configurações e Jogadores no menu da conta', () => {
-    const c = shell.indexOf("'Settings' : 'Configurações'");
-    const d = shell.indexOf("'Crafting Diagram' : 'Diagrama de Confecção'");
-    const j = shell.indexOf("'Players' : 'Jogadores'", c);
-    expect(c).toBeGreaterThan(-1);
-    expect(d).toBeGreaterThan(c);
-    expect(j).toBeGreaterThan(d);
+  const ficha = readFileSync('src/11-ficha/ficha.jsx', 'utf8');
+  it('saiu do menu da conta e da rota do shell', () => {
+    expect(shell).not.toMatch(/Diagrama de Confecção|diagrama_confeccao|onDiagrama/);
+  });
+  it('é a página Confecção da ficha, logo depois da Loja', () => {
+    expect(ficha).toMatch(/\{botaoPagina\('loja', 'ti-building-store', 'Loja', 'Shop'\)\}[\s\S]{0,400}\{botaoPagina\('confeccao', 'ti-binary-tree-2', 'Confecção', 'Crafting'\)\}/);
+    expect(ficha).toMatch(/fpTab === 'confeccao' && _Confeccao \? \(/);
+  });
+  it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {
+    expect(ficha).toMatch(/onFabricar: podeEditarInv && podeEscolherAtividade \? pedirFabricacao : null,/);
   });
   it('carrega antes de o app montar', () => {
     expect(readFileSync('src/main.tsx', 'utf8')).toMatch(/import '\.\/10-shell\/diagrama-confeccao\.jsx'/);
   });
 });
 
-describe('a página abre', () => {
-  it('é seção especial: o shell não a devolve à primeira seção', async () => {
-    const { readFileSync } = await import('node:fs');
-    const src = readFileSync('src/10-shell/shell.jsx', 'utf8');
-    expect(src).toMatch(/SECTIONS_ESPECIAIS = \[[^\]]*'diagrama_confeccao'[^\]]*\]/);
+describe('a bancada no diagrama', () => {
+  const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
+  it('o botão rola o dado da receita em foco, com a classe do material', () => {
+    expect(src).toMatch(/onClick=\{\(\) => bancada\.onFabricar\(receita, contra\)\}/);
+    expect(src).toMatch(/disabled=\{!estado\.ok \|\| !bancada\.onFabricar\}/);
+  });
+  it('sem bancada a página só mostra', () => {
+    expect(src).toMatch(/\{receita && bancada && \(/);
   });
 });

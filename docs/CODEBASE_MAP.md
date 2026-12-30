@@ -512,18 +512,17 @@ sequenceDiagram
 `aplicarEfeitoItemSnapshot`, e as duas precisam dar o mesmo número: partilham o
 parser de propósito.
 
-**Diagrama de Confecção** (30/12/2026) — `10-shell/diagrama-confeccao.jsx`, no menu da conta do Mestre (entre Configurações e Jogadores; `current.id === 'diagrama_confeccao'`). Uma coluna por nível da cadeia (`niveisDaCadeia`, 01-core/fabricacao.jsx: sem receita = 1; com receita = maior material + 1; ferramenta não conta). Passar o ponteiro acende a cadeia; clicar foca e desenha os fios (SVG medido depois do layout). Só lê `receitas`, `itens` e `habilidades`.
+**Confecção** (30/12/2026) — `10-shell/diagrama-confeccao.jsx`, página da Ficha ao lado da Loja (`fpTab === 'confeccao'`; saiu do menu da conta no mesmo dia). A ficha entrega a `bancada` (mochila, habilidades, `onFabricar = pedirFabricacao`): o item em foco mostra tem/precisa de cada material e o botão Fabricar rola o d20. Uma coluna por nível da cadeia (`niveisDaCadeia`, 01-core/fabricacao.jsx: sem receita = 1; com receita = maior material + 1; ferramenta não conta). Passar o ponteiro acende a cadeia; clicar foca e desenha os fios (SVG medido depois do layout). Sozinha só lê `receitas`, `itens` e `habilidades`.
 
 **Fabricar** — a aba Fabricar só devolve a intenção; quem rola o d20, paga o
 material e grava é a Ficha. Um escritor só do inventário. O item entra na
 bancada com as horas do grupo (`horasDeFabricacao`) e só anda quando o Mestre
 avança o relógio com o PJ na atividade Fabricar (`fabricando`): o shell chama
-`avancarFabricacao` por `alterarInventario`, como a fila de treino. Só fabrica
-quem APRENDEU a receita (`personagens.receitas_aprendidas`, pela RPC
-aprender_receita, que gasta o item `receita_<resultado_slug>` — "Receita de …", vendido
-na loja — `receitaAprendida`) ou quem tem a habilidade de `receitas.aprende_com`
-(13/11/2026: o primeiro nível de Carpintaria, Alquimia etc. ensina as receitas
-dela; `receitas.minutos` dá o prazo, em fração de hora se preciso);
+`avancarFabricacao` por `alterarInventario`, como a fila de treino. Não há receita
+para aprender desde 30/12/2026 (saíram o item "Receita de …", o Aprender,
+`receitas_aprendidas` e o `aprende_com`): fabrica quem tem a habilidade do
+teste e o material. `public.receitas` segue sendo o dado da confecção
+(`receitas.minutos` dá o prazo, em fração de hora se preciso);
 `receitas.rende` diz quantas unidades
 saem (Porcelana: 5 por Quartzo). Armadura e arma têm `receitas.testes` (leve: Artesanato;
 média: Metalurgia; pesada: os dois, em sequência): a ficha rola um dado por

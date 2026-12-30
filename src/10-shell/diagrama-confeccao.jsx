@@ -1,9 +1,19 @@
 /* ============================================================
-   [10] DIAGRAMA DE CONFECÇÃO — a cadeia de fabricação à vista (30/12/2026)
+   [10] CONFECÇÃO — a cadeia de fabricação à vista, e a bancada (30/12/2026)
    ============================================================
    Pedido do usuário: 'Faça uma página entre "configurações" e "jogadores"
    chamada de Diagrama de Confecção, e crie um diagrama com todos os itens
    fabricáveis.'
+
+   MUDOU DE LUGAR E GANHOU O DADO (30/12/2026, usuário: 'No diagrama será
+   possível clicar para rolar o dado e testar a habilidade para fabricar um
+   equipamento ou item, caso falhe, os itens vão ser gasto e o item não será
+   criado. Vamos mudar o Digrama de Confecção para ficar ao lado de "Loja",
+   dentro da ficha, e o nome será apenas "Confecção".'). A página é da ficha
+   (fpTab 'confeccao', 11-ficha/ficha.jsx), que entrega a `bancada`: a
+   mochila, as habilidades e o `onFabricar` — é a ficha que rola o d20, paga
+   o material e põe a peça em construção (pedirFabricacao). Sem `bancada` a
+   página só mostra.
 
    O QUADRO: uma coluna por nível da cadeia (Primário, Secundário, …), da
    matéria-prima à esquerda ao produto à direita. O nível não se digita: sai
@@ -18,7 +28,7 @@
    Ouro só no item escolhido e nos fios que tocam nele (--vivo = o que está
    vivo); o resto da cadeia fica na régua.
 
-   A página não grava nada. Lê receitas, itens e habilidades.
+   A página não grava nada sozinha. Lê receitas, itens e habilidades.
    ============================================================ */
 
 const { useState: useStateDC, useEffect: useEffectDC, useMemo: useMemoDC, useRef: useRefDC, useLayoutEffect: useLayoutEffectDC, useCallback: useCallbackDC } = React;
@@ -76,7 +86,7 @@ function cadeiaDoItem(grafo, slug) {
 }
 
 /* ── UM ITEM DO QUADRO ── */
-function DiagramaItem({ no, estado, qtd, onFocar, onPassar, refDe }) {
+function DiagramaItem({ no, estado, qtd, tem, falta, onFocar, onPassar, refDe }) {
   const Icone = _dc('ItemIcone');
   const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
   return (
@@ -90,7 +100,10 @@ function DiagramaItem({ no, estado, qtd, onFocar, onPassar, refDe }) {
         {Icone ? <Icone cat={no.cat} icon={icone} /> : <i className={'ti ' + icone} />}
       </span>
       <span className="confeccao-item-nome">{no.cat.nome}</span>
-      {qtd ? <span className="confeccao-item-qtd" aria-label={'quantidade ' + qtd}>{qtd}</span> : null}
+      {/* Com a bancada, o material direto diz o que há na mochila: "3/20". */}
+      {qtd ? (tem != null
+        ? <span className={'confeccao-item-qtd' + (falta ? ' is-falta' : '')} aria-label={'tem ' + tem + ' de ' + qtd}>{tem}/{qtd}</span>
+        : <span className="confeccao-item-qtd" aria-label={'quantidade ' + qtd}>{qtd}</span>) : null}
     </button>
   );
 }
@@ -165,16 +178,70 @@ function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
 }
 
 /* ── O PASSE DO ITEM EM FOCO ── */
-function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, onFechar }) {
+/* A BANCADA DO ITEM EM FOCO: o material de classe (quando a mochila fecha a
+   conta com ele), o botão que rola o dado e, travado, o que falta. */
+function DiagramaBancada({ no, receita, bancada, catalogoBySlug, habsByKey, en }) {
+  const [contra, setContra] = useStateDC(null);
+  useEffectDC(() => { setContra(null); }, [no.slug]);
+  const itens = bancada.itens || [];
+  const estado = (_dc('podeFabricar') || (() => ({ ok: false })))(receita, itens, bancada.pjHabilidades || {});
+  const classes = (_dc('classesDaReceita') || (() => []))(receita, itens);
+  const nomeDe = (slug) => ((catalogoBySlug[slug] || {}).nome) || slug;
+  let falta = null;
+  if (!estado.ok) {
+    if (estado.motivo === 'sem_habilidade') {
+      const tem = _dc('temAHabilidade') || (() => false);
+      const nomes = (_dc('testesDaReceita') || (() => []))(receita).filter((h) => !tem(bancada.pjHabilidades || {}, h))
+        .map((h) => (habsByKey[h] && habsByKey[h].nome) || h);
+      falta = (en ? 'Missing skill: ' : 'Falta a habilidade: ') + nomes.join(', ');
+    } else if (estado.motivo === 'sem_material') {
+      falta = (en ? 'Missing: ' : 'Falta: ') + (estado.faltando || []).map((f) => (f.precisa - f.tem) + ' ' + nomeDe(f.slug)).join(', ');
+    } else falta = en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
+  }
+  const r = bancada.resultado;
+  const nomeContra = _dc('nomeContraTipo') || ((c) => c);
+  return (
+    <div className="confeccao-bancada">
+      {classes.length > 0 && (
+        <div className="confeccao-material" role="radiogroup" aria-label={en ? 'Material' : 'Material'}>
+          {[null].concat(classes).map((c) => (
+            <button key={c || 'comum'} type="button" role="radio" aria-checked={contra === c}
+              className={'confeccao-pilula' + (contra === c ? ' is-on' : '')} onClick={() => setContra(c)}>
+              {c ? (en ? 'Against ' : 'Contra ') + nomeContra(c, en) : (en ? 'Common' : 'Comum')}
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
+        disabled={!estado.ok || !bancada.onFabricar}
+        onClick={() => bancada.onFabricar(receita, contra)}>
+        <i className="ti ti-dice-5" aria-hidden="true" />
+        {en ? 'Craft' : 'Fabricar'}
+      </button>
+      {falta && <span className="confeccao-falta">{falta}</span>}
+      {!falta && r && (
+        <span className={'confeccao-resultado' + (r.ok && r.sucesso ? '' : ' is-falha')} role="status">
+          {r.ok && r.sucesso ? (en ? r.nome + ' is being built.' : r.nome + ' está em construção.')
+            : r.ok ? (en ? r.nome + ' failed: the materials are gone.' : r.nome + ' falhou: o material foi perdido.')
+              : r.nome + ': ' + (r.motivo || (en ? 'not saved.' : 'não gravou.'))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, onFechar, bancada }) {
   const Icone = _dc('ItemIcone');
   const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   const cel = [{ chave: 'nivel', rotulo: en ? 'Tier' : 'Nível', valor: nomeDoNivel(nivel) }];
   if (receita) {
-    const hab = habsByKey[receita.habilidade_key];
+    // A peça pesada pede dois testes (receitas.testes): os dois aparecem.
+    const habs = (_dc('testesDaReceita') || ((r) => [r.habilidade_key]))(receita)
+      .map((k) => (habsByKey[k] && habsByKey[k].nome) || k);
     const dif = (_dc('RESULTADOS_ACAO') || []).find((x) => x.codigo === receita.dificuldade);
     cel.push({ chave: 'teste', rotulo: en ? 'Test' : 'Teste',
-      valor: ((hab && hab.nome) || receita.habilidade_key) + (dif ? ' · ' + (en ? dif.en : dif.pt) : '') });
+      valor: habs.join(en ? ' and ' : ' e ') + (dif ? ' · ' + (en ? dif.en : dif.pt) : '') });
     const horas = (_dc('horasDeFabricacao') || (() => 0))(no.cat, receita);
     cel.push({ chave: 'tempo', rotulo: en ? 'Time' : 'Tempo', valor: (_dc('textoDoPrazo') || ((h) => h + ' h'))(horas, en) });
     const rende = (_dc('rendeDaReceita') || (() => 1))(receita);
@@ -207,11 +274,14 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
           </div>
         ))}
       </div>
+      {receita && bancada && (
+        <DiagramaBancada no={no} receita={receita} bancada={bancada} catalogoBySlug={catalogoBySlug} habsByKey={habsByKey} en={en} />
+      )}
     </header>
   );
 }
 
-function DiagramaConfeccaoView({ lang = 'pt' }) {
+function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
   const en = lang === 'en';
   const [dados, setDados] = useStateDC(null);   // { receitas, itens, habs } | { erro }
   const [query, setQuery] = useStateDC('');
@@ -320,6 +390,24 @@ function DiagramaConfeccaoView({ lang = 'pt' }) {
     return m;
   }, [arestasDoFoco, foco]);
 
+  /* O que a mochila tem de cada material direto do item em foco (a mesma
+     conta da bancada: à venda, em construção e em uso não contam). */
+  const temDoVizinho = useMemoDC(() => {
+    const m = {};
+    if (!foco || !bancada) return m;
+    const disp = _dc('materialDisponivel') || (() => 0);
+    const receita = base && base.grafo.porSlug[foco];
+    /* No material À ESCOLHA qualquer mistura serve: cada alternativa diz o
+       que há dela, e só falta quando a soma do grupo não fecha. */
+    (_dc('materiaisDaReceita') || (() => []))(receita).filter((mat) => !mat.ferramenta).forEach((mat) => {
+      const slugs = mat.slugs || [mat.slug];
+      const cada = slugs.map((sl) => disp(bancada.itens || [], sl));
+      const falta = cada.reduce((a, b) => a + b, 0) < mat.qtd;
+      slugs.forEach((sl, i) => { m[sl] = { tem: cada[i], falta }; });
+    });
+    return m;
+  }, [base, foco, bancada]);
+
   const focar = useCallbackDC((slug) => {
     setPassando(null);
     setFoco((atual) => (atual === slug ? null : slug));
@@ -347,7 +435,7 @@ function DiagramaConfeccaoView({ lang = 'pt' }) {
       <>
         {noFoco && (
           <DiagramaPasse no={noFoco} receita={base.grafo.porSlug[foco]} grafo={base.grafo} nivel={noFoco.nivel}
-            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} onFechar={() => setFoco(null)} />
+            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} onFechar={() => setFoco(null)} bancada={bancada} />
         )}
         <div ref={quadroRef} className={'confeccao-quadro' + (noFoco ? ' is-foco' : '') + (cadeiaPassando ? ' is-passando' : '')}
           style={{ gridTemplateColumns: colunas.map((c) => `minmax(0, ${noFoco ? 1 : c.faixas}fr)`).join(' ') }}
@@ -370,7 +458,7 @@ function DiagramaConfeccaoView({ lang = 'pt' }) {
                     return (
                       <React.Fragment key={n.slug}>
                         {cab && <span className="mn-rotulo confeccao-grupo">{cab}</span>}
-                        <DiagramaItem no={n} estado={estado} qtd={noFoco ? qtdDoVizinho[n.slug] : null}
+                        <DiagramaItem no={n} estado={estado} qtd={noFoco ? qtdDoVizinho[n.slug] : null} tem={noFoco && temDoVizinho[n.slug] ? temDoVizinho[n.slug].tem : null} falta={!!(noFoco && temDoVizinho[n.slug] && temDoVizinho[n.slug].falta)}
                           onFocar={focar} onPassar={noFoco ? null : setPassando}
                           refDe={(el) => { if (el) nosRef.current[n.slug] = el; }} />
                       </React.Fragment>
@@ -402,7 +490,7 @@ function DiagramaConfeccaoView({ lang = 'pt' }) {
             </button>
           ))}
           <span className="confeccao-conta">
-            {visiveis.length} {en ? 'of' : 'de'} {base.nos.length} {en ? 'items' : 'itens'} · {base.fabricaveis} {en ? 'recipes' : 'receitas'}
+            {visiveis.length} {en ? 'of' : 'de'} {base.nos.length} {en ? 'items' : 'itens'} · {base.fabricaveis} {en ? 'craftable' : 'fabricáveis'}
           </span>
         </div>
       )}

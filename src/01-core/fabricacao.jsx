@@ -120,44 +120,14 @@ function materialDisponivel(itens, slug, naMao) {
   }, 0);
 }
 
-/* A RECEITA É UM ITEM QUE SE COMPRA (31/10/2026, usuário: "só é possível
-   fabricar com a receita, e eu quero saber como compra na loja. Mude o nome
-   para 'Receita de Anel de Cobre'"). Cada linha de public.receitas tem o seu
-   item no catálogo, `receita_<resultado_slug>`, chamado "Receita de <item>"
-   (scripts/sql/receitas-viram-itens-2026-10-31.sql), e é ele que o Mestre
-   põe na loja.
-
-   APRENDER GASTA O ITEM (31/10/2026, usuário: "Quando o personagem aprende
-   uma receita, o item da receita some e o personagem fica com a receita
-   salva para fabricar quantos itens quiser"). O botão Aprender do item chama
-   a RPC aprender_receita, que tira uma unidade do inventário e grava o
-   resultado_slug em personagens.receitas_aprendidas — na mesma transação
-   (scripts/sql/aprender-receita-2026-10-31.sql). A bancada lê essa lista;
-   o item na mochila, sozinho, não fabrica nada. */
-function receitaItemSlug(receita) {
-  return receita && receita.resultado_slug ? 'receita_' + receita.resultado_slug : null;
-}
-function nomeDaReceita(cat, en) {
-  const nome = (cat && cat.nome) || '';
-  return en ? 'Recipe: ' + nome : 'Receita de ' + nome;
-}
-/* `aprendidas` é personagens.receitas_aprendidas: [resultado_slug, …].
-
-   A HABILIDADE ENSINA A RECEITA (13/11/2026, usuário: "Ao comprar a
-   habilidade 'Carpintaria', o personagem aprende as seguintes receitas").
-   A receita com `aprende_com` (chave de habilidade) vem junto com o primeiro
-   nível dela — sem item, sem RPC: deriva do nível, então quem perder a
-   habilidade perde as receitas dela também. */
-function receitaAprendida(aprendidas, receita, pjHabilidades) {
-  if (!receita) return false;
-  if (Array.isArray(aprendidas) && aprendidas.includes(receita.resultado_slug)) return true;
-  return !!(receita.aprende_com && temAHabilidade(pjHabilidades, receita.aprende_com));
-}
-// Tem o item "Receita de …" à mão, ainda por aprender.
-function temReceitaNaMochila(itens, receita) {
-  const slug = receitaItemSlug(receita);
-  return !!slug && materialDisponivel(itens, slug) > 0;
-}
+/* SEM RECEITA PARA APRENDER (30/12/2026, usuário: 'Remova completamente o
+   sistema de "receitas" para fazer algo, agora todos os personagens podem
+   consultar e fabricar os itens que quiser'). Saíram o item "Receita de …",
+   o Aprender, personagens.receitas_aprendidas e o aprende_com da habilidade
+   (31/10 e 13/11/2026). public.receitas continua sendo o DADO da confecção —
+   materiais, teste e prazo de cada item —, aberto a todos na página
+   Confecção da ficha. O que ainda se exige é a habilidade do teste e o
+   material. */
 
 /* Quantas unidades UMA fabricação entrega (receitas.rende, padrão 1). A
    Porcelana rende 5 por Quartzo (31/10/2026, usuário: "1 quartzo fabrica 5
@@ -246,17 +216,12 @@ function temAHabilidade(pjHabilidades, key) {
 
 /* Dá para TENTAR esta receita? → { ok, motivo?, faltando? }
      'sem_receita'    o item não se fabrica
-     'sem_receita_item' o personagem não aprendeu a receita nem tem o item
-     'receita_por_aprender' tem o item "Receita de …", mas ainda não aprendeu
      'sem_habilidade' falta a habilidade que a receita exige
      'sem_material'   falta material (a lista vem em `faltando`)
    Note que "dá para tentar" não é "dá para conseguir": o teste pode falhar, e
    falhando o material vai embora do mesmo jeito. */
-function podeFabricar(receita, itens, pjHabilidades, aprendidas) {
+function podeFabricar(receita, itens, pjHabilidades) {
   if (!receita) return { ok: false, motivo: 'sem_receita' };
-  if (!receitaAprendida(aprendidas, receita, pjHabilidades)) {
-    return { ok: false, motivo: temReceitaNaMochila(itens, receita) ? 'receita_por_aprender' : 'sem_receita_item' };
-  }
   // Peça pesada pede as DUAS habilidades (31/10/2026).
   if (!testesDaReceita(receita).every((h) => temAHabilidade(pjHabilidades, h))) {
     return { ok: false, motivo: 'sem_habilidade' };
@@ -524,12 +489,11 @@ function itensComConstrucaoPronta(itens, dataJogo) {
 
    `sucesso` vem de FORA (do d20, que já rolou): esta função não sorteia nada —
    é o que a deixa testável e o que mantém a rolagem num lugar só. `horas` é
-   o prazo do item (horasDeFabricacao do catálogo); `aprendidas`, as receitas
-   que o personagem já sabe; `fabricado` ({ por, grau }), o carimbo da peça
+   o prazo do item (horasDeFabricacao do catálogo); `fabricado` ({ por, grau }), o carimbo da peça
    de receita com grau — quem chama já transformou o grau em `sucesso`
    (tudo menos Falha Crítica). */
-function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, aprendidas, fabricado, contra) {
-  const pode = podeFabricar(receita, itens, pjHabilidades, aprendidas);
+function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, fabricado, contra) {
+  const pode = podeFabricar(receita, itens, pjHabilidades);
   if (!pode.ok) return { ok: false, motivo: pode.motivo, faltando: pode.faltando };
 
   // O MATERIAL VAI EMBORA NOS DOIS CASOS (decisão do usuário): o custo é da
@@ -619,7 +583,7 @@ Object.assign(window, {
   niveisDaCadeia, nivelNaCadeia, nomeDoNivel, guardarCadeia, nivelGuardado, carregarCadeia,
   ehAtaqueNatural,
   materiaisDaReceita, materialDisponivel, conferirMateriais, disponivelDoMaterial, USOS_FERRAMENTA,
-  receitaItemSlug, nomeDaReceita, receitaAprendida, temReceitaNaMochila, rendeDaReceita,
+  rendeDaReceita,
   testesDaReceita, receitaComGrau, grauDosTestes,
   nivelDaHabilidade, temAHabilidade, podeFabricar,
   consumirMateriais, itemEmConstrucao, emConstrucao,

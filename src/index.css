@@ -21407,6 +21407,14 @@ html, body,
 #root .menestrel-ui .confeccao-foco-nome { flex: 1; min-width: 0; margin: 0; font: 400 26px/1.15 var(--font-title); letter-spacing: .04em; color: var(--tinta); text-wrap: balance; }
 #root .menestrel-ui .confeccao-voltar { flex: none; }
 #root .menestrel-ui .confeccao-passe .mn-celula .mn-celula-valor { white-space: normal; text-wrap: balance; }
+/* A bancada do item em foco (30/12/2026): material de classe, o botão que
+   rola o dado e o que falta. Brasa (--alerta) só no que bloqueia. */
+#root .menestrel-ui .confeccao-bancada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+#root .menestrel-ui .confeccao-material { display: flex; flex-wrap: wrap; gap: 6px; }
+#root .menestrel-ui .confeccao-falta { color: var(--alerta); font-size: var(--fs-sm); }
+#root .menestrel-ui .confeccao-resultado { color: var(--tinta); font-size: var(--fs-sm); }
+#root .menestrel-ui .confeccao-resultado.is-falha { color: var(--alerta); }
+#root .menestrel-ui .confeccao-item-qtd.is-falta { color: var(--alerta); }
 
 @media (max-width: 899px) {
   /* No celular os níveis descem um sob o outro; o fio não tem por onde passar. */

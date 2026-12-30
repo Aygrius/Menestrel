@@ -90,13 +90,13 @@ describe('FichaAtividadesMenu', () => {
   const RECEITAS = [{ resultado_slug: 'anel', habilidade_key: 'metalurgia', dificuldade: 'D', materiais: [] }];
   const abrirFabricar = (props) => {
     render(<Menu atividade={null} podeEditar lang="pt" onEscolher={() => {}} receitas={RECEITAS}
-      receitasAprendidas={['anel']} catalogoBySlug={CAT} itens={[]} pjHabilidades={{}} habsByKey={{}} {...props} />);
+      catalogoBySlug={CAT} itens={[]} pjHabilidades={{ metalurgia: 1 }} habsByKey={{}} {...props} />);
     act(() => { botao().click(); });
     act(() => { itens().find((b) => b.dataset.atividade === 'fabricando').click(); });
   };
   const fabricarBtn = () => Array.from(document.querySelectorAll('.ms-footer button')).find((x) => x.textContent.trim() === 'Fabricar');
 
-  it('Fabricar abre o modal com as receitas aprendidas', () => {
+  it('Fabricar abre o modal com as receitas do ofício', () => {
     abrirFabricar({ onFabricar: () => {} });
     expect(Array.from(modal().querySelectorAll('button[data-receita]')).map((b) => b.dataset.receita)).toEqual(['anel']);
     expect(rodape()).toEqual(['Cancelar', 'Fabricar']);

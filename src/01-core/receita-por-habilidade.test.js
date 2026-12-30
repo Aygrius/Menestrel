@@ -27,18 +27,12 @@ const MOCHILA = [
   { instanceId: 'b', slug: 'equipamento_de_lenhador', quantidade: 1 },
 ];
 
-describe('a habilidade ensina a receita', () => {
-  it('com o primeiro nível, a receita está aprendida sem item nem RPC', () => {
-    expect(window.receitaAprendida([], LENHA, { carpintaria: 1 })).toBe(true);
-    expect(window.receitaAprendida([], LENHA, { carpintaria: 0 })).toBe(false);
-    expect(window.receitaAprendida([], LENHA, {})).toBe(false);
-  });
-  it('a receita comprada continua valendo sem a habilidade', () => {
-    expect(window.receitaAprendida(['lenha'], LENHA, {})).toBe(true);
-  });
-  it('podeFabricar aceita a receita da habilidade', () => {
-    expect(window.podeFabricar(LENHA, MOCHILA, { carpintaria: 1 }, []).ok).toBe(true);
-    expect(window.podeFabricar(LENHA, MOCHILA, {}, []).motivo).toBe('sem_receita_item');
+/* A habilidade já não ENSINA receita (30/12/2026: o sistema de receitas saiu);
+   ela segue sendo o que o teste exige. */
+describe('a receita pede a habilidade do teste', () => {
+  it('com a habilidade e o material, fabrica; sem a habilidade, não', () => {
+    expect(window.podeFabricar(LENHA, MOCHILA, { carpintaria: 1 }).ok).toBe(true);
+    expect(window.podeFabricar(LENHA, MOCHILA, {}).motivo).toBe('sem_habilidade');
   });
 });
 
