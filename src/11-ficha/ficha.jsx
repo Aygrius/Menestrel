@@ -4712,7 +4712,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      escolha abre aqui mesmo. { nivel, alvo } ou null. */
   const [ritualSangueAberto, setRitualSangueAberto] = useState(null);
   const [fpFull, setFpFull] = useState(false);
-  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura || abaPedida === 'inventario' || abaPedida === 'loja' || abaPedida === 'info' ? 'ficha' : (abaPedida || 'ficha'));
+  const [fpTabEstado, setFpTabEstado] = useState(somenteLeitura || abaPedida === 'inventario' || abaPedida === 'loja' || abaPedida === 'info' || abaPedida === 'confeccao' ? 'ficha' : (abaPedida || 'ficha'));
   /* O INVENTÁRIO E A LOJA SÃO JANELAS, NÃO PÁGINAS (23/12/2026, usuário: "A
      página 'inventário' vai ser a partir de agora um modal" e "A página 'Loja'
      seguirá o mesmo padrão"). Abrem por cima da página em que a ficha está. Uma
@@ -4721,12 +4721,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   /* A IDENTIFICAÇÃO TAMBÉM (27/12/2026, usuário: 'A página "Identificação"
      também será um modal com tamanho próprio e fixo para computador, tablet e
      celular'). Ela só lê a ficha, não guarda cópia da mochila. */
-  const ehJanela = (aba) => aba === 'inventario' || aba === 'loja' || aba === 'info';
+  const ehJanela = (aba) => aba === 'inventario' || aba === 'loja' || aba === 'info' || aba === 'confeccao';
   const [janelaEstado, setJanelaEstado] = useState(ehJanela(abaPedida) ? abaPedida : null);
   const janelaAberta = somenteLeitura ? null : janelaEstado;
   const invAberto = janelaAberta === 'inventario';
   const lojaAberta = janelaAberta === 'loja';
   const infoAberta = janelaAberta === 'info';
+  const confeccaoAberta = janelaAberta === 'confeccao';
   const abrirJanela = (qual) => { setItemUso(null); setJanelaEstado(qual); };
   const fecharJanela = () => { setItemUso(null); setJanelaEstado(null); };
   const fpTab = somenteLeitura ? 'ficha' : fpTabEstado;
@@ -7765,9 +7766,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           onClick={() => abrirJanela('loja')}>
           <span className="fp-tab-rotulo">{en ? 'Shop' : 'Loja'}</span>
         </button>
-        <button type="button" className={'fp-tab-ic ' + (fpTab === 'confeccao' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm')} role="tab" aria-selected={fpTab === 'confeccao'}
+        <button type="button" className="fp-tab-ic btn-ghost btn-sm" aria-haspopup="dialog"
           data-aba-ficha="confeccao"
-          onClick={() => setFpTab('confeccao')}>
+          onClick={() => abrirJanela('confeccao')}>
           <span className="fp-tab-rotulo">{en ? 'Crafting' : 'Confecção'}</span>
         </button>
         </>)}
@@ -8463,16 +8464,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           <PaginaTecnicas lang={lang} tecnicas={paginaTecnicas}
             onSubir={podeEditarFoto ? (key) => pedirSubir('tecnica', key) : null} />
         </div>
-      ) : fpTab === 'confeccao' && _Confeccao ? (
-        <div className="fp-invtab fp-confeccao">
-          {/* A bancada é a mesma do modal de Fabricar: quem rola o dado, paga
-              o material e liga a atividade é pedirFabricacao. */}
-          <_Confeccao lang={lang} bancada={{
-            itens: itensPj, pjHabilidades: pjUso.habilidades || {},
-            onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
-            resultado: fabResultado,
-          }} />
-        </div>
       ) : fpTab === 'magias' ? (
         <div className="fp-invtab">
           {subirErro && <div className="fp2-erro" role="alert">{subirErro}</div>}
@@ -8591,6 +8582,20 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           onEscolherSubraca={isMestre ? definirSubraca : undefined}
         />
         </div>
+      </ModalShell>
+    )}
+    {/* A janela da Confecção (30/12/2026, usuário: "Confecção será um modal,
+        com tamanhos fixos de navegador, tablet e celular"): tamanho em
+        .modal-confeccao (index.css). A bancada é a mesma do modal de Fabricar:
+        quem rola o dado, paga o material e liga a atividade é pedirFabricacao. */}
+    {confeccaoAberta && _Confeccao && (
+      <ModalShell title={en ? 'Crafting' : 'Confecção'} lang={lang} size="lg"
+        extraClass="modal-confeccao" onClose={fecharJanela}>
+        <_Confeccao lang={lang} bancada={{
+          itens: itensPj, pjHabilidades: pjUso.habilidades || {},
+          onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
+          resultado: fabResultado,
+        }} />
       </ModalShell>
     )}
     {/* A janela da Loja (23/12/2026). O item pedido pela busca com ela aberta a

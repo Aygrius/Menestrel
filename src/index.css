@@ -21356,9 +21356,33 @@ html, body,
 /* NA FICHA (30/12/2026, usuário: "Melhore os espaçamentos"): a aba tem altura
    fixa e cortava o quadro; agora rola por dentro, com o respiro do cartão. O
    trilho dos grupos vai de borda a borda, com a régua embaixo. */
-#root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab.fp-confeccao { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
-#root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab.fp-confeccao > .confeccao { max-height: none; }
-#root .menestrel-ui .confeccao { --confeccao-borda: 24px; padding: 0 var(--confeccao-borda) 32px; }
+/* JANELA DE TAMANHO FIXO (30/12/2026, usuário: "Confecção será um modal, com
+   tamanhos fixos de navegador, tablet e celular"), no molde da Identificação:
+     computador  1380 × 820, os níveis lado a lado, com os fios;
+     tablet       860 × 900, os níveis um sob o outro;
+     celular      a tela inteira.
+   O corpo rola; a janela não muda de tamanho com o grupo nem com o foco. */
+#root .menestrel-ui .ms-modal.modal-confeccao {
+  width: 1380px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
+  height: 820px !important; max-height: calc(calc(100dvh / var(--uz, 1)) - 32px) !important;
+  display: flex; flex-direction: column;
+}
+#root .menestrel-ui .modal-confeccao > .ms-header { flex: none; }
+#root .menestrel-ui .modal-confeccao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+@media (max-width: 1400px) {
+  #root .menestrel-ui .ms-modal.modal-confeccao { width: 860px !important; height: 900px !important; }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .ms-backdrop:has(> .modal-confeccao),
+  #root .menestrel-ui.ms-backdrop:has(> .modal-confeccao) { padding: 0; }
+  #root .menestrel-ui .ms-modal.modal-confeccao {
+    width: 100% !important; max-width: none !important;
+    height: calc(100dvh / var(--uz, 1)) !important; max-height: none !important;
+    border: 0; border-radius: 0;
+  }
+  #root .menestrel-ui .confeccao { --confeccao-borda: 14px; }
+}
+#root .menestrel-ui .confeccao { --confeccao-borda: 24px; padding: 0 var(--confeccao-borda) 32px; container-type: inline-size; container-name: confeccao; }
 #root .menestrel-ui .confeccao-grupos {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   margin: 0 calc(-1 * var(--confeccao-borda)) 28px; padding: 16px var(--confeccao-borda);
@@ -21426,15 +21450,15 @@ html, body,
 #root .menestrel-ui .confeccao-resultado.is-falha { color: var(--alerta); }
 #root .menestrel-ui .confeccao-item-qtd.is-falta { color: var(--alerta); }
 
-@media (max-width: 899px) {
-  /* No celular os níveis descem um sob o outro; o fio não tem por onde passar. */
+@container confeccao (max-width: 899px) {
+  /* Na janela do tablet e do celular os níveis descem um sob o outro; o fio
+     não tem por onde passar. Pela largura da JANELA, não da tela. */
   #root .menestrel-ui .confeccao-quadro,
   #root .menestrel-ui .confeccao-quadro.is-foco { grid-template-columns: minmax(0, 1fr) !important; gap: 26px; }
   #root .menestrel-ui .confeccao-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-lista { grid-template-columns: minmax(0, 1fr); }
   #root .menestrel-ui .confeccao-fios { display: none; }
   #root .menestrel-ui .confeccao-item { min-height: 44px; }
-  #root .menestrel-ui .confeccao { --confeccao-borda: 14px; }
   #root .menestrel-ui .confeccao-conta { margin-left: 0; flex-basis: 100%; }
   #root .menestrel-ui .confeccao-foco-cab { flex-wrap: wrap; }
   #root .menestrel-ui .confeccao-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -21442,6 +21466,10 @@ html, body,
   #root .menestrel-ui .confeccao-passe .mn-celula:nth-child(-n+2) { border-top: 0; }
   #root .menestrel-ui .confeccao-passe .mn-celula:nth-child(even) { border-left: 1px solid var(--regua-forte); }
   #root .menestrel-ui .confeccao-foco-nome { font-size: 22px; }
+}
+/* No tablet a janela tem 860px: três itens por fileira. */
+@container confeccao (min-width: 640px) and (max-width: 899px) {
+  #root .menestrel-ui .confeccao-quadro:not(.is-foco) .confeccao-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #root .menestrel-ui .confeccao-item, #root .menestrel-ui .confeccao-pilula { transition: none; }

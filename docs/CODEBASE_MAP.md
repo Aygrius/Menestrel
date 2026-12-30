@@ -512,7 +512,7 @@ sequenceDiagram
 `aplicarEfeitoItemSnapshot`, e as duas precisam dar o mesmo número: partilham o
 parser de propósito.
 
-**Confecção** (30/12/2026) — `10-shell/diagrama-confeccao.jsx`, página da Ficha ao lado da Loja (`fpTab === 'confeccao'`; saiu do menu da conta no mesmo dia). A ficha entrega a `bancada` (mochila, habilidades, `onFabricar = pedirFabricacao`): o item em foco mostra tem/precisa de cada material e o botão Fabricar rola o d20. Uma coluna por nível da cadeia (`niveisDaCadeia`, 01-core/fabricacao.jsx: sem receita = 1; com receita = maior material + 1; ferramenta não conta). Passar o ponteiro acende a cadeia; clicar foca e desenha os fios (SVG medido depois do layout). Sozinha só lê `receitas`, `itens` e `habilidades`.
+**Confecção** (30/12/2026) — `10-shell/diagrama-confeccao.jsx`, JANELA da Ficha ao lado da Loja (`janelaAberta === 'confeccao'`, ModalShell `.modal-confeccao`: 1380×820 no computador, 860×900 no tablet, tela inteira no celular; abre sempre em um grupo, sem busca; saiu do menu da conta no mesmo dia). A ficha entrega a `bancada` (mochila, habilidades, `onFabricar = pedirFabricacao`): o item em foco mostra tem/precisa de cada material e o botão Fabricar rola o d20. Uma coluna por nível da cadeia (`niveisDaCadeia`, 01-core/fabricacao.jsx: sem receita = 1; com receita = maior material + 1; ferramenta não conta). Passar o ponteiro acende a cadeia; clicar foca e desenha os fios (SVG medido depois do layout). Sozinha só lê `receitas`, `itens` e `habilidades`.
 
 **Fabricar** — a aba Fabricar só devolve a intenção; quem rola o d20, paga o
 material e grava é a Ficha. Um escritor só do inventário. O item entra na

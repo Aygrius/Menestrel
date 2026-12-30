@@ -9,8 +9,8 @@
    possível clicar para rolar o dado e testar a habilidade para fabricar um
    equipamento ou item, caso falhe, os itens vão ser gasto e o item não será
    criado. Vamos mudar o Digrama de Confecção para ficar ao lado de "Loja",
-   dentro da ficha, e o nome será apenas "Confecção".'). A página é da ficha
-   (fpTab 'confeccao', 11-ficha/ficha.jsx), que entrega a `bancada`: a
+   dentro da ficha, e o nome será apenas "Confecção".'). É uma JANELA da ficha
+   (janela 'confeccao', 11-ficha/ficha.jsx; tamanho fixo em .modal-confeccao), que entrega a `bancada`: a
    mochila, as habilidades e o `onFabricar` — é a ficha que rola o d20, paga
    o material e põe a peça em construção (pedirFabricacao). Sem `bancada` a
    página só mostra.
@@ -407,7 +407,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     setPassando(null);
     setFoco((atual) => (atual === slug ? null : slug));
     if (typeof window !== 'undefined' && window.scrollTo) {
-      const alvo = document.querySelector('.fp-confeccao') || document.querySelector('.mc-main') || window;
+      const alvo = document.querySelector('.modal-confeccao > .ms-body') || document.querySelector('.mc-main') || window;
       if (alvo.scrollTo) alvo.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
