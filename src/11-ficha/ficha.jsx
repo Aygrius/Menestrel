@@ -7194,7 +7194,9 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             {confirmaTirarFoto && (() => {
               const Shell = (typeof ModalShell !== 'undefined' ? ModalShell : null) || window.ModalShell || null;
               const fechar = () => setConfirmaTirarFoto(false);
-              return Shell ? (
+              /* Fora do quadro da foto: a janela não é portal, e o retrato corta o que passa dele. */
+              const alvo = document.querySelector('#root .menestrel-ui.mc-root') || document.querySelector('#root .menestrel-ui') || document.body;
+              return Shell ? ReactDOM.createPortal(
                 <Shell title={en ? 'Delete photo?' : 'Excluir foto?'} lang={lang} size="sm"
                   onClose={fechar} onCancel={fechar}
                   onConfirm={() => { fechar(); removerFoto(); }}
@@ -7203,7 +7205,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
                     {en ? <>Are you sure you want to delete {nomeCompleto}'s photo?</>
                       : <>Você tem certeza que quer excluir a foto de {nomeCompleto}?</>}
                   </p>
-                </Shell>
+                </Shell>,
+                alvo
               ) : null;
             })()}
             {/* O NOME NO TOPO DA FOTO E O ESTÁGIO NA BASE (09/12/2026, usuário:
