@@ -2326,6 +2326,14 @@ const ARTE_PINTADA = new Set([
   'armadura-sagrada-perneira', 'armadura-sagrada-greva', 'armadura-sagrada-bota-media', 'armadura-sagrada-escudo-aquecedor',
   'armadura-sagrada-elmo-fechado', 'armadura-sagrada-espaldar-pesado', 'armadura-sagrada-cota-completa', 'armadura-sagrada-manopla',
   'armadura-sagrada-perneira-pesada', 'armadura-sagrada-greva-fechada', 'armadura-sagrada-bota-pesada', 'armadura-sagrada-escudo-pipa',
+  /* AS ARMADURAS MÁGICAS (30/12/2026, usuário: "Quero todas as 72 pinturas.") — uma
+     pintura por peça de cada conjunto, ligada pelo `itens.arte` do exemplar. Feitos os
+     cinco primeiros; Infernal, Muralha, Blur e Celestial entram quando forem pintados. */
+  'armadura-pequeninos-galea', 'armadura-pequeninos-ombreira', 'armadura-pequeninos-colete', 'armadura-pequeninos-bracadeira', 'armadura-pequeninos-calca', 'armadura-pequeninos-caneleira', 'armadura-pequeninos-coturno', 'armadura-pequeninos-escudo-broquel',
+  'armadura-portis-galea', 'armadura-portis-ombreira', 'armadura-portis-colete', 'armadura-portis-bracadeira', 'armadura-portis-calca', 'armadura-portis-caneleira', 'armadura-portis-coturno', 'armadura-portis-escudo-broquel',
+  'armadura-elemental-galea', 'armadura-elemental-ombreira', 'armadura-elemental-colete', 'armadura-elemental-bracadeira', 'armadura-elemental-calca', 'armadura-elemental-caneleira', 'armadura-elemental-coturno', 'armadura-elemental-escudo-broquel',
+  'armadura-amien-elmo-aberto', 'armadura-amien-espaldar', 'armadura-amien-cota-parcial', 'armadura-amien-avambraco', 'armadura-amien-greva', 'armadura-amien-perneira', 'armadura-amien-bota-media', 'armadura-amien-escudo-aquecedor',
+  'armadura-filanti-elmo-aberto', 'armadura-filanti-espaldar', 'armadura-filanti-cota-parcial', 'armadura-filanti-avambraco', 'armadura-filanti-greva', 'armadura-filanti-perneira', 'armadura-filanti-bota-media', 'armadura-filanti-escudo-aquecedor',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas
