@@ -3465,7 +3465,7 @@ function InvItemsTable({ itens, catalogoBySlug, mudarQtd, onAbrirDetalhes, onAbr
         onMouseLeave={fecharTip}
         onPointerDown={(e) => onCardPointerDown(e, idx, it.instanceId)}
         onPointerMove={(e) => onCardPointerMove(e, idx, it.instanceId)}>
-        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
+        {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} /><DesgasteDaPeca restaPct={resPct} max={resMax} />
         <span className="inv-card-head">
           <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
         </span>
@@ -4576,6 +4576,21 @@ function motivoAprenderLabel(motivo, en, dados) {
 /* A BARRA DO PERECÍVEL NA CASA (27/12/2026, usuário: "Quero." à barra também
    na casa do inventário): o mesmo trilho da pintura da janela, no rodapé da
    casa. Só aparece no que perece (validadeDoItem, 01-core). */
+/* O DESGASTE NA CASA (30/12/2026, usuário: "quero que a barra e clarão vermelho
+   apareçam" — a mesma barra que enche e o mesmo clarão das peças equipadas na
+   ficha, agora nas casas do Inventário e dos recipientes). Desfaz, para a peça
+   gasta, a saída da barra de 26/10/2026. `restaPct` é o que resta da
+   resistência (0–100); peça inteira não mostra nada. */
+function DesgasteDaPeca({ restaPct, max }) {
+  const gasto = max > 0 ? 100 - restaPct : 0;
+  if (gasto <= 0) return null;
+  return (
+    <>
+      <span className="fp-casa-mal" style={{ '--mal': (0.45 + 0.55 * gasto / 100).toFixed(2) }} aria-hidden="true" />
+      <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: gasto + '%', background: 'var(--alerta)' }} /></span>
+    </>
+  );
+}
 function BarraDoPerecivel({ it, lang }) {
   const v = typeof window !== 'undefined' && window.validadeDoItem ? window.validadeDoItem(it) : null;
   if (!v) return null;
@@ -4702,7 +4717,7 @@ function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = nu
             }}
             aria-label={nome + (it.quantidade > 1 ? ' ×' + it.quantidade : '')}
             {...propsTip(abrirTip, fecharTip, { title: nome })}>
-            {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} />
+            {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} /><DesgasteDaPeca restaPct={resPct} max={resMax} />
             <span className="inv-card-head">
               <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
             </span>

@@ -6654,6 +6654,22 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             casa, por cima da silhueta esmaecida — e a legenda .fp3-nomr logo
             abaixo já diz a mesma coisa, sem tapar a pintura. Sobra no meta só
             o nome da PEÇA, e só quando ela não tem arte própria. */}
+        {/* A BARRA ENCHE COM O DESGASTE (30/12/2026, usuário: "As barras da
+            resistência dos equipamentos vai mudar e ficar parecido com o efeito
+            das condições, ao invés de diminuir, vai aumentar conforme quebra, e
+            quero o efeito vermelho também"). Era o que RESTAVA da peça, em ouro;
+            agora é o que ela já PERDEU, em vermelho, com o clarão das Condições
+            (.fp-casa-mal). Peça inteira não mostra barra nem clarão.
+            O clarão já nasce visível (piso de 0,45): numa peça, o primeiro ponto
+            perdido importa. Vem ANTES do brilho mágico no DOM, para as
+            estrelinhas ficarem por cima (usuário, mesmo dia: "os dois efeitos
+            devem acontecer ao mesmo tempo"). */}
+        {filled && resMax > 0 && resPct < 100 && (
+          <>
+            <span className="fp-casa-mal" style={{ '--mal': (0.45 + 0.55 * (100 - resPct) / 100).toFixed(2) }} aria-hidden="true" />
+            <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: (100 - resPct) + '%', background: 'var(--alerta)' }} /></span>
+          </>
+        )}
         {/* O brilho de diamante da peça mágica (02/12/2026) — ver BrilhoMagico. */}
         {catOk && window.BrilhoMagico && window.brilhoDoItem(cat, it) > 0
           && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, it)} />}
@@ -6673,18 +6689,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             dos itens como você está fazendo nos outros slots"): não a linha
             branca sobre a pintura, e sim a barrinha do pé, a mesma das
             Energias e Condições; em brasa com 25% ou menos. */}
-        {/* A BARRA ENCHE COM O DESGASTE (30/12/2026, usuário: "As barras da
-            resistência dos equipamentos vai mudar e ficar parecido com o efeito
-            das condições, ao invés de diminuir, vai aumentar conforme quebra, e
-            quero o efeito vermelho também"). Era o que RESTAVA da peça, em ouro;
-            agora é o que ela já PERDEU, em vermelho, com o clarão das Condições
-            (.fp-casa-mal). Peça inteira não mostra barra nem clarão. */}
-        {filled && resMax > 0 && resPct < 100 && (
-          <>
-            <span className="fp-casa-mal" style={{ '--mal': ((100 - resPct) / 100).toFixed(2) }} aria-hidden="true" />
-            <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: (100 - resPct) + '%', background: 'var(--alerta)' }} /></span>
-          </>
-        )}
         {/* A BARRA DE RESISTÊNCIA SAIU DO ÍCONE (26/10/2026, pedido do
             usuário: "remova a linha branca que representa a resistência de um
             item do ícone no slot"). O número não se perdeu: está no tooltip da
@@ -7114,19 +7118,6 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
           {!bg && (
             <span className="inv-slot-ic"><i className={'ti ' + (FP_REGION_ICON[regiao] || 'ti-shield-off')} aria-hidden="true" /></span>
           )}
-          {/* O brilho da peça à vista, a mesma da pintura (02/12/2026). */}
-          {cat && window.BrilhoMagico && window.brilhoDoItem(cat, primeiro) > 0
-            && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, primeiro)} />}
-          {/* ── O +N TAMBÉM NA REGIÃO DE VÁRIAS CASAS (28/10/2026) ──────────
-              "Na ficha dos personagens está aparecendo o '+5' na arma, escudo
-              e peito, mas não está aparecendo dos demais itens." (usuário)
-
-              O selo nasceu dentro de `fpSlotTile`, que desenha a casa de UMA
-              vaga — e as mãos. A região de VÁRIAS vagas desenha o próprio
-              botão, aqui, e ficou sem ele: Rosto, Pulso, Dedo, Alforje e
-              Canela mostravam a pintura da peça sagrada sem dizer que ela é
-              sagrada. O bônus é o da peça que está à vista, que é a primeira
-              — a mesma de quem deu a pintura ao botão. */}
           {/* A resistência da região (28/11/2026): a da peça MAIS GASTA, que é
               a que pede atenção. */}
           {(() => {
@@ -7141,11 +7132,24 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             if (gasto <= 0) return null;
             return (
               <>
-                <span className="fp-casa-mal" style={{ '--mal': (gasto / 100).toFixed(2) }} aria-hidden="true" />
+                <span className="fp-casa-mal" style={{ '--mal': (0.45 + 0.55 * gasto / 100).toFixed(2) }} aria-hidden="true" />
                 <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: gasto + '%', background: 'var(--alerta)' }} /></span>
               </>
             );
           })()}
+          {/* O brilho da peça à vista, a mesma da pintura (02/12/2026). */}
+          {cat && window.BrilhoMagico && window.brilhoDoItem(cat, primeiro) > 0
+            && <window.BrilhoMagico nivel={window.brilhoDoItem(cat, primeiro)} />}
+          {/* ── O +N TAMBÉM NA REGIÃO DE VÁRIAS CASAS (28/10/2026) ──────────
+              "Na ficha dos personagens está aparecendo o '+5' na arma, escudo
+              e peito, mas não está aparecendo dos demais itens." (usuário)
+
+              O selo nasceu dentro de `fpSlotTile`, que desenha a casa de UMA
+              vaga — e as mãos. A região de VÁRIAS vagas desenha o próprio
+              botão, aqui, e ficou sem ele: Rosto, Pulso, Dedo, Alforje e
+              Canela mostravam a pintura da peça sagrada sem dizer que ela é
+              sagrada. O bônus é o da peça que está à vista, que é a primeira
+              — a mesma de quem deu a pintura ao botão. */}
           {bonusDoItem(primeiro) > 0 && (
             <span className="inv-selo-bonus" aria-hidden="true">+{bonusDoItem(primeiro)}</span>
           )}
