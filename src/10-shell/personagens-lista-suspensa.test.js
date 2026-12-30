@@ -25,6 +25,9 @@ describe('Personagens no menu do Mestre', () => {
     expect(shell).toMatch(/abrirFichaDoPj\(p\.id, 'ficha'\); ir\('personagens_m', '', true\);/);
   });
   it('sem a página de cartões: sem personagem escolhido, abre o primeiro', () => {
-    expect(shell).toMatch(/abrirFichaDoPj\(pjsDoMenu\[0\]\.id, 'ficha'\)/);
+    // 30/12/2026: antes do primeiro, a ficha lembrada do F5, se for desta mesa.
+    expect(shell).toMatch(/localStorage\.getItem\('menestrel\.fichaMestre'\)/);
+    expect(shell).toMatch(/pjsDoMenu\.some\(\(p\) => p\.id === lembrada\) \? lembrada : pjsDoMenu\[0\]\.id;/);
+    expect(shell).toMatch(/abrirFichaDoPj\(volta, 'ficha'\)/);
   });
 });

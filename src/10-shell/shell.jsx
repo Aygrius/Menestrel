@@ -5226,7 +5226,15 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
   useEffect(() => {
     if (profile !== 'master' || currentId !== 'personagens_m' || !pjsDoMenu.length) return;
     if (pjPedido.id && pjsDoMenu.some((p) => p.id === pjPedido.id)) return;
-    abrirFichaDoPj(pjsDoMenu[0].id, 'ficha');
+    /* O F5 VOLTA À MESMA FICHA (30/12/2026, usuário: "Entrei na ficha do
+       personagem Elarion, ao dar F5 vai para a ficha do Adrian"). Era aqui que
+       a recarga abria o primeiro da mesa. A PersonagensList guarda no
+       navegador a ficha aberta (menestrel.fichaMestre); se ela é desta mesa,
+       é a que volta. */
+    let lembrada = null;
+    try { lembrada = Number(localStorage.getItem('menestrel.fichaMestre')) || null; } catch (e) {}
+    const volta = lembrada != null && pjsDoMenu.some((p) => p.id === lembrada) ? lembrada : pjsDoMenu[0].id;
+    abrirFichaDoPj(volta, 'ficha');
   },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [profile, currentId, pjsDoMenu, pjPedido.id]);

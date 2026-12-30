@@ -453,7 +453,8 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
      a mesma ordem da lista Personagens do menu. */
   useEffect(() => {
     // A ficha lembrada do F5 só vale se o personagem é desta mesa.
-    if (isMaster && personagens && fichaLembrada.current != null) {
+    // Lista vazia ainda não é resposta: a carga pode não ter começado.
+    if (isMaster && personagens && personagens.length && fichaLembrada.current != null) {
       const lembrada = fichaLembrada.current;
       fichaLembrada.current = null;
       if (fichaAbertoId === lembrada && !personagens.some((p) => p.id === lembrada)) { setFichaAbertoId(null); return; }
