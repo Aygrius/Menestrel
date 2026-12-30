@@ -630,6 +630,24 @@ function DetalheMoldura({ inline, title, lang, onClose, acoesTopo, children, ext
 // moram aqui, num bloco único reaproveitado pelos dois ramos (criatura e
 // genérico) — mesmo padrão visual de .det-actions/.det-act-row usado no
 // DetalhesItemModal do inventário.
+/* A IDADE SAI DA DATA (30/12/2026, usuário: "Arrume todos considerando o ano de
+   nascimento e o ano da mesa"): a pessoa guarda a Data de Nascimento, e a
+   idade é a conta com o ano da mesa aberta (cada mesa tem o seu). Com Data da
+   Morte, é a idade ao morrer. Sem ano de nascimento, sem mesa, ou morta sem
+   data, não há idade a mostrar. O texto das datas é livre: vale "1441 D.C.",
+   "Cerca de 1454 D.C." e "16 de Mês da Paz, ano 1314". */
+function idadeDaPessoa(nascimento, morte, anoDaMesa, status) {
+  const ano = (t) => { const m = /(\d{1,4})\s*D\.C\.|\bano\s+(\d{1,4})|^\s*(\d{1,4})\s*$/i.exec(String(t || '')); return m ? Number(m[1] || m[2] || m[3]) : null; };
+  const n = ano(nascimento);
+  if (n == null) return null;
+  const m = ano(morte);
+  if (m == null && /^\s*mort/i.test(String(status || ''))) return null;
+  const mesa = anoDaMesa == null || anoDaMesa === '' ? null : Number(anoDaMesa);
+  const fim = m != null ? m : (Number.isFinite(mesa) ? mesa : null);
+  if (fim == null || fim < n) return null;
+  return (/^\s*cerca/i.test(String(nascimento)) ? 'Cerca de ' : '') + (fim - n) + (m != null ? ' ao morrer' : '');
+}
+
 function DetalheEntradaModal({
   entrada, lang, onClose, onEditNote,
   onImport, importLabel, importIcon, importDisabled,
@@ -933,9 +951,12 @@ function DetalheEntradaModal({
     /* Descrição · Características · Rumores · Suas anotações. Localização,
        Família, Relação e Status só aparecem se já tiverem valor gravado (saíram
        do formulário em 26/09/2026). */
+    const dataDaMesa = (typeof window !== 'undefined' && window.dataDaMesaAtiva) || null;
+    const idadeHoje = idadeDaPessoa(getAttr('nascimento'), getAttr('morte'), dataDaMesa && dataDaMesa.ano, getAttr('status'));
     const linhasNpc = [
       ...NPC_GRADE.flat().filter(({ key }) => !NPC_SO_SE_GRAVADO.has(key) || fmtAttr(key))
-        .map(({ key, label }) => [label, fmtAttr(key) || '—']),
+        .flatMap(({ key, label }) => [[label, fmtAttr(key) || '—'],
+          ...(key === 'morte' && idadeHoje ? [[en ? 'Age' : 'Idade', idadeHoje]] : [])]),
       ...paresExtras,
     ];
     return moldura(<DiarioModalNome entrada={entrada} />, (
@@ -3659,6 +3680,7 @@ Object.assign(window, {
      próprio pra não disputar nomes no window com as outras fases —
      12-batalha já tem uma `proximaVisibilidade`, que é a da luz da batalha e
      não tem nada a ver com esta. Ver visibilidade-entrada.test.js. */
+  idadeDaPessoa,
   DiarioVisibilidade: { visibilidadeDaEntrada, patchDeVisibilidade, chaveAcessoPj, VIS_CAMPO },
   // A ficha de criatura em lista (26/09/2026) — exposta pro fichas-em-lista.test.jsx.
   CriaturaFicha,

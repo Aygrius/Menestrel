@@ -3705,6 +3705,11 @@ function CardDataJogoAtual({ lang, historiaId, podeEditar, userId, minhasHistori
     };
   }, [horaAberta]);
 
+  /* A DATA DA MESA NO WINDOW (30/12/2026): a janela da pessoa (13-diario) faz a
+     conta da idade com o ano da mesa aberta, e as fases não se importam. */
+  useEffect(() => { window.dataDaMesaAtiva = dataAtual || null; }, [dataAtual]);
+  useEffect(() => () => { window.dataDaMesaAtiva = null; }, []);
+
   // Carrega data_jogo_atual sempre que a mesa ativa muda (troca de história do
   // Mestre, ou troca de PJ ativo do Jogador) — mesmo gatilho de CentralMensagens.
   useEffect(() => {
