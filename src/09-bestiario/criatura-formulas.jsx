@@ -284,9 +284,10 @@ function tirarPertence(equipamento, idx) {
    equipamento leva `chance` (1..100; ausente = 100, cai sempre). O sorteio é
    por ENTRADA — as 3 flechas caem juntas ou não caem — e sai da própria
    criatura na luta (batalha + instância + posição da entrada): é o mesmo para
-   o Mestre e para cada Jogador. O BANCO AINDA NÃO REFAZ A CONTA: o script
-   scripts/sql/chance-de-saque-2026-12-30.sql (não aplicado) ensina o
-   saquear_criatura a recusar o que não caiu, com este mesmo FNV-1a. */
+   o Mestre, para cada Jogador e para o banco: saquear_criatura refaz a conta
+   com este mesmo FNV-1a e recusa o que não caiu
+   (scripts/sql/chance-de-saque-2026-12-30.sql, aplicado em 30/12/2026). As
+   duas contas têm de andar juntas. */
 function chanceDeCair(e) {
   const n = Number(e && e.chance);
   return Number.isFinite(n) && n > 0 && n < 100 ? Math.trunc(n) : 100;

@@ -1,7 +1,6 @@
 -- ============================================================================
--- A CHANCE DE CAIR NO SAQUE (30/12/2026) — AINDA NÃO APLICADO NO BANCO
--- Sem ele a chance vale só na tela: o banco aceita o saque de qualquer item
--- da criatura. Aplicar só com o sim do usuário.
+-- A CHANCE DE CAIR NO SAQUE (30/12/2026) — aplicado em 30/12/2026, com o
+-- sim do usuário. Conferido: o FNV-1a daqui devolve o mesmo número do cliente.
 -- ============================================================================
 -- Usuário: "Eu quero que as criaturas tenham um drop rate de itens, por
 -- exemplo. 90% de chance de dropar item x, 25% de dropar item y" e "a cada
