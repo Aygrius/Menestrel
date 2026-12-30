@@ -526,8 +526,40 @@ function nomeDoNivel(n) {
   return NOME_DO_NIVEL[n] || (n + 'º nível');
 }
 
+/* O NÍVEL À VISTA (30/12/2026, usuário: "Sim, quero." — o nível na janela do
+   item e na receita). A janela do item não recebe as receitas; quem as
+   carrega (a ficha) guarda a cadeia aqui, e a janela aberta fora da ficha
+   pede por carregarCadeia. Só tem nível o item que ESTÁ na cadeia: o que tem
+   receita ou serve de material. O resto devolve null e não ganha linha. */
+let _cadeia = null;
+let _cadeiaPedido = null;
+function guardarCadeia(receitas) {
+  const lista = Array.isArray(receitas) ? receitas : [];
+  if (!lista.length) return;
+  const niveis = niveisDaCadeia(lista);
+  lista.forEach((r) => materiaisDaReceita(r).forEach((m) => {
+    if (m.ferramenta) return;
+    _slugsDo(m).forEach((s) => { if (!niveis[s]) niveis[s] = 1; });
+  }));
+  _cadeia = niveis;
+}
+function nivelGuardado(slug) {
+  return (_cadeia && _cadeia[slug]) || null;
+}
+function carregarCadeia() {
+  if (_cadeia) return Promise.resolve(true);
+  const sb = (typeof supabaseClient !== 'undefined' && supabaseClient) || (typeof window !== 'undefined' && window.supabaseClient);
+  if (!sb) return Promise.resolve(false);
+  if (!_cadeiaPedido) {
+    _cadeiaPedido = Promise.resolve(sb.from('receitas').select('resultado_slug, materiais'))
+      .then((res) => { guardarCadeia((res && res.data) || []); _cadeiaPedido = null; return !!_cadeia; })
+      .catch(() => { _cadeiaPedido = null; return false; });
+  }
+  return _cadeiaPedido;
+}
+
 Object.assign(window, {
-  niveisDaCadeia, nivelNaCadeia, nomeDoNivel,
+  niveisDaCadeia, nivelNaCadeia, nomeDoNivel, guardarCadeia, nivelGuardado, carregarCadeia,
   ehAtaqueNatural,
   materiaisDaReceita, materialDisponivel, conferirMateriais, disponivelDoMaterial, USOS_FERRAMENTA,
   receitaItemSlug, nomeDaReceita, receitaAprendida, temReceitaNaMochila, rendeDaReceita,

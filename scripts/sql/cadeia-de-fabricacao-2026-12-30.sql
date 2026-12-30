@@ -58,9 +58,10 @@ create temp table _g on commit drop as select
   '["pena","pena_mistica","pena_podre","pena_celestial","pena_demoniaca","pena_draconica"]'::jsonb as penas,
   '["fruta_cenna","fruta_plucar","fruta_ponica"]'::jsonb as frutas;
 
+-- Lenha: a arma de corte entrou e saiu no mesmo dia (usuário, 30/12: "Volte
+-- com o equipamento de lenhador"); a receita é a de 13/11.
 insert into _r
-select 'lenha', 'carpintaria', 'carpintaria', 10, 5, jsonb_build_array(pg_temp.m('madeira', 10),
-  jsonb_build_object('slugs', corte, 'qtd', 1, 'nome', 'Arma de corte', 'ferramenta', true, 'sem_desgaste', true)) from _g
+select 'lenha', 'carpintaria', 'carpintaria', 10, 5, jsonb_build_array(pg_temp.m('madeira', 10), pg_temp.f('equipamento_de_lenhador')) from _g
 union all select 'flecha', 'artesanato', 'artesanato', 60, 20, jsonb_build_array(pg_temp.m('lenha', 1),
   jsonb_build_object('slugs', penas, 'qtd', 2, 'nome', 'Penas'), pg_temp.m('ferro', 1), pg_temp.f('equipamento_de_artesao')) from _g
 union all select 'suco', 'agricultura', 'agricultura', 60, 10, jsonb_build_array(

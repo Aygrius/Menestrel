@@ -46,6 +46,7 @@ function ReceitaCorpo({
   // Com as alternativas ("5 Ossos quaisquer", 31/10/2026).
   const disp = window.disponivelDoMaterial || ((its, m) => (window.materialDisponivel || (() => 0))(its, m.slug));
   const rende = (window.rendeDaReceita || (() => 1))(receita);
+  const nivel = window.nivelGuardado ? window.nivelGuardado(receita.resultado_slug) : null;
   const Icone = window.ItemIcone || null;
   const icone = (c) => (window.invItemIcon || (() => 'ti-box'))(c);
   /* O nome do material no balão do sistema, como no conteúdo da bolsa. */
@@ -61,6 +62,7 @@ function ReceitaCorpo({
           <div><dt>{en ? 'Test' : 'Teste'}</dt><dd>{nomeDaHab(receita.habilidade_key)} · {difLabel(receita.dificuldade)}</dd></div>
           <div><dt>{en ? 'Time' : 'Tempo'}</dt><dd>{(window.textoDoPrazo || ((h) => `${h} h`))((window.horasDeFabricacao || (() => 0))(cat, receita), en)}</dd></div>
           {rende > 1 && <div><dt>{en ? 'Makes' : 'Rende'}</dt><dd>{rende}</dd></div>}
+          {nivel && <div><dt>{en ? 'Tier' : 'Nível'}</dt><dd>{(window.nomeDoNivel || String)(nivel)}</dd></div>}
         </dl>
 
         {/* OS MATERIAIS NAS CASAS DA BOLSA (07/11/2026, usuário: "os itens

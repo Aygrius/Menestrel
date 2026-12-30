@@ -4992,6 +4992,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       setHabilidades(habRes.data || []);
       if (recRes.error) console.error('[fabricar] receitas não carregaram:', recRes.error);
       setReceitas(recRes.data || []);
+      if (window.guardarCadeia) window.guardarCadeia(recRes.data || []);
 
       // História em que o PJ ativo é protagonista (busca reversa: array
       // protagonista_ids contém o id do PJ). Não há historia_id direto em

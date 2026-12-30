@@ -38,3 +38,14 @@ describe('a cadeia de fabricação', () => {
     expect(window.conferirMateriais(R[0], [{ instanceId: 'a', slug: 'madeira', quantidade: 10 }]).ok).toBe(false);
   });
 });
+
+describe('o nível guardado para as janelas', () => {
+  it('só tem nível o item que está na cadeia', () => {
+    window.guardarCadeia(R);
+    expect(window.nivelGuardado('madeira')).toBe(1);
+    expect(window.nivelGuardado('pena_mistica')).toBe(1);
+    expect(window.nivelGuardado('flecha')).toBe(3);
+    expect(window.nivelGuardado('machado')).toBeNull();
+    expect(window.nivelGuardado('quadro')).toBeNull();
+  });
+});

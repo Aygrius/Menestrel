@@ -3848,6 +3848,10 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (!sai('ajuste') && _atr) c.push({ chave: 'ajuste', rotulo: en ? 'Adjustment' : 'Ajuste', valor: _atr });
   const _grp = ehArma(it) && !sai('grupo') ? gruposDeArmaPorExtenso(it.grupo_armas, en) : null;
   if (_grp) c.push({ chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', valor: _grp });
+  /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
+     no item que tem receita ou serve de material. */
+  const _nv = !sai('cadeia') && window.nivelGuardado ? window.nivelGuardado(it.slug) : null;
+  if (_nv) c.push({ chave: 'cadeia', rotulo: en ? 'Crafting tier' : 'Fabricação', valor: (window.nomeDoNivel || String)(_nv) });
   /* Sem o preço na visualização (07/11/2026, usuário: "Ainda na visualização
      do item, remova o preço"). */
   return c;
@@ -3962,6 +3966,15 @@ function fraseDosEfeitos(it, en, num) {
 function BestItemFicha({ it, lang, magias, criaturasPorId, linhasDaInstancia, resistenciaTexto, depois, omitir, emLinhas = false, numerosExtras = null, numerosAntes = null, aoTocarNumero = null }) {
   const fora = new Set(omitir || []);
   const se = (chave, linha) => (fora.has(chave) ? null : linha);
+  // A cadeia de fabricação, para a janela aberta fora da ficha (30/12/2026).
+  const [, _cadeiaChegou] = React.useState(0);
+  React.useEffect(() => {
+    let vivo = true;
+    if (window.carregarCadeia && !(window.nivelGuardado && window.nivelGuardado('lenha'))) {
+      window.carregarCadeia().then((ok) => { if (ok && vivo) _cadeiaChegou((n) => n + 1); });
+    }
+    return () => { vivo = false; };
+  }, []);
   // O que a frase das Características diz sai das linhas (30/10/2026).
   const frase = fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNumeros: true });
   // Células a mais (o Bônus do Mestre) e valores que abrem um leque (06/12/2026).
