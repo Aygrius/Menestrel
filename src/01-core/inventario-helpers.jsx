@@ -1787,8 +1787,16 @@ function protecoesVestidas(itens, catalogoBySlug) {
   const out = {};
   (Array.isArray(itens) ? itens : []).forEach((it) => {
     if (!it || !(it.vestido || it.equipado)) return;
-    const prot = protecoesDoItem(catalogoBySlug && catalogoBySlug[it.slug]);
+    const cat = catalogoBySlug && catalogoBySlug[it.slug];
+    const prot = protecoesDoItem(cat);
     Object.entries(prot).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    /* A marca do material na peça que não luta (30/12/2026): roupa de dragão
+       protege do Calor — ver PROTECAO_DA_MARCA (01-core/game-data.jsx). */
+    const W = typeof window !== 'undefined' ? window : {};
+    if (it.contra && W.papelDaMarca && W.papelDaMarca(cat) === 'protege') {
+      const m = W.protecaoDaMarca(it.contra);
+      if (m) out[m.key] = (out[m.key] || 0) + (W.PROTECAO_DA_MARCA_VALOR || 10);
+    }
   });
   return out;
 }

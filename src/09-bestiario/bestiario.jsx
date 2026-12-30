@@ -3854,11 +3854,13 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
        na mochila, a bolsa) só carrega a marca do material. */
     const quem = window.nomeContraTipo(it.contra_tipo, en);
     const pct = (window.BONUS_CONTRA_TIPO_PCT || 10) + '%';
-    const bate = it.dano != null || /^flecha/.test(String(it.slug || ''));
-    const apara = !bate && (Number(it.defesa) > 0 || Number(it.absorcao) > 0);
-    c.push(bate ? { chave: 'contra', rotulo: en ? 'Against' : 'Contra', valor: quem + ' +' + pct }
-      : apara ? { chave: 'contra', rotulo: en ? 'Guards from' : 'Protege de', valor: quem + ' −' + pct }
-        : { chave: 'contra', rotulo: en ? 'Material' : 'Material', valor: (en ? 'against ' : 'contra ') + quem });
+    const papel = (window.papelDaMarca || (() => null))(it);
+    const marca = papel === 'protege' && window.protecaoDaMarca ? window.protecaoDaMarca(it.contra_tipo) : null;
+    c.push(papel === 'bate' ? { chave: 'contra', rotulo: en ? 'Against' : 'Contra', valor: quem + ' +' + pct }
+      : papel === 'apara' ? { chave: 'contra', rotulo: en ? 'Guards from' : 'Protege de', valor: quem + ' −' + pct }
+        /* A roupa, a joia: a barra de condição que a peça protege. */
+        : marca ? { chave: 'contra', rotulo: en ? 'Protects' : 'Protege', valor: (window.PROTECAO_DA_MARCA_VALOR || 10) + (en ? ' of ' + marca.en : ' de ' + marca.pt) }
+          : { chave: 'contra', rotulo: 'Material', valor: (en ? 'against ' : 'contra ') + quem });
   }
   /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
      no item que tem receita ou serve de material. */

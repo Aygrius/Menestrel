@@ -350,7 +350,7 @@ const parteDoItem = (nome) => {
   return it && window.CriaturaFormulas.ehPecaDeVestir(it) ? 'armadura' : 'itens';
 };
 const buscarEquip = async (nome, parte = parteDoItem(nome)) => {
-  fireEvent.change(blocoEquip(parte).querySelector('input'), { target: { value: nome } });
+  fireEvent.change(blocoEquip(parte).querySelector('.cat-itens-busca input'), { target: { value: nome } });
   return vi.waitFor(() => {
     const achou = Array.from(document.querySelectorAll('.catalogo-lista-drop li'))
       .find((x) => x.firstChild && x.firstChild.textContent === nome);
@@ -1327,7 +1327,7 @@ describe('criatura — mochila do Equipamento', () => {
   it('o Ataque só oferece armas', async () => {
     itensArmasFixture = [...PECAS, CORDA];
     montar({ tabela: 'criaturas', linha: null });
-    fireEvent.change(blocoEquip('ataque').querySelector('input'), { target: { value: 'Corda' } });
+    fireEvent.change(blocoEquip('ataque').querySelector('.cat-itens-busca input'), { target: { value: 'Corda' } });
     expect(document.querySelectorAll('.catalogo-lista-drop li')).toHaveLength(0);
   });
 
@@ -1339,7 +1339,7 @@ describe('criatura — mochila do Equipamento', () => {
     await equipar('Peitoral de Aço');
     const li = await buscarEquip('Peitoral Velho');
     expect(li.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.change(blocoEquip('armadura').querySelector('input'), { target: { value: '' } });
+    fireEvent.change(blocoEquip('armadura').querySelector('.cat-itens-busca input'), { target: { value: '' } });
     await equipar('Peitoral Velho', 'itens');
     const p = await payloadDaCriatura();
     expect(p.equipamento).toEqual([

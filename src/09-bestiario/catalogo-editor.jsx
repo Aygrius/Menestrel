@@ -97,6 +97,14 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
   // Quantidade da mochila: menos 1 até 1 (abaixo disso é o X), mais 1 sem teto.
   const mudarQtd = (idx, delta) => onChange(lista.map((e, i) => (i === idx
     ? { ...e, qtd: Math.max(1, (Number(e.qtd) || 1) + delta) } : e)));
+  /* A CHANCE DE CAIR (30/12/2026): 1 a 100; 100 (ou vazio) não se grava — a
+     entrada fica como sempre foi. Ver chanceDeCair em criatura-formulas.jsx. */
+  const mudarChance = (idx, txt) => onChange(lista.map((e, i) => {
+    if (i !== idx) return e;
+    const n = Math.trunc(Number(txt));
+    const { chance: _fora, ...resto } = e;
+    return n >= 1 && n < 100 ? { ...resto, chance: n } : resto;
+  }));
 
   return (
     <div className="catalogo-campo-full catalogo-lista catalogo-equipamento"
@@ -167,7 +175,47 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
           )}
         </div>
       </div>
+      {/* A CHANCE DE CAIR NO SAQUE (30/12/2026): uma linha por item, abaixo da
+          grade — dentro da etiqueta o nome não cabia, e a grade de 4 itens +
+          4 quantidades (02/12/2026) fica como está. */}
+      {visiveis.length > 0 && (
+        <div className="cat-itens-chances">
+          <span className="diario-field-label">{t.equipChance}</span>
+          <ul>
+            {visiveis.map(({ e, i }) => {
+              const nome = (porSlug && porSlug[e.slug] && porSlug[e.slug].nome) || e.slug;
+              return (
+                <li key={e.slug + ':' + e.slot + ':' + i} data-slug={e.slug}>
+                  <span className="cat-itens-chances-nome">{nome}</span>
+                  <ChanceDeCair valor={F.chanceDeCair(e)} rotulo={`${t.equipChance}: ${nome}`} onChange={(n) => mudarChance(i, n)} />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
+  );
+}
+
+/* O campo da chance (30/12/2026): o número e o "%" ao lado. Guarda o texto
+   enquanto se digita (apagar tudo não vira 100 no meio do caminho) e acerta
+   ao sair: vazio, 0 ou 100 para cima = cai sempre. */
+function ChanceDeCair({ valor, rotulo, onChange }) {
+  const [txt, setTxt] = React.useState(null);
+  return (
+    <span className="cat-itens-chance">
+      <input type="text" inputMode="numeric" maxLength={3} aria-label={rotulo}
+        value={txt != null ? txt : String(valor)}
+        onFocus={(ev) => ev.target.select()}
+        onChange={(ev) => {
+          const limpo = ev.target.value.replace(/\D/g, '');
+          setTxt(limpo);
+          if (limpo !== '') onChange(Number(limpo));
+        }}
+        onBlur={() => { if (txt === '') onChange(100); setTxt(null); }} />
+      <span aria-hidden="true">%</span>
+    </span>
   );
 }
 

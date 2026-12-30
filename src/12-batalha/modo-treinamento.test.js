@@ -70,9 +70,10 @@ describe('a fiação do treino', () => {
   });
   it('a escrita direta no inventário durante a luta só sobra no encerramento', () => {
     // alterarInventario( aparece no desvio do treino e nos dois passos do
-    // encerramento (animais mortos e desgaste), que o treino já pula.
+    // encerramento (animais mortos e desgaste), que o treino já pula; e na
+    // peça rara do saque (30/12/2026), que só corre fora do treino.
     const usos = fonte.split('\n').filter((l) => /\balterarInventario\(/.test(l) && !/^\s*(\/\/|\*)/.test(l));
-    expect(usos).toHaveLength(3);
+    expect(usos).toHaveLength(4);
   });
   it('Batalha ou Treino é um rádio no topo da montagem, não um interruptor no trilho', () => {
     expect(fonte).toMatch(/className="trilho-solto livro-trilho nb-trilho-modo" role="radiogroup"/);

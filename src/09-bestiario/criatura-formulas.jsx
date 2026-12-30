@@ -278,10 +278,35 @@ function tirarPertence(equipamento, idx) {
    empunhada e a de reserva são "2 Espadas"), menos o que já foi tirado
    (`saqueado` = { slug: quantidade }, anotado no participante da batalha).
    Na ordem em que aparecem; item esgotado some. */
-function saqueDisponivel(equipamento, saqueado) {
+/* A CHANCE DE CAIR (30/12/2026, usuário: "Eu quero que as criaturas tenham um
+   drop rate de itens, por exemplo. 90% de chance de dropar item x, 25% de
+   dropar item y" e "a cada criatura morta, seja sorteado"). Cada entrada do
+   equipamento leva `chance` (1..100; ausente = 100, cai sempre). O sorteio é
+   por ENTRADA — as 3 flechas caem juntas ou não caem — e sai da própria
+   criatura na luta (batalha + instância + posição da entrada): é o mesmo para
+   o Mestre e para cada Jogador. O BANCO AINDA NÃO REFAZ A CONTA: o script
+   scripts/sql/chance-de-saque-2026-12-30.sql (não aplicado) ensina o
+   saquear_criatura a recusar o que não caiu, com este mesmo FNV-1a. */
+function chanceDeCair(e) {
+  const n = Number(e && e.chance);
+  return Number.isFinite(n) && n > 0 && n < 100 ? Math.trunc(n) : 100;
+}
+function _fnv1a(texto) {
+  const bytes = new TextEncoder().encode(String(texto));
+  let h = 2166136261;
+  for (let i = 0; i < bytes.length; i += 1) { h ^= bytes[i]; h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+function caiuNoSaque(semente, e, idx) {
+  const chance = chanceDeCair(e);
+  if (chance >= 100 || !semente || semente.batalhaId == null || !semente.instId) return true;
+  return _fnv1a(semente.batalhaId + ':' + semente.instId + ':' + idx + ':' + e.slug) % 100 < chance;
+}
+function saqueDisponivel(equipamento, saqueado, semente) {
   const tirado = saqueado || {};
   const total = new Map();
-  listaEquipamento(equipamento).forEach((e) => {
+  (Array.isArray(equipamento) ? equipamento : []).forEach((e, idx) => {
+    if (!e || !e.slug || !caiuNoSaque(semente, e, idx)) return;
     const n = e.slot === SLOT_MOCHILA ? Math.max(1, Math.trunc(Number(e.qtd) || 1)) : 1;
     total.set(e.slug, (total.get(e.slug) || 0) + n);
   });
@@ -490,7 +515,7 @@ Object.assign(window, {
        repetir o filtro `e && e.slug` — duas leituras do mesmo jsonb, com
        chance de discordarem sobre o que conta como peça. */
     listaEquipamento,
-    SLOT_MOCHILA, SLOT_KIT, vestirKit, partesDoEquipamento, guardarNaMochila, saqueDisponivel,
+    SLOT_MOCHILA, SLOT_KIT, vestirKit, partesDoEquipamento, guardarNaMochila, saqueDisponivel, chanceDeCair, caiuNoSaque,
     ehParteDoCorpo, ehRecipiente, recipienteAceita, recipienteParaPertence, guardarPertence, tirarPertence,
   },
 });

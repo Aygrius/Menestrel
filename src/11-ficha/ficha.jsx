@@ -6598,6 +6598,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      função. Calcular aqui dentro estourava a zona morta do `const` no
      primeiro render ("Cannot access 'itensDaRegiao' before initialization").
      Quem monta a casa já está depois das declarações e sabe responder. */
+  const REGIOES_ITEM_DIRETO = ['mao', 'pe'];
   const fpSlotTile = (regiao, it, key, regiaoModal, oca) => {
     const cat = it ? catalogoBySlug[it.slug] : null;
     // filled = há item no slot. Mesmo sem cat (slug ausente do catálogo / dado legado),
@@ -6678,6 +6679,19 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             setPecaNoModal(it ? it.instanceId : CASA_VAZIA);
             // Dentro da janela, a peça abre o leque dela.
             if (it && window.LequeDoItem) setLequeFicha({ inst: it, regiao: regiaoAberta, ancora: ev.currentTarget });
+            return;
+          }
+          /* MÃOS E PÉS ABREM O ITEM DIRETO (30/12/2026, usuário: "Na ficha, ao
+             clicar em cada item na mão, vai abrir diretamente o item." e
+             "Mesma coisa nos pés."): a peça abre a janela dela, sem passar
+             pela janela da região. O Voltar leva à região, onde o leque tem
+             o Desequipar. A casa vazia segue abrindo a região, que oferece
+             o que cabe ali. */
+          const regiaoDoClique = regiaoModal || regiao;
+          if (it && REGIOES_ITEM_DIRETO.includes(regiaoDoClique)) {
+            setVoltarPara({ regiao: regiaoDoClique, peca: it.instanceId });
+            setAcaoFicha(null);
+            setDetalheCintoId(it.instanceId);
             return;
           }
           setRegiaoRect(ev.currentTarget.getBoundingClientRect());

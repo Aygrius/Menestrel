@@ -2094,12 +2094,13 @@ function bonusContraTipo(contraTipo, alvo) {
   return quer.some((q) => classes.includes(q)) ? BONUS_CONTRA_TIPO_PCT : 0;
 }
 /* A PEÇA DE DEFESA feita com o material da classe (30/12/2026): quem a veste
-   leva 10% menos dano de criatura daquela classe. Uma peça basta e não soma —
-   o snapshot do personagem traz a lista em `contra_defesa`. */
+   leva 10% menos dano de criatura daquela classe, POR PEÇA (usuário, no mesmo
+   dia: "Defesa: Somam sim.") — três peças, 30%. O snapshot do personagem traz
+   uma entrada por peça em `contra_defesa`. */
 function protecaoContraTipo(alvo, atacante) {
   const lista = alvo && Array.isArray(alvo.contra_defesa) ? alvo.contra_defesa : [];
   if (!lista.length || !atacante || atacante.tipo !== 'criatura') return 0;
-  return lista.some((c) => bonusContraTipo(c, atacante) > 0) ? BONUS_CONTRA_TIPO_PCT : 0;
+  return lista.reduce((s, c) => s + bonusContraTipo(c, atacante), 0);
 }
 /* As classes das peças de defesa em uso (armadura, escudo), para o snapshot. */
 function contraDasDefesas(itens, catalogoBySlug) {
@@ -2109,9 +2110,110 @@ function contraDasDefesas(itens, catalogoBySlug) {
     const cat = catalogoBySlug && catalogoBySlug[it.slug];
     if (!cat || cat.dano != null) return;
     if (!(Number(cat.defesa) > 0 || Number(cat.absorcao) > 0)) return;
-    if (!out.includes(it.contra)) out.push(it.contra);
+    out.push(it.contra);   // uma entrada por peça: as proteções somam
   });
   return out;
+}
+
+/* ── O QUE A MARCA FAZ NA PEÇA QUE NÃO LUTA (30/12/2026) ────────────────────
+   Usuário: "Crie efeitos: roupa com item de dragão dar proteção contra calor,
+   etc." A peça de vestir sem dano nem defesa (roupa, joia, bolsa) protege
+   uma barra de condição, pelo bicho de onde veio o material:
+     Titânico (dragão)        → Calor      (a marca "Místico")
+     Podre (morto-vivo)       → Frio       (a marca "Celestial")
+     Arcano (criatura mágica) → Loucura    (a marca "Morto")
+     Sagrado (enviado)        → Doença     (a marca "Infernal")
+     Profano (demônio)        → Sono       (a marca "Civilizado")
+   10 por peça, somando — a mesma proteção-teto das vestimentas
+   (protecoesVestidas, 01-core/inventario-helpers.jsx). */
+const PROTECAO_DA_MARCA_VALOR = 10;
+const PROTECAO_DA_MARCA = {
+  mistico: { key: 'calor', pt: 'Calor', en: 'Heat' },
+  celestial: { key: 'frio', pt: 'Frio', en: 'Cold' },
+  morto: { key: 'sanidade', pt: 'Loucura', en: 'Madness' },
+  infernal: { key: 'vitalidade', pt: 'Doença', en: 'Disease' },
+  civilizado: { key: 'animo', pt: 'Sono', en: 'Sleep' },
+};
+/* O papel da peça diante da marca: 'bate' (arma, flecha), 'apara' (defesa),
+   'protege' (peça de vestir sem dano nem defesa) ou null (material, bolsa
+   solta: só carrega a marca adiante). */
+function papelDaMarca(cat) {
+  if (!cat) return null;
+  if (cat.dano != null || /^flecha/.test(String(cat.slug || ''))) return 'bate';
+  if (Number(cat.defesa) > 0 || Number(cat.absorcao) > 0) return 'apara';
+  if (cat.slot_equip) return 'protege';
+  return null;
+}
+function protecaoDaMarca(contra) {
+  return PROTECAO_DA_MARCA[chavesDeElemento(contra)[0]] || null;
+}
+
+/* ── A PEÇA RARA NO SAQUE (30/12/2026) ──────────────────────────────────────
+   Usuário: "Compra e saque: Dê peças aleatórias com baixa probabilidade." e,
+   sobre onde sortear: "Dentro do banco? Não, quero que a cada criatura morta,
+   seja sorteado."
+
+   UM sorteio por criatura morta: 5% de ela carregar UMA peça de material
+   raro, entre as armas, defesas e peças de vestir do que ela leva. O sorteio
+   sai da própria criatura na luta (batalha + instância), e por isso é o MESMO
+   para o Mestre e para cada Jogador, sem gravar nada antes do saque: quem
+   tirar a primeira unidade daquela peça leva a marcada. */
+const CHANCE_PECA_RARA = 0.05;
+/* QUANTO MAIS FORTE, MELHOR O ESPÓLIO (30/12/2026, usuário: "Quanto mais forte
+   for o adversário, melhores são os itens que ele dropa."): a chance de a
+   criatura carregar a peça rara sobe com o ESTÁGIO — 1% por estágio, de 1%
+   (estágio 1) ao teto de 30%. Sem estágio, os 5% da compra. */
+const CHANCE_PECA_RARA_TETO = 0.30;
+function chancePecaRaraPorEstagio(estagio) {
+  const n = Math.trunc(Number(estagio));
+  if (!Number.isFinite(n) || n < 1) return CHANCE_PECA_RARA;
+  return Math.min(CHANCE_PECA_RARA_TETO, n / 100);
+}
+const CLASSES_DA_MARCA = ['Celestial', 'Morto', 'Infernal', 'Civilizado', 'Místico'];
+function _sorteioDaCriatura(chave) {
+  let h = 2166136261;
+  const s = String(chave);
+  for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  // Mistura final (murmur): sem ela, instâncias vizinhas dariam números vizinhos.
+  h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  return h >>> 0;
+}
+function pecaAceitaMarca(cat) {
+  if (!cat || cat.magico || cat.grupo_armas === 'Livre' || /-natural$/.test(String(cat.conjunto || ''))) return false;
+  return !!papelDaMarca(cat) && !/^flecha/.test(String(cat.slug || ''));
+}
+function pecaRaraDaCriatura(batalhaId, instId, slugs, catalogoBySlug, estagio) {
+  if (batalhaId == null || !instId) return null;
+  const elegiveis = [...new Set(slugs || [])].filter((s) => pecaAceitaMarca(catalogoBySlug && catalogoBySlug[s])).sort();
+  if (!elegiveis.length) return null;
+  const h = _sorteioDaCriatura(batalhaId + ':' + instId);
+  if ((h % 10000) / 10000 >= chancePecaRaraPorEstagio(estagio)) return null;
+  const h2 = _sorteioDaCriatura(instId + '#' + batalhaId);
+  return { slug: elegiveis[h2 % elegiveis.length], contra: CLASSES_DA_MARCA[(h2 >>> 8) % CLASSES_DA_MARCA.length] };
+}
+/* NA COMPRA não há criatura: o sorteio é um por compra, com a mesma chance,
+   e só em peça que aceita a marca. Devolve a classe, ou null. */
+function pecaRaraNaCompra(cat, rnd) {
+  const r = typeof rnd === 'function' ? rnd : Math.random;
+  if (!pecaAceitaMarca(cat) || r() >= CHANCE_PECA_RARA) return null;
+  return CLASSES_DA_MARCA[Math.min(CLASSES_DA_MARCA.length - 1, Math.floor(r() * CLASSES_DA_MARCA.length))];
+}
+/* Marca UMA unidade recém-chegada de `slug` no inventário: a última sem
+   estado próprio. Sai da pilha, no mesmo recipiente. null = nada a marcar. */
+function marcarPecaRara(inv, slug, contra, novoId) {
+  const itens = (inv && Array.isArray(inv.itens)) ? inv.itens : [];
+  let ix = -1;
+  for (let i = itens.length - 1; i >= 0; i -= 1) {
+    const x = itens[i];
+    if (x && x.slug === slug && !x.equipado && !x.vestido && !x.anuncio_id && !x.animal_id && !x.montado
+      && !x.apelido && !x.fabricado && !x.quebrada && !x.veneno && !x.bonus && !x.contra && x.res == null) { ix = i; break; }
+  }
+  if (ix < 0) return null;
+  const alvo = itens[ix];
+  const q = Number(alvo.quantidade) || 1;
+  if (q <= 1) return { ...inv, itens: itens.map((x, i) => (i === ix ? { ...x, contra } : x)) };
+  const id = (novoId || (typeof novoInstanceId === 'function' ? novoInstanceId : null) || (() => 'r' + Date.now().toString(36)))();
+  return { ...inv, itens: [...itens.map((x, i) => (i === ix ? { ...x, quantidade: q - 1 } : x)), { ...alvo, instanceId: id, quantidade: 1, contra }] };
 }
 /* "Morto" → "mortos-vivos", para a janela do item. */
 const NOME_CONTRA_TIPO = {
@@ -2172,4 +2274,5 @@ Object.assign(window, {
   ICONE_ESTAGIO_CRIATURA, iconeEstagioCriatura,
   ELEMENTO_PROFISSAO, VANTAGEM_ELEMENTAL, chavesDeElemento, elementoDaProfissao, bonusElemental,
   BONUS_CONTRA_TIPO_PCT, bonusContraTipo, nomeContraTipo, protecaoContraTipo, contraDasDefesas,
+  PROTECAO_DA_MARCA_VALOR, papelDaMarca, protecaoDaMarca, CHANCE_PECA_RARA, chancePecaRaraPorEstagio, pecaAceitaMarca, pecaRaraDaCriatura, pecaRaraNaCompra, marcarPecaRara,
 });

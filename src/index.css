@@ -20134,6 +20134,27 @@ html, body,
 #root .menestrel-ui .cat-itens-grade > .cat-itens-nome--dentro { color: var(--tinta-2); }
 #root .menestrel-ui .cat-itens-grade > .cat-itens-nome--parte:not(.cat-itens-nome--parte + .cat-itens-qtd + .cat-itens-nome--parte) { grid-column-start: 1; }
 #root .menestrel-ui .cat-itens-grade > .cat-itens-nome--solto { box-shadow: inset 0 0 0 1px var(--alerta); }
+/* A chance de cair no saque (30/12/2026): uma linha por item, em duas
+   colunas, abaixo da grade de 4 itens + 4 quantidades (02/12/2026). */
+#root .menestrel-ui .cat-itens-chances { margin-top: 10px; }
+#root .menestrel-ui .cat-itens-chances > ul {
+  list-style: none; margin: 4px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px;
+}
+#root .menestrel-ui .cat-itens-chances li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-width: 0; padding: 6px 0; border-bottom: 1px solid var(--regua);
+}
+#root .menestrel-ui .cat-itens-chances-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#root .menestrel-ui .cat-itens-chance {
+  flex: none; display: inline-flex; align-items: baseline; gap: 3px; color: var(--tinta-2);
+}
+#root .menestrel-ui .cat-itens-chance > input {
+  width: 4ch; padding: 2px 3px; text-align: right;
+  background: transparent; border: 1px solid var(--regua-forte); border-radius: 4px;
+  color: var(--tinta); font: inherit; font-variant-numeric: tabular-nums;
+}
+#root .menestrel-ui .cat-itens-chance > input:focus-visible { outline: 2px solid var(--vivo); outline-offset: 1px; }
 
 /* ── O GRUPO NA LINHA DO NOME, NO CELULAR (09/12/2026) ───────────────────────
    Usuário: "No modo celular de itens, o grupo fica inline, não abaixo." Até

@@ -940,6 +940,23 @@ function LojaJogador({ lang, currentUserId, pjIdFixo, isMestre, onClose }) {
       };
     });
 
+    /* A PEÇA RARA (30/12/2026, usuário: "Compra e saque: Dê peças aleatórias
+       com baixa probabilidade"): uma chance por compra de UMA unidade vir de
+       material raro — pecaRaraNaCompra (01-core/game-data.jsx). Sem aviso
+       flutuante: a linha vai para o registro da mesa. */
+    const classeRara = window.pecaRaraNaCompra ? window.pecaRaraNaCompra(catalogoBySlug[slug]) : null;
+    if (classeRara && window.alterarInventario && window.marcarPecaRara) {
+      const g = await window.alterarInventario(selectedId, (inv) => window.marcarPecaRara(inv, slug, classeRara) || inv);
+      if (g && g.ok && historiaDaLoja) {
+        const item = (catalogoBySlug[slug] || {}).nome || slug;
+        const quem = String((pjSelecionado && pjSelecionado.nome) || '').split(' ')[0] || (en ? 'Someone' : 'Alguém');
+        supabaseClient.rpc('registrar_evento_mesa', {
+          p_historia_id: historiaDaLoja, p_tipo: 'item',
+          p_texto: en ? quem + ' found that the ' + item + ' is made of rare material.' : quem + ' notou que ' + item + ' é de material raro.',
+          p_meta: { acao: 'peca_rara', item, slug },
+        }).then(({ error: e }) => { if (e) console.error('[loja] log da peça rara falhou:', e); });
+      }
+    }
     // Sucesso: recarrega PJ + loja (canonicaliza com o servidor)
     await recarregarPj(selectedId);
     await recarregarLoja(selectedId);

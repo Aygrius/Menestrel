@@ -49,6 +49,14 @@ describe('a arma e a defesa feitas com o material da classe', () => {
     expect(window.protecaoContraTipo(pj, { tipo: 'pj', raca: 'Humano' })).toBe(0);
     expect(window.protecaoContraTipo({ tipo: 'pj' }, { tipo: 'criatura', raca: 'Morto' })).toBe(0);
   });
+  it('as peças somam: três da mesma classe aparam 30%', () => {
+    const pj = { tipo: 'pj', contra_defesa: ['Morto', 'Morto', 'Infernal', 'Morto'] };
+    expect(window.protecaoContraTipo(pj, { tipo: 'criatura', raca: 'Morto' })).toBe(30);
+    expect(window.protecaoContraTipo(pj, { tipo: 'criatura', raca: 'Infernal' })).toBe(10);
+    const cat = { elmo: { slug: 'elmo', defesa: 2 } };
+    const itens = [{ slug: 'elmo', contra: 'Morto', vestido: true }, { slug: 'elmo', contra: 'Morto', vestido: true }];
+    expect(window.contraDasDefesas(itens, cat)).toEqual(['Morto', 'Morto']);
+  });
   it('só peça de defesa em uso entra na lista', () => {
     const cat = { elmo: { slug: 'elmo', defesa: 2 }, espada: { slug: 'espada', dano: 5, defesa: 1 }, bolsa: { slug: 'bolsa' } };
     const itens = [

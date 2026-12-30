@@ -10414,7 +10414,7 @@ function saidaDeCombate(participantes, ref, novoStatus) {
    desta instância. Quem recebe: no Mestre, o PJ escolhido entre os que podem
    saquear; no Jogador, o próprio (a lista chega com um só). `onPegar` faz a
    gravação e devolve { error } — a janela só mostra o motivo. */
-function SaqueModal({ alvo, criatura, catalogoBySlug, saqueadores, isEn, lang, onPegar, onClose }) {
+function SaqueModal({ alvo, criatura, catalogoBySlug, saqueadores, batalhaId, isEn, lang, onPegar, onClose }) {
   const F = (typeof CriaturaFormulas !== 'undefined') ? CriaturaFormulas : window.CriaturaFormulas;
   /* O que ESTA janela já tirou, por item (08/11/2026): soma ao `saqueado`
      da mesa até o eco chegar — sem isto, clicar "Pegar" de novo antes do
@@ -10428,7 +10428,7 @@ function SaqueModal({ alvo, criatura, catalogoBySlug, saqueadores, isEn, lang, o
   // Arma NATURAL (grupo Livre: Garra, Mordida, Chifre…) é parte do corpo:
   // não se saqueia (08/11/2026). Nem a ARMADURA NATURAL (30/11/2026, usuário:
   // "A armadura natural não será um item saqueado"): conjunto *-natural.
-  const itens = (F ? F.saqueDisponivel(criatura && criatura.equipamento, saqueadoEfetivo) : [])
+  const itens = (F ? F.saqueDisponivel(criatura && criatura.equipamento, saqueadoEfetivo, { batalhaId, instId: alvo && alvo.inst_id }) : [])
     .filter((it) => {
       const c = (catalogoBySlug && catalogoBySlug[it.slug]) || {};
       return c.grupo_armas !== 'Livre' && !/-natural$/.test(c.conjunto || '');
@@ -10597,6 +10597,30 @@ const MOTIVOS_SAQUE = {
   batalha_nao_ativa: ['A batalha já terminou.', 'The battle is over.'],
   sem_permissao: ['Este personagem não é seu.', 'This character is not yours.'],
 };
+/* A PEÇA RARA DO SAQUE (30/12/2026, usuário: "a cada criatura morta, seja
+   sorteado"): pecaRaraDaCriatura (01-core/game-data.jsx) diz se ESTA criatura
+   carregava uma peça de material raro. Quem tira a primeira unidade dela leva
+   a marcada — a marca entra depois de o saque gravar, pelo compare-and-swap
+   do inventário. Devolve a classe, ou null. */
+async function entregarPecaRara(batalhaId, alvo, criatura, slug, jaTirado, pjId, catalogoBySlug) {
+  try {
+    const W = typeof window !== 'undefined' ? window : {};
+    if (!W.pecaRaraDaCriatura || !W.marcarPecaRara || !W.alterarInventario || !alvo || (Number(jaTirado) || 0) > 0) return null;
+    const F = W.CriaturaFormulas;
+    const sem = { batalhaId, instId: alvo.inst_id };
+    const equip = (criatura && Array.isArray(criatura.equipamento) ? criatura.equipamento : [])
+      .filter((e, i) => e && e.slug && (!F || !F.caiuNoSaque || F.caiuNoSaque(sem, e, i))).map((e) => e.slug);
+    const rara = W.pecaRaraDaCriatura(batalhaId, alvo.inst_id, equip, catalogoBySlug, criatura && criatura.estagio);
+    if (!rara || rara.slug !== slug) return null;
+    const g = await W.alterarInventario(pjId, (inv) => W.marcarPecaRara(inv, slug, rara.contra) || inv);
+    return g && g.ok ? rara.contra : null;
+  } catch (e) {
+    console.error('[batalha] a peça rara não entrou:', e);
+    return null;
+  }
+}
+const textoPecaRara = (isEn) => (isEn ? ' It is made of rare material.' : ' A peça é de material raro.');
+
 async function saquearPeloServidor(batalhaId, pjId, alvoInstId, slug, qtd, en) {
   if (window.recebimentoEstouraCarga && await window.recebimentoEstouraCarga(pjId, slug, qtd)) {
     return { error: new Error(window.textoCargaMaxima ? window.textoCargaMaxima(en) : 'Carga máxima: largue algo antes.') };
@@ -14258,9 +14282,10 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       const saqueadores = saqueadoresDe(alvo, participantes);
       return (
         <SaqueModal alvo={alvo} criatura={catalogos.criById[alvo.ref_id]}
-          catalogoBySlug={catalogos.catalogoBySlug} saqueadores={saqueadores}
+          catalogoBySlug={catalogos.catalogoBySlug} saqueadores={saqueadores} batalhaId={batalha.id}
           isEn={isEn} lang={lang} onClose={() => setSaqueDe(null)}
           onPegar={async (pj, slug, qtd, jaTirado) => {
+            let rara = null;
             const next = anotarSaque(participantes, alvo.inst_id, slug, qtd, jaTirado);
             if (!batalha.treinamento) {
               /* O SAQUE DO MESTRE PELO SERVIDOR (14/11/2026, auditoria item 41),
@@ -14277,6 +14302,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
               const r = await saquearPeloServidor(batalha.id, pj.ref_id, alvo.inst_id, slug, qtd, isEn);
               if (r.error) return r;
               setParticipantes(next);
+              rara = await entregarPecaRara(batalha.id, alvo, catalogos.criById[alvo.ref_id], slug, jaTirado, pj.ref_id, catalogos.catalogoBySlug);
             } else {
               // Treino: nada vai ao banco (a RPC recusa); vale o cache, como antes.
               const r = await gravarSaqueNoPj(pj.ref_id, slug, qtd, catalogos);
@@ -14287,7 +14313,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
             if (hid) {
               const item = (catalogos.catalogoBySlug[slug] || {}).nome || slug;
               supabaseClient.rpc('registrar_evento_mesa', {
-                p_historia_id: hid, p_tipo: 'item', p_texto: textoSaque(pj.nome, qtd, item, alvo.nome, isEn),
+                p_historia_id: hid, p_tipo: 'item', p_texto: textoSaque(pj.nome, qtd, item, alvo.nome, isEn) + (rara ? textoPecaRara(isEn) : ''),
                 p_meta: { batalha_id: batalha.id, acao: 'saquear', item, quantidade: qtd },
               }).then(({ error: e }) => { if (e) console.error('[batalha] log do saque falhou:', e); });
             }
@@ -19204,9 +19230,10 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
         if (!alvo || batalha.treinamento || !podeSaquear(meuParticipante, alvo)) return null;
         return (
           <SaqueModal alvo={alvo} criatura={catalogos.criById[alvo.ref_id]}
-            catalogoBySlug={catalogos.catalogoBySlug} saqueadores={[meuParticipante]}
+            catalogoBySlug={catalogos.catalogoBySlug} saqueadores={[meuParticipante]} batalhaId={batalha.id}
             isEn={isEn} lang={lang} onClose={() => setSaqueDe(null)}
             onPegar={async (pj, slug, qtd, jaTirado) => {
+              let rara = null;
               if (ehTreino(catalogos)) {
                 // Treino: nada vai ao banco — o cache e a anotação, como antes.
                 const r = await gravarSaqueNoPj(pj.ref_id, slug, qtd, catalogos);
@@ -19218,11 +19245,12 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
                 await filaGravacao.current;
                 const r = await saquearPeloServidor(batalha.id, pj.ref_id, alvo.inst_id, slug, qtd, isEn);
                 if (r.error) return r;
+                rara = await entregarPecaRara(batalha.id, alvo, catalogos.criById[alvo.ref_id], slug, jaTirado, pj.ref_id, catalogos.catalogoBySlug);
               }
               if (batalha.historia_id) {
                 const item = (catalogos.catalogoBySlug[slug] || {}).nome || slug;
                 supabaseClient.rpc('registrar_evento_mesa', {
-                  p_historia_id: batalha.historia_id, p_tipo: 'item', p_texto: textoSaque(pj.nome, qtd, item, alvo.nome, isEn),
+                  p_historia_id: batalha.historia_id, p_tipo: 'item', p_texto: textoSaque(pj.nome, qtd, item, alvo.nome, isEn) + (rara ? textoPecaRara(isEn) : ''),
                   p_meta: { batalha_id: batalha.id, acao: 'saquear', item, quantidade: qtd },
                 }).then(({ error: e }) => { if (e) console.error('[batalha-jogador] log do saque falhou:', e); });
               }
