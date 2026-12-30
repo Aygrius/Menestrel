@@ -2621,6 +2621,11 @@ const ARTE_ITEM_SLUG = new Set([
      único tipo de frasco, use as cores azul, laranja, roxo, verde, preto e branco, eles
      serão usados para todos os elixires, venenos, etc.") — ver arteDoElixir. */
   'elixir_azul', 'elixir_laranja', 'elixir_roxo', 'elixir_verde', 'elixir_preto', 'elixir_branco',
+  /* Mesmo dia, mais tarde (usuário: "Eu quero que sejam imagens iguais para os elixires
+     usando este de exemplo"): as seis passaram a ser o frasco do Elixir, só com o líquido
+     de outra cor, e o Veneno ganhou duas versões, de líquido preto e bonina — todas tiradas
+     do original por scripts/recolorir-liquido.cjs. As do veneno ainda não têm item. */
+  'veneno_preto', 'veneno_bonina',
   // Os livros por tipo (30/12/2026) — as bases dizem qual (01-core/bases-item.jsx).
   'livro_tecnicas', 'livro_magias', 'livro_habilidade',
   /* Os materiais da cadeia de fabricação e as flechas de pena (30/12/2026): a
