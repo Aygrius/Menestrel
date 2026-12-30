@@ -4,8 +4,9 @@
 -- Cada linha de `personagens` ganha UMA pessoa global em `npcs`, ligada por
 -- `npcs.personagem_id`, e um gatilho a mantém em dia. Da ficha vêm só os
 -- dados de apresentação: nome + sobrenome, raça, profissão (Classe Social),
--- deus, reino, idade, retrato e a cidade onde está. Especialização,
--- caracterização, atributos e inventário NÃO vão — a pessoa global é vista
+-- deus, reino, idade, retrato e a cidade onde está. A especialização entra
+-- junto da profissão ("Ladino, Guilda de Assassinos" — usuário, 30/12:
+-- "Sim"). Caracterização, atributos e inventário NÃO vão — a pessoa global é vista
 -- por todas as mesas. Descrição, rumores, família etc. ficam para o Mestre
 -- escrever: o gatilho nunca toca neles.
 -- Personagem apagado leva a pessoa junto (ON DELETE CASCADE).
@@ -26,6 +27,7 @@ BEGIN
   IF TG_OP = 'UPDATE' AND NOT (
        NEW.nome IS DISTINCT FROM OLD.nome OR NEW.sobrenome IS DISTINCT FROM OLD.sobrenome
     OR NEW.raca IS DISTINCT FROM OLD.raca OR NEW.profissao IS DISTINCT FROM OLD.profissao
+    OR NEW.especializacao IS DISTINCT FROM OLD.especializacao
     OR NEW.deus IS DISTINCT FROM OLD.deus OR NEW.reino IS DISTINCT FROM OLD.reino
     OR NEW.idade IS DISTINCT FROM OLD.idade OR NEW.foto_url IS DISTINCT FROM OLD.foto_url
     OR NEW.localizacao IS DISTINCT FROM OLD.localizacao) THEN
@@ -37,12 +39,12 @@ BEGIN
   SELECT slug INTO v_cidade FROM public.cidades
     WHERE historia_id IS NULL AND lower(nome) = lower(btrim(NEW.localizacao)) LIMIT 1;
 
-  UPDATE public.npcs SET nome = v_nome, raca = NEW.raca, profissao = NEW.profissao, deus = NEW.deus,
+  UPDATE public.npcs SET nome = v_nome, raca = NEW.raca, profissao = concat_ws(', ', nullif(btrim(NEW.profissao), ''), nullif(btrim(NEW.especializacao), '')), deus = NEW.deus,
       reino = v_reino, idade = NEW.idade::text, imagem = NEW.foto_url, cidade = v_cidade
     WHERE personagem_id = NEW.id;
   IF NOT FOUND THEN
     INSERT INTO public.npcs (slug, nome, raca, profissao, deus, reino, idade, imagem, cidade, personagem_id)
-    VALUES ('pj-' || NEW.id, v_nome, NEW.raca, NEW.profissao, NEW.deus, v_reino, NEW.idade::text, NEW.foto_url, v_cidade, NEW.id)
+    VALUES ('pj-' || NEW.id, v_nome, NEW.raca, concat_ws(', ', nullif(btrim(NEW.profissao), ''), nullif(btrim(NEW.especializacao), '')), NEW.deus, v_reino, NEW.idade::text, NEW.foto_url, v_cidade, NEW.id)
     ON CONFLICT (slug) DO NOTHING;
   END IF;
   RETURN NEW;
@@ -54,7 +56,7 @@ CREATE TRIGGER personagens_pessoa_no_compendio AFTER INSERT OR UPDATE ON public.
 
 -- Os que já existem.
 INSERT INTO public.npcs (slug, nome, raca, profissao, deus, reino, idade, imagem, cidade, personagem_id)
-SELECT 'pj-' || p.id, btrim(coalesce(p.nome, '') || ' ' || coalesce(p.sobrenome, '')), p.raca, p.profissao, p.deus,
+SELECT 'pj-' || p.id, btrim(coalesce(p.nome, '') || ' ' || coalesce(p.sobrenome, '')), p.raca, concat_ws(', ', nullif(btrim(p.profissao), ''), nullif(btrim(p.especializacao), '')), p.deus,
   (SELECT r.slug FROM public.reinos r WHERE r.historia_id IS NULL AND lower(r.nome) = lower(btrim(p.reino)) LIMIT 1),
   p.idade::text, p.foto_url,
   (SELECT c.slug FROM public.cidades c WHERE c.historia_id IS NULL AND lower(c.nome) = lower(btrim(p.localizacao)) LIMIT 1),
@@ -62,3 +64,7 @@ SELECT 'pj-' || p.id, btrim(coalesce(p.nome, '') || ' ' || coalesce(p.sobrenome,
 FROM public.personagens p
 WHERE btrim(coalesce(p.nome, '')) <> '' AND NOT EXISTS (SELECT 1 FROM public.npcs n WHERE n.personagem_id = p.id)
 ON CONFLICT (slug) DO NOTHING;
+
+-- Quem já tinha a pessoa criada só com a profissão.
+UPDATE public.npcs n SET profissao = concat_ws(', ', nullif(btrim(p.profissao), ''), nullif(btrim(p.especializacao), ''))
+FROM public.personagens p WHERE n.personagem_id = p.id;
