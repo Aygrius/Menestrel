@@ -2590,6 +2590,8 @@ async function montarSnapshots(parts, personagensPools, magiasByKey, dataJogo, o
         tipo: 'pj', ref_id: p.ref_id, nome: p.nome,
         // O elemento do PJ é o da profissão (26/09/2026) — ver danoFinal.
         elemento: (typeof elementoDaProfissao === 'function' ? elementoDaProfissao(pj.profissao) : null),
+        // As classes das peças de defesa feitas com material especial (30/12/2026).
+        contra_defesa: (typeof contraDasDefesas === 'function') ? contraDasDefesas((pj.inventario && pj.inventario.itens) || [], catalogoBySlug) : [],
         // Religião (22/10/2026): PJ sem deus não recebe milagre (alvoPermitidoParaMagia).
         deus: pj.deus || null,
         inst_id: p.inst_id,   // garantido por partsComInstId acima
@@ -6735,7 +6737,10 @@ function danoFinal(danoBase, atacante, alvo, elemento, contraTipo) {
   const aposElemento = elemento
     ? reduzido
     : Math.max(0, aposMaximo - (Math.floor(aposMaximo) - reduzido));
-  const aposReducao = aposElemento * (1 + somaDanoRecebidoPct(alvo) / 100);
+  /* A defesa feita com o material da classe (30/12/2026): −10% do golpe de
+     criatura daquela classe (protecaoContraTipo, 01-core/game-data.jsx). */
+  const pctProtecao = typeof protecaoContraTipo === 'function' ? protecaoContraTipo(alvo, atacante) : 0;
+  const aposReducao = aposElemento * (1 + (somaDanoRecebidoPct(alvo) - pctProtecao) / 100);
   return Math.max(0, Math.ceil(aposReducao - 1e-9));
 }
 
@@ -11950,7 +11955,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
     // A flecha de pena (30/12/2026): contra que classe de criatura o disparo bate mais forte.
-    const contraDoGolpe = (tipo === 'arma' && arma && arma.flecha && arma.flecha.contra) || null;
+    const contraDoGolpe = (tipo === 'arma' && arma && ((arma.flecha && arma.flecha.contra) || arma.contra)) || null;
     const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
@@ -15923,7 +15928,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const danoBruto = (tab === 'arma' || tab === 'magia') && res && !res.erra ? danoNoTier(armaPraDano, res.codigo) : 0;
   // danoFinal engloba o que danoComModMax fazia (mod_dano_max) e acrescenta
   // os percentuais da Fase 2, na ordem da spec §4.3.
-  const dano = danoFinal(danoBruto, ator, alvo, undefined, tab === 'arma' && flechaEscolhida ? flechaEscolhida.contra : null);
+  const dano = danoFinal(danoBruto, ator, alvo, undefined, tab === 'arma' ? ((flechaEscolhida && flechaEscolhida.contra) || (arma && arma.contra) || null) : null);
   // Resolvendo a canalização o karma já foi pago na largada — pedir de novo
   // travava a magia em "karma insuficiente" (13/09/2026).
   const custoKarma = tab === 'magia' && magia && !resolvendoEvocacao
@@ -18016,7 +18021,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
     // A flecha de pena (30/12/2026): contra que classe de criatura o disparo bate mais forte.
-    const contraDoGolpe = (tipo === 'arma' && arma && arma.flecha && arma.flecha.contra) || null;
+    const contraDoGolpe = (tipo === 'arma' && arma && ((arma.flecha && arma.flecha.contra) || arma.contra)) || null;
     const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.

@@ -1391,6 +1391,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
   const [menu, setMenu] = useState(null);       // o retângulo do botão, com a lista aberta
   const [emFoco, setEmFoco] = useState(null);   // a atividade no modal
   const [receitaSel, setReceitaSel] = useState(null);   // resultado_slug, em Fabricar
+  const [contraSel, setContraSel] = useState(null);     // a classe do material escolhida (30/12/2026)
   const btnRef = useRef(null);
   const [tip, abrirTip, fecharTip, manterTip] = useTooltip(80);
   const LISTA = (typeof window !== 'undefined' && window.ATIVIDADES) || [];
@@ -1443,7 +1444,7 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
       if (!fab || !fab.escolhida || fab.trava || !onFabricar) return;
       const receita = fab.escolhida.r;
       fechar();
-      onFabricar(receita);
+      onFabricar(receita, contraSel);
       return;
     }
     fechar();
@@ -1528,7 +1529,8 @@ function FichaAtividadesMenu({ atividade, podeEditar, lang, onEscolher, treinos,
             <div className="mn-janela-corpo fp-ativ-bancada-corpo">
             <_Bancada lang={lang} receitas={receitas} receitasAprendidas={receitasAprendidas}
               catalogoBySlug={catalogoBySlug} itens={itens} pjHabilidades={pjHabilidades} habsByKey={habsByKey}
-              receitaSel={receitaSel} onSel={setReceitaSel} resultado={resultado} />
+              receitaSel={receitaSel} onSel={(s) => { setReceitaSel(s); setContraSel(null); }} resultado={resultado}
+              contraSel={contraSel} onContra={setContraSel} />
             </div>
           )}
         </_Modal>,
@@ -5941,10 +5943,10 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       receita,
     };
   };
-  const pedirFabricacao = (receita) => {
+  const pedirFabricacao = (receita, contra = null) => {
     if (!receita || !podeEditarInv) return;
     const testes = (window.testesDaReceita || ((r) => [r.habilidade_key]))(receita);
-    bancadaRef.current = { receita, testes, idx: 0, qs: [], ultimo: null };
+    bancadaRef.current = { receita, testes, idx: 0, qs: [], ultimo: null, contra };
     setFabResultado(null);
     setRolagem(rolagemDoTeste(receita, testes, 0));
   };
@@ -5977,6 +5979,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         (inv && inv.itens) || [], b.receita, pjUso.habilidades || {}, sucesso,
         (window.horasDeFabricacao || (() => 0))(cat, b.receita), undefined, pj.receitas_aprendidas || [],
         comGrau && sucesso ? { por: nomePj, grau } : undefined,
+        b.contra || null,
       );
       return r.ok ? { ...inv, itens: r.itens } : null;
     });

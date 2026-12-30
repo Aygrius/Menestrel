@@ -3850,8 +3850,15 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (_grp) c.push({ chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', valor: _grp });
   /* CONTRA QUEM (30/12/2026): a flecha de pena e a classe de criatura dela. */
   if (!sai('contra') && it.contra_tipo && window.nomeContraTipo) {
-    c.push({ chave: 'contra', rotulo: en ? 'Against' : 'Contra',
-      valor: window.nomeContraTipo(it.contra_tipo, en) + ' +' + (window.BONUS_CONTRA_TIPO_PCT || 10) + '%' });
+    /* A arma e a flecha batem mais; a peça de defesa apara; o resto (o couro
+       na mochila, a bolsa) só carrega a marca do material. */
+    const quem = window.nomeContraTipo(it.contra_tipo, en);
+    const pct = (window.BONUS_CONTRA_TIPO_PCT || 10) + '%';
+    const bate = it.dano != null || /^flecha/.test(String(it.slug || ''));
+    const apara = !bate && (Number(it.defesa) > 0 || Number(it.absorcao) > 0);
+    c.push(bate ? { chave: 'contra', rotulo: en ? 'Against' : 'Contra', valor: quem + ' +' + pct }
+      : apara ? { chave: 'contra', rotulo: en ? 'Guards from' : 'Protege de', valor: quem + ' −' + pct }
+        : { chave: 'contra', rotulo: en ? 'Material' : 'Material', valor: (en ? 'against ' : 'contra ') + quem });
   }
   /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
      no item que tem receita ou serve de material. */

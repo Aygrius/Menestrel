@@ -838,7 +838,7 @@ function bancadaDoPersonagem({ receitas, receitasAprendidas, catalogoBySlug = {}
 
 function BancadaReceitas({
   lang, receitas, receitasAprendidas, catalogoBySlug = {}, itens, pjHabilidades, habsByKey,
-  receitaSel, onSel, resultado,
+  receitaSel, onSel, resultado, contraSel = null, onContra = null,
 }) {
   const en = lang === 'en';
   const Corpo = window.ReceitaCorpo || null;
@@ -887,6 +887,29 @@ function BancadaReceitas({
           </div>
         )}
       </section>
+      {/* O MATERIAL DA PEÇA (30/12/2026): só aparece quando o personagem tem
+          material de alguma classe em quantidade para esta receita. */}
+      {escolhida && onContra && (() => {
+        const classes = (window.classesDaReceita || (() => []))(escolhida.r, itens);
+        if (!classes.length) return null;
+        const nome = window.nomeContraTipo || ((c) => c);
+        return (
+          <section className="mn-janela-escolha pc-receitas pc-receita-material">
+            <h4 className="mn-rotulo">Material</h4>
+            <div className="mn-janela-pilulas" role="radiogroup" aria-label="Material">
+              {[null].concat(classes).map((c) => {
+                const on = (classes.includes(contraSel) ? contraSel : null) === c;
+                return (
+                  <button key={c || 'comum'} type="button" role="radio" className="mn-janela-pilula"
+                    aria-checked={on} aria-pressed={on} onClick={() => onContra(c)}>
+                    {c ? (en ? 'Against ' : 'Contra ') + nome(c, en) : (en ? 'Common' : 'Comum')}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
       {escolhida && Corpo && (
         <Corpo receita={escolhida.r} cat={escolhida.cat} estado={escolhida.estado} itens={itens}
           catalogoBySlug={catalogoBySlug} nomeDaHab={nomeDaHab} nomeDoMaterial={nomeDoMaterial}

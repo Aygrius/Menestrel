@@ -115,7 +115,7 @@ describe('FichaAtividadesMenu', () => {
     act(() => { modal().querySelector('button[data-receita="anel"]').click(); });
     expect(fabricarBtn().disabled).toBe(false);
     act(() => { fabricarBtn().click(); });
-    expect(onFabricar).toHaveBeenCalledWith(RECEITAS[0]);
+    expect(onFabricar).toHaveBeenCalledWith(RECEITAS[0], null);   // + a classe do material (30/12/2026)
     expect(modal()).toBeNull();
   });
 

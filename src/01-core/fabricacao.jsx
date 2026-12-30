@@ -272,7 +272,51 @@ function podeFabricar(receita, itens, pjHabilidades, aprendidas) {
    e some com a pilha que zerar — a mesma mecânica de prepararCarne e de
    consumirItensDoRitual. Devolve a lista nova, ou null se não dava para pagar
    (quem chama já conferiu com podeFabricar; isto é a rede). */
-function consumirMateriais(itens, receita) {
+/* ── O MATERIAL QUE DÁ BÔNUS À PEÇA (30/12/2026) ────────────────────────────
+   Usuário: "Um equipamento feita com uma pena específica, dá a ela o bônus
+   elemental" — e, perguntado se couro, osso e óleo seguiam a regra: "Sim!".
+   "O nome do equipamento no final pode ser o mesmo, mas quero que o bônus
+   apareça em características."
+
+   A variante do material diz a classe de criatura: Podre → Celestial, Arcano
+   → Morto, Sagrado → Infernal, Profano → Civilizado, Titânico → Místico (a
+   mesma tabela das penas; a pena tem flecha própria e fica fora daqui). A
+   classe mora na INSTÂNCIA da peça (`contra`) e ATRAVESSA o intermediário: o
+   Couro curtido de Couro Arcano é um Couro com `contra: 'Morto'`, e a espada
+   feita com ele herda. O que a classe faz na luta está em bonusContraTipo e
+   protecaoContraTipo (01-core/game-data.jsx). */
+const CONTRA_DA_VARIANTE = { podre: 'Celestial', mistico: 'Morto', celestial: 'Infernal', demoniaco: 'Civilizado', draconico: 'Místico' };
+function contraDoMaterial(it) {
+  if (!it) return null;
+  if (typeof it === 'object' && it.contra) return it.contra;
+  const slug = typeof it === 'string' ? it : it.slug;
+  const m = /^(couro|osso|oleo)_(podre|mistico|celestial|demoniaco|draconico)$/.exec(String(slug || ''));
+  return m ? CONTRA_DA_VARIANTE[m[2]] : null;
+}
+const _materialUsavel = (it) => {
+  const aVenda = (typeof estaAVenda === 'function') ? estaAVenda : (() => false);
+  return !!it && !aVenda(it) && !it.animal_id && !it.construindo && !it.equipado && !it.vestido;
+};
+/* As classes que ESTA receita pode dar agora: aquelas em que algum material
+   (não ferramenta) fecha a quantidade inteira só com unidades da classe. */
+function classesDaReceita(receita, itens) {
+  const lista = Array.isArray(itens) ? itens : [];
+  const out = [];
+  materiaisDaReceita(receita).forEach((m) => {
+    if (m.ferramenta) return;
+    const slugs = _slugsDo(m);
+    const por = {};
+    lista.forEach((it) => {
+      if (!_materialUsavel(it) || !slugs.includes(it.slug)) return;
+      const c = contraDoMaterial(it);
+      if (c) por[c] = (por[c] || 0) + (Number(it.quantidade) || 0);
+    });
+    Object.keys(por).forEach((c) => { if (por[c] >= m.qtd && !out.includes(c)) out.push(c); });
+  });
+  return out;
+}
+
+function consumirMateriais(itens, receita, contra) {
   const lista = Array.isArray(itens) ? itens : [];
   const pedidos = materiaisDaReceita(receita);
   if (!conferirMateriais(receita, lista).ok) return null;
@@ -302,12 +346,20 @@ function consumirMateriais(itens, receita) {
       return;
     }
     let falta = m.qtd;
-    out = out.map((it) => {
-      if (falta <= 0 || !usavel(it) || !slugs.includes(it.slug)) return it;
-      const tem = Number(it.quantidade) || 0;
-      const tira = Math.min(falta, tem);
-      falta -= tira;
-      return tira >= tem ? { ...it, quantidade: 0 } : { ...it, quantidade: tem - tira };
+    /* A ordem do gasto: pedida uma classe, o material dela primeiro; sem
+       pedido, o comum primeiro — o couro arcano não some numa peça comum
+       enquanto houver couro animal. */
+    const passes = contra
+      ? [(it) => contraDoMaterial(it) === contra, (it) => !contraDoMaterial(it), () => true]
+      : [(it) => !contraDoMaterial(it), () => true];
+    passes.forEach((serve) => {
+      out = out.map((it) => {
+        if (falta <= 0 || !usavel(it) || !slugs.includes(it.slug) || !serve(it)) return it;
+        const tem = Number(it.quantidade) || 0;
+        const tira = Math.min(falta, tem);
+        falta -= tira;
+        return tira >= tem ? { ...it, quantidade: 0 } : { ...it, quantidade: tem - tira };
+      });
     });
   });
   return out.filter((it) => (Number(it.quantidade) || 0) > 0 || it.quantidade == null);
@@ -360,7 +412,7 @@ function textoDoPrazo(horas, en) {
 /* A instância em construção, pronta para entrar no inventário, com as
    `horas` de Fabricar que ela pede. Sem horas (0, null) entra pronta.
    Fração de hora vale (receita em minutos). */
-function itemEmConstrucao(receita, horas, novoId, fabricado) {
+function itemEmConstrucao(receita, horas, novoId, fabricado, contra) {
   const h = Math.max(0, Math.round((Number(horas) || 0) * 1000) / 1000);
   const id = (novoId || (typeof novoInstanceId === 'function' ? novoInstanceId : null)
     || (() => `f${Date.now().toString(36)}`))();
@@ -374,6 +426,8 @@ function itemEmConstrucao(receita, horas, novoId, fabricado) {
     observacao: null,
     // Quem fez e com que grau (31/10/2026): o nome e os ajustes saem daqui.
     ...(fabricado && fabricado.grau ? { fabricado: { por: fabricado.por || null, grau: fabricado.grau } } : {}),
+    // A classe do material (30/12/2026): ver contraDoMaterial.
+    ...(contra ? { contra } : {}),
     ...(h > 0 ? { construindo: { horas: h, horas_restantes: h } } : {}),
   };
 }
@@ -474,17 +528,19 @@ function itensComConstrucaoPronta(itens, dataJogo) {
    que o personagem já sabe; `fabricado` ({ por, grau }), o carimbo da peça
    de receita com grau — quem chama já transformou o grau em `sucesso`
    (tudo menos Falha Crítica). */
-function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, aprendidas, fabricado) {
+function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, aprendidas, fabricado, contra) {
   const pode = podeFabricar(receita, itens, pjHabilidades, aprendidas);
   if (!pode.ok) return { ok: false, motivo: pode.motivo, faltando: pode.faltando };
 
   // O MATERIAL VAI EMBORA NOS DOIS CASOS (decisão do usuário): o custo é da
   // tentativa. Por isso o consumo vem antes de olhar `sucesso`.
-  const semMaterial = consumirMateriais(itens, receita);
+  // A classe pedida só vale se o material dela fecha a conta AGORA.
+  const classe = contra && classesDaReceita(receita, itens).includes(contra) ? contra : null;
+  const semMaterial = consumirMateriais(itens, receita, classe);
   if (!semMaterial) return { ok: false, motivo: 'sem_material' };
   if (!sucesso) return { ok: true, itens: semMaterial, sucesso: false };
 
-  const novo = itemEmConstrucao(receita, horas, novoId, fabricado);
+  const novo = itemEmConstrucao(receita, horas, novoId, fabricado, classe);
   return { ok: true, itens: [...semMaterial, novo], sucesso: true, instanceId: novo.instanceId };
 }
 
@@ -559,6 +615,7 @@ function carregarCadeia() {
 }
 
 Object.assign(window, {
+  contraDoMaterial, classesDaReceita,
   niveisDaCadeia, nivelNaCadeia, nomeDoNivel, guardarCadeia, nivelGuardado, carregarCadeia,
   ehAtaqueNatural,
   materiaisDaReceita, materialDisponivel, conferirMateriais, disponivelDoMaterial, USOS_FERRAMENTA,

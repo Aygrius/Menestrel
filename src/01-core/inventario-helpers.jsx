@@ -1230,6 +1230,8 @@ function gerarAtaques(p, catalogoBySlug, magiasByKey, atributos) {
       instanceId: it.instanceId,
       veneno:  venenoDaArma(it),
       arco:    ehArco(cat),
+      // A classe do material da arma (30/12/2026): +10% contra ela (bonusContraTipo).
+      contra:  it.contra || cat.contra_tipo || null,
       tipo:    it.slot === 'mao_d' ? 'mão direita' : 'mão esquerda',
       slot:    it.slot,
       alcance: cat.alcance || 0,
@@ -2174,7 +2176,7 @@ function adicionarAoInventario(inventario, slug, qtd, novoId, extra) {
      consagrada, com nome). */
   const pilha = itens.find((x) => x && x.slug === slug && !x.containerId && !x.slot && !x.equipado && !x.vestido
     && !estaAVenda(x) && !x.animal_id && !x.montado
-    && !x.apelido && !x.fabricado && x.usos == null && !x.quebrada && x.res == null && !x.veneno && !x.bonus);
+    && !x.apelido && !x.fabricado && x.usos == null && !x.quebrada && x.res == null && !x.veneno && !x.bonus && !x.contra);
   if (pilha) {
     return { ...inv, itens: itens.map((x) => (x === pilha ? { ...x, quantidade: (Number(x.quantidade) || 0) + n } : x)) };
   }

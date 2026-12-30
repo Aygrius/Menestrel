@@ -40,3 +40,26 @@ describe('a flecha leva a classe até o disparo', () => {
     expect(src.match(/extraEfGolpe, contraDoGolpe\)/g).length).toBe(6);
   });
 });
+
+describe('a arma e a defesa feitas com o material da classe', () => {
+  it('a defesa apara 10% do golpe da criatura da classe, e só dela', () => {
+    const pj = { tipo: 'pj', contra_defesa: ['Morto'] };
+    expect(window.protecaoContraTipo(pj, { tipo: 'criatura', raca: 'Morto' })).toBe(10);
+    expect(window.protecaoContraTipo(pj, { tipo: 'criatura', raca: 'Animal' })).toBe(0);
+    expect(window.protecaoContraTipo(pj, { tipo: 'pj', raca: 'Humano' })).toBe(0);
+    expect(window.protecaoContraTipo({ tipo: 'pj' }, { tipo: 'criatura', raca: 'Morto' })).toBe(0);
+  });
+  it('só peça de defesa em uso entra na lista', () => {
+    const cat = { elmo: { slug: 'elmo', defesa: 2 }, espada: { slug: 'espada', dano: 5, defesa: 1 }, bolsa: { slug: 'bolsa' } };
+    const itens = [
+      { slug: 'elmo', contra: 'Morto', vestido: true }, { slug: 'elmo', contra: 'Infernal' },
+      { slug: 'espada', contra: 'Celestial', equipado: true }, { slug: 'bolsa', contra: 'Místico', equipado: true },
+    ];
+    expect(window.contraDasDefesas(itens, cat)).toEqual(['Morto']);
+  });
+  it('a arma leva a classe ao golpe', () => {
+    const src = readFileSync('src/12-batalha/batalha.jsx', 'utf8');
+    expect(src.match(/\(arma\.flecha && arma\.flecha\.contra\) \|\| arma\.contra/g).length).toBe(2);
+    expect(src).toMatch(/somaDanoRecebidoPct\(alvo\) - pctProtecao/);
+  });
+});

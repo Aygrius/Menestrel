@@ -49,3 +49,47 @@ describe('o nível guardado para as janelas', () => {
     expect(window.nivelGuardado('quadro')).toBeNull();
   });
 });
+
+describe('o material que dá bônus à peça (30/12/2026)', () => {
+  const COURO = { resultado_slug: 'couro_curtido', materiais: [{ slugs: ['couro_animal', 'couro_mistico', 'couro_podre'], qtd: 2, nome: 'Couros' }] };
+  const BOTA = { resultado_slug: 'bota', materiais: [{ slug: 'couro_curtido', qtd: 2 }] };
+  const hab = {};
+  const fab = (itens, r, contra) => window.fabricar(itens, r, hab, true, 0, () => 'novo', [r.resultado_slug], undefined, contra);
+
+  it('a variante diz a classe; o comum não', () => {
+    expect(window.contraDoMaterial('couro_mistico')).toBe('Morto');
+    expect(window.contraDoMaterial('osso_podre')).toBe('Celestial');
+    expect(window.contraDoMaterial('oleo_draconico')).toBe('Místico');
+    expect(window.contraDoMaterial('couro_animal')).toBeNull();
+    expect(window.contraDoMaterial('pena_mistica')).toBeNull();
+  });
+
+  it('só oferece a classe que fecha a quantidade', () => {
+    const itens = [{ instanceId: 'a', slug: 'couro_animal', quantidade: 2 }, { instanceId: 'b', slug: 'couro_mistico', quantidade: 2 }, { instanceId: 'c', slug: 'couro_podre', quantidade: 1 }];
+    expect(window.classesDaReceita(COURO, itens)).toEqual(['Morto']);
+  });
+
+  it('pedida a classe, gasta o material dela e a peça herda; atravessa o intermediário', () => {
+    const itens = [{ instanceId: 'a', slug: 'couro_animal', quantidade: 2 }, { instanceId: 'b', slug: 'couro_mistico', quantidade: 2 }];
+    const r = fab(itens, COURO, 'Morto');
+    expect(r.ok).toBe(true);
+    expect(r.itens.find((i) => i.slug === 'couro_animal').quantidade).toBe(2);
+    expect(r.itens.find((i) => i.slug === 'couro_mistico')).toBeUndefined();
+    const couro = r.itens.find((i) => i.slug === 'couro_curtido');
+    expect(couro.contra).toBe('Morto');
+    const r2 = fab([{ ...couro, quantidade: 2 }], BOTA, 'Morto');
+    expect(r2.itens.find((i) => i.slug === 'bota').contra).toBe('Morto');
+  });
+
+  it('sem pedido, o comum vai primeiro e a peça sai comum', () => {
+    const itens = [{ instanceId: 'b', slug: 'couro_mistico', quantidade: 2 }, { instanceId: 'a', slug: 'couro_animal', quantidade: 2 }];
+    const r = fab(itens, COURO, null);
+    expect(r.itens.find((i) => i.slug === 'couro_mistico').quantidade).toBe(2);
+    expect(r.itens.find((i) => i.slug === 'couro_curtido').contra).toBeUndefined();
+  });
+
+  it('classe pedida sem material que feche: peça comum', () => {
+    const itens = [{ instanceId: 'a', slug: 'couro_animal', quantidade: 2 }];
+    expect(fab(itens, COURO, 'Morto').itens.find((i) => i.slug === 'couro_curtido').contra).toBeUndefined();
+  });
+});

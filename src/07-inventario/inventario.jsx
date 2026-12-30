@@ -5453,7 +5453,9 @@ function DetalhesItemModal({
      peça; a ficha do item mostra esses números, e a descrição diz quem fez e
      com que resultado. A Sagração continua à parte, em linhasDaInstancia. */
   const catDaPeca = (() => {
-    if (!instance.fabricado || typeof ajusteDeFabrica !== 'function') return cat;
+    // A classe do material (30/12/2026): vai às Características pela mesma linha da flecha de pena.
+    const comClasse = instance.contra ? { ...cat, contra_tipo: instance.contra } : cat;
+    if (!instance.fabricado || typeof ajusteDeFabrica !== 'function') return comClasse;
     const aj = ajusteDeFabrica(instance, cat);
     const soma = (v, d) => (v == null && !d ? v : Math.max(0, Number(v || 0) + d));
     const grau = (window.RESULTADOS_ACAO || []).find((x) => x.codigo === instance.fabricado.grau);
@@ -5462,7 +5464,7 @@ function DetalhesItemModal({
       ? `Made by ${quem || 'an artisan'}${grau ? ` — ${grau.en}` : ''}.`
       : `Feita por ${quem || 'um artesão'}${grau ? ` — ${grau.pt}` : ''}.`;
     return {
-      ...cat,
+      ...comClasse,
       defesa: soma(cat.defesa, aj.defesa),
       absorcao: soma(cat.absorcao, aj.absorcao),
       resistencia: soma(cat.resistencia, aj.resistencia),

@@ -2093,6 +2093,26 @@ function bonusContraTipo(contraTipo, alvo) {
   const classes = chavesDeElemento(alvo.raca);
   return quer.some((q) => classes.includes(q)) ? BONUS_CONTRA_TIPO_PCT : 0;
 }
+/* A PEÇA DE DEFESA feita com o material da classe (30/12/2026): quem a veste
+   leva 10% menos dano de criatura daquela classe. Uma peça basta e não soma —
+   o snapshot do personagem traz a lista em `contra_defesa`. */
+function protecaoContraTipo(alvo, atacante) {
+  const lista = alvo && Array.isArray(alvo.contra_defesa) ? alvo.contra_defesa : [];
+  if (!lista.length || !atacante || atacante.tipo !== 'criatura') return 0;
+  return lista.some((c) => bonusContraTipo(c, atacante) > 0) ? BONUS_CONTRA_TIPO_PCT : 0;
+}
+/* As classes das peças de defesa em uso (armadura, escudo), para o snapshot. */
+function contraDasDefesas(itens, catalogoBySlug) {
+  const out = [];
+  (Array.isArray(itens) ? itens : []).forEach((it) => {
+    if (!it || !it.contra || !(it.equipado || it.vestido)) return;
+    const cat = catalogoBySlug && catalogoBySlug[it.slug];
+    if (!cat || cat.dano != null) return;
+    if (!(Number(cat.defesa) > 0 || Number(cat.absorcao) > 0)) return;
+    if (!out.includes(it.contra)) out.push(it.contra);
+  });
+  return out;
+}
 /* "Morto" → "mortos-vivos", para a janela do item. */
 const NOME_CONTRA_TIPO = {
   celestial: ['criaturas celestiais', 'celestial creatures'], morto: ['mortos-vivos', 'the undead'],
@@ -2151,5 +2171,5 @@ Object.assign(window, {
   ICONE_PROFISSAO, ICONE_TIPO_CRIATURA, iconeProfissao, iconeTipoCriatura,
   ICONE_ESTAGIO_CRIATURA, iconeEstagioCriatura,
   ELEMENTO_PROFISSAO, VANTAGEM_ELEMENTAL, chavesDeElemento, elementoDaProfissao, bonusElemental,
-  BONUS_CONTRA_TIPO_PCT, bonusContraTipo, nomeContraTipo,
+  BONUS_CONTRA_TIPO_PCT, bonusContraTipo, nomeContraTipo, protecaoContraTipo, contraDasDefesas,
 });
