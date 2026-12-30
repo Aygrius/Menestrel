@@ -24,7 +24,9 @@
      · clicar FOCA: ficam só os materiais dele (para trás, até o primário) e
        o que se faz com ele (para a frente), ligados por fios; o passe do
        topo diz o teste, o tempo, o rende e a ferramenta;
-     · o grupo e a busca recortam o quadro inteiro.
+     · o grupo recorta o quadro: abre sempre em UM grupo (30/12/2026,
+       usuário: 'Não precisa carregar todos os itens de uma vez só, remova o
+       filtro "Tudo". Remova o botão "Buscar item".').
    Ouro só no item escolhido e nos fios que tocam nele (--vivo = o que está
    vivo); o resto da cadeia fica na régua.
 
@@ -33,7 +35,6 @@
 
 const { useState: useStateDC, useEffect: useEffectDC, useMemo: useMemoDC, useRef: useRefDC, useLayoutEffect: useLayoutEffectDC, useCallback: useCallbackDC } = React;
 const _dc = (nome) => (typeof window !== 'undefined' ? window[nome] : undefined);
-const dcSemAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /* O grupo do quadro: o do catálogo, com os livros à parte (são 181 dos 220
    "Itens", e o usuário os nomeou: "alimentos, roupas, instrumentos musicais,
@@ -262,8 +263,8 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
         </span>
         <h2 className="confeccao-foco-nome">{no.cat.nome}</h2>
         <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={onFechar}>
-          <i className="ti ti-layout-grid" aria-hidden="true" />
-          {en ? 'Whole diagram' : 'Diagrama inteiro'}
+          <i className="ti ti-arrow-left" aria-hidden="true" />
+          {en ? 'Back' : 'Voltar'}
         </button>
       </div>
       <div className="mn-passe mn-passe--igual confeccao-passe">
@@ -284,7 +285,6 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
 function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
   const en = lang === 'en';
   const [dados, setDados] = useStateDC(null);   // { receitas, itens, habs } | { erro }
-  const [query, setQuery] = useStateDC('');
   const [grupo, setGrupo] = useStateDC('');
   const [foco, setFoco] = useStateDC(null);
   const [passando, setPassando] = useStateDC(null);
@@ -329,41 +329,36 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     grafo.arestas.forEach((a) => slugs.add(a.de));
     const nos = [...slugs].filter((s) => catalogoBySlug[s]).map((s) => {
       const cat = catalogoBySlug[s];
-      return { slug: s, cat, nivel: niveis[s] || 1, grupo: grupoNoDiagrama(cat, en), busca: dcSemAcento(cat.nome) };
+      return { slug: s, cat, nivel: niveis[s] || 1, grupo: grupoNoDiagrama(cat, en) };
     });
     const habsByKey = {};
     dados.habs.forEach((h) => { habsByKey[h.key] = h; });
     const grupos = [...new Set(nos.filter((n) => grafo.porSlug[n.slug]).map((n) => n.grupo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const noBySlug = {};
     nos.forEach((n) => { noBySlug[n.slug] = n; });
-    return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos, fabricaveis: Object.keys(grafo.porSlug).length };
+    return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos };
   }, [dados, en]);
 
   const cadeiaFoco = useMemoDC(() => (base && foco && base.noBySlug[foco] ? cadeiaDoItem(base.grafo, foco) : null), [base, foco]);
   const cadeiaPassando = useMemoDC(() => (base && !foco && passando && base.noBySlug[passando] ? cadeiaDoItem(base.grafo, passando) : null), [base, foco, passando]);
 
-  /* O que o quadro mostra: em foco, só a cadeia; fora dele, o recorte do
-     grupo (os produtos do grupo e tudo o que entra neles) e da busca. */
+  /* O que o quadro mostra: em foco, só a cadeia; fora dele, UM grupo (os
+     produtos dele e tudo o que entra neles). Sem escolha, o primeiro. */
+  const grupoAtivo = base ? (base.grupos.includes(grupo) ? grupo : (base.grupos[0] || '')) : '';
   const visiveis = useMemoDC(() => {
     if (!base) return [];
     if (cadeiaFoco) return base.nos.filter((n) => cadeiaFoco.has(n.slug));
-    let lista = base.nos;
-    if (grupo) {
-      const dentro = new Set();
-      base.nos.filter((n) => n.grupo === grupo && base.grafo.porSlug[n.slug]).forEach((n) => {
-        dentro.add(n.slug);
-        const fila = [n.slug];
-        while (fila.length) {
-          const s = fila.pop();
-          (base.grafo.pais[s] || []).forEach((p) => { if (!dentro.has(p)) { dentro.add(p); fila.push(p); } });
-        }
-      });
-      lista = lista.filter((n) => dentro.has(n.slug));
-    }
-    const q = dcSemAcento(query.trim());
-    if (q) lista = lista.filter((n) => n.busca.includes(q));
-    return lista;
-  }, [base, cadeiaFoco, grupo, query]);
+    const dentro = new Set();
+    base.nos.filter((n) => n.grupo === grupoAtivo && base.grafo.porSlug[n.slug]).forEach((n) => {
+      dentro.add(n.slug);
+      const fila = [n.slug];
+      while (fila.length) {
+        const s = fila.pop();
+        (base.grafo.pais[s] || []).forEach((p) => { if (!dentro.has(p)) { dentro.add(p); fila.push(p); } });
+      }
+    });
+    return base.nos.filter((n) => dentro.has(n.slug));
+  }, [base, cadeiaFoco, grupoAtivo]);
 
   const colunas = useMemoDC(() => {
     const porNivel = {};
@@ -412,13 +407,11 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     setPassando(null);
     setFoco((atual) => (atual === slug ? null : slug));
     if (typeof window !== 'undefined' && window.scrollTo) {
-      const alvo = document.querySelector('.mc-main') || window;
+      const alvo = document.querySelector('.fp-confeccao') || document.querySelector('.mc-main') || window;
       if (alvo.scrollTo) alvo.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
-  const Busca = _dc('BestBuscaENovo');
-  const ac = (typeof ADMIN_COPY !== 'undefined' && (ADMIN_COPY[lang] || ADMIN_COPY.pt)) || {};
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   nosRef.current = {};
 
@@ -428,7 +421,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
   } else if (dados.erro) {
     corpo = <p className="confeccao-vazio" role="alert">{dados.erro}</p>;
   } else if (!visiveis.length) {
-    corpo = <p className="confeccao-vazio">{en ? `Nothing with “${query.trim()}”.` : `Nada com “${query.trim()}”.`}</p>;
+    corpo = <p className="confeccao-vazio">{en ? 'Nothing to craft here.' : 'Nada para fabricar aqui.'}</p>;
   } else {
     const noFoco = foco ? base.noBySlug[foco] : null;
     corpo = (
@@ -475,23 +468,15 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
 
   return (
     <div className="pjs diario-pagina confeccao">
-      <div className="diario-pagina-barra cartoes-barra livro-trilho trilho-unido">
-        {Busca ? (
-          <Busca ac={ac} placeholder={en ? 'Search item' : 'Buscar item'} query={query}
-            setQuery={(v) => { setQuery(v); if (foco) setFoco(null); }} podeCriar={false} />
-        ) : null}
-      </div>
       {base && !foco && (
         <div className="confeccao-grupos" role="radiogroup" aria-label={en ? 'Group' : 'Grupo'}>
-          {[''].concat(base.grupos).map((g) => (
-            <button key={g || 'tudo'} type="button" role="radio" aria-checked={grupo === g}
-              className={'confeccao-pilula' + (grupo === g ? ' is-on' : '')} onClick={() => setGrupo(g)}>
-              {g || (en ? 'Everything' : 'Tudo')}
+          {base.grupos.map((g) => (
+            <button key={g} type="button" role="radio" aria-checked={grupoAtivo === g}
+              className={'confeccao-pilula' + (grupoAtivo === g ? ' is-on' : '')} onClick={() => setGrupo(g)}>
+              {g}
             </button>
           ))}
-          <span className="confeccao-conta">
-            {visiveis.length} {en ? 'of' : 'de'} {base.nos.length} {en ? 'items' : 'itens'} · {base.fabricaveis} {en ? 'craftable' : 'fabricáveis'}
-          </span>
+          <span className="confeccao-conta">{visiveis.length} {en ? 'items' : 'itens'}</span>
         </div>
       )}
       {corpo}

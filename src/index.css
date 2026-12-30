@@ -21353,7 +21353,17 @@ html, body,
    Uma coluna por nível da cadeia, do primário ao produto. Linha sem filete
    (a casa não tem borda); ouro só no item em foco e nos fios que tocam nele;
    a passagem do ponteiro acende a cadeia e apaga o resto. */
-#root .menestrel-ui .confeccao-grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 22px; }
+/* NA FICHA (30/12/2026, usuário: "Melhore os espaçamentos"): a aba tem altura
+   fixa e cortava o quadro; agora rola por dentro, com o respiro do cartão. O
+   trilho dos grupos vai de borda a borda, com a régua embaixo. */
+#root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab.fp-confeccao { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
+#root .menestrel-ui .fp-page.fp-ficha > .fp-card > .fp-invtab.fp-confeccao > .confeccao { max-height: none; }
+#root .menestrel-ui .confeccao { --confeccao-borda: 24px; padding: 0 var(--confeccao-borda) 32px; }
+#root .menestrel-ui .confeccao-grupos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 0 calc(-1 * var(--confeccao-borda)) 28px; padding: 16px var(--confeccao-borda);
+  border-bottom: 1px solid var(--regua-forte);
+}
 #root .menestrel-ui .confeccao-pilula {
   height: 34px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1px solid var(--regua-forte);
   color: var(--tinta-2); font: 700 var(--fs-sm)/1 var(--font-body); cursor: pointer; transition: color .15s, border-color .15s;
@@ -21364,17 +21374,17 @@ html, body,
 #root .menestrel-ui .confeccao-conta { margin-left: auto; color: var(--tinta-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 #root .menestrel-ui .confeccao-vazio { margin: 48px 0; text-align: center; color: var(--tinta-2); font-size: var(--fs-md); }
 
-#root .menestrel-ui .confeccao-quadro { position: relative; display: grid; gap: 28px; align-items: start; }
+#root .menestrel-ui .confeccao-quadro { position: relative; display: grid; gap: 40px; align-items: start; }
 #root .menestrel-ui .confeccao-quadro.is-foco { gap: 72px; }
 #root .menestrel-ui .confeccao-nivel { min-width: 0; position: relative; z-index: 1; }
-#root .menestrel-ui .confeccao-nivel-tit { margin: 0 0 12px; white-space: nowrap; }
+#root .menestrel-ui .confeccao-nivel-tit { margin: 0 0 18px; white-space: nowrap; }
 #root .menestrel-ui .confeccao-nivel-conta { font: 400 var(--fs-sm)/1 var(--font-body); letter-spacing: 0; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
-#root .menestrel-ui .confeccao-lista { display: grid; grid-template-columns: repeat(var(--confeccao-faixas, 1), minmax(0, 1fr)); column-gap: 10px; row-gap: 1px; }
-#root .menestrel-ui .confeccao-grupo { grid-column: 1 / -1; margin: 14px 0 4px; padding: 0 6px; color: var(--tinta-3); }
+#root .menestrel-ui .confeccao-lista { display: grid; grid-template-columns: repeat(var(--confeccao-faixas, 1), minmax(0, 1fr)); column-gap: 16px; row-gap: 2px; }
+#root .menestrel-ui .confeccao-grupo { grid-column: 1 / -1; margin: 22px 0 8px; padding: 0 8px; color: var(--tinta-3); }
 #root .menestrel-ui .confeccao-grupo:first-child { margin-top: 0; }
 
 #root .menestrel-ui .confeccao-item {
-  display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; min-height: 34px; padding: 3px 8px 3px 4px;
+  display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; min-height: 40px; padding: 4px 12px 4px 8px;
   background: transparent; border: 0; border-radius: 8px; color: var(--tinta); text-align: left; cursor: pointer;
   font: 400 var(--fs-sm)/1.2 var(--font-body); transition: opacity .18s cubic-bezier(.16,1,.3,1), background-color .12s;
 }
@@ -21390,7 +21400,7 @@ html, body,
 #root .menestrel-ui .confeccao-item.is-fora { opacity: .22; }
 #root .menestrel-ui .confeccao-item.is-origem { background: var(--chao-celula); color: var(--vivo); }
 /* O foco: o item escolhido em ouro, os vizinhos com o chão da célula para o fio ter onde chegar. */
-#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item { min-height: 44px; background: var(--chao-celula-opaco, var(--chao-celula)); font-size: var(--fs-md); margin-bottom: 7px; }
+#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item { min-height: 48px; background: var(--chao-celula-opaco, var(--chao-celula)); font-size: var(--fs-md); margin-bottom: 8px; }
 #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item-arte { width: 36px; height: 36px; }
 #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item:hover { color: var(--vivo); }
 #root .menestrel-ui .confeccao-item.is-foco { color: var(--vivo); font-weight: 700; box-shadow: inset 0 0 0 1px var(--vivo-aro, var(--vivo)); }
@@ -21400,8 +21410,8 @@ html, body,
 #root .menestrel-ui .confeccao-fio.is-alt { stroke-dasharray: 3 4; }
 #root .menestrel-ui .confeccao-fio.is-vivo { stroke: var(--vivo); stroke-width: 1.5; opacity: .85; }
 
-#root .menestrel-ui .confeccao-foco { margin: 0 0 28px; }
-#root .menestrel-ui .confeccao-foco-cab { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
+#root .menestrel-ui .confeccao-foco { margin: 0 0 32px; padding-top: 20px; }
+#root .menestrel-ui .confeccao-foco-cab { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
 #root .menestrel-ui .confeccao-foco-arte { flex: none; width: 56px; height: 56px; display: grid; place-items: center; color: var(--tinta-3); font-size: 30px; }
 #root .menestrel-ui .confeccao-foco-arte .inv-card-arte { position: static; width: 100%; height: 100%; object-fit: contain; inset: auto; transform: none; }
 #root .menestrel-ui .confeccao-foco-nome { flex: 1; min-width: 0; margin: 0; font: 400 26px/1.15 var(--font-title); letter-spacing: .04em; color: var(--tinta); text-wrap: balance; }
@@ -21409,8 +21419,8 @@ html, body,
 #root .menestrel-ui .confeccao-passe .mn-celula .mn-celula-valor { white-space: normal; text-wrap: balance; }
 /* A bancada do item em foco (30/12/2026): material de classe, o botão que
    rola o dado e o que falta. Brasa (--alerta) só no que bloqueia. */
-#root .menestrel-ui .confeccao-bancada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
-#root .menestrel-ui .confeccao-material { display: flex; flex-wrap: wrap; gap: 6px; }
+#root .menestrel-ui .confeccao-bancada { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+#root .menestrel-ui .confeccao-material { display: flex; flex-wrap: wrap; gap: 8px; }
 #root .menestrel-ui .confeccao-falta { color: var(--alerta); font-size: var(--fs-sm); }
 #root .menestrel-ui .confeccao-resultado { color: var(--tinta); font-size: var(--fs-sm); }
 #root .menestrel-ui .confeccao-resultado.is-falha { color: var(--alerta); }
@@ -21424,6 +21434,7 @@ html, body,
   #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-lista { grid-template-columns: minmax(0, 1fr); }
   #root .menestrel-ui .confeccao-fios { display: none; }
   #root .menestrel-ui .confeccao-item { min-height: 44px; }
+  #root .menestrel-ui .confeccao { --confeccao-borda: 14px; }
   #root .menestrel-ui .confeccao-conta { margin-left: 0; flex-basis: 100%; }
   #root .menestrel-ui .confeccao-foco-cab { flex-wrap: wrap; }
   #root .menestrel-ui .confeccao-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
