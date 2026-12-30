@@ -20,6 +20,13 @@ describe('Mapa — a janela do lugar', () => {
     expect(mapa).toContain('if (l) { focar(focoDoLugar(l), false); abrirFichaDoFoco(); return; }');
     expect(mapa).toMatch(/acoes = '';\r?\n\s*\}/);
   });
+  // 30/12/2026, usuário: "mostre o nome dos personagens daquela cidade e sua
+  // profissão, além de seus rumores (se houver)".
+  it('a janela recebe as pessoas, e a lista mostra o rumor de cada uma', () => {
+    expect(mapa).toContain("sb().rpc('listar_catalogo_global', { p_tipo: 'npc' })");
+    expect(mapa).toContain("map((e) => ({ ...e, tipo: 'npc' }))");
+    expect(diario).toContain('className="diario-pessoa-rumor"');
+  });
   it('Mover e Excluir no rodapé, pelo motor', () => {
     expect(mapa).toContain("out.push({ acao: 'mover'");
     expect(mapa).toContain("tr('Excluir', 'Delete')");

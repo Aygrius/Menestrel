@@ -1977,10 +1977,16 @@ function mapaApiSupabase() {
       const capitais = new Set();
       if (mestre) {
         // Os locais também (15/11/2026): a ferramenta Local põe os cadastrados no mapa.
-        const [c, rn, lc] = await Promise.all([sb().rpc('listar_catalogo_global', { p_tipo: 'cidade' }), sb().rpc('listar_catalogo_global', { p_tipo: 'reino' }),
-          sb().rpc('listar_catalogo_global', { p_tipo: 'local' })]);
+        /* AS PESSOAS TAMBÉM (30/12/2026, usuário: "No mapa, ao clicar sobre uma
+           cidade, mostre o nome dos personagens daquela cidade e sua profissão,
+           além de seus rumores"): a janela do lugar lista quem nasceu ou vive
+           ali a partir do `lore` — sem as pessoas, a lista vinha vazia. O
+           Jogador já as recebe em listar_diario_lore, só as que pode ver. */
+        const [c, rn, lc, pe] = await Promise.all([sb().rpc('listar_catalogo_global', { p_tipo: 'cidade' }), sb().rpc('listar_catalogo_global', { p_tipo: 'reino' }),
+          sb().rpc('listar_catalogo_global', { p_tipo: 'local' }), sb().rpc('listar_catalogo_global', { p_tipo: 'npc' })]);
         entradas = [...((c.data && c.data.entradas) || []).map((e) => ({ ...e, tipo: 'cidade' })), ...((rn.data && rn.data.entradas) || []).map((e) => ({ ...e, tipo: 'reino' })),
-          ...((lc.data && lc.data.entradas) || []).map((e) => ({ ...e, tipo: 'local' }))];
+          ...((lc.data && lc.data.entradas) || []).map((e) => ({ ...e, tipo: 'local' })),
+          ...((pe && pe.data && pe.data.entradas) || []).map((e) => ({ ...e, tipo: 'npc' }))];
       } else if (pj) {
         const [d, l, rs] = await Promise.all([sb().rpc('listar_diario_disponivel', { p_personagem_id: pj.id }), sb().rpc('listar_diario_lore', { p_personagem_id: pj.id }),
           sb().from('reinos').select('slug, nome, capital')]);

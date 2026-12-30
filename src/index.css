@@ -14523,6 +14523,9 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 }
 #root .menestrel-ui .diario-pessoa-nome { color: var(--tinta); font-weight: 700; }
 #root .menestrel-ui .diario-pessoa-meta { color: var(--tinta-2); font-size: var(--fs-sm); text-align: right; }
+/* O RUMOR DA PESSOA (30/12/2026): linha inteira embaixo do nome e do ofício. */
+#root .menestrel-ui .diario-pessoas-do-lugar li { flex-wrap: wrap; row-gap: 4px; }
+#root .menestrel-ui .diario-pessoa-rumor { flex: 0 0 100%; margin: 0; color: var(--tinta-2); font-size: var(--fs-sm); line-height: 1.5; }
 /* GRUPOS (13/11/2026): a ficha de um colégio usa a mesma pele; as seções de
    texto corrido (História, Símbolos, Ética…) espaçam os parágrafos como a
    Descrição. */

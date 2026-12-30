@@ -997,6 +997,9 @@ function DetalheEntradaModal({
             <li key={p.id}>
               <span className="diario-pessoa-nome">{p.nome}</span>
               {p.atributos?.profissao && <span className="diario-pessoa-meta">{p.atributos.profissao}</span>}
+              {/* O rumor da pessoa, embaixo do nome (30/12/2026, usuário: "além de
+                  seus rumores (se houver)"). */}
+              {p.atributos?.rumores && <p className="diario-pessoa-rumor">{p.atributos.rumores}</p>}
             </li>
           ))}
         </ul>
