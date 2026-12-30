@@ -1278,6 +1278,17 @@ documento inteiro. Restam o item 3 (frasco) e o 4 (consumíveis) da lista acima.
   resolveu. Lote de navegador com mais de ~2 min estoura o tempo da ferramenta: um ciclo por lote.
 - Folhas: `preview/equip-arte/consumiveis-{1,2,3}-2026-12-30.jpg`.
 
+### Moedas, livros e ajuste dos elixires (30/12/2026, tarde)
+- Usuário: Karmaquoso e Fogo Vivo "vão usar os frascos novos" (azul e laranja; `karmaquoso.webp` e
+  `fogo_vivo.webp` saíram do repositório) e "pode manter esse veneno para veneno" (Peçonha, Toxina e
+  Pandaemonium seguem com `veneno.webp`; os elixires venenosos ficam no verde).
+- **Moedas:** ferro, cobre, latão, prata e ouro refeitas numa conversa só, mesma cunhagem.
+- **Livros:** quatro pinturas por tipo, pela base — `livro_tecnicas`, `livro_magias` (magias e
+  milagres), `livro_habilidade` e `livro` (os demais). Usuário: "não precisa ter símbolo, apenas o
+  livro diferente" e, sobre a 1ª tentativa com espadas e rebites, "não tá algo crível e real": pedir
+  "livro real, peça de acervo de museu, sem nada de fantasia, capa lisa".
+- Folhas: `preview/equip-arte/moedas-2026-12-30.jpg` e `livros-2026-12-30.jpg`.
+
 ### 640px (29/12/2026, noite)
 Usuário: "As armas, por ficarem em uma casa maior, parecem sem qualidade." O `arma-magica.cjs` passou a
 gravar em 640px (q86) e as 239 pinturas com original `-chatgpt.png` foram regravadas, mais as 24 cópias

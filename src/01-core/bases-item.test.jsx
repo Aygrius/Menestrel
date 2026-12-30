@@ -101,9 +101,14 @@ describe('a pintura vem da BASE, não do nome do exemplar', () => {
     expect(a).toBe('/equip/coroa-ouro.webp');
   });
 
-  it('o livro de um deus é um Livro de Milagres, e usa a pintura de livro', () => {
-    expect(window.arteDoItem({ nome: 'Livro de Maira', slot_equip: null, base: 'livro-milagres' }))
-      .toBe('/itens/livro.webp');
+  /* 30/12/2026: quatro pinturas de livro, por tipo (antes era uma só, de 26/10). */
+  it('o livro de um deus é um Livro de Milagres, e usa a pintura dos livros de magia', () => {
+    const de = (base) => window.arteDoItem({ nome: 'Livro de Maira', slot_equip: null, base });
+    expect(de('livro-milagres')).toBe('/itens/livro_magias.webp');
+    expect(de('livro-magias')).toBe('/itens/livro_magias.webp');
+    expect(de('livro-tecnicas')).toBe('/itens/livro_tecnicas.webp');
+    expect(de('livro-habilidade')).toBe('/itens/livro_habilidade.webp');
+    for (const b of ['livro', 'livro-idiomas', 'livro-sabedoria', 'livro-religiao', 'livro-historia']) expect(de(b), b).toBe('/itens/livro.webp');
     expect(window.nomeDaBase('livro-milagres')).toBe('Livro de Milagres');
   });
 

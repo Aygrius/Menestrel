@@ -212,7 +212,7 @@ describe('os consumíveis de 27/11/2026', () => {
   it('o resto dos consumíveis e os objetos, com o mágico na pintura do comum', () => {
     const casos = {
       'Algodoeiro': 'algodoeiro', 'Condimento': 'condimento', 'Fogueira': 'fogueira',
-      'Fogo Vivo': 'fogo_vivo', 'Karmaquoso': 'karmaquoso', 'Pó de Diamante': 'po_de_diamante',
+      'Pó de Diamante': 'po_de_diamante',
       'Bússola': 'bussola', 'Astralícia': 'bussola', 'Luneta': 'luneta', 'Olhos de Ganis': 'luneta',
       'Espelho': 'espelho', 'Portão de Cruine': 'espelho', 'Gaiola': 'gaiola', 'Jaula': 'gaiola',
       'Chave': 'chave', 'Escada': 'escada', 'Sarcófago': 'sarcofago', 'Moeda de Ferro': 'moeda_ferro',
@@ -300,16 +300,19 @@ describe('o frasco de elixir: um vidro, seis cores', () => {
     ['elixir_espirito_2', 'elixir', 'azul'], ['elixir_de_palier', 'elixir', 'azul'], ['frasco_de_gelo', 'frasco', 'azul'],
     ['elixir_coragem_1', 'elixir', 'laranja'], ['frasco_incendiario', 'frasco', 'laranja'],
     ['elixir_euforia_3', 'elixir', 'roxo'], ['frasco_caustico', 'frasco', 'roxo'],
-    ['elixir_venenoso', 'elixir', 'verde'], ['secrecao_blueta', 'veneno', 'verde'], ['frasco_de_espinhos', 'frasco', 'verde'],
+    ['elixir_venenoso', 'elixir', 'verde'], ['frasco_de_espinhos', 'frasco', 'verde'],
+    ['karma_liquido', null, 'azul'], ['fogo_vivo', null, 'laranja'],
     ['elixir_de_morrigalti', 'elixir', 'preto'], ['frasco_de_putrefacao', 'frasco', 'preto'],
     ['elixir_cura_1', 'elixir', 'branco'], ['antidoto_de_veneno', 'elixir', 'branco'], ['frasco_de_luz_ofuscante', 'frasco', 'branco'],
-    ['elixir_novo_qualquer', 'elixir', 'azul'], ['veneno_novo_qualquer', 'veneno', 'verde'],
+    ['elixir_novo_qualquer', 'elixir', 'azul'],
   ])('%s (%s) é o %s', (slug, base, cor) => {
     expect(window.arteDoItem({ slug, nome: slug, base, slot_equip: null })).toBe('/itens/elixir_' + cor + '.webp');
   });
   it('o Frasco comum segue com o vidro dele, e o Suco passa à pintura do vinho', () => {
     expect(window.arteDoElixir({ slug: 'frasco', base: 'frasco' })).toBe(null);
     expect(arte('Suco')).toBe('/itens/vinho.webp');
+    // O veneno fica com a pintura dele (usuário, 30/12/2026).
+    expect(window.arteDoItem({ slug: 'secrecao_blueta', nome: 'Peçonha', base: 'veneno', slot_equip: null })).toBe('/itens/veneno.webp');
     expect(arte('Sangue Sagrado', { slug: 'sangue_celestial' })).toBe('/itens/sangue_celestial.webp');
   });
 });

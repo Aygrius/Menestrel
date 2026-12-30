@@ -227,13 +227,17 @@ const BASES_ITEM = [
      "Uma imagem apenas para livro" (usuário, 26/10/2026): uma pintura serve a
      família inteira. As bases de livro são VÁRIAS e dividem a mesma pintura —
      "todo livro com as magias dos deuses são 'Livro de Milagres'". */
-  { slug: 'livro-milagres', nome: 'Livro de Milagres', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
-  { slug: 'livro-magias', nome: 'Livro de Magias', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
-  { slug: 'livro-tecnicas', nome: 'Livro de Técnicas', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
+  /* QUATRO PINTURAS (30/12/2026, usuário: "uma imagem para livros de técnicas de combate, um
+     para livros de magia, um para livros de habilidade, um para outros tipos de livros"; e
+     "não precisa ter símbolo, apenas o livro diferente"). Supera o "uma imagem apenas" de
+     26/10. Milagres vão com os de magia; idiomas, sabedoria, religião e história, com o comum. */
+  { slug: 'livro-milagres', nome: 'Livro de Milagres', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro_magias' },
+  { slug: 'livro-magias', nome: 'Livro de Magias', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro_magias' },
+  { slug: 'livro-tecnicas', nome: 'Livro de Técnicas', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro_tecnicas' },
   { slug: 'livro-idiomas', nome: 'Livro de Idiomas', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
   { slug: 'livro-sabedoria', nome: 'Livro de Sabedoria', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
   { slug: 'livro-religiao', nome: 'Livro de Religião', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
-  { slug: 'livro-habilidade', nome: 'Livro de Habilidade', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro' },
+  { slug: 'livro-habilidade', nome: 'Livro de Habilidade', familia: 'Livro', grupos: ['Itens'], onde: BASE_ITEM, arte: 'livro_habilidade' },
   { slug: 'livro-historia', nome: 'Livro de História', familia: 'Livro', grupos: ['Itens', 'Diario'], onde: BASE_ITEM, arte: 'livro' },
   { slug: 'livro', nome: 'Livro', familia: 'Livro', grupos: ['Itens', 'Diario'], onde: BASE_ITEM },
 

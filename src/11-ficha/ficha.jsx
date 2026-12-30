@@ -2611,6 +2611,8 @@ const ARTE_ITEM_SLUG = new Set([
      único tipo de frasco, use as cores azul, laranja, roxo, verde, preto e branco, eles
      serão usados para todos os elixires, venenos, etc.") — ver arteDoElixir. */
   'elixir_azul', 'elixir_laranja', 'elixir_roxo', 'elixir_verde', 'elixir_preto', 'elixir_branco',
+  // Os livros por tipo (30/12/2026) — as bases dizem qual (01-core/bases-item.jsx).
+  'livro_tecnicas', 'livro_magias', 'livro_habilidade',
   // A cuia da Água Suja e a do Sangue Sagrado (30/12/2026): líquido solto é dose na cuia.
   'agua_suja', 'sangue_celestial',
   // 28/12/2026: uma garrafa para todos os vinhos e um prato para as refeições.
@@ -2682,8 +2684,8 @@ const ARTE_ITEM_NOVA = new Set([
      consumíveis e os objetos soltos. O mágico usa a do comum — Astralícia é
      bússola, Olhos de Ganis é luneta, Portão de Cruine é espelho, Jaula é
      gaiola. Ver ARTE_ITEM_TIPO. */
-  'algodoeiro', 'bicho_de_seda', 'condimento', 'fogueira', 'fogo_vivo',
-  'karmaquoso', 'po_de_diamante',
+  'algodoeiro', 'bicho_de_seda', 'condimento', 'fogueira',
+  'po_de_diamante',
   'bussola', 'chave', 'escada', 'espelho', 'luneta', 'sarcofago', 'gaiola', 'moeda_ferro',
   // Os ataques naturais das criaturas (27/11/2026): a parte do corpo que fere.
   'ataque_bico', 'ataque_cauda', 'ataque_chifre', 'ataque_coice', 'ataque_garra',
@@ -2743,8 +2745,6 @@ const ARTE_ITEM_TIPO = [
   [/^condimento\b/, 'condimento'],
   [/^fogueira\b/, 'fogueira'],
   // As três bebidas e o pó dos elementais.
-  [/^fogo vivo\b/, 'fogo_vivo'],
-  [/^karmaquoso\b/, 'karmaquoso'],
   [/^po de diamante\b/, 'po_de_diamante'],
   // Objetos: o exemplar mágico usa a pintura do comum (27/11/2026).
   [/^(bussola|astralicia)\b/, 'bussola'],
@@ -2886,21 +2886,24 @@ function arteDaBase(slugBase) {
 /* A COR DO FRASCO DE ELIXIR (30/12/2026): um vidro só, seis cores. A cor diz o que o
    líquido faz — azul para o Karma, laranja para a Energia Heroica e o fogo, roxo para a
    Euforia e o ácido, verde para veneno e planta, branco para cura e luz, preto para o que
-   apodrece ou desonra. Vale para todo elixir, antídoto, veneno e frasco alquímico; quem
-   chegar depois cai na cor da base (elixir azul, veneno verde). */
+   apodrece ou desonra. Vale para todo elixir, antídoto e frasco alquímico, e para o
+   Karmaquoso (azul) e o Fogo Vivo (laranja), que perderam a pintura própria; o VENENO
+   (Peçonha, Toxina, Pandaemonium) segue com a dele — usuário, mesmo dia: "Pode manter
+   esse veneno para veneno". Quem
+   chegar depois cai no azul da base Elixir. */
 const ELIXIR_COR = [
-  [/^(elixir_(peconhento|toxico|venenoso)|secrecao_|frasco_(de_espinhos|da_bencao_da_terra))/, 'verde'],
+  [/^(elixir_(peconhento|toxico|venenoso)|frasco_(de_espinhos|da_bencao_da_terra))/, 'verde'],
   [/^(elixir_de_morrigalti|frasco_(de_putrefacao|do_selo_abismal))/, 'preto'],
   [/^(antidoto_|elixir_cura_|elixir_de_(cruine|maira|unicornio)|frasco_(de_luz_ofuscante|da_egide_celestial))/, 'branco'],
-  [/^(elixir_espirito_|elixir_de_(dragao|fada|palier)|frasco_de_(gelo|hidroprotecao|aeroprotecao))/, 'azul'],
-  [/^(elixir_coragem_|frasco_(incendiario|de_chama_vital))/, 'laranja'],
+  [/^(elixir_espirito_|elixir_de_(dragao|fada|palier)|karma_liquido|karmaquoso|frasco_de_(gelo|hidroprotecao|aeroprotecao))/, 'azul'],
+  [/^(elixir_coragem_|fogo_vivo|frasco_(incendiario|de_chama_vital))/, 'laranja'],
   [/^(elixir_euforia_|frasco_caustico)/, 'roxo'],
 ];
 function arteDoElixir(cat) {
   if (!cat) return null;
   const slug = String(cat.slug || '');
   const achou = ELIXIR_COR.find(([re]) => re.test(slug));
-  const cor = achou ? achou[1] : cat.base === 'elixir' ? 'azul' : cat.base === 'veneno' ? 'verde' : null;
+  const cor = achou ? achou[1] : cat.base === 'elixir' ? 'azul' : null;
   return cor && ARTE_ITEM_SLUG.has('elixir_' + cor) ? '/itens/elixir_' + cor + '.webp' : null;
 }
 window.arteDoElixir = arteDoElixir;
