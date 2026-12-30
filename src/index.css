@@ -14501,6 +14501,12 @@ html:has(.fp-card.batalha-mng-page .batalha-mesa > .batalha-ini-col) .menestrel-
 #root .menestrel-ui .ent-prefacio .diario-det-desc { font-style: italic; }
 #root .menestrel-ui .ent-prefacio .diario-det-desc + .diario-det-desc { margin-top: 10px; }
 #root .menestrel-ui .best-secao--descricao .diario-det-desc + .diario-det-desc { margin-top: 10px; }
+/* A cidade tem dois blocos (História e Detalhes). A última seção de cada bloco
+   perde a margem de baixo (:last-child), e as Características encostavam no
+   texto da História (30/12/2026, usuário: "muito próximo sem espaçamento do
+   texto acima"). O respiro é o de texto para lista do resto do sistema. */
+#root .menestrel-ui .diario-aba-grupo + .diario-aba-grupo,
+#root .menestrel-ui .diario-aba-grupo + .best-secao { margin-top: 18px; }
 #root .menestrel-ui .ent-fonte {
   margin: 14px 0 0; text-align: right; font-family: var(--font-body); font-size: var(--fs-sm);
   font-style: italic; color: var(--tinta-3);
