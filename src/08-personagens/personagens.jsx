@@ -300,7 +300,23 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
      efeito do pedido (pedidoVisto) o dá por visto, e o efeito "sem ficha
      aberta, abre o primeiro" abria o primeiro da mesa pelo nome. Começar com
      o id pedido fecha essa janela. */
-  const [fichaAbertoId, setFichaAbertoId] = useState(() => (isMaster && pjPedidoId != null ? pjPedidoId : null));
+  /* A FICHA ABERTA SOBREVIVE AO F5 (30/12/2026, usuário: "Quando estou na ficha
+     de um personagem e dou F5, a tela muda para outro personagem. Torne isso
+     persistente."). O Mestre não tem personagem ativo no banco: a ficha aberta
+     era só estado, e a recarga caía no primeiro da mesa pelo nome. Agora o id
+     fica no navegador (menestrel.fichaMestre); o pedido do menu vence, e um
+     id que não é desta mesa é descartado quando a lista chega. */
+  const fichaLembrada = useRef(null);
+  const [fichaAbertoId, setFichaAbertoId] = useState(() => {
+    if (!isMaster) return null;
+    if (pjPedidoId != null) return pjPedidoId;
+    try { const v = Number(localStorage.getItem('menestrel.fichaMestre')); if (v) { fichaLembrada.current = v; return v; } } catch (e) {}
+    return null;
+  });
+  useEffect(() => {
+    if (!isMaster || fichaAbertoId == null) return;
+    try { localStorage.setItem('menestrel.fichaMestre', String(fichaAbertoId)); } catch (e) {}
+  }, [isMaster, fichaAbertoId]);
   /* BUSCA E + NA LISTA (23/10/2026): "Adicione a barra de pesquisa e botão de
      + na página de personagens." O + do Jogador cria o personagem dele; o do
      Mestre cria e, ao salvar, pergunta a qual jogador da mesa dar a ficha
@@ -436,6 +452,12 @@ function PersonagensList({ ac, t, lang, profile = 'player', convidarPrimeiro = f
      (chegou sem escolher, fechou, excluiu), abre o primeiro da mesa pelo nome —
      a mesma ordem da lista Personagens do menu. */
   useEffect(() => {
+    // A ficha lembrada do F5 só vale se o personagem é desta mesa.
+    if (isMaster && personagens && fichaLembrada.current != null) {
+      const lembrada = fichaLembrada.current;
+      fichaLembrada.current = null;
+      if (fichaAbertoId === lembrada && !personagens.some((p) => p.id === lembrada)) { setFichaAbertoId(null); return; }
+    }
     if (!isMaster || fichaAbertoId != null || !personagens || !personagens.length) return;
     const primeiro = [...personagens].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt'))[0];
     setFichaAbertoId(primeiro.id);

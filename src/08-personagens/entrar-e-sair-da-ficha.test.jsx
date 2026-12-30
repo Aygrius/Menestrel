@@ -226,7 +226,13 @@ describe('trocar de personagem vindo de fora da ficha', () => {
    "visto" e o efeito de "abre o primeiro" abria o primeiro da mesa pelo nome. */
 describe('a ficha do Mestre nasce com o personagem pedido', () => {
   it('o estado começa no id pedido, não em null', () => {
-    expect(fonte).toContain('const [fichaAbertoId, setFichaAbertoId] = useState(() => (isMaster && pjPedidoId != null ? pjPedidoId : null));');
+    expect(fonte).toMatch(/const \[fichaAbertoId, setFichaAbertoId\] = useState\(\(\) => \{\r?\n\s*if \(!isMaster\) return null;\r?\n\s*if \(pjPedidoId != null\) return pjPedidoId;/);
+  });
+  /* 30/12/2026, usuário: "Quando estou na ficha de um personagem e dou F5, a tela
+     muda para outro personagem. Torne isso persistente." */
+  it('sem pedido, começa na ficha lembrada do navegador, e a guarda a cada troca', () => {
+    expect(fonte).toMatch(/localStorage\.getItem\('menestrel\.fichaMestre'\)/);
+    expect(fonte).toMatch(/localStorage\.setItem\('menestrel\.fichaMestre', String\(fichaAbertoId\)\)/);
   });
   it('e o "abre o primeiro" só age sem ficha aberta', () => {
     expect(fonte).toMatch(/if \(!isMaster \|\| fichaAbertoId != null \|\| !personagens/);
