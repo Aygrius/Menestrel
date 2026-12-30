@@ -392,7 +392,7 @@ editar um global dispara fork automático. Desde 14/11/2026 o admin cria e edita
 **só no mundo**, mesmo de dentro de uma mesa (uma versão para todas as
 histórias); cópia por mesa ficou para Mestre não-admin e para entrada criada
 por personagem (`scripts/sql/lore-uma-versao-so-2026-11-14.sql`). A visibilidade por PJ mora em
-`historias.lore_acesso_pj`: chave ausente ou lista vazia = todos veem.
+`historias.lore_acesso_pj`: chave ausente ou lista vazia = todos veem. Desde 30/12/2026 todo personagem de jogador é também uma Pessoa global (`npcs.personagem_id`), criada e mantida pelo gatilho `personagens_pessoa_no_compendio` — só nome, raça, profissão, deus, reino, idade, retrato e cidade; o resto da ficha da pessoa é do Mestre (`scripts/sql/npc-personagens-no-compendio-2026-12-30.sql`).
 
 As listas (Reinos, Cidades, Locais, Pessoas, Memórias, Entidades, Grupos) são
 um **índice** desde 05/12/2026 (`QuadroIndice`, 01-core): o grupo é o título
