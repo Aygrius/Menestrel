@@ -5,12 +5,11 @@
 --
 -- PARTE 1 — APLICADA em 30/12/2026: a função aprender_receita.
 --
--- PARTE 2 — AINDA NÃO APLICADA: as duas colunas. Só depois de PUBLICAR o app.
--- A versão publicada (5ebac61) ainda pede personagens.receitas_aprendidas na
--- leitura do Inventário (PJ_COLS) e lê receitas.aprende_com para decidir quem
--- fabrica: sem as colunas, o Inventário publicado para de abrir e a bancada
--- publicada esvazia. O gatilho _menestrel_personagem_colunas_do_mestre também
--- cita a coluna e é trocado junto, na mesma transação.
+-- PARTE 2 — APLICADA em 30/12/2026, logo depois de publicar o app (a versão
+-- anterior, 5ebac61, ainda pedia personagens.receitas_aprendidas no
+-- Inventário e lia receitas.aprende_com na bancada): saem as duas colunas, e
+-- o gatilho _menestrel_personagem_colunas_do_mestre deixa de citar a primeira,
+-- na mesma transação.
 -- Cópia do único personagem com dado: backup_receitas_aprendidas_2026_12_30.
 -- ============================================================================
 
