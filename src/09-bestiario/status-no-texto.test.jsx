@@ -133,10 +133,12 @@ describe('efeitos e proteções em Características', () => {
 
   it('protege e causa viram linhas, na cor do status', () => {
     const c = celulas(CAPA);
-    expect(c['Frio'].valor).toBe('30');   // só "Frio" desde 09/12/2026 (usuário)
-    // O texto antigo "Má Fama" lido na barra de hoje; o que sobe chama-se Desonrado (30/12/2026).
-    expect(c['Desonrado'].valor).toBe('+1');
-    expect(c['Desonrado'].tom).toBe('roxo');
+    // A proteção leva o nome do lado bom, com + (30/12/2026): quem protege do Frio aquece.
+    expect(c['Aquecimento'].valor).toBe('+30');
+    expect(c['Frio']).toBeUndefined();
+    // O texto antigo "Má Fama" lido na barra de hoje; o que sobe chama-se Descrédito (30/12/2026).
+    expect(c['Descrédito'].valor).toBe('+1');
+    expect(c['Descrédito'].tom).toBe('roxo');
     expect(c['Malfalado']).toBeUndefined();
   });
 
@@ -209,10 +211,10 @@ describe('o nome da condição pelo lado do efeito', () => {
   const m = (rot, v) => { const r = window.efeitoParaMostrar(rot, v); return r.nome + ' ' + (r.valor > 0 ? '+' : '−') + Math.abs(r.valor); };
   it('o que faz bem (a barra desce) leva o nome positivo', () => {
     expect([['Doença', -1], ['Sono', -1], ['Sede', -1], ['Fome', -1], ['Frio', -1], ['Calor', -1], ['Vício', -1], ['Loucura', -1], ['Malfalado', -1]].map(([r, v]) => m(r, v)))
-      .toEqual(['Saúde +1', 'Vigília +1', 'Hidratação +1', 'Saciedade +1', 'Aquecimento +1', 'Esfriamento +1', 'Lucidez +1', 'Sanidade +1', 'Renomado +1']);
+      .toEqual(['Saúde +1', 'Vigília +1', 'Hidratação +1', 'Saciedade +1', 'Aquecimento +1', 'Esfriamento +1', 'Lucidez +1', 'Sanidade +1', 'Prestígio +1']);
   });
   it('o que faz mal (a barra sobe) leva o nome negativo', () => {
     expect([['Doença', 1], ['Sono', 1], ['Sede', 1], ['Fome', 1], ['Frio', 1], ['Calor', 1], ['Vício', 1], ['Loucura', 1], ['Malfalado', 1]].map(([r, v]) => m(r, v)))
-      .toEqual(['Doença +1', 'Sono +1', 'Sede +1', 'Fome +1', 'Esfriamento +1', 'Aquecimento +1', 'Vício +1', 'Loucura +1', 'Desonrado +1']);
+      .toEqual(['Doença +1', 'Sono +1', 'Sede +1', 'Fome +1', 'Esfriamento +1', 'Aquecimento +1', 'Vício +1', 'Loucura +1', 'Descrédito +1']);
   });
 });

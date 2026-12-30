@@ -3806,7 +3806,8 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   const tem = (v) => v != null && v !== '' && Number(v) !== 0 && Number.isFinite(Number(v));
   const sinal = (v) => (Number(v) > 0 ? '+' + num(v) : num(v));
   const c = [];
-  if (!sai('ocupa') && tem(it.ocupa)) c.push({ chave: 'ocupa', rotulo: en ? 'Weight' : 'Peso', valor: num(it.ocupa), tom: 'forte' });
+  /* Com o + (30/12/2026, usuário: 'o "Bracelete de Ouro" dá +2 de Honra, +3 de Karma e +0,5 de Peso'). */
+  if (!sai('ocupa') && tem(it.ocupa)) c.push({ chave: 'ocupa', rotulo: en ? 'Weight' : 'Peso', valor: sinal(it.ocupa), tom: 'forte' });
   if (!sai('armazena') && Number(it.armazena) > 0) c.push({ chave: 'armazena', rotulo: en ? 'Stores' : 'Armazena', valor: num(it.armazena), tom: 'forte' });
   if (!sai('defesa') && tem(it.defesa)) c.push({ chave: 'defesa', rotulo: en ? 'Defense' : 'Defesa', valor: num(it.defesa), tom: 'ciano' });
   if (!sai('absorcao') && tem(it.absorcao)) c.push({ chave: 'absorcao', rotulo: en ? 'Absorption' : 'Absorção', valor: num(it.absorcao), tom: 'ciano' });
@@ -3897,7 +3898,11 @@ function efeitosEmCelulas(it, en, num) {
     if (!(Number(n) > 0)) return;
     /* Só o nome da barra (09/12/2026, usuário: "A característica 'Protege frio' é
        só 'Frio', mesma coisa para calor, etc."). */
-    out.push({ chave: 'protege-' + stSemAcento(rot), rotulo: nome(rot), valor: num(n), tom: tomDoStatus(rot) || 'forte' });
+    /* A PROTEÇÃO PELO NOME DO LADO BOM, COM + (30/12/2026, usuário: 'a "Blusa de
+       Algodão" dá +1 de Peso, +1 de Descrédito e +30 de Aquecimento'): quem
+       protege do Frio aquece, quem protege do Malfalado dá Prestígio. */
+    const bom = window.NOME_DO_LADO_BOM && window.NOME_DO_LADO_BOM[rot];
+    out.push({ chave: 'protege-' + stSemAcento(rot), rotulo: bom ? bom[en ? 1 : 0] : nome(rot), valor: '+' + num(n), tom: tomDoStatus(rot) || 'forte' });
   });
   return out;
 }
@@ -3918,7 +3923,9 @@ function fraseDosEfeitos(it, en, num) {
 
   const verbos = { protege: [], aumenta: [], reduzBom: [], causa: [], reduzMau: [] };
   Object.entries((emTetos && emTetos(it)) || {}).forEach(([rot, n]) => {
-    if (Number(n) > 0) verbos.protege.push(quanto(rot, n));
+    // A proteção entra como o bem que faz (30/12/2026): "aumenta 30 de aquecimento".
+    const bom = window.NOME_DO_LADO_BOM && window.NOME_DO_LADO_BOM[rot];
+    if (Number(n) > 0) (bom ? verbos.aumenta : verbos.protege).push(quanto(rot, n, bom ? bom[en ? 1 : 0] : null));
   });
   Object.entries(emNumeros(it) || {}).forEach(([rot, n]) => {
     const v = Number(n);

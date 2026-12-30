@@ -1530,7 +1530,7 @@ const PROTECOES_EDITAVEIS = [
      Frio      Aquecimento / Esfriamento
      Calor     Esfriamento / Aquecimento
      Vício     Lucidez / Vício         Loucura  Sanidade / Loucura
-     Malfalado Renomado / Desonrado
+     Malfalado Prestígio / Descrédito   (no mesmo dia; antes Renomado / Desonrado)
    Positivo é o efeito que faz bem (a barra desce); negativo, o que faz mal (a
    barra sobe). Supera os nomes de 09/12 (Disposição, Sobriedade, Lucidez na
    Loucura, Afamado) e dá nome ao Frio e ao Calor, que não tinham. */
@@ -1538,11 +1538,11 @@ const NOME_DO_LADO_BOM = {
   'Doença': ['Saúde', 'Health'], 'Sono': ['Vigília', 'Wakefulness'], 'Sede': ['Hidratação', 'Hydration'],
   'Fome': ['Saciedade', 'Satiety'], 'Frio': ['Aquecimento', 'Warming'], 'Calor': ['Esfriamento', 'Cooling'],
   'Vício': ['Lucidez', 'Lucidity'], 'Loucura': ['Sanidade', 'Sanity'],
-  'Malfalado': ['Renomado', 'Renowned'],
+  'Malfalado': ['Prestígio', 'Prestige'],
 };
 // O lado mau só tem nome próprio onde o usuário deu um; nos outros é o da barra.
 const NOME_DO_LADO_MAU = {
-  'Frio': ['Esfriamento', 'Cooling'], 'Calor': ['Aquecimento', 'Warming'], 'Malfalado': ['Desonrado', 'Dishonored'],
+  'Frio': ['Esfriamento', 'Cooling'], 'Calor': ['Aquecimento', 'Warming'], 'Malfalado': ['Descrédito', 'Discredit'],
 };
 // { nome, valor } para mostrar o efeito: a condição que desce vira o nome bom, com +.
 function efeitoParaMostrar(rotulo, delta, en = false) {

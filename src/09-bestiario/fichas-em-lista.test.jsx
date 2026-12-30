@@ -210,7 +210,7 @@ describe('janelas do catálogo', () => {
     expect(document.querySelector('.item-passe')).toBeNull();
     const numero = (k) => det.querySelector(`[data-numero="${k}"] .item-numero-valor`).textContent;
     expect(numero('dano')).toBe('4');
-    expect(numero('ocupa')).toBe('1');
+    expect(numero('ocupa')).toBe('+1');   // com o + desde 30/12/2026
   });
 
   /* Item cujo único número é Ocupa não ganha passe (uma faixa vazia): o
@@ -222,7 +222,8 @@ describe('janelas do catálogo', () => {
        peso livre por unidade"), com a mesma vírgula decimal. */
     expect(Object.fromEntries(linhas(det))['Ocupa']).toBeUndefined();
     // Célula "Carga" desde 07/11/2026, com a vírgula decimal.
-    expect(document.querySelector('[data-numero="ocupa"] .item-numero-valor').textContent).toBe('0,1');
+    // Com o + desde 30/12/2026 (usuário: "+0,5 de Peso").
+    expect(document.querySelector('[data-numero="ocupa"] .item-numero-valor').textContent).toBe('+0,1');
   });
 });
 

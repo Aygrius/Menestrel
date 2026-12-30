@@ -884,7 +884,9 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd, genero
           pct = Math.max(0, Math.min(100, Math.round(Number(b.val) || 0)));
           critica = pct >= 75;
           vazia = pct === 0;
-          cor = critica ? 'var(--alerta)' : 'var(--magia, #8F6BE8)';
+          /* SEMPRE VERMELHA (30/12/2026, usuário: "a barra deixa de ser azul para
+             ser vermelha"). Era azul até 75% e brasa dali em diante. */
+          cor = 'var(--alerta)';
         } else {
           const lo = b.min ?? 0;
           const neg = lo < 0 && b.val <= 0;
@@ -897,8 +899,8 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd, genero
         const arte = cond ? arteDaCondicao(b.key, genero) : ARTE_GEMA[b.key];
         return (
           <div key={b.key} className={'fp-casa' + (vazia ? ' is-vazia' : '') + (critica ? ' is-critica' : '')
-              + (cond ? '' : ' fp-casa--energia' + (pct === 0 ? ' is-zerada' : '')) + (caindo[b.key] ? ' is-caindo' : '') + m.className}
-            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? {} : { '--falta': (100 - pct) + '%', '--nivel': pct + '%', '--clarao': (pct / 100).toFixed(2), '--cor': cor, ...(arte ? { '--arte': 'url("' + arte + '")' } : {}) }) }} {...m.props}>
+              + (cond ? ' fp-casa--cond' : ' fp-casa--energia' + (pct === 0 ? ' is-zerada' : '')) + (caindo[b.key] ? ' is-caindo' : '') + m.className}
+            style={{ ...fpItemBgStyle(arte, vazia), ...(cond ? { '--mal': (pct / 100).toFixed(2) } : { '--falta': (100 - pct) + '%', '--nivel': pct + '%', '--clarao': (pct / 100).toFixed(2), '--cor': cor, ...(arte ? { '--arte': 'url("' + arte + '")' } : {}) }) }} {...m.props}>
             {!arte && <i className={'ti ' + (b.icon || 'ti-circle')} aria-hidden="true" />}
             {/* O LÍQUIDO MÁGICO (29/11/2026, 3ª versão — usuário: "eu quero um efeito
                 de líquido, como uma jarra com um líquido mágico"; a onda da 2ª não
@@ -906,6 +908,11 @@ function FichaCasas({ bars, scope, tipo, onEdit, en, onHover, onHoverEnd, genero
                 (.fp-liquido) enche de baixo até o nível, na cor da energia, com a
                 superfície luminosa balançando e bolhas subindo. Quando cai, o
                 nível desce devagar e gotas escorrem. */}
+            {/* O MAL PULSA (30/12/2026, usuário: "Adicione um efeito vermelho pulsante
+                nas condições conforme as barras se enchem"): um clarão vermelho por
+                dentro da casa, mais forte e mais rápido quanto mais cheia a barra
+                (--mal, de 0 a 1). Em zero não há o que pulsar. */}
+            {cond && pct > 0 && <span className="fp-casa-mal" aria-hidden="true" />}
             {!cond && <span className="fp-casa-vazio" aria-hidden="true" />}
             {!cond && pct > 0 && (
               <span className="fp-liquido" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -6387,14 +6394,23 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
      Loucura ganhou o nome Sanidade (SAN) e Desonra virou Reputação (REP) —
      a barra segue como as demais: encher é ruim (decisão 8). O Peso saiu dos
      medalhões e virou uma barra no pé do cartão. */
+  /* O NOME DO LADO BOM NA BARRA (30/12/2026, usuário: "Vamos mudar o nome das
+     condições para ter o mesmo nome do valor positivo"): Saúde, Vigília,
+     Hidratação, Saciedade, Aquecimento, Esfriamento, Lucidez, Sanidade e
+     Prestígio. Desfaz o nome pelo mal de 26/10/2026.
+     Frio e Calor são a exceção (mesmo dia, usuário: "As condições Aquecimento
+     e Esfriamento está trocado, não?" e depois "Mude o texto: Frio, Calor"):
+     as duas barras seguem com o nome de sempre. Nos itens vale a tabela dele:
+     o que protege do frio dá Aquecimento. Só a legenda muda: a
+     barra segue enchendo com o mal (0 é o ideal), e a chave e a sigla ficam. */
   const condBars = [
-    { key: 'vitalidade', sigla: 'DOE', label: en ? 'Illness' : 'Doença', val: _barra(_condAt.vitalidade, 'vitalidade'), max: 100, icon: 'ti-virus', ..._editTeto('vitalidade') },
-    { key: 'animo', sigla: 'SON', label: en ? 'Sleepiness' : 'Sono', val: _barra(_condAt.animo, 'animo'), max: 100, icon: 'ti-zzz', ..._editTeto('animo') },
-    { key: 'hidratacao', sigla: 'SED', label: en ? 'Thirst' : 'Sede', val: _barra(_condAt.hidratacao, 'hidratacao'), max: 100, icon: 'ti-bottle', ..._editTeto('hidratacao') },
-    { key: 'nutricao', sigla: 'FOM', label: en ? 'Hunger' : 'Fome', val: _barra(_condAt.nutricao, 'nutricao'), max: 100, icon: 'ti-apple', ..._editTeto('nutricao') },
+    { key: 'vitalidade', sigla: 'DOE', label: en ? 'Health' : 'Saúde', val: _barra(_condAt.vitalidade, 'vitalidade'), max: 100, icon: 'ti-virus', ..._editTeto('vitalidade') },
+    { key: 'animo', sigla: 'SON', label: en ? 'Wakefulness' : 'Vigília', val: _barra(_condAt.animo, 'animo'), max: 100, icon: 'ti-zzz', ..._editTeto('animo') },
+    { key: 'hidratacao', sigla: 'SED', label: en ? 'Hydration' : 'Hidratação', val: _barra(_condAt.hidratacao, 'hidratacao'), max: 100, icon: 'ti-bottle', ..._editTeto('hidratacao') },
+    { key: 'nutricao', sigla: 'FOM', label: en ? 'Satiety' : 'Saciedade', val: _barra(_condAt.nutricao, 'nutricao'), max: 100, icon: 'ti-apple', ..._editTeto('nutricao') },
     { key: 'frio', sigla: 'FRI', label: en ? 'Cold' : 'Frio', val: _barra(Math.max(0, -_t), 'frio'), max: 100, icon: 'ti-snowflake', ..._editTeto('frio') },
     { key: 'calor', sigla: 'CAL', label: en ? 'Heat' : 'Calor', val: _barra(Math.max(0, _t), 'calor'), max: 100, icon: 'ti-sun-high', ..._editTeto('calor') },
-    { key: 'euforia', sigla: 'VIC', label: en ? 'Addiction' : 'Vício', val: _barra(_condAt.euforia, 'euforia'), max: 100, icon: 'ti-pill', ..._editTeto('euforia') },
+    { key: 'euforia', sigla: 'VIC', label: en ? 'Lucidity' : 'Lucidez', val: _barra(_condAt.euforia, 'euforia'), max: 100, icon: 'ti-pill', ..._editTeto('euforia') },
     /* LOUCURA E MÁ FAMA (26/10/2026, pedido do usuário). As duas voltaram a
        ser nomeadas pelo MAL, como as outras sete: com as barras indo de 0
        (ideal) a 100 (pior), "Sanidade 80" e "Reputação 90" liam ao contrário
@@ -6402,8 +6418,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
        é o que está gravado em milhares de estado_atual e o que o parser de
        efeitos do catálogo casa — renomear coluna por causa de rótulo seria
        trocar o mundo de lugar para arrumar a legenda. */
-    { key: 'sanidade', sigla: 'LOU', label: en ? 'Madness' : 'Loucura', val: _barra(_condAt.sanidade, 'sanidade'), max: 100, icon: 'ti-mood-angry', ..._editTeto('sanidade') },
-    { key: 'reputacao', sigla: 'FAM', label: en ? 'Ill repute' : 'Malfalado', val: _barra(_condAt.reputacao, 'reputacao'), max: 100, icon: 'ti-thumb-down', ..._editTeto('reputacao') },
+    { key: 'sanidade', sigla: 'LOU', label: en ? 'Sanity' : 'Sanidade', val: _barra(_condAt.sanidade, 'sanidade'), max: 100, icon: 'ti-mood-angry', ..._editTeto('sanidade') },
+    { key: 'reputacao', sigla: 'FAM', label: en ? 'Prestige' : 'Prestígio', val: _barra(_condAt.reputacao, 'reputacao'), max: 100, icon: 'ti-thumb-down', ..._editTeto('reputacao') },
   ];
 
   // ── Ocupação das casas do mapa corporal ────────────────────
@@ -6657,8 +6673,17 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             dos itens como você está fazendo nos outros slots"): não a linha
             branca sobre a pintura, e sim a barrinha do pé, a mesma das
             Energias e Condições; em brasa com 25% ou menos. */}
-        {filled && resMax > 0 && (
-          <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: resPct + '%', background: resPct <= 25 ? 'var(--alerta)' : 'var(--vivo)' }} /></span>
+        {/* A BARRA ENCHE COM O DESGASTE (30/12/2026, usuário: "As barras da
+            resistência dos equipamentos vai mudar e ficar parecido com o efeito
+            das condições, ao invés de diminuir, vai aumentar conforme quebra, e
+            quero o efeito vermelho também"). Era o que RESTAVA da peça, em ouro;
+            agora é o que ela já PERDEU, em vermelho, com o clarão das Condições
+            (.fp-casa-mal). Peça inteira não mostra barra nem clarão. */}
+        {filled && resMax > 0 && resPct < 100 && (
+          <>
+            <span className="fp-casa-mal" style={{ '--mal': ((100 - resPct) / 100).toFixed(2) }} aria-hidden="true" />
+            <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: (100 - resPct) + '%', background: 'var(--alerta)' }} /></span>
+          </>
         )}
         {/* A BARRA DE RESISTÊNCIA SAIU DO ÍCONE (26/10/2026, pedido do
             usuário: "remova a linha branca que representa a resistência de um
@@ -7111,8 +7136,15 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
               return d && d.max > 0 ? Math.round((d.atual / d.max) * 100) : null;
             }).filter((v) => v != null);
             if (!pcts.length) return null;
-            const pior = Math.min(...pcts);
-            return <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: pior + '%', background: pior <= 25 ? 'var(--alerta)' : 'var(--vivo)' }} /></span>;
+            // O desgaste da peça mais gasta, enchendo em vermelho (30/12/2026) — ver fpSlotTile.
+            const gasto = 100 - Math.min(...pcts);
+            if (gasto <= 0) return null;
+            return (
+              <>
+                <span className="fp-casa-mal" style={{ '--mal': (gasto / 100).toFixed(2) }} aria-hidden="true" />
+                <span className="fp-casa-barra" aria-hidden="true"><i style={{ width: gasto + '%', background: 'var(--alerta)' }} /></span>
+              </>
+            );
           })()}
           {bonusDoItem(primeiro) > 0 && (
             <span className="inv-selo-bonus" aria-hidden="true">+{bonusDoItem(primeiro)}</span>
