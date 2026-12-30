@@ -813,6 +813,8 @@ function DetalheEntradaModal({
     cidade: en ? 'Location' : 'Localização',
     // NPC — campos novos
     idade: en ? 'Age' : 'Idade',
+    nascimento: en ? 'Date of Birth' : 'Data de Nascimento',
+    morte: en ? 'Date of Death' : 'Data da Morte',
     familia: en ? 'Family' : 'Família',
     relacao: en ? 'Relationship' : 'Relação',
     status: en ? 'Status' : 'Status',
@@ -853,7 +855,7 @@ function DetalheEntradaModal({
   const attrs = entrada.atributos && typeof entrada.atributos === 'object' ? entrada.atributos : null;
   // Campos NPC com posição fixa na grade — não entram em pares (evita duplicata
   // quando o campo existe tanto em entrada.atributos quanto em entrada direto).
-  const NPC_FIXOS_KEYS = new Set(['deus', 'raca', 'profissao', 'origem', 'cidade', 'reino', 'idade', 'familia', 'relacao', 'status']);
+  const NPC_FIXOS_KEYS = new Set(['deus', 'raca', 'profissao', 'origem', 'cidade', 'reino', 'idade', 'nascimento', 'morte', 'familia', 'relacao', 'status']);
   if (attrs) {
     for (const [k, v] of Object.entries(attrs)) {
       if (BOOL_CAMPOS.has(k)) { if (v === true || v === 'true') eCapital = true; continue; }
@@ -907,7 +909,11 @@ function DetalheEntradaModal({
     [
       { key: 'origem',   label: en ? 'Hometown'    : 'Cidade Natal' },
       { key: 'profissao',label: en ? 'Social Class': 'Classe Social'},
-      { key: 'idade',    label: en ? 'Age'         : 'Idade'        },
+      /* A IDADE VIROU DATA (30/12/2026, usuário: "Altere o campo 'idade' das
+         pessoas para 'Data de Nascimento' e inclua 'Data da Morte'"). A coluna
+         idade segue no banco, fora da tela (NPC_FIXOS_KEYS a esconde). */
+      { key: 'nascimento', label: en ? 'Date of Birth' : 'Data de Nascimento' },
+      { key: 'morte',      label: en ? 'Date of Death' : 'Data da Morte'      },
     ],
     [
       { key: 'familia',  label: en ? 'Family'      : 'Família'      },
@@ -2563,9 +2569,10 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
       )}
 
       {/* CONHECIDO: Nome, Raça e Idade na MESMA linha, Raça e Idade menores
-          (26/09/2026). Os outros tipos seguem com o Nome sozinho. */}
+          (26/09/2026). Os outros tipos seguem com o Nome sozinho. Desde
+          30/12/2026 a Idade são duas datas: Nascimento e Morte. */}
       {tipo === 'npc' ? (
-        <div className="diario-form-linha-nome">
+        <div className="diario-form-linha-nome diario-form-linha-nome--pessoa">
           <div>
             <label className="diario-field-label">{tl.nome}</label>
             <input className="diario-input" type="text" value={v.nome} onChange={(e) => set({ nome: e.target.value })} autoFocus />
@@ -2590,8 +2597,12 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
               />
           </div>
           <div>
-            <label className="diario-field-label">{tl.idade}</label>
-            <input className="diario-input" type="text" value={v.atributos?.idade || ''} onChange={(e) => setAttr('idade', e.target.value)} />
+            <label className="diario-field-label" htmlFor="diario-npc-nascimento">{en ? 'Date of Birth' : 'Data de Nascimento'}</label>
+            <input id="diario-npc-nascimento" className="diario-input" type="text" value={v.atributos?.nascimento || ''} onChange={(e) => setAttr('nascimento', e.target.value)} />
+          </div>
+          <div>
+            <label className="diario-field-label" htmlFor="diario-npc-morte">{en ? 'Date of Death' : 'Data da Morte'}</label>
+            <input id="diario-npc-morte" className="diario-input" type="text" value={v.atributos?.morte || ''} onChange={(e) => setAttr('morte', e.target.value)} />
           </div>
         </div>
       ) : (tipo === 'cidade' || tipo === 'local') ? (

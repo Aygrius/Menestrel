@@ -7491,12 +7491,15 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 #root .menestrel-ui .diario-form-linha-nome {
   display: grid; grid-template-columns: minmax(0, 1fr) 170px 90px; gap: 14px; align-items: end;
 }
+/* A pessoa (30/12/2026): Nome, Raça, Data de Nascimento e Data da Morte. */
+#root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--pessoa { grid-template-columns: minmax(0, 1fr) 150px 170px 170px; }
 /* O reino (15/11/2026): Nome, Capital e Imagem numa linha; a imagem mede o que precisa. */
 #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--reino { grid-template-columns: minmax(0, 1fr) 220px auto; }
 #root .menestrel-ui .diario-form-linha-nome--reino .mundo-imagem .diario-field-label { margin-bottom: 0; }
 @media (max-width: 640px) {
   #root .menestrel-ui .diario-form-linha-nome,
-  #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--reino { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--reino,
+  #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--pessoa { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Visibilidade como ícone na tabela de Conhecidos (26/09/2026). As cores

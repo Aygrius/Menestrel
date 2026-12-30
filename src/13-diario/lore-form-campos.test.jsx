@@ -221,14 +221,17 @@ describe('Conhecido: o formulário enxuto', () => {
     for (const r of ['Relação', 'Status', 'Localização', 'Família']) expect(rotulos(), r).not.toContain(r);
   });
 
-  it('Nome, Raça e Idade dividem a mesma linha, nessa ordem', () => {
+  // 30/12/2026: a Idade virou duas datas ("Altere o campo 'idade' das pessoas para
+  // 'Data de Nascimento' e inclua 'Data da Morte'", usuário).
+  it('Nome, Raça e as duas datas dividem a mesma linha, nessa ordem', () => {
     montar('npc');
     const linha = document.querySelector('.diario-form-linha-nome');
     expect([...linha.querySelectorAll('.diario-field-label')].map((l) => l.textContent.trim()))
-      .toEqual(['Nome', 'Raça', 'Idade']);
+      .toEqual(['Nome', 'Raça', 'Data de Nascimento', 'Data da Morte']);
     // E não se repetem na grade de baixo.
     expect(rotulos().filter((r) => r === 'Raça')).toHaveLength(1);
-    expect(rotulos().filter((r) => r === 'Idade')).toHaveLength(1);
+    expect(rotulos().filter((r) => r === 'Data de Nascimento')).toHaveLength(1);
+    expect(rotulos()).not.toContain('Idade');
   });
 
   // O reino ganhou a Capital na linha do Nome em 26/09/2026 — ver lugar-tipo-unico.test.jsx.
