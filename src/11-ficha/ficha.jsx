@@ -4803,6 +4803,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
   }, [fpTab, cardEl]);
   const [fotoUploading, setFotoUploading] = useState(false);
   const [fotoErro, setFotoErro] = useState(null);
+  // A lixeira da foto pergunta antes (30/12/2026) — ver o modal junto da lixeira.
+  const [confirmaTirarFoto, setConfirmaTirarFoto] = useState(false);
   const [editBar, setEditBar] = useState(null); // { item, scope, anchor } — popover de edição de barra
   // Retângulo da casa clicada: o menu da peça flutua ancorado nela.
   const [contFichaId, setContFichaId] = useState(null); // instanceId do container cujo conteúdo está aberto na ficha
@@ -7181,10 +7183,29 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
             {podeTrocarFoto && <input ref={fileFotoRef} type="file" accept="image/*" hidden onChange={handleFotoChange} />}
             {podeTrocarFoto && fotoUrl && (
               <button type="button" className="foto-tirar" disabled={fotoUploading} aria-label={en ? 'Remove photo' : 'Tirar foto'}
-                onClick={(e) => { e.stopPropagation(); fecharTip(); removerFoto(); }}>
+                onClick={(e) => { e.stopPropagation(); fecharTip(); setConfirmaTirarFoto(true); }}>
                 <i className="ti ti-trash" aria-hidden="true" />
               </button>
             )}
+            {/* TEM CERTEZA? (30/12/2026, usuário: "Ao clicar no ícone para excluir a
+                foto do personagem, mostre um modal perguntando se o jogador tem
+                certeza dessa ação."). A lixeira só abre a pergunta; quem tira é
+                o Excluir do rodapé, no molde de "Excluir personagem?". */}
+            {confirmaTirarFoto && (() => {
+              const Shell = (typeof ModalShell !== 'undefined' ? ModalShell : null) || window.ModalShell || null;
+              const fechar = () => setConfirmaTirarFoto(false);
+              return Shell ? (
+                <Shell title={en ? 'Delete photo?' : 'Excluir foto?'} lang={lang} size="sm"
+                  onClose={fechar} onCancel={fechar}
+                  onConfirm={() => { fechar(); removerFoto(); }}
+                  confirmLabel={en ? 'Delete' : 'Excluir'} confirmPerigo>
+                  <p className="subhead" style={{ margin: 0 }}>
+                    {en ? <>Are you sure you want to delete {nomeCompleto}'s photo?</>
+                      : <>Você tem certeza que quer excluir a foto de {nomeCompleto}?</>}
+                  </p>
+                </Shell>
+              ) : null;
+            })()}
             {/* O NOME NO TOPO DA FOTO E O ESTÁGIO NA BASE (09/12/2026, usuário:
                 "adicione o estágio na página 'ficha'. O nome do personagem fica no
                 topo da foto, e o estágio fica no bottom da foto"). O estágio saiu
