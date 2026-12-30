@@ -2615,6 +2615,11 @@ const ARTE_ITEM_SLUG = new Set([
   'elixir_azul', 'elixir_laranja', 'elixir_roxo', 'elixir_verde', 'elixir_preto', 'elixir_branco',
   // Os livros por tipo (30/12/2026) — as bases dizem qual (01-core/bases-item.jsx).
   'livro_tecnicas', 'livro_magias', 'livro_habilidade',
+  /* Os materiais da cadeia de fabricação e as flechas de pena (30/12/2026): a
+     mesma flecha, só a pena muda; Mel e Tinta na cuia, como todo líquido solto. */
+  'areia', 'argila', 'sal', 'pedra', 'estanho', 'minerio_de_ferro', 'trigo', 'uva', 'mel', 'cera',
+  'junco', 'farinha', 'tinta',
+  'flecha_podre', 'flecha_arcana', 'flecha_sagrada', 'flecha_profana', 'flecha_titanica',
   // A cuia da Água Suja e a do Sangue Sagrado (30/12/2026): líquido solto é dose na cuia.
   'agua_suja', 'sangue_celestial',
   // 28/12/2026: uma garrafa para todos os vinhos e um prato para as refeições.
