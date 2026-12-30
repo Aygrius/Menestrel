@@ -2075,6 +2075,35 @@ function bonusElemental(elementosDoGolpe, elementosDoAlvo) {
   return melhor;
 }
 
+/* ── CONTRA UM TIPO DE CRIATURA (30/12/2026) ────────────────────────────────
+   Usuário: "Um equipamento feita com uma pena específica, dá a ela o bônus
+   elemental. Pena podre: contra criaturas celestiais. Pena arcana: contra
+   mortos-vivos. Pena sagrada: contra criaturas infernais. Pena profana: contra
+   criaturas civilizadas. Pena titânica: contra criaturas místicas."
+
+   O item diz contra quem (itens.contra_tipo: a classe da criatura, como em
+   criaturas.tipo); o alvo criatura carrega a classe em `raca` (pode ser
+   "Místico, Dragão"). Casou, o golpe ganha 10% — o degrau da vantagem
+   elemental (fogo > ar), somado aos outros percentuais de quem bate. Só
+   criatura tem classe: contra personagem não há bônus. */
+const BONUS_CONTRA_TIPO_PCT = 10;
+function bonusContraTipo(contraTipo, alvo) {
+  const quer = chavesDeElemento(contraTipo);
+  if (!quer.length || !alvo || alvo.tipo !== 'criatura') return 0;
+  const classes = chavesDeElemento(alvo.raca);
+  return quer.some((q) => classes.includes(q)) ? BONUS_CONTRA_TIPO_PCT : 0;
+}
+/* "Morto" → "mortos-vivos", para a janela do item. */
+const NOME_CONTRA_TIPO = {
+  celestial: ['criaturas celestiais', 'celestial creatures'], morto: ['mortos-vivos', 'the undead'],
+  infernal: ['criaturas infernais', 'infernal creatures'], civilizado: ['criaturas civilizadas', 'civilized creatures'],
+  mistico: ['criaturas místicas', 'mystical creatures'], animal: ['animais', 'animals'],
+  dragao: ['dragões', 'dragons'], elemental: ['elementais', 'elementals'],
+};
+function nomeContraTipo(contraTipo, en) {
+  return chavesDeElemento(contraTipo).map((k) => (NOME_CONTRA_TIPO[k] || [k, k])[en ? 1 : 0]).join(', ');
+}
+
 /* A PATENTE da criatura pelo estágio (25/09/2026, pedido do usuário): um
    ícone ao lado do nome — 1–5 C, 6–10 B, 11–15 A, 16–20 S, 21–25 X, 26–30 ✱.
    Acima de 30 fica no topo da escala; sem estágio válido, sem ícone. */
@@ -2122,4 +2151,5 @@ Object.assign(window, {
   ICONE_PROFISSAO, ICONE_TIPO_CRIATURA, iconeProfissao, iconeTipoCriatura,
   ICONE_ESTAGIO_CRIATURA, iconeEstagioCriatura,
   ELEMENTO_PROFISSAO, VANTAGEM_ELEMENTAL, chavesDeElemento, elementoDaProfissao, bonusElemental,
+  BONUS_CONTRA_TIPO_PCT, bonusContraTipo, nomeContraTipo,
 });

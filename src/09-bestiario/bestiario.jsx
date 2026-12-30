@@ -3848,6 +3848,11 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (!sai('ajuste') && _atr) c.push({ chave: 'ajuste', rotulo: en ? 'Adjustment' : 'Ajuste', valor: _atr });
   const _grp = ehArma(it) && !sai('grupo') ? gruposDeArmaPorExtenso(it.grupo_armas, en) : null;
   if (_grp) c.push({ chave: 'grupo', rotulo: en ? 'Group' : 'Grupo', valor: _grp });
+  /* CONTRA QUEM (30/12/2026): a flecha de pena e a classe de criatura dela. */
+  if (!sai('contra') && it.contra_tipo && window.nomeContraTipo) {
+    c.push({ chave: 'contra', rotulo: en ? 'Against' : 'Contra',
+      valor: window.nomeContraTipo(it.contra_tipo, en) + ' +' + (window.BONUS_CONTRA_TIPO_PCT || 10) + '%' });
+  }
   /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
      no item que tem receita ou serve de material. */
   const _nv = !sai('cadeia') && window.nivelGuardado ? window.nivelGuardado(it.slug) : null;

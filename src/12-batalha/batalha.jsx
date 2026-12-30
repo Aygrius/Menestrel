@@ -6692,7 +6692,7 @@ function metaNarracaoDoGolpe({ tipo, arma, elemento, autor, alvo, resultado, dan
   }
 }
 
-function danoFinal(danoBase, atacante, alvo, elemento) {
+function danoFinal(danoBase, atacante, alvo, elemento, contraTipo) {
   const base = Math.max(0, Math.floor(danoBase || 0));
   if (base === 0) return 0;
   /* mod_dano (Ataque Impetuoso, 12/09/2026): bônus PLANO do atacante, somado
@@ -6706,7 +6706,11 @@ function danoFinal(danoBase, atacante, alvo, elemento) {
      sistema é aditiva (ver somaDanoPct). */
   const pctElemental = typeof bonusElemental === 'function'
     ? bonusElemental(elemento || (atacante && atacante.elemento), alvo && alvo.elemento) : 0;
-  const comBonus = (base + somaEfeitosStatus(atacante, 'mod_dano')) * (1 + (somaDanoPct(atacante) + pctElemental) / 100);
+  /* CONTRA O TIPO (30/12/2026): a flecha de pena bate 10% mais forte na classe
+     de criatura dela (bonusContraTipo, 01-core/game-data.jsx). Aditivo, como o
+     elemental. */
+  const pctContra = (contraTipo && typeof bonusContraTipo === 'function') ? bonusContraTipo(contraTipo, alvo) : 0;
+  const comBonus = (base + somaEfeitosStatus(atacante, 'mod_dano')) * (1 + (somaDanoPct(atacante) + pctElemental + pctContra) / 100);
   /* Os dois tetos PLANOS, no mesmo degrau da conta: o do ALVO (mod_dano_max,
      Pele de Árvore — quem a lançou apanha menos) e o do ATACANTE
      (mod_dano_causado, Posicionamento — o inimigo marcado bate mais fraco;
@@ -8015,14 +8019,14 @@ function debitarCustoAtaque(p, tipo, custoKarma, magia) {
    Por isso a função recebe o dano BRUTO e chama danoFinal contra CADA
    alvo. Para o alvo principal o resultado é idêntico ao de antes — é a
    mesma conta, com os mesmos dois participantes. */
-function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento, drena, furaEh, extraEf = 0) {
+function aplicarGolpeEmAlvo(arr, atorIdx, alvoIdx, danoBruto, critico, elemento, drena, furaEh, extraEf = 0, contraTipo = null) {
   if (!Array.isArray(arr) || alvoIdx < 0 || alvoIdx >= arr.length) return arr;
   if (!(danoBruto > 0)) return arr;
   const next = [...arr];
   // `elemento` desce até danoFinal para a proteção elemental do ALVO casar.
   // Vai por alvo, como o resto de danoFinal: Golpe Giratório com magia de
   // fogo tem que respeitar a Piroproteção de CADA alvo, não a do primeiro.
-  const dano = danoFinal(danoBruto, next[atorIdx], next[alvoIdx], elemento);
+  const dano = danoFinal(danoBruto, next[atorIdx], next[alvoIdx], elemento, contraTipo);
   if (!(dano > 0)) return arr;
       const alvoAntes = next[alvoIdx];
       // Fase 2: além do crítico, o golpe pode furar EH e/ou AR por técnica
@@ -11945,6 +11949,8 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Elemento do golpe: só magia tem. Arma e "dano base" (Toque Gélido) vão
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
+    // A flecha de pena (30/12/2026): contra que classe de criatura o disparo bate mais forte.
+    const contraDoGolpe = (tipo === 'arma' && arma && arma.flecha && arma.flecha.contra) || null;
     const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
@@ -11989,7 +11995,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
     // Atacar É uma ação: derruba a concentração de quem ataca.
     if (!resolvendoPendente) next = [...quebrarConcentracao(next, next[atorIdx].inst_id)];
     const alvoAntesDoGolpe = next[alvoIdx];
-    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
     // O desfecho de cada alvo, para os efeitos da revelação (17/11/2026) — ver fxDoGolpeNoAlvo.
     const fxAlvos = fxDoGolpeAnotado({}, alvoAntesDoGolpe, next[alvoIdx], danoPraGolpe, catalogos);
     // O efeito que acompanha o golpe da magia (derrubar, veneno, penalidade) — ver efeitoDaMagiaNoGolpe.
@@ -12020,7 +12026,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
       const danoEx = danoDoExtra();
-      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
       fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoEx, catalogos);
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
@@ -12032,7 +12038,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
         nomesAlvosExtras.push(next[arIdx].nome);
         if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
         const arAntes = next[arIdx];
-        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
         fxDoGolpeAnotado(fxAlvos, arAntes, next[arIdx], danoPraGolpe, catalogos);
         next = efeitoDaMagiaNoGolpe(next, atorIdx, arIdx, arAntes, magia);
       });
@@ -15917,7 +15923,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const danoBruto = (tab === 'arma' || tab === 'magia') && res && !res.erra ? danoNoTier(armaPraDano, res.codigo) : 0;
   // danoFinal engloba o que danoComModMax fazia (mod_dano_max) e acrescenta
   // os percentuais da Fase 2, na ordem da spec §4.3.
-  const dano = danoFinal(danoBruto, ator, alvo);
+  const dano = danoFinal(danoBruto, ator, alvo, undefined, tab === 'arma' && flechaEscolhida ? flechaEscolhida.contra : null);
   // Resolvendo a canalização o karma já foi pago na largada — pedir de novo
   // travava a magia em "karma insuficiente" (13/09/2026).
   const custoKarma = tab === 'magia' && magia && !resolvendoEvocacao
@@ -18009,6 +18015,8 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Elemento do golpe: só magia tem. Arma e "dano base" (Toque Gélido) vão
     // com null, e aí proteção elemental nenhuma os alcança — que é a regra.
     const elementoDoGolpe = (tipo === 'magia' && magia) ? (magia.elemento || null) : null;
+    // A flecha de pena (30/12/2026): contra que classe de criatura o disparo bate mais forte.
+    const contraDoGolpe = (tipo === 'arma' && arma && arma.flecha && arma.flecha.contra) || null;
     const extraEfGolpe = (tipo === 'magia' && magia) ? (Number(magia.dano_ef_extra) || 0) : 0;
     // Toque Gélido é a única da Fase 1 com dreno. Vem do registro, não de um
     // campo por magia: quem sabe que a magia drena é o mapa.
@@ -18059,7 +18067,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
     // Atacar quebra a concentração de quem ataca — espelha aplicarAcao.
     next = [...quebrarConcentracao(next, next[atorIdx].inst_id)];
     const alvoAntesDoGolpe = next[alvoIdx];
-    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+    next = aplicarGolpeEmAlvo(next, atorIdx, alvoIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
     // O desfecho de cada alvo, para os efeitos da revelação (17/11/2026) — ver fxDoGolpeNoAlvo.
     const fxAlvos = fxDoGolpeAnotado({}, alvoAntesDoGolpe, next[alvoIdx], danoPraGolpe, catalogos);
     // O efeito que acompanha o golpe da magia (derrubar, veneno, penalidade) — ver efeitoDaMagiaNoGolpe.
@@ -18090,7 +18098,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
       if (next[exIdx].inst_id) instAlvosExtras.push(next[exIdx].inst_id);
       const exAntes = next[exIdx];
       const danoEx = danoDoExtra();
-      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+      next = aplicarGolpeEmAlvo(next, atorIdx, exIdx, danoEx, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
       fxDoGolpeAnotado(fxAlvos, exAntes, next[exIdx], danoEx, catalogos);
       if (tipo === 'magia') next = efeitoDaMagiaNoGolpe(next, atorIdx, exIdx, exAntes, magia);
       next = aplicarVenenoSeChegouEf(next, exIdx, exAntes, venenoEf, { autor: next[atorIdx], rodada }).next;
@@ -18102,7 +18110,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
         nomesAlvosExtras.push(next[arIdx].nome);
         if (next[arIdx].inst_id) instAlvosExtras.push(next[arIdx].inst_id);
         const arAntes = next[arIdx];
-        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe);
+        next = aplicarGolpeEmAlvo(next, atorIdx, arIdx, danoPraGolpe, critico, elementoDoGolpe, drenaGolpe, furaEhGolpe, extraEfGolpe, contraDoGolpe);
         fxDoGolpeAnotado(fxAlvos, arAntes, next[arIdx], danoPraGolpe, catalogos);
         next = efeitoDaMagiaNoGolpe(next, atorIdx, arIdx, arAntes, magia);
       });

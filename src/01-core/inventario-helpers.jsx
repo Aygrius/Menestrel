@@ -2043,7 +2043,9 @@ function flechasNoInventario(itens, catalogoBySlug) {
     if (!por[it.slug]) {
       // "Flecha Envenenada (Blueta)" → "Blueta": o nome do veneno, para a mesa.
       const venenoNome = (/\(([^)]+)\)/.exec(cat.nome || '') || [])[1] || null;
-      por[it.slug] = { slug: it.slug, nome: cat.nome || it.slug, quantidade: 0, venenoEf: venenoEfDoItem(cat), venenoNome };
+      por[it.slug] = { slug: it.slug, nome: cat.nome || it.slug, quantidade: 0, venenoEf: venenoEfDoItem(cat), venenoNome,
+        // A flecha de pena (30/12/2026): contra que classe de criatura ela bate mais forte.
+        contra: cat.contra_tipo || null };
     }
     por[it.slug].quantidade += Number(it.quantidade) || 0;
   });

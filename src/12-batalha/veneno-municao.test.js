@@ -99,8 +99,8 @@ describe('flechas do arco', () => {
       { instanceId: 'f2', slug: 'flecha', quantidade: 1 },
     ];
     expect(window.flechasNoInventario(itens, CAT)).toEqual([
-      { slug: 'flecha', nome: 'Flecha', quantidade: 5, venenoEf: 0, venenoNome: null },
-      { slug: 'flecha_envenenada_blueta', nome: 'Flecha Envenenada (Blueta)', quantidade: 2, venenoEf: 5, venenoNome: 'Blueta' },
+      { slug: 'flecha', nome: 'Flecha', quantidade: 5, venenoEf: 0, venenoNome: null, contra: null },
+      { slug: 'flecha_envenenada_blueta', nome: 'Flecha Envenenada (Blueta)', quantidade: 2, venenoEf: 5, venenoNome: 'Blueta', contra: null },
     ]);
   });
 

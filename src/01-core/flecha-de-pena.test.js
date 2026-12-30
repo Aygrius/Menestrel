@@ -1,0 +1,42 @@
+// A flecha de pena bate mais forte numa classe de criatura (30/12/2026).
+import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+beforeAll(async () => {
+  await import('./game-data.jsx');
+  await import('./inventario-helpers.jsx');
+});
+
+describe('bonusContraTipo', () => {
+  it('10% quando a classe da criatura é a da flecha', () => {
+    expect(window.bonusContraTipo('Morto', { tipo: 'criatura', raca: 'Morto' })).toBe(10);
+    expect(window.bonusContraTipo('Místico', { tipo: 'criatura', raca: 'Místico, Dragão' })).toBe(10);
+  });
+  it('nada contra outra classe, contra personagem ou sem flecha de pena', () => {
+    expect(window.bonusContraTipo('Morto', { tipo: 'criatura', raca: 'Animal' })).toBe(0);
+    expect(window.bonusContraTipo('Civilizado', { tipo: 'pj', raca: 'Humano' })).toBe(0);
+    expect(window.bonusContraTipo(null, { tipo: 'criatura', raca: 'Morto' })).toBe(0);
+  });
+  it('o nome para a janela do item', () => {
+    expect(window.nomeContraTipo('Morto', false)).toBe('mortos-vivos');
+    expect(window.nomeContraTipo('Celestial', false)).toBe('criaturas celestiais');
+  });
+});
+
+describe('a flecha leva a classe até o disparo', () => {
+  it('flechasNoInventario devolve `contra`', () => {
+    const cat = {
+      flecha: { slug: 'flecha', nome: 'Flecha' },
+      flecha_arcana: { slug: 'flecha_arcana', nome: 'Flecha Arcana', contra_tipo: 'Morto' },
+    };
+    const l = window.flechasNoInventario([{ slug: 'flecha', quantidade: 3 }, { slug: 'flecha_arcana', quantidade: 2 }], cat);
+    expect(l.find((f) => f.slug === 'flecha').contra).toBeNull();
+    expect(l.find((f) => f.slug === 'flecha_arcana').contra).toBe('Morto');
+  });
+  it('a batalha passa a classe ao dano final', () => {
+    const src = readFileSync('src/12-batalha/batalha.jsx', 'utf8');
+    expect(src).toMatch(/function danoFinal\(danoBase, atacante, alvo, elemento, contraTipo\)/);
+    expect(src).toMatch(/somaDanoPct\(atacante\) \+ pctElemental \+ pctContra/);
+    expect(src.match(/extraEfGolpe, contraDoGolpe\)/g).length).toBe(6);
+  });
+});
