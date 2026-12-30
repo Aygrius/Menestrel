@@ -113,9 +113,20 @@ describe('Conhecido', () => {
       return [...document.querySelectorAll('.select-pill-drop li')].map((li) => li.textContent.trim());
     };
 
-    it('sem reino, todas as cidades', () => {
+    it('sem reino, o campo fica desabilitado; com reino, habilita', () => {
       montarNpc({});
-      expect(opcoesDe('Cidade Natal')).toEqual(['—', 'Brann', 'Telas', 'Solta']);
+      expect(campoDe('Cidade Natal').querySelector('.select-pill-btn').disabled).toBe(true);
+      cleanup();
+      montarNpc({ reino: 'abadom' });
+      expect(campoDe('Cidade Natal').querySelector('.select-pill-btn').disabled).toBe(false);
+    });
+
+    it('tirar o reino solta a cidade natal', () => {
+      const onChange = vi.fn();
+      montarNpc({ reino: 'abadom', origem: 'telas' }, onChange);
+      fireEvent.click(campoDe('Reino').querySelector('.select-pill-btn'));
+      fireEvent.click([...document.querySelectorAll('.select-pill-drop li')].find((li) => li.textContent.trim() === '—'));
+      expect(onChange.mock.calls.at(-1)[0].atributos).toMatchObject({ reino: '', origem: null });
     });
 
     it('com reino, só as cidades dele', () => {
@@ -135,7 +146,7 @@ describe('Conhecido', () => {
       expect(onChange.mock.calls.at(-1)[0].atributos).toMatchObject({ reino: 'abadom', origem: null });
       cleanup();
       const outro = vi.fn();
-      montarNpc({ origem: 'telas' }, outro);
+      montarNpc({ reino: 'abadom-h13', origem: 'telas' }, outro);
       fireEvent.click(campoDe('Reino').querySelector('.select-pill-btn'));
       fireEvent.click([...document.querySelectorAll('.select-pill-drop li')].find((li) => li.textContent.trim() === 'Abadom'));
       expect(outro.mock.calls.at(-1)[0].atributos).toMatchObject({ reino: 'abadom', origem: 'telas' });

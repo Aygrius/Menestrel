@@ -2705,10 +2705,10 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
             <label className="diario-field-label">{tl.reino}</label>
             <SelectPill
               value={v.atributos?.reino || ''}
-              /* Trocar o reino solta a cidade natal que não é dele. */
+              /* Trocar o reino solta a cidade natal que não é dele; tirar o reino, também. */
               onChange={(val) => {
-                const fica = !val || !v.atributos?.origem
-                  || cidadesDoReinoLore(cidadesDaHistoria, val).some((c) => c.id === v.atributos.origem);
+                const fica = !v.atributos?.origem
+                  || (!!val && cidadesDoReinoLore(cidadesDaHistoria, val).some((c) => c.id === v.atributos.origem));
                 set({ atributos: { ...(v.atributos || {}), reino: val || '', ...(fica ? {} : { origem: null }) } });
               }}
               options={[
@@ -2721,9 +2721,11 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
             <label className="diario-field-label">{tl.cidadeNatal}</label>
             {/* SÓ AS CIDADES DO REINO ESCOLHIDO (30/12/2026, usuário: "ao
                 selecionar um reino, o campo 'cidade natal' deve mostrar apenas
-                as cidades daquele reino"). Sem reino, todas. */}
+                as cidades daquele reino"). Sem reino, o campo fica desabilitado
+                ("só habilita depois de preencher o reino"). */}
             <SelectPill
               value={v.atributos?.origem || ''}
+              disabled={!v.atributos?.reino}
               onChange={(val) => setAttr('origem', val || null)}
               options={[
                 { value: '', label: '—' },
