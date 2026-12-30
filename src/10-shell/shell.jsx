@@ -889,7 +889,7 @@ function aplicarFonte(id) {
   return v;
 }
 
-function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onJogadores = null, onForum = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
+function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, profile, conta = null, contaValidaAte = null, onConfiguracoes = null, onDiagrama = null, onJogadores = null, onForum = null, onAssinatura = null, onHelp, onConvites, onLogout, onClose }) {
   const ref = React.useRef(null);
   const [pos, setPos] = useState(null);
 
@@ -990,6 +990,15 @@ function UserMenu({ anchorRef, email, fullName, avatarUrl, firstName, lang, prof
         <MenuRow onClick={() => { onConfiguracoes(); onClose(); }}>
           <i className="ti ti-settings" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
           {lang === 'en' ? 'Settings' : 'Configurações'}
+        </MenuRow>
+      )}
+
+      {/* Diagrama de Confecção (30/12/2026, usuário: 'Faça uma página entre
+          "configurações" e "jogadores" chamada de Diagrama de Confecção'). */}
+      {onDiagrama && (
+        <MenuRow onClick={() => { onDiagrama(); onClose(); }}>
+          <i className="ti ti-binary-tree-2" style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true" />
+          {lang === 'en' ? 'Crafting Diagram' : 'Diagrama de Confecção'}
         </MenuRow>
       )}
 
@@ -6470,6 +6479,7 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                 conta={contaEfetiva}
                 contaValidaAte={contaEfetiva === 'nobre' && userProfile ? userProfile.conta_valida_ate : null}
                 onConfiguracoes={() => { setUserMenuOpen(false); setConfigAberto(true); }}
+                onDiagrama={profile === 'master' && typeof DiagramaConfeccaoView !== 'undefined' ? () => { setUserMenuOpen(false); setCurrentId('diagrama_confeccao'); } : null}
                 onJogadores={temJogadores ? () => { setUserMenuOpen(false); setCurrentId('jogadores'); } : null}
                 onForum={() => { setUserMenuOpen(false); setCurrentId('forum'); }}
                 onAssinatura={typeof AssinaturaModal !== 'undefined' ? () => { setUserMenuOpen(false); setAssinaturaAberta(true); } : null}
@@ -6614,6 +6624,10 @@ function AdminConsole({ user, userProfile, onLogout, t, lang, setLang }) {
                  mesa ou de personagem é outro mapa, não o mesmo atualizado. */
               <MapaView lang={lang} profile={profile} historiaId={mesaAtivaId} pj={profile === 'player' ? pjAtivo : null}
                 trilhoPaginas={trilhoPaginas} onLoja={profile === 'master' && mesaAtivaId ? () => ir('loja_mesa') : null} key={'mapa:' + (mesaAtivaId || 0) + ':' + ((profile === 'player' && pjAtivo && pjAtivo.id) || 0)} />
+            ) : current.id === 'diagrama_confeccao' ? (
+              /* DIAGRAMA DE CONFECÇÃO (30/12/2026): a cadeia de fabricação
+                 (10-shell/diagrama-confeccao.jsx). É do catálogo, não da mesa. */
+              typeof DiagramaConfeccaoView !== 'undefined' ? <DiagramaConfeccaoView lang={lang} /> : null
             ) : current.id === 'forum' ? (
               /* FÓRUM (15/11/2026): as salas de conversa (14-forum/forum.jsx).
                  Não depende de mesa nem de personagem: é da conta. */

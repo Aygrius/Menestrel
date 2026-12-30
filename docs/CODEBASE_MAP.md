@@ -81,7 +81,7 @@ graph TB
 07-inventario/inventario · inventario-janela · loja · fabricar · 06-historias/estoque-mestre
 08-personagens/personagens · guia_personagem
 09-bestiario/conhecido-jogador · painel-modal · bestiario · sugestoes-magias · itens-campanha
-10-shell/shell · novo-padrao · galeria-imagens · testes-combate · contas · assinatura
+10-shell/shell · novo-padrao · galeria-imagens · testes-combate · diagrama-confeccao · contas · assinatura
 11-ficha/atalhos-ficha · paginas-ficha · ficha   →   ../app.jsx (raiz do repo)
 12-batalha/batalha · tabuleiro · arena       →   13-diario/diario
 data/bridge   →   mount com <QueryClientProvider><App/></QueryClientProvider>
@@ -511,6 +511,8 @@ sequenceDiagram
 → `gravarEstadoAtual`. Dentro de combate o caminho é
 `aplicarEfeitoItemSnapshot`, e as duas precisam dar o mesmo número: partilham o
 parser de propósito.
+
+**Diagrama de Confecção** (30/12/2026) — `10-shell/diagrama-confeccao.jsx`, no menu da conta do Mestre (entre Configurações e Jogadores; `current.id === 'diagrama_confeccao'`). Uma coluna por nível da cadeia (`niveisDaCadeia`, 01-core/fabricacao.jsx: sem receita = 1; com receita = maior material + 1; ferramenta não conta). Passar o ponteiro acende a cadeia; clicar foca e desenha os fios (SVG medido depois do layout). Só lê `receitas`, `itens` e `habilidades`.
 
 **Fabricar** — a aba Fabricar só devolve a intenção; quem rola o d20, paga o
 material e grava é a Ficha. Um escritor só do inventário. O item entra na

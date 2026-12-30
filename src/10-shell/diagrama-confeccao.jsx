@@ -1,0 +1,414 @@
+/* ============================================================
+   [10] DIAGRAMA DE CONFECÇÃO — a cadeia de fabricação à vista (30/12/2026)
+   ============================================================
+   Pedido do usuário: 'Faça uma página entre "configurações" e "jogadores"
+   chamada de Diagrama de Confecção, e crie um diagrama com todos os itens
+   fabricáveis.'
+
+   O QUADRO: uma coluna por nível da cadeia (Primário, Secundário, …), da
+   matéria-prima à esquerda ao produto à direita. O nível não se digita: sai
+   das receitas (niveisDaCadeia, 01-core/fabricacao.jsx).
+
+   TRÊS GESTOS, UM SINAL CADA:
+     · passar o ponteiro acende a cadeia do item (o resto apaga);
+     · clicar FOCA: ficam só os materiais dele (para trás, até o primário) e
+       o que se faz com ele (para a frente), ligados por fios; o passe do
+       topo diz o teste, o tempo, o rende e a ferramenta;
+     · o grupo e a busca recortam o quadro inteiro.
+   Ouro só no item escolhido e nos fios que tocam nele (--vivo = o que está
+   vivo); o resto da cadeia fica na régua.
+
+   A página não grava nada. Lê receitas, itens e habilidades.
+   ============================================================ */
+
+const { useState: useStateDC, useEffect: useEffectDC, useMemo: useMemoDC, useRef: useRefDC, useLayoutEffect: useLayoutEffectDC, useCallback: useCallbackDC } = React;
+const _dc = (nome) => (typeof window !== 'undefined' ? window[nome] : undefined);
+const dcSemAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* O grupo do quadro: o do catálogo, com os livros à parte (são 181 dos 220
+   "Itens", e o usuário os nomeou: "alimentos, roupas, instrumentos musicais,
+   jóias, armaduras, armas, livros"). */
+function grupoNoDiagrama(cat, en) {
+  if (!cat) return en ? 'Other' : 'Outros';
+  if (String(cat.base || '').startsWith('livro')) return en ? 'Books' : 'Livros';
+  return cat.grupo || (en ? 'Other' : 'Outros');
+}
+
+/* A CADEIA EM GRAFO (puro): quem entra em quem.
+   `arestas`: { de, para, qtd, alt } — material → produto; `alt` marca o
+   material à escolha ("2 Penas quaisquer"). A ferramenta não é aresta: não
+   vira o produto, e fica no passe. */
+function grafoDaCadeia(receitas) {
+  const mats = _dc('materiaisDaReceita') || (() => []);
+  const porSlug = {};
+  const arestas = [];
+  const pais = {};    // produto → materiais
+  const filhos = {};  // material → produtos
+  (receitas || []).forEach((r) => {
+    if (!r || !r.resultado_slug) return;
+    porSlug[r.resultado_slug] = r;
+    mats(r).forEach((m) => {
+      if (m.ferramenta) return;
+      const lista = m.slugs || [m.slug];
+      lista.forEach((de) => {
+        arestas.push({ de, para: r.resultado_slug, qtd: m.qtd, alt: lista.length > 1 });
+        (pais[r.resultado_slug] = pais[r.resultado_slug] || []).push(de);
+        (filhos[de] = filhos[de] || []).push(r.resultado_slug);
+      });
+    });
+  });
+  return { porSlug, arestas, pais, filhos };
+}
+/* Tudo o que entra no item (para trás) e tudo o que sai dele (para a frente). */
+function cadeiaDoItem(grafo, slug) {
+  const visto = new Set([slug]);
+  const andar = (mapa) => {
+    const fila = [slug];
+    const lado = new Set([slug]);
+    while (fila.length) {
+      const s = fila.pop();
+      (mapa[s] || []).forEach((v) => { if (!lado.has(v)) { lado.add(v); visto.add(v); fila.push(v); } });
+    }
+  };
+  andar(grafo.pais);
+  andar(grafo.filhos);
+  return visto;
+}
+
+/* ── UM ITEM DO QUADRO ── */
+function DiagramaItem({ no, estado, qtd, onFocar, onPassar, refDe }) {
+  const Icone = _dc('ItemIcone');
+  const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
+  return (
+    <button type="button" ref={refDe} data-slug={no.slug}
+      className={'confeccao-item' + (estado ? ' is-' + estado : '')}
+      aria-pressed={estado === 'foco'}
+      onClick={() => onFocar(no.slug)}
+      onPointerEnter={onPassar ? () => onPassar(no.slug) : undefined}
+      onFocus={onPassar ? () => onPassar(no.slug) : undefined}>
+      <span className="confeccao-item-arte" aria-hidden="true">
+        {Icone ? <Icone cat={no.cat} icon={icone} /> : <i className={'ti ' + icone} />}
+      </span>
+      <span className="confeccao-item-nome">{no.cat.nome}</span>
+      {qtd ? <span className="confeccao-item-qtd" aria-label={'quantidade ' + qtd}>{qtd}</span> : null}
+    </button>
+  );
+}
+
+const VAO_DO_FOCO = 72;   // o vão entre as colunas em foco (.confeccao-quadro.is-foco, index.css)
+
+/* ── OS FIOS DO FOCO ── medidos depois do desenho; refeitos quando o quadro
+   muda de tamanho. Curva de Bézier da borda direita do material à esquerda
+   do produto. */
+function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
+  const [fios, setFios] = useStateDC({ w: 0, h: 0, linhas: [] });
+  const medir = useCallbackDC(() => {
+    const quadro = quadroRef.current;
+    if (!quadro) return;
+    const base = quadro.getBoundingClientRect();
+    /* A página inteira pode estar ampliada (zoom-ui): a medida de tela volta
+       para a medida do desenho. */
+    const escala = quadro.offsetWidth ? base.width / quadro.offsetWidth : 1;
+    const linhas = [];
+    /* O LEQUE LARGO (o Aço entra em 91 peças): em vez de 91 curvas saindo do
+       mesmo ponto — uma faixa chapada —, um tronco reto no vão e um ramo curto
+       para cada item. Os trechos coincidem e leem como um fio só. */
+    const saidas = {};
+    const entradas = {};
+    arestas.forEach((a) => { saidas[a.de] = (saidas[a.de] || 0) + 1; entradas[a.para] = (entradas[a.para] || 0) + 1; });
+    arestas.forEach((a) => {
+      const de = nosRef.current[a.de];
+      const para = nosRef.current[a.para];
+      if (!de || !para) return;
+      const r1 = de.getBoundingClientRect();
+      const r2 = para.getBoundingClientRect();
+      if (r2.left <= r1.right) return;   // mesma coluna ou para trás: sem fio
+      const x1 = (r1.right - base.left) / escala;
+      const y1 = (r1.top + r1.height / 2 - base.top) / escala;
+      const x2 = (r2.left - base.left) / escala;
+      const y2 = (r2.top + r2.height / 2 - base.top) / escala;
+      /* O fio que salta um nível segue reto, na altura de onde saiu, por trás
+         das colunas do meio, e só dobra no último vão — a curva cortada por
+         uma linha de item parecia um fio partido. */
+      const xc = Math.max(x1, x2 - VAO_DO_FOCO);
+      const dx = (x2 - xc) * 0.5;
+      const vivo = a.de === foco || a.para === foco;
+      const denso = saidas[a.de] > 16 || entradas[a.para] > 16;
+      const xt = x2 - (vivo ? 22 : 34);   // o tronco de ouro e o da régua não se sobrepõem
+      linhas.push({
+        chave: a.de + '>' + a.para,
+        d: denso ? `M${x1.toFixed(1)},${y1.toFixed(1)} L${xt.toFixed(1)},${y1.toFixed(1)} L${xt.toFixed(1)},${y2.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}` : `M${x1.toFixed(1)},${y1.toFixed(1)} L${xc.toFixed(1)},${y1.toFixed(1)} C${(xc + dx).toFixed(1)},${y1.toFixed(1)} ${(x2 - dx).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`,
+        vivo,
+        alt: a.alt && !denso,
+      });
+    });
+    // Os de ouro por cima.
+    linhas.sort((p, q) => (p.vivo ? 1 : 0) - (q.vivo ? 1 : 0));
+    setFios({ w: quadro.offsetWidth, h: quadro.offsetHeight, linhas });
+  }, [quadroRef, nosRef, arestas, foco]);
+  useLayoutEffectDC(() => { medir(); }, [medir, token]);
+  useEffectDC(() => {
+    const quadro = quadroRef.current;
+    if (!quadro || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => medir());
+    ro.observe(quadro);
+    return () => ro.disconnect();
+  }, [quadroRef, medir]);
+  if (!fios.linhas.length) return null;
+  return (
+    <svg className="confeccao-fios" width={fios.w} height={fios.h} viewBox={`0 0 ${fios.w} ${fios.h}`} aria-hidden="true">
+      {fios.linhas.map((l) => (
+        <path key={l.chave} d={l.d} className={'confeccao-fio' + (l.vivo ? ' is-vivo' : '') + (l.alt ? ' is-alt' : '')} />
+      ))}
+    </svg>
+  );
+}
+
+/* ── O PASSE DO ITEM EM FOCO ── */
+function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, onFechar }) {
+  const Icone = _dc('ItemIcone');
+  const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
+  const nomeDoNivel = _dc('nomeDoNivel') || String;
+  const cel = [{ chave: 'nivel', rotulo: en ? 'Tier' : 'Nível', valor: nomeDoNivel(nivel) }];
+  if (receita) {
+    const hab = habsByKey[receita.habilidade_key];
+    const dif = (_dc('RESULTADOS_ACAO') || []).find((x) => x.codigo === receita.dificuldade);
+    cel.push({ chave: 'teste', rotulo: en ? 'Test' : 'Teste',
+      valor: ((hab && hab.nome) || receita.habilidade_key) + (dif ? ' · ' + (en ? dif.en : dif.pt) : '') });
+    const horas = (_dc('horasDeFabricacao') || (() => 0))(no.cat, receita);
+    cel.push({ chave: 'tempo', rotulo: en ? 'Time' : 'Tempo', valor: (_dc('textoDoPrazo') || ((h) => h + ' h'))(horas, en) });
+    const rende = (_dc('rendeDaReceita') || (() => 1))(receita);
+    if (rende > 1) cel.push({ chave: 'rende', rotulo: en ? 'Makes' : 'Rende', valor: rende });
+    const ferr = (_dc('materiaisDaReceita') || (() => []))(receita).filter((m) => m.ferramenta);
+    if (ferr.length) {
+      cel.push({ chave: 'ferramenta', rotulo: en ? 'Tool' : 'Ferramenta',
+        valor: ferr.map((m) => m.nome || ((catalogoBySlug[m.slug] || {}).nome) || m.slug).join(', ') });
+    }
+  }
+  const usos = new Set(grafo.filhos[no.slug] || []).size;
+  if (usos) cel.push({ chave: 'usos', rotulo: en ? 'Goes into' : 'Entra em', valor: usos + (en ? (usos === 1 ? ' item' : ' items') : (usos === 1 ? ' item' : ' itens')) });
+  return (
+    <header className="confeccao-foco">
+      <div className="confeccao-foco-cab">
+        <span className="confeccao-foco-arte" aria-hidden="true">
+          {Icone ? <Icone cat={no.cat} icon={icone} /> : <i className={'ti ' + icone} />}
+        </span>
+        <h2 className="confeccao-foco-nome">{no.cat.nome}</h2>
+        <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={onFechar}>
+          <i className="ti ti-layout-grid" aria-hidden="true" />
+          {en ? 'Whole diagram' : 'Diagrama inteiro'}
+        </button>
+      </div>
+      <div className="mn-passe mn-passe--igual confeccao-passe">
+        {cel.map((c) => (
+          <div className="mn-celula mn-celula--texto" key={c.chave} data-celula={c.chave}>
+            <span className="mn-rotulo">{c.rotulo}</span>
+            <span className="mn-celula-valor">{c.valor}</span>
+          </div>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+function DiagramaConfeccaoView({ lang = 'pt' }) {
+  const en = lang === 'en';
+  const [dados, setDados] = useStateDC(null);   // { receitas, itens, habs } | { erro }
+  const [query, setQuery] = useStateDC('');
+  const [grupo, setGrupo] = useStateDC('');
+  const [foco, setFoco] = useStateDC(null);
+  const [passando, setPassando] = useStateDC(null);
+  const quadroRef = useRefDC(null);
+  const nosRef = useRefDC({});
+
+  useEffectDC(() => {
+    let vivo = true;
+    const sb = (typeof supabaseClient !== 'undefined' && supabaseClient) || _dc('supabaseClient');
+    const catalogo = _dc('fetchCatalogoCompleto');
+    if (!sb || !catalogo) { setDados({ erro: en ? 'Could not open the diagram.' : 'Não foi possível abrir o diagrama.' }); return undefined; }
+    Promise.all([
+      sb.from('receitas').select('*'),
+      catalogo(),
+      sb.from('habilidades').select('key, nome'),
+    ]).then(([rec, it, hab]) => {
+      if (!vivo) return;
+      if (rec.error || it.error) { setDados({ erro: (rec.error || it.error).message }); return; }
+      if (_dc('guardarCadeia')) _dc('guardarCadeia')(rec.data || []);
+      setDados({ receitas: rec.data || [], itens: it.data || [], habs: (hab && hab.data) || [] });
+    }).catch((e) => { if (vivo) setDados({ erro: String((e && e.message) || e) }); });
+    return () => { vivo = false; };
+  }, [en]);
+
+  // Esc larga o foco.
+  useEffectDC(() => {
+    if (!foco) return undefined;
+    const tecla = (e) => { if (e.key === 'Escape') setFoco(null); };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, [foco]);
+
+  const base = useMemoDC(() => {
+    if (!dados || dados.erro) return null;
+    const natural = _dc('ehAtaqueNatural') || (() => false);
+    const catalogoBySlug = {};
+    dados.itens.forEach((i) => { catalogoBySlug[i.slug] = i; });
+    const receitas = dados.receitas.filter((r) => catalogoBySlug[r.resultado_slug] && !natural(catalogoBySlug[r.resultado_slug]));
+    const grafo = grafoDaCadeia(receitas);
+    const niveis = (_dc('niveisDaCadeia') || (() => ({})))(receitas);
+    const slugs = new Set(Object.keys(grafo.porSlug));
+    grafo.arestas.forEach((a) => slugs.add(a.de));
+    const nos = [...slugs].filter((s) => catalogoBySlug[s]).map((s) => {
+      const cat = catalogoBySlug[s];
+      return { slug: s, cat, nivel: niveis[s] || 1, grupo: grupoNoDiagrama(cat, en), busca: dcSemAcento(cat.nome) };
+    });
+    const habsByKey = {};
+    dados.habs.forEach((h) => { habsByKey[h.key] = h; });
+    const grupos = [...new Set(nos.filter((n) => grafo.porSlug[n.slug]).map((n) => n.grupo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const noBySlug = {};
+    nos.forEach((n) => { noBySlug[n.slug] = n; });
+    return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos, fabricaveis: Object.keys(grafo.porSlug).length };
+  }, [dados, en]);
+
+  const cadeiaFoco = useMemoDC(() => (base && foco && base.noBySlug[foco] ? cadeiaDoItem(base.grafo, foco) : null), [base, foco]);
+  const cadeiaPassando = useMemoDC(() => (base && !foco && passando && base.noBySlug[passando] ? cadeiaDoItem(base.grafo, passando) : null), [base, foco, passando]);
+
+  /* O que o quadro mostra: em foco, só a cadeia; fora dele, o recorte do
+     grupo (os produtos do grupo e tudo o que entra neles) e da busca. */
+  const visiveis = useMemoDC(() => {
+    if (!base) return [];
+    if (cadeiaFoco) return base.nos.filter((n) => cadeiaFoco.has(n.slug));
+    let lista = base.nos;
+    if (grupo) {
+      const dentro = new Set();
+      base.nos.filter((n) => n.grupo === grupo && base.grafo.porSlug[n.slug]).forEach((n) => {
+        dentro.add(n.slug);
+        const fila = [n.slug];
+        while (fila.length) {
+          const s = fila.pop();
+          (base.grafo.pais[s] || []).forEach((p) => { if (!dentro.has(p)) { dentro.add(p); fila.push(p); } });
+        }
+      });
+      lista = lista.filter((n) => dentro.has(n.slug));
+    }
+    const q = dcSemAcento(query.trim());
+    if (q) lista = lista.filter((n) => n.busca.includes(q));
+    return lista;
+  }, [base, cadeiaFoco, grupo, query]);
+
+  const colunas = useMemoDC(() => {
+    const porNivel = {};
+    visiveis.forEach((n) => { (porNivel[n.nivel] = porNivel[n.nivel] || []).push(n); });
+    return Object.keys(porNivel).map(Number).sort((a, b) => a - b).map((nivel) => {
+      const itens = porNivel[nivel].sort((a, b) => a.grupo.localeCompare(b.grupo, 'pt-BR') || a.cat.nome.localeCompare(b.cat.nome, 'pt-BR'));
+      // A coluna cheia abre em faixas, para o quadro não virar uma fita.
+      const faixas = Math.max(1, Math.min(4, Math.round(itens.length / 42)));
+      return { nivel, itens, faixas };
+    });
+  }, [visiveis]);
+
+  const arestasDoFoco = useMemoDC(() => (base && cadeiaFoco
+    ? base.grafo.arestas.filter((a) => cadeiaFoco.has(a.de) && cadeiaFoco.has(a.para)) : []), [base, cadeiaFoco]);
+  /* Quanto do vizinho a receita pede: do material para o item em foco, e do
+     item em foco para o que se faz com ele. */
+  const qtdDoVizinho = useMemoDC(() => {
+    const m = {};
+    if (!foco) return m;
+    arestasDoFoco.forEach((a) => {
+      if (a.para === foco) m[a.de] = a.qtd;
+      else if (a.de === foco) m[a.para] = a.qtd;
+    });
+    return m;
+  }, [arestasDoFoco, foco]);
+
+  const focar = useCallbackDC((slug) => {
+    setPassando(null);
+    setFoco((atual) => (atual === slug ? null : slug));
+    if (typeof window !== 'undefined' && window.scrollTo) {
+      const alvo = document.querySelector('.mc-main') || window;
+      if (alvo.scrollTo) alvo.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const Busca = _dc('BestBuscaENovo');
+  const ac = (typeof ADMIN_COPY !== 'undefined' && (ADMIN_COPY[lang] || ADMIN_COPY.pt)) || {};
+  const nomeDoNivel = _dc('nomeDoNivel') || String;
+  nosRef.current = {};
+
+  let corpo;
+  if (!dados) {
+    corpo = <p className="confeccao-vazio">{en ? 'Opening the diagram…' : 'Abrindo o diagrama…'}</p>;
+  } else if (dados.erro) {
+    corpo = <p className="confeccao-vazio" role="alert">{dados.erro}</p>;
+  } else if (!visiveis.length) {
+    corpo = <p className="confeccao-vazio">{en ? `Nothing with “${query.trim()}”.` : `Nada com “${query.trim()}”.`}</p>;
+  } else {
+    const noFoco = foco ? base.noBySlug[foco] : null;
+    corpo = (
+      <>
+        {noFoco && (
+          <DiagramaPasse no={noFoco} receita={base.grafo.porSlug[foco]} grafo={base.grafo} nivel={noFoco.nivel}
+            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} onFechar={() => setFoco(null)} />
+        )}
+        <div ref={quadroRef} className={'confeccao-quadro' + (noFoco ? ' is-foco' : '') + (cadeiaPassando ? ' is-passando' : '')}
+          style={{ gridTemplateColumns: colunas.map((c) => `minmax(0, ${noFoco ? 1 : c.faixas}fr)`).join(' ') }}
+          onPointerLeave={() => setPassando(null)}>
+          {noFoco && <DiagramaFios quadroRef={quadroRef} nosRef={nosRef} arestas={arestasDoFoco} foco={foco} token={visiveis.length + ':' + foco} />}
+          {colunas.map((col) => {
+            let grupoAnterior = null;
+            return (
+              <section key={col.nivel} className="confeccao-nivel" aria-label={nomeDoNivel(col.nivel)}>
+                <h3 className="fp-col-tit confeccao-nivel-tit">
+                  <span>{nomeDoNivel(col.nivel)}</span>
+                  <span className="confeccao-nivel-conta">{col.itens.length}</span>
+                </h3>
+                <div className="confeccao-lista" style={{ '--confeccao-faixas': noFoco ? 1 : col.faixas }}>
+                  {col.itens.map((n) => {
+                    const cab = !noFoco && n.grupo !== grupoAnterior ? n.grupo : null;
+                    grupoAnterior = n.grupo;
+                    const estado = noFoco ? (n.slug === foco ? 'foco' : null)
+                      : cadeiaPassando ? (n.slug === passando ? 'origem' : cadeiaPassando.has(n.slug) ? 'cadeia' : 'fora') : null;
+                    return (
+                      <React.Fragment key={n.slug}>
+                        {cab && <span className="mn-rotulo confeccao-grupo">{cab}</span>}
+                        <DiagramaItem no={n} estado={estado} qtd={noFoco ? qtdDoVizinho[n.slug] : null}
+                          onFocar={focar} onPassar={noFoco ? null : setPassando}
+                          refDe={(el) => { if (el) nosRef.current[n.slug] = el; }} />
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <div className="pjs diario-pagina confeccao">
+      <div className="diario-pagina-barra cartoes-barra livro-trilho trilho-unido">
+        {Busca ? (
+          <Busca ac={ac} placeholder={en ? 'Search item' : 'Buscar item'} query={query}
+            setQuery={(v) => { setQuery(v); if (foco) setFoco(null); }} podeCriar={false} />
+        ) : null}
+      </div>
+      {base && !foco && (
+        <div className="confeccao-grupos" role="radiogroup" aria-label={en ? 'Group' : 'Grupo'}>
+          {[''].concat(base.grupos).map((g) => (
+            <button key={g || 'tudo'} type="button" role="radio" aria-checked={grupo === g}
+              className={'confeccao-pilula' + (grupo === g ? ' is-on' : '')} onClick={() => setGrupo(g)}>
+              {g || (en ? 'Everything' : 'Tudo')}
+            </button>
+          ))}
+          <span className="confeccao-conta">
+            {visiveis.length} {en ? 'of' : 'de'} {base.nos.length} {en ? 'items' : 'itens'} · {base.fabricaveis} {en ? 'recipes' : 'receitas'}
+          </span>
+        </div>
+      )}
+      {corpo}
+    </div>
+  );
+}
+
+Object.assign(window, { DiagramaConfeccaoView, grafoDaCadeia, cadeiaDoItem, grupoNoDiagrama });

@@ -90,6 +90,7 @@ import './10-shell/ritual-de-sangue-modal.jsx'   // a janela do Mestre no Ritual
 // A galeria das pinturas ("Imagens", menu do usuário) — usa o ModalShell do shell.
 import './10-shell/galeria-imagens.jsx'
 import './10-shell/testes-combate.jsx'        // a simulação de batalha, para o Mestre (06/11/2026)
+import './10-shell/diagrama-confeccao.jsx'  // o Diagrama de Confecção: a cadeia de fabricação (30/12/2026)
 import './10-shell/contas.jsx'                // os tipos de conta, só o Imperador (15/11/2026)
 import './10-shell/assinatura.jsx'            // o Pix das contas, QR estático (17/11/2026)
 // Atalhos flutuantes (Habilidade/Magia/Item) ANTES da ficha, que os monta.

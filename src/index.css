@@ -21129,38 +21129,38 @@ html, body,
   display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: content-box;
   padding-top: 0; padding-bottom: 9px; margin-top: 0 !important; margin-bottom: 9px !important;
 }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-header-acoes {
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-header-acoes {
   display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0;
 }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-header-acoes::before { content: none; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search { flex: 0 0 280px; width: 280px; min-width: 0; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input,
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:is(:hover, :focus, :focus-visible) {
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-header-acoes::before { content: none; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search { flex: 0 0 280px; width: 280px; min-width: 0; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search input,
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search input:is(:hover, :focus, :focus-visible) {
   width: 100%; height: 36px; border-radius: 999px; font-size: var(--fs-md);
   background: transparent !important; color: var(--tinta) !important;
   border: 1px solid var(--regua-forte) !important; box-shadow: none !important;
 }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:hover:not(:focus) { border: 1px solid rgb(var(--bronze-rgb)) !important; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input:is(:focus, :focus-visible) { border: 1px solid var(--campo-borda-foco) !important; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search input::placeholder { color: var(--tinta-3) !important; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search > .busca-ic { color: var(--tinta-2) !important; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-search:focus-within > .busca-ic { color: var(--vivo) !important; }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo,
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo:hover {
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search input:hover:not(:focus) { border: 1px solid rgb(var(--bronze-rgb)) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search input:is(:focus, :focus-visible) { border: 1px solid var(--campo-borda-foco) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search input::placeholder { color: var(--tinta-3) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search > .busca-ic { color: var(--tinta-2) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-search:focus-within > .busca-ic { color: var(--vivo) !important; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-botao-novo,
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-botao-novo:hover {
   flex: none; width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%;
   background: transparent !important; border: 0 !important; box-shadow: none !important;
 }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo .ti { font-size: 17px; color: var(--vivo); }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .best-botao-novo:hover .ti { color: var(--tinta); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-botao-novo .ti { font-size: 17px; color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .best-botao-novo:hover .ti { color: var(--tinta); }
 /* O "Gerar convite" escrito (28/12/2026): transparente com borda, como o
    "Abrir" das Configurações; a borda acende na passagem. */
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito {
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .pg-botao-escrito {
   flex: none; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
   background: transparent; border: 1px solid var(--regua-forte); box-shadow: none; color: var(--tinta); font-weight: 700; font-size: var(--fs-md);
 }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito:not(:disabled):hover { background: transparent; border-color: var(--vivo); }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito .ti { font-size: 17px; color: var(--vivo); }
-#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum) > .cartoes-barra .pg-botao-escrito:disabled { opacity: .45; cursor: default; }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .pg-botao-escrito:not(:disabled):hover { background: transparent; border-color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .pg-botao-escrito .ti { font-size: 17px; color: var(--vivo); }
+#root#root .menestrel-ui :is(.convites-cartoes-pagina, .forum, .confeccao) > .cartoes-barra .pg-botao-escrito:disabled { opacity: .45; cursor: default; }
 
 /* ── FÓRUM: ÍCONES SOLTOS E A ÁRVORE DE SALAS (28/12/2026) ───────────────────
    Usuário: 'Na página "fórum" os botões de editar, etc, são apenas os ícones.
@@ -21327,3 +21327,82 @@ html, body,
 #root .menestrel-ui .arena-armas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 #root .menestrel-ui .arena-armas .select-pill-btn { width: 100%; }
 @media (max-width: 640px) { #root .menestrel-ui .arena-armas { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── DIAGRAMA DE CONFECÇÃO (30/12/2026) ──────────────────────────────────────
+   Uma coluna por nível da cadeia, do primário ao produto. Linha sem filete
+   (a casa não tem borda); ouro só no item em foco e nos fios que tocam nele;
+   a passagem do ponteiro acende a cadeia e apaga o resto. */
+#root .menestrel-ui .confeccao-grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 22px; }
+#root .menestrel-ui .confeccao-pilula {
+  height: 34px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1px solid var(--regua-forte);
+  color: var(--tinta-2); font: 700 var(--fs-sm)/1 var(--font-body); cursor: pointer; transition: color .15s, border-color .15s;
+}
+#root .menestrel-ui .confeccao-pilula:hover { color: var(--tinta); border-color: rgb(var(--bronze-rgb)); }
+#root .menestrel-ui .confeccao-pilula.is-on,
+#root .menestrel-ui .confeccao-pilula.is-on:hover { background: var(--vivo); border-color: var(--vivo); color: var(--sobre-vivo); }
+#root .menestrel-ui .confeccao-conta { margin-left: auto; color: var(--tinta-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+#root .menestrel-ui .confeccao-vazio { margin: 48px 0; text-align: center; color: var(--tinta-2); font-size: var(--fs-md); }
+
+#root .menestrel-ui .confeccao-quadro { position: relative; display: grid; gap: 28px; align-items: start; }
+#root .menestrel-ui .confeccao-quadro.is-foco { gap: 72px; }
+#root .menestrel-ui .confeccao-nivel { min-width: 0; position: relative; z-index: 1; }
+#root .menestrel-ui .confeccao-nivel-tit { margin: 0 0 12px; white-space: nowrap; }
+#root .menestrel-ui .confeccao-nivel-conta { font: 400 var(--fs-sm)/1 var(--font-body); letter-spacing: 0; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
+#root .menestrel-ui .confeccao-lista { display: grid; grid-template-columns: repeat(var(--confeccao-faixas, 1), minmax(0, 1fr)); column-gap: 10px; row-gap: 1px; }
+#root .menestrel-ui .confeccao-grupo { grid-column: 1 / -1; margin: 14px 0 4px; padding: 0 6px; color: var(--tinta-3); }
+#root .menestrel-ui .confeccao-grupo:first-child { margin-top: 0; }
+
+#root .menestrel-ui .confeccao-item {
+  display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; min-height: 34px; padding: 3px 8px 3px 4px;
+  background: transparent; border: 0; border-radius: 8px; color: var(--tinta); text-align: left; cursor: pointer;
+  font: 400 var(--fs-sm)/1.2 var(--font-body); transition: opacity .18s cubic-bezier(.16,1,.3,1), background-color .12s;
+}
+#root .menestrel-ui .confeccao-item:hover { background: var(--chao-celula); }
+#root .menestrel-ui .confeccao-item:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+#root .menestrel-ui .confeccao-item-arte { flex: none; width: 28px; height: 28px; display: grid; place-items: center; position: relative; color: var(--tinta-3); font-size: 18px; }
+#root .menestrel-ui .confeccao-item-arte .inv-card-arte { position: static; width: 100%; height: 100%; object-fit: contain; inset: auto; transform: none; }
+/* O nome inteiro, em até duas linhas: sem reticências não é preciso balão. */
+#root .menestrel-ui .confeccao-item-nome { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+#root .menestrel-ui .confeccao-item-qtd { flex: none; color: var(--tinta-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A passagem: a cadeia fica, o resto apaga. */
+#root .menestrel-ui .confeccao-quadro.is-passando .confeccao-grupo { opacity: .35; }
+#root .menestrel-ui .confeccao-item.is-fora { opacity: .22; }
+#root .menestrel-ui .confeccao-item.is-origem { background: var(--chao-celula); color: var(--vivo); }
+/* O foco: o item escolhido em ouro, os vizinhos com o chão da célula para o fio ter onde chegar. */
+#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item { min-height: 44px; background: var(--chao-celula-opaco, var(--chao-celula)); font-size: var(--fs-md); margin-bottom: 7px; }
+#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item-arte { width: 36px; height: 36px; }
+#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item:hover { color: var(--vivo); }
+#root .menestrel-ui .confeccao-item.is-foco { color: var(--vivo); font-weight: 700; box-shadow: inset 0 0 0 1px var(--vivo-aro, var(--vivo)); }
+
+#root .menestrel-ui .confeccao-fios { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: visible; }
+#root .menestrel-ui .confeccao-fio { fill: none; stroke: var(--regua-forte); stroke-width: 1.25; stroke-linejoin: round; }
+#root .menestrel-ui .confeccao-fio.is-alt { stroke-dasharray: 3 4; }
+#root .menestrel-ui .confeccao-fio.is-vivo { stroke: var(--vivo); stroke-width: 1.5; opacity: .85; }
+
+#root .menestrel-ui .confeccao-foco { margin: 0 0 28px; }
+#root .menestrel-ui .confeccao-foco-cab { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
+#root .menestrel-ui .confeccao-foco-arte { flex: none; width: 56px; height: 56px; display: grid; place-items: center; color: var(--tinta-3); font-size: 30px; }
+#root .menestrel-ui .confeccao-foco-arte .inv-card-arte { position: static; width: 100%; height: 100%; object-fit: contain; inset: auto; transform: none; }
+#root .menestrel-ui .confeccao-foco-nome { flex: 1; min-width: 0; margin: 0; font: 400 26px/1.15 var(--font-title); letter-spacing: .04em; color: var(--tinta); text-wrap: balance; }
+#root .menestrel-ui .confeccao-voltar { flex: none; }
+#root .menestrel-ui .confeccao-passe .mn-celula .mn-celula-valor { white-space: normal; text-wrap: balance; }
+
+@media (max-width: 899px) {
+  /* No celular os níveis descem um sob o outro; o fio não tem por onde passar. */
+  #root .menestrel-ui .confeccao-quadro,
+  #root .menestrel-ui .confeccao-quadro.is-foco { grid-template-columns: minmax(0, 1fr) !important; gap: 26px; }
+  #root .menestrel-ui .confeccao-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-lista { grid-template-columns: minmax(0, 1fr); }
+  #root .menestrel-ui .confeccao-fios { display: none; }
+  #root .menestrel-ui .confeccao-item { min-height: 44px; }
+  #root .menestrel-ui .confeccao-conta { margin-left: 0; flex-basis: 100%; }
+  #root .menestrel-ui .confeccao-foco-cab { flex-wrap: wrap; }
+  #root .menestrel-ui .confeccao-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .menestrel-ui .confeccao-passe .mn-celula { border-left: 0; border-top: 1px solid var(--regua-forte); }
+  #root .menestrel-ui .confeccao-passe .mn-celula:nth-child(-n+2) { border-top: 0; }
+  #root .menestrel-ui .confeccao-passe .mn-celula:nth-child(even) { border-left: 1px solid var(--regua-forte); }
+  #root .menestrel-ui .confeccao-foco-nome { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .menestrel-ui .confeccao-item, #root .menestrel-ui .confeccao-pilula { transition: none; }
+}
