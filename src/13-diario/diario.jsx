@@ -2483,6 +2483,19 @@ function QuantityStepper({ value, onChange, min = 1, max = Infinity, step = 1, d
    campo: é mover a linha de uma tabela pra outra, levando o slug e as FKs que
    apontam pra ela (cidade.reino, npc.cidade, npc.origem). Sem `onTipoChange`
    ou com `entrada.id` preenchido, o seletor não aparece. */
+/* As cidades de um reino (30/12/2026). A cópia de mesa leva o slug do original
+   mais "-h<mesa>": a cidade do mundo continua valendo para a cópia do reino, e
+   o contrário. Sem reino, a lista inteira. */
+function cidadesDoReinoLore(cidades, reino) {
+  const lista = cidades || [];
+  if (!reino) return lista;
+  const base = (s) => String(s || '').replace(/-h\d+$/, '');
+  return lista.filter((c) => {
+    const r = (c.atributos && c.atributos.reino) || c.reino;
+    return !!r && (r === reino || base(r) === base(reino));
+  });
+}
+
 function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistoria, cidadesDaHistoria, t, lang }) {
   // i18n-sync (Fase 3.1, 07/2026): strings vêm de t.lore.form (COPY[lang]),
   // padrão de 05-convites — este form era PT-only. Fallback defensivo pro
@@ -2692,7 +2705,12 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
             <label className="diario-field-label">{tl.reino}</label>
             <SelectPill
               value={v.atributos?.reino || ''}
-              onChange={(val) => setAttr('reino', val || '')}
+              /* Trocar o reino solta a cidade natal que não é dele. */
+              onChange={(val) => {
+                const fica = !val || !v.atributos?.origem
+                  || cidadesDoReinoLore(cidadesDaHistoria, val).some((c) => c.id === v.atributos.origem);
+                set({ atributos: { ...(v.atributos || {}), reino: val || '', ...(fica ? {} : { origem: null }) } });
+              }}
               options={[
                 { value: '', label: '—' },
                 ...(reinosDaHistoria || []).map((r) => ({ value: r.id, label: r.nome })),
@@ -2701,12 +2719,15 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
           </div>
           <div>
             <label className="diario-field-label">{tl.cidadeNatal}</label>
+            {/* SÓ AS CIDADES DO REINO ESCOLHIDO (30/12/2026, usuário: "ao
+                selecionar um reino, o campo 'cidade natal' deve mostrar apenas
+                as cidades daquele reino"). Sem reino, todas. */}
             <SelectPill
               value={v.atributos?.origem || ''}
               onChange={(val) => setAttr('origem', val || null)}
               options={[
                 { value: '', label: '—' },
-                ...(cidadesDaHistoria || []).map((c) => ({ value: c.id, label: c.nome })),
+                ...cidadesDoReinoLore(cidadesDaHistoria, v.atributos?.reino).map((c) => ({ value: c.id, label: c.nome })),
               ]}
             />
           </div>
@@ -3617,6 +3638,7 @@ Object.assign(window, {
      o formulário ser UM — se cada tela tivesse o seu, o pedido "reino e
      cidade são a mesma coisa" teria que ser resolvido duas vezes. */
   LoreEntradaForm,
+  cidadesDoReinoLore,
   /* Núcleo PURO da visibilidade de uma entrada (17/09/2026). Num objeto
      próprio pra não disputar nomes no window com as outras fases —
      12-batalha já tem uma `proximaVisibilidade`, que é a da luz da batalha e

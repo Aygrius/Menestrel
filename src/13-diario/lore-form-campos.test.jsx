@@ -94,6 +94,54 @@ describe('Conhecido', () => {
     expect(onChange.mock.calls.at(-1)[0].atributos.reino).toBe('abadom');
   });
 
+  /* 30/12/2026: "ao selecionar um reino, o campo 'cidade natal' deve mostrar
+     apenas as cidades daquele reino." */
+  describe('a Cidade Natal segue o Reino', () => {
+    const CID = [
+      { id: 'brann', nome: 'Brann', tipo: 'cidade', atributos: { reino: 'verrogar' } },
+      { id: 'telas', nome: 'Telas', tipo: 'cidade', atributos: { reino: 'abadom' } },
+      { id: 'solta', nome: 'Solta', tipo: 'cidade', atributos: {} },
+    ];
+    const montarNpc = (atributos, onChange = () => {}) => render(
+      <div className="menestrel-ui">
+        <window.LoreEntradaForm tipo="npc" entrada={{ id: 'x', nome: 'X', descricao: '', atributos }}
+          onChange={onChange} reinosDaHistoria={REINOS} cidadesDaHistoria={CID} t={window.COPY.pt} lang="pt" />
+      </div>
+    );
+    const opcoesDe = (rotulo) => {
+      fireEvent.click(campoDe(rotulo).querySelector('.select-pill-btn'));
+      return [...document.querySelectorAll('.select-pill-drop li')].map((li) => li.textContent.trim());
+    };
+
+    it('sem reino, todas as cidades', () => {
+      montarNpc({});
+      expect(opcoesDe('Cidade Natal')).toEqual(['—', 'Brann', 'Telas', 'Solta']);
+    });
+
+    it('com reino, só as cidades dele', () => {
+      montarNpc({ reino: 'abadom' });
+      expect(opcoesDe('Cidade Natal')).toEqual(['—', 'Telas']);
+    });
+
+    it('a cidade do mundo vale para a cópia de mesa do reino', () => {
+      expect(window.cidadesDoReinoLore(CID, 'abadom-h13').map((c) => c.id)).toEqual(['telas']);
+    });
+
+    it('trocar o reino solta a cidade natal que não é dele, e mantém a que é', () => {
+      const onChange = vi.fn();
+      montarNpc({ reino: 'verrogar', origem: 'brann' }, onChange);
+      fireEvent.click(campoDe('Reino').querySelector('.select-pill-btn'));
+      fireEvent.click([...document.querySelectorAll('.select-pill-drop li')].find((li) => li.textContent.trim() === 'Abadom'));
+      expect(onChange.mock.calls.at(-1)[0].atributos).toMatchObject({ reino: 'abadom', origem: null });
+      cleanup();
+      const outro = vi.fn();
+      montarNpc({ origem: 'telas' }, outro);
+      fireEvent.click(campoDe('Reino').querySelector('.select-pill-btn'));
+      fireEvent.click([...document.querySelectorAll('.select-pill-drop li')].find((li) => li.textContent.trim() === 'Abadom'));
+      expect(outro.mock.calls.at(-1)[0].atributos).toMatchObject({ reino: 'abadom', origem: 'telas' });
+    });
+  });
+
   it('Rumores ocupa a linha sozinho', () => {
     montar('npc');
     expect(campoDe('Rumores').classList.contains('diario-form-col-span')).toBe(true);

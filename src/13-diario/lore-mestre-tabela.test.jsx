@@ -572,7 +572,9 @@ describe('editar conhecido: as opções e o aviso', () => {
   });
 
   it('Cidade Natal também traz as cidades do mundo', async () => {
-    stubBanco({ globais: { cidade: [CIDADE_MUNDO] } });
+    /* 30/12/2026: a lista segue o reino da pessoa (Verrogar, a cópia da mesa);
+       a cidade do mundo entra por estar no Verrogar do mundo. */
+    stubBanco({ globais: { cidade: [{ ...CIDADE_MUNDO, atributos: { reino: 'verrogar' } }] } });
     montar('npc');
     await pronta();
     await abrirEdicao('Arissia');
