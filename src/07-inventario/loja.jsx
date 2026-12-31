@@ -97,6 +97,8 @@ function motivoCompraLabel(motivo, info, lang) {
       inventario_cheio: 'Inventory full — it has 70 slots',
       // O servidor trava o imóvel longe (06/12/2026).
       imovel_longe: 'Your property is in another city — you can only look at it from here',
+      // O limite de recipientes (31/12/2026): o mesmo teto do Alforje.
+      recipientes_demais: 'A character carries at most 5 containers',
       sem_recipiente: 'No container has room for this item — free some space or equip it',
       carga_maxima: 'Maximum load: drop something first',
     };
@@ -119,6 +121,7 @@ function motivoCompraLabel(motivo, info, lang) {
     inventario_cheio: 'Inventário cheio — ele tem 70 casas',
     // O servidor trava o imóvel longe (06/12/2026): pagar com moedas guardadas nele, por exemplo.
     imovel_longe: 'Seu imóvel fica em outra cidade — daqui você só pode ver',
+    recipientes_demais: 'O personagem carrega no máximo 5 recipientes',
     // Nenhum item solto (03/12/2026): o gatilho do banco recusa o que não coube.
     sem_recipiente: 'Nenhum recipiente tem espaço para este item — libere espaço ou equipe',
     carga_maxima: 'Peso máximo: largue algo antes',
@@ -549,6 +552,7 @@ function motivoAnuncioLabel(motivo, lang) {
     item_indisponivel:          en ? 'The seller no longer has this item.'                     : 'O vendedor não tem mais este item.',
     inventario_cheio:           en ? 'Inventory full — it has 70 slots.'                       : 'Inventário cheio — ele tem 70 casas.',
     imovel_longe:               en ? 'The property is in another city — you can only look at it from here.' : 'O imóvel fica em outra cidade — daqui você só pode ver.',
+    recipientes_demais:         en ? 'A character carries at most 5 containers.'               : 'O personagem carrega no máximo 5 recipientes.',
     sem_recipiente:             en ? 'No container has room for this item.'                    : 'Nenhum recipiente tem espaço para este item.',
     anuncio_encerrado:          en ? 'Someone got there first — this item is no longer for sale.' : 'Alguém chegou antes — este item não está mais à venda.',
     anuncio_nao_encontrado:     en ? 'Listing not found.'                                     : 'Anúncio não encontrado.',

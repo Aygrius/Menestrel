@@ -166,6 +166,17 @@ const erroDe = (e) => {
     e2.hint = e && e.hint;
     return e2;
   }
+  /* O LIMITE DE RECIPIENTES (31/12/2026, usuário: "O limite máximo do campo
+     'Alforje' também é o limite de recipientes que os personagens podem
+     carregar"): o gatilho personagens_inventario_recipientes recusa com
+     'recipientes_demais' e a frase no hint
+     (scripts/sql/limite-de-recipientes-2026-12-31.sql). */
+  if (/recipientes_demais/.test(String((e && e.message) || ''))) {
+    const e2 = new Error((e && e.hint) || 'O personagem carrega no máximo 5 recipientes.');
+    e2.motivo = 'recipientes_demais';
+    e2.hint = e && e.hint;
+    return e2;
+  }
   // Nenhum item solto (03/12/2026): a frase, com o item que não coube.
   if (window.ehSemRecipiente && window.ehSemRecipiente(err)) {
     const e2 = new Error(window.textoSemRecipiente(false, e && e.hint));
@@ -301,7 +312,7 @@ async function alterarInventario(pjId, fn) {
 // A recusa que não muda tentando de novo: carga máxima, inventário cheio e o
 // gasto de moeda que não cabe mais (item 46).
 function recusaDefinitiva(err) {
-  return !!err && (err.motivo === 'carga_maxima' || err.motivo === 'inventario_cheio' || err.motivo === 'sem_recipiente' || err.motivo === 'imovel_longe'
+  return !!err && (err.motivo === 'carga_maxima' || err.motivo === 'inventario_cheio' || err.motivo === 'sem_recipiente' || err.motivo === 'imovel_longe' || err.motivo === 'recipientes_demais'
     || err.motivo === 'moedas_insuficientes');
 }
 
