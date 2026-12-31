@@ -57,13 +57,13 @@ describe('o lugar da página', () => {
     // A vista monta a própria janela: título = item em foco, botões no rodapé.
     expect(ficha).toMatch(/\{confeccaoAberta && _Confeccao && \(\r?\n\s+<_Confeccao lang=\{lang\} janela=\{\{ onClose: fecharJanela \}\}/);
     const vista = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
-    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-vitrine modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+headerExtra=\{voltarNoCabecalho\} footerCenter=/);
+    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-vitrine modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+headerExtra=\{voltarNoCabecalho\} footerCenter=\{rodape\}>/);
     // 31/12/2026: o Voltar é ícone ao lado do X; o Fabricar não tem ícone.
     expect(vista).toMatch(/className="ms-close ms-acao confeccao-voltar" aria-label=\{en \? 'Back' : 'Voltar'\}/);
     expect(vista).not.toMatch(/ti-dice-5|footerLeft=/);
     // 31/12/2026, "Vitrine como a Loja": a janela é a .modal-vitrine, sem tamanho próprio.
     const css = readFileSync('src/index.css', 'utf8');
-    expect(css).not.toMatch(/\.ms-modal\.modal-confeccao \{/);
+    expect(css).not.toMatch(/\.ms-modal\.modal-confeccao \{\r?\n\s+width/);
     expect(css).not.toMatch(/confeccao-quadro|confeccao-fio/);
     expect(vista).toMatch(/<div className="vitrine confeccao-vitrine" ref=\{ref\}/);
     expect(vista).not.toMatch(/DiagramaFios|confeccao-nivel/);
@@ -105,11 +105,16 @@ describe('o menu dos itens finais', () => {
     { resultado_slug: 'adaga', materiais: [{ slug: 'aco', qtd: 1 }] },
   ];
   const nos = Object.values(cat).map((c) => ({ slug: c.slug, cat: c, grupo: c.grupo }));
-  it('a armadura abre por classe de peso, e só o que não entra em outro item', () => {
+  it('a armadura abre por classe de peso', () => {
     const m = window.menuDosFinais(nos, window.grafoDaCadeia(RM), 'Armaduras', false);
-    expect(m.map((s) => s.sub)).toEqual(['Armadura Leve', 'Armadura Média']);
+    expect(m.map((s) => s.sub)).toEqual(['Armadura Leve', 'Armadura Média', 'Outras']);
     expect(m[0].itens.map((n) => n.slug)).toEqual(['galea', 'gibao']);
-    expect(m[1].itens.map((n) => n.slug)).toEqual(['cota']);   // a Placa entra na Cota: fica no quadro
+    expect(m[1].itens.map((n) => n.slug)).toEqual(['cota']);
+  });
+  // 'Porque ao clicar no menu "moedas" só aparece "moeda de ferro"?'
+  it('o que entra em outro item também aparece: tudo o que se fabrica do grupo', () => {
+    const m = window.menuDosFinais(nos, window.grafoDaCadeia(RM), 'Armaduras', false);
+    expect(m[2].itens.map((n) => n.slug)).toEqual(['placa']);   // a Placa entra na Cota e está na lista
   });
   // "ao clicar em banquete, a lista fecha e mostra os itens para fabricá-la"
   it('consumível não tem subgrupo: a lista abre direto nos itens', () => {
@@ -118,9 +123,10 @@ describe('o menu dos itens finais', () => {
     expect(src).toMatch(/<ul className="select-pill-drop confeccao-lista-suspensa" role="menu"/);
     expect(src).toMatch(/<Drop key=\{menu\.grupo\} anchorRef=\{ancoraRef\} dropRef=\{dropRef\}>/);
   });
-  it('o item final sai do quadro', () => {
+  it('o rodapé é fixo: a contagem ou o resultado à esquerda, o Fabricar à direita', () => {
     const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
-    expect(src).toMatch(/return base\.nos\.filter\(\(n\) => dentro\.has\(n\.slug\) && base\.grafo\.porSlug\[n\.slug\] && !final\(n\)\)/);
+    expect(src).toMatch(/headerExtra=\{voltarNoCabecalho\} footerCenter=\{rodape\}>/);
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.ms-modal\.modal-confeccao > \.ms-footer \{ padding: 20px; \}/);
   });
 });
 

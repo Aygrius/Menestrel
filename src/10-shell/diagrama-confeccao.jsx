@@ -66,12 +66,14 @@ function subgrupoNoDiagrama(cat, en) {
   return '';
 }
 
-/* O MENU DE CADA GRUPO: os itens FINAIS dele (os que não entram em nenhum
-   outro), por subgrupo → [{ sub, itens: [nó] }]. Puro. */
+/* O QUE SE FABRICA EM CADA GRUPO, por subgrupo → [{ sub, itens: [nó] }].
+   Puro. Entra TUDO o que tem receita, final ou não (31/12/2026, usuário:
+   'Porque ao clicar no menu "moedas" só aparece "moeda de ferro" na lista
+   suspensa?' — a Moeda de Cobre entra em outra receita e ficava de fora). */
 function menuDosFinais(nos, grafo, grupo, en) {
   const porSub = {};
   (nos || []).forEach((n) => {
-    if (n.grupo !== grupo || !grafo.porSlug[n.slug] || (grafo.filhos[n.slug] || []).length) return;
+    if (n.grupo !== grupo || !grafo.porSlug[n.slug]) return;
     const sub = subgrupoNoDiagrama(n.cat, en);
     (porSub[sub] = porSub[sub] || []).push(n);
   });
@@ -190,14 +192,13 @@ function ConfeccaoVitrine({ itens, en, onAbrir }) {
 function DiagramaBancada({ receita, bancada, en, contra, setContra, falta, cat, catalogoBySlug, sagrar, setSagrar }) {
   const itens = bancada.itens || [];
   const classes = (_dc('classesDaReceita') || (() => []))(receita, itens);
-  const r = bancada.resultado;
   const nomeContra = _dc('nomeContraTipo') || ((c) => c);
   /* A SAGRAÇÃO (31/12/2026): quem tem a magia escolhe o reagente, e a peça já
      nasce consagrada — regra em sagracaoDaPeca (01-core/fabricacao.jsx). */
   const magias = bancada.pjMagias || {};
   const consagra = (_dc('bonusDaSagracao') || (() => 0))(magias.sagracao) > 0 && (_dc('pecaSagravel') || (() => false))(cat);
   const reagentes = consagra ? (_dc('reagentesDaSagracao') || (() => []))(cat, itens, magias) : [];
-  if (!classes.length && !consagra && (falta || !r)) return null;
+  if (!classes.length && !consagra) return null;
   return (
     <div className="confeccao-bancada">
       {consagra && (
@@ -224,13 +225,6 @@ function DiagramaBancada({ receita, bancada, en, contra, setContra, falta, cat, 
             </button>
           ))}
         </div>
-      )}
-      {!falta && r && (
-        <span className={'confeccao-resultado' + (r.ok && r.sucesso ? '' : ' is-falha')} role="status">
-          {r.ok && r.sucesso ? (en ? r.nome + ' is being built.' : r.nome + ' está em construção.')
-            : r.ok ? (en ? r.nome + ' failed: the materials are gone.' : r.nome + ' falhou: o material foi perdido.')
-              : r.nome + ': ' + (r.motivo || (en ? 'not saved.' : 'não gravou.'))}
-        </span>
       )}
     </div>
   );
@@ -286,6 +280,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const [foco, setFoco] = useStateDC(null);
   // O menu suspenso do grupo: { grupo, sub } | null.
   const [menu, setMenu] = useStateDC(null);
+  const [sub, setSub] = useStateDC(null);   // o subgrupo escolhido (null = o grupo inteiro)
   const navRef = useRefDC(null);
   const ancoraRef = useRefDC(null);   // o botão do grupo que abriu a lista
   const dropRef = useRefDC(null);
@@ -338,34 +333,21 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
     return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos };
   }, [dados, en]);
 
-  /* O que a vitrine do grupo mostra: o que se FABRICA a caminho dos produtos
-     dele (o couro curtido, o aço), em UM grupo por vez. A matéria-prima não
-     entra — não se fabrica.
-     O ITEM FINAL NÃO ESTÁ NA VITRINE (31/12/2026, usuário: "o item final, quer
-     dizer, quando ele não é usado para fabricar nenhum outro item, deve ficar
-     como lista suspensa nos botões de navegação"): ele mora no menu do grupo. */
+  /* A VITRINE DO GRUPO: tudo o que se fabrica DELE, em UM grupo por vez — e,
+     escolhido um subgrupo na lista suspensa, só o subgrupo ("ao clicar em
+     'Armadura Leve' abre todas as opções de armaduras leves que dá para
+     fabricar"). Até 31/12/2026 mostrava o que se fabrica A CAMINHO dos
+     produtos do grupo, e "Livros" abria em corda e carvão. */
   const grupoAtivo = base ? (base.grupos.includes(grupo) ? grupo : (base.grupos[0] || '')) : '';
-  const visiveis = useMemoDC(() => {
-    if (!base) return [];
-    const dentro = new Set();
-    base.nos.filter((n) => n.grupo === grupoAtivo && base.grafo.porSlug[n.slug]).forEach((n) => {
-      dentro.add(n.slug);
-      const fila = [n.slug];
-      while (fila.length) {
-        const s = fila.pop();
-        (base.grafo.pais[s] || []).forEach((p) => { if (!dentro.has(p)) { dentro.add(p); fila.push(p); } });
-      }
-    });
-    const final = (n) => !!base.grafo.porSlug[n.slug] && !(base.grafo.filhos[n.slug] || []).length;
-    return base.nos.filter((n) => dentro.has(n.slug) && base.grafo.porSlug[n.slug] && !final(n))
-      .sort((a, b) => a.nivel - b.nivel || a.cat.nome.localeCompare(b.cat.nome, 'pt-BR'));
-  }, [base, grupoAtivo]);
-
   const menuDoGrupo = useMemoDC(() => {
     const m = {};
     if (base) base.grupos.forEach((g) => { m[g] = menuDosFinais(base.nos, base.grafo, g, en); });
     return m;
   }, [base, en]);
+  const subsDoGrupo = menuDoGrupo[grupoAtivo] || [];
+  const subAtivo = subsDoGrupo.length > 1 && subsDoGrupo.some((x) => x.sub === sub) ? sub : null;
+  const visiveis = useMemoDC(() => subsDoGrupo.filter((x) => subAtivo == null || x.sub === subAtivo)
+    .reduce((todos, x) => todos.concat(x.itens), []), [subsDoGrupo, subAtivo]);
   // Fora do menu, ou Esc, ele fecha — antes de o Esc chegar à janela.
   useEffectDC(() => {
     if (!menu) return undefined;
@@ -498,8 +480,6 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
           <div className="confeccao-foco-cab">
             <h2 className="confeccao-foco-nome">{noFoco.cat.nome}</h2>
             {botaoVoltar}
-            {botaoFabricar}
-            {balao}
           </div>
         )}
         {noFoco && (
@@ -524,46 +504,46 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
               <button key={g} type="button" aria-pressed={grupoAtivo === g}
                 aria-haspopup={temMenu ? 'true' : undefined} aria-expanded={temMenu ? aberto : undefined}
                 className={'confeccao-pilula' + (grupoAtivo === g ? ' is-on' : '')}
-                onClick={(e) => { ancoraRef.current = e.currentTarget; setGrupo(g); setMenu(temMenu && !aberto ? { grupo: g, sub: null } : null); }}>
-                {g}
+                onClick={(e) => {
+                  ancoraRef.current = e.currentTarget;
+                  if (g !== grupoAtivo) setSub(null);
+                  setGrupo(g);
+                  setMenu(temMenu && !aberto ? { grupo: g } : null);
+                }}>
+                {/* Com um subgrupo escolhido, o botão diz qual — como um seletor fechado. */}
+                {g === grupoAtivo && subAtivo ? subAtivo : g}
                 {temMenu && <i className={'ti ti-chevron-' + (aberto ? 'up' : 'down') + ' confeccao-pilula-seta'} aria-hidden="true" />}
               </button>
             );
           })}
-          <span className="confeccao-conta">{visiveis.length} {en ? 'items' : 'itens'}</span>
           {/* A LISTA SUSPENSA DO SISTEMA (31/12/2026, usuário: "A lista suspensa
               deve ser padronizada de acordo com o resto do sistema, ao clicar
               em banquete, a lista fecha e mostra os itens para fabricá-la"):
               a pele e o portal do SelectPill, uma coluna só. Grupo com
-              subgrupos lista os subgrupos, e o clique troca a lista pelos
-              itens dele; clicar no item fecha e abre a cadeia. */}
+              subgrupos lista os subgrupos (o primeiro é o grupo inteiro), e
+              a escolha fecha a lista e recorta a vitrine; grupo sem subgrupo
+              lista os itens, e o clique abre a receita. */}
           {menu && Drop && (() => {
             const subs = menuDoGrupo[menu.grupo] || [];
-            const sub = subs.length === 1 ? subs[0] : subs.find((x) => x.sub === menu.sub) || null;
+            const tecla = (faz) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); faz(); } };
+            const escolher = (x) => () => { setSub(x); setMenu(null); };
+            const linhaSub = (chave, rotulo, valor) => (
+              <li key={chave} role="menuitemradio" tabIndex={0} aria-checked={subAtivo === valor}
+                className={subAtivo === valor ? 'active' : ''} onClick={escolher(valor)} onKeyDown={tecla(escolher(valor))}>
+                <span className="select-pill-opt-label">{rotulo}</span>
+                {subAtivo === valor && <i className="ti ti-check select-pill-check" aria-hidden="true" />}
+              </li>
+            );
             return (
               <Drop key={menu.grupo} anchorRef={ancoraRef} dropRef={dropRef}>
-                <ul className="select-pill-drop confeccao-lista-suspensa" role="menu" aria-label={sub && sub.sub ? sub.sub : menu.grupo}>
-                  {sub && subs.length > 1 && (
-                    <li role="menuitem" tabIndex={0} className="confeccao-suspensa-volta"
-                      onClick={() => setMenu({ grupo: menu.grupo, sub: null })}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu({ grupo: menu.grupo, sub: null }); } }}>
-                      <i className="ti ti-chevron-left" aria-hidden="true" />
-                      <span className="select-pill-opt-label">{sub.sub || (en ? 'Others' : 'Outros')}</span>
-                    </li>
-                  )}
-                  {sub ? sub.itens.map((n) => (
-                    <li key={n.slug} role="menuitem" tabIndex={0} onClick={() => focar(n.slug)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focar(n.slug); } }}>
-                      <span className="select-pill-opt-label">{n.cat.nome}</span>
-                    </li>
-                  )) : subs.map((x) => (
-                    <li key={x.sub || 'outros'} role="menuitem" tabIndex={0} aria-haspopup="true"
-                      onClick={() => setMenu({ grupo: menu.grupo, sub: x.sub })}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu({ grupo: menu.grupo, sub: x.sub }); } }}>
-                      <span className="select-pill-opt-label">{x.sub || (en ? 'Others' : 'Outros')}</span>
-                      <i className="ti ti-chevron-right confeccao-suspensa-seta" aria-hidden="true" />
-                    </li>
-                  ))}
+                <ul className="select-pill-drop confeccao-lista-suspensa" role="menu" aria-label={menu.grupo}>
+                  {subs.length > 1
+                    ? [linhaSub('grupo', menu.grupo, null)].concat(subs.map((x) => linhaSub(x.sub || 'outros', x.sub || (en ? 'Others' : 'Outros'), x.sub)))
+                    : (subs[0] ? subs[0].itens : []).map((n) => (
+                      <li key={n.slug} role="menuitem" tabIndex={0} onClick={() => focar(n.slug)} onKeyDown={tecla(() => focar(n.slug))}>
+                        <span className="select-pill-opt-label">{n.cat.nome}</span>
+                      </li>
+                    ))}
                 </ul>
               </Drop>
             );
@@ -573,11 +553,31 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
       {corpo}
     </div>
   );
-  if (!Janela) return vista;
+  /* O RODAPÉ É FIXO E NO PADRÃO (31/12/2026, usuário: "ao navegar a página
+     fica ruim novamente, o rodapé fica pequeno e fora de padrão"). Aparecia só
+     com o item em foco, com o respiro curto da .modal-vitrine, e a janela
+     mudava de corpo a cada clique. Agora está sempre lá: à esquerda quantos
+     itens a vitrine mostra — ou, em foco, o que deu a última tentativa —, à
+     direita o Fabricar. */
+  const r = bancada && bancada.resultado;
+  const rodape = (
+    <div className="confeccao-rodape">
+      {noFoco ? (r && !falta ? (
+        <span className={'confeccao-resultado' + (r.ok && r.sucesso ? '' : ' is-falha')} role="status">
+          {r.ok && r.sucesso ? (en ? r.nome + ' is being built.' : r.nome + ' está em construção.')
+            : r.ok ? (en ? r.nome + ' failed: the materials are gone.' : r.nome + ' falhou: o material foi perdido.')
+              : r.nome + ': ' + (r.motivo || (en ? 'not saved.' : 'não gravou.'))}
+        </span>
+      ) : <span />)
+        : <span className="confeccao-conta">{base ? visiveis.length + ' ' + (en ? (visiveis.length === 1 ? 'item' : 'items') : (visiveis.length === 1 ? 'item' : 'itens')) : ''}</span>}
+      {botaoFabricar ? <>{botaoFabricar}{balao}</> : null}
+    </div>
+  );
+  if (!Janela) return <>{vista}{rodape}</>;
   return (
     <Janela title={noFoco ? noFoco.cat.nome : (en ? 'Crafting' : 'Confecção')} lang={lang} size="lg"
       extraClass="modal-vitrine modal-confeccao" onClose={janela.onClose}
-      headerExtra={voltarNoCabecalho} footerCenter={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
+      headerExtra={voltarNoCabecalho} footerCenter={rodape}>
       {vista}
     </Janela>
   );

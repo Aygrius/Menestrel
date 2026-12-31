@@ -21386,7 +21386,10 @@ html, body,
    corpo sem rolagem, rodapé) — "Vitrine como a Loja". Daqui só o que é dela:
    a vista ocupa o corpo em coluna e o Fabricar fica à direita no rodapé. */
 #root .menestrel-ui .modal-confeccao .confeccao { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; }
-#root .menestrel-ui .modal-confeccao > .ms-footer .ms-footer-center { justify-content: flex-end; }
+/* O rodapé no respiro padrão das janelas (.ms-footer: 20px), não no curto
+   da .modal-vitrine, que é do trilho de peso; sempre com a altura do botão. */
+#root .menestrel-ui .ms-modal.modal-confeccao > .ms-footer { padding: 20px; }
+#root .menestrel-ui .confeccao-rodape { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
 @media (max-width: 768px) {
   #root .menestrel-ui .confeccao { --confeccao-borda: 14px; }
 }
@@ -21403,7 +21406,7 @@ html, body,
 #root .menestrel-ui .confeccao-pilula:hover { color: var(--tinta); border-color: rgb(var(--bronze-rgb)); }
 #root .menestrel-ui .confeccao-pilula.is-on,
 #root .menestrel-ui .confeccao-pilula.is-on:hover { background: var(--vivo); border-color: var(--vivo); color: var(--sobre-vivo); }
-#root .menestrel-ui .confeccao-conta { margin-left: auto; color: var(--tinta-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+#root .menestrel-ui .confeccao-conta { color: var(--tinta-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 /* A LISTA DO GRUPO (31/12/2026): os itens finais na lista suspensa do
    sistema (.select-pill-drop, em portal). Daqui só o que ela não tem: a seta
    do subgrupo e a linha de voltar. */
@@ -21413,8 +21416,6 @@ html, body,
 #root .menestrel-ui .confeccao-lista-suspensa { min-width: 220px; }
 #root .menestrel-ui .confeccao-lista-suspensa li { justify-content: space-between; }
 #root .menestrel-ui .confeccao-lista-suspensa li:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
-#root .menestrel-ui .confeccao-lista-suspensa .confeccao-suspensa-seta { font-size: var(--fs-xs); color: var(--tinta-3); flex-shrink: 0; }
-#root .menestrel-ui .confeccao-lista-suspensa .confeccao-suspensa-volta { justify-content: flex-start; color: var(--tinta-3); border-bottom: 1px solid var(--regua-forte); border-radius: 6px 6px 0 0; margin-bottom: 4px; }
 /* A Sagração na bancada: rótulo à frente das pílulas. */
 #root .menestrel-ui .confeccao-material { align-items: center; }
 #root .menestrel-ui .confeccao-material-rotulo { margin-right: 4px; }
@@ -21452,7 +21453,6 @@ html, body,
 #root .menestrel-ui .confeccao-resultado.is-falha { color: var(--alerta); }
 
 @container confeccao (max-width: 899px) {
-  #root .menestrel-ui .confeccao-conta { margin-left: 0; flex-basis: 100%; }
   #root .menestrel-ui .confeccao-foco-cab { flex-wrap: wrap; }
   #root .menestrel-ui .confeccao-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #root .menestrel-ui .confeccao-passe .mn-celula { border-left: 0; border-top: 1px solid var(--regua-forte); }
