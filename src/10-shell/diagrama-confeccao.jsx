@@ -180,27 +180,18 @@ function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
 
 /* ── O PASSE DO ITEM EM FOCO ── */
 /* A BANCADA DO ITEM EM FOCO: o material de classe (quando a mochila fecha a
-   conta com ele), o botão que rola o dado e, travado, o que falta. */
-function DiagramaBancada({ no, receita, bancada, catalogoBySlug, habsByKey, en }) {
-  const [contra, setContra] = useStateDC(null);
-  useEffectDC(() => { setContra(null); }, [no.slug]);
+   conta com ele) e, travado, o que falta. O botão que rola o dado subiu para
+   a linha do título, ao lado do Voltar (30/12/2026: "O botão fabricar fica
+   inline com 'voltar'."), e por isso o material escolhido e o estado moram
+   no passe, que os entrega aqui. O que falta deixou de ser frase na bancada:
+   é o balão do botão travado (30/12/2026: "essa mensagem 'Falta a
+   habilidade: Artesanato' é um tooltip no botão 'fabricar'."). */
+function DiagramaBancada({ receita, bancada, en, contra, setContra, falta }) {
   const itens = bancada.itens || [];
-  const estado = (_dc('podeFabricar') || (() => ({ ok: false })))(receita, itens, bancada.pjHabilidades || {});
   const classes = (_dc('classesDaReceita') || (() => []))(receita, itens);
-  const nomeDe = (slug) => ((catalogoBySlug[slug] || {}).nome) || slug;
-  let falta = null;
-  if (!estado.ok) {
-    if (estado.motivo === 'sem_habilidade') {
-      const tem = _dc('temAHabilidade') || (() => false);
-      const nomes = (_dc('testesDaReceita') || (() => []))(receita).filter((h) => !tem(bancada.pjHabilidades || {}, h))
-        .map((h) => (habsByKey[h] && habsByKey[h].nome) || h);
-      falta = (en ? 'Missing skill: ' : 'Falta a habilidade: ') + nomes.join(', ');
-    } else if (estado.motivo === 'sem_material') {
-      falta = (en ? 'Missing: ' : 'Falta: ') + (estado.faltando || []).map((f) => (f.precisa - f.tem) + ' ' + nomeDe(f.slug)).join(', ');
-    } else falta = en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
-  }
   const r = bancada.resultado;
   const nomeContra = _dc('nomeContraTipo') || ((c) => c);
+  if (!classes.length && (falta || !r)) return null;
   return (
     <div className="confeccao-bancada">
       {classes.length > 0 && (
@@ -213,13 +204,6 @@ function DiagramaBancada({ no, receita, bancada, catalogoBySlug, habsByKey, en }
           ))}
         </div>
       )}
-      <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
-        disabled={!estado.ok || !bancada.onFabricar}
-        onClick={() => bancada.onFabricar(receita, contra)}>
-        <i className="ti ti-dice-5" aria-hidden="true" />
-        {en ? 'Craft' : 'Fabricar'}
-      </button>
-      {falta && <span className="confeccao-falta">{falta}</span>}
       {!falta && r && (
         <span className={'confeccao-resultado' + (r.ok && r.sucesso ? '' : ' is-falha')} role="status">
           {r.ok && r.sucesso ? (en ? r.nome + ' is being built.' : r.nome + ' está em construção.')
@@ -232,8 +216,28 @@ function DiagramaBancada({ no, receita, bancada, catalogoBySlug, habsByKey, en }
 }
 
 function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, onFechar, bancada }) {
-  const Icone = _dc('ItemIcone');
-  const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
+  // O material escolhido volta ao comum quando o item em foco muda.
+  const [contra, setContra] = useStateDC(null);
+  useEffectDC(() => { setContra(null); }, [no.slug]);
+  const fabrica = !!(receita && bancada);
+  const estado = fabrica
+    ? (_dc('podeFabricar') || (() => ({ ok: false })))(receita, bancada.itens || [], bancada.pjHabilidades || {})
+    : { ok: false };
+  const nomeDe = (slug) => ((catalogoBySlug[slug] || {}).nome) || slug;
+  let falta = null;
+  if (fabrica && !estado.ok) {
+    if (estado.motivo === 'sem_habilidade') {
+      const tem = _dc('temAHabilidade') || (() => false);
+      const nomes = (_dc('testesDaReceita') || (() => []))(receita).filter((h) => !tem(bancada.pjHabilidades || {}, h))
+        .map((h) => (habsByKey[h] && habsByKey[h].nome) || h);
+      falta = (en ? 'Missing skill: ' : 'Falta a habilidade: ') + nomes.join(', ');
+    } else if (estado.motivo === 'sem_material') {
+      falta = (en ? 'Missing: ' : 'Falta: ') + (estado.faltando || []).map((f) => (f.precisa - f.tem) + ' ' + nomeDe(f.slug)).join(', ');
+    } else falta = en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
+  }
+  // O botão travado não recebe o mouse: o balão mora no invólucro dele.
+  const [tip, abrirTip, fecharTip, manterTip] = (_dc('useTooltip') || (() => [null, () => {}, () => {}, () => {}]))();
+  const Tip = _dc('Tooltip');
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   const cel = [{ chave: 'nivel', rotulo: en ? 'Tier' : 'Nível', valor: nomeDoNivel(nivel) }];
   if (receita) {
@@ -258,14 +262,25 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
   return (
     <header className="confeccao-foco">
       <div className="confeccao-foco-cab">
-        <span className="confeccao-foco-arte" aria-hidden="true">
-          {Icone ? <Icone cat={no.cat} icon={icone} /> : <i className={'ti ' + icone} />}
-        </span>
         <h2 className="confeccao-foco-nome">{no.cat.nome}</h2>
         <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={onFechar}>
           <i className="ti ti-arrow-left" aria-hidden="true" />
           {en ? 'Back' : 'Voltar'}
         </button>
+        {fabrica && (
+          <span className="confeccao-fabricar-alvo"
+            onMouseEnter={falta ? (e) => abrirTip(e, falta) : undefined}
+            onMouseLeave={falta ? fecharTip : undefined}>
+            <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
+              disabled={!estado.ok || !bancada.onFabricar}
+              aria-label={falta ? (en ? 'Craft' : 'Fabricar') + ' — ' + falta : undefined}
+              onClick={() => bancada.onFabricar(receita, contra)}>
+              <i className="ti ti-dice-5" aria-hidden="true" />
+              {en ? 'Craft' : 'Fabricar'}
+            </button>
+          </span>
+        )}
+        {falta && Tip && <Tip tip={tip} onEnter={manterTip} onLeave={fecharTip} abaixo />}
       </div>
       <div className="mn-passe mn-passe--igual confeccao-passe">
         {cel.map((c) => (
@@ -276,7 +291,8 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
         ))}
       </div>
       {receita && bancada && (
-        <DiagramaBancada no={no} receita={receita} bancada={bancada} catalogoBySlug={catalogoBySlug} habsByKey={habsByKey} en={en} />
+        <DiagramaBancada receita={receita} bancada={bancada} en={en}
+          contra={contra} setContra={setContra} falta={falta} />
       )}
     </header>
   );
