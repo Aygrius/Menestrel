@@ -476,6 +476,17 @@
 }
 /* O zoom (− + ⤢) no canto inferior direito, fora do trilho do topo. */
 #root .menestrel-ui .mp-barra.mp-barra-zoom { top: auto; left: auto; right: 12px; bottom: 12px; }
+/* Mostrar e esconder (31/12/2026): o grupo no meio do rodapé do mapa, e o que
+   cada botão apaga. Em tela estreita sobe uma linha, acima da escala e do zoom. */
+#root .menestrel-ui .mp-barra.mp-barra-camadas { top: auto; left: 50%; right: auto; bottom: 12px; translate: -50% 0; justify-content: center; flex-wrap: nowrap; }
+@media (max-width: 900px) {
+  #root .menestrel-ui .mp-barra.mp-barra-camadas { bottom: 60px; }
+}
+#root .menestrel-ui .mp-tela[data-sem~="reino"] :is(.mp-mk:has(> .mp-marca.reino), .mp-geo-nome[data-tipo="reino"]),
+#root .menestrel-ui .mp-tela[data-sem~="cidade"] :is(.mp-mk:has(> .mp-marca.vila), .mp-geo-nome[data-tipo="cidade"]),
+#root .menestrel-ui .mp-tela[data-sem~="local"] :is(.mp-mk:has(> .mp-marca.local), .mp-geo-nome[data-tipo="local"]),
+#root .menestrel-ui .mp-tela[data-sem~="criatura"] :is(.mp-mk:has(> .mp-marca.criatura), .mp-fauna-nome),
+#root .menestrel-ui .mp-tela[data-sem~="caminho"] :is(.mp-cam, .mp-cam-borda) { display: none; }
 @media (max-width: 768px) {
   #root .menestrel-ui .mp-barra.mp-barra-zoom { right: 8px; bottom: 8px; }
 }

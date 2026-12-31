@@ -803,3 +803,45 @@ describe('a raridade das criaturas no mapa', () => {
     expect(nomes.filter((n) => n.nome === 'Grupo Pequeno de Tubarões').length).toBeGreaterThan(800);
   });
 });
+
+/* 31/12/2026, usuário: povos civilizados "no mapa em seu devido lugar" e
+   peixes "nos mares e rios para cada espécie". */
+describe('os povos e os peixes no mapa', () => {
+  it('o plural dos compostos', () => {
+    expect(window.mapaPlural('Elfo-dourado')).toBe('Elfos-dourados');
+    expect(window.mapaPlural('Meio-elfo')).toBe('Meio-elfos');
+    expect(window.mapaPlural('Meio-orc')).toBe('Meio-orcs');
+    expect(window.mapaPlural('Peixe-espada')).toBe('Peixes-espada');
+    expect(window.mapaPlural('Anão')).toBe('Anões');
+    expect(window.mapaPlural('Atum')).toBe('Atuns');
+  });
+  it('o elfo dourado só em volta de Âmien, e o peixe só na água', () => {
+    const agua = { cel: 100, nx: 60, ny: 47, celulas: new Uint8Array(60 * 47) };
+    for (let j = 0; j < 47; j += 1) for (let i = 0; i < 10; i += 1) agua.celulas[j * 60 + i] = 1;   // mar a oeste (x < 1000)
+    const fauna = [
+      { id: 1, nome: 'Elfo-dourado Guerreiro', tipo: 'Civilizado', subtipo: 'Elfo-dourado', coletivo: 'Grupo Médio', plano: 'Material', habitat: 'Floresta, Pradaria', estagio: 4 },
+      { id: 2, nome: 'Touro Angus', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria', estagio: 2 },
+      { id: 3, nome: 'Sardinha', tipo: 'Animal', subtipo: 'Sardinha', coletivo: 'Grupo Grande', plano: 'Material', habitat: 'Mar', estagio: 1 },
+    ];
+    const amien = { id: 'am', tipo: 'reino', nome: 'Âmien', x: 4296, y: 2371 };
+    const nomes = window.mapaCriaturasNoMapa([amien], fauna, agua);
+    const elfos = nomes.filter((n) => n.nome === 'Grupo Médio de Elfos-dourados');
+    expect(elfos.length).toBeGreaterThan(3);
+    expect(elfos.every((n) => Math.hypot(n.x - 4296, n.y - 2371) <= 330)).toBe(true);
+    const sardinhas = nomes.filter((n) => n.nome === 'Grupo Grande de Sardinhas');
+    expect(sardinhas.length).toBeGreaterThan(50);
+    expect(sardinhas.every((n) => n.x < 1000)).toBe(true);
+  });
+});
+
+/* 31/12/2026, usuário: "Adicione um grupo de botões no meio do mapa, canto
+   inferior para mostrar/esconder 'reino, cidade, local, criatura, caminho'." */
+describe('mostrar e esconder no mapa', () => {
+  it('cinco botões no rodapé, e o CSS apaga o que está em data-sem', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8'), css = fs.readFileSync('src/13-diario/mapa.css', 'utf8');
+    expect(fonte).toMatch(/const MAPA_CAMADAS = \[\['reino',[^\]]+\], \['cidade',[^\]]+\], \['local',[^\]]+\],\r?\n\s+\['criatura',[^\]]+\], \['caminho',[^\]]+\]\];/);
+    expect(fonte).toContain('<div className="mp-tela" ref={raiz} data-sem={sem.join(\' \')}>');
+    ['reino', 'cidade', 'local', 'criatura', 'caminho'].forEach((k) => expect(css).toContain(`.mp-tela[data-sem~="${k}"]`));
+  });
+});

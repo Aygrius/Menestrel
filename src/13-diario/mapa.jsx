@@ -616,6 +616,24 @@ const MAPA_FAUNA_DA_REGIAO = {
 const MAPA_ORIGEM_NO_NOME = [[/\bleva\b/, 'levania'], [/\babadrim\b/, 'abadom'], [/-de-conti\b/, 'conti'], [/-de-telas\b/, 'telas'],
   [/-do-frefo\b/, 'frefo'], [/\bdas geleiras\b/, 'geleiras']];
 const mapaOrigemDaCriatura = (c) => { const n = mapaSemAcento(c && c.nome); const o = MAPA_ORIGEM_NO_NOME.find(([re]) => re.test(n)); return o ? o[1] : null; };
+/* CADA POVO NA SUA TERRA (31/12/2026, usuário: "Adicione ao grupo de
+   Civilizado [...] Elfos-dourados, Elfos-sombrios, Elfos-florestais,
+   Meio-elfos, Anões, Pequeninos, Humanos, Meio-orcs [...] E coloque no mapa
+   em seu devido lugar."). Pela espécie (criaturas.subtipo): os nomes exatos,
+   sem acento, dos lugares do mapa em volta dos quais o povo vive. `comum`
+   é o povo espalhado demais para ser o típico de um lugar só. */
+const MAPA_TERRA_DO_POVO = {
+  'elfo-dourado': { onde: ['amien'] },
+  'elfo-florestal': { onde: ['lar', 'floresta finlaril', 'floresta de siltam', 'floresta de laudis'] },
+  'elfo-sombrio': { onde: ['caridrandia', 'floresta sombria'] },
+  'meio-elfo': { onde: ['ludgrim'] },
+  'anao': { onde: ['blur', 'acordo'] },
+  'pequenino': { onde: ['marana', 'lago denegrio'] },
+  'meio-orc': { onde: ['terras barbaras', 'area de conflito'] },
+  'humano': { comum: true, onde: ['cidades-estado', 'calco', 'conti', 'verrogar', 'filanti', 'azanti', 'dantsem', 'eredra', 'marana', 'luna', 'portis',
+    'porto livre', 'acordo', 'plana', 'levania', 'ludgrim', 'abadom', 'dartel', 'terras barbaras', 'povos do deserto'] },
+};
+const mapaPovoDaCriatura = (c) => MAPA_TERRA_DO_POVO[mapaSemAcento(c && c.subtipo)] || null;
 /* MAPA_RAIO_DO_REINO é também o raio em volta do lugar escolhido em que as
    criaturas aparecem, e o da terra natal. As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
    reinos (o reino mais ocidental, Acordo, está em x≈3790). */
@@ -638,6 +656,13 @@ function mapaRegiaoDoPonto(p, reinos) {
 function mapaPlural(nome) {
   return String(nome || '').trim().split(/\s+/).map((p) => {
     if (/^(de|da|do|das|dos)$/i.test(p) || /[sx]$/i.test(p)) return p;
+    // composto: "Elfos-dourados" (os dois), "Meio-elfos" (só o segundo), "Peixes-espada" (só o primeiro)
+    if (p.includes('-')) {
+      const [a, ...resto] = p.split('-'), b = resto.join('-');
+      if (/^meio$/i.test(a)) return a + '-' + mapaPlural(b);
+      if (/^peixe$/i.test(a)) return mapaPlural(a) + '-' + b;
+      return mapaPlural(a) + '-' + mapaPlural(b);
+    }
     if (/^cão$/i.test(p)) return p.slice(0, -2) + 'ães';
     if (/ão$/i.test(p)) return p.slice(0, -2) + 'ões';
     if (/m$/i.test(p)) return p.slice(0, -1) + 'ns';
@@ -695,6 +720,10 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
   const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
   // a terra natal de quem a traz no nome: os pontos do mapa com aquele nome
   const terraDe = new Map();
+  const comuns = new Set();
+  lista.forEach((c) => { const povo = mapaPovoDaCriatura(c); if (!povo) return;
+    const onde = (lugares || []).filter((l) => l.tipo !== 'criatura' && povo.onde.includes(mapaSemAcento(l.nome)));
+    if (onde.length) { terraDe.set(c, onde); if (povo.comum) comuns.add(c); } });
   lista.forEach((c) => { const o = mapaOrigemDaCriatura(c); if (!o) return; const onde = (lugares || []).filter((l) => l.tipo !== 'criatura' && mapaSemAcento(l.nome).includes(o)); if (onde.length) terraDe.set(c, onde); });
   const emCasa = (c, p) => { const onde = terraDe.get(c); return !onde || onde.some((l) => Math.hypot(l.x - p.x, l.y - p.y) <= MAPA_RAIO_DO_REINO); };
   const out = [];
@@ -712,7 +741,7 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
     const locais = daRegiao(mapaRegiaoDoPonto(p, reinos)).filter((c) => emCasa(c, p));
     const geral = vivem(habitat).filter((c) => emCasa(c, p));
     // os naturais dali que vivem neste terreno, mais os da fauna da região
-    const naturais = geral.filter((c) => terraDe.has(c));
+    const naturais = geral.filter((c) => terraDe.has(c) && !comuns.has(c));
     const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c))];
     const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
@@ -1270,7 +1299,7 @@ function criarMotorMapa(raiz, cfg) {
       if (oculto(l)) return;
       const texto = comTexto(l);
       if (texto) return;   // o texto é o local: sem pino nem etiqueta; o escolhido engrossa (.foco)
-      h += mk(l, `<button type="button" class="mp-marca${l.tipo === 'cidade' ? ' vila' : l.tipo === 'local' ? ' local' : l.tipo === 'reino' ? ' reino' : ''}${sel('lugar', l.id)}" data-alvo="lugar" data-id="${esc(l.id)}" aria-label="${esc(l.nome)}"><i class="ti ${iconeLugar(l)}" aria-hidden="true"></i></button>` +
+      h += mk(l, `<button type="button" class="mp-marca${l.tipo === 'cidade' ? ' vila' : l.tipo === 'local' ? ' local' : l.tipo === 'reino' ? ' reino' : l.tipo === 'criatura' ? ' criatura' : ''}${sel('lugar', l.id)}" data-alvo="lugar" data-id="${esc(l.id)}" aria-label="${esc(l.nome)}"><i class="ti ${iconeLugar(l)}" aria-hidden="true"></i></button>` +
         (texto ? '' : `<span class="mp-etiqueta">${esc(l.rotulo || l.nome)}</span>`), l === apontado ? ' passa' : '', nivelDoNome(l));
     });
     if (!mestre) marcas.forEach((m) => {
@@ -2267,6 +2296,13 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
      régua ficam sobre o mapa, e o painel flutua num cartão quando tem o que
      mostrar. Ao entrar, o mapa inteiro na tela; o mesmo botão (ou o Esc) sai. */
   const [cheia, setCheia] = React.useState(false);
+  /* MOSTRAR E ESCONDER (31/12/2026, usuário: "Adicione um grupo de botões no
+     meio do mapa, canto inferior para mostrar/esconder 'reino, cidade, local,
+     criatura, caminho'."). O que está escondido vai em data-sem na tela, e o
+     mapa.css apaga as peças daquele tipo; nada é removido do mapa. */
+  const [sem, setSem] = React.useState([]);
+  const MAPA_CAMADAS = [['reino', 'ti-crown', 'Reino', 'Kingdom'], ['cidade', 'ti-map-pin', 'Cidade', 'City'], ['local', 'ti-map-pin', 'Local', 'Place'],
+    ['criatura', 'ti-paw', 'Criatura', 'Creature'], ['caminho', 'ti-road', 'Caminho', 'Road']];
   React.useEffect(() => {
     if (!cheia) return undefined;
     // depois de a moldura crescer (o motor remede no ResizeObserver)
@@ -2473,7 +2509,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
         </div>
       )}
       {(
-        <div className="mp-tela" ref={raiz}>
+        <div className="mp-tela" ref={raiz} data-sem={sem.join(' ')}>
           <aside className="mp-painel mn-rolagem" aria-label={en ? 'Map panel' : 'Painel do mapa'}>
             <ul className="mp-achados mp-quadro" data-el="achados" />
             <section className="mp-secao" aria-live="polite">
@@ -2521,6 +2557,16 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
                     </button>); })()}
               </div>
             </div>
+            <div className="mp-barra mp-barra-camadas livro-trilho">
+              <div className="mp-grupo" role="group" aria-label={en ? 'Show on the map' : 'Mostrar no mapa'}>
+                {MAPA_CAMADAS.map(([k, ic, pt, ing]) => { const visivel = !sem.includes(k);
+                  return (
+                    <button key={k} type="button" className={'mc-acao mp-ferr' + (visivel ? ' is-ativo' : '')} aria-pressed={visivel}
+                      onClick={() => setSem((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))}>
+                      <i className={'ti ' + ic} aria-hidden="true" /><span className="mc-acao-rotulo">{en ? ing : pt}</span>
+                    </button>); })}
+              </div>
+            </div>
             <div className="mp-escala" aria-hidden="true"><span data-el="escala-txt" /><i data-el="escala-barra" /></div>
             {estado !== 'pronto' && (
               <div className="mp-estado" role="status">
@@ -2545,7 +2591,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPesoDaCriatura, mapaEscolherPorPeso,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,
