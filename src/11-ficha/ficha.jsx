@@ -2955,6 +2955,14 @@ function arteDoElixir(cat) {
 window.arteDoElixir = arteDoElixir;
 function arteDoItem(cat) {
   if (!cat) return null;
+  /* O ANIMAL USA O ROSTO DA CRIATURA (31/12/2026, usuário: "Os 'Animais' devem
+     usar a mesma imagem das criaturas ao qual elas pertencem"). Sem a criatura
+     carregada ainda, pede a carga e segue com a pintura de antes. */
+  if (cat.criatura_id != null && typeof window !== 'undefined' && window.arteDoAnimalDoCatalogo) {
+    const rosto = window.arteDoAnimalDoCatalogo(cat);
+    if (rosto) return rosto;
+    if (window.carregarCriaturasDaArte) window.carregarCriaturasDaArte();
+  }
   const doElixir = arteDoElixir(cat);
   if (doElixir) return doElixir;
   /* A PINTURA DO PRÓPRIO EXEMPLAR (30/10/2026, usuário: "Os imagens dos itens

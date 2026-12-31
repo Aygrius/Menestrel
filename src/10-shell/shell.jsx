@@ -6909,6 +6909,17 @@ function App() {
   const [tweaks, setTweak] = useTweaks(TWEAKS_DEFAULTS);
   const [user, setUser] = useState(null);  // sessão Supabase
   const [profile, setProfile] = useState(null); // { plano, plano_escolhido_em }
+  /* O rosto das criaturas para os animais do catálogo (31/12/2026): uma carga
+     por aba depois do login, e um redesenho quando ela chega. */
+  const [, setRostosProntos] = useState(0);
+  React.useEffect(() => {
+    const redesenha = () => setRostosProntos((n) => n + 1);
+    window.addEventListener('mn:arte-criaturas', redesenha);
+    return () => window.removeEventListener('mn:arte-criaturas', redesenha);
+  }, []);
+  React.useEffect(() => {
+    if (user && window.carregarCriaturasDaArte) window.carregarCriaturasDaArte();
+  }, [user]);
 
   // Carrega/recarrega o profile do usuário (chamada depois do login e
   // depois da escolha na PrimeiraEntrada).

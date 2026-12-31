@@ -223,5 +223,45 @@ function rostosDeCriatura() {
   ];
 }
 
-Object.assign(window, { ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura });
-export { ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura };
+/* O ANIMAL DO CATÁLOGO USA O ROSTO DA CRIATURA DELE (31/12/2026, usuário: "Os
+   'Animais' devem usar a mesma imagem das criaturas ao qual elas pertencem").
+   O item só traz `criatura_id`; o nome, o tipo e o subtipo — de onde sai a
+   pintura — estão na criatura. Quem já tem a lista do bestiário a registra
+   aqui; quem não tem pede uma carga só (id, nome, tipo, subtipo), uma vez por
+   aba. Sem a criatura registrada devolve null, e o item segue com a pintura
+   que tinha. */
+const _criaturaDaArte = {};
+function registrarCriaturasDaArte(lista) {
+  (Array.isArray(lista) ? lista : []).forEach((c) => {
+    if (c && c.id != null) _criaturaDaArte[String(c.id)] = { nome: c.nome, tipo: c.tipo, subtipo: c.subtipo };
+  });
+}
+function arteDoAnimalDoCatalogo(cat) {
+  if (!cat || cat.criatura_id == null) return null;
+  return arteDaCriatura(_criaturaDaArte[String(cat.criatura_id)] || null);
+}
+let _cargaDaArte = null;
+function carregarCriaturasDaArte() {
+  if (_cargaDaArte) return _cargaDaArte;
+  const sb = typeof supabaseClient !== 'undefined' ? supabaseClient
+    : (typeof window !== 'undefined' ? window.supabaseClient : null);
+  if (!sb || !sb.from) return Promise.resolve(false);
+  _cargaDaArte = Promise.resolve(sb.from('criaturas').select('id, nome, tipo, subtipo'))
+    .then(({ data, error }) => {
+      if (error || !data) { _cargaDaArte = null; return false; }
+      registrarCriaturasDaArte(data);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('mn:arte-criaturas'));
+      return true;
+    })
+    .catch(() => { _cargaDaArte = null; return false; });
+  return _cargaDaArte;
+}
+
+Object.assign(window, {
+  ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura,
+  registrarCriaturasDaArte, arteDoAnimalDoCatalogo, carregarCriaturasDaArte,
+});
+export {
+  ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura,
+  registrarCriaturasDaArte, arteDoAnimalDoCatalogo, carregarCriaturasDaArte,
+};

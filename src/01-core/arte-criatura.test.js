@@ -193,3 +193,18 @@ describe('mortos (25/12/2026)', () => {
     expect(arteDaCriatura({ nome, tipo: 'Morto' })).toBe('/criaturas/' + arq + '.webp');
   });
 });
+
+// 31/12/2026, usuário: "Os 'Animais' devem usar a mesma imagem das criaturas ao qual elas pertencem."
+describe('o animal do catálogo usa o rosto da criatura dele', () => {
+  it('sem a criatura registrada, null; com ela, o rosto da criatura', async () => {
+    const { registrarCriaturasDaArte, arteDoAnimalDoCatalogo } = await import('./arte-criatura.jsx');
+    expect(arteDoAnimalDoCatalogo({ slug: 'lobo_alfa', criatura_id: 74 })).toBeNull();
+    registrarCriaturasDaArte([
+      { id: 74, nome: 'Lobo-cinzento', tipo: 'Animal', subtipo: 'Lobo' },
+      { id: 160, nome: 'Andaluz', tipo: 'Animal', subtipo: 'Cavalo' },
+    ]);
+    expect(arteDoAnimalDoCatalogo({ slug: 'lobo_alfa', criatura_id: 74 })).toBe('/criaturas/lobo.webp');
+    expect(arteDoAnimalDoCatalogo({ slug: 'cavalo_andaluz_de_guerra', criatura_id: 160 })).toBe('/criaturas/cavalo_andaluz.webp');
+    expect(arteDoAnimalDoCatalogo({ slug: 'coelho', criatura_id: null })).toBeNull();
+  });
+});
