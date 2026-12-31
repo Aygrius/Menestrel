@@ -104,6 +104,13 @@ const BASES_ITEM = [
   // A Manopla saiu do braço para a casa Mão (`luva`) em 31/12/2026; o Avambraço fica.
   ...armadura('bracos', ['braco'], ['Braçadeira', 'Avambraço', 'Manopla'])
     .map((b) => (b.slug === 'bracos-pesado' ? { ...b, slots: ['luva', 'braco'] } : b)),
+  /* A NONA PEÇA (31/12/2026, usuário): a Mão faltava na leve e na média, e o
+     Braço na pesada. "Seguimos sua sugestão": Luva na leve, Guante na média;
+     a pesada ganha o Braçal. Luva e Guante já tinham pintura (luvas-leve e
+     luvas-medio); o Braçal empresta a do Avambraço até ter a sua. */
+  { slug: 'luvas-leve', nome: 'Luva', familia: 'Armadura Leve', slots: ['luva'], onde: BASE_EQUIP },
+  { slug: 'luvas-medio', nome: 'Guante', familia: 'Armadura Média', slots: ['luva'], onde: BASE_EQUIP },
+  { slug: 'bracal-pesado', nome: 'Braçal', familia: 'Armadura Pesada', slots: ['braco'], onde: BASE_EQUIP, arte: 'bracos-medio' },
   ...armadura('pernas', ['perna'], ['Calça', 'Greva', 'Greva Fechada']),
   ...armadura('caneleiras', ['canela'], ['Caneleira', 'Perneira', 'Perneira Pesada']),
   ...armadura('botas', ['pe'], ['Coturno', 'Bota', 'Bota Pesada']),
