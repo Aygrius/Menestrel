@@ -1418,3 +1418,11 @@ Folha: `preview/equip-arte/lote-materiais-2026-12-31.jpg`. Originais em `Downloa
   existe item de fumo no catálogo.
 - **Couro Podre:** o ChatGPT recusou o pedido ("diretrizes sobre violência"). Não foi refeito com
   outras palavras; segue emprestando a pintura do Couro Titânico até o usuário decidir.
+
+## Atualização de 31/12/2026 (tarde)
+
+- Itens: Fumo de Rolo (item criado e pintura instalada), Couro Podre (feito na segunda tentativa), Flecha refeita com uma flecha só, Bainha Pequena (item e pintura). Com isso a lista de 31/12 está completa.
+- Faltam pintura: penas comum, Podre e Arcana; sangues animal, místico, podre e demoníaco.
+- Criaturas, rodada 1 (14 retratos, 640px): um rosto para cada Enviado e cada Demônio (Menor, I a V), Planindea e Águia Real.
+- Criaturas, rodada 2 (40 retratos, 640px): Orc/Capitão/Rei, Goblin/Líder/Rei, Ogro/Líder/Rei; Dragão, Drake, Draquae e Dradenar em Jovem, adulto e Ancião; os quatro Elementais em Menor, I, II e III; Vampiro I, II e III (criaturas criadas em `scripts/sql/vampiros-niveis-2026-12-31.sql`). "Vampiro" e Vladimir seguem com `vampiro.webp`.
+- Regra dos retratos: cabeça e pescoço preenchendo o quadro, ombros saindo pela borda, realista. Originais em `Downloads/Criaturas`. Folhas: `preview/equip-arte/criaturas-2026-12-31.jpg` e `criaturas-rodada2-2026-12-31.jpg`.

@@ -128,7 +128,7 @@ describe('a variante usa a pintura do parente', () => {
   it.each([
     ['alforge_duplo', 'Alforge Duplo', '/itens/alforge.webp'],
     ['algibeira_planense', 'Algibeira Planense', '/itens/algibeira.webp'],
-    ['bainha_5', 'Bainha Longa', '/itens/bainha.webp'],
+    ['bainha_5', 'Bainha Longa', '/itens/bainha_longa.webp'],
   ])('%s → %s', (slug, nome, caminho) => {
     expect(arte(nome, { slug, slot_equip: 'alforje', tipo_equip: 'vestimenta' })).toBe(caminho);
   });

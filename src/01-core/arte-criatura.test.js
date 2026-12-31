@@ -28,11 +28,14 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
     expect(arteDaCriatura({ nome: 'Haalin' })).toBe('/criaturas/haalin.webp');
   });
 
+  // 31/12/2026, usuário: "Orcs (1 imagem para cada)", idem Ogros e Goblins.
+  it('orcs, goblins e ogros: cada posto com a sua pintura', () => {
+    const arq = { 'Orc': 'orc', 'Orc Capitão': 'orc_capitao', 'Orc Rei': 'orc_rei', 'Goblin': 'goblin', 'Goblin Líder': 'goblin_lider', 'Goblin Rei': 'goblin_rei', 'Ogro': 'ogro', 'Ogro Líder': 'ogro_lider', 'Ogro Rei': 'ogro_rei' };
+    for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq[nome] + '.webp');
+  });
+
   it('civilizados: uma pintura por tipo, qualquer posto', () => {
     const casos = {
-      orc: ['Orc', 'Orc Capitão', 'Orc Rei'],
-      goblin: ['Goblin', 'Goblin Líder', 'Goblin Rei'],
-      ogro: ['Ogro', 'Ogro Líder', 'Ogro Rei'],
       gigante: ['Gigante da Colina', 'Gigante do Deserto', 'Gigante da Neve'],
       dragoniano: ['Dragoniano Jovem', 'Dragoniano', 'Dragoniano Guerreiro', 'Dragoniano Líder'],
     };
@@ -89,13 +92,14 @@ describe('místicos, parcela 1 (28/11/2026)', () => {
   });
 });
 
-describe('elementais e dragões (24/12/2026)', () => {
+describe('elementais e dragões (um rosto para cada, 31/12/2026)', () => {
   it.each([
     ['Elemental da Água', 'elemental_agua'], ['Elemental da Terra', 'elemental_terra'],
     ['Elemental do Ar', 'elemental_ar'], ['Elemental do Fogo', 'elemental_fogo'],
-  ])('%s: um rosto do Menor ao III', (nome, arq) => {
-    for (const grau of ['Menor', 'I', 'II', 'III']) {
-      expect(arteDaCriatura({ nome: nome + ' ' + grau })).toBe('/criaturas/' + arq + '.webp');
+  ])('%s: um rosto para cada grau', (nome, arq) => {
+    const sufixo = { Menor: 'menor', I: '1', II: '2', III: '3' };
+    for (const grau of Object.keys(sufixo)) {
+      expect(arteDaCriatura({ nome: nome + ' ' + grau })).toBe('/criaturas/' + arq + '_' + sufixo[grau] + '.webp');
     }
   });
   it.each([['Elétrico', 'eletrico'], ['Etéreo', 'etereo'], ['Viscoso', 'viscoso'], ['Vulcânico', 'vulcanico']])(
@@ -103,10 +107,10 @@ describe('elementais e dragões (24/12/2026)', () => {
       expect(arteDaCriatura({ nome: 'Paraelemental ' + nome })).toBe('/criaturas/paraelemental_' + arq + '.webp');
     });
   it.each([['Dragão', 'dragao'], ['Drake', 'drake'], ['Draquae', 'draquae'], ['Dradenar', 'dradenar']])(
-    '%s: jovem, adulto e ancião dividem o rosto', (nome, arq) => {
-      for (const n of [nome, nome + ' Jovem', nome + ' Ancião']) {
-        expect(arteDaCriatura({ nome: n })).toBe('/criaturas/' + arq + '.webp');
-      }
+    '%s: jovem, adulto e ancião têm cada um o seu rosto', (nome, arq) => {
+      expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq + '.webp');
+      expect(arteDaCriatura({ nome: nome + ' Jovem' })).toBe('/criaturas/' + arq + '_jovem.webp');
+      expect(arteDaCriatura({ nome: nome + ' Ancião' })).toBe('/criaturas/' + arq + '_anciao.webp');
     });
 });
 
@@ -175,6 +179,9 @@ describe('mortos (25/12/2026)', () => {
     ['Sombra', 'sombra'],
     ['Vampiro', 'vampiro'],
     ['Vladimir', 'vampiro'],
+    ['Vampiro I', 'vampiro_1'],
+    ['Vampiro II', 'vampiro_2'],
+    ['Vampiro III', 'vampiro_3'],
     ['Vingador', 'vingador'],
     ['Zumbi', 'zumbi'],
     ['Reanimado', 'zumbi'],

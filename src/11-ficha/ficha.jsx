@@ -2628,6 +2628,9 @@ const ARTE_ITEM_SLUG = new Set([
   'marfim_celestial', 'marfim_mistica', 'marfim_podre',
   // Couro Podre, Fumo de Rolo e Bainha Pequena (31/12/2026, à tarde).
   'couro_podre', 'fumo_de_rolo', 'bainha_pequena',
+  // 31/12/2026, usuário: "A bainha pequena e bainha curta são a mesma coisa." A
+  // Bainha Curta ficou com a pintura nova; a antiga segue na Bainha Longa.
+  'bainha_longa',
   /* O FRASCO COM LÍQUIDO (29/12/2026, pinturas de 30/12): o mesmo vidro, meio ou
      cheio, nas quatro cores — ver arteDoFrasco. */
   'frasco_azul_meio', 'frasco_azul_cheio', 'frasco_dourado_meio', 'frasco_dourado_cheio',
@@ -2895,7 +2898,7 @@ const ARTE_BASE_POR_REGIAO = {
 const ARTE_SLUG_ALIAS = {
   alforge_duplo: 'alforge',
   algibeira_planense: 'algibeira',
-  bainha_5: 'bainha',          // "Bainha Longa" no catálogo
+  bainha_5: 'bainha_longa',          // "Bainha Longa" no catálogo
   // O Osso Demoníaco usa a pintura do Marfim Profano (04/12/2026, usuário).
   osso_demoniaco: 'marfim_demoniaca',
   // Os outros ossos, cada um com o marfim do seu tipo (31/12/2026).
