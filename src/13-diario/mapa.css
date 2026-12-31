@@ -479,7 +479,8 @@
 /* Mostrar e esconder (31/12/2026): o grupo no meio do rodapé do mapa, e o que
    cada botão apaga. Em tela estreita sobe uma linha, acima da escala e do zoom. */
 #root .menestrel-ui .mp-barra.mp-barra-camadas { top: auto; left: 50%; right: auto; bottom: 12px; translate: -50% 0; justify-content: center; flex-wrap: nowrap; }
-@media (max-width: 900px) {
+#root .menestrel-ui .mp-tela .mp-barra-camadas .mc-acao.mp-oculta i { opacity: .35; }
+@media (max-width: 560px) {
   #root .menestrel-ui .mp-barra.mp-barra-camadas { bottom: 60px; }
 }
 #root .menestrel-ui .mp-tela[data-sem~="reino"] :is(.mp-mk:has(> .mp-marca.reino), .mp-geo-nome[data-tipo="reino"]),

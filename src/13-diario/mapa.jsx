@@ -2301,7 +2301,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
      criatura, caminho'."). O que está escondido vai em data-sem na tela, e o
      mapa.css apaga as peças daquele tipo; nada é removido do mapa. */
   const [sem, setSem] = React.useState([]);
-  const MAPA_CAMADAS = [['reino', 'ti-crown', 'Reino', 'Kingdom'], ['cidade', 'ti-map-pin', 'Cidade', 'City'], ['local', 'ti-map-pin', 'Local', 'Place'],
+  const MAPA_CAMADAS = [['reino', 'ti-crown', 'Reino', 'Kingdom'], ['cidade', 'ti-building-castle', 'Cidade', 'City'], ['local', 'ti-map-pin', 'Local', 'Place'],
     ['criatura', 'ti-paw', 'Criatura', 'Creature'], ['caminho', 'ti-road', 'Caminho', 'Road']];
   React.useEffect(() => {
     if (!cheia) return undefined;
@@ -2561,9 +2561,13 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
               <div className="mp-grupo" role="group" aria-label={en ? 'Show on the map' : 'Mostrar no mapa'}>
                 {MAPA_CAMADAS.map(([k, ic, pt, ing]) => { const visivel = !sem.includes(k);
                   return (
-                    <button key={k} type="button" className={'mc-acao mp-ferr' + (visivel ? ' is-ativo' : '')} aria-pressed={visivel}
+                    /* SÓ ÍCONE, COMO O ZOOM (31/12/2026, usuário: "Os botões no canto
+                       inferior central são apenas ícones, e no padrão dos botões de
+                       '+ - x'"). Sem ouro: o escondido só apaga o tom do ícone. */
+                    <button key={k} type="button" className={'mc-acao mp-ferr so-ico' + (visivel ? '' : ' mp-oculta')} aria-pressed={visivel}
+                      aria-label={en ? ing : pt} data-dica={en ? ing : pt}
                       onClick={() => setSem((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))}>
-                      <i className={'ti ' + ic} aria-hidden="true" /><span className="mc-acao-rotulo">{en ? ing : pt}</span>
+                      <i className={'ti ' + ic} aria-hidden="true" />
                     </button>); })}
               </div>
             </div>
