@@ -608,8 +608,16 @@ const MAPA_FAUNA_DA_REGIAO = {
   eredra: { quem: (c) => /^(Cavalo Puro-Sangue Élfico|Cavalo do Rei|Andaluz|Ardennes|Unicórnio)$/.test(c.nome) },
   selvagens: { quem: (c) => /^(Orc|Goblin|Trol|Ogro)/.test(c.nome) },
 };
+/* O NOME DIZ A TERRA (31/12/2026, usuário: 'Criaturas tipo "Elefante Leva",
+   Leva quer dizer natural da Levânia.'). A criatura com a origem no nome só
+   aparece em volta do lugar de onde é, e ali entra entre as típicas. Cada
+   par: o que se lê no nome da criatura → o que se procura no nome do lugar
+   (sem acento). Sem o lugar no mapa, a origem não prende ninguém. */
+const MAPA_ORIGEM_NO_NOME = [[/\bleva\b/, 'levania'], [/\babadrim\b/, 'abadom'], [/-de-conti\b/, 'conti'], [/-de-telas\b/, 'telas'],
+  [/-do-frefo\b/, 'frefo'], [/\bdas geleiras\b/, 'geleiras']];
+const mapaOrigemDaCriatura = (c) => { const n = mapaSemAcento(c && c.nome); const o = MAPA_ORIGEM_NO_NOME.find(([re]) => re.test(n)); return o ? o[1] : null; };
 /* MAPA_RAIO_DO_REINO é também o raio em volta do lugar escolhido em que as
-   criaturas aparecem. As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
+   criaturas aparecem, e o da terra natal. As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
    reinos (o reino mais ocidental, Acordo, está em x≈3790). */
 const MAPA_X_SELVAGEM = 3600, MAPA_RAIO_DO_REINO = 330;
 const MAPA_TERRA_FIRME = ['Floresta', 'Pradaria', 'Montanha', 'Deserto', 'Gelo'];
@@ -621,6 +629,29 @@ function mapaRegiaoDoPonto(p, reinos) {
   const chave = perto ? mapaSemAcento(perto.nome) : '';
   return MAPA_FAUNA_DA_REGIAO[chave] ? chave : null;
 }
+/* O QUE SE ESCREVE É O GRUPO (31/12/2026, usuário: "As criaturas devem
+   aparecer de acordo com seu grupo, por exemplo, o orc possui grupo grande.
+   Então na região específica do mapa, teremos 'Grupo Grande de Orcs', ao
+   invés de 'Orc Líder'."). O grupo vem de criaturas.coletivo e a espécie de
+   criaturas.subtipo, no plural. Quem anda só (ou não tem grupo nem espécie
+   gravados) aparece com o próprio nome. */
+function mapaPlural(nome) {
+  return String(nome || '').trim().split(/\s+/).map((p) => {
+    if (/^(de|da|do|das|dos)$/i.test(p) || /[sx]$/i.test(p)) return p;
+    if (/^cão$/i.test(p)) return p.slice(0, -2) + 'ães';
+    if (/ão$/i.test(p)) return p.slice(0, -2) + 'ões';
+    if (/m$/i.test(p)) return p.slice(0, -1) + 'ns';
+    if (/[rz]$/i.test(p)) return p + 'es';
+    return p + 's';
+  }).join(' ');
+}
+function mapaRotuloDoGrupo(c, en) {
+  const grupo = mapaLista(c && c.coletivo)[0] || '', especie = String((c && c.subtipo) || '').trim();
+  const tamanho = /grande/i.test(grupo) ? ['Grupo Grande', 'Large group'] : /m[ée]dio/i.test(grupo) ? ['Grupo Médio', 'Medium group'] : /pequeno/i.test(grupo) ? ['Grupo Pequeno', 'Small group'] : null;
+  if (!tamanho || !especie) return String((c && c.nome) || '');
+  return (en ? tamanho[1] + ' of ' : tamanho[0] + ' de ') + mapaPlural(especie);
+}
+
 /* Os nomes miúdos, ESPALHADOS PELO MAPA: [{ id, nome, x, y, perto }]. Uma
    grade de 120 unidades (≈130 km), cada ponto um pouco fora do lugar para não
    parecer grade. O terreno do ponto: água pela grade de public/mapa/agua.json;
@@ -629,7 +660,7 @@ function mapaRegiaoDoPonto(p, reinos) {
    própria falam dela. `perto` marca os que só aparecem de perto (os outros, de mais
    longe). Mesma entrada, mesma saída: nada é sorteado a cada desenho. */
 const MAPA_FAUNA_PASSO = 120, MAPA_FAUNA_ALCANCE = 260;
-function mapaCriaturasNoMapa(lugares, criaturas, agua) {
+function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
   const lista = criaturas || [], material = lista.filter((c) => mapaLista(c.plano).includes('Material'));
   if (!lista.length || !agua) return [];
   const nomes = (x) => x.slice().sort((p, q) => String(p.nome).localeCompare(String(q.nome), 'pt-BR'));
@@ -641,6 +672,10 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua) {
   const vivem = (h) => porHabitat[h] || (porHabitat[h] = nomes(mapaFaunaDoHabitat(lista, h)));
   const daRegiao = (k) => { if (!k) return []; if (!porRegiao[k]) { const r = MAPA_FAUNA_DA_REGIAO[k]; porRegiao[k] = nomes((r.foraDoPlano ? lista : material).filter(r.quem)); } return porRegiao[k]; };
   const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
+  // a terra natal de quem a traz no nome: os pontos do mapa com aquele nome
+  const terraDe = new Map();
+  lista.forEach((c) => { const o = mapaOrigemDaCriatura(c); if (!o) return; const onde = (lugares || []).filter((l) => mapaSemAcento(l.nome).includes(o)); if (onde.length) terraDe.set(c, onde); });
+  const emCasa = (c, p) => { const onde = terraDe.get(c); return !onde || onde.some((l) => Math.hypot(l.x - p.x, l.y - p.y) <= MAPA_RAIO_DO_REINO); };
   const out = [];
   for (let j = 0; (j + 0.5) * MAPA_FAUNA_PASSO < MAPA_A; j += 1) for (let i = 0; (i + 0.5) * MAPA_FAUNA_PASSO < MAPA_L; i += 1) {
     const h = mapaHash('fauna:' + i + ':' + j);
@@ -653,14 +688,16 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua) {
       const t = beira || maisPerto(p, firmes, MAPA_FAUNA_ALCANCE);
       habitat = t ? t.habitat : 'Pradaria';
     }
-    const locais = daRegiao(mapaRegiaoDoPonto(p, reinos));
-    const daqui = locais.filter((c) => mapaLista(c.habitat).includes(habitat));
+    const locais = daRegiao(mapaRegiaoDoPonto(p, reinos)).filter((c) => emCasa(c, p));
+    const geral = vivem(habitat).filter((c) => emCasa(c, p));
+    // os naturais dali que vivem neste terreno, mais os da fauna da região
+    const naturais = geral.filter((c) => terraDe.has(c));
+    const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c))];
     const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
-    const geral = vivem(habitat);
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
     if (!fonte.length) continue;
     const c = fonte[(h >>> 16) % fonte.length];
-    out.push({ id: i + '.' + j + ':' + c.id, nome: c.nome, x: Math.round(p.x), y: Math.round(p.y), perto: !(i % 2 === 0 && j % 2 === 0) });
+    out.push({ id: i + '.' + j + ':' + c.id, nome: mapaRotuloDoGrupo(c, en), x: Math.round(p.x), y: Math.round(p.y), perto: !(i % 2 === 0 && j % 2 === 0) });
   }
   return out;
 }
@@ -991,7 +1028,7 @@ function criarMotorMapa(raiz, cfg) {
        é cara (dois mil pontos), então só se refaz quando muda o que a decide. */
     if (bichosDe.geo !== geoJson || bichosDe.fauna !== fauna || bichosDe.agua !== agua) {
       bichosDe = { geo: geoJson, fauna, agua, n: bichosDe.n + 1,
-        lista: plano === 'material' && agua ? mapaCriaturasNoMapa(mesa.lugares.filter((l) => !oculto(l)), fauna, agua).filter((b) => !naNevoa(b)) : [] };
+        lista: plano === 'material' && agua ? mapaCriaturasNoMapa(mesa.lugares.filter((l) => !oculto(l)), fauna, agua, en).filter((b) => !naNevoa(b)) : [] };
     }
     /* SÓ EM VOLTA DO LUGAR ESCOLHIDO (31/12/2026, usuário: "As criaturas no
        mapa só vão aparecer quando a cidade/reino/local for selecionado."). Sem
@@ -2059,7 +2096,7 @@ function mapaApiSupabase() {
   return {
     /* Só o que o mapa escreve — nada de ficha de combate. */
     async criaturas() {
-      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, plano, habitat');
+      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, subtipo, coletivo, plano, habitat');
       if (error) throw error;
       return data || [];
     },
@@ -2450,7 +2487,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,

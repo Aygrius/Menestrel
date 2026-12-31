@@ -722,3 +722,49 @@ describe('criaturas só em volta do lugar escolhido', () => {
     expect(fonte).toMatch(/const centro = foco\.tipo === 'lugar' \? alvo\(\) : null;\r?\n\s+const bichos = centro \? bichosDe\.lista\.filter\(/);
   });
 });
+
+/* 31/12/2026, usuário: "teremos 'Grupo Grande de Orcs', ao invés de 'Orc Líder'." */
+describe('o mapa escreve o grupo, não o indivíduo', () => {
+  const r = (nome, subtipo, coletivo) => window.mapaRotuloDoGrupo({ nome, subtipo, coletivo });
+  it('grupo e espécie no plural', () => {
+    expect(r('Orc Capitão', 'Orc', 'Grupo Grande')).toBe('Grupo Grande de Orcs');
+    expect(r('Lobo-cinzento', 'Lobo', 'Grupo Pequeno')).toBe('Grupo Pequeno de Lobos');
+    expect(r('Leão do Império', 'Leão', 'Médio')).toBe('Grupo Médio de Leões');       // valor antigo, sem "Grupo"
+    expect(r('Labrador', 'Cão', 'Grupo Pequeno')).toBe('Grupo Pequeno de Cães');
+    expect(r('Trol', 'Trol', 'Grupo Pequeno')).toBe('Grupo Pequeno de Trols');
+    expect(r('Avestruz Pardo', 'Avestruz', 'Grupo Médio')).toBe('Grupo Médio de Avestruzes');
+    expect(r('Feratus', 'Feratus', 'Grupo Médio')).toBe('Grupo Médio de Feratus');
+  });
+  it('quem anda só, ou não tem espécie gravada, fica com o próprio nome', () => {
+    expect(r('Basilisco', 'Basilisco', 'Solitário')).toBe('Basilisco');
+    expect(r('Urso Polar', '', 'Grupo Pequeno')).toBe('Urso Polar');
+    expect(r('Sobek', null, null)).toBe('Sobek');
+  });
+});
+
+/* 31/12/2026, usuário: 'Criaturas tipo "Elefante Leva", Leva quer dizer
+   natural da Levânia.' */
+describe('a origem no nome da criatura', () => {
+  it('lê a terra no nome', () => {
+    expect(window.mapaOrigemDaCriatura({ nome: 'Elefante Leva' })).toBe('levania');
+    expect(window.mapaOrigemDaCriatura({ nome: 'Lince Abadrim' })).toBe('abadom');
+    expect(window.mapaOrigemDaCriatura({ nome: 'Corvo-de-conti' })).toBe('conti');
+    expect(window.mapaOrigemDaCriatura({ nome: 'Lobo-cinzento' })).toBe(null);
+    expect(window.mapaOrigemDaCriatura({ nome: 'Levantador' })).toBe(null);   // "leva" só como palavra inteira
+  });
+  it('o Elefante Leva só aparece em volta da Levânia', () => {
+    const agua = { cel: 100, nx: 60, ny: 47, celulas: new Uint8Array(60 * 47) };
+    const fauna = [
+      { id: 1, nome: 'Elefante Leva', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria' },
+      { id: 2, nome: 'Touro Angus', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria' },
+    ];
+    const levania = { id: 'lev', tipo: 'reino', nome: 'Levânia', x: 3846, y: 2051 };
+    const nomes = window.mapaCriaturasNoMapa([levania], fauna, agua);
+    const elefantes = nomes.filter((n) => n.nome === 'Elefante Leva');
+    expect(elefantes.length).toBeGreaterThan(3);
+    expect(elefantes.every((n) => Math.hypot(n.x - 3846, n.y - 2051) <= 330)).toBe(true);
+    // sem a Levânia no mapa, a origem não prende ninguém
+    const solto = window.mapaCriaturasNoMapa([], fauna, agua).filter((n) => n.nome === 'Elefante Leva');
+    expect(solto.some((n) => Math.hypot(n.x - 3846, n.y - 2051) > 330)).toBe(true);
+  });
+});
