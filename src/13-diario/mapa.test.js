@@ -719,7 +719,7 @@ describe('criaturas só em volta do lugar escolhido', () => {
   it('o motor filtra pelo lugar em foco', async () => {
     const fs = await import('node:fs');
     const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8');
-    expect(fonte).toMatch(/const centro = foco\.tipo === 'lugar' \? alvo\(\) : null;\r?\n\s+const bichos = centro \? bichosDe\.lista\.filter\(/);
+    expect(fonte).toMatch(/const centro = foco\.tipo === 'lugar' \? alvo\(\) : null;[\s\S]{0,600}const bichos = !centro \? \[\] : centro\.tipo === 'reino' \? bichosDe\.lista\.filter\(/);
   });
 });
 
@@ -840,8 +840,36 @@ describe('mostrar e esconder no mapa', () => {
   it('cinco botões no rodapé, e o CSS apaga o que está em data-sem', async () => {
     const fs = await import('node:fs');
     const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8'), css = fs.readFileSync('src/13-diario/mapa.css', 'utf8');
-    expect(fonte).toMatch(/const MAPA_CAMADAS = \[\['reino',[^\]]+\], \['cidade',[^\]]+\], \['local',[^\]]+\],\r?\n\s+\['criatura',[^\]]+\], \['caminho',[^\]]+\]\];/);
+    expect(fonte).toMatch(/const MAPA_CAMADAS = \[\['reino',[^\]]+\], \['cidade',[^\]]+\], \['local',[^\]]+\],[\s\S]{0,400}\['geografia',[^\]]+\], \['criatura',[^\]]+\], \['caminho',[^\]]+\]\];/);
     expect(fonte).toContain('<div className="mp-tela" ref={raiz} data-sem={sem.join(\' \')}>');
-    ['reino', 'cidade', 'local', 'criatura', 'caminho'].forEach((k) => expect(css).toContain(`.mp-tela[data-sem~="${k}"]`));
+    expect(fonte).toContain("const [sem, setSem] = React.useState(['cidade', 'criatura', 'caminho']);");
+    ['reino', 'cidade', 'local', 'geografia', 'criatura', 'caminho'].forEach((k) => expect(css).toContain(`.mp-tela[data-sem~="${k}"]`));
+  });
+});
+
+/* 31/12/2026, usuário: "Quando eu clicar em um local, deve mostrar os animais
+   daquele local. [...] cliquei em Lago da Sereia, e mostrou criaturas do reino
+   todo. E curiosamente aqui não tem Sereia." */
+describe('as criaturas do lugar escolhido', () => {
+  const agua = { cel: 100, nx: 60, ny: 47, celulas: new Uint8Array(60 * 47) };
+  const fauna = [
+    { id: 1, nome: 'Sereia', tipo: 'Místico', subtipo: 'Sereia', coletivo: 'Pequeno', plano: 'Material', habitat: 'Mar, Rio', estagio: 6 },
+    { id: 2, nome: 'Carpa', tipo: 'Animal', subtipo: 'Carpa', coletivo: 'Grupo Médio', plano: 'Material', habitat: 'Rio', estagio: 2 },
+    { id: 3, nome: 'Touro Angus', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria', estagio: 2 },
+    { id: 4, nome: 'Corvo-de-conti', tipo: 'Animal', subtipo: 'Corvo', coletivo: 'Grupo Pequeno', plano: 'Material', habitat: 'Floresta', estagio: 1 },
+  ];
+  it('o nome do lugar diz o terreno e a criatura', () => {
+    expect(window.mapaTerrenoDoNome('Lago da Sereia')).toBe('Rio');
+    expect(window.mapaTerrenoDoNome('Torre de Vigia')).toBe(null);
+    expect(window.mapaCriaturasNoNome('Lago da Sereia', fauna).map((c) => c.nome)).toEqual(['Sereia']);
+    expect(window.mapaCriaturasNoNome('Ilha dos Corvos', fauna).map((c) => c.nome)).toEqual(['Corvo-de-conti']);
+  });
+  it('no Lago da Sereia: poucos nomes, todos perto, de água doce, e com Sereia', () => {
+    const lago = { id: 'ls', nome: 'Lago da Sereia', x: 4500, y: 2000, raio: 90 };
+    const nomes = window.mapaCriaturasNoMapa([], fauna, agua, false, lago);
+    expect(nomes.length).toBe(4);   // três Sereias (a da casa repete) e a Carpa, uma vez só
+    expect(nomes.every((n) => Math.hypot(n.x - 4500, n.y - 2000) <= 91)).toBe(true);
+    expect(nomes.filter((n) => n.nome === 'Grupo Pequeno de Sereias').length).toBeGreaterThanOrEqual(3);
+    expect(nomes.some((n) => n.nome === 'Touro Angus')).toBe(false);
   });
 });

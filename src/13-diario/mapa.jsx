@@ -706,7 +706,25 @@ function mapaEscolherPorPeso(lista, r) {
    própria falam dela. `perto` marca os que só aparecem de perto (os outros, de mais
    longe). Mesma entrada, mesma saída: nada é sorteado a cada desenho. */
 const MAPA_FAUNA_PASSO = 120, MAPA_FAUNA_ALCANCE = 260;
-function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
+/* AS CRIATURAS DAQUELE LUGAR (31/12/2026, usuário: "Quando eu clicar em um
+   local, deve mostrar os animais daquele local. Por exemplo, eu cliquei em
+   Lago da Sereia, e mostrou criaturas do reino todo. E curiosamente aqui não
+   tem Sereia."). Com `em` ({ id, nome, x, y, raio, n }) a função deixa a
+   grade do mundo e escreve `n` nomes em volta do lugar, dentro do raio dele.
+   O terreno é o que o nome do lugar diz (lago, floresta, serra…), e a
+   criatura citada no nome (Lago da Sereia, Ilha dos Corvos, Recifes do
+   Tubarão) mora ali: metade dos nomes é dela. */
+const MAPA_RAIO_DO_LOCAL = 90, MAPA_RAIO_DA_CIDADE = 130, MAPA_NOMES_DO_LUGAR = 6;
+const MAPA_TERRENO_NO_NOME = [[/\b(lago|lagoa|rio|riacho|corrego|pantano|mangue|brejo|cachoeira|fonte)\b/, 'Rio'], [/\b(mar|baia|recife|recifes|estreito|golfo|costa|praia)\b/, 'Mar'],
+  [/\b(floresta|bosque|mata|selva)\b/, 'Floresta'], [/\b(monte|montes|serra|montanha|montanhas|pico|cordilheira|vulcao|mina|minas|caverna)\b/, 'Montanha'],
+  [/\b(deserto|duna|dunas|oasis)\b/, 'Deserto'], [/\b(geleira|geleiras|tundra|gelo|neve)\b/, 'Gelo']];
+function mapaTerrenoDoNome(nome) { const n = mapaSemAcento(nome); const t = MAPA_TERRENO_NO_NOME.find(([re]) => re.test(n)); return t ? t[1] : null; }
+// As criaturas que o nome do lugar cita, pela espécie ou pelo nome, no singular ou no plural.
+function mapaCriaturasNoNome(nome, criaturas) {
+  const palavras = new Set(mapaSemAcento(nome).split(/[^a-z]+/).filter((p) => p.length >= 4).flatMap((p) => [p, p.replace(/s$/, '')]));
+  return (criaturas || []).filter((c) => [c.subtipo, c.nome].some((t) => { const k = mapaSemAcento(t || ''); return k.length >= 4 && palavras.has(k); }));
+}
+function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   const lista = criaturas || [], material = lista.filter((c) => mapaLista(c.plano).includes('Material'));
   if (!lista.length || !agua) return [];
   const nomes = (x) => x.slice().sort((p, q) => String(p.nome).localeCompare(String(q.nome), 'pt-BR'));
@@ -727,12 +745,25 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
   lista.forEach((c) => { const o = mapaOrigemDaCriatura(c); if (!o) return; const onde = (lugares || []).filter((l) => l.tipo !== 'criatura' && mapaSemAcento(l.nome).includes(o)); if (onde.length) terraDe.set(c, onde); });
   const emCasa = (c, p) => { const onde = terraDe.get(c); return !onde || onde.some((l) => Math.hypot(l.x - p.x, l.y - p.y) <= MAPA_RAIO_DO_REINO); };
   const out = [];
-  for (let j = 0; (j + 0.5) * MAPA_FAUNA_PASSO < MAPA_A; j += 1) for (let i = 0; (i + 0.5) * MAPA_FAUNA_PASSO < MAPA_L; i += 1) {
+  const pontos = [];
+  if (em) {
+    const n = em.n || MAPA_NOMES_DO_LUGAR;
+    for (let k = 0; k < n; k += 1) {   // em espiral, para se espalharem por igual em volta do lugar
+      const ang = k * 2.39996 + (mapaHash('lugar:' + em.id) % 628) / 100, r = em.raio * Math.sqrt((k + 0.5) / n);
+      pontos.push({ p: { x: em.x + Math.cos(ang) * r, y: em.y + Math.sin(ang) * r }, h: mapaHash('lugar:' + em.id + ':' + k), id: 'l' + k, perto: false, k });
+    }
+  } else for (let j = 0; (j + 0.5) * MAPA_FAUNA_PASSO < MAPA_A; j += 1) for (let i = 0; (i + 0.5) * MAPA_FAUNA_PASSO < MAPA_L; i += 1) {
     const h = mapaHash('fauna:' + i + ':' + j);
-    const p = { x: (i + 0.5) * MAPA_FAUNA_PASSO + ((h & 63) - 32), y: (j + 0.5) * MAPA_FAUNA_PASSO + (((h >>> 6) & 63) - 32) };
+    pontos.push({ p: { x: (i + 0.5) * MAPA_FAUNA_PASSO + ((h & 63) - 32), y: (j + 0.5) * MAPA_FAUNA_PASSO + (((h >>> 6) & 63) - 32) }, h, id: i + '.' + j, perto: !(i % 2 === 0 && j % 2 === 0) });
+  }
+  const terrenoDoLugar = em ? mapaTerrenoDoNome(em.nome) : null;
+  const citadas = em ? nomes(mapaCriaturasNoNome(em.nome, material)) : [];
+  const ditos = new Set();
+  pontos.forEach(({ p, h, id, perto, k }) => {
     const naAgua = molhado(p);
     let habitat;
-    if (naAgua) { const t = maisPerto(p, aguas, 500); habitat = t ? t.habitat : 'Mar'; }
+    if (terrenoDoLugar) habitat = terrenoDoLugar;
+    else if (naAgua) { const t = maisPerto(p, aguas, 500); habitat = t ? t.habitat : 'Mar'; }
     else {
       const beira = (h >>> 12) % 3 === 0 ? maisPerto(p, aguas.filter((t) => t.habitat === 'Rio'), 90) : null;
       const t = beira || maisPerto(p, firmes, MAPA_FAUNA_ALCANCE);
@@ -745,10 +776,16 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
     const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c))];
     const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
-    if (!fonte.length) continue;
-    const c = mapaEscolherPorPeso(fonte, (h >>> 16) / 65536);
-    out.push({ id: i + '.' + j + ':' + c.id, nome: mapaRotuloDoGrupo(c, en), x: Math.round(p.x), y: Math.round(p.y), perto: !(i % 2 === 0 && j % 2 === 0) });
-  }
+    const daCasa = citadas.length && k % 2 === 0 ? citadas : null;   // a criatura que dá nome ao lugar
+    // em volta de um lugar cada grupo aparece uma vez só (a criatura da casa pode repetir)
+    const semRepetir = (x) => (em ? x.filter((q) => !ditos.has(mapaRotuloDoGrupo(q, en))) : x);
+    let escolha = daCasa || semRepetir(fonte);
+    if (!escolha.length && em) escolha = semRepetir(geral);
+    if (!escolha.length) return;
+    const c = mapaEscolherPorPeso(escolha, (h >>> 16) / 65536);
+    ditos.add(mapaRotuloDoGrupo(c, en));
+    out.push({ id: id + ':' + c.id, nome: mapaRotuloDoGrupo(c, en), x: Math.round(p.x), y: Math.round(p.y), perto });
+  });
   return out;
 }
 
@@ -978,6 +1015,7 @@ function criarMotorMapa(raiz, cfg) {
     const passo = passoDaRegua();
     elMapa.dataset.nomes = passo <= 50 ? 4 : passo <= 100 ? 3 : passo <= 200 ? 2 : passo <= 400 ? 1 : 0;
     escala();
+    if (pronto && foco.tipo === 'lugar') geoDesenhar();   // as criaturas do lugar acompanham o zoom (a assinatura evita redesenho à toa)
   }
   let voo = 0;
   function voar(x, y, s, ms = 900) {
@@ -1085,8 +1123,13 @@ function criarMotorMapa(raiz, cfg) {
        mapa só vão aparecer quando a cidade/reino/local for selecionado."). Sem
        nada escolhido, o mapa fica limpo. */
     const centro = foco.tipo === 'lugar' ? alvo() : null;
-    const bichos = centro ? bichosDe.lista.filter((b) => Math.hypot(b.x - centro.x, b.y - centro.y) <= MAPA_RAIO_DO_REINO) : [];
-    const ass = (geoSel || '') + '|' + focoId + '|' + geoJson + '|' + bichosDe.n;
+    // Reino: os da grade do mundo, no raio dele. Cidade e local: só os dali (mapaCriaturasNoMapa com `em`).
+    // De perto o raio encolhe para os nomes ficarem na tela, em volta do lugar (uns 190px); o teto é o do tipo.
+    const raioDoLugar = centro && centro.tipo !== 'reino' ? Math.round(Math.min(centro.tipo === 'cidade' ? MAPA_RAIO_DA_CIDADE : MAPA_RAIO_DO_LOCAL, 190 / (cam.s || 1))) : 0;
+    const bichos = !centro ? [] : centro.tipo === 'reino' ? bichosDe.lista.filter((b) => Math.hypot(b.x - centro.x, b.y - centro.y) <= MAPA_RAIO_DO_REINO)
+      : plano === 'material' && agua ? mapaCriaturasNoMapa(mesa.lugares.filter((l) => !oculto(l)), fauna, agua, en,
+        { id: centro.id, nome: centro.nome, x: centro.x, y: centro.y, raio: raioDoLugar }).filter((b) => !naNevoa(b)) : [];
+    const ass = (geoSel || '') + '|' + focoId + '|' + geoJson + '|' + bichosDe.n + '|' + raioDoLugar;
     if (!forcar && ass === geoAssinatura) return; geoAssinatura = ass;
     el.innerHTML = geo.map((e) => `<span class="mp-geo-nome${geoSel === e.id ? ' sel' : ''}${focoId === e.id ? ' foco' : ''}" data-geo="${esc(e.id)}" data-lugar="${esc(e.id)}" data-tipo="${esc(e.tipo)}" data-imp="${esc(e.importancia)}" style="left:${e.x}px;top:${e.y}px${geoEstilo(e)}">${esc(e.nome)}</span>`).join('')
       + bichos.map((b) => `<span class="mp-fauna-nome" data-fauna="${esc(b.id)}"${b.perto ? ' data-perto="1"' : ''} style="left:${b.x}px;top:${b.y}px">${esc(b.nome)}</span>`).join('');
@@ -2300,9 +2343,12 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
      meio do mapa, canto inferior para mostrar/esconder 'reino, cidade, local,
      criatura, caminho'."). O que está escondido vai em data-sem na tela, e o
      mapa.css apaga as peças daquele tipo; nada é removido do mapa. */
-  const [sem, setSem] = React.useState([]);
+  // Cidade, Criatura e Caminho começam escondidos (31/12/2026, usuário: "Por padrão, os botões cidade, criatura e caminho ficam desativados.").
+  const [sem, setSem] = React.useState(['cidade', 'criatura', 'caminho']);
   const MAPA_CAMADAS = [['reino', 'ti-crown', 'Reino', 'Kingdom'], ['cidade', 'ti-building-castle', 'Cidade', 'City'], ['local', 'ti-map-pin', 'Local', 'Place'],
-    ['criatura', 'ti-paw', 'Criatura', 'Creature'], ['caminho', 'ti-road', 'Caminho', 'Road']];
+    /* GEOGRAFIA (31/12/2026, usuário: "Depois de desativar tudo, sobrou o nome dos rios, florestas, etc. [...] deveríamos
+       criar um outro botão para 'Geografia'?"): os nomes de mar, rio, lago, serra, floresta, deserto, ilha e região. */
+    ['geografia', 'ti-mountain', 'Geografia', 'Geography'], ['criatura', 'ti-paw', 'Criatura', 'Creature'], ['caminho', 'ti-road', 'Caminho', 'Road']];
   React.useEffect(() => {
     if (!cheia) return undefined;
     // depois de a moldura crescer (o motor remede no ResizeObserver)
@@ -2595,7 +2641,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaPesoDaCriatura, mapaEscolherPorPeso,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,

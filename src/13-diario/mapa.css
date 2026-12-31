@@ -486,6 +486,7 @@
 #root .menestrel-ui .mp-tela[data-sem~="reino"] :is(.mp-mk:has(> .mp-marca.reino), .mp-geo-nome[data-tipo="reino"]),
 #root .menestrel-ui .mp-tela[data-sem~="cidade"] :is(.mp-mk:has(> .mp-marca.vila), .mp-geo-nome[data-tipo="cidade"]),
 #root .menestrel-ui .mp-tela[data-sem~="local"] :is(.mp-mk:has(> .mp-marca.local), .mp-geo-nome[data-tipo="local"]),
+#root .menestrel-ui .mp-tela[data-sem~="geografia"] .mp-geo-nome,
 #root .menestrel-ui .mp-tela[data-sem~="criatura"] :is(.mp-mk:has(> .mp-marca.criatura), .mp-fauna-nome),
 #root .menestrel-ui .mp-tela[data-sem~="caminho"] :is(.mp-cam, .mp-cam-borda) { display: none; }
 @media (max-width: 768px) {
