@@ -5,3 +5,5 @@ update itens set armazena = 3, porte = 'unico', atualizado_em = now(),
 where slug = 'bainha';
 -- A Carapaça dos Braços usava a pintura da Manopla (peça de mão); passa à do Avambraço.
 update itens set arte = 'bracos-medio', atualizado_em = now() where slug = 'carapaca_bracos';
+-- 31/12/2026: duplicata da Bainha Curta, apagada com o sim do usuário.
+delete from itens where slug = 'bainha_pequena';
