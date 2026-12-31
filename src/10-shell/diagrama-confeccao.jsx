@@ -129,37 +129,22 @@ function cadeiaDoItem(grafo, slug, soMateriais) {
    Usuário: 'A página "Confecção" não pode ficar mais parecida com
    "Inventário" e "Loja"?' — e, perguntado até onde: "Vitrine como a Loja".
    As casas são as da Loja (.vitrine, 07-inventario/loja.jsx): pintura grande
-   e nome, no tamanho que cabe sem rolar (ajustarVitrine). Saíram as colunas
+   e nome, num tamanho só. Saíram as colunas
    por nível e os fios de 30/12/2026. Onde a Loja põe o preço, o material do
    item em foco diz o que há na mochila: "3/20", em brasa quando falta.
    `itens`: [{ slug, cat, qtd?, tem?, falta?, abre }] — `abre` é o que se
    fabrica (clicar abre a receita dele); matéria-prima só se olha. */
 function ConfeccaoVitrine({ itens, en, onAbrir }) {
-  const usaLinhas = _dc('useEmLinhasNoCelular');
-  const celular = usaLinhas ? usaLinhas() : false;
   const Icone = _dc('ItemIcone');
-  const ref = useRefDC(null);
-  const [area, setArea] = useStateDC({ l: 1300, a: 600 });
-  useLayoutEffectDC(() => {
-    const el = ref.current;
-    if (!el || celular) return undefined;
-    const medir = () => {
-      if (!el.clientHeight) return;
-      setArea((x) => (x.l === el.offsetWidth && x.a === el.clientHeight ? x : { l: el.offsetWidth, a: el.clientHeight }));
-    };
-    medir();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(medir);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [celular]);
-  const m0 = (_dc('ajustarVitrine') || (() => ({ cols: 8, pintura: 112 })))({ largura: area.l, altura: area.a, n: itens.length });
-  /* Poucas casas não se espalham pela janela: a fileira tem quantas casas
-     desse tamanho couberem, e as que há encostam à esquerda — dois materiais
-     ficam lado a lado, não um em cada metade nem empilhados. */
-  const m = m0.rola ? m0 : { ...m0, cols: Math.max(m0.cols, Math.floor((area.l - 36 + 10) / (Math.max(112, m0.pintura) + 10))) };
+  /* A PINTURA TEM UM TAMANHO SÓ (31/12/2026, usuário: "O tamanho das imagens
+     deve ser padronizado, e diminua o espaçamento vertical pois está com
+     muito espaço após o texto"). Até aqui a casa crescia e encolhia com a
+     quantidade (ajustarVitrine, a conta da Loja): 8 armaduras leves vinham
+     maiores que as 29 do grupo. Agora o tamanho é fixo no CSS
+     (.confeccao-vitrine), a casa tem a altura do que traz, e o que não
+     couber rola. */
   return (
-    <div className="vitrine confeccao-vitrine" ref={ref} style={celular ? undefined : { '--vit-cols': m.cols, '--vit-pintura': m.pintura + 'px' }}>
+    <div className="vitrine confeccao-vitrine">
       {itens.map((v, i) => {
         const icone = (_dc('invItemIcon') || (() => 'ti-box'))(v.cat);
         const qtd = v.qtd ? (v.tem != null ? v.tem + '/' + v.qtd : String(v.qtd)) : null;

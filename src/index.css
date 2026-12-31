@@ -21425,6 +21425,16 @@ html, body,
 /* A vitrine: as casas são as da Loja (.vitrine). O "tem/precisa" ocupa o
    lugar do preço; brasa só quando falta. A matéria-prima não é botão. */
 #root .menestrel-ui .modal-confeccao .confeccao-grupos { margin: 0; }
+/* Um tamanho só de pintura, casas encostadas à esquerda, e a casa com a
+   altura do que traz (a da Loja reserva 80px para nome e preço). No celular
+   valem as linhas da .vitrine. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .confeccao-vitrine {
+    --vit-pintura: 120px; grid-template-columns: repeat(auto-fill, 132px); justify-content: start; gap: 14px 10px;
+  }
+  #root .menestrel-ui .confeccao-vitrine .vitrine-item { height: auto; padding: 6px 0 8px; }
+  #root .menestrel-ui .confeccao-vitrine .vitrine-preco { margin-top: 2px; min-height: 0; }
+}
 #root .menestrel-ui .confeccao-qtd { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
 #root .menestrel-ui .confeccao-qtd.is-falta { color: var(--alerta); }
 #root .menestrel-ui .vitrine-item.confeccao-materia { cursor: default; }

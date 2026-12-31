@@ -65,7 +65,10 @@ describe('o lugar da página', () => {
     const css = readFileSync('src/index.css', 'utf8');
     expect(css).not.toMatch(/\.ms-modal\.modal-confeccao \{\r?\n\s+width/);
     expect(css).not.toMatch(/confeccao-quadro|confeccao-fio/);
-    expect(vista).toMatch(/<div className="vitrine confeccao-vitrine" ref=\{ref\}/);
+    expect(vista).toMatch(/<div className="vitrine confeccao-vitrine">/);
+    // "O tamanho das imagens deve ser padronizado": um tamanho só, no CSS.
+    expect(vista).not.toMatch(/ajustarVitrine'\)/);
+    expect(css).toMatch(/\.confeccao-vitrine \{\r?\n\s+--vit-pintura: 120px;/);
     expect(vista).not.toMatch(/DiagramaFios|confeccao-nivel/);
   });
   it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {
