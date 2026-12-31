@@ -125,6 +125,8 @@
   width: 100%; min-height: 44px; padding: 8px; display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 6px;
 }
 #root .menestrel-ui .mp-tela .mp-linha:hover { background: rgba(138,110,64,.10); }
+/* Linha que só informa (as criaturas do terreno, 31/12/2026): não é botão. */
+#root .menestrel-ui .mp-tela .mp-linha.mp-linha--fixa:hover { background: none; }
 #root .menestrel-ui .mp-linha:focus-visible { outline-offset: -2px; }
 #root .menestrel-ui .mp-tela .mp-linha[aria-current="true"] { background: var(--vivo-fundo); box-shadow: inset 0 0 0 1px var(--vivo); }
 #root .menestrel-ui .mp-linha[aria-current="true"] :is(.mp-ln-nome, .mp-ln-num) { color: var(--vivo); }

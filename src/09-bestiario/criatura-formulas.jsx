@@ -217,8 +217,11 @@ function guardarNaMochila(equipamento, slug, qtd, dentro = null) {
    (scripts/sql/saque-por-tipo-e-materias-primas-2026-10-06.sql): carne,
    sangue, couro, pelo, pena, marfim, osso e óleo em todas as variantes do
    tipo (_animal, _draconico, _celestial…), e as essências dos elementais. */
-const PARTE_DO_CORPO_RE = /^(carne|sangue|couro|pelo|pena|marfim|osso|oleo)(_|$)/;
-const ESSENCIAS_ELEMENTAIS = ['fogo_vivo', 'karma_liquido', 'energia_cinetica', 'po_de_diamante'];
+/* Ovo, secreção e o mineral do plano entraram em 31/12/2026, com a revisão
+   do saque (scripts/criaturas/saque-e-habitat-2026-12-31.cjs). */
+const PARTE_DO_CORPO_RE = /^(carne|sangue|couro|pelo|pena|marfim|osso|oleo|ovo|secrecao)(_|$)/;
+const ESSENCIAS_ELEMENTAIS = ['fogo_vivo', 'karma_liquido', 'energia_cinetica', 'po_de_diamante',
+  'ignivar', 'nautilium', 'aerilium', 'gravornita', 'inferium', 'luminar', 'arcanitro'];
 function ehParteDoCorpo(slug) {
   const s = String(slug || '');
   return PARTE_DO_CORPO_RE.test(s) || ESSENCIAS_ELEMENTAIS.includes(s);

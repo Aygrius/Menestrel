@@ -628,3 +628,30 @@ describe('mapa em tela cheia no celular', () => {
     expect(css).toMatch(/\.mp-pagina\.mp-cheia \.mp-painel \{ bottom: calc\(8px \+ env\(safe-area-inset-bottom/);
   });
 });
+
+/* 31/12/2026, usuário: "Adicione no mapa, identificando a região (floresta,
+   rio, mar pradaria, montanha) uma identificação de incidência de criaturas
+   [...] Apenas criaturas do plano material podem ser mostradas no mapa." */
+describe('criaturas do terreno', () => {
+  const geo = (g, nome = 'X') => ({ nome, estilo: { geo: g } });
+  it('o nome escrito no mapa diz o terreno', () => {
+    expect(window.mapaHabitatDoLugar(geo('floresta'))).toBe('Floresta');
+    expect(window.mapaHabitatDoLugar(geo('serra'))).toBe('Montanha');
+    expect(window.mapaHabitatDoLugar(geo('lago'))).toBe('Rio');
+    expect(window.mapaHabitatDoLugar(geo('planicie'))).toBe('Pradaria');
+    expect(window.mapaHabitatDoLugar(geo('regiao', 'Geleiras do Norte'))).toBe('Gelo');
+    expect(window.mapaHabitatDoLugar(geo('regiao', 'Terras Baixas'))).toBe(null);
+    expect(window.mapaHabitatDoLugar({ nome: 'Saravossa' })).toBe(null);   // cidade não é terreno
+  });
+  it('só quem vive ali, e só do plano material', () => {
+    const lista = [
+      { id: 1, nome: 'Urso', plano: 'Material', habitat: 'Floresta, Montanha' },
+      { id: 2, nome: 'Dragão', plano: 'Elemental', habitat: 'Montanha' },
+      { id: 3, nome: 'Sereia', plano: 'Material', habitat: 'Mar' },
+      { id: 4, nome: 'Grifo', plano: 'Material, Celestial', habitat: 'Montanha' },
+      { id: 5, nome: 'Sem plano', plano: null, habitat: 'Montanha' },
+    ];
+    expect(window.mapaFaunaDoHabitat(lista, 'Montanha').map((c) => c.nome)).toEqual(['Grifo', 'Urso']);
+    expect(window.mapaFaunaDoHabitat(lista, null)).toEqual([]);
+  });
+});

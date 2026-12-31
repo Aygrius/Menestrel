@@ -564,7 +564,32 @@ function mapaPlanoDe(dados, pjId) {
           mesa, marcas, gente: [{ id, nome, foto, eu }],
           aoMudarMesa(dados), aoMudarMarcas(marcas) }
    devolve { receber(dados), buscar(texto), falhou(), destruir() } */
+/* A INCIDÊNCIA DE CRIATURAS (31/12/2026, usuário: "Adicione no mapa,
+   identificando a região (floresta, rio, mar pradaria, montanha) uma
+   identificação de incidência de criaturas [...] Apenas criaturas do plano
+   material podem ser mostradas no mapa."). O nome de rio, serra ou floresta
+   escrito no mapa já diz o terreno (estilo.geo); a criatura diz onde vive
+   (criaturas.habitat, vários separados por vírgula). Escolher o nome no mapa
+   lista, no painel, quem vive naquele terreno. */
+const MAPA_HABITAT_DO_GEO = { floresta: 'Floresta', rio: 'Rio', lago: 'Rio', mar: 'Mar', planicie: 'Pradaria', serra: 'Montanha', vulcao: 'Montanha', deserto: 'Deserto' };
+const mapaSemAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function mapaHabitatDoLugar(l) {
+  const geo = l && l.estilo && l.estilo.geo;
+  if (!geo) return null;
+  // Tundra e Geleiras estão no mapa como "região": o nome é que diz o gelo.
+  if (/tundra|geleira|gelo|neve|glacia/.test(mapaSemAcento(l.nome))) return 'Gelo';
+  return MAPA_HABITAT_DO_GEO[geo] || null;
+}
+const mapaLista = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
+function mapaFaunaDoHabitat(criaturas, habitat) {
+  if (!habitat) return [];
+  return (criaturas || [])
+    .filter((c) => mapaLista(c.plano).includes('Material') && mapaLista(c.habitat).includes(habitat))
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+}
+
 function criarMotorMapa(raiz, cfg) {
+  let fauna = Array.isArray(cfg.fauna) ? cfg.fauna : [];
   const L = MAPA_L, A = MAPA_A, dist = mapaDist, km = mapaKm, caminho = mapaComprimento, projeta = mapaProjeta;
   const en = !!cfg.en, mestre = cfg.papel === 'mestre';
   const tr = (pt, ing) => (en ? ing : pt);
@@ -1310,6 +1335,14 @@ function criarMotorMapa(raiz, cfg) {
       if (modo === 'local') h += quadro(tr('Locais no mapa', 'Places on the map'), locaisNoMapa.length, colLonge, locaisNoMapa.map(doLugar).join(''),
         tr('Nenhum local no mapa ainda. Escolha um cadastrado na lista acima e toque onde ele fica.', 'No place on the map yet. Pick a registered one in the list above and tap where it is.'));
     }
+    /* As criaturas do terreno escolhido — só no plano material (31/12/2026). */
+    const habitat = plano === 'material' && foco.tipo === 'lugar' ? mapaHabitatDoLugar(a) : null;
+    if (habitat) {
+      const vivem = mapaFaunaDoHabitat(fauna, habitat);
+      if (vivem.length) h += quadro(tr('Criaturas', 'Creatures'), vivem.length, tr('Classe', 'Class'), vivem.map((c) =>
+        `<li><div class="mp-linha mp-linha--fixa" data-criatura="${esc(c.id)}"><span class="mp-ln-ico"><i class="ti ti-paw" aria-hidden="true"></i></span>
+        <span class="mp-ln-txt"><span class="mp-ln-nome">${esc(c.nome)}</span></span><span class="mp-ln-num">${esc(mapaLista(c.tipo)[0] || '')}</span></div></li>`).join(''));
+    }
     // A comitiva é só do Mestre (22/11/2026, usuário: "O personagem não terá informações de onde os outros personagens estão").
     if (!cfg.semMesa && mestre) h += quadro(tr('Comitiva', 'Party'), gente.length, tr('Onde está', 'Where'), gente.map((g) => {
       const p = mesa.gente[g.id];
@@ -1915,6 +1948,8 @@ function criarMotorMapa(raiz, cfg) {
       juntarMundo(); acertarNomes(); if (pronto) desenhar();
     },
     buscar(texto) { busca = texto || ''; listas(); },
+    /* As criaturas chegaram (ou mudaram): o quadro do terreno se refaz. */
+    receberFauna(lista) { fauna = Array.isArray(lista) ? lista : []; if (pronto) listas(); },
     /* O rodapé da janela do lugar (10/12/2026) aperta o mesmo botão do passe. */
     acao(nome) {
       const b = document.createElement('button'); b.dataset.acao = nome;
@@ -1939,6 +1974,12 @@ function criarMotorMapa(raiz, cfg) {
 function mapaApiSupabase() {
   const sb = () => (typeof supabaseClient !== 'undefined' ? supabaseClient : window.supabaseClient);
   return {
+    /* Só o que o quadro "Criaturas" mostra — nada de ficha de combate. */
+    async criaturas() {
+      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, plano, habitat').not('habitat', 'is', null);
+      if (error) throw error;
+      return data || [];
+    },
     async carregar({ historiaId, pj, mestre }) {
       const [h, m] = await Promise.all([
         sb().from('historias').select('id, protagonista_ids').eq('id', historiaId).maybeSingle(),
@@ -2193,6 +2234,16 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
     return () => { vivo = false; };
   }, [banco, mestre, pjId, ehImperador, versaoCatalogo]);
   React.useEffect(() => { if (motor.current && catalogo) motor.current.catalogar(catalogo); }, [catalogo, estado]);
+  /* As criaturas e onde vivem (31/12/2026): como o catálogo, chegam à parte e
+     uma falha só deixa o painel sem o quadro "Criaturas". */
+  const [fauna, setFauna] = React.useState(null);
+  React.useEffect(() => {
+    let vivo = true;
+    if (!banco.criaturas) return undefined;
+    banco.criaturas().then((l) => { if (vivo) setFauna(l || []); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [banco]);
+  React.useEffect(() => { if (motor.current && fauna) motor.current.receberFauna(fauna); }, [fauna, estado]);
 
   /* A tela ocupa o que sobra da janela abaixo do trilho: mapa não rola junto
      com a página, senão a roda do mouse disputa entre aproximar e rolar. */
@@ -2316,6 +2367,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
+  mapaHabitatDoLugar, mapaFaunaDoHabitat,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,

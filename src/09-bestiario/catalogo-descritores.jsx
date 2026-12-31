@@ -335,6 +335,10 @@ const CATALOGO_DESCRITORES = {
         opcoes: ['Fogo', 'Ar', 'Água', 'Terra', 'Luz', 'Escuridão'] },
       { col: 'coletivo', tipo: 'multiopcoes', rotuloKey: 'campoColetivo', largura: 'quarto',
         opcoes: ['Grupo Grande', 'Grupo Médio', 'Grupo Pequeno', 'Solitário'] },
+      /* Onde a criatura vive (31/12/2026): é o que o Mapa lê para listar as
+         criaturas de uma floresta, rio ou serra — só as do plano Material. */
+      { col: 'habitat',  tipo: 'multiopcoes', rotuloKey: 'campoHabitat', largura: 'quarto',
+        opcoes: ['Floresta', 'Rio', 'Mar', 'Pradaria', 'Montanha', 'Deserto', 'Gelo'] },
       /* ATRIBUTOS (25/09/2026): "os atributos podem variar entre -2 e 8 (no
          caso das criaturas)". `escala` = [mín, máx]: desde 26/09/2026 o
          editor desenha um DROPDOWN com os valores (eram botões redondos). intelecto é TEXT no banco, diferente dos outros
