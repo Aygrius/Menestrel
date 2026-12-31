@@ -83,7 +83,7 @@ describe('reforma das armaduras', () => {
 
   it('conjunto completo e inteiro dá o bônus da classe; faltando ou quebrada, não', () => {
     const completo = [eq('galea', 'cabeca'), eq('ombreira', 'ombro')];
-    expect(window.bonusDeConjunto(completo, CAT2)).toEqual({ conjunto: 'leve-calco', tipo: 'L', abs: 2, def: 2 });
+    expect(window.bonusDeConjunto(completo, CAT2)).toEqual({ conjunto: 'leve-calco', tipo: 'L', abs: 2, def: 2, pocos: { eh: 10 } });
     expect(window.calcArmadura(pj(completo), CAT2)).toBe(1 + 2);
     expect(window.bonusDeConjunto([eq('galea', 'cabeca')], CAT2)).toBeNull();
     expect(window.bonusDeConjunto([eq('galea', 'cabeca'), { ...eq('ombreira', 'ombro'), quebrada: true }], CAT2)).toBeNull();
@@ -95,6 +95,19 @@ describe('reforma das armaduras', () => {
     expect(window.BONUS_CONJUNTO_MAGICO).toEqual({
       'leve-elemental': { ka: 50 }, 'media-filanti': { eh: 50 }, 'media-infernal': { ef: 20 }, 'pesada-celestial': { vb: 30 },
     });
+  });
+
+  // 31/12/2026, usuário: "Todas as armaduras completas vão conceder um tipo de
+  // bônus, dos mais simples aos melhores."
+  it('toda armadura completa tem o seu bônus de poço, em escada', () => {
+    const p = window.pocosDoConjunto;
+    expect([p('leve-livre'), p('media-calco'), p('pesada-cavaleiro'), p('leve-blator')]).toEqual([{ vb: 3 }, { eh: 10 }, { eh: 15 }, { eh: 20 }]);
+    expect([p('pesada-muralha-verrogar'), p('media-verrogar'), p('media-filanti')]).toEqual([{ eh: 40 }, { ef: 4 }, { eh: 50 }]);
+    expect([p('pesada-natural'), p(''), p(null)]).toEqual([null, null, null]);
+    const nomes = 'livre selvagem mercenario nobre calco dantsem verrogar eredra gladiador cavaleiro arqueiro blator crizagom crezir parom'.split(' ');
+    nomes.forEach((n) => ['leve', 'media', 'pesada'].forEach((c) => expect(p(c + '-' + n)).toBeTruthy()));
+    const CATC = { g: { slug: 'g', conjunto: 'leve-calco', tipo_armadura: 'L', grupo: 'Armaduras', slot_equip: 'cabeca', absorcao: 1, resistencia: 1 } };
+    expect(window.bonusDeConjunto([eq('g', 'cabeca')], CATC)).toEqual({ conjunto: 'leve-calco', tipo: 'L', abs: 2, def: 2, pocos: { eh: 10 } });
   });
 
   it('o kit se desmonta nas peças, no mesmo recipiente, e some uma unidade', () => {

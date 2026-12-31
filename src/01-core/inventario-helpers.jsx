@@ -864,6 +864,32 @@ const BONUS_CONJUNTO_MAGICO = {
   'pesada-celestial': { vb: 30 },
 };
 
+/* TODA ARMADURA COMPLETA DÁ O SEU BÔNUS (31/12/2026, usuário: "Todas as
+   armaduras completas vão conceder um tipo de bônus, dos mais simples aos
+   melhores. Para incentivar o jogador a usar todas as peças."). Além do bônus
+   da classe, cada conjunto soma num poço — a escada e a escolha de qual poço
+   são do Claude: feitio (o mais simples), reino, especialização, deus e, no
+   topo, as mágicas. A chave é o nome do conjunto sem a classe ('leve-calco' →
+   'calco'), ou o conjunto inteiro nas mágicas. Os naturais não entram. */
+const BONUS_CONJUNTO_DO_NOME = {
+  // feitio
+  livre: { vb: 3 }, selvagem: { ef: 2 }, mercenario: { eh: 5 }, nobre: { ka: 5 },
+  // reino
+  calco: { eh: 10 }, dantsem: { ka: 10 }, verrogar: { ef: 4 }, eredra: { vb: 6 },
+  // especialização
+  gladiador: { ef: 6 }, cavaleiro: { eh: 15 }, arqueiro: { vb: 9 },
+  // deus
+  blator: { eh: 20 }, crizagom: { ka: 20 }, crezir: { vb: 12 }, parom: { ef: 8 },
+  // mágicas que só tinham o encanto de cada peça
+  'leve-pequeninos': { vb: 20 }, 'leve-portis': { ka: 30 }, 'media-amien': { eh: 30 },
+  'media-dragao': { ef: 15 }, 'pesada-blur': { ef: 15 }, 'pesada-muralha-verrogar': { eh: 40 },
+};
+function pocosDoConjunto(conjunto) {
+  const c = String(conjunto || '');
+  return BONUS_CONJUNTO_MAGICO[c] || BONUS_CONJUNTO_DO_NOME[c]
+    || BONUS_CONJUNTO_DO_NOME[c.replace(/^(leve|media|pesada)-/, '')] || null;
+}
+
 function ehKitDeArmadura(cat) {
   return !!(cat && cat.conjunto && cat.grupo === 'Armaduras' && !cat.slot_equip);
 }
@@ -902,7 +928,7 @@ function bonusDeConjunto(itens, catalogoBySlug) {
     if (precisa.length === 0 || !precisa.every((s) => noCorpo[conjunto].has(s))) continue;
     const tipo = catalogoBySlug[precisa[0]]?.tipo_armadura;
     const b = BONUS_CONJUNTO[tipo];
-    const pocos = BONUS_CONJUNTO_MAGICO[conjunto];
+    const pocos = pocosDoConjunto(conjunto);
     if (b) return { conjunto, tipo, abs: b.abs, def: b.def, ...(pocos ? { pocos } : {}) };
   }
   return null;
@@ -2452,7 +2478,7 @@ Object.assign(window, {
   LOJA_EDICAO_TTL_MS, lojaEmEdicao,
   calcResistenciaArmadura, resistenciaDeCriatura, FATOR_RESISTENCIA_CRIATURA,
   pecasDeArmadura, distribuirResistencia, inventarioComDesgaste,
-  resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, BONUS_CONJUNTO_MAGICO, ehKitDeArmadura, pecasDosConjuntos,
+  resistenciaDaPeca, pecaQuebrada, pecaQueAbsorve, durabilidadeDaPeca, comResistencia, BONUS_CONJUNTO, BONUS_CONJUNTO_MAGICO, BONUS_CONJUNTO_DO_NOME, pocosDoConjunto, ehKitDeArmadura, pecasDosConjuntos,
   bonusDeConjunto, pecasDoKit, desmontarKit,
   restricaoDaHabilidade, classeDaArmaduraVestida, passosDaArmaduraNaHabilidade, CLASSE_ARMADURA_NOME,
   ARMADURA_SEM_PENALIDADE, profissaoIgnoraArmadura, classeDaArmaduraQuePesa,
