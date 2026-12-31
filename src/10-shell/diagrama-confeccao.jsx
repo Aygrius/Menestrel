@@ -181,9 +181,9 @@ function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
 /* ── O PASSE DO ITEM EM FOCO ── */
 /* A BANCADA DO ITEM EM FOCO: o material de classe (quando a mochila fecha a
    conta com ele) e, travado, o que falta. O botão que rola o dado subiu para
-   a linha do título, ao lado do Voltar (30/12/2026: "O botão fabricar fica
-   inline com 'voltar'."), e por isso o material escolhido e o estado moram
-   no passe, que os entrega aqui. O que falta deixou de ser frase na bancada:
+   o rodapé da janela, ao lado do Voltar (30/12/2026: "O título fica no
+   cabeçalho e os botões no rodapé."), e por isso o material escolhido e o
+   estado moram na vista, que os entrega aqui. O que falta deixou de ser frase na bancada:
    é o balão do botão travado (30/12/2026: "essa mensagem 'Falta a
    habilidade: Artesanato' é um tooltip no botão 'fabricar'."). */
 function DiagramaBancada({ receita, bancada, en, contra, setContra, falta }) {
@@ -215,29 +215,7 @@ function DiagramaBancada({ receita, bancada, en, contra, setContra, falta }) {
   );
 }
 
-function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, onFechar, bancada }) {
-  // O material escolhido volta ao comum quando o item em foco muda.
-  const [contra, setContra] = useStateDC(null);
-  useEffectDC(() => { setContra(null); }, [no.slug]);
-  const fabrica = !!(receita && bancada);
-  const estado = fabrica
-    ? (_dc('podeFabricar') || (() => ({ ok: false })))(receita, bancada.itens || [], bancada.pjHabilidades || {})
-    : { ok: false };
-  const nomeDe = (slug) => ((catalogoBySlug[slug] || {}).nome) || slug;
-  let falta = null;
-  if (fabrica && !estado.ok) {
-    if (estado.motivo === 'sem_habilidade') {
-      const tem = _dc('temAHabilidade') || (() => false);
-      const nomes = (_dc('testesDaReceita') || (() => []))(receita).filter((h) => !tem(bancada.pjHabilidades || {}, h))
-        .map((h) => (habsByKey[h] && habsByKey[h].nome) || h);
-      falta = (en ? 'Missing skill: ' : 'Falta a habilidade: ') + nomes.join(', ');
-    } else if (estado.motivo === 'sem_material') {
-      falta = (en ? 'Missing: ' : 'Falta: ') + (estado.faltando || []).map((f) => (f.precisa - f.tem) + ' ' + nomeDe(f.slug)).join(', ');
-    } else falta = en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
-  }
-  // O botão travado não recebe o mouse: o balão mora no invólucro dele.
-  const [tip, abrirTip, fecharTip, manterTip] = (_dc('useTooltip') || (() => [null, () => {}, () => {}, () => {}]))();
-  const Tip = _dc('Tooltip');
+function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, bancada, contra, setContra, falta }) {
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   const cel = [{ chave: 'nivel', rotulo: en ? 'Tier' : 'Nível', valor: nomeDoNivel(nivel) }];
   if (receita) {
@@ -260,28 +238,7 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
   const usos = new Set(grafo.filhos[no.slug] || []).size;
   if (usos) cel.push({ chave: 'usos', rotulo: en ? 'Goes into' : 'Entra em', valor: usos + (en ? (usos === 1 ? ' item' : ' items') : (usos === 1 ? ' item' : ' itens')) });
   return (
-    <header className="confeccao-foco">
-      <div className="confeccao-foco-cab">
-        <h2 className="confeccao-foco-nome">{no.cat.nome}</h2>
-        <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={onFechar}>
-          <i className="ti ti-arrow-left" aria-hidden="true" />
-          {en ? 'Back' : 'Voltar'}
-        </button>
-        {fabrica && (
-          <span className="confeccao-fabricar-alvo"
-            onMouseEnter={falta ? (e) => abrirTip(e, falta) : undefined}
-            onMouseLeave={falta ? fecharTip : undefined}>
-            <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
-              disabled={!estado.ok || !bancada.onFabricar}
-              aria-label={falta ? (en ? 'Craft' : 'Fabricar') + ' — ' + falta : undefined}
-              onClick={() => bancada.onFabricar(receita, contra)}>
-              <i className="ti ti-dice-5" aria-hidden="true" />
-              {en ? 'Craft' : 'Fabricar'}
-            </button>
-          </span>
-        )}
-        {falta && Tip && <Tip tip={tip} onEnter={manterTip} onLeave={fecharTip} abaixo />}
-      </div>
+    <div className="confeccao-foco">
       <div className="mn-passe mn-passe--igual confeccao-passe">
         {cel.map((c) => (
           <div className="mn-celula mn-celula--texto" key={c.chave} data-celula={c.chave}>
@@ -294,11 +251,16 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
         <DiagramaBancada receita={receita} bancada={bancada} en={en}
           contra={contra} setContra={setContra} falta={falta} />
       )}
-    </header>
+    </div>
   );
 }
 
-function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
+/* `janela` ({ onClose }): a vista monta a própria janela, porque só ela sabe
+   o item em foco — o nome dele é o título do cabeçalho e o Voltar e o
+   Fabricar são o rodapé (30/12/2026, usuário: "O título fica no cabeçalho e
+   os botões no rodapé."). Sem `janela` (a prévia), os três ficam numa linha
+   acima do passe. */
+function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const en = lang === 'en';
   const [dados, setDados] = useStateDC(null);   // { receitas, itens, habs } | { erro }
   const [grupo, setGrupo] = useStateDC('');
@@ -325,13 +287,13 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     return () => { vivo = false; };
   }, [en]);
 
-  // Esc larga o foco.
+  // Esc larga o foco — fora da janela; nela, o Esc é de quem fecha a janela.
   useEffectDC(() => {
-    if (!foco) return undefined;
+    if (!foco || janela) return undefined;
     const tecla = (e) => { if (e.key === 'Escape') setFoco(null); };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
-  }, [foco]);
+  }, [foco, janela]);
 
   const base = useMemoDC(() => {
     if (!dados || dados.erro) return null;
@@ -428,6 +390,53 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     }
   }, []);
 
+  /* A BANCADA DO ITEM EM FOCO. O material escolhido volta ao comum quando o
+     item em foco muda. */
+  const [contra, setContra] = useStateDC(null);
+  useEffectDC(() => { setContra(null); }, [foco]);
+  const noFoco = foco && base ? (base.noBySlug[foco] || null) : null;
+  const receita = noFoco ? (base.grafo.porSlug[foco] || null) : null;
+  const fabrica = !!(receita && bancada);
+  const estado = fabrica
+    ? (_dc('podeFabricar') || (() => ({ ok: false })))(receita, bancada.itens || [], bancada.pjHabilidades || {})
+    : { ok: false };
+  let falta = null;
+  if (fabrica && !estado.ok) {
+    if (estado.motivo === 'sem_habilidade') {
+      const tem = _dc('temAHabilidade') || (() => false);
+      const nomes = (_dc('testesDaReceita') || (() => []))(receita).filter((h) => !tem(bancada.pjHabilidades || {}, h))
+        .map((h) => (base.habsByKey[h] && base.habsByKey[h].nome) || h);
+      falta = (en ? 'Missing skill: ' : 'Falta a habilidade: ') + nomes.join(', ');
+    } else if (estado.motivo === 'sem_material') {
+      falta = (en ? 'Missing: ' : 'Falta: ') + (estado.faltando || [])
+        .map((f) => (f.precisa - f.tem) + ' ' + (((base.catalogoBySlug[f.slug] || {}).nome) || f.slug)).join(', ');
+    } else falta = en ? 'This cannot be crafted.' : 'Isto não se fabrica.';
+  }
+  // O botão travado não recebe o mouse: o balão mora no invólucro dele.
+  const [tip, abrirTip, fecharTip, manterTip] = (_dc('useTooltip') || (() => [null, () => {}, () => {}, () => {}]))();
+  const Tip = _dc('Tooltip');
+  const Janela = janela ? ((typeof ModalShell === 'function' ? ModalShell : _dc('ModalShell')) || null) : null;
+  const botaoVoltar = noFoco && (
+    <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={() => setFoco(null)}>
+      <i className="ti ti-arrow-left" aria-hidden="true" />
+      {en ? 'Back' : 'Voltar'}
+    </button>
+  );
+  const botaoFabricar = fabrica && (
+    <span className="confeccao-fabricar-alvo"
+      onMouseEnter={falta ? (e) => abrirTip(e, falta) : undefined}
+      onMouseLeave={falta ? fecharTip : undefined}>
+      <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
+        disabled={!estado.ok || !bancada.onFabricar}
+        aria-label={falta ? (en ? 'Craft' : 'Fabricar') + ' — ' + falta : undefined}
+        onClick={() => bancada.onFabricar(receita, contra)}>
+        <i className="ti ti-dice-5" aria-hidden="true" />
+        {en ? 'Craft' : 'Fabricar'}
+      </button>
+    </span>
+  );
+  const balao = falta && Tip ? <Tip tip={tip} onEnter={manterTip} onLeave={fecharTip} abaixo={!Janela} /> : null;
+
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   nosRef.current = {};
 
@@ -439,12 +448,20 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
   } else if (!visiveis.length) {
     corpo = <p className="confeccao-vazio">{en ? 'Nothing to craft here.' : 'Nada para fabricar aqui.'}</p>;
   } else {
-    const noFoco = foco ? base.noBySlug[foco] : null;
     corpo = (
       <>
+        {noFoco && !Janela && (
+          <div className="confeccao-foco-cab">
+            <h2 className="confeccao-foco-nome">{noFoco.cat.nome}</h2>
+            {botaoVoltar}
+            {botaoFabricar}
+            {balao}
+          </div>
+        )}
         {noFoco && (
-          <DiagramaPasse no={noFoco} receita={base.grafo.porSlug[foco]} grafo={base.grafo} nivel={noFoco.nivel}
-            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} onFechar={() => setFoco(null)} bancada={bancada} />
+          <DiagramaPasse no={noFoco} receita={receita} grafo={base.grafo} nivel={noFoco.nivel}
+            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} bancada={bancada}
+            contra={contra} setContra={setContra} falta={falta} />
         )}
         <div ref={quadroRef} className={'confeccao-quadro' + (noFoco ? ' is-foco' : '') + (cadeiaPassando ? ' is-passando' : '')}
           style={{ gridTemplateColumns: colunas.map((c) => `minmax(0, ${noFoco ? 1 : c.faixas}fr)`).join(' ') }}
@@ -482,7 +499,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
     );
   }
 
-  return (
+  const vista = (
     <div className="pjs diario-pagina confeccao">
       {base && !foco && (
         <div className="confeccao-grupos" role="radiogroup" aria-label={en ? 'Group' : 'Grupo'}>
@@ -497,6 +514,14 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null }) {
       )}
       {corpo}
     </div>
+  );
+  if (!Janela) return vista;
+  return (
+    <Janela title={noFoco ? noFoco.cat.nome : (en ? 'Crafting' : 'Confecção')} lang={lang} size="lg"
+      extraClass="modal-confeccao" onClose={janela.onClose}
+      footerLeft={botaoVoltar || null} footerBeforeConfirm={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
+      {vista}
+    </Janela>
   );
 }
 

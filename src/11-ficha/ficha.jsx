@@ -8605,16 +8605,15 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     {/* A janela da Confecção (30/12/2026, usuário: "Confecção será um modal,
         com tamanhos fixos de navegador, tablet e celular"): tamanho em
         .modal-confeccao (index.css). A bancada é a mesma do modal de Fabricar:
-        quem rola o dado, paga o material e liga a atividade é pedirFabricacao. */}
+        quem rola o dado, paga o material e liga a atividade é pedirFabricacao.
+        Quem monta o ModalShell é a própria vista (`janela`): o título do
+        cabeçalho é o item em foco e o rodapé leva o Voltar e o Fabricar. */}
     {confeccaoAberta && _Confeccao && (
-      <ModalShell title={en ? 'Crafting' : 'Confecção'} lang={lang} size="lg"
-        extraClass="modal-confeccao" onClose={fecharJanela}>
-        <_Confeccao lang={lang} bancada={{
-          itens: itensPj, pjHabilidades: pjUso.habilidades || {},
-          onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
-          resultado: fabResultado,
-        }} />
-      </ModalShell>
+      <_Confeccao lang={lang} janela={{ onClose: fecharJanela }} bancada={{
+        itens: itensPj, pjHabilidades: pjUso.habilidades || {},
+        onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
+        resultado: fabResultado,
+      }} />
     )}
     {/* A janela da Loja (23/12/2026). O item pedido pela busca com ela aberta a
         fecha antes: a compra e o uso mexem na mesma mochila. */}

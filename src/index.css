@@ -21434,8 +21434,12 @@ html, body,
 #root .menestrel-ui .confeccao-fio.is-alt { stroke-dasharray: 3 4; }
 #root .menestrel-ui .confeccao-fio.is-vivo { stroke: var(--vivo); stroke-width: 1.5; opacity: .85; }
 
-#root .menestrel-ui .confeccao-foco { margin: 0 0 32px; padding-top: 20px; }
-#root .menestrel-ui .confeccao-foco-cab { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
+#root .menestrel-ui .confeccao-foco { margin: 0 0 32px; padding-top: 24px; }
+/* Só fora da janela (a prévia): nela o nome é o título do cabeçalho e os
+   botões são o rodapé. */
+#root .menestrel-ui .confeccao-foco-cab { display: flex; align-items: center; gap: 16px; margin: 0; padding-top: 20px; }
+#root .menestrel-ui .confeccao-foco-cab + .confeccao-foco { padding-top: 16px; }
+#root .menestrel-ui .modal-confeccao > .ms-footer { flex: none; }
 #root .menestrel-ui .confeccao-foco-nome { flex: 1; min-width: 0; margin: 0; font: 400 26px/1.15 var(--font-title); letter-spacing: .04em; color: var(--tinta); text-wrap: balance; }
 #root .menestrel-ui .confeccao-voltar,
 #root .menestrel-ui .confeccao-fabricar-alvo { flex: none; }

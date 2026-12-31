@@ -47,7 +47,10 @@ describe('o lugar da página', () => {
     expect(ficha).toMatch(/\{botaoPagina\('loja', 'ti-building-store', 'Loja', 'Shop'\)\}[\s\S]{0,400}\{botaoPagina\('confeccao', 'ti-binary-tree-2', 'Confecção', 'Crafting'\)\}/);
     // Janela de tamanho fixo desde 30/12/2026 ("Confecção será um modal").
     expect(ficha).toMatch(/aba === 'info' \|\| aba === 'confeccao';/);
-    expect(ficha).toMatch(/\{confeccaoAberta && _Confeccao && \(\r?\n\s+<ModalShell[^>]*\r?\n\s+extraClass="modal-confeccao"/);
+    // A vista monta a própria janela: título = item em foco, botões no rodapé.
+    expect(ficha).toMatch(/\{confeccaoAberta && _Confeccao && \(\r?\n\s+<_Confeccao lang=\{lang\} janela=\{\{ onClose: fecharJanela \}\}/);
+    const vista = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
+    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+footerLeft=\{botaoVoltar \|\| null\} footerBeforeConfirm=/);
     expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.ms-modal\.modal-confeccao \{\r?\n\s+width: 1380px !important;/);
   });
   it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {
