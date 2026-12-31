@@ -2327,13 +2327,17 @@ const ARTE_PINTADA = new Set([
   'armadura-sagrada-elmo-fechado', 'armadura-sagrada-espaldar-pesado', 'armadura-sagrada-cota-completa', 'armadura-sagrada-manopla',
   'armadura-sagrada-perneira-pesada', 'armadura-sagrada-greva-fechada', 'armadura-sagrada-bota-pesada', 'armadura-sagrada-escudo-pipa',
   /* AS ARMADURAS MÁGICAS (30/12/2026, usuário: "Quero todas as 72 pinturas.") — uma
-     pintura por peça de cada conjunto, ligada pelo `itens.arte` do exemplar. Feitos os
-     cinco primeiros; Infernal, Muralha, Blur e Celestial entram quando forem pintados. */
+     pintura por peça de cada conjunto, ligada pelo `itens.arte` do exemplar. Os noveconjuntos estão pintados (cinco em 30/12, quatro em 31/12). */
   'armadura-pequeninos-galea', 'armadura-pequeninos-ombreira', 'armadura-pequeninos-colete', 'armadura-pequeninos-bracadeira', 'armadura-pequeninos-calca', 'armadura-pequeninos-caneleira', 'armadura-pequeninos-coturno', 'armadura-pequeninos-escudo-broquel',
   'armadura-portis-galea', 'armadura-portis-ombreira', 'armadura-portis-colete', 'armadura-portis-bracadeira', 'armadura-portis-calca', 'armadura-portis-caneleira', 'armadura-portis-coturno', 'armadura-portis-escudo-broquel',
   'armadura-elemental-galea', 'armadura-elemental-ombreira', 'armadura-elemental-colete', 'armadura-elemental-bracadeira', 'armadura-elemental-calca', 'armadura-elemental-caneleira', 'armadura-elemental-coturno', 'armadura-elemental-escudo-broquel',
   'armadura-amien-elmo-aberto', 'armadura-amien-espaldar', 'armadura-amien-cota-parcial', 'armadura-amien-avambraco', 'armadura-amien-greva', 'armadura-amien-perneira', 'armadura-amien-bota-media', 'armadura-amien-escudo-aquecedor',
   'armadura-filanti-elmo-aberto', 'armadura-filanti-espaldar', 'armadura-filanti-cota-parcial', 'armadura-filanti-avambraco', 'armadura-filanti-greva', 'armadura-filanti-perneira', 'armadura-filanti-bota-media', 'armadura-filanti-escudo-aquecedor',
+  // 31/12/2026: os quatro que faltavam — Infernal, Muralha de Verrogar, Blur e Celestial (72 de 72).
+  'armadura-infernal-elmo-aberto', 'armadura-infernal-espaldar', 'armadura-infernal-cota-parcial', 'armadura-infernal-avambraco', 'armadura-infernal-greva', 'armadura-infernal-perneira', 'armadura-infernal-bota-media', 'armadura-infernal-escudo-aquecedor',
+  'armadura-muralha-verrogar-elmo-fechado', 'armadura-muralha-verrogar-espaldar-pesado', 'armadura-muralha-verrogar-cota-completa', 'armadura-muralha-verrogar-manopla', 'armadura-muralha-verrogar-perneira-pesada', 'armadura-muralha-verrogar-greva-fechada', 'armadura-muralha-verrogar-bota-pesada', 'armadura-muralha-verrogar-escudo-pipa',
+  'armadura-blur-elmo-fechado', 'armadura-blur-espaldar-pesado', 'armadura-blur-cota-completa', 'armadura-blur-manopla', 'armadura-blur-perneira-pesada', 'armadura-blur-greva-fechada', 'armadura-blur-bota-pesada', 'armadura-blur-escudo-pipa',
+  'armadura-celestial-elmo-fechado', 'armadura-celestial-espaldar-pesado', 'armadura-celestial-cota-completa', 'armadura-celestial-manopla', 'armadura-celestial-perneira-pesada', 'armadura-celestial-greva-fechada', 'armadura-celestial-bota-pesada', 'armadura-celestial-escudo-pipa',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas
