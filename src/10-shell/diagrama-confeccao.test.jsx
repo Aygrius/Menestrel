@@ -68,7 +68,7 @@ describe('o lugar da página', () => {
     expect(vista).toMatch(/<div className="vitrine confeccao-vitrine">/);
     // "O tamanho das imagens deve ser padronizado": um tamanho só, no CSS.
     expect(vista).not.toMatch(/ajustarVitrine'\)/);
-    expect(css).toMatch(/\.confeccao-vitrine \{\r?\n\s+--vit-pintura: 120px;/);
+    expect(css).toMatch(/\.confeccao-vitrine \{\r?\n\s+--vit-pintura: 144px; padding: 18px;\r?\n\s+grid-template-columns: repeat\(auto-fill, var\(--vit-pintura\)\); justify-content: space-between;/);
     expect(vista).not.toMatch(/DiagramaFios|confeccao-nivel/);
   });
   it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {

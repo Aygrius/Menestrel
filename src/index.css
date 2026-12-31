@@ -21429,10 +21429,17 @@ html, body,
    altura do que traz (a da Loja reserva 80px para nome e preço). No celular
    valem as linhas da .vitrine. */
 @media (min-width: 769px) {
+  /* DIVIDIDAS POR IGUAL (31/12/2026, usuário: "Aumente um pouco o tamanho das
+     imagens [...] divida as imagens por igual no modal com espaçamentos
+     iguais topo, direita e esquerda"). A coluna tem a largura da pintura, e o
+     que sobra da fileira vai, em partes iguais, para os vãos entre elas: a
+     primeira encosta na margem esquerda, a última na direita, e a margem é a
+     mesma em cima e dos lados. */
   #root .menestrel-ui .confeccao-vitrine {
-    --vit-pintura: 120px; grid-template-columns: repeat(auto-fill, 132px); justify-content: start; gap: 14px 10px;
+    --vit-pintura: 144px; padding: 18px;
+    grid-template-columns: repeat(auto-fill, var(--vit-pintura)); justify-content: space-between; gap: 14px 12px;
   }
-  #root .menestrel-ui .confeccao-vitrine .vitrine-item { height: auto; padding: 6px 0 8px; }
+  #root .menestrel-ui .confeccao-vitrine .vitrine-item { height: auto; padding: 0 0 8px; }
   #root .menestrel-ui .confeccao-vitrine .vitrine-preco { margin-top: 2px; min-height: 0; }
 }
 #root .menestrel-ui .confeccao-qtd { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
