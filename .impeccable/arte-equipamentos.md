@@ -1448,3 +1448,12 @@ Djin, Ifrit, Gnomo.
   Fantasma, Necroarcano, Sombra. Os pedidos estão em `localStorage.mnCri4`
   do chatgpt.com (índices 16 e 36–50 de `mnFila`).
 - Item de animal (`itens.criatura_id`) mostra o retrato da criatura dele.
+
+## Armadura Escama de Dragão (31/12/2026) — pinturas pendentes
+
+Conjunto mágico médio novo, `media-dragao`, criado sem pintura ("Vamos fazer
+suas imagens depois"): `arte` nula nas oito peças (elmo_aberto_dragao,
+cota_parcial_dragao, espaldar_dragao, escudo_aquecedor_dragao,
+avambraco_dragao, greva_dragao, perneira_dragao, bota_media_dragao). Ao pintar,
+seguir o molde das outras médias: arquivo `armadura-dragao-<peça>` e gravar em
+`itens.arte`.
