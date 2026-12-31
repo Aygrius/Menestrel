@@ -1375,5 +1375,5 @@ lume, efeito novo em escolha (`preview/magico-efeitos.html`).
   guardado em `localStorage.mnJoelho` (mesma peça, terminando logo abaixo do joelho, sem canela nem pé).
   Esperar 100 s antes de baixar: com 80 s uma veio pela metade (arquivo de 55 KB).
 - **Regra para peça de perna daqui em diante: da cintura ao joelho. Canela é da caneleira/perneira.**
-- Antigas em `preview/equip-arte/pernas-com-canela-2026-12-31/`; em Downloads as antigas viraram
-  `mn-<arte>-com-canela.png` e as novas são `mn-<arte>.png`. Folha: `preview/equip-arte/pernas-ate-o-joelho-2026-12-31.jpg`.
+- As antigas (com canela) foram para a Lixeira a pedido do usuário ("Apague as imagens erradas do computador");
+  em Downloads ficou só a nova, `mn-<arte>.png`. Folha: `preview/equip-arte/pernas-ate-o-joelho-2026-12-31.jpg`.
