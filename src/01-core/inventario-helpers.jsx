@@ -447,6 +447,10 @@ Object.assign(window, { conteudoDaEntrada, valorDoConteudo, ocupaDoConteudo, pre
    trava. Sobrar casa com o peso no teto é normal — uma algibeira com uma casa
    livre e meio quilo de folga recebe uma tocha, não uma corda. */
 const PORTE_RECIPIENTE = {
+  /* UMA CASA (31/12/2026, usuário: "O cinto deve abrir 1 casa", sobre o Cinto
+     de Acessórios). Só declarado, como o das algibeiras. O banco conta igual
+     (_menestrel_casas_do_porte). */
+  unico:        { casas: 1,  pt: 'Único',        en: 'Single' },
   pequeno:      { casas: 3,  pt: 'Pequeno',      en: 'Small' },
   /* O PORTE DAS ALGIBEIRAS (27/12/2026, usuário: "Aumente a capacidade de casas
      da algibeira e a algibeira grande para 5"; e, em seguida, "Na verdade, use o
@@ -468,7 +472,7 @@ const PORTE_RECIPIENTE = {
      grupo Propriedades o traz no catálogo. O banco conta igual. */
   imovel:       { casas: 14, pt: 'Imóvel',       en: 'Property' },
 };
-const PORTES_RECIPIENTE = ['pequeno', 'bolsa', 'medio', 'grande', 'muito_grande', 'colossal', 'imovel'];
+const PORTES_RECIPIENTE = ['unico', 'pequeno', 'bolsa', 'medio', 'grande', 'muito_grande', 'colossal', 'imovel'];
 
 /* A escada de PESO que dá o porte a quem ainda não tem um declarado. Ela é
    rede, não regra: o campo `porte` do catálogo manda, e o Mestre pode fazer
@@ -490,7 +494,7 @@ function porteDoRecipiente(cat) {
   if (peso <= 75) return 'muito_grande';
   return 'colossal';
 }
-// Quantas casas o recipiente mostra — 3, 4, 6, 8, 15 ou 30.
+// Quantas casas o recipiente mostra — 1, 3, 4, 6, 8, 14, 15 ou 30.
 /* RECIPIENTE DE LÍQUIDO TEM UMA CASA SÓ (04/12/2026, usuário: "O frasco, e
    outros itens recipientes de água, só precisam de um campo para 'volume',
    pois não é possível ter mais de um líquido misturado."). Um líquido por

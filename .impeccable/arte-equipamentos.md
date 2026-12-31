@@ -1386,3 +1386,21 @@ lume, efeito novo em escolha (`preview/magico-efeitos.html`).
   Enter: com 4 s o anexo de 2 MB ainda subia e o envio não saía.
 - **Regra geral: uma peça não desenha a região de outra casa** (dorso sem ombro nem braço; perna sem canela).
 - Folha: `preview/equip-arte/dorso-so-o-tronco-2026-12-31.jpg`.
+
+## Pinturas a fazer (anotado em 31/12/2026, pedido do usuário)
+
+Usuário: "Anote as alterações das imagens". Nada gerado ainda.
+
+1. **Fumo de rolo** — 1 pintura.
+2. **Flores** — mais 2 tipos (hoje só `flor`).
+3. **Ervas** — mais 2 tipos (hoje só `erva`).
+4. **Plantas** — mais 2 tipos (hoje só `planta`).
+5. **Pães** — mais 2 tipos (hoje só `pao`).
+6. **Carne podre** — ele diz que falta (existe `public/itens/carne_podre.webp`; conferir se falta o
+   original em `Downloads/Alimentos` ou se é para refazer).
+7. **Marfins** — faltam os outros tipos; a imagem do osso ele renomeou para marfim comum em Downloads.
+   Hoje há `marfim_demoniaca` e `marfim_draconica`.
+8. **Couros** — faltam os outros tipos (hoje `couro_demoniaco` e `couro_draconico`).
+9. **Madeira** — 1 pintura, diferente da `lenha`.
+
+O **pergaminho comum** continua como está (resposta dele no mesmo dia); só os quatro de magia mudaram.

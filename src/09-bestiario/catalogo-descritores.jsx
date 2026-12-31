@@ -479,6 +479,7 @@ const CATALOGO_DESCRITORES = {
       { col: 'porte', grupos: ['Vestimentas', 'Itens', 'Propriedades', 'Recipientes', 'Transportes'],
         tipo: 'opcoes', rotuloKey: 'campoPorte', largura: 'meia',
         opcoes: [
+          { value: 'unico',        label: 'Único — 1 casa' },
           { value: 'pequeno',      label: 'Pequeno — 3 casas' },
           { value: 'bolsa',        label: 'Bolsa — 4 casas' },
           { value: 'medio',        label: 'Médio — 6 casas' },

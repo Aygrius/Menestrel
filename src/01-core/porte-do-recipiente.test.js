@@ -70,6 +70,8 @@ describe('os cinco portes', () => {
     expect(casasDoRecipiente({ armazena: 1, porte: 'colossal' })).toBe(30);
     // 27/12/2026: "Os itens tipo imóveis terão 14 casas para armazenamento".
     expect(casasDoRecipiente({ armazena: 100, porte: 'imovel' })).toBe(14);
+    // 31/12/2026: o Cinto de Acessórios abre uma casa só.
+    expect(casasDoRecipiente({ armazena: 1, porte: 'unico' })).toBe(1);
   });
 
   /* A escada de peso é REDE, para nenhum recipiente antigo ficar sem casas.
