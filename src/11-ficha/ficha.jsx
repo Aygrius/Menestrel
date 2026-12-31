@@ -2963,6 +2963,15 @@ function arteDoItem(cat) {
     if (rosto) return rosto;
     if (window.carregarCriaturasDaArte) window.carregarCriaturasDaArte();
   }
+  /* O FRASCO VENDIDO CHEIO (31/12/2026, usuário: "Crie os itens de frasco já com
+     o líquido dentro"): `frasco_cheio_<líquido>` mostra o vidro cheio, na cor do
+     líquido. No inventário ele vira um Frasco comum com as doses dentro (gatilho
+     do banco), e a pintura passa a ser a do arteDoFrasco. */
+  const cheioDe = /^frasco_cheio_(.+)$/.exec(String(cat.slug || ''));
+  if (cheioDe) {
+    const corDoCheio = (FRASCO_COR.find(([re]) => re.test(cheioDe[1])) || [null, 'azul'])[1];
+    return '/itens/frasco_' + corDoCheio + '_cheio.webp';
+  }
   const doElixir = arteDoElixir(cat);
   if (doElixir) return doElixir;
   /* A PINTURA DO PRÓPRIO EXEMPLAR (30/10/2026, usuário: "Os imagens dos itens

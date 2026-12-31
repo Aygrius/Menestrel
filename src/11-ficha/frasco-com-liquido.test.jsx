@@ -12,6 +12,23 @@ beforeAll(async () => {
 });
 
 const frasco = { slug: 'frasco', nome: 'Frasco', base: 'frasco', tipo: 'L', armazena: 0.5 };
+
+/* 31/12/2026, usuário: "Crie os itens de frasco já com o líquido dentro". */
+describe('o frasco vendido cheio', () => {
+  it('mostra o vidro cheio na cor do líquido', () => {
+    const arte = (slug) => window.arteDoItem({ slug, nome: 'Frasco', base: 'frasco', tipo: 'L', armazena: 0.5, grupo: 'Recipientes' });
+    expect(arte('frasco_cheio_agua')).toBe('/itens/frasco_azul_cheio.webp');
+    expect(arte('frasco_cheio_agua_suja')).toBe('/itens/frasco_azul_cheio.webp');
+    expect(arte('frasco_cheio_cerveja')).toBe('/itens/frasco_dourado_cheio.webp');
+    expect(arte('frasco_cheio_oleo_celestial')).toBe('/itens/frasco_dourado_cheio.webp');
+    expect(arte('frasco_cheio_sangue_draconico')).toBe('/itens/frasco_vermelho_cheio.webp');
+    expect(arte('frasco_cheio_vinho_elfico')).toBe('/itens/frasco_bordo_cheio.webp');
+    expect(arte('frasco_cheio_suco')).toBe('/itens/frasco_bordo_cheio.webp');
+  });
+  it('o frasco vazio segue com a pintura de sempre', () => {
+    expect(window.arteDoItem(frasco)).toBe('/itens/frasco.webp');
+  });
+});
 const cat = {
   frasco,
   agua: { nome: 'Água', base: 'agua', ocupa: 0.1 },
