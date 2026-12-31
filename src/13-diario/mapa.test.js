@@ -453,7 +453,7 @@ describe('a névoa do jogador', () => {
     expect(fonte).toContain("mesa.lugares.filter((l) => l.tipo === 'cidade' && !oculto(l) && dist(l, p) >= MAPA_PERTO)");
   });
   it('o Jogador não vê a lista da comitiva', () => {
-    expect(fonte).toContain("if (!cfg.semMesa && mestre) h += quadro(tr('Comitiva', 'Party'),");
+    expect(fonte).toContain("if (!cfg.semMesa && mestre && (!noLugar || turmaDoPainel.length)) h += quadro(");
   });
   it('o véu é transparente, mas fora do raio nenhum nome aparece', () => {
     const css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
@@ -841,7 +841,7 @@ describe('mostrar e esconder no mapa', () => {
     const fs = await import('node:fs');
     const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8'), css = fs.readFileSync('src/13-diario/mapa.css', 'utf8');
     expect(fonte).toMatch(/const MAPA_CAMADAS = \[\['reino',[^\]]+\], \['cidade',[^\]]+\], \['local',[^\]]+\],[\s\S]{0,400}\['geografia',[^\]]+\], \['criatura',[^\]]+\], \['caminho',[^\]]+\]\];/);
-    expect(fonte).toContain('<div className="mp-tela" ref={raiz} data-sem={sem.join(\' \')}>');
+    expect(fonte).toContain('<div className="mp-tela" ref={raiz} data-sem={sem.join(\' \')} data-ficha=');
     expect(fonte).toContain("const [sem, setSem] = React.useState(['cidade', 'criatura', 'caminho']);");
     ['reino', 'cidade', 'local', 'geografia', 'criatura', 'caminho'].forEach((k) => expect(css).toContain(`.mp-tela[data-sem~="${k}"]`));
   });

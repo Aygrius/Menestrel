@@ -43,6 +43,18 @@
 /* SEM NADA ESCOLHIDO, SÓ O MAPA (15/11/2026, usuário: "Quando não tiver
    nenhuma cidade ou local selecionado, o mapa ocupa a tela toda"). O motor
    põe .so-mapa quando o painel não teria o que mostrar. */
+/* A FICHA NO PAINEL (31/12/2026): com um lugar aberto o painel alarga para a
+   ficha caber — pintura, texto e características em uma coluna. */
+#root .menestrel-ui .mp-tela[data-ficha] { grid-template-columns: 400px minmax(0, 1fr); }
+#root .menestrel-ui .mp-ficha { padding-top: 18px; }
+#root .menestrel-ui .mp-ficha-arte { margin: 0 0 14px; border-radius: 10px; overflow: hidden; border: 1px solid var(--regua-forte); }
+#root .menestrel-ui .mp-ficha-arte img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+#root .menestrel-ui .mp-ficha .diario-det-arte { display: none; }   /* a pintura já abriu o painel */
+#root .menestrel-ui .mp-ficha .best-secao + .best-secao { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--regua); }
+#root .menestrel-ui .mp-ficha .best-lista--2col { grid-template-columns: minmax(0, 1fr); columns: 1; }
+#root .menestrel-ui .mp-ficha .best-stat--linha { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 7px 0; }
+#root .menestrel-ui .mp-ficha .best-stat--linha + .best-stat--linha { border-top: 1px solid var(--regua); }
+#root .menestrel-ui .mp-ficha .best-stat-val { white-space: normal; overflow: visible; text-overflow: clip; text-align: left; }
 #root .menestrel-ui .mp-tela.so-mapa { grid-template-columns: minmax(0, 1fr); }
 #root .menestrel-ui .mp-tela.so-mapa > .mp-painel { display: none; }
 
@@ -516,6 +528,7 @@
 /* com o cartão aberto, o trilho das ferramentas e a régua começam depois dele */
 #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-barra:not(.mp-barra-zoom) { left: 268px; }
 #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-escala { left: 268px; }
+#root .menestrel-ui .mp-pagina.mp-cheia .mp-tela[data-ficha]:not(.so-mapa) :is(.mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas), .mp-escala) { left: 428px; }
 @media (max-width: 768px) {
   /* Celular: o cartão desce para baixo, como a folha de baixo do mapa. */
   #root .menestrel-ui .mp-pagina.mp-cheia .mp-painel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 44dvh; }

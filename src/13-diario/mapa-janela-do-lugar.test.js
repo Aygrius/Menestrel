@@ -3,7 +3,13 @@
    modal do lugar. Por isso, pode remover o botão 'Abrir ficha' do lado
    esquerdo. Ao abrir o modal, eu quero os botões 'Mover, Excluir' no rodapé,
    então não teremos mais nenhum botão do lado esquerdo. O botão 'trazer
-   comitiva' não precisa existir." */
+   comitiva' não precisa existir."
+
+   31/12/2026, usuário: "Assim como funciona no Google Maps [...] abre um menu
+   lateral esquerdo [...] com as informações do local. Eu quero isso em nosso
+   sistema. Ou seja, não vai mostrar os jogadores se eles não estiverem lá, e
+   o menu lateral é um pouco mais largo". A janela saiu: a ficha desce no
+   painel, e Mover e Excluir voltam para baixo do passe. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,9 +22,12 @@ describe('Mapa — a janela do lugar', () => {
     expect(mapa).not.toContain("bt('ficha'");
     expect(mapa).not.toContain("bt('trazer'");
   });
-  it('tocar no lugar abre a janela, e o passe fica sem botões', () => {
+  it('tocar no lugar abre a ficha no painel da esquerda, não numa janela', () => {
     expect(mapa).toContain('if (l) { focar(focoDoLugar(l), false); abrirFichaDoFoco(); return; }');
-    expect(mapa).toMatch(/acoes = '';\r?\n\s*\}/);
+    expect(mapa).toContain('<Ficha inline entrada={fichaAberta.ficha}');
+    expect(mapa).not.toContain('<Ficha entrada={fichaAberta.ficha}');
+    expect(mapa).toContain("if (fichaNoPainel && fichaNoPainel !== chaveDoFoco()) { fichaNoPainel = null; if (cfg.aoAbrirCidade) cfg.aoAbrirCidade(null); }");
+    expect(mapa).toContain("data-ficha={fichaAberta && Ficha ? '1' : undefined}");
   });
   // 30/12/2026, usuário: "mostre o nome dos personagens daquela cidade e sua
   // profissão, além de seus rumores (se houver)".
@@ -27,10 +36,10 @@ describe('Mapa — a janela do lugar', () => {
     expect(mapa).toContain("map((e) => ({ ...e, tipo: 'npc' }))");
     expect(diario).toContain('className="diario-pessoa-rumor"');
   });
-  it('Mover e Excluir no rodapé, pelo motor', () => {
+  it('Mover e Excluir pelo motor; com lugar escolhido, só quem está nele', () => {
     expect(mapa).toContain("out.push({ acao: 'mover'");
     expect(mapa).toContain("tr('Excluir', 'Delete')");
-    expect(mapa).toContain('motor.current.acao(b.acao)');
+    expect(mapa).toContain("const turmaDoPainel = noLugar ? gente.filter(");
     expect(diario).toContain('acoesTopo={todasAcoes} rodape={rodape}');
   });
 });

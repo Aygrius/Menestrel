@@ -1292,6 +1292,7 @@ function criarMotorMapa(raiz, cfg) {
   function desenhar() {
     EU = referencia();
     if (foco.tipo !== 'nada' && !alvo()) foco = focoPadrao();
+    if (fichaNoPainel && fichaNoPainel !== chaveDoFoco()) { fichaNoPainel = null; if (cfg.aoAbrirCidade) cfg.aoAbrirCidade(null); }
     const a = alvo();
     geoDesenhar();
 
@@ -1390,10 +1391,17 @@ function criarMotorMapa(raiz, cfg) {
     }
     return out;
   }
+  /* A FICHA NO PAINEL DA ESQUERDA (31/12/2026, usuário: "Assim como funciona
+     no Google Maps [...] se clicar ali, abre um menu lateral esquerdo [...]
+     com as informações do local. Eu quero isso em nosso sistema."). O toque
+     no lugar já não abre janela: a ficha desce no painel, embaixo do passe, e
+     sai dele quando o foco muda (desenhar). Supera a janela de 10/12/2026. */
+  let fichaNoPainel = null;
+  const chaveDoFoco = () => foco.tipo + ':' + (foco.id == null ? '' : foco.id);
   function abrirFichaDoFoco() {
     if (!cfg.aoAbrirCidade) return;
     const fc = fichaDe(lugarDaFichaDo(foco, alvo()));
-    if (fc) cfg.aoAbrirCidade(fc, acoesDoLugar());
+    if (fc) { fichaNoPainel = chaveDoFoco(); cfg.aoAbrirCidade(fc, acoesDoLugar()); }
   }
   function passe() {
     const f = foco, a = alvo(), el = $('passe'), pe = $('passe-pe');
@@ -1519,13 +1527,14 @@ function criarMotorMapa(raiz, cfg) {
          em um reino, local, etc deve abrir o modal do lugar [...] Ao abrir o modal,
          eu quero os botões 'Mover, Excluir' no rodapé, então não teremos mais
          nenhum botão do lado esquerdo"). O toque abre a janela (abrirFichaDoFoco);
-         as ações do lugar moram no rodapé dela (acoesDoLugar). */
-      acoes = '';
+         as ações do lugar moram no rodapé dela (acoesDoLugar).
+         31/12/2026: a janela saiu (a ficha desce no painel, como no Google
+         Maps), e com ela o rodapé — Mover e Excluir voltam para baixo do passe. */
     }
     /* A LOJA MORA NA CIDADE DO MAPA (15/11/2026, usuário: "O botão 'loja' ...
        agora ele só deve aparecer no mapa ao clicar na cidade"). Só o Mestre,
        dentro de uma mesa: leva ao Estoque já na loja desta cidade. */
-    if (!ficha && cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') acoes += bt('loja', 'ti-building-store', tr('Loja', 'Shop'));
+    if (cfg.aoAbrirLoja && f.tipo === 'lugar' && a.tipo === 'cidade') acoes += bt('loja', 'ti-building-store', tr('Loja', 'Shop'));
     const editando = document.activeElement && document.activeElement.id === 'mp-nome-foco';
     if (!editando) el.innerHTML = (celOnde ? `<div class="mp-passe-nums mp-passe-topo mp-passe-topo--celular"><div class="mp-celula">${id}</div>${celOnde}</div>`
       : celReino ? `<div class="mp-passe-nums mp-passe-topo"><div class="mp-celula">${id}</div>${celReino}</div>` : `<div class="mp-passe-id">${id}</div>`) + (modos ? `<div class="mp-modos">${modos}</div>` : '') + (nums ? `<div class="mp-passe-nums">${nums}</div>` : '') + (nums2 ? `<div class="mp-passe-nums">${nums2}</div>` : '') + (daFicha ? `<div class="mp-passe-nums">${daFicha}</div>` : '');   // não rouba o cursor de quem digita
@@ -1564,7 +1573,12 @@ function criarMotorMapa(raiz, cfg) {
         tr('Nenhum local no mapa ainda. Escolha um cadastrado na lista acima e toque onde ele fica.', 'No place on the map yet. Pick a registered one in the list above and tap where it is.'));
     }
     // A comitiva é só do Mestre (22/11/2026, usuário: "O personagem não terá informações de onde os outros personagens estão").
-    if (!cfg.semMesa && mestre) h += quadro(tr('Comitiva', 'Party'), gente.length, tr('Onde está', 'Where'), gente.map((g) => {
+    /* COM UM LUGAR ESCOLHIDO, SÓ QUEM ESTÁ NELE (31/12/2026, usuário: "não vai
+       mostrar os jogadores se eles não estiverem lá"). Sem ninguém ali, o
+       quadro some; sem lugar escolhido, a comitiva inteira, como antes. */
+    const noLugar = (foco.tipo === 'lugar' || foco.tipo === 'aqui') && !!a;
+    const turmaDoPainel = noLugar ? gente.filter((g) => { const p = mesa.gente[g.id]; return !!p && dist(a, p) < MAPA_PERTO; }) : gente;
+    if (!cfg.semMesa && mestre && (!noLugar || turmaDoPainel.length)) h += quadro(noLugar ? tr('Aqui', 'Here') : tr('Comitiva', 'Party'), turmaDoPainel.length, tr('Onde está', 'Where'), turmaDoPainel.map((g) => {
       const p = mesa.gente[g.id];
       return `<li><button type="button" class="mp-linha" data-alvo="gente" data-id="${esc(g.id)}" aria-current="${emFoco('gente', g.id) || (!!p && !!a && (foco.tipo === 'aqui' || foco.tipo === 'lugar') && dist(a, p) < MAPA_PERTO)}">
         ${disco(g)}
@@ -2088,7 +2102,7 @@ function criarMotorMapa(raiz, cfg) {
       focar(l ? { tipo: 'lugar', id: l.id } : focoPadrao(), false);
     }
     else if (acao === 'loja') { if (cfg.aoAbrirLoja) cfg.aoAbrirLoja(a.nome); }
-    else if (acao === 'ficha') { const fc = fichaDe(foco.tipo === 'marca' ? lugarId(a.lugar) : a); if (fc && cfg.aoAbrirCidade) cfg.aoAbrirCidade(fc); }
+    else if (acao === 'ficha') { const fc = fichaDe(foco.tipo === 'marca' ? lugarId(a.lugar) : a); if (fc && cfg.aoAbrirCidade) { fichaNoPainel = chaveDoFoco(); cfg.aoAbrirCidade(fc); } }
     else if (acao === 'limpar-medida') { medida = []; aviso(); desenhar(); }
     else if (acao === 'sair-rota') { if (rotaAtual && rotaAtual.adicionando) { rotaAtual.adicionando = false; modo = null; aviso(); focar({ tipo: 'rota' }, false); } else { rotaAtual = null; trocarModo('rota'); } }
     else if (acao === 'rota-parada' && rotaAtual) { rotaAtual.adicionando = true; modo = 'rota'; busca = ''; if (cfg.aoEscolherAchado) cfg.aoEscolherAchado(); aviso(); desenhar(); }
@@ -2574,14 +2588,23 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
         </div>
       )}
       {(
-        <div className="mp-tela" ref={raiz} data-sem={sem.join(' ')}>
+        <div className="mp-tela" ref={raiz} data-sem={sem.join(' ')} data-ficha={fichaAberta && Ficha ? '1' : undefined}>
           <aside className="mp-painel mn-rolagem" aria-label={en ? 'Map panel' : 'Painel do mapa'}>
+            {/* A pintura abre o painel, como a foto do lugar no Google Maps (31/12/2026). */}
+            {fichaAberta && Ficha && fichaAberta.ficha.imagem_url && (
+              <div className="mp-ficha-arte"><img src={fichaAberta.ficha.imagem_url} alt="" draggable="false" /></div>
+            )}
             <ul className="mp-achados mp-quadro" data-el="achados" />
             <section className="mp-secao" aria-live="polite">
               <div className="mp-passe" data-el="passe" />
               <div data-el="passe-pe" />
             </section>
             <div data-el="listas" />
+            {fichaAberta && Ficha && (
+              <section className="mp-ficha">
+                <Ficha inline entrada={fichaAberta.ficha} lang={lang} lore={(catalogo && catalogo.lore) || []} onClose={() => setFichaAberta(null)} />
+              </section>
+            )}
           </aside>
           <div className="mp-mapa" data-el="mapa" tabIndex={0}
             aria-label={en ? 'Map of Tagmar. Drag to move, scroll to zoom; arrow keys and plus/minus also work.'
@@ -2645,15 +2668,6 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
             )}
           </div>
         </div>
-      )}
-      {fichaAberta && Ficha && (
-        <Ficha entrada={fichaAberta.ficha} lang={lang} lore={(catalogo && catalogo.lore) || []} onClose={() => setFichaAberta(null)}
-          rodape={fichaAberta.acoes.length ? { direita: fichaAberta.acoes.map((b) => (
-            <button key={b.acao} type="button" className="btn-ghost btn-md" data-acao-mapa={b.acao}
-              onClick={() => { setFichaAberta(null); if (motor.current) motor.current.acao(b.acao); }}>
-              <i className={'ti ' + b.icone} aria-hidden="true" /> {b.rotulo}
-            </button>
-          )) } : null} />
       )}
     </div>
   );
