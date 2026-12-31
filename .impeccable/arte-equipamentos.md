@@ -1513,7 +1513,7 @@ Contagem pelo git (arquivo de `public/` sem commit desde 29/12, dia em que o Cha
 Medusa, Quimera, Sereia, Trol, Abominação, Aparição, Assombração, Esqueleto, Fantasma,
 Necroarcano, Sombra (`localStorage.mnCri4`).
 
-**Ainda do Figma — só com o "sim" do usuário:**
+**Ainda do Figma — CONFIRMADAS pelo usuário em 31/12 ("Faça todas automaticamente assim que o ChatGPT voltar."):**
 - Criaturas, 36: aguia avestruz cao cobra coruja crocodilo gaviao gigante gorila leao lince lobo
   mamute megalodonte minotauro morcego mula mumia pegaso pombo ponei raposa rinoceronte serpente
   shai_hulud tigre tigre_dente_de_sabre touro tubarao unicornio urso urso_polar vaca vampiro
@@ -1529,4 +1529,7 @@ Necroarcano, Sombra (`localStorage.mnCri4`).
   mascara-olhar-da-infamia mascara-porcelana pedra-vidente tambor-tormund tapa-olho-ouro
   tapa-olho-prata luvas-pesado (`luvas-leve` e `luvas-medio` saem por cópia da nona peça).
 - Condições, 28 arquivos (10 condições; nove com versão -f e -m).
-- Manoplas, 12: punho sobe pelo antebraço (ver "A decidir" acima).
+- Manoplas, 12: refazer só até o pulso (confirmado junto).
+
+Ordem: sem pintura (34) → rodada 4 (16) → manoplas → equipamento → itens → criaturas → condições.
+Criaturas: cabeça e pescoço preenchendo o quadro, ombros saindo pela borda, realista.
