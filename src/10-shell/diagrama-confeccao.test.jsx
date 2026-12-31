@@ -57,11 +57,16 @@ describe('o lugar da página', () => {
     // A vista monta a própria janela: título = item em foco, botões no rodapé.
     expect(ficha).toMatch(/\{confeccaoAberta && _Confeccao && \(\r?\n\s+<_Confeccao lang=\{lang\} janela=\{\{ onClose: fecharJanela \}\}/);
     const vista = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
-    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+headerExtra=\{voltarNoCabecalho\} footerBeforeConfirm=/);
+    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-vitrine modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+headerExtra=\{voltarNoCabecalho\} footerCenter=/);
     // 31/12/2026: o Voltar é ícone ao lado do X; o Fabricar não tem ícone.
     expect(vista).toMatch(/className="ms-close ms-acao confeccao-voltar" aria-label=\{en \? 'Back' : 'Voltar'\}/);
     expect(vista).not.toMatch(/ti-dice-5|footerLeft=/);
-    expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.ms-modal\.modal-confeccao \{\r?\n\s+width: 1380px !important;/);
+    // 31/12/2026, "Vitrine como a Loja": a janela é a .modal-vitrine, sem tamanho próprio.
+    const css = readFileSync('src/index.css', 'utf8');
+    expect(css).not.toMatch(/\.ms-modal\.modal-confeccao \{/);
+    expect(css).not.toMatch(/confeccao-quadro|confeccao-fio/);
+    expect(vista).toMatch(/<div className="vitrine confeccao-vitrine" ref=\{ref\}/);
+    expect(vista).not.toMatch(/DiagramaFios|confeccao-nivel/);
   });
   it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {
     expect(ficha).toMatch(/onFabricar: podeEditarInv && podeEscolherAtividade \? pedirFabricacao : null,/);
@@ -115,7 +120,7 @@ describe('o menu dos itens finais', () => {
   });
   it('o item final sai do quadro', () => {
     const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
-    expect(src).toMatch(/return base\.nos\.filter\(\(n\) => dentro\.has\(n\.slug\) && !final\(n\)\);/);
+    expect(src).toMatch(/return base\.nos\.filter\(\(n\) => dentro\.has\(n\.slug\) && base\.grafo\.porSlug\[n\.slug\] && !final\(n\)\)/);
   });
 });
 

@@ -15,20 +15,12 @@
    o material e põe a peça em construção (pedirFabricacao). Sem `bancada` a
    página só mostra.
 
-   O QUADRO: uma coluna por nível da cadeia (Primário, Secundário, …), da
-   matéria-prima à esquerda ao produto à direita. O nível não se digita: sai
-   das receitas (niveisDaCadeia, 01-core/fabricacao.jsx).
-
-   TRÊS GESTOS, UM SINAL CADA:
-     · passar o ponteiro acende a cadeia do item (o resto apaga);
-     · clicar FOCA: ficam só os materiais dele (para trás, até o primário),
-       ligados por fios — o que ele vira não aparece (31/12/2026); o passe do
-       topo diz o teste, o tempo, o rende e a ferramenta;
-     · o grupo recorta o quadro: abre sempre em UM grupo (30/12/2026,
-       usuário: 'Não precisa carregar todos os itens de uma vez só, remova o
-       filtro "Tudo". Remova o botão "Buscar item".').
-   Ouro só no item escolhido e nos fios que tocam nele (--vivo = o que está
-   vivo); o resto da cadeia fica na régua.
+   A VITRINE (31/12/2026, no lugar do quadro em colunas e dos fios): casas com
+   pintura e nome, como a Loja. O grupo recorta a vitrine e abre sempre em UM
+   (30/12/2026, usuário: 'Não precisa carregar todos os itens de uma vez só,
+   remova o filtro "Tudo". Remova o botão "Buscar item".'); o item final mora
+   na lista suspensa do grupo. Clicar num item mostra o passe dele (teste,
+   tempo, rende, ferramenta) e os materiais diretos, com o que há na mochila.
 
    A página não grava nada sozinha. Lê receitas, itens e habilidades.
    ============================================================ */
@@ -131,95 +123,59 @@ function cadeiaDoItem(grafo, slug, soMateriais) {
   return visto;
 }
 
-/* ── UM ITEM DO QUADRO ── */
-function DiagramaItem({ no, estado, qtd, tem, falta, onFocar, onPassar, refDe }) {
+/* ── A VITRINE (31/12/2026) ──
+   Usuário: 'A página "Confecção" não pode ficar mais parecida com
+   "Inventário" e "Loja"?' — e, perguntado até onde: "Vitrine como a Loja".
+   As casas são as da Loja (.vitrine, 07-inventario/loja.jsx): pintura grande
+   e nome, no tamanho que cabe sem rolar (ajustarVitrine). Saíram as colunas
+   por nível e os fios de 30/12/2026. Onde a Loja põe o preço, o material do
+   item em foco diz o que há na mochila: "3/20", em brasa quando falta.
+   `itens`: [{ slug, cat, qtd?, tem?, falta?, abre }] — `abre` é o que se
+   fabrica (clicar abre a receita dele); matéria-prima só se olha. */
+function ConfeccaoVitrine({ itens, en, onAbrir }) {
+  const usaLinhas = _dc('useEmLinhasNoCelular');
+  const celular = usaLinhas ? usaLinhas() : false;
   const Icone = _dc('ItemIcone');
-  const icone = (_dc('invItemIcon') || (() => 'ti-box'))(no.cat);
-  return (
-    <button type="button" ref={refDe} data-slug={no.slug}
-      className={'confeccao-item' + (estado ? ' is-' + estado : '')}
-      aria-pressed={estado === 'foco'}
-      onClick={() => onFocar(no.slug)}
-      onPointerEnter={onPassar ? () => onPassar(no.slug) : undefined}
-      onFocus={onPassar ? () => onPassar(no.slug) : undefined}>
-      <span className="confeccao-item-arte" aria-hidden="true">
-        {Icone ? <Icone cat={no.cat} icon={icone} /> : <i className={'ti ' + icone} />}
-      </span>
-      <span className="confeccao-item-nome">{no.cat.nome}</span>
-      {/* Com a bancada, o material direto diz o que há na mochila: "3/20". */}
-      {qtd ? (tem != null
-        ? <span className={'confeccao-item-qtd' + (falta ? ' is-falta' : '')} aria-label={'tem ' + tem + ' de ' + qtd}>{tem}/{qtd}</span>
-        : <span className="confeccao-item-qtd" aria-label={'quantidade ' + qtd}>{qtd}</span>) : null}
-    </button>
-  );
-}
-
-const VAO_DO_FOCO = 72;   // o vão entre as colunas em foco (.confeccao-quadro.is-foco, index.css)
-
-/* ── OS FIOS DO FOCO ── medidos depois do desenho; refeitos quando o quadro
-   muda de tamanho. Curva de Bézier da borda direita do material à esquerda
-   do produto. */
-function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
-  const [fios, setFios] = useStateDC({ w: 0, h: 0, linhas: [] });
-  const medir = useCallbackDC(() => {
-    const quadro = quadroRef.current;
-    if (!quadro) return;
-    const base = quadro.getBoundingClientRect();
-    /* A página inteira pode estar ampliada (zoom-ui): a medida de tela volta
-       para a medida do desenho. */
-    const escala = quadro.offsetWidth ? base.width / quadro.offsetWidth : 1;
-    const linhas = [];
-    /* O LEQUE LARGO (o Aço entra em 91 peças): em vez de 91 curvas saindo do
-       mesmo ponto — uma faixa chapada —, um tronco reto no vão e um ramo curto
-       para cada item. Os trechos coincidem e leem como um fio só. */
-    const saidas = {};
-    const entradas = {};
-    arestas.forEach((a) => { saidas[a.de] = (saidas[a.de] || 0) + 1; entradas[a.para] = (entradas[a.para] || 0) + 1; });
-    arestas.forEach((a) => {
-      const de = nosRef.current[a.de];
-      const para = nosRef.current[a.para];
-      if (!de || !para) return;
-      const r1 = de.getBoundingClientRect();
-      const r2 = para.getBoundingClientRect();
-      if (r2.left <= r1.right) return;   // mesma coluna ou para trás: sem fio
-      const x1 = (r1.right - base.left) / escala;
-      const y1 = (r1.top + r1.height / 2 - base.top) / escala;
-      const x2 = (r2.left - base.left) / escala;
-      const y2 = (r2.top + r2.height / 2 - base.top) / escala;
-      /* O fio que salta um nível segue reto, na altura de onde saiu, por trás
-         das colunas do meio, e só dobra no último vão — a curva cortada por
-         uma linha de item parecia um fio partido. */
-      const xc = Math.max(x1, x2 - VAO_DO_FOCO);
-      const dx = (x2 - xc) * 0.5;
-      const vivo = a.de === foco || a.para === foco;
-      const denso = saidas[a.de] > 16 || entradas[a.para] > 16;
-      const xt = x2 - (vivo ? 22 : 34);   // o tronco de ouro e o da régua não se sobrepõem
-      linhas.push({
-        chave: a.de + '>' + a.para,
-        d: denso ? `M${x1.toFixed(1)},${y1.toFixed(1)} L${xt.toFixed(1)},${y1.toFixed(1)} L${xt.toFixed(1)},${y2.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}` : `M${x1.toFixed(1)},${y1.toFixed(1)} L${xc.toFixed(1)},${y1.toFixed(1)} C${(xc + dx).toFixed(1)},${y1.toFixed(1)} ${(x2 - dx).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`,
-        vivo,
-        alt: a.alt && !denso,
-      });
-    });
-    // Os de ouro por cima.
-    linhas.sort((p, q) => (p.vivo ? 1 : 0) - (q.vivo ? 1 : 0));
-    setFios({ w: quadro.offsetWidth, h: quadro.offsetHeight, linhas });
-  }, [quadroRef, nosRef, arestas, foco]);
-  useLayoutEffectDC(() => { medir(); }, [medir, token]);
-  useEffectDC(() => {
-    const quadro = quadroRef.current;
-    if (!quadro || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => medir());
-    ro.observe(quadro);
+  const ref = useRefDC(null);
+  const [area, setArea] = useStateDC({ l: 1300, a: 600 });
+  useLayoutEffectDC(() => {
+    const el = ref.current;
+    if (!el || celular) return undefined;
+    const medir = () => {
+      if (!el.clientHeight) return;
+      setArea((x) => (x.l === el.offsetWidth && x.a === el.clientHeight ? x : { l: el.offsetWidth, a: el.clientHeight }));
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
     return () => ro.disconnect();
-  }, [quadroRef, medir]);
-  if (!fios.linhas.length) return null;
+  }, [celular]);
+  const m0 = (_dc('ajustarVitrine') || (() => ({ cols: 8, pintura: 112 })))({ largura: area.l, altura: area.a, n: itens.length });
+  /* Poucas casas não se espalham pela janela: a fileira tem quantas casas
+     desse tamanho couberem, e as que há encostam à esquerda — dois materiais
+     ficam lado a lado, não um em cada metade nem empilhados. */
+  const m = m0.rola ? m0 : { ...m0, cols: Math.max(m0.cols, Math.floor((area.l - 36 + 10) / (Math.max(112, m0.pintura) + 10))) };
   return (
-    <svg className="confeccao-fios" width={fios.w} height={fios.h} viewBox={`0 0 ${fios.w} ${fios.h}`} aria-hidden="true">
-      {fios.linhas.map((l) => (
-        <path key={l.chave} d={l.d} className={'confeccao-fio' + (l.vivo ? ' is-vivo' : '') + (l.alt ? ' is-alt' : '')} />
-      ))}
-    </svg>
+    <div className="vitrine confeccao-vitrine" ref={ref} style={celular ? undefined : { '--vit-cols': m.cols, '--vit-pintura': m.pintura + 'px' }}>
+      {itens.map((v, i) => {
+        const icone = (_dc('invItemIcon') || (() => 'ti-box'))(v.cat);
+        const qtd = v.qtd ? (v.tem != null ? v.tem + '/' + v.qtd : String(v.qtd)) : null;
+        const nome = v.cat.nome + (v.qtd ? (v.tem != null ? (en ? ', has ' + v.tem + ' of ' + v.qtd : ', tem ' + v.tem + ' de ' + v.qtd) : (en ? ', quantity ' : ', quantidade ') + v.qtd) : '');
+        const dentro = (
+          <>
+            <span className="vitrine-pintura" aria-hidden="true">
+              {Icone ? <Icone cat={v.cat} icon={icone} /> : <i className={'ti ' + icone} />}
+            </span>
+            <span className="vitrine-nome">{v.cat.nome}</span>
+            {qtd && <span className={'vitrine-preco confeccao-qtd' + (v.falta ? ' is-falta' : '')}>{qtd}</span>}
+          </>
+        );
+        return v.abre
+          ? <button key={v.slug + ':' + i} type="button" className="vitrine-item" data-slug={v.slug} aria-label={nome} onClick={() => onAbrir(v.slug)}>{dentro}</button>
+          : <div key={v.slug + ':' + i} className="vitrine-item confeccao-materia" data-slug={v.slug} role="img" aria-label={nome}>{dentro}</div>;
+      })}
+    </div>
   );
 }
 
@@ -328,14 +284,11 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const [dados, setDados] = useStateDC(null);   // { receitas, itens, habs } | { erro }
   const [grupo, setGrupo] = useStateDC('');
   const [foco, setFoco] = useStateDC(null);
-  const [passando, setPassando] = useStateDC(null);
   // O menu suspenso do grupo: { grupo, sub } | null.
   const [menu, setMenu] = useStateDC(null);
   const navRef = useRefDC(null);
   const ancoraRef = useRefDC(null);   // o botão do grupo que abriu a lista
   const dropRef = useRefDC(null);
-  const quadroRef = useRefDC(null);
-  const nosRef = useRefDC({});
 
   useEffectDC(() => {
     let vivo = true;
@@ -385,19 +338,15 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
     return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos };
   }, [dados, en]);
 
-  const cadeiaFoco = useMemoDC(() => (base && foco && base.noBySlug[foco] ? cadeiaDoItem(base.grafo, foco, true) : null), [base, foco]);
-  const cadeiaPassando = useMemoDC(() => (base && !foco && passando && base.noBySlug[passando] ? cadeiaDoItem(base.grafo, passando) : null), [base, foco, passando]);
-
-  /* O que o quadro mostra: em foco, só a cadeia; fora dele, UM grupo (os
-     produtos dele e tudo o que entra neles). Sem escolha, o primeiro.
-     O ITEM FINAL NÃO ESTÁ NO QUADRO (31/12/2026, usuário: "o item final, quer
+  /* O que a vitrine do grupo mostra: o que se FABRICA a caminho dos produtos
+     dele (o couro curtido, o aço), em UM grupo por vez. A matéria-prima não
+     entra — não se fabrica.
+     O ITEM FINAL NÃO ESTÁ NA VITRINE (31/12/2026, usuário: "o item final, quer
      dizer, quando ele não é usado para fabricar nenhum outro item, deve ficar
-     como lista suspensa nos botões de navegação"): ele mora no menu do grupo;
-     o quadro fica com a matéria-prima e os intermediários. */
+     como lista suspensa nos botões de navegação"): ele mora no menu do grupo. */
   const grupoAtivo = base ? (base.grupos.includes(grupo) ? grupo : (base.grupos[0] || '')) : '';
   const visiveis = useMemoDC(() => {
     if (!base) return [];
-    if (cadeiaFoco) return base.nos.filter((n) => cadeiaFoco.has(n.slug));
     const dentro = new Set();
     base.nos.filter((n) => n.grupo === grupoAtivo && base.grafo.porSlug[n.slug]).forEach((n) => {
       dentro.add(n.slug);
@@ -408,8 +357,9 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
       }
     });
     const final = (n) => !!base.grafo.porSlug[n.slug] && !(base.grafo.filhos[n.slug] || []).length;
-    return base.nos.filter((n) => dentro.has(n.slug) && !final(n));
-  }, [base, cadeiaFoco, grupoAtivo]);
+    return base.nos.filter((n) => dentro.has(n.slug) && base.grafo.porSlug[n.slug] && !final(n))
+      .sort((a, b) => a.nivel - b.nivel || a.cat.nome.localeCompare(b.cat.nome, 'pt-BR'));
+  }, [base, grupoAtivo]);
 
   const menuDoGrupo = useMemoDC(() => {
     const m = {};
@@ -431,51 +381,26 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
     return () => { window.removeEventListener('keydown', tecla, true); document.removeEventListener('pointerdown', fora, true); };
   }, [menu]);
 
-  const colunas = useMemoDC(() => {
-    const porNivel = {};
-    visiveis.forEach((n) => { (porNivel[n.nivel] = porNivel[n.nivel] || []).push(n); });
-    return Object.keys(porNivel).map(Number).sort((a, b) => a - b).map((nivel) => {
-      const itens = porNivel[nivel].sort((a, b) => a.grupo.localeCompare(b.grupo, 'pt-BR') || a.cat.nome.localeCompare(b.cat.nome, 'pt-BR'));
-      // A coluna cheia abre em faixas, para o quadro não virar uma fita.
-      const faixas = Math.max(1, Math.min(4, Math.round(itens.length / 42)));
-      return { nivel, itens, faixas };
-    });
-  }, [visiveis]);
-
-  const arestasDoFoco = useMemoDC(() => (base && cadeiaFoco
-    ? base.grafo.arestas.filter((a) => cadeiaFoco.has(a.de) && cadeiaFoco.has(a.para)) : []), [base, cadeiaFoco]);
-  /* Quanto do vizinho a receita pede: do material para o item em foco, e do
-     item em foco para o que se faz com ele. */
-  const qtdDoVizinho = useMemoDC(() => {
-    const m = {};
-    if (!foco) return m;
-    arestasDoFoco.forEach((a) => {
-      if (a.para === foco) m[a.de] = a.qtd;
-      else if (a.de === foco) m[a.para] = a.qtd;
-    });
-    return m;
-  }, [arestasDoFoco, foco]);
-
-  /* O que a mochila tem de cada material direto do item em foco (a mesma
-     conta da bancada: à venda, em construção e em uso não contam). */
-  const temDoVizinho = useMemoDC(() => {
-    const m = {};
-    if (!foco || !bancada) return m;
+  /* OS MATERIAIS DO ITEM EM FOCO: só os diretos da receita, com o que a
+     mochila tem de cada um (a mesma conta da bancada: à venda, em construção
+     e em uso não contam). No material À ESCOLHA qualquer mistura serve: cada
+     alternativa diz o que há dela, e só falta quando a soma do grupo não
+     fecha. Sem bancada, só a quantidade. */
+  const materiaisDoFoco = useMemoDC(() => {
+    if (!base || !foco) return [];
     const disp = _dc('materialDisponivel') || (() => 0);
-    const receita = base && base.grafo.porSlug[foco];
-    /* No material À ESCOLHA qualquer mistura serve: cada alternativa diz o
-       que há dela, e só falta quando a soma do grupo não fecha. */
-    (_dc('materiaisDaReceita') || (() => []))(receita).filter((mat) => !mat.ferramenta).forEach((mat) => {
-      const slugs = mat.slugs || [mat.slug];
-      const cada = slugs.map((sl) => disp(bancada.itens || [], sl));
-      const falta = cada.reduce((a, b) => a + b, 0) < mat.qtd;
-      slugs.forEach((sl, i) => { m[sl] = { tem: cada[i], falta }; });
+    const out = [];
+    (_dc('materiaisDaReceita') || (() => []))(base.grafo.porSlug[foco]).filter((mat) => !mat.ferramenta).forEach((mat) => {
+      const slugs = (mat.slugs || [mat.slug]).filter((sl) => base.catalogoBySlug[sl]);
+      const cada = bancada ? slugs.map((sl) => disp(bancada.itens || [], sl)) : null;
+      const falta = !!cada && cada.reduce((a, b) => a + b, 0) < mat.qtd;
+      slugs.forEach((sl, i) => out.push({ slug: sl, cat: base.catalogoBySlug[sl], qtd: mat.qtd,
+        tem: cada ? cada[i] : null, falta, abre: !!base.grafo.porSlug[sl] }));
     });
-    return m;
+    return out;
   }, [base, foco, bancada]);
 
   const focar = useCallbackDC((slug) => {
-    setPassando(null);
     setMenu(null);
     setFoco((atual) => (atual === slug ? null : slug));
     if (typeof window !== 'undefined' && window.scrollTo) {
@@ -547,16 +472,25 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
     </>
   ) : null;
 
-  const nomeDoNivel = _dc('nomeDoNivel') || String;
-  nosRef.current = {};
 
   let corpo;
   if (!dados) {
     corpo = <p className="confeccao-vazio">{en ? 'Opening the diagram…' : 'Abrindo o diagrama…'}</p>;
   } else if (dados.erro) {
     corpo = <p className="confeccao-vazio" role="alert">{dados.erro}</p>;
-  } else if (!visiveis.length) {
-    corpo = <p className="confeccao-vazio">{en ? 'Nothing to craft here.' : 'Nada para fabricar aqui.'}</p>;
+  } else if (noFoco ? !materiaisDoFoco.length : !visiveis.length) {
+    corpo = (
+      <>
+        {noFoco && (
+          <DiagramaPasse no={noFoco} receita={receita} grafo={base.grafo} nivel={noFoco.nivel}
+            catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} bancada={bancada}
+            contra={contra} setContra={setContra} falta={falta} sagrar={sagrar} setSagrar={setSagrar} />
+        )}
+        <p className="confeccao-vazio">{noFoco
+          ? (en ? 'Raw material: it is not crafted.' : 'Matéria-prima: não se fabrica.')
+          : (en ? 'Nothing to craft along the way; pick an item in the list.' : 'Nada a fabricar no caminho; escolha o item na lista.')}</p>
+      </>
+    );
   } else {
     corpo = (
       <>
@@ -573,38 +507,8 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
             catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} bancada={bancada}
             contra={contra} setContra={setContra} falta={falta} sagrar={sagrar} setSagrar={setSagrar} />
         )}
-        <div ref={quadroRef} className={'confeccao-quadro' + (noFoco ? ' is-foco' : '') + (cadeiaPassando ? ' is-passando' : '')}
-          style={{ gridTemplateColumns: colunas.map((c) => `minmax(0, ${noFoco ? 1 : c.faixas}fr)`).join(' ') }}
-          onPointerLeave={() => setPassando(null)}>
-          {noFoco && <DiagramaFios quadroRef={quadroRef} nosRef={nosRef} arestas={arestasDoFoco} foco={foco} token={visiveis.length + ':' + foco} />}
-          {colunas.map((col) => {
-            let grupoAnterior = null;
-            return (
-              <section key={col.nivel} className="confeccao-nivel" aria-label={nomeDoNivel(col.nivel)}>
-                <h3 className="fp-col-tit confeccao-nivel-tit">
-                  <span>{nomeDoNivel(col.nivel)}</span>
-                  <span className="confeccao-nivel-conta">{col.itens.length}</span>
-                </h3>
-                <div className="confeccao-lista" style={{ '--confeccao-faixas': noFoco ? 1 : col.faixas }}>
-                  {col.itens.map((n) => {
-                    const cab = !noFoco && n.grupo !== grupoAnterior ? n.grupo : null;
-                    grupoAnterior = n.grupo;
-                    const estado = noFoco ? (n.slug === foco ? 'foco' : null)
-                      : cadeiaPassando ? (n.slug === passando ? 'origem' : cadeiaPassando.has(n.slug) ? 'cadeia' : 'fora') : null;
-                    return (
-                      <React.Fragment key={n.slug}>
-                        {cab && <span className="mn-rotulo confeccao-grupo">{cab}</span>}
-                        <DiagramaItem no={n} estado={estado} qtd={noFoco ? qtdDoVizinho[n.slug] : null} tem={noFoco && temDoVizinho[n.slug] ? temDoVizinho[n.slug].tem : null} falta={!!(noFoco && temDoVizinho[n.slug] && temDoVizinho[n.slug].falta)}
-                          onFocar={focar} onPassar={noFoco ? null : setPassando}
-                          refDe={(el) => { if (el) nosRef.current[n.slug] = el; }} />
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        <ConfeccaoVitrine en={en} onAbrir={focar}
+          itens={noFoco ? materiaisDoFoco : visiveis.map((n) => ({ slug: n.slug, cat: n.cat, abre: true }))} />
       </>
     );
   }
@@ -672,8 +576,8 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   if (!Janela) return vista;
   return (
     <Janela title={noFoco ? noFoco.cat.nome : (en ? 'Crafting' : 'Confecção')} lang={lang} size="lg"
-      extraClass="modal-confeccao" onClose={janela.onClose}
-      headerExtra={voltarNoCabecalho} footerBeforeConfirm={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
+      extraClass="modal-vitrine modal-confeccao" onClose={janela.onClose}
+      headerExtra={voltarNoCabecalho} footerCenter={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
       {vista}
     </Janela>
   );

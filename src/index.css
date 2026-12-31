@@ -21382,30 +21382,18 @@ html, body,
      tablet       860 × 900, os níveis um sob o outro;
      celular      a tela inteira.
    O corpo rola; a janela não muda de tamanho com o grupo nem com o foco. */
-#root .menestrel-ui .ms-modal.modal-confeccao {
-  width: 1380px !important; max-width: calc(calc(100vw / var(--uz, 1)) - 32px) !important;
-  height: 820px !important; max-height: calc(calc(100dvh / var(--uz, 1)) - 32px) !important;
-  display: flex; flex-direction: column;
-}
-#root .menestrel-ui .modal-confeccao > .ms-header { flex: none; }
-#root .menestrel-ui .modal-confeccao > .ms-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
-@media (max-width: 1400px) {
-  #root .menestrel-ui .ms-modal.modal-confeccao { width: 860px !important; height: 900px !important; }
-}
+/* DESDE 31/12/2026 A JANELA É A DA LOJA (.modal-vitrine: tamanhos, cabeçalho,
+   corpo sem rolagem, rodapé) — "Vitrine como a Loja". Daqui só o que é dela:
+   a vista ocupa o corpo em coluna e o Fabricar fica à direita no rodapé. */
+#root .menestrel-ui .modal-confeccao .confeccao { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+#root .menestrel-ui .modal-confeccao > .ms-footer .ms-footer-center { justify-content: flex-end; }
 @media (max-width: 768px) {
-  #root .menestrel-ui .ms-backdrop:has(> .modal-confeccao),
-  #root .menestrel-ui.ms-backdrop:has(> .modal-confeccao) { padding: 0; }
-  #root .menestrel-ui .ms-modal.modal-confeccao {
-    width: 100% !important; max-width: none !important;
-    height: calc(100dvh / var(--uz, 1)) !important; max-height: none !important;
-    border: 0; border-radius: 0;
-  }
   #root .menestrel-ui .confeccao { --confeccao-borda: 14px; }
 }
 #root .menestrel-ui .confeccao { --confeccao-borda: 24px; padding: 0 var(--confeccao-borda) 32px; container-type: inline-size; container-name: confeccao; }
 #root .menestrel-ui .confeccao-grupos {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  margin: 0 calc(-1 * var(--confeccao-borda)) 28px; padding: 16px var(--confeccao-borda);
+  flex: none; margin: 0 calc(-1 * var(--confeccao-borda)) 28px; padding: 16px var(--confeccao-borda);
   border-bottom: 1px solid var(--regua-forte);
 }
 #root .menestrel-ui .confeccao-pilula {
@@ -21433,41 +21421,15 @@ html, body,
 #root .menestrel-ui .confeccao-material-falta { color: var(--tinta-3); font-size: var(--fs-sm); }
 #root .menestrel-ui .confeccao-vazio { margin: 48px 0; text-align: center; color: var(--tinta-2); font-size: var(--fs-md); }
 
-#root .menestrel-ui .confeccao-quadro { position: relative; display: grid; gap: 40px; align-items: start; }
-#root .menestrel-ui .confeccao-quadro.is-foco { gap: 72px; }
-#root .menestrel-ui .confeccao-nivel { min-width: 0; position: relative; z-index: 1; }
-#root .menestrel-ui .confeccao-nivel-tit { margin: 0 0 18px; white-space: nowrap; }
-#root .menestrel-ui .confeccao-nivel-conta { font: 400 var(--fs-sm)/1 var(--font-body); letter-spacing: 0; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
-#root .menestrel-ui .confeccao-lista { display: grid; grid-template-columns: repeat(var(--confeccao-faixas, 1), minmax(0, 1fr)); column-gap: 16px; row-gap: 2px; }
-#root .menestrel-ui .confeccao-grupo { grid-column: 1 / -1; margin: 22px 0 8px; padding: 0 8px; color: var(--tinta-3); }
-#root .menestrel-ui .confeccao-grupo:first-child { margin-top: 0; }
-
-#root .menestrel-ui .confeccao-item {
-  display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; min-height: 40px; padding: 4px 12px 4px 8px;
-  background: transparent; border: 0; border-radius: 8px; color: var(--tinta); text-align: left; cursor: pointer;
-  font: 400 var(--fs-sm)/1.2 var(--font-body); transition: opacity .18s cubic-bezier(.16,1,.3,1), background-color .12s;
-}
-#root .menestrel-ui .confeccao-item:hover { background: var(--chao-celula); }
-#root .menestrel-ui .confeccao-item:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
-#root .menestrel-ui .confeccao-item-arte { flex: none; width: 28px; height: 28px; display: grid; place-items: center; position: relative; color: var(--tinta-3); font-size: 18px; }
-#root .menestrel-ui .confeccao-item-arte .inv-card-arte { position: static; width: 100%; height: 100%; object-fit: contain; inset: auto; transform: none; }
-/* O nome inteiro, em até duas linhas: sem reticências não é preciso balão. */
-#root .menestrel-ui .confeccao-item-nome { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
-#root .menestrel-ui .confeccao-item-qtd { flex: none; color: var(--tinta-2); font-weight: 700; font-variant-numeric: tabular-nums; }
-/* A passagem: a cadeia fica, o resto apaga. */
-#root .menestrel-ui .confeccao-quadro.is-passando .confeccao-grupo { opacity: .35; }
-#root .menestrel-ui .confeccao-item.is-fora { opacity: .22; }
-#root .menestrel-ui .confeccao-item.is-origem { background: var(--chao-celula); color: var(--vivo); }
-/* O foco: o item escolhido em ouro, os vizinhos com o chão da célula para o fio ter onde chegar. */
-#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item { min-height: 48px; background: var(--chao-celula-opaco, var(--chao-celula)); font-size: var(--fs-md); margin-bottom: 8px; }
-#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item-arte { width: 36px; height: 36px; }
-#root .menestrel-ui .confeccao-quadro.is-foco .confeccao-item:hover { color: var(--vivo); }
-#root .menestrel-ui .confeccao-item.is-foco { color: var(--vivo); font-weight: 700; box-shadow: inset 0 0 0 1px var(--vivo-aro, var(--vivo)); }
-
-#root .menestrel-ui .confeccao-fios { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: visible; }
-#root .menestrel-ui .confeccao-fio { fill: none; stroke: var(--regua-forte); stroke-width: 1.25; stroke-linejoin: round; }
-#root .menestrel-ui .confeccao-fio.is-alt { stroke-dasharray: 3 4; }
-#root .menestrel-ui .confeccao-fio.is-vivo { stroke: var(--vivo); stroke-width: 1.5; opacity: .85; }
+/* A vitrine: as casas são as da Loja (.vitrine). O "tem/precisa" ocupa o
+   lugar do preço; brasa só quando falta. A matéria-prima não é botão. */
+#root .menestrel-ui .modal-confeccao .confeccao-grupos { margin: 0; }
+#root .menestrel-ui .confeccao-qtd { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+#root .menestrel-ui .confeccao-qtd.is-falta { color: var(--alerta); }
+#root .menestrel-ui .vitrine-item.confeccao-materia { cursor: default; }
+#root .menestrel-ui .vitrine-item.confeccao-materia:hover { background: none; }
+#root .menestrel-ui .modal-confeccao .confeccao-foco { flex: none; margin: 0; padding: 16px 18px 4px; }
+#root .menestrel-ui .modal-confeccao .confeccao-vazio { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; margin: 0; padding: 24px; }
 
 #root .menestrel-ui .confeccao-foco { margin: 0 0 32px; padding-top: 24px; }
 /* Só fora da janela (a prévia): nela o nome é o título do cabeçalho e os
@@ -21488,17 +21450,8 @@ html, body,
 #root .menestrel-ui .confeccao-material { display: flex; flex-wrap: wrap; gap: 8px; }
 #root .menestrel-ui .confeccao-resultado { color: var(--tinta); font-size: var(--fs-sm); }
 #root .menestrel-ui .confeccao-resultado.is-falha { color: var(--alerta); }
-#root .menestrel-ui .confeccao-item-qtd.is-falta { color: var(--alerta); }
 
 @container confeccao (max-width: 899px) {
-  /* Na janela do tablet e do celular os níveis descem um sob o outro; o fio
-     não tem por onde passar. Pela largura da JANELA, não da tela. */
-  #root .menestrel-ui .confeccao-quadro,
-  #root .menestrel-ui .confeccao-quadro.is-foco { grid-template-columns: minmax(0, 1fr) !important; gap: 26px; }
-  #root .menestrel-ui .confeccao-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #root .menestrel-ui .confeccao-quadro.is-foco .confeccao-lista { grid-template-columns: minmax(0, 1fr); }
-  #root .menestrel-ui .confeccao-fios { display: none; }
-  #root .menestrel-ui .confeccao-item { min-height: 44px; }
   #root .menestrel-ui .confeccao-conta { margin-left: 0; flex-basis: 100%; }
   #root .menestrel-ui .confeccao-foco-cab { flex-wrap: wrap; }
   #root .menestrel-ui .confeccao-passe { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -21507,10 +21460,6 @@ html, body,
   #root .menestrel-ui .confeccao-passe .mn-celula:nth-child(even) { border-left: 1px solid var(--regua-forte); }
   #root .menestrel-ui .confeccao-foco-nome { font-size: 22px; }
 }
-/* No tablet a janela tem 860px: três itens por fileira. */
-@container confeccao (min-width: 640px) and (max-width: 899px) {
-  #root .menestrel-ui .confeccao-quadro:not(.is-foco) .confeccao-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (prefers-reduced-motion: reduce) {
-  #root .menestrel-ui .confeccao-item, #root .menestrel-ui .confeccao-pilula { transition: none; }
+  #root .menestrel-ui .confeccao-pilula { transition: none; }
 }
