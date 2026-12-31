@@ -1377,3 +1377,12 @@ lume, efeito novo em escolha (`preview/magico-efeitos.html`).
 - **Regra para peça de perna daqui em diante: da cintura ao joelho. Canela é da caneleira/perneira.**
 - As antigas (com canela) foram para a Lixeira a pedido do usuário ("Apague as imagens erradas do computador");
   em Downloads ficou só a nova, `mn-<arte>.png`. Folha: `preview/equip-arte/pernas-ate-o-joelho-2026-12-31.jpg`.
+
+### Peças de dorso só com o tronco (31/12/2026, manhã)
+- A Cota Completa Celestial desenhava espaldares e placas de braço; conferidas as 18 de dorso, nove
+  desenhavam ombro ou braço e foram refeitas: as seis Cotas Parciais (mangas de malha) e as Cotas
+  Completas de Blur, Celestial e Muralha. `peitoral-medio` copia a do leão de novo.
+- Mesmo método das pernas, pedido em `localStorage.mnTronco`. Esperar 8 s depois de anexar antes do
+  Enter: com 4 s o anexo de 2 MB ainda subia e o envio não saía.
+- **Regra geral: uma peça não desenha a região de outra casa** (dorso sem ombro nem braço; perna sem canela).
+- Folha: `preview/equip-arte/dorso-so-o-tronco-2026-12-31.jpg`.

@@ -449,19 +449,19 @@ const VESTE_SLOTS = {
   rosto:   { max: 2,  gastaSlot: false }, // Rosto (máscara, capuz)
   orelha:  { max: 4,  gastaSlot: false }, // Orelha (brincos, piercings)
   pescoco: { max: 3,  gastaSlot: false }, // Pescoço (colar, gargantilha, cachecol/lenço)
-  ombro:   { max: 2,  gastaSlot: true  }, // Ombro (ombreira + dragona)
+  ombro:   { max: 1,  gastaSlot: true  }, // Ombro (ombreira + dragona)
   costas:  { max: 2,  gastaSlot: false }, // Costas (capa, sobretudo)
   dorso:   { max: 1,  gastaSlot: true  }, // Dorso (peitoral)
   peito:   { max: 3,  gastaSlot: false }, // Peito (broche/medalha/pingente, túnica, casaco)
-  braco:   { max: 2,  gastaSlot: true  }, // Braço (braçadeiras)
-  dedo:    { max: 12, gastaSlot: false }, // Pulso e Dedo (anéis, pulseiras, braceletes) — 31/12/2026
-  luva:    { max: 2,  gastaSlot: true  }, // Mão (luva OU manopla) — 31/12/2026
+  braco:   { max: 1,  gastaSlot: true  }, // Braço (braçadeira OU avambraço) — 1 casa desde 31/12/2026
+  dedo:    { max: 12, gastaSlot: false }, // Joias (anéis, pulseiras, braceletes) — 31/12/2026
+  luva:    { max: 1,  gastaSlot: true  }, // Mão (luva OU manopla) — 31/12/2026
   mao:     { max: 2,  gastaSlot: true  }, // Punhos (arma, escudo)
-  perna:   { max: 2,  gastaSlot: true  }, // Perna (grevas)
+  perna:   { max: 1,  gastaSlot: true  }, // Perna (grevas)
   // 4 desde 03/12/2026 (usuário: "Aumente a quantidade de item na cintura para 4"):
   // cinto e calça, e o cantil, o odre, o frasco presos nela.
   cintura: { max: 4,  gastaSlot: true  }, // Cintura (cinta, calça, cantil)
-  canela:  { max: 2,  gastaSlot: true  }, // Canela (caneleiras)
+  canela:  { max: 1,  gastaSlot: true  }, // Canela (caneleiras)
   pe:      { max: 1,  gastaSlot: true  }, // Pé (bota OU sandália/sapato — 1 casa, 30/10/2026)
   /* 5 desde 03/12/2026 (usuário: "Permita ter até 5 mochilas, algibeiras, etc
      equipadas"; e "Recipientes líquidos podem ser equipados na cintura" — o
@@ -1266,7 +1266,9 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
     if (cat.categoria_equip === 'armadura') {
       if (!cat.slot_equip) return { ok: false, motivo: 'sem slot definido' };
       if (slots[cat.slot_equip]) return { ok: false, motivo: `slot ${cat.slot_equip} ocupado` };
-      if (cat.slot_equip === 'cabeca' || cat.slot_equip === 'pes' || cat.slot_equip === 'pe') {
+      /* Casa única dividida com vestimenta (31/12/2026: ombro, braço, mão, perna e
+         canela passaram a 1): a armadura não entra por cima da peça vestida. */
+      if (['cabeca', 'pes', 'pe', 'luva', 'ombro', 'braco', 'perna', 'canela'].includes(cat.slot_equip)) {
         if (vesteSlotState(cat.slot_equip, inv.itens, catalogoBySlug).usado > 0) {
           return { ok: false, motivo: `slot ${cat.slot_equip} ocupado por vestimenta` };
         }

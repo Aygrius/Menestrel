@@ -554,7 +554,7 @@ const CATALOGO_DESCRITORES = {
                  { value: 'rosto', label: 'Rosto' }, { value: 'pescoco', label: 'Pescoço' },
                  { value: 'ombro', label: 'Ombro' }, { value: 'costas', label: 'Costas' },
                  { value: 'dorso', label: 'Dorso' }, { value: 'peito', label: 'Peito' },
-                 { value: 'braco', label: 'Braço' }, { value: 'dedo', label: 'Pulso e Dedo' },
+                 { value: 'braco', label: 'Braço' }, { value: 'dedo', label: 'Joias' },
                  { value: 'luva', label: 'Mão' }, { value: 'mao', label: 'Punhos' },
                  { value: 'perna', label: 'Perna' }, { value: 'cintura', label: 'Cintura' },
                  { value: 'canela', label: 'Canela' }, { value: 'pe', label: 'Pé' },

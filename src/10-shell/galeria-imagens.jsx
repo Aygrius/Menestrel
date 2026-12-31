@@ -49,7 +49,7 @@ const GI_CONDICOES = [
 // A ordem do corpo, de cima para baixo: é a ordem das seções equipáveis.
 const GI_REGIAO_NOME = {
   cabeca: 'Cabeça', orelha: 'Orelha', rosto: 'Rosto', pescoco: 'Pescoço', ombro: 'Ombro',
-  costas: 'Costas', dorso: 'Dorso', peito: 'Peito', braco: 'Braço', luva: 'Mão', dedo: 'Pulso e Dedo',
+  costas: 'Costas', dorso: 'Dorso', peito: 'Peito', braco: 'Braço', luva: 'Mão', dedo: 'Joias',
   mao: 'Punhos', cintura: 'Cintura', alforje: 'Alforje', perna: 'Perna', canela: 'Canela', pe: 'Pé',
 };
 const GI_ORDEM_REGIAO = Object.keys(GI_REGIAO_NOME);

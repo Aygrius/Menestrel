@@ -87,11 +87,12 @@ describe('getSlotsState — vocabulário novo, aliases e saque rápido', () => {
 
   // 48 desde 03/12/2026: o alforje foi de 3 para 5 ("até 5 mochilas, algibeiras, etc
   // equipadas") e a cintura de 2 para 4 ("Aumente a quantidade de item na cintura para 4").
-  // 50 desde 31/12/2026: o Pulso (2) juntou-se ao Dedo (12) e entrou a Mão de luva e manopla (2).
-  it('REGIOES_EQUIP tem as 17 regiões e 50 casas (o Pé caiu para 1 em 30/10/2026)', () => {
+  // 48 desde 31/12/2026: o Pulso (2) juntou-se ao Dedo (12), entrou a Mão de luva e manopla (1)
+  // e Ombro, Braço, Perna e Canela caíram para 1.
+  it('REGIOES_EQUIP tem as 17 regiões e 45 casas (o Pé caiu para 1 em 30/10/2026)', () => {
     expect(Object.keys(G.REGIOES_EQUIP)).toHaveLength(17);
     const total = Object.values(G.REGIOES_EQUIP).reduce((s, n) => s + n, 0);
-    expect(total).toBe(50);
+    expect(total).toBe(45);
   });
 });
 

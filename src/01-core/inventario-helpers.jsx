@@ -159,16 +159,16 @@ const SLOT_LABELS = {
         cabeca: 'Cabeça', rosto: 'Rosto', orelha: 'Orelha', pescoco: 'Pescoço',
         ombro: 'Ombro', costas: 'Costas', dorso: 'Dorso', peito: 'Peito',
         /* Casas de 31/12/2026 (usuário): o Pulso saiu e seus adornos ficam com o
-           Dedo ("Pulso e Dedo"); as casas de arma e escudo são "Punhos" (o slug
+           Dedo, na casa "Joias"; as casas de arma e escudo são "Punhos" (o slug
            segue `mao`); e a casa nova "Mão" (slug `luva`) recebe luva e manopla. */
-        braco: 'Braço', dedo: 'Pulso e Dedo', pulso: 'Pulso e Dedo', mao: 'Punhos', luva: 'Mão', perna: 'Perna',
+        braco: 'Braço', dedo: 'Joias', pulso: 'Joias', mao: 'Punhos', luva: 'Mão', perna: 'Perna',
         cintura: 'Cintura', canela: 'Canela', pe: 'Pé', alforje: 'Alforje',
         // vocabulário antigo (instâncias gravadas antes de 26/10/2026)
         ombros: 'Ombro', maos: 'Punhos', bracos: 'Braço', pernas: 'Perna', pes: 'Pé' },
   en: { mao_d: 'Fists', mao_e: 'Fists', saque_d: 'Quick draw', saque_e: 'Quick draw',
         cabeca: 'Head', rosto: 'Face', orelha: 'Ear', pescoco: 'Neck',
         ombro: 'Shoulder', costas: 'Back', dorso: 'Torso', peito: 'Chest',
-        braco: 'Arm', dedo: 'Wrist and Finger', pulso: 'Wrist and Finger', mao: 'Fists', luva: 'Hand', perna: 'Leg',
+        braco: 'Arm', dedo: 'Jewelry', pulso: 'Jewelry', mao: 'Fists', luva: 'Hand', perna: 'Leg',
         cintura: 'Waist', canela: 'Shin', pe: 'Foot', alforje: 'Saddlebag',
         ombros: 'Shoulder', maos: 'Fists', bracos: 'Arm', pernas: 'Leg', pes: 'Foot' },
 };
@@ -181,14 +181,17 @@ const SLOT_LABELS = {
    O Pé caiu para 1 casa em 30/10/2026 (usuário: "Mude o pé para 1 casa"):
    bota de armadura e sandália não se calçam juntas. */
 const REGIOES_EQUIP = {
-  cabeca: 1, orelha: 4, rosto: 2, pescoco: 3, ombro: 2, costas: 2, dorso: 1,
+  cabeca: 1, orelha: 4, rosto: 2, pescoco: 3, ombro: 1, costas: 2, dorso: 1,
   // Cintura em 4 desde 03/12/2026 (usuário): cinto, calça e os recipientes de líquido.
   // 31/12/2026: o Pulso (2) juntou-se ao Dedo (10 + 2 = 12) e entrou a Mão
   // de luva e manopla (`luva`, 2). `mao` continua sendo a das armas ("Punhos").
-  peito: 3, braco: 2, dedo: 12, luva: 2, mao: 2, perna: 2, cintura: 4,
+  // O Braço caiu para 1 no mesmo dia (a segunda casa era a da manopla), e a Mão
+  // também é 1 (usuário: "No campo 'mão' só pode 1 slot"): luva OU manopla.
+  // Ombro, Perna e Canela também são 1 (usuário, 31/12/2026).
+  peito: 3, braco: 1, dedo: 12, luva: 1, mao: 2, perna: 1, cintura: 4,
   // Alforje (o que pendura na cintura) em 5 desde 03/12/2026 (usuário: "Permita
   // ter até 5 mochilas, algibeiras, etc equipadas").
-  canela: 2, pe: 1, alforje: 5,
+  canela: 1, pe: 1, alforje: 5,
 };
 
 // Slot antigo (gravado em instâncias/catálogo até 26/10/2026) → região nova.
