@@ -1497,3 +1497,36 @@ Arquivo `armadura-<desenho>-<peça>` em `public/equip`, nome em `ARTE_PINTADA`
 **A decidir com o usuário:** as 12 pinturas de Manopla (leão, nobre, sagrada e
 as três mágicas pesadas) têm punho que sobe pelo antebraço, região que agora é
 do Braçal. Refazer só até o pulso ou deixar como está? Não entrou na fila.
+
+## Fila geral de 31/12/2026 (noite)
+
+Usuário: "Faça todas as imagens que ainda não refizemos quando o crédito do chatgpt voltar."
+Limite diário do ChatGPT batido às ~11h05 de 31/12; nas outras vezes renovou por volta das 3h.
+Contagem pelo git (arquivo de `public/` sem commit desde 29/12, dia em que o ChatGPT entrou).
+
+**Sem pintura própria (34) — confirmadas, fazer primeiro:**
+1. Nona peça, 19 (seção acima) e Escama de Dragão, 8 (seção acima).
+2. Penas comum, Podre e Arcana; sangues animal, místico, podre e demoníaco (7). Se o filtro
+   recusar um sangue, não reescrever o pedido: anotar e seguir.
+
+**Criaturas da rodada 4, já aprovadas (16):** Cronomante, Grifo, Harpia, Laracna, Lobisomem,
+Medusa, Quimera, Sereia, Trol, Abominação, Aparição, Assombração, Esqueleto, Fantasma,
+Necroarcano, Sombra (`localStorage.mnCri4`).
+
+**Ainda do Figma — só com o "sim" do usuário:**
+- Criaturas, 36: aguia avestruz cao cobra coruja crocodilo gaviao gigante gorila leao lince lobo
+  mamute megalodonte minotauro morcego mula mumia pegaso pombo ponei raposa rinoceronte serpente
+  shai_hulud tigre tigre_dente_de_sabre touro tubarao unicornio urso urso_polar vaca vampiro
+  vingador zumbi.
+- Itens, 50: instrumentos (alaude apito berrante chocalho flauta harpa pandeiro rabeca sino tambor
+  triangulo viela violao), montaria (arreio barda caneleiras-montaria chanfron gualdrapa manta
+  peitoral-montaria sela), ataques de criatura (bico cauda chifre coice garra mordida patada toque
+  cabecada), objetos (barco bussola cachimbo carroca casa cavalo chave crinum equipamento
+  equipamento_de_viagem escada espelho estatua estojo lamparina luneta quadro sandalias sarcofago
+  ticket).
+- Equipamento, 14: alaude-sonho-de-helena barco-perola-fantasma bussola-astralicia
+  livro-das-revelacoes luneta-olhos-de-ganis mascara-couro mascara-ferro
+  mascara-olhar-da-infamia mascara-porcelana pedra-vidente tambor-tormund tapa-olho-ouro
+  tapa-olho-prata luvas-pesado (`luvas-leve` e `luvas-medio` saem por cópia da nona peça).
+- Condições, 28 arquivos (10 condições; nove com versão -f e -m).
+- Manoplas, 12: punho sobe pelo antebraço (ver "A decidir" acima).
