@@ -247,6 +247,14 @@ describe('a restrição de karma nas características do item', () => {
   it('joia que abre karma: +2', () => {
     expect(window.numerosDoItem({ mod_kar: 2 }, 'pt').find((c) => c.chave === 'karma').valor).toBe('+2');
   });
+  // 31/12/2026, usuário: "O bônus deve ser mostrado em 'Características', não na descrição."
+  it('peça e kit de armadura dizem o bônus do conjunto completo', () => {
+    const conj = (it) => (window.numerosDoItem({ grupo: 'Armaduras', ...it }, 'pt').find((c) => c.chave === 'conjunto') || {}).valor;
+    expect(conj({ conjunto: 'leve-calco', tipo_armadura: 'L', slot_equip: 'cabeca' })).toBe('+2 Absorção, +2 Defesa, +10 Energia Heroica');
+    expect(conj({ conjunto: 'pesada-verrogar', tipo_armadura: 'P' })).toBe('+4 Absorção, +4 Energia Física');
+    expect(conj({ conjunto: 'media-natural', tipo_armadura: 'M', slot_equip: 'dorso' })).toBe('+3 Absorção, +1 Defesa');
+    expect(conj({ tipo_armadura: 'L', slot_equip: 'cabeca' })).toBeUndefined();
+  });
 });
 
 /* "Já que você colocou o texto 'Efeito', coloque acima o texto 'Descrição'.

@@ -3798,6 +3798,21 @@ function fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNume
    sobre o número, na cor do status (a mesma de StatusNoTexto). O que o passe
    do topo já mostra (`fora`) não se repete. */
 const NUMEROS_DO_ITEM = ['ocupa', 'armazena', 'defesa', 'absorcao', 'resistencia', 'forca', 'karma', 'valor', 'dano', 'eficacia', 'alcance'];
+/* "+2 Absorção, +2 Defesa, +10 Energia Heroica": o que o conjunto inteiro dá.
+   As tabelas são as de 01-core (BONUS_CONJUNTO, pocosDoConjunto). */
+const POCO_DO_CONJUNTO = { ka: ['Karma', 'Karma'], eh: ['Energia Heroica', 'Heroic Energy'], ef: ['Energia Física', 'Physical Energy'], vb: ['Velocidade', 'Speed'] };
+function bonusDoConjuntoPorExtenso(it, en) {
+  const w = typeof window !== 'undefined' ? window : {};
+  const classe = (w.BONUS_CONJUNTO || {})[it.tipo_armadura];
+  if (!classe) return null;
+  const pocos = (w.pocosDoConjunto && w.pocosDoConjunto(it.conjunto)) || {};
+  const partes = [];
+  if (classe.abs) partes.push('+' + classe.abs + ' ' + (en ? 'Absorption' : 'Absorção'));
+  if (classe.def) partes.push('+' + classe.def + ' ' + (en ? 'Defense' : 'Defesa'));
+  Object.keys(POCO_DO_CONJUNTO).forEach((k) => { if (pocos[k]) partes.push('+' + pocos[k] + ' ' + POCO_DO_CONJUNTO[k][en ? 1 : 0]); });
+  return partes.join(', ');
+}
+
 function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
   if (!it) return [];
   const en = lang === 'en';
@@ -3862,6 +3877,11 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
         : marca ? { chave: 'contra', rotulo: en ? 'Protects' : 'Protege', valor: (window.PROTECAO_DA_MARCA_VALOR || 10) + (en ? ' of ' + marca.en : ' de ' + marca.pt) }
           : { chave: 'contra', rotulo: 'Material', valor: (en ? 'against ' : 'contra ') + quem });
   }
+  /* O BÔNUS DO CONJUNTO COMPLETO (31/12/2026, usuário: "O bônus deve ser
+     mostrado em 'Características', não na descrição."). No kit e em cada peça
+     dele: o da classe (absorção e defesa) e o do poço daquela armadura. */
+  const _conj = !sai('conjunto') && it.conjunto && it.grupo === 'Armaduras' ? bonusDoConjuntoPorExtenso(it, en) : null;
+  if (_conj) c.push({ chave: 'conjunto', rotulo: en ? 'Full set' : 'Conjunto completo', valor: _conj });
   /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
      no item que tem receita ou serve de material. */
   const _nv = !sai('cadeia') && window.nivelGuardado ? window.nivelGuardado(it.slug) : null;
