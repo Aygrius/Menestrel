@@ -64,10 +64,91 @@ describe('o lugar da página', () => {
 describe('a bancada no diagrama', () => {
   const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
   it('o botão rola o dado da receita em foco, com a classe do material', () => {
-    expect(src).toMatch(/onClick=\{\(\) => bancada\.onFabricar\(receita, contra\)\}/);
+    expect(src).toMatch(/onClick=\{\(\) => bancada\.onFabricar\(receita, contra, sagrar\)\}/);
     expect(src).toMatch(/disabled=\{!estado\.ok \|\| !bancada\.onFabricar\}/);
   });
   it('sem bancada a página só mostra', () => {
     expect(src).toMatch(/\{receita && bancada && \(/);
+  });
+});
+
+// 31/12/2026, usuário: "o item final [...] deve ficar como lista suspensa nos
+// botões de navegação".
+describe('o menu dos itens finais', () => {
+  const cat = {
+    gibao: { slug: 'gibao', nome: 'Gibão', grupo: 'Armaduras', tipo_armadura: 'L', slot_equip: 'peito' },
+    cota: { slug: 'cota', nome: 'Cota', grupo: 'Armaduras', tipo_armadura: 'M', slot_equip: 'peito' },
+    galea: { slug: 'galea', nome: 'Gálea', grupo: 'Armaduras', tipo_armadura: 'L', slot_equip: 'cabeca' },
+    placa: { slug: 'placa', nome: 'Placa', grupo: 'Armaduras' },
+    adaga: { slug: 'adaga', nome: 'Adaga', grupo: 'Armas', grupo_armas: 'CL' },
+  };
+  const RM = [
+    { resultado_slug: 'placa', materiais: [{ slug: 'aco', qtd: 2 }] },
+    { resultado_slug: 'gibao', materiais: [{ slug: 'couro', qtd: 2 }] },
+    { resultado_slug: 'galea', materiais: [{ slug: 'couro', qtd: 1 }] },
+    { resultado_slug: 'cota', materiais: [{ slug: 'placa', qtd: 4 }] },
+    { resultado_slug: 'adaga', materiais: [{ slug: 'aco', qtd: 1 }] },
+  ];
+  const nos = Object.values(cat).map((c) => ({ slug: c.slug, cat: c, grupo: c.grupo }));
+  it('a armadura abre por classe de peso, e só o que não entra em outro item', () => {
+    const m = window.menuDosFinais(nos, window.grafoDaCadeia(RM), 'Armaduras', false);
+    expect(m.map((s) => s.sub)).toEqual(['Armadura Leve', 'Armadura Média']);
+    expect(m[0].itens.map((n) => n.slug)).toEqual(['galea', 'gibao']);
+    expect(m[1].itens.map((n) => n.slug)).toEqual(['cota']);   // a Placa entra na Cota: fica no quadro
+  });
+  it('o item final sai do quadro', () => {
+    const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
+    expect(src).toMatch(/return base\.nos\.filter\(\(n\) => dentro\.has\(n\.slug\) && !final\(n\)\);/);
+  });
+});
+
+// 31/12/2026, usuário: 'Quando um personagem possuir a magia "Sagração", ele
+// poderá criar um item mágico aqui'.
+describe('a Sagração na bancada', () => {
+  const espada = { slug: 'espada', nome: 'Espada', grupo: 'Armas', dano: 8, ocupa: 2 };
+  const receita = { resultado_slug: 'espada', habilidade_key: 'metalurgia', dificuldade: 'D', materiais: [{ slug: 'aco', qtd: 2 }] };
+  const mochila = (sangue, q = 3) => [
+    { instanceId: 'a', slug: 'aco', quantidade: 2 }, { instanceId: 's', slug: sangue, quantidade: q },
+  ];
+  it('o bônus é o nível da magia: 1, 3, 5, 7, 9', () => {
+    expect([0, 1, 2, 3, 4, 5].map(window.bonusDaSagracao)).toEqual([0, 1, 3, 5, 7, 9]);
+  });
+  it('sem a magia, sem as 3 doses ou em peça que não se consagra: nada', () => {
+    expect(window.sagracaoDaPeca(espada, mochila('sangue_animal'), {}, 'sangue_animal')).toBe(null);
+    expect(window.sagracaoDaPeca(espada, mochila('sangue_animal', 2), { sagracao: 2 }, 'sangue_animal')).toBe(null);
+    expect(window.sagracaoDaPeca({ grupo: 'Consumíveis' }, mochila('sangue_animal'), { sagracao: 2 }, 'sangue_animal')).toBe(null);
+    expect(window.sagracaoDaPeca(espada, mochila('erva_amalil'), { sagracao: 2 }, 'erva_amalil')).toBe(null);
+  });
+  it('o sangue dá a classe; o comum só consagra', () => {
+    expect(window.sagracaoDaPeca(espada, mochila('sangue_animal'), { sagracao: 2 }, 'sangue_animal'))
+      .toEqual({ slug: 'sangue_animal', qtd: 3, bonus: 3, contra: null });
+    expect(window.sagracaoDaPeca(espada, mochila('sangue_draconico'), { sagracao: 3 }, 'sangue_draconico'))
+      .toMatchObject({ bonus: 5, contra: 'Místico' });
+  });
+  it('a peça nasce com o bônus e a classe, e o sangue é gasto', () => {
+    const itens = mochila('sangue_draconico', 4);
+    const s = window.sagracaoDaPeca(espada, itens, { sagracao: 2 }, 'sangue_draconico');
+    const r = window.fabricar(itens, receita, { metalurgia: 1 }, true, 0, () => 'novo', undefined, null, s);
+    expect(r.ok).toBe(true);
+    expect(r.itens.find((i) => i.instanceId === 'novo')).toMatchObject({ slug: 'espada', bonus: 3, contra: 'Místico' });
+    expect(r.itens.find((i) => i.slug === 'sangue_draconico').quantidade).toBe(1);
+    expect(r.itens.some((i) => i.slug === 'aco')).toBe(false);
+  });
+  it('o teste falho leva o sangue junto', () => {
+    const itens = mochila('sangue_animal');
+    const s = window.sagracaoDaPeca(espada, itens, { sagracao: 1 }, 'sangue_animal');
+    const r = window.fabricar(itens, receita, { metalurgia: 1 }, false, 0, undefined, undefined, null, s);
+    expect(r).toMatchObject({ ok: true, sucesso: false });
+    expect(r.itens).toEqual([]);
+  });
+  it('sem sagrar, fabrica como antes', () => {
+    const r = window.fabricar(mochila('sangue_animal'), receita, { metalurgia: 1 }, true, 0, () => 'novo');
+    expect(r.itens.find((i) => i.instanceId === 'novo').bonus).toBeUndefined();
+    expect(r.itens.find((i) => i.slug === 'sangue_animal').quantidade).toBe(3);
+  });
+  it('a ficha entrega as magias e leva o reagente até a gravação', () => {
+    const ficha = readFileSync('src/11-ficha/ficha.jsx', 'utf8');
+    expect(ficha).toMatch(/pjMagias: pjUso\.magias \|\| \{\},/);
+    expect(ficha).toMatch(/window\.sagracaoDaPeca\(cat, \(inv && inv\.itens\) \|\| \[\], pjUso\.magias \|\| \{\}, b\.sagrar\)/);
   });
 });

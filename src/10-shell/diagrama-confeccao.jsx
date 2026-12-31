@@ -45,6 +45,49 @@ function grupoNoDiagrama(cat, en) {
   return cat.grupo || (en ? 'Other' : 'Outros');
 }
 
+/* O SUBGRUPO DO ITEM FINAL (31/12/2026, usuário: 'clico em "Armaduras" abre as
+   opções "Armadura Leve", "Armadura Média", "Armadura Pesada", ao clicar em
+   "Armadura Leve" abre todas as opções de armaduras leves que dá para
+   fabricar'). Armadura pela classe de peso, arma pelo grupo de armas, roupa
+   pela casa do corpo; o resto, pela base do catálogo. Sem nada disso, '' (o
+   menu do grupo abre direto nos itens). */
+const DC_CLASSE_ARMADURA = { L: ['Armadura Leve', 'Light Armor'], M: ['Armadura Média', 'Medium Armor'], P: ['Armadura Pesada', 'Heavy Armor'] };
+function subgrupoNoDiagrama(cat, en) {
+  if (!cat) return '';
+  if (String(cat.base || '').startsWith('livro')) {
+    const b = (_dc('BASES_ITEM') || []).find((x) => x.slug === cat.base);
+    return (b && b.nome) || '';
+  }
+  if (cat.grupo === 'Armaduras') {
+    const c = DC_CLASSE_ARMADURA[cat.tipo_armadura];
+    if (c && cat.slot_equip) return en ? c[1] : c[0];
+    return !cat.slot_equip && cat.conjunto ? (en ? 'Sets' : 'Conjuntos') : (en ? 'Others' : 'Outras');
+  }
+  if (cat.grupo === 'Armas') {
+    const g = (_dc('GRUPOS_ARMAS') || []).find((x) => x.sigla === cat.grupo_armas);
+    return g ? (en ? g.nomeEn || g.nome : g.nome) : (en ? 'Others' : 'Outras');
+  }
+  if (cat.grupo === 'Vestimentas' && cat.slot_equip) {
+    const rot = (_dc('SLOT_LABELS') || {})[en ? 'en' : 'pt'] || {};
+    return rot[cat.slot_equip] || cat.slot_equip;
+  }
+  const b = (_dc('BASES_ITEM') || []).find((x) => x.slug === cat.base);
+  return (b && b.nome) || '';
+}
+
+/* O MENU DE CADA GRUPO: os itens FINAIS dele (os que não entram em nenhum
+   outro), por subgrupo → [{ sub, itens: [nó] }]. Puro. */
+function menuDosFinais(nos, grafo, grupo, en) {
+  const porSub = {};
+  (nos || []).forEach((n) => {
+    if (n.grupo !== grupo || !grafo.porSlug[n.slug] || (grafo.filhos[n.slug] || []).length) return;
+    const sub = subgrupoNoDiagrama(n.cat, en);
+    (porSub[sub] = porSub[sub] || []).push(n);
+  });
+  return Object.keys(porSub).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt-BR'))
+    .map((sub) => ({ sub, itens: porSub[sub].sort((a, b) => a.cat.nome.localeCompare(b.cat.nome, 'pt-BR')) }));
+}
+
 /* A CADEIA EM GRAFO (puro): quem entra em quem.
    `arestas`: { de, para, qtd, alt } — material → produto; `alt` marca o
    material à escolha ("2 Penas quaisquer"). A ferramenta não é aresta: não
@@ -186,14 +229,34 @@ function DiagramaFios({ quadroRef, nosRef, arestas, foco, token }) {
    estado moram na vista, que os entrega aqui. O que falta deixou de ser frase na bancada:
    é o balão do botão travado (30/12/2026: "essa mensagem 'Falta a
    habilidade: Artesanato' é um tooltip no botão 'fabricar'."). */
-function DiagramaBancada({ receita, bancada, en, contra, setContra, falta }) {
+function DiagramaBancada({ receita, bancada, en, contra, setContra, falta, cat, catalogoBySlug, sagrar, setSagrar }) {
   const itens = bancada.itens || [];
   const classes = (_dc('classesDaReceita') || (() => []))(receita, itens);
   const r = bancada.resultado;
   const nomeContra = _dc('nomeContraTipo') || ((c) => c);
-  if (!classes.length && (falta || !r)) return null;
+  /* A SAGRAÇÃO (31/12/2026): quem tem a magia escolhe o reagente, e a peça já
+     nasce consagrada — regra em sagracaoDaPeca (01-core/fabricacao.jsx). */
+  const magias = bancada.pjMagias || {};
+  const consagra = (_dc('bonusDaSagracao') || (() => 0))(magias.sagracao) > 0 && (_dc('pecaSagravel') || (() => false))(cat);
+  const reagentes = consagra ? (_dc('reagentesDaSagracao') || (() => []))(cat, itens, magias) : [];
+  if (!classes.length && !consagra && (falta || !r)) return null;
   return (
     <div className="confeccao-bancada">
+      {consagra && (
+        <div className="confeccao-material" role="radiogroup" aria-label={en ? 'Consecration' : 'Sagração'}>
+          <span className="mn-rotulo confeccao-material-rotulo">{en ? 'Consecration' : 'Sagração'}</span>
+          {reagentes.length === 0
+            ? <span className="confeccao-material-falta">{en ? 'Needs 3 doses of blood.' : 'Pede 3 doses de sangue.'}</span>
+            : [null].concat(reagentes).map((g) => (
+              <button key={g ? g.slug : 'sem'} type="button" role="radio" aria-checked={sagrar === (g ? g.slug : null)}
+                className={'confeccao-pilula' + (sagrar === (g ? g.slug : null) ? ' is-on' : '')} onClick={() => setSagrar(g ? g.slug : null)}>
+                {g ? (((catalogoBySlug || {})[g.slug] || {}).nome || g.slug) + ' · +' + g.bonus
+                  + (g.contra ? ' · ' + (en ? 'against ' : 'contra ') + nomeContra(g.contra, en) : '')
+                  : (en ? 'None' : 'Sem sagração')}
+              </button>
+            ))}
+        </div>
+      )}
       {classes.length > 0 && (
         <div className="confeccao-material" role="radiogroup" aria-label={en ? 'Material' : 'Material'}>
           {[null].concat(classes).map((c) => (
@@ -215,7 +278,7 @@ function DiagramaBancada({ receita, bancada, en, contra, setContra, falta }) {
   );
 }
 
-function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, bancada, contra, setContra, falta }) {
+function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, en, bancada, contra, setContra, falta, sagrar, setSagrar }) {
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   const cel = [{ chave: 'nivel', rotulo: en ? 'Tier' : 'Nível', valor: nomeDoNivel(nivel) }];
   if (receita) {
@@ -248,8 +311,8 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
         ))}
       </div>
       {receita && bancada && (
-        <DiagramaBancada receita={receita} bancada={bancada} en={en}
-          contra={contra} setContra={setContra} falta={falta} />
+        <DiagramaBancada receita={receita} bancada={bancada} en={en} cat={no.cat} catalogoBySlug={catalogoBySlug}
+          contra={contra} setContra={setContra} falta={falta} sagrar={sagrar} setSagrar={setSagrar} />
       )}
     </div>
   );
@@ -266,6 +329,9 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const [grupo, setGrupo] = useStateDC('');
   const [foco, setFoco] = useStateDC(null);
   const [passando, setPassando] = useStateDC(null);
+  // O menu suspenso do grupo: { grupo, sub } | null.
+  const [menu, setMenu] = useStateDC(null);
+  const navRef = useRefDC(null);
   const quadroRef = useRefDC(null);
   const nosRef = useRefDC({});
 
@@ -321,7 +387,11 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const cadeiaPassando = useMemoDC(() => (base && !foco && passando && base.noBySlug[passando] ? cadeiaDoItem(base.grafo, passando) : null), [base, foco, passando]);
 
   /* O que o quadro mostra: em foco, só a cadeia; fora dele, UM grupo (os
-     produtos dele e tudo o que entra neles). Sem escolha, o primeiro. */
+     produtos dele e tudo o que entra neles). Sem escolha, o primeiro.
+     O ITEM FINAL NÃO ESTÁ NO QUADRO (31/12/2026, usuário: "o item final, quer
+     dizer, quando ele não é usado para fabricar nenhum outro item, deve ficar
+     como lista suspensa nos botões de navegação"): ele mora no menu do grupo;
+     o quadro fica com a matéria-prima e os intermediários. */
   const grupoAtivo = base ? (base.grupos.includes(grupo) ? grupo : (base.grupos[0] || '')) : '';
   const visiveis = useMemoDC(() => {
     if (!base) return [];
@@ -335,8 +405,24 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
         (base.grafo.pais[s] || []).forEach((p) => { if (!dentro.has(p)) { dentro.add(p); fila.push(p); } });
       }
     });
-    return base.nos.filter((n) => dentro.has(n.slug));
+    const final = (n) => !!base.grafo.porSlug[n.slug] && !(base.grafo.filhos[n.slug] || []).length;
+    return base.nos.filter((n) => dentro.has(n.slug) && !final(n));
   }, [base, cadeiaFoco, grupoAtivo]);
+
+  const menuDoGrupo = useMemoDC(() => {
+    const m = {};
+    if (base) base.grupos.forEach((g) => { m[g] = menuDosFinais(base.nos, base.grafo, g, en); });
+    return m;
+  }, [base, en]);
+  // Fora do menu, ou Esc, ele fecha — antes de o Esc chegar à janela.
+  useEffectDC(() => {
+    if (!menu) return undefined;
+    const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(null); } };
+    const fora = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setMenu(null); };
+    window.addEventListener('keydown', tecla, true);
+    document.addEventListener('pointerdown', fora, true);
+    return () => { window.removeEventListener('keydown', tecla, true); document.removeEventListener('pointerdown', fora, true); };
+  }, [menu]);
 
   const colunas = useMemoDC(() => {
     const porNivel = {};
@@ -383,6 +469,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
 
   const focar = useCallbackDC((slug) => {
     setPassando(null);
+    setMenu(null);
     setFoco((atual) => (atual === slug ? null : slug));
     if (typeof window !== 'undefined' && window.scrollTo) {
       const alvo = document.querySelector('.modal-confeccao > .ms-body') || document.querySelector('.mc-main') || window;
@@ -393,7 +480,8 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   /* A BANCADA DO ITEM EM FOCO. O material escolhido volta ao comum quando o
      item em foco muda. */
   const [contra, setContra] = useStateDC(null);
-  useEffectDC(() => { setContra(null); }, [foco]);
+  const [sagrar, setSagrar] = useStateDC(null);   // o reagente da Sagração (slug)
+  useEffectDC(() => { setContra(null); setSagrar(null); }, [foco]);
   const noFoco = foco && base ? (base.noBySlug[foco] || null) : null;
   const receita = noFoco ? (base.grafo.porSlug[foco] || null) : null;
   const fabrica = !!(receita && bancada);
@@ -429,7 +517,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
       <button type="button" className="btn-primary btn-md pg-botao-escrito confeccao-fabricar"
         disabled={!estado.ok || !bancada.onFabricar}
         aria-label={falta ? (en ? 'Craft' : 'Fabricar') + ' — ' + falta : undefined}
-        onClick={() => bancada.onFabricar(receita, contra)}>
+        onClick={() => bancada.onFabricar(receita, contra, sagrar)}>
         <i className="ti ti-dice-5" aria-hidden="true" />
         {en ? 'Craft' : 'Fabricar'}
       </button>
@@ -461,7 +549,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
         {noFoco && (
           <DiagramaPasse no={noFoco} receita={receita} grafo={base.grafo} nivel={noFoco.nivel}
             catalogoBySlug={base.catalogoBySlug} habsByKey={base.habsByKey} en={en} bancada={bancada}
-            contra={contra} setContra={setContra} falta={falta} />
+            contra={contra} setContra={setContra} falta={falta} sagrar={sagrar} setSagrar={setSagrar} />
         )}
         <div ref={quadroRef} className={'confeccao-quadro' + (noFoco ? ' is-foco' : '') + (cadeiaPassando ? ' is-passando' : '')}
           style={{ gridTemplateColumns: colunas.map((c) => `minmax(0, ${noFoco ? 1 : c.faixas}fr)`).join(' ') }}
@@ -502,14 +590,52 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   const vista = (
     <div className="pjs diario-pagina confeccao">
       {base && !foco && (
-        <div className="confeccao-grupos" role="radiogroup" aria-label={en ? 'Group' : 'Grupo'}>
-          {base.grupos.map((g) => (
-            <button key={g} type="button" role="radio" aria-checked={grupoAtivo === g}
-              className={'confeccao-pilula' + (grupoAtivo === g ? ' is-on' : '')} onClick={() => setGrupo(g)}>
-              {g}
-            </button>
-          ))}
+        <div ref={navRef} className="confeccao-grupos" role="group" aria-label={en ? 'Group' : 'Grupo'}>
+          {base.grupos.map((g) => {
+            const temMenu = (menuDoGrupo[g] || []).length > 0;
+            const aberto = !!menu && menu.grupo === g;
+            return (
+              <button key={g} type="button" aria-pressed={grupoAtivo === g}
+                aria-haspopup={temMenu ? 'true' : undefined} aria-expanded={temMenu ? aberto : undefined}
+                className={'confeccao-pilula' + (grupoAtivo === g ? ' is-on' : '')}
+                onClick={() => { setGrupo(g); setMenu(temMenu && !aberto ? { grupo: g, sub: null } : null); }}>
+                {g}
+                {temMenu && <i className={'ti ti-chevron-' + (aberto ? 'up' : 'down') + ' confeccao-pilula-seta'} aria-hidden="true" />}
+              </button>
+            );
+          })}
           <span className="confeccao-conta">{visiveis.length} {en ? 'items' : 'itens'}</span>
+          {menu && (() => {
+            const subs = menuDoGrupo[menu.grupo] || [];
+            // Um subgrupo só (ou nenhum nome): o menu abre direto nos itens.
+            const direto = subs.length === 1;
+            const sub = direto ? subs[0] : subs.find((s) => s.sub === menu.sub) || null;
+            return (
+              <div className={'confeccao-menu' + (direto ? ' is-direto' : '')} role="menu" aria-label={menu.grupo}>
+                {!direto && (
+                  <div className="confeccao-menu-subs">
+                    {subs.map((s) => (
+                      <button key={s.sub || 'outros'} type="button" role="menuitem" aria-expanded={!!sub && sub.sub === s.sub}
+                        className={'confeccao-menu-sub' + (sub && sub.sub === s.sub ? ' is-on' : '')}
+                        onClick={() => setMenu({ grupo: menu.grupo, sub: s.sub })}>
+                        <span>{s.sub || (en ? 'Others' : 'Outros')}</span>
+                        <span className="confeccao-menu-conta">{s.itens.length}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {sub && (
+                  <div className="confeccao-menu-itens">
+                    {sub.itens.map((n) => (
+                      <button key={n.slug} type="button" role="menuitem" className="confeccao-menu-item" onClick={() => focar(n.slug)}>
+                        {n.cat.nome}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
       {corpo}
@@ -525,4 +651,4 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   );
 }
 
-Object.assign(window, { DiagramaConfeccaoView, grafoDaCadeia, cadeiaDoItem, grupoNoDiagrama });
+Object.assign(window, { DiagramaConfeccaoView, grafoDaCadeia, cadeiaDoItem, grupoNoDiagrama, subgrupoNoDiagrama, menuDosFinais });

@@ -377,7 +377,7 @@ function textoDoPrazo(horas, en) {
 /* A instância em construção, pronta para entrar no inventário, com as
    `horas` de Fabricar que ela pede. Sem horas (0, null) entra pronta.
    Fração de hora vale (receita em minutos). */
-function itemEmConstrucao(receita, horas, novoId, fabricado, contra) {
+function itemEmConstrucao(receita, horas, novoId, fabricado, contra, bonus) {
   const h = Math.max(0, Math.round((Number(horas) || 0) * 1000) / 1000);
   const id = (novoId || (typeof novoInstanceId === 'function' ? novoInstanceId : null)
     || (() => `f${Date.now().toString(36)}`))();
@@ -393,6 +393,8 @@ function itemEmConstrucao(receita, horas, novoId, fabricado, contra) {
     ...(fabricado && fabricado.grau ? { fabricado: { por: fabricado.por || null, grau: fabricado.grau } } : {}),
     // A classe do material (30/12/2026): ver contraDoMaterial.
     ...(contra ? { contra } : {}),
+    // A Sagração feita na bancada (31/12/2026): ver sagracaoDaPeca.
+    ...(bonus ? { bonus } : {}),
     ...(h > 0 ? { construindo: { horas: h, horas_restantes: h } } : {}),
   };
 }
@@ -492,7 +494,59 @@ function itensComConstrucaoPronta(itens, dataJogo) {
    o prazo do item (horasDeFabricacao do catálogo); `fabricado` ({ por, grau }), o carimbo da peça
    de receita com grau — quem chama já transformou o grau em `sucesso`
    (tudo menos Falha Crítica). */
-function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, fabricado, contra) {
+/* ── A SAGRAÇÃO NA BANCADA (31/12/2026) ─────────────────────────────────────
+   Usuário: 'Quando um personagem possuir a magia "Sagração", ele poderá criar
+   um item mágico aqui neste menu também, adicionando efeitos que eu gostaria
+   que você criasse, tipo adicionando um tipo de erva ou sangue de dragão'.
+
+   Quem tem a magia junta um REAGENTE à receita de arma, armadura ou escudo, e
+   a peça já nasce consagrada. Duas coisas saem daí, e as duas a luta já
+   conhece (nada de regra nova no combate):
+     • o BÔNUS da Sagração (`bonus` da instância: dano na arma, resistência
+       na armadura), no degrau que o nível da magia alcança — a magia diz
+       "nível 1 → bônus 1, nível 3 → 3, nível 5 → 5"; 7 e 9 seguem a escada;
+       (o nível é o da magia do personagem, não escolha da bancada)
+     • a CLASSE do sangue (`contra`), pela mesma tabela dos materiais: Arcano
+       → Morto, Sagrado → Infernal, Profano → Civilizado, Titânico → Místico,
+       Podre → Celestial. O sangue comum consagra sem classe.
+   São 3 doses, como a magia pede ("Sangue Quente (3)"), gastas na tentativa
+   com o resto do material — falhou o teste, foram-se. As ervas ficam para
+   quando houver regra para o efeito delas. */
+const SAGRACAO_DOSES = 3;
+const REAGENTES_SAGRACAO = {
+  sangue_animal: null,
+  sangue_mistico: CONTRA_DA_VARIANTE.mistico,
+  sangue_celestial: CONTRA_DA_VARIANTE.celestial,
+  sangue_demoniaco: CONTRA_DA_VARIANTE.demoniaco,
+  sangue_draconico: CONTRA_DA_VARIANTE.draconico,
+  sangue_podre: CONTRA_DA_VARIANTE.podre,
+};
+/* personagens.magias guarda os PASSOS comprados (1 a 5); o nível da magia é
+   1, 3, 5, 7, 9 (nivelMagiaEfetivo, game-data) — e é o próprio bônus. */
+function bonusDaSagracao(passos) {
+  const p = Math.trunc(Number(passos) || 0);
+  return p > 0 ? Math.min(9, p * 2 - 1) : 0;
+}
+// Arma de verdade, armadura ou escudo: o que a Sagração consagra.
+function pecaSagravel(cat) {
+  if (!cat || ehAtaqueNatural(cat)) return false;
+  return (cat.grupo === 'Armas' && cat.dano != null) || (cat.grupo === 'Armaduras' && !!cat.slot_equip);
+}
+/* O que ESTA peça ganharia com este reagente, agora → { slug, qtd, bonus,
+   contra } ou null (sem a magia, peça que não se consagra, reagente que não
+   existe ou que não fecha as 3 doses). */
+function sagracaoDaPeca(cat, itens, pjMagias, slug) {
+  const bonus = bonusDaSagracao((pjMagias || {}).sagracao);
+  if (!bonus || !pecaSagravel(cat) || !Object.prototype.hasOwnProperty.call(REAGENTES_SAGRACAO, slug)) return null;
+  if (materialDisponivel(itens, slug) < SAGRACAO_DOSES) return null;
+  return { slug, qtd: SAGRACAO_DOSES, bonus, contra: REAGENTES_SAGRACAO[slug] };
+}
+// Os reagentes que o personagem tem à mão, na ordem da tabela.
+function reagentesDaSagracao(cat, itens, pjMagias) {
+  return Object.keys(REAGENTES_SAGRACAO).map((slug) => sagracaoDaPeca(cat, itens, pjMagias, slug)).filter(Boolean);
+}
+
+function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, fabricado, contra, sagrar) {
   const pode = podeFabricar(receita, itens, pjHabilidades);
   if (!pode.ok) return { ok: false, motivo: pode.motivo, faltando: pode.faltando };
 
@@ -500,11 +554,19 @@ function fabricar(itens, receita, pjHabilidades, sucesso, horas, novoId, fabrica
   // tentativa. Por isso o consumo vem antes de olhar `sucesso`.
   // A classe pedida só vale se o material dela fecha a conta AGORA.
   const classe = contra && classesDaReceita(receita, itens).includes(contra) ? contra : null;
-  const semMaterial = consumirMateriais(itens, receita, classe);
+  let semMaterial = consumirMateriais(itens, receita, classe);
   if (!semMaterial) return { ok: false, motivo: 'sem_material' };
+  /* O reagente da Sagração sai DEPOIS do material da receita: se a própria
+     receita levou o sangue, as 3 doses têm de sobrar. Sem elas, nada se gasta. */
+  if (sagrar) {
+    if (materialDisponivel(semMaterial, sagrar.slug) < sagrar.qtd) return { ok: false, motivo: 'sem_reagente' };
+    semMaterial = _tirarMaterial(semMaterial, [sagrar.slug], sagrar.qtd)
+      .filter((it) => (Number(it.quantidade) || 0) > 0 || it.quantidade == null);
+  }
   if (!sucesso) return { ok: true, itens: semMaterial, sucesso: false };
 
-  const novo = itemEmConstrucao(receita, horas, novoId, fabricado, classe);
+  const novo = itemEmConstrucao(receita, horas, novoId, fabricado,
+    (sagrar && sagrar.contra) || classe, sagrar ? sagrar.bonus : 0);
   return { ok: true, itens: [...semMaterial, novo], sucesso: true, instanceId: novo.instanceId };
 }
 
@@ -580,6 +642,7 @@ function carregarCadeia() {
 
 Object.assign(window, {
   contraDoMaterial, classesDaReceita,
+  SAGRACAO_DOSES, REAGENTES_SAGRACAO, bonusDaSagracao, pecaSagravel, sagracaoDaPeca, reagentesDaSagracao,
   niveisDaCadeia, nivelNaCadeia, nomeDoNivel, guardarCadeia, nivelGuardado, carregarCadeia,
   ehAtaqueNatural,
   materiaisDaReceita, materialDisponivel, conferirMateriais, disponivelDoMaterial, USOS_FERRAMENTA,

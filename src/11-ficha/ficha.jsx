@@ -6005,10 +6005,13 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       receita,
     };
   };
-  const pedirFabricacao = (receita, contra = null) => {
+  /* `sagrar` é o slug do reagente da Sagração escolhido na Confecção
+     (31/12/2026); quem confere a magia e as doses é sagracaoDaPeca, na hora
+     de gravar. */
+  const pedirFabricacao = (receita, contra = null, sagrar = null) => {
     if (!receita || !podeEditarInv) return;
     const testes = (window.testesDaReceita || ((r) => [r.habilidade_key]))(receita);
-    bancadaRef.current = { receita, testes, idx: 0, qs: [], ultimo: null, contra };
+    bancadaRef.current = { receita, testes, idx: 0, qs: [], ultimo: null, contra, sagrar: typeof sagrar === 'string' ? sagrar : null };
     setFabResultado(null);
     setRolagem(rolagemDoTeste(receita, testes, 0));
   };
@@ -6042,6 +6045,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         (window.horasDeFabricacao || (() => 0))(cat, b.receita), undefined,
         comGrau && sucesso ? { por: nomePj, grau } : undefined,
         b.contra || null,
+        b.sagrar && window.sagracaoDaPeca
+          ? window.sagracaoDaPeca(cat, (inv && inv.itens) || [], pjUso.magias || {}, b.sagrar) : null,
       );
       return r.ok ? { ...inv, itens: r.itens } : null;
     });
@@ -8653,7 +8658,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
         cabeçalho é o item em foco e o rodapé leva o Voltar e o Fabricar. */}
     {confeccaoAberta && _Confeccao && (
       <_Confeccao lang={lang} janela={{ onClose: fecharJanela }} bancada={{
-        itens: itensPj, pjHabilidades: pjUso.habilidades || {},
+        itens: itensPj, pjHabilidades: pjUso.habilidades || {}, pjMagias: pjUso.magias || {},
         onFabricar: podeEditarInv && podeEscolherAtividade ? pedirFabricacao : null,
         resultado: fabResultado,
       }} />
