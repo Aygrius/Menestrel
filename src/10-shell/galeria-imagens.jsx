@@ -142,7 +142,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
          pinturas deles caíam em "Sobrando". */
       const paginada = (typeof fetchTabelaPaginada !== 'undefined' ? fetchTabelaPaginada : null) || window.fetchTabelaPaginada;
       const { data, error } = await paginada('itens', {
-        colunas: 'slug, nome, base, arte, grupo, slot_equip, tipo_equip, categoria_equip, tipo_armadura, grupo_armas, valor_latao, tipo_item, magico',
+        colunas: 'slug, nome, base, arte, grupo, criatura_id, slot_equip, tipo_equip, categoria_equip, tipo_armadura, grupo_armas, valor_latao, tipo_item, magico',
         ordem: ['nome', 'slug'],
       });
       if (!vivo) return;
@@ -162,14 +162,24 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
      (armas uma a uma, o resto agrupado por pintura) e o que volta null é a
      lista do que falta pintar. */
   const parede = useMemo(() => {
-    const vazio = { armas: [], secoes: [], falta: [], itensPintados: 0, pinturas: 0 };
+    const vazio = { armas: [], secoes: [], falta: [], animaisSemCriatura: [], itensPintados: 0, pinturas: 0 };
     if (!catalogo || typeof window === 'undefined' || !window.arteDoItem) return vazio;
     const armas = [];
     const porSecao = new Map();   // secao → Map(src → { src, itens: [] })
     const falta = new Map();      // secao → [nomes]
     const srcs = new Set();
     let itensPintados = 0;
+    /* ANIMAL É CRIATURA (31/12/2026, usuário: "Os Animais devem usar a mesma
+       imagem das criaturas ... precisamos unir como se fossem uma coisa só").
+       O item de animal ligado a uma criatura não tem moldura própria: o rosto
+       dele já está em Criaturas. O que ainda não tem criatura (Coelho, Pato…)
+       vai para a mesma seção, com a pintura que tiver. */
+    const animaisSemCriatura = [];
     for (const c of catalogo) {
+      if (c.grupo === 'Animais') {
+        if (c.criatura_id == null) animaisSemCriatura.push({ src: window.arteDoItem(c), nome: c.nome, arq: c.slug });
+        continue;
+      }
       const src = window.arteDoItem(c);
       const secao = c.slot_equip ? (GI_REGIAO_NOME[c.slot_equip] || c.slot_equip) : (c.grupo || 'Outros');
       if (!src) {
@@ -208,6 +218,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     return {
       armas: armas.sort((a, b) => a.item.nome.localeCompare(b.item.nome, 'pt-BR')),
       secoes,
+      animaisSemCriatura,
       falta: [...falta.entries()].map(([regiao, nomes]) => ({ regiao, nomes }))
         .sort((a, b) => b.nomes.length - a.nomes.length),
       itensPintados,
@@ -266,7 +277,8 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     .filter((s) => mostra(s.equip ? 'equip' : 'itens'))
     .map((s) => ({ ...s, pecas: s.pecas.filter((p) => casa(p.nome, p.src ? giArquivo(p.src) : '', ...p.itens.map((i) => i.nome))) }))
     .filter((s) => s.pecas.length);
-  const criaturasAVista = mostra('criaturas') ? sistema.criaturas.filter((p) => casa(p.nome, p.arq)) : [];
+  const criaturasAVista = mostra('criaturas')
+    ? [...sistema.criaturas, ...parede.animaisSemCriatura].filter((p) => casa(p.nome, p.arq)) : [];
   const retratosAVista = mostra('retratos') ? sistema.retratos.filter((p) => casa(p.nome, p.pe, giArquivo(p.src))) : [];
   const condAVista = mostra('cond') ? GI_CONDICOES.filter(([a, n]) => casa(n, a)) : [];
   const energiaAVista = mostra('cond') ? sistema.energia.filter((p) => casa(p.nome, p.arq)) : [];
@@ -352,7 +364,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
           <GiSecao titulo="Criaturas" conta={criaturasAVista.length + (criaturasAVista.length === 1 ? ' rosto' : ' rostos')}
             nota="Um rosto por tipo de criatura: todas as fichas do tipo dividem a mesma pintura.">
             <div className="gi-grade">
-              {criaturasAVista.map((p) => <GiPeca key={p.src} src={p.src} nome={p.nome} />)}
+              {criaturasAVista.map((p) => <GiPeca key={p.arq} src={p.src} nome={p.nome} />)}
             </div>
           </GiSecao>
         )}

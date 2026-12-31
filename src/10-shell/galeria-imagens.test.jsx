@@ -28,7 +28,10 @@ const CAT = [
   { slug: 'mascara_decorativa', nome: 'Máscara Decorativa', base: 'mascara-latao', slot_equip: 'rosto', grupo: 'Vestimentas' },
   // O lenço ganhou pintura em 27/11/2026; o teste da base sem pintura a tira do conjunto por um instante.
   { slug: 'lenco_algodao', nome: 'Lenço de Algodão', base: 'lenco-algodao', slot_equip: 'pescoco', grupo: 'Vestimentas' },
-  { slug: 'avestruz_pardo', nome: 'Avestruz Pardo', base: null, slot_equip: null, grupo: 'Animais' },
+  // Sem pintura. Até 31/12/2026 o exemplo era um animal; animal agora é criatura.
+  { slug: 'trambolho_zarco', nome: 'Trambolho Zarco', base: null, slot_equip: null, grupo: 'Transportes' },
+  { slug: 'avestruz_pardo', nome: 'Avestruz Pardo', base: null, slot_equip: null, grupo: 'Animais', criatura_id: 7 },
+  { slug: 'coelho', nome: 'Coelho', base: null, slot_equip: null, grupo: 'Animais', criatura_id: null },
   { slug: 'livro_de_maira', nome: 'Livro de Maira', base: 'livro-milagres', slot_equip: null, grupo: 'Itens' },
   // Armas: uma moldura por arma (28/11/2026).
   { slug: 'espada_longa', nome: 'Espada Longa', base: 'arma-medio', slot_equip: 'mao', grupo: 'Armas', categoria_equip: 'arma', grupo_armas: 'CM' },
@@ -127,7 +130,7 @@ describe('a parede mostra só o que o catálogo usa', () => {
   it('o item sem pintura aparece com a moldura vazia', async () => {
     abrir();
     await carregada();
-    expect(document.querySelectorAll('.gi-moldura--vazia').length).toBe(1);   // o avestruz
+    expect(document.querySelectorAll('.gi-moldura--vazia').length).toBe(2);   // o trambolho e o coelho (animal sem criatura)
   });
   it('as armas aparecem uma a uma, pelo nome da arma', async () => {
     abrir();
@@ -141,7 +144,7 @@ describe('a parede mostra só o que o catálogo usa', () => {
   it('o placar conta pinturas e itens do catálogo', async () => {
     abrir();
     await carregada();
-    expect(celula('Itens pintados')).toBe(String(CAT.length - 1));   // o avestruz não tem pintura
+    expect(celula('Itens pintados')).toBe(String(CAT.length - 3));   // o trambolho não tem pintura; os dois animais não são itens da parede
     expect(celula('Itens sem pintura')).toBe('1');
     expect(celula('Criaturas')).toBe(String(window.rostosDeCriatura().length));
   });
@@ -166,13 +169,35 @@ describe('sem texto, busca nem faixas', () => {
   });
 });
 
+/* 31/12/2026, usuário: "Os Animais devem usar a mesma imagem das criaturas ...
+   precisamos unir como se fossem uma coisa só" e "Porque na página imagem as
+   criaturas não foram unificadas". */
+describe('animal é criatura', () => {
+  it('o item de animal não tem seção nem moldura própria; o sem criatura vai para Criaturas', async () => {
+    abrir();
+    await waitFor(() => expect(screen.getAllByText(/Trambolho Zarco/).length).toBeGreaterThan(0));
+    const titulos = [...document.querySelectorAll('.gi-secao-titulo, .gi-secao h2, .gi-secao h3')].map((t) => t.textContent);
+    expect(titulos.join(' ')).not.toMatch(/Animais/);
+    const legendas = [...document.querySelectorAll('.gi-nome')].map((n) => n.textContent);
+    expect(legendas).not.toContain('Avestruz Pardo');
+    expect(legendas).toContain('Coelho');
+    const faltam = [...document.querySelectorAll('.gi-falta-regiao')].map((n) => n.textContent);
+    expect(faltam).not.toContain('Animais');
+  });
+
+  it('o catálogo da página pede o vínculo com a criatura', () => {
+    const fonte = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'galeria-imagens.jsx'), 'utf8');
+    expect(fonte).toMatch(/colunas: '[^']*criatura_id/);
+  });
+});
+
 describe('o que falta sai do catálogo', () => {
   it('o item sem pintura entra na lista, agrupado pelo grupo', async () => {
     abrir();
-    await waitFor(() => expect(screen.getAllByText(/Avestruz Pardo/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText(/Trambolho Zarco/).length).toBeGreaterThan(0));
     const linhas = [...document.querySelectorAll('.gi-falta-linha')]
       .map((l) => l.querySelector('.gi-falta-regiao').textContent);
-    expect(linhas).toContain('Animais');
+    expect(linhas).toContain('Transportes');
     const nomes = [...document.querySelectorAll('.gi-falta-nomes')].map((n) => n.textContent).join(' ');
     expect(nomes).not.toContain('Máscara Verrogari');
     expect(nomes).not.toContain('Livro de Maira');
