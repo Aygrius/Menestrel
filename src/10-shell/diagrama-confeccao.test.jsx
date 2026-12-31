@@ -31,6 +31,13 @@ describe('o grafo do Diagrama de Confecção', () => {
     expect(c.has('pao')).toBe(false);
   });
 
+  // "Quando eu clico em um item, eu não quero saber o que ele pode virar".
+  it('o item em foco mostra só o que entra nele', () => {
+    const g = window.grafoDaCadeia(R);
+    expect([...window.cadeiaDoItem(g, 'flecha', true)].sort()).toEqual(['ferro', 'flecha', 'lenha', 'madeira', 'pena', 'pena_mistica']);
+    expect(readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8')).not.toMatch(/Entra em/);
+  });
+
   it('os livros têm grupo próprio', () => {
     expect(window.grupoNoDiagrama({ grupo: 'Itens', base: 'livro-magias' }, false)).toBe('Livros');
     expect(window.grupoNoDiagrama({ grupo: 'Armas', base: 'espada' }, false)).toBe('Armas');
@@ -50,7 +57,10 @@ describe('o lugar da página', () => {
     // A vista monta a própria janela: título = item em foco, botões no rodapé.
     expect(ficha).toMatch(/\{confeccaoAberta && _Confeccao && \(\r?\n\s+<_Confeccao lang=\{lang\} janela=\{\{ onClose: fecharJanela \}\}/);
     const vista = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
-    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+footerLeft=\{botaoVoltar \|\| null\} footerBeforeConfirm=/);
+    expect(vista).toMatch(/<Janela title=\{noFoco \? noFoco\.cat\.nome : [^\n]*\r?\n\s+extraClass="modal-confeccao" onClose=\{janela\.onClose\}\r?\n\s+headerExtra=\{voltarNoCabecalho\} footerBeforeConfirm=/);
+    // 31/12/2026: o Voltar é ícone ao lado do X; o Fabricar não tem ícone.
+    expect(vista).toMatch(/className="ms-close ms-acao confeccao-voltar" aria-label=\{en \? 'Back' : 'Voltar'\}/);
+    expect(vista).not.toMatch(/ti-dice-5|footerLeft=/);
     expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.ms-modal\.modal-confeccao \{\r?\n\s+width: 1380px !important;/);
   });
   it('a ficha entrega a bancada: mochila, habilidades e quem rola o dado', () => {

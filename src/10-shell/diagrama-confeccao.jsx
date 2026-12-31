@@ -21,8 +21,8 @@
 
    TRÊS GESTOS, UM SINAL CADA:
      · passar o ponteiro acende a cadeia do item (o resto apaga);
-     · clicar FOCA: ficam só os materiais dele (para trás, até o primário) e
-       o que se faz com ele (para a frente), ligados por fios; o passe do
+     · clicar FOCA: ficam só os materiais dele (para trás, até o primário),
+       ligados por fios — o que ele vira não aparece (31/12/2026); o passe do
        topo diz o teste, o tempo, o rende e a ferramenta;
      · o grupo recorta o quadro: abre sempre em UM grupo (30/12/2026,
        usuário: 'Não precisa carregar todos os itens de uma vez só, remova o
@@ -112,8 +112,11 @@ function grafoDaCadeia(receitas) {
   });
   return { porSlug, arestas, pais, filhos };
 }
-/* Tudo o que entra no item (para trás) e tudo o que sai dele (para a frente). */
-function cadeiaDoItem(grafo, slug) {
+/* Tudo o que entra no item (para trás) e tudo o que sai dele (para a frente).
+   `soMateriais`: só o que entra — é o que o item EM FOCO mostra (31/12/2026,
+   usuário: "Quando eu clico em um item, eu não quero saber o que ele pode
+   virar, para isso eu volto para a lista"). */
+function cadeiaDoItem(grafo, slug, soMateriais) {
   const visto = new Set([slug]);
   const andar = (mapa) => {
     const fila = [slug];
@@ -124,7 +127,7 @@ function cadeiaDoItem(grafo, slug) {
     }
   };
   andar(grafo.pais);
-  andar(grafo.filhos);
+  if (!soMateriais) andar(grafo.filhos);
   return visto;
 }
 
@@ -297,8 +300,6 @@ function DiagramaPasse({ no, receita, grafo, nivel, catalogoBySlug, habsByKey, e
         valor: ferr.map((m) => m.nome || ((catalogoBySlug[m.slug] || {}).nome) || m.slug).join(', ') });
     }
   }
-  const usos = new Set(grafo.filhos[no.slug] || []).size;
-  if (usos) cel.push({ chave: 'usos', rotulo: en ? 'Goes into' : 'Entra em', valor: usos + (en ? (usos === 1 ? ' item' : ' items') : (usos === 1 ? ' item' : ' itens')) });
   return (
     <div className="confeccao-foco">
       <div className="mn-passe mn-passe--igual confeccao-passe">
@@ -384,7 +385,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
     return { catalogoBySlug, grafo, nos, noBySlug, habsByKey, grupos };
   }, [dados, en]);
 
-  const cadeiaFoco = useMemoDC(() => (base && foco && base.noBySlug[foco] ? cadeiaDoItem(base.grafo, foco) : null), [base, foco]);
+  const cadeiaFoco = useMemoDC(() => (base && foco && base.noBySlug[foco] ? cadeiaDoItem(base.grafo, foco, true) : null), [base, foco]);
   const cadeiaPassando = useMemoDC(() => (base && !foco && passando && base.noBySlug[passando] ? cadeiaDoItem(base.grafo, passando) : null), [base, foco, passando]);
 
   /* O que o quadro mostra: em foco, só a cadeia; fora dele, UM grupo (os
@@ -525,12 +526,26 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
         disabled={!estado.ok || !bancada.onFabricar}
         aria-label={falta ? (en ? 'Craft' : 'Fabricar') + ' — ' + falta : undefined}
         onClick={() => bancada.onFabricar(receita, contra, sagrar)}>
-        <i className="ti ti-dice-5" aria-hidden="true" />
         {en ? 'Craft' : 'Fabricar'}
       </button>
     </span>
   );
   const balao = falta && Tip ? <Tip tip={tip} onEnter={manterTip} onLeave={fecharTip} abaixo={!Janela} /> : null;
+  /* O VOLTAR DA JANELA É ÍCONE, AO LADO DO X (31/12/2026, usuário: 'O botão
+     "voltar" fica do lado do X como ícone e sai do rodapé. Remova o ícone em
+     "Fabricar".'). A pele é a das ações de cabeçalho (.ms-close.ms-acao); o
+     nome vem no balão do app. */
+  const [tipVoltar, abrirTipVoltar, fecharTipVoltar, manterTipVoltar] = (_dc('useTooltip') || (() => [null, () => {}, () => {}, () => {}]))();
+  const voltarNoCabecalho = noFoco ? (
+    <>
+      <button type="button" className="ms-close ms-acao confeccao-voltar" aria-label={en ? 'Back' : 'Voltar'}
+        onClick={() => { fecharTipVoltar(); setFoco(null); }}
+        onMouseEnter={(e) => abrirTipVoltar(e, en ? 'Back' : 'Voltar')} onMouseLeave={fecharTipVoltar}>
+        <i className="ti ti-arrow-left" aria-hidden="true" />
+      </button>
+      {Tip && tipVoltar ? <Tip tip={tipVoltar} onEnter={manterTipVoltar} onLeave={fecharTipVoltar} abaixo /> : null}
+    </>
+  ) : null;
 
   const nomeDoNivel = _dc('nomeDoNivel') || String;
   nosRef.current = {};
@@ -658,7 +673,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   return (
     <Janela title={noFoco ? noFoco.cat.nome : (en ? 'Crafting' : 'Confecção')} lang={lang} size="lg"
       extraClass="modal-confeccao" onClose={janela.onClose}
-      footerLeft={botaoVoltar || null} footerBeforeConfirm={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
+      headerExtra={voltarNoCabecalho} footerBeforeConfirm={botaoFabricar ? <>{botaoFabricar}{balao}</> : null}>
       {vista}
     </Janela>
   );
