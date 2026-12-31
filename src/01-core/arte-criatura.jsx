@@ -35,11 +35,11 @@ const ARTE_CRIATURA = [
   [/^demonio iii$/, 'demonio_3', 'Demônio III'],
   [/^demonio iv$/, 'demonio_4', 'Demônio IV'],
   [/^demonio v$/, 'demonio_5', 'Demônio V'],
-  // 31/12/2026, usuário: "Simbionte (1 imagem para cada)". O II foi recusado
-  // pelo ChatGPT e segue com o rosto do Simbionte comum.
+  // 31/12/2026, usuário: "Simbionte (1 imagem para cada)".
   [/^simbionte iii$/, 'simbionte_3', 'Simbionte III'],
+  [/^simbionte ii$/, 'simbionte_2', 'Simbionte II'],
   [/^simbionte i$/, 'simbionte_1', 'Simbionte I'],
-  [/^simbionte\b/, 'simbionte', 'Simbionte (e II)'],
+  [/^simbionte\b/, 'simbionte', 'Simbionte'],
   [/^cerberus\b/, 'cerberus', 'Cérberus'],
   [/^bulgae\b/, 'bulgae', 'Bulgae'],
   [/^cavalum\b/, 'cavalum', 'Cavalum'],
@@ -56,9 +56,16 @@ const ARTE_CRIATURA = [
   [/^ogro rei$/, 'ogro_rei', 'Ogro Rei'],
   [/^ogro\b/, 'ogro', 'Ogro'],
   [/^gigante\b/, 'gigante', 'Gigante (da Colina, do Deserto, da Neve)'],
-  [/^dragoniano\b/, 'dragoniano', 'Dragoniano (Jovem, Guerreiro, Líder)'],
+  // 31/12/2026, usuário: "Dragoniano (1 imagem de cada)".
+  [/^dragoniano jovem$/, 'dragoniano_jovem', 'Dragoniano Jovem'],
+  [/^dragoniano guerreiro$/, 'dragoniano_guerreiro', 'Dragoniano Guerreiro'],
+  [/^dragoniano lider$/, 'dragoniano_lider', 'Dragoniano Líder'],
+  [/^dragoniano\b/, 'dragoniano', 'Dragoniano'],
   // Místicos, parcela 1 (28/11/2026) — já no quadro inteiro, sem pescoço recortado.
   [/^basilisco\b/, 'basilisco', 'Basilisco'],
+  // 31/12/2026, usuário: "Centauro (1 imagem de cada) crie o capitão e o rei".
+  [/^centauro capitao$/, 'centauro_capitao', 'Centauro Capitão'],
+  [/^centauro rei$/, 'centauro_rei', 'Centauro Rei'],
   [/^centauro\b/, 'centauro', 'Centauro'],
   [/^ciclope\b/, 'ciclope', 'Ciclope'],
   [/^duende\b/, 'duende', 'Duende'],
@@ -140,6 +147,9 @@ const ARTE_CRIATURA = [
   [/^urso polar\b/, 'urso_polar', 'Urso Polar'],
   // 31/12/2026, usuário: "Baleia (1 imagem para cada)" e "Cavalo (1 imagem para
   // cada)": supera a pintura única por subtipo de 28/11 para estes dois.
+  // 31/12/2026, usuário: "Búfalo (1 imagem para cada)".
+  [/^bufalo lanoso$/, 'bufalo_lanoso', 'Búfalo Lanoso'],
+  [/^bufalo mediterraneo$/, 'bufalo_mediterraneo', 'Búfalo Mediterrâneo'],
   [/^baleia orca$/, 'baleia_orca', 'Baleia Orca'],
   [/^baleia tagmariana$/, 'baleia_tagmariana', 'Baleia Tagmariana'],
   [/^andaluz$/, 'cavalo_andaluz', 'Andaluz'],
@@ -157,7 +167,6 @@ const ARTE_CRIATURA = [
 const ARTE_ANIMAL = [
   ['aguia', 'aguia', 'Águia (Águia-careca)'],
   ['avestruz', 'avestruz', 'Avestruz'],
-  ['bufalo', 'bufalo', 'Búfalo (Lanoso, Mediterrâneo)'],
   ['camelo', 'camelo', 'Camelo'],
   ['canario', 'canario', 'Canário'],
   ['cao', 'cao', 'Cão (Labrador)'],

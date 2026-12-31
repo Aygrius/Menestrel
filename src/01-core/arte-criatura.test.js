@@ -16,11 +16,11 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
   });
 
   // 31/12/2026, usuário: "Demônio (1 imagem para cada)".
-  it('infernais: cada Demônio com a sua pintura; Simbiontes I e III com a deles', () => {
+  it('infernais: cada Demônio e cada Simbionte com a sua pintura', () => {
     const arq = { 'Demônio Menor': 'demonio_menor', 'Demônio I': 'demonio_1', 'Demônio II': 'demonio_2', 'Demônio III': 'demonio_3', 'Demônio IV': 'demonio_4', 'Demônio V': 'demonio_5' };
     for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq[nome] + '.webp');
-    // 31/12/2026: "Simbionte (1 imagem para cada)"; o II segue com a do comum.
-    const simb = { 'Simbionte': 'simbionte', 'Simbionte I': 'simbionte_1', 'Simbionte II': 'simbionte', 'Simbionte III': 'simbionte_3' };
+    // 31/12/2026: "Simbionte (1 imagem para cada)".
+    const simb = { 'Simbionte': 'simbionte', 'Simbionte I': 'simbionte_1', 'Simbionte II': 'simbionte_2', 'Simbionte III': 'simbionte_3' };
     for (const nome of Object.keys(simb)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + simb[nome] + '.webp');
     expect(arteDaCriatura({ nome: 'Cérberus' })).toBe('/criaturas/cerberus.webp');
     expect(arteDaCriatura({ nome: 'Bulgae' })).toBe('/criaturas/bulgae.webp');
@@ -37,11 +37,17 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
   it('civilizados: uma pintura por tipo, qualquer posto', () => {
     const casos = {
       gigante: ['Gigante da Colina', 'Gigante do Deserto', 'Gigante da Neve'],
-      dragoniano: ['Dragoniano Jovem', 'Dragoniano', 'Dragoniano Guerreiro', 'Dragoniano Líder'],
     };
     for (const [arq, nomes] of Object.entries(casos)) {
       for (const nome of nomes) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq + '.webp');
     }
+  });
+
+  // 31/12/2026, usuário: "Dragoniano (1 imagem de cada)", "Centauro (1 imagem
+  // de cada) crie o capitão e o rei", "Búfalo (1 imagem para cada)".
+  it('dragonianos, centauros e búfalos: um retrato para cada', () => {
+    const arq = { 'Dragoniano Jovem': 'dragoniano_jovem', 'Dragoniano': 'dragoniano', 'Dragoniano Guerreiro': 'dragoniano_guerreiro', 'Dragoniano Líder': 'dragoniano_lider', 'Centauro': 'centauro', 'Centauro Capitão': 'centauro_capitao', 'Centauro Rei': 'centauro_rei', 'Búfalo Lanoso': 'bufalo_lanoso', 'Búfalo Mediterrâneo': 'bufalo_mediterraneo' };
+    for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo: 'Búfalo' })).toBe('/criaturas/' + arq[nome] + '.webp');
   });
 
   it('a Águia-careca (animal) não pega o rosto da Águia Real', () => {

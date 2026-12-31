@@ -1426,3 +1426,25 @@ Folha: `preview/equip-arte/lote-materiais-2026-12-31.jpg`. Originais em `Downloa
 - Criaturas, rodada 1 (14 retratos, 640px): um rosto para cada Enviado e cada Demônio (Menor, I a V), Planindea e Águia Real.
 - Criaturas, rodada 2 (40 retratos, 640px): Orc/Capitão/Rei, Goblin/Líder/Rei, Ogro/Líder/Rei; Dragão, Drake, Draquae e Dradenar em Jovem, adulto e Ancião; os quatro Elementais em Menor, I, II e III; Vampiro I, II e III (criaturas criadas em `scripts/sql/vampiros-niveis-2026-12-31.sql`). "Vampiro" e Vladimir seguem com `vampiro.webp`.
 - Regra dos retratos: cabeça e pescoço preenchendo o quadro, ombros saindo pela borda, realista. Originais em `Downloads/Criaturas`. Folhas: `preview/equip-arte/criaturas-2026-12-31.jpg` e `criaturas-rodada2-2026-12-31.jpg`.
+- Criaturas, rodada 3 (16 retratos, 640px): os quatro Paraelementais refeitos, Simbionte, Simbionte I e III, Baleia Orca e Tagmariana, Camelo, Canário e os cinco cavalos (Andaluz, Ardennes, Selvagem, do Rei, Puro-Sangue Élfico). **Simbionte II recusado pelo ChatGPT** (política de conteúdo); usa o rosto do Simbionte comum até o usuário decidir. Dragão Jovem refeito (boca fechada). Folha: `preview/equip-arte/criaturas-rodada3-2026-12-31.jpg`.
+
+## Rodada 4 de criaturas (31/12/2026)
+
+Pedido: 43 itens + Simbionte II. **35 retratos feitos e ligados** (folha em
+`preview/equip-arte/criaturas-rodada4-2026-12-31.jpg`): Simbionte II (descrição
+nova, saiu), Estátua Animada, Búfalo Mediterrâneo e Lanoso, Gato, Corvo,
+Elefante, Falcão, Onça-pintada (jaguar), Onça-parda (puma), Jaguatirica,
+Javali, Cérberus, Bulgae, Cavalum, Haalin, Dragoniano Jovem/comum/Guerreiro/
+Líder, Basilisco, Centauro/Capitão/Rei (os dois últimos criados no banco, ids
+255 e 256), Ciclope, Duende, Ent, Esfinge, Fada, Fênix, Feratus, Gárgula,
+Djin, Ifrit, Gnomo.
+
+- Cérberus: duas versões reprovadas; a terceira segue as referências do
+  usuário em `files/cerberus*.png` (pescoços separados em leque, uma cabeça
+  baixa à frente, coleiras de espinhos). Bulgae: "é tipo um dobberman".
+- **Faltam 16** — o ChatGPT bateu o limite diário de imagens às ~11h05:
+  Cronomante (falhou uma vez), Grifo, Harpia, Laracna, Lobisomem, Medusa,
+  Quimera, Sereia, Trol, Abominação, Aparição, Assombração, Esqueleto,
+  Fantasma, Necroarcano, Sombra. Os pedidos estão em `localStorage.mnCri4`
+  do chatgpt.com (índices 16 e 36–50 de `mnFila`).
+- Item de animal (`itens.criatura_id`) mostra o retrato da criatura dele.
