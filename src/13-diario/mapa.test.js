@@ -873,3 +873,15 @@ describe('as criaturas do lugar escolhido', () => {
     expect(nomes.some((n) => n.nome === 'Touro Angus')).toBe(false);
   });
 });
+
+/* 31/12/2026, usuário: "E não seria interessante colocar o botão de geografia
+   no trilho de cima também? Para adicionar novos." */
+describe('a ferramenta Geografia no trilho', () => {
+  it('vem logo depois de Local e abre o cartão do texto novo', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8');
+    expect(fonte).toContain("if (podeNomes && quais.includes('local')) quais.splice(quais.indexOf('local') + 1, 0, 'geografia');");
+    expect(fonte).toContain("novaEntrada = paraLocal ? null : { tipo: 'local', nome: '', geo: 'rio', soTexto: true };");
+    expect(fonte).toContain("if (!ne.soTexto) corpo += grupo(");
+  });
+});

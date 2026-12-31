@@ -1647,6 +1647,7 @@ function criarMotorMapa(raiz, cfg) {
     rota: ['ti-route', tr('Rota', 'Route')], marcar: ['ti-map-pin-plus', tr('Marcar', 'Mark')],
     reino: ['ti-crown', tr('Reino', 'Kingdom')],
     cidade: ['ti-map-pin', tr('Cidade', 'City')], local: ['ti-map-pin', tr('Local', 'Place')],
+    geografia: ['ti-mountain', tr('Geografia', 'Geography')],
     criatura: ['ti-paw', tr('Criatura', 'Creature')],
     caminho: ['ti-road', tr('Caminho', 'Road')],
     nomes: ['ti-typography', tr('Nomes', 'Names')],
@@ -1661,10 +1662,18 @@ function criarMotorMapa(raiz, cfg) {
     // Criatura: de todo Mestre com mesa, logo depois de Local (antes de Caminho).
     const comCriatura = mestre && plano === 'material' && !cfg.semMesa;
     const quais = mestre ? ['rota', ...doMundo] : (cfg.aoMudarMarcas ? ['rota', 'marcar'] : ['rota']);
+    /* GEOGRAFIA NO TRILHO (31/12/2026, usuário: "E não seria interessante
+       colocar o botão de geografia no trilho de cima também? Para adicionar
+       novos."). Um atalho da ferramenta Local: abre direto o cartão do texto
+       novo (rio, serra, floresta…), sem a escolha entre Pino e Texto. O Local
+       continua criando os dois, como desde 22/11/2026. */
+    if (podeNomes && quais.includes('local')) quais.splice(quais.indexOf('local') + 1, 0, 'geografia');
+    const naGeografia = modo === 'local' && !!novaEntrada && !!novaEntrada.soTexto;
+    const ligada = (k) => (k === 'geografia' ? naGeografia : k === 'local' ? modo === 'local' && !naGeografia : modo === k);
     if (comCriatura) quais.splice(quais.includes('caminho') ? quais.indexOf('caminho') : quais.length, 0, 'criatura');
     $('ferramentas').innerHTML = quais.map((k) =>
       // As peças do trilho do topo (.livro-trilho .mc-acao), não uma cópia delas (15/11/2026).
-      `<button type="button" class="mc-acao mp-ferr${modo === k ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${modo === k}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
+      `<button type="button" class="mc-acao mp-ferr${ligada(k) ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${ligada(k)}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
     $('barra').classList.toggle('cheia', mestre);
     elMapa.classList.toggle('ferramenta', !!modo);
     elMapa.classList.toggle('editando-nomes', ehTextos());
@@ -1687,7 +1696,7 @@ function criarMotorMapa(raiz, cfg) {
         + (ne.ficha ? `<span class="mp-form-nota">${tr('A ficha continua com o nome dela; este texto vale só no mapa.', 'The entry keeps its own name; this text is only for the map.')}</span>` : ''), 'mp-entrada-nome');
       if (ne.tipo === 'local') {
         const ehTexto = ne.geo !== 'pino';
-        corpo += grupo(tr('Aparece no mapa como', 'Shows on the map as'), `<div class="mp-form-dupla" role="radiogroup" aria-label="${tr('Aparece no mapa como', 'Shows on the map as')}">`
+        if (!ne.soTexto) corpo += grupo(tr('Aparece no mapa como', 'Shows on the map as'), `<div class="mp-form-dupla" role="radiogroup" aria-label="${tr('Aparece no mapa como', 'Shows on the map as')}">`
           + opcao('entrada-tipo', 'pino', !ehTexto, `<i class="ti ti-map-pin" aria-hidden="true"></i>${tr('Pino', 'Pin')}`)
           + opcao('entrada-tipo', ehTexto ? ne.geo : (ne.ultimoGeo || 'rio'), ehTexto, `<i class="ti ti-typography" aria-hidden="true"></i>${tr('Texto', 'Label')}`) + '</div>');
         if (ehTexto) corpo += grupo(tr('Tipo do texto', 'Label type'), `<div class="mp-form-tipos" role="radiogroup" aria-label="${tr('Tipo do texto', 'Label type')}">`
@@ -1697,7 +1706,7 @@ function criarMotorMapa(raiz, cfg) {
         + (cadDoTipo('reino') || []).slice().sort((x, y) => semAcento(x.nome).localeCompare(semAcento(y.nome))).map((r) => `<option value="${esc(r.id)}"${String(ne.reino) === String(r.id) ? ' selected' : ''}>${esc(r.nome)}</option>`).join('') + '</select>', 'mp-entrada-reino');
       const ultimo = { local: tr('Depois, toque no mapa onde ele fica.', 'Then tap the map where it is.'), cidade: tr('Depois, toque no mapa onde ela fica.', 'Then tap the map where it is.'), reino: tr('Depois, toque no mapa onde ele fica.', 'Then tap the map where it is.') }[ne.tipo];
       h = `<div class="mp-nome-ed mp-form">
-        <div class="mp-form-topo"><span class="mp-form-titulo">${ne.ficha ? esc(ne.ficha.nome) : ROT_NOVO[ne.tipo]}</span><button type="button" class="mp-acao" data-acao="entrada-cancelar">${tr('Cancelar', 'Cancel')}</button></div>
+        <div class="mp-form-topo"><span class="mp-form-titulo">${ne.ficha ? esc(ne.ficha.nome) : ne.soTexto ? tr('Nova geografia', 'New geography') : ROT_NOVO[ne.tipo]}</span><button type="button" class="mp-acao" data-acao="entrada-cancelar">${tr('Cancelar', 'Cancel')}</button></div>
         <div class="mp-form-corpo">${corpo}</div>
         <p class="mp-form-pe${recado ? ' alerta' : ''}" role="status"><i class="ti ${recado ? 'ti-alert-circle' : 'ti-hand-click'}" aria-hidden="true"></i>${recado ? esc(recado.txt) : ultimo}</p></div>`;
     }
@@ -2049,7 +2058,17 @@ function criarMotorMapa(raiz, cfg) {
     if (modo && (qual === 'linha' || qual === 'lugar') && $('listas').contains(b)) {
       modo = null; traco = []; continua = null; pondoCidade = null; recado = null; aviso();
     }
-    if (b.dataset.modo) trocarModo(b.dataset.modo);
+    if (b.dataset.modo === 'geografia' || (b.dataset.modo === 'local' && modo === 'local' && novaEntrada && novaEntrada.soTexto)) {
+      const jaNela = modo === 'local' && !!novaEntrada && !!novaEntrada.soTexto, paraLocal = b.dataset.modo === 'local';
+      if (jaNela && !paraLocal) trocarModo('local');   // segundo toque em Geografia: larga a ferramenta
+      else {
+        if (modo !== 'local') trocarModo('local');
+        novaEntrada = paraLocal ? null : { tipo: 'local', nome: '', geo: 'rio', soTexto: true };
+        geoSel = null; recado = null; geoDesenhar(); aviso(); achados();
+        const c = $('entrada-nome') || raiz.querySelector('#mp-entrada-nome'); if (c) c.focus();
+      }
+    }
+    else if (b.dataset.modo) trocarModo(b.dataset.modo);
     else if (b.dataset.zoom) { const c = noMundo(vw / 2, vh / 2);
       if (b.dataset.zoom === 'tudo') mapaInteiro(700); else voar(c.x, c.y, cam.s * (b.dataset.zoom === 'mais' ? 1.6 : 1 / 1.6), 350); }
     else if (qual === 'lugar') { const l = lugarId(id); if (l) { focar(focoDoLugar(l)); abrirFichaDoFoco(); } }
