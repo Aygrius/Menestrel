@@ -35,7 +35,11 @@ const ARTE_CRIATURA = [
   [/^demonio iii$/, 'demonio_3', 'Demônio III'],
   [/^demonio iv$/, 'demonio_4', 'Demônio IV'],
   [/^demonio v$/, 'demonio_5', 'Demônio V'],
-  [/^simbionte\b/, 'simbionte', 'Simbionte (e I a III)'],
+  // 31/12/2026, usuário: "Simbionte (1 imagem para cada)". O II foi recusado
+  // pelo ChatGPT e segue com o rosto do Simbionte comum.
+  [/^simbionte iii$/, 'simbionte_3', 'Simbionte III'],
+  [/^simbionte i$/, 'simbionte_1', 'Simbionte I'],
+  [/^simbionte\b/, 'simbionte', 'Simbionte (e II)'],
   [/^cerberus\b/, 'cerberus', 'Cérberus'],
   [/^bulgae\b/, 'bulgae', 'Bulgae'],
   [/^cavalum\b/, 'cavalum', 'Cavalum'],
@@ -134,6 +138,15 @@ const ARTE_CRIATURA = [
   // Animais com rosto próprio, fora o do subtipo (25/12/2026, usuário: "dente de sabre e urso polar")
   [/^tigre-dente-de-sabre\b/, 'tigre_dente_de_sabre', 'Tigre-dente-de-sabre'],
   [/^urso polar\b/, 'urso_polar', 'Urso Polar'],
+  // 31/12/2026, usuário: "Baleia (1 imagem para cada)" e "Cavalo (1 imagem para
+  // cada)": supera a pintura única por subtipo de 28/11 para estes dois.
+  [/^baleia orca$/, 'baleia_orca', 'Baleia Orca'],
+  [/^baleia tagmariana$/, 'baleia_tagmariana', 'Baleia Tagmariana'],
+  [/^andaluz$/, 'cavalo_andaluz', 'Andaluz'],
+  [/^ardennes$/, 'cavalo_ardennes', 'Ardennes'],
+  [/^cavalo selvagem$/, 'cavalo_selvagem', 'Cavalo Selvagem'],
+  [/^cavalo do rei$/, 'cavalo_do_rei', 'Cavalo do Rei'],
+  [/^cavalo puro.sangue elfico$/, 'cavalo_elfico', 'Cavalo Puro-Sangue Élfico'],
 ];
 
 /* OS ANIMAIS VÃO PELO SUBTIPO (28/11/2026, usuário: "para todos os tipos de
@@ -144,12 +157,10 @@ const ARTE_CRIATURA = [
 const ARTE_ANIMAL = [
   ['aguia', 'aguia', 'Águia (Águia-careca)'],
   ['avestruz', 'avestruz', 'Avestruz'],
-  ['baleia', 'baleia', 'Baleia (Orca, Tagmariana)'],
   ['bufalo', 'bufalo', 'Búfalo (Lanoso, Mediterrâneo)'],
   ['camelo', 'camelo', 'Camelo'],
   ['canario', 'canario', 'Canário'],
   ['cao', 'cao', 'Cão (Labrador)'],
-  ['cavalo', 'cavalo', 'Cavalo (Andaluz, Ardennes, do Rei, Élfico, Selvagem)'],
   ['cobra', 'cobra', 'Cobra (Sucuri)'],
   ['coruja', 'coruja', 'Coruja'],
   // Parcela 2 (28/11/2026)

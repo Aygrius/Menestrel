@@ -16,12 +16,12 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
   });
 
   // 31/12/2026, usuário: "Demônio (1 imagem para cada)".
-  it('infernais: cada Demônio com a sua pintura, todos os Simbiontes numa só', () => {
+  it('infernais: cada Demônio com a sua pintura; Simbiontes I e III com a deles', () => {
     const arq = { 'Demônio Menor': 'demonio_menor', 'Demônio I': 'demonio_1', 'Demônio II': 'demonio_2', 'Demônio III': 'demonio_3', 'Demônio IV': 'demonio_4', 'Demônio V': 'demonio_5' };
     for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq[nome] + '.webp');
-    for (const nome of ['Simbionte', 'Simbionte I', 'Simbionte II', 'Simbionte III']) {
-      expect(arteDaCriatura({ nome })).toBe('/criaturas/simbionte.webp');
-    }
+    // 31/12/2026: "Simbionte (1 imagem para cada)"; o II segue com a do comum.
+    const simb = { 'Simbionte': 'simbionte', 'Simbionte I': 'simbionte_1', 'Simbionte II': 'simbionte', 'Simbionte III': 'simbionte_3' };
+    for (const nome of Object.keys(simb)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + simb[nome] + '.webp');
     expect(arteDaCriatura({ nome: 'Cérberus' })).toBe('/criaturas/cerberus.webp');
     expect(arteDaCriatura({ nome: 'Bulgae' })).toBe('/criaturas/bulgae.webp');
     expect(arteDaCriatura({ nome: 'Cavalum' })).toBe('/criaturas/cavalum.webp');
@@ -55,10 +55,14 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
 });
 
 describe('os animais vão pelo subtipo (28/11/2026)', () => {
-  it('todo cavalo divide uma pintura, seja qual for o nome', () => {
-    for (const nome of ['Andaluz', 'Ardennes', 'Cavalo do Rei', 'Cavalo Puro-Sangue Élfico', 'Cavalo Selvagem']) {
-      expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo: 'Cavalo' })).toBe('/criaturas/cavalo.webp');
+  // 31/12/2026, usuário: "Cavalo (1 imagem para cada)" e "Baleia (1 imagem para cada)".
+  it('cada cavalo e cada baleia tem a sua pintura; os outros animais vão pelo subtipo', () => {
+    const arq = { 'Andaluz': 'cavalo_andaluz', 'Ardennes': 'cavalo_ardennes', 'Cavalo do Rei': 'cavalo_do_rei', 'Cavalo Puro-Sangue Élfico': 'cavalo_elfico', 'Cavalo Selvagem': 'cavalo_selvagem' };
+    for (const nome of Object.keys(arq)) {
+      expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo: 'Cavalo' })).toBe('/criaturas/' + arq[nome] + '.webp');
     }
+    expect(arteDaCriatura({ nome: 'Baleia Orca', tipo: 'Animal', subtipo: 'Baleia' })).toBe('/criaturas/baleia_orca.webp');
+    expect(arteDaCriatura({ nome: 'Baleia Tagmariana', tipo: 'Animal', subtipo: 'Baleia' })).toBe('/criaturas/baleia_tagmariana.webp');
     expect(arteDaCriatura({ nome: 'Labrador', tipo: 'Animal', subtipo: 'Cão' })).toBe('/criaturas/cao.webp');
     expect(arteDaCriatura({ nome: 'Sucuri', tipo: 'Animal', subtipo: 'Cobra' })).toBe('/criaturas/cobra.webp');
     expect(arteDaCriatura({ nome: 'Águia-careca', tipo: 'Animal', subtipo: 'Águia' })).toBe('/criaturas/aguia.webp');
