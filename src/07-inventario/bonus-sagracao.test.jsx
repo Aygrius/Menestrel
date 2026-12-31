@@ -191,6 +191,19 @@ describe('o modal do item', () => {
     expect(document.querySelector('[data-bonus]')).toBeNull();
   });
 
+  // 31/12/2026, usuário: o bônus da peça escrito no bloco Características.
+  it('a peça com bônus diz o degrau nas Características, a qualquer um', () => {
+    abrir(ESPADA, { instanceId: 'e1', slug: 'espada_longa', quantidade: 1, bonus: 3 });
+    const li = document.querySelector('[data-numero="bonus"]');
+    expect(li.textContent).toBe('Bônus de dano+3');
+    cleanup();
+    abrir(PEITORAL, { instanceId: 'p1', slug: 'peitoral_de_aco', quantidade: 1, bonus: 5 });
+    expect(document.querySelector('[data-numero="bonus"]').textContent).toBe('Bônus de resistência+5');
+    cleanup();
+    abrir(ESPADA, { instanceId: 'e2', slug: 'espada_longa', quantidade: 1 });
+    expect(document.querySelector('[data-numero="bonus"]')).toBeNull();
+  });
+
   it('o Mestre: degrau escolhido vira os passos da escada', () => {
     const onBonus = vi.fn();
     abrir(ESPADA, { instanceId: 'e1', slug: 'espada_longa', quantidade: 1, bonus: 3 }, { onBonus, ...comLeque() });

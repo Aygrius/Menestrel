@@ -6099,8 +6099,17 @@ function DetalhesItemModal({
             <Ficha it={catDoFilho || catDaPeca} lang={lang} magias={magiasDb}
               omitir={catDoFilho ? [] : passe.omitir}
               linhasDaInstancia={catDoFilho ? null : linhasDaInstancia}
-              numerosExtras={!catDoFilho && onBonus && destinoBonus
-                ? [{ chave: 'bonus', rotulo: en ? 'Bonus' : 'Bônus', valor: '+' + (bonusItem || 0) }] : null}
+              /* O BÔNUS ESCRITO NAS CARACTERÍSTICAS, PARA TODOS (31/12/2026,
+                 usuário: "as características das armas/armaduras, etc, que
+                 possuem bônus, eu quero que isso seja escrito no bloco
+                 'características' do item"). Era só do Mestre, que o edita
+                 ali; agora a peça com bônus diz o degrau e onde ele entra
+                 (dano ou resistência) a quem abrir. A classe do material e
+                 do sangue já vinha pela linha "Contra". */
+              numerosExtras={!catDoFilho && destinoBonus && (onBonus || bonusItem > 0)
+                ? [{ chave: 'bonus',
+                  rotulo: destinoBonus === 'dano' ? (en ? 'Damage bonus' : 'Bônus de dano') : (en ? 'Resistance bonus' : 'Bônus de resistência'),
+                  valor: '+' + (bonusItem || 0) }] : null}
               aoTocarNumero={catDoFilho ? null : {
                 ...(onBonus && destinoBonus ? { bonus: (e) => setDegrausJanela({ tipo: 'bonus', ancora: e.currentTarget }) } : {}),
                 ...(onResistencia && (durItem.max > 0 || durItem.quebrada) && !instance.vestido
