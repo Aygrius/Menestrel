@@ -1457,3 +1457,43 @@ cota_parcial_dragao, espaldar_dragao, escudo_aquecedor_dragao,
 avambraco_dragao, greva_dragao, perneira_dragao, bota_media_dragao). Ao pintar,
 seguir o molde das outras médias: arquivo `armadura-dragao-<peça>` e gravar em
 `itens.arte`.
+
+## A nona peça: Luva, Guante e Braçal (31/12/2026) — 19 pinturas na fila
+
+Usuário: "Adicione as peças que faltam na fila para fazer as imagens." As peças
+foram criadas no mesmo dia (`scripts/itens/luva-guante-bracal-2026-12-31.cjs`)
+com `arte` nula: Luva e Guante mostram as pinturas antigas `luvas-leve` e
+`luvas-medio`, e o Braçal empresta a do Avambraço (`bracos-medio`). Nada gerado.
+
+Arquivo `armadura-<desenho>-<peça>` em `public/equip`, nome em `ARTE_PINTADA`
+(11-ficha/ficha.jsx) e gravado em `itens.arte`, como as outras peças do desenho.
+
+**Desenhos comuns (9)** — peça = `luva` (leve), `guante` (média), `bracal` (pesada):
+- ☐ `armadura-leao-luva` · ☐ `armadura-leao-guante` · ☐ `armadura-leao-bracal`
+  (Calco, Eredra, Dantsem; e as comuns, por cópia: `luvas-leve`, `luvas-medio`
+  e a base nova `bracal-pesado`, que hoje empresta `bracos-medio`)
+- ☐ `armadura-nobre-luva` · ☐ `armadura-nobre-guante` · ☐ `armadura-nobre-bracal`
+- ☐ `armadura-sagrada-luva` · ☐ `armadura-sagrada-guante` · ☐ `armadura-sagrada-bracal`
+  (Crezir, Blator, Parom)
+
+**Conjuntos mágicos (10)**:
+- Leves, a Luva: ☐ `armadura-pequeninos-luva` · ☐ `armadura-portis-luva` · ☐ `armadura-elemental-luva`
+- Médias, o Guante: ☐ `armadura-amien-guante` · ☐ `armadura-filanti-guante` ·
+  ☐ `armadura-infernal-guante` · ☐ `armadura-dragao-guante` (a Escama de Dragão
+  já tinha as outras oito pendentes, na seção acima: com esta são nove)
+- Pesadas, o Braçal: ☐ `armadura-muralha-verrogar-bracal` · ☐ `armadura-blur-bracal` ·
+  ☐ `armadura-celestial-bracal`
+
+**O que pedir** (uma peça não desenha a região de outra casa):
+- Luva: UMA luva de couro grosso (não o par), da ponta dos dedos ao pulso, sem
+  punho comprido — o antebraço é da Braçadeira.
+- Guante: UMA luva de couro coberta de malha de aço, até o pulso; na Escama de
+  Dragão, couro coberto de escamas — o antebraço é do Avambraço.
+- Braçal: UMA calha de placas de aço do pulso ao cotovelo, sem mão nem dedos —
+  a mão é da Manopla.
+- Mesmo desenho, metal e runas das outras peças do conjunto; anexar uma peça
+  pronta dele como referência.
+
+**A decidir com o usuário:** as 12 pinturas de Manopla (leão, nobre, sagrada e
+as três mágicas pesadas) têm punho que sobe pelo antebraço, região que agora é
+do Braçal. Refazer só até o pulso ou deixar como está? Não entrou na fila.
