@@ -190,14 +190,14 @@
 /* AS CRIATURAS, EM LETRA MIÚDA (31/12/2026, usuário: "Eu quero que o nome da
    criatura ocupe o mapa, um texto pequeno, ao invés de estar conectada a uma
    cidade"): espalhadas pelo chão, sem itálico para não se confundir com a
-   geografia. Não respondem ao toque. Uma em cada quatro fala a partir de
-   200 km na régua; as outras (data-perto), a partir de 100 km. */
+   geografia. Não respondem ao toque. Só existem em volta do lugar escolhido
+   (o motor filtra); de longe, com o mapa todo na tela, fala uma em cada
+   quatro (as data-perto esperam os 200 km na régua). */
 #root .menestrel-ui .mp-fauna-nome {
   position: absolute; transform: scale(calc(1 / var(--s, 1))) translate(-50%, -50%); transform-origin: 0 0;
   white-space: nowrap; font: 600 10px/1.1 var(--font-body); letter-spacing: .02em; color: #5B4A3A; text-shadow: var(--mp-halo);
 }
-#root .menestrel-ui .mp-mapa:is([data-nomes="0"], [data-nomes="1"]) .mp-fauna-nome,
-#root .menestrel-ui .mp-mapa[data-nomes="2"] .mp-fauna-nome[data-perto] { display: none; }
+#root .menestrel-ui .mp-mapa:is([data-nomes="0"], [data-nomes="1"]) .mp-fauna-nome[data-perto] { display: none; }
 #root .menestrel-ui .mp-linhas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
 #root .menestrel-ui .mp-linhas * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 /* OS CAMINHOS COMO A ESTRADA DO GOOGLE MAPS (21/11/2026, usuário: "quando

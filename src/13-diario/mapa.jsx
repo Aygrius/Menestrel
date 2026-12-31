@@ -608,7 +608,8 @@ const MAPA_FAUNA_DA_REGIAO = {
   eredra: { quem: (c) => /^(Cavalo Puro-Sangue Élfico|Cavalo do Rei|Andaluz|Ardennes|Unicórnio)$/.test(c.nome) },
   selvagens: { quem: (c) => /^(Orc|Goblin|Trol|Ogro)/.test(c.nome) },
 };
-/* As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
+/* MAPA_RAIO_DO_REINO é também o raio em volta do lugar escolhido em que as
+   criaturas aparecem. As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
    reinos (o reino mais ocidental, Acordo, está em x≈3790). */
 const MAPA_X_SELVAGEM = 3600, MAPA_RAIO_DO_REINO = 330;
 const MAPA_TERRA_FIRME = ['Floresta', 'Pradaria', 'Montanha', 'Deserto', 'Gelo'];
@@ -992,7 +993,11 @@ function criarMotorMapa(raiz, cfg) {
       bichosDe = { geo: geoJson, fauna, agua, n: bichosDe.n + 1,
         lista: plano === 'material' && agua ? mapaCriaturasNoMapa(mesa.lugares.filter((l) => !oculto(l)), fauna, agua).filter((b) => !naNevoa(b)) : [] };
     }
-    const bichos = bichosDe.lista;
+    /* SÓ EM VOLTA DO LUGAR ESCOLHIDO (31/12/2026, usuário: "As criaturas no
+       mapa só vão aparecer quando a cidade/reino/local for selecionado."). Sem
+       nada escolhido, o mapa fica limpo. */
+    const centro = foco.tipo === 'lugar' ? alvo() : null;
+    const bichos = centro ? bichosDe.lista.filter((b) => Math.hypot(b.x - centro.x, b.y - centro.y) <= MAPA_RAIO_DO_REINO) : [];
     const ass = (geoSel || '') + '|' + focoId + '|' + geoJson + '|' + bichosDe.n;
     if (!forcar && ass === geoAssinatura) return; geoAssinatura = ass;
     el.innerHTML = geo.map((e) => `<span class="mp-geo-nome${geoSel === e.id ? ' sel' : ''}${focoId === e.id ? ' foco' : ''}" data-geo="${esc(e.id)}" data-lugar="${esc(e.id)}" data-tipo="${esc(e.tipo)}" data-imp="${esc(e.importancia)}" style="left:${e.x}px;top:${e.y}px${geoEstilo(e)}">${esc(e.nome)}</span>`).join('')

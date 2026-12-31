@@ -712,3 +712,13 @@ describe('o nome das criaturas escrito no mapa', () => {
     expect(window.mapaCriaturasNoMapa([serra('a', 1, 1)], todos, null)).toEqual([]);
   });
 });
+
+/* 31/12/2026, usuário: "As criaturas no mapa só vão aparecer quando a
+   cidade/reino/local for selecionado." */
+describe('criaturas só em volta do lugar escolhido', () => {
+  it('o motor filtra pelo lugar em foco', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8');
+    expect(fonte).toMatch(/const centro = foco\.tipo === 'lugar' \? alvo\(\) : null;\r?\n\s+const bichos = centro \? bichosDe\.lista\.filter\(/);
+  });
+});
