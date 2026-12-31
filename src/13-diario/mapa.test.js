@@ -768,3 +768,38 @@ describe('a origem no nome da criatura', () => {
     expect(solto.some((n) => Math.hypot(n.x - 3846, n.y - 2051) > 330)).toBe(true);
   });
 });
+
+/* 31/12/2026, usuário: "Adicione um botão para o mestre adicionar criaturas,
+   entre 'local' e 'caminho'." */
+describe('a ferramenta Criatura do Mestre', () => {
+  it('fica depois de Local e antes de Caminho, e grava um lugar do tipo criatura', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync('src/13-diario/mapa.jsx', 'utf8');
+    expect(fonte).toContain("if (comCriatura) quais.splice(quais.includes('caminho') ? quais.indexOf('caminho') : quais.length, 0, 'criatura');");
+    expect(fonte).toMatch(/tipo: 'criatura', nome: mapaRotuloDoGrupo\(pondoCriatura, en\), criatura: pondoCriatura\.id/);
+    expect(fonte).toMatch(/criatura: \['ti-paw', tr\('Criatura', 'Creature'\)\]/);
+  });
+});
+
+/* 31/12/2026, usuário: "Sobek é um animal de água salgada super raro, e vi
+   centenas dele espalhados no mapa." */
+describe('a raridade das criaturas no mapa', () => {
+  it('estágio alto, andar só e ser lendária pesam contra', () => {
+    const p = window.mapaPesoDaCriatura;
+    expect(p({ nome: 'Lobo', estagio: 2, coletivo: 'Grupo Pequeno' })).toBeGreaterThan(p({ nome: 'Urso', estagio: 9, coletivo: 'Grupo Pequeno' }));
+    expect(p({ nome: 'Lobo', estagio: 2, coletivo: 'Grupo Pequeno' })).toBeGreaterThan(p({ nome: 'Lince', estagio: 2, coletivo: 'Solitário' }));
+    expect(p({ nome: 'Tubarão-tigre', estagio: 14, coletivo: 'Solitário' })).toBeGreaterThan(p({ nome: 'Sobek', estagio: 14, coletivo: 'Solitário' }) * 5);
+  });
+  it('no mar inteiro, o Sobek quase não aparece', () => {
+    const agua = { cel: 100, nx: 60, ny: 47, celulas: new Uint8Array(60 * 47).fill(1) };
+    const fauna = [
+      { id: 1, nome: 'Sobek', tipo: 'Animal', plano: 'Material', habitat: 'Mar', estagio: 14, coletivo: null },
+      { id: 2, nome: 'Tubarão-branco', tipo: 'Animal', subtipo: 'Tubarão', plano: 'Material', habitat: 'Mar', estagio: 7, coletivo: 'Grupo Pequeno' },
+      { id: 3, nome: 'Baleia Orca', tipo: 'Animal', subtipo: 'Baleia', plano: 'Material', habitat: 'Mar', estagio: 14, coletivo: 'Grupo Pequeno' },
+    ];
+    const nomes = window.mapaCriaturasNoMapa([], fauna, agua);
+    expect(nomes.length).toBeGreaterThan(1500);
+    expect(nomes.filter((n) => n.nome === 'Sobek').length).toBeLessThan(40);
+    expect(nomes.filter((n) => n.nome === 'Grupo Pequeno de Tubarões').length).toBeGreaterThan(800);
+  });
+});

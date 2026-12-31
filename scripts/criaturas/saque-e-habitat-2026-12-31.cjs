@@ -65,7 +65,9 @@ por('Búfalo Mediterrâneo', { corpo: 'CSKPO', habitat: 'Pradaria, Rio' });
 por('Baleia Orca', { corpo: 'CSKMOL', habitat: 'Mar' });
 por('Baleia Tagmariana', { corpo: 'CSKOL', habitat: 'Mar' });
 por('Tubarão-branco|Tubarão-tigre', { corpo: 'CSKML', habitat: 'Mar' });
-por('Crocodilo-do-frefo|Sobek', { corpo: 'CSKMOV', habitat: 'Rio' });
+por('Crocodilo-do-frefo', { corpo: 'CSKMOV', habitat: 'Rio' });
+// Usuário, 31/12: "Sobek é um animal de água salgada super raro".
+por('Sobek', { corpo: 'CSKMOV', habitat: 'Mar' });
 por('Elefante Leva', { corpo: 'CSKMO', habitat: 'Pradaria, Floresta' });
 por('Rinoceronte-branco', { corpo: 'CSKMO', habitat: 'Pradaria' });
 por('Mamute das Geleiras', { corpo: 'CSKPMO', habitat: 'Gelo' });
@@ -124,10 +126,10 @@ por('Fada', { soltos: [['luminar', 1, 20]], habitat: 'Floresta' });
 por('Fênix', { corpo: 'N', soltos: [['fogo_vivo', 2, 0]], habitat: 'Montanha, Deserto' });
 por('Feratus', { corpo: 'CSKPO', habitat: 'Floresta' });
 por('Grifo', { corpo: 'CSKPNOV', habitat: 'Montanha' });
-por('Harpia', { corpo: 'CSNOV', habitat: 'Montanha, Mar' });
+por('Harpia', { corpo: 'CSNOV', habitat: 'Montanha' });   // em mar aberto, não
 por('Laracna', { corpo: 'CSV', veneno: 'toxina', habitat: 'Floresta' });
 por('Lobisomem', { corpo: 'CSKPO', habitat: 'Floresta' });
-por('Medusa', { corpo: 'CSK', veneno: 'peconha', habitat: 'Rio, Mar' });
+por('Medusa', { corpo: 'CSK', veneno: 'peconha', habitat: 'Rio' });
 por('Megalodonte', { corpo: 'CSKOL', habitat: 'Mar' });
 por('Quimera', { corpo: 'CSKPO', habitat: 'Montanha' });
 por('Sereia', { corpo: 'CS', soltos: [['perola', 1, 30]], habitat: 'Mar, Rio' });

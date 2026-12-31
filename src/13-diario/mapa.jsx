@@ -652,6 +652,27 @@ function mapaRotuloDoGrupo(c, en) {
   return (en ? tamanho[1] + ' of ' : tamanho[0] + ' de ') + mapaPlural(especie);
 }
 
+/* A RARIDADE (31/12/2026, usuário: "Sobek é um animal de água salgada super
+   raro, e vi centenas dele espalhados no mapa."). Antes, toda criatura do
+   terreno tinha a mesma chance, e onde vivem poucas (rios, mar) a mesma se
+   repetia. Agora cada uma pesa: quanto maior o estágio, mais rara; quem anda
+   só aparece menos que quem anda em bando; e as lendárias quase nunca. */
+const MAPA_LENDARIAS = /^(Sobek|Megalodonte|Shai-Hulud|Fênix)$/;
+function mapaPesoDaCriatura(c) {
+  const estagio = Math.max(1, Number(c && c.estagio) || 1), grupo = mapaLista(c && c.coletivo)[0] || '';
+  let peso = 1 / Math.pow(estagio, 1.2);
+  if (!/grande|m[ée]dio|pequeno/i.test(grupo)) peso *= 0.5;
+  if (MAPA_LENDARIAS.test(String((c && c.nome) || ''))) peso *= 0.1;
+  return peso;
+}
+// Escolhe pela raridade; `r` em [0, 1) vem do ponto do mapa, não de sorteio.
+function mapaEscolherPorPeso(lista, r) {
+  const pesos = lista.map(mapaPesoDaCriatura), total = pesos.reduce((t, p) => t + p, 0);
+  let resto = r * total;
+  for (let k = 0; k < lista.length; k += 1) { resto -= pesos[k]; if (resto < 0) return lista[k]; }
+  return lista[lista.length - 1];
+}
+
 /* Os nomes miúdos, ESPALHADOS PELO MAPA: [{ id, nome, x, y, perto }]. Uma
    grade de 120 unidades (≈130 km), cada ponto um pouco fora do lugar para não
    parecer grade. O terreno do ponto: água pela grade de public/mapa/agua.json;
@@ -674,7 +695,7 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
   const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
   // a terra natal de quem a traz no nome: os pontos do mapa com aquele nome
   const terraDe = new Map();
-  lista.forEach((c) => { const o = mapaOrigemDaCriatura(c); if (!o) return; const onde = (lugares || []).filter((l) => mapaSemAcento(l.nome).includes(o)); if (onde.length) terraDe.set(c, onde); });
+  lista.forEach((c) => { const o = mapaOrigemDaCriatura(c); if (!o) return; const onde = (lugares || []).filter((l) => l.tipo !== 'criatura' && mapaSemAcento(l.nome).includes(o)); if (onde.length) terraDe.set(c, onde); });
   const emCasa = (c, p) => { const onde = terraDe.get(c); return !onde || onde.some((l) => Math.hypot(l.x - p.x, l.y - p.y) <= MAPA_RAIO_DO_REINO); };
   const out = [];
   for (let j = 0; (j + 0.5) * MAPA_FAUNA_PASSO < MAPA_A; j += 1) for (let i = 0; (i + 0.5) * MAPA_FAUNA_PASSO < MAPA_L; i += 1) {
@@ -696,7 +717,7 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en) {
     const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
     if (!fonte.length) continue;
-    const c = fonte[(h >>> 16) % fonte.length];
+    const c = mapaEscolherPorPeso(fonte, (h >>> 16) / 65536);
     out.push({ id: i + '.' + j + ':' + c.id, nome: mapaRotuloDoGrupo(c, en), x: Math.round(p.x), y: Math.round(p.y), perto: !(i % 2 === 0 && j % 2 === 0) });
   }
   return out;
@@ -838,6 +859,7 @@ function criarMotorMapa(raiz, cfg) {
      reino tem como capital (reinos.capital, o slug = id da ficha); a cidade sem
      ficha conhecida vale cidade. */
   const ICONE_LUGAR = { cidade: 'ti-map-pin', capital: 'ti-flag', local: 'ti-map-pin', ponto: 'ti-star', reino: 'ti-crown' };
+  ICONE_LUGAR.criatura = 'ti-paw';   // a criatura que o Mestre pôs no mapa (31/12/2026)
   const ehCapital = (l) => { const f = l && l.tipo === 'cidade' && fichaDe(l); return !!f && capitais.has(String(f.id)); };
   const iconeLugar = (l) => {
     if (!l) return 'ti-star';
@@ -1112,6 +1134,12 @@ function criarMotorMapa(raiz, cfg) {
   const focoPadrao = () => ((!mestre && EU && EU.eu) ? { tipo: 'aqui' } : { tipo: 'nada' });
   let foco = { tipo: 'nada' };
   let modo = null;                 // null | 'medir' | 'marcar' | 'cidade' | 'ponto' | 'caminho' | 'por' | 'mover'
+  /* A FERRAMENTA CRIATURA (31/12/2026, usuário: "Adicione um botão para o
+     mestre adicionar criaturas, entre 'local' e 'caminho'."). Como o antigo
+     Ponto: o Mestre escolhe a criatura na lista e toca no mapa; ela vira um
+     lugar da mesa ({ tipo: 'criatura', criatura: id, nome }), com pino de
+     pata, que se move e se remove como os outros. Só no plano material. */
+  let pondoCriatura = null;
   let medida = [], traco = [], continua = null, pondo = null, pondoCidade = null;   // pondoCidade: a ficha escolhida na ferramenta Cidade
   let movendo = null;              // id do lugar que o próximo toque no mapa leva para outro ponto (modo 'mover')
   /* A rota da ferramenta Rota (21/11/2026, usuário: "Para descobrir a rota até
@@ -1379,7 +1407,7 @@ function criarMotorMapa(raiz, cfg) {
       const quem = postos().filter((g) => dist(g, a) < MAPA_PERTO).map((g) => g.nome);
       if (EU) nums = doisNums(EU.eu ? tr('Em linha reta', 'Straight line') : tr('De ' + esc(EU.nome), 'From ' + esc(EU.nome)), km(dist(EU, a)));
       if (f.tipo === 'lugar') {
-        const rot = a.tipo === 'cidade' ? tr('Cidade', 'City') : a.tipo === 'local' ? tr('Local', 'Place') : a.tipo === 'reino' ? tr('Reino', 'Kingdom') : tr('Ponto de interesse', 'Point of interest');
+        const rot = a.tipo === 'cidade' ? tr('Cidade', 'City') : a.tipo === 'local' ? tr('Local', 'Place') : a.tipo === 'reino' ? tr('Reino', 'Kingdom') : a.tipo === 'criatura' ? tr('Criatura', 'Creature') : tr('Ponto de interesse', 'Point of interest');
         /* CIDADE E LOCAL NÃO SE RENOMEIAM NO MAPA (15/11/2026, usuário: "Ao clicar
            em algumas cidades, como Quizes, a forma como mostra o nome está
            diferente, como se pudesse editar no mapa. A edição é apenas na página
@@ -1482,13 +1510,23 @@ function criarMotorMapa(raiz, cfg) {
     /* O painel só existe quando tem o que mostrar: algo escolhido, uma
        ferramenta que pede lista, uma busca, ou (Mestre) alguém da comitiva
        ainda fora do mapa — sem o painel não haveria como pô-lo. */
-    const painelVazio = foco.tipo === 'nada' && !['cidade', 'local', 'reino', 'ponto', 'caminho', 'rota'].includes(modo) && !busca.trim()
+    const painelVazio = foco.tipo === 'nada' && !['cidade', 'local', 'reino', 'ponto', 'criatura', 'caminho', 'rota'].includes(modo) && !busca.trim()
       && !(mestre && gente.some((g) => !mesa.gente[g.id]));
     elMapa.parentElement.classList.toggle('so-mapa', painelVazio);
   }
 
   function achados() {
     const q = semAcento(busca.trim()), el = $('achados');
+    if (modo === 'criatura') {   // a ferramenta Criatura: as do plano material, pelo nome ou pela espécie
+      const todas = fauna.filter((c) => mapaLista(c.plano).includes('Material')).sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'pt-BR'));
+      const mostra = todas.filter((c) => !q || semAcento(c.nome).includes(q) || semAcento(c.subtipo || '').includes(q));
+      el.innerHTML = `<li class="mp-quadro-cab"><span class="mp-rotulo">${tr('Criaturas', 'Creatures')}</span><span class="mp-conta">${todas.length}</span><span class="mp-rotulo col">${tr('Grupo', 'Group')}</span></li>` +
+        (mostra.map((c) => `<li><button type="button" class="mp-linha" data-criatura="${esc(c.id)}" aria-current="${!!pondoCriatura && pondoCriatura.id === c.id}">
+            <span class="mp-ln-ico"><i class="ti ti-paw" aria-hidden="true"></i></span>
+            <span class="mp-ln-txt"><span class="mp-ln-nome">${esc(c.nome)}</span></span><span class="mp-ln-num">${esc((mapaLista(c.coletivo)[0] || '').replace(/^Grupo\s+/i, ''))}</span></button></li>`).join('')
+          || `<li><p class="mp-vazio">${todas.length ? tr('Nenhuma criatura com esse nome.', 'No creature with that name.') : tr('As criaturas ainda não chegaram. Tente de novo em instantes.', 'The creatures have not loaded yet. Try again in a moment.')}</p></li>`);
+      return;
+    }
     if (CADASTRADOS.includes(modo)) {   // a ferramenta Cidade, Local ou Reino: os cadastrados que ainda não estão no mapa
       const ehLocal = modo === 'local', ehReino = modo === 'reino';
       const livres = foraDoMapa(modo), mostra = livres.filter((e) => !q || semAcento(e.nome).includes(q));
@@ -1537,6 +1575,7 @@ function criarMotorMapa(raiz, cfg) {
     rota: ['ti-route', tr('Rota', 'Route')], marcar: ['ti-map-pin-plus', tr('Marcar', 'Mark')],
     reino: ['ti-crown', tr('Reino', 'Kingdom')],
     cidade: ['ti-map-pin', tr('Cidade', 'City')], local: ['ti-map-pin', tr('Local', 'Place')],
+    criatura: ['ti-paw', tr('Criatura', 'Creature')],
     caminho: ['ti-road', tr('Caminho', 'Road')],
     nomes: ['ti-typography', tr('Nomes', 'Names')],
   };
@@ -1547,7 +1586,10 @@ function criarMotorMapa(raiz, cfg) {
     const doMundo = imperador ? ['reino', 'cidade', 'local', ...(cfg.aoMudarMundo ? ['caminho'] : [])] : [];
     // A Rota é de todos: acha o trajeto pelos caminhos entre dois lugares.
     // Sem Medir e sem Ponto (21/11/2026, usuário: "Eu não quero mais o botão 'medir' e o botão 'ponto'").
+    // Criatura: de todo Mestre com mesa, logo depois de Local (antes de Caminho).
+    const comCriatura = mestre && plano === 'material' && !cfg.semMesa;
     const quais = mestre ? ['rota', ...doMundo] : (cfg.aoMudarMarcas ? ['rota', 'marcar'] : ['rota']);
+    if (comCriatura) quais.splice(quais.includes('caminho') ? quais.indexOf('caminho') : quais.length, 0, 'criatura');
     $('ferramentas').innerHTML = quais.map((k) =>
       // As peças do trilho do topo (.livro-trilho .mc-acao), não uma cópia delas (15/11/2026).
       `<button type="button" class="mc-acao mp-ferr${modo === k ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${modo === k}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
@@ -1621,6 +1663,9 @@ function criarMotorMapa(raiz, cfg) {
         : `<span>${dica}</span>` + botoes(['entrada-nova', ROT_NOVO[modo]]);
     }
     else if (modo === 'ponto') h = tr('Toque no mapa onde fica o ponto.', 'Tap the map where the point is.');
+    else if (modo === 'criatura') h = pondoCriatura
+      ? tr(`Toque no mapa onde fica: ${esc(mapaRotuloDoGrupo(pondoCriatura, en))}.`, `Tap the map where it is: ${esc(mapaRotuloDoGrupo(pondoCriatura, en))}.`)
+      : tr('Escolha na lista a criatura para pôr no mapa.', 'Pick from the list the creature to put on the map.');
     else if (modo === 'por') { const g = gente.find((x) => String(x.id) === String(pondo));
       h = pondo === 'todos' ? tr('Toque no mapa onde a comitiva está.', 'Tap the map where the party is.')
         : tr(`Toque no mapa onde ${esc(g ? g.nome : '')} está.`, `Tap the map where ${esc(g ? g.nome : '')} is.`); }
@@ -1647,7 +1692,7 @@ function criarMotorMapa(raiz, cfg) {
     modo = modo === m ? null : m;
     if (modo === 'rota') { rotaAtual = null; if (foco.tipo === 'rota') foco = focoPadrao(); }   // a ferramenta começa uma rota nova
     if (modo !== 'medir') medida = [];
-    traco = []; continua = null; pondo = null; pondoCidade = null; movendo = null; recado = null; passa = null; vsel = null;
+    traco = []; continua = null; pondo = null; pondoCidade = null; pondoCriatura = null; movendo = null; recado = null; passa = null; vsel = null;
     if (geoSel) { geoSel = null; geoDesenhar(); }
     novaEntrada = null;
     aviso(); desenhar();
@@ -1797,7 +1842,7 @@ function criarMotorMapa(raiz, cfg) {
       return;
     }
     if (e.pointerType === 'mouse' && !e.target.closest('button')) {
-      const l = modo === 'marcar' || CADASTRADOS.includes(modo) || modo === 'ponto' || modo === 'mover' ? null : (faceDoToque(e.target) || maisPerto(noMundo(px, py)));
+      const l = modo === 'marcar' || CADASTRADOS.includes(modo) || modo === 'ponto' || modo === 'criatura' || modo === 'mover' ? null : (faceDoToque(e.target) || maisPerto(noMundo(px, py)));
       if (l !== passa) { passa = l; elMapa.classList.toggle('aponta', !!l && !modo); desenhar(); }
     }
   });
@@ -1857,6 +1902,14 @@ function criarMotorMapa(raiz, cfg) {
       if (cfg.aoEscolherAchado) cfg.aoEscolherAchado();
       return;
     }
+    if (modo === 'criatura') {   // sem criatura escolhida, o toque não cria nada
+      if (!pondoCriatura) return;
+      const novo = { id: novoId(), tipo: 'criatura', nome: mapaRotuloDoGrupo(pondoCriatura, en), criatura: pondoCriatura.id, ...p };
+      mesa.lugares.push(novo); guardarMesa();
+      modo = null; pondoCriatura = null; recado = null; aviso(); focar({ tipo: 'lugar', id: novo.id }, false);
+      if (cfg.aoEscolherAchado) cfg.aoEscolherAchado();
+      return;
+    }
     if (modo === 'ponto') {
       const novo = { id: novoId(), tipo: 'ponto', nome: tr('Ponto novo', 'New point'), ...p };
       mesa.lugares.push(novo); guardarMesa();
@@ -1897,13 +1950,18 @@ function criarMotorMapa(raiz, cfg) {
 
   /* ── Cliques ── */
   ouvir(raiz, 'click', (e) => {
-    const b = e.target.closest('[data-alvo],[data-acao],[data-modo],[data-zoom],[data-ficha]'); if (!b || !raiz.contains(b)) return;
+    const b = e.target.closest('[data-alvo],[data-acao],[data-modo],[data-zoom],[data-ficha],[data-criatura]'); if (!b || !raiz.contains(b)) return;
     clicarAcao(b);
   });
   function clicarAcao(b) {
     // Com ferramenta ligada, o toque no marcador já foi tratado como toque no mapa (soltar).
     if (modo && b.closest('.mp-marca, .mp-pino') && !$('listas').contains(b)) return;
     const { alvo: qual, acao, id } = b.dataset, a = alvo();
+    if (b.dataset.criatura) {   // a criatura escolhida na lista da ferramenta: o próximo toque no mapa a põe
+      pondoCriatura = modo === 'criatura' ? (fauna.find((c) => String(c.id) === b.dataset.criatura) || null) : null;
+      aviso(); achados();
+      return;
+    }
     if (b.dataset.ficha) {
       /* O CADASTRADO COM O TEXTO DO MAPA (22/11/2026, usuário: "Ao adicionar uma
          cidade, local, reino que já existe, dê permissão para editar o texto
@@ -2096,7 +2154,7 @@ function mapaApiSupabase() {
   return {
     /* Só o que o mapa escreve — nada de ficha de combate. */
     async criaturas() {
-      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, subtipo, coletivo, plano, habitat');
+      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, subtipo, coletivo, estagio, plano, habitat');
       if (error) throw error;
       return data || [];
     },
@@ -2487,7 +2545,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,
