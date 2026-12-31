@@ -569,8 +569,16 @@ function mapaPlanoDe(dados, pjId) {
    identificação de incidência de criaturas [...] Apenas criaturas do plano
    material podem ser mostradas no mapa."). O nome de rio, serra ou floresta
    escrito no mapa já diz o terreno (estilo.geo); a criatura diz onde vive
-   (criaturas.habitat, vários separados por vírgula). Escolher o nome no mapa
-   lista, no painel, quem vive naquele terreno. */
+   (criaturas.habitat, vários separados por vírgula).
+
+   O NOME DA CRIATURA ESCRITO NO MAPA (31/12/2026, no mesmo dia: "Eu quero que
+   o nome da criatura ocupe o mapa, um texto pequeno, ao invés de estar
+   conectada a uma cidade."). O quadro do painel saiu: os nomes vão espalhados
+   pelo mapa, em letra miúda, cada um no terreno onde a criatura vive
+   (mapaCriaturasNoMapa). E a região pesa
+   (usuário): "Abadom há mais dragões. Âmien e Ludgrim há mais criaturas
+   místicas misteriosas. Levânia há mais monstros. Eredra há cavalos mais
+   raros. Nas terras Selvagens há mais orcs, trols, goblins." */
 const MAPA_HABITAT_DO_GEO = { floresta: 'Floresta', rio: 'Rio', lago: 'Rio', mar: 'Mar', planicie: 'Pradaria', serra: 'Montanha', vulcao: 'Montanha', deserto: 'Deserto' };
 const mapaSemAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function mapaHabitatDoLugar(l) {
@@ -586,6 +594,74 @@ function mapaFaunaDoHabitat(criaturas, habitat) {
   return (criaturas || [])
     .filter((c) => mapaLista(c.plano).includes('Material') && mapaLista(c.habitat).includes(habitat))
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+}
+
+/* As regiões com fauna própria. `quem` escolhe as criaturas; `dragoes` é a
+   única que passa por cima do plano Material — os dragões são do plano
+   Elemental na ficha, e o usuário os pôs em Abadom. */
+const MAPA_MONSTROS = /^(Quimera|Basilisco|Medusa|Laracna|Ciclope|Minotauro|Harpia|Abominação|Shai-Hulud|Megalodonte|Lobisomem|Gárgula)$/;
+const MAPA_FAUNA_DA_REGIAO = {
+  abadom: { quem: (c) => mapaLista(c.tipo).includes('Dragão'), foraDoPlano: true },
+  amien: { quem: (c) => mapaLista(c.tipo).includes('Místico') && !MAPA_MONSTROS.test(c.nome) },
+  ludgrim: { quem: (c) => mapaLista(c.tipo).includes('Místico') && !MAPA_MONSTROS.test(c.nome) },
+  levania: { quem: (c) => MAPA_MONSTROS.test(c.nome) },
+  eredra: { quem: (c) => /^(Cavalo Puro-Sangue Élfico|Cavalo do Rei|Andaluz|Ardennes|Unicórnio)$/.test(c.nome) },
+  selvagens: { quem: (c) => /^(Orc|Goblin|Trol|Ogro)/.test(c.nome) },
+};
+/* As Terras Selvagens não têm nome no mapa: é tudo o que fica a oeste dos
+   reinos (o reino mais ocidental, Acordo, está em x≈3790). */
+const MAPA_X_SELVAGEM = 3600, MAPA_RAIO_DO_REINO = 330;
+const MAPA_TERRA_FIRME = ['Floresta', 'Pradaria', 'Montanha', 'Deserto', 'Gelo'];
+const mapaHash = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+function mapaRegiaoDoPonto(p, reinos) {
+  if (p.x < MAPA_X_SELVAGEM) return 'selvagens';
+  let perto = null, d = MAPA_RAIO_DO_REINO;
+  (reinos || []).forEach((r) => { const q = Math.hypot(r.x - p.x, r.y - p.y); if (q < d) { d = q; perto = r; } });
+  const chave = perto ? mapaSemAcento(perto.nome) : '';
+  return MAPA_FAUNA_DA_REGIAO[chave] ? chave : null;
+}
+/* Os nomes miúdos, ESPALHADOS PELO MAPA: [{ id, nome, x, y, perto }]. Uma
+   grade de 120 unidades (≈130 km), cada ponto um pouco fora do lugar para não
+   parecer grade. O terreno do ponto: água pela grade de public/mapa/agua.json;
+   em terra, o do nome de terreno mais próximo (floresta, serra, deserto…) e,
+   longe de todos, pradaria. Dois em cada três pontos de uma região com fauna
+   própria falam dela. `perto` marca os que só aparecem de perto (os outros, de mais
+   longe). Mesma entrada, mesma saída: nada é sorteado a cada desenho. */
+const MAPA_FAUNA_PASSO = 120, MAPA_FAUNA_ALCANCE = 260;
+function mapaCriaturasNoMapa(lugares, criaturas, agua) {
+  const lista = criaturas || [], material = lista.filter((c) => mapaLista(c.plano).includes('Material'));
+  if (!lista.length || !agua) return [];
+  const nomes = (x) => x.slice().sort((p, q) => String(p.nome).localeCompare(String(q.nome), 'pt-BR'));
+  const reinos = (lugares || []).filter((l) => l.tipo === 'reino');
+  const terrenos = (lugares || []).map((l) => ({ x: l.x, y: l.y, habitat: mapaHabitatDoLugar(l) })).filter((t) => t.habitat);
+  const firmes = terrenos.filter((t) => MAPA_TERRA_FIRME.includes(t.habitat)), aguas = terrenos.filter((t) => !MAPA_TERRA_FIRME.includes(t.habitat));
+  const maisPerto = (p, de, alcance) => { let m = null, d = alcance; de.forEach((t) => { const q = Math.hypot(t.x - p.x, t.y - p.y); if (q < d) { d = q; m = t; } }); return m; };
+  const porHabitat = {}, porRegiao = {};
+  const vivem = (h) => porHabitat[h] || (porHabitat[h] = nomes(mapaFaunaDoHabitat(lista, h)));
+  const daRegiao = (k) => { if (!k) return []; if (!porRegiao[k]) { const r = MAPA_FAUNA_DA_REGIAO[k]; porRegiao[k] = nomes((r.foraDoPlano ? lista : material).filter(r.quem)); } return porRegiao[k]; };
+  const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
+  const out = [];
+  for (let j = 0; (j + 0.5) * MAPA_FAUNA_PASSO < MAPA_A; j += 1) for (let i = 0; (i + 0.5) * MAPA_FAUNA_PASSO < MAPA_L; i += 1) {
+    const h = mapaHash('fauna:' + i + ':' + j);
+    const p = { x: (i + 0.5) * MAPA_FAUNA_PASSO + ((h & 63) - 32), y: (j + 0.5) * MAPA_FAUNA_PASSO + (((h >>> 6) & 63) - 32) };
+    const naAgua = molhado(p);
+    let habitat;
+    if (naAgua) { const t = maisPerto(p, aguas, 500); habitat = t ? t.habitat : 'Mar'; }
+    else {
+      const beira = (h >>> 12) % 3 === 0 ? maisPerto(p, aguas.filter((t) => t.habitat === 'Rio'), 90) : null;
+      const t = beira || maisPerto(p, firmes, MAPA_FAUNA_ALCANCE);
+      habitat = t ? t.habitat : 'Pradaria';
+    }
+    const locais = daRegiao(mapaRegiaoDoPonto(p, reinos));
+    const daqui = locais.filter((c) => mapaLista(c.habitat).includes(habitat));
+    const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
+    const geral = vivem(habitat);
+    const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
+    if (!fonte.length) continue;
+    const c = fonte[(h >>> 16) % fonte.length];
+    out.push({ id: i + '.' + j + ':' + c.id, nome: c.nome, x: Math.round(p.x), y: Math.round(p.y), perto: !(i % 2 === 0 && j % 2 === 0) });
+  }
+  return out;
 }
 
 function criarMotorMapa(raiz, cfg) {
@@ -904,13 +980,23 @@ function criarMotorMapa(raiz, cfg) {
     e.tam ? `--geo-tam:${e.tam}` : '',
   ].filter(Boolean).map((s) => ';' + s).join('');
   // Redesenha a camada só quando algo dela mudou (desenhar() chama a cada passo).
+  let bichosDe = { n: 0, lista: [] };
   function geoDesenhar(forcar) {
     const el = $('geo'); if (!el) return;
     const focoId = foco.tipo === 'lugar' ? String(foco.id) : '';
     geo = mesa.lugares.filter((l) => ehTexto(l) && !oculto(l)).map(geoDe);
-    const ass = (geoSel || '') + '|' + focoId + '|' + JSON.stringify(geo);
+    const geoJson = JSON.stringify(geo);
+    /* As criaturas, em letra miúda pelo mapa — só no plano material. A conta
+       é cara (dois mil pontos), então só se refaz quando muda o que a decide. */
+    if (bichosDe.geo !== geoJson || bichosDe.fauna !== fauna || bichosDe.agua !== agua) {
+      bichosDe = { geo: geoJson, fauna, agua, n: bichosDe.n + 1,
+        lista: plano === 'material' && agua ? mapaCriaturasNoMapa(mesa.lugares.filter((l) => !oculto(l)), fauna, agua).filter((b) => !naNevoa(b)) : [] };
+    }
+    const bichos = bichosDe.lista;
+    const ass = (geoSel || '') + '|' + focoId + '|' + geoJson + '|' + bichosDe.n;
     if (!forcar && ass === geoAssinatura) return; geoAssinatura = ass;
-    el.innerHTML = geo.map((e) => `<span class="mp-geo-nome${geoSel === e.id ? ' sel' : ''}${focoId === e.id ? ' foco' : ''}" data-geo="${esc(e.id)}" data-lugar="${esc(e.id)}" data-tipo="${esc(e.tipo)}" data-imp="${esc(e.importancia)}" style="left:${e.x}px;top:${e.y}px${geoEstilo(e)}">${esc(e.nome)}</span>`).join('');
+    el.innerHTML = geo.map((e) => `<span class="mp-geo-nome${geoSel === e.id ? ' sel' : ''}${focoId === e.id ? ' foco' : ''}" data-geo="${esc(e.id)}" data-lugar="${esc(e.id)}" data-tipo="${esc(e.tipo)}" data-imp="${esc(e.importancia)}" style="left:${e.x}px;top:${e.y}px${geoEstilo(e)}">${esc(e.nome)}</span>`).join('')
+      + bichos.map((b) => `<span class="mp-fauna-nome" data-fauna="${esc(b.id)}"${b.perto ? ' data-perto="1"' : ''} style="left:${b.x}px;top:${b.y}px">${esc(b.nome)}</span>`).join('');
   }
   const guardarGeo = () => guardarMesa();
   /* O TEXTO NOVO (22/11/2026, usuário: "Como eu faço para criar o texto novo de
@@ -997,7 +1083,7 @@ function criarMotorMapa(raiz, cfg) {
   let agua = plano === 'material' && typeof fetch === 'function' ? undefined : null;
   /* no-cache: o navegador confere se a grade mudou (22/11/2026: com a grade antiga guardada, o
      Lago Denégrio parecia fechado e a rota ia por terra até Azanti para embarcar). */
-  if (agua === undefined) fetch(MAPA_AGUA, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { agua = j ? mapaAguaDe(j) : null; })
+  if (agua === undefined) fetch(MAPA_AGUA, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { agua = j ? mapaAguaDe(j) : null; if (vivo && pronto) geoDesenhar(); })
     .catch(() => { agua = null; }).then(() => { if (vivo && rotaAtual && rotaAtual.origem) { calcularRota(); desenhar(); } });
   const calcularRota = () => {
     if (!rotaAtual || !rotaAtual.origem) return;
@@ -1334,14 +1420,6 @@ function criarMotorMapa(raiz, cfg) {
         tr(`As ${mesa.lugares.length - novas.length - pontos.length - locaisNoMapa.length} cidades da pintura já respondem ao toque.`, `The ${mesa.lugares.length - novas.length - pontos.length - locaisNoMapa.length} painted cities already respond to taps.`));
       if (modo === 'local') h += quadro(tr('Locais no mapa', 'Places on the map'), locaisNoMapa.length, colLonge, locaisNoMapa.map(doLugar).join(''),
         tr('Nenhum local no mapa ainda. Escolha um cadastrado na lista acima e toque onde ele fica.', 'No place on the map yet. Pick a registered one in the list above and tap where it is.'));
-    }
-    /* As criaturas do terreno escolhido — só no plano material (31/12/2026). */
-    const habitat = plano === 'material' && foco.tipo === 'lugar' ? mapaHabitatDoLugar(a) : null;
-    if (habitat) {
-      const vivem = mapaFaunaDoHabitat(fauna, habitat);
-      if (vivem.length) h += quadro(tr('Criaturas', 'Creatures'), vivem.length, tr('Classe', 'Class'), vivem.map((c) =>
-        `<li><div class="mp-linha mp-linha--fixa" data-criatura="${esc(c.id)}"><span class="mp-ln-ico"><i class="ti ti-paw" aria-hidden="true"></i></span>
-        <span class="mp-ln-txt"><span class="mp-ln-nome">${esc(c.nome)}</span></span><span class="mp-ln-num">${esc(mapaLista(c.tipo)[0] || '')}</span></div></li>`).join(''));
     }
     // A comitiva é só do Mestre (22/11/2026, usuário: "O personagem não terá informações de onde os outros personagens estão").
     if (!cfg.semMesa && mestre) h += quadro(tr('Comitiva', 'Party'), gente.length, tr('Onde está', 'Where'), gente.map((g) => {
@@ -1948,8 +2026,8 @@ function criarMotorMapa(raiz, cfg) {
       juntarMundo(); acertarNomes(); if (pronto) desenhar();
     },
     buscar(texto) { busca = texto || ''; listas(); },
-    /* As criaturas chegaram (ou mudaram): o quadro do terreno se refaz. */
-    receberFauna(lista) { fauna = Array.isArray(lista) ? lista : []; if (pronto) listas(); },
+    /* As criaturas chegaram (ou mudaram): os nomes miúdos se refazem. */
+    receberFauna(lista) { fauna = Array.isArray(lista) ? lista : []; if (pronto) geoDesenhar(true); },
     /* O rodapé da janela do lugar (10/12/2026) aperta o mesmo botão do passe. */
     acao(nome) {
       const b = document.createElement('button'); b.dataset.acao = nome;
@@ -1974,9 +2052,9 @@ function criarMotorMapa(raiz, cfg) {
 function mapaApiSupabase() {
   const sb = () => (typeof supabaseClient !== 'undefined' ? supabaseClient : window.supabaseClient);
   return {
-    /* Só o que o quadro "Criaturas" mostra — nada de ficha de combate. */
+    /* Só o que o mapa escreve — nada de ficha de combate. */
     async criaturas() {
-      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, plano, habitat').not('habitat', 'is', null);
+      const { data, error } = await sb().from('criaturas').select('id, nome, tipo, plano, habitat');
       if (error) throw error;
       return data || [];
     },
@@ -2235,7 +2313,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
   }, [banco, mestre, pjId, ehImperador, versaoCatalogo]);
   React.useEffect(() => { if (motor.current && catalogo) motor.current.catalogar(catalogo); }, [catalogo, estado]);
   /* As criaturas e onde vivem (31/12/2026): como o catálogo, chegam à parte e
-     uma falha só deixa o painel sem o quadro "Criaturas". */
+     uma falha só deixa o mapa sem os nomes delas. */
   const [fauna, setFauna] = React.useState(null);
   React.useEffect(() => {
     let vivo = true;
@@ -2367,7 +2445,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,

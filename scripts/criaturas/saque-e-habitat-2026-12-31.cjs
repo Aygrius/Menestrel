@@ -73,7 +73,9 @@ por('Javali Queixada', { corpo: 'CSKPMO', habitat: 'Floresta' });
 por('Tigre-dente-de-sabre', { corpo: 'CSKPMO', habitat: 'Gelo, Montanha' });
 por('Gato-de-bengala|Labrador', { corpo: 'CSKP', habitat: 'Pradaria' });
 por('Jaguatirica Dourada|Tigre-de-bengala|Gorila-ocidental|Urso Negro', { corpo: 'CSKPO', habitat: 'Floresta' });
-por('Lince Abadrim|Gorila das Montanhas', { corpo: 'CSKPO', habitat: 'Montanha, Floresta' });
+por('Lince Abadrim', { corpo: 'CSKPO', habitat: 'Montanha, Floresta' });
+// Só montanha (usuário, 31/12: "Você colocou gorila das montanhas na floresta de aberdim, não faz sentido.")
+por('Gorila das Montanhas', { corpo: 'CSKPO', habitat: 'Montanha' });
 por('Lobo-cinzento|Urso Pardo', { corpo: 'CSKPO', habitat: 'Floresta, Montanha' });
 por('Raposa-vermelha', { corpo: 'CSKP', habitat: 'Floresta, Pradaria' });
 por('Leão do Império', { corpo: 'CSKPO', habitat: 'Pradaria' });

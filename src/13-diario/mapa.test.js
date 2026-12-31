@@ -655,3 +655,60 @@ describe('criaturas do terreno', () => {
     expect(window.mapaFaunaDoHabitat(lista, null)).toEqual([]);
   });
 });
+
+/* No mesmo dia: "Eu quero que o nome da criatura ocupe o mapa, um texto
+   pequeno, ao invés de estar conectada a uma cidade. Abadom há mais dragões.
+   [...] Eredra há cavalos mais raros. Nas terras Selvagens há mais orcs,
+   trols, goblins." */
+describe('o nome das criaturas escrito no mapa', () => {
+  const fauna = [
+    { id: 1, nome: 'Lobo-cinzento', tipo: 'Animal', plano: 'Material', habitat: 'Floresta, Montanha' },
+    { id: 2, nome: 'Urso Pardo', tipo: 'Animal', plano: 'Material', habitat: 'Floresta, Montanha' },
+    { id: 3, nome: 'Dragão', tipo: 'Dragão', plano: 'Elemental', habitat: null },
+    { id: 4, nome: 'Orc', tipo: 'Civilizado', plano: 'Material', habitat: 'Montanha, Pradaria' },
+    { id: 5, nome: 'Demônio I', tipo: 'Infernal', plano: 'Infernal', habitat: 'Montanha' },
+    { id: 6, nome: 'Andaluz', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria' },
+  ];
+  const reino = (nome, x, y) => ({ id: 'r-' + nome, tipo: 'reino', nome, x, y });
+  const serra = (id, x, y) => ({ id, tipo: 'local', nome: 'Serra ' + id, x, y, estilo: { geo: 'serra' } });
+  it('a região do ponto: o reino por perto, ou as Terras Selvagens a oeste', () => {
+    const reinos = [reino('Abadom', 4000, 1600), reino('Calco', 4276, 1112)];
+    expect(window.mapaRegiaoDoPonto({ x: 4050, y: 1650 }, reinos)).toBe('abadom');
+    expect(window.mapaRegiaoDoPonto({ x: 4280, y: 1100 }, reinos)).toBe(null);     // Calco não tem fauna própria
+    expect(window.mapaRegiaoDoPonto({ x: 5200, y: 4000 }, reinos)).toBe(null);     // longe de tudo
+    expect(window.mapaRegiaoDoPonto({ x: 1200, y: 900 }, reinos)).toBe('selvagens');
+  });
+  /* Uma grade de água de mentira: tudo terra, menos a faixa x < 600. */
+  const agua = { cel: 100, nx: 60, ny: 47, celulas: Uint8Array.from({ length: 60 * 47 }, (_, k) => (k % 60 < 6 ? 1 : 0)) };
+  const todos = [...fauna, { id: 7, nome: 'Sereia', tipo: 'Místico', plano: 'Material', habitat: 'Mar' }];
+  const perto = (lista, x, y, r) => lista.filter((n) => Math.hypot(n.x - x, n.y - y) < r);
+  it('os nomes se espalham pelo mapa, no terreno de cada ponto', () => {
+    const lugares = [serra('s', 5000, 4000)];
+    const nomes = window.mapaCriaturasNoMapa(lugares, todos, agua);
+    expect(nomes.length).toBeGreaterThan(500);
+    expect(perto(nomes, 300, 2000, 300).every((n) => n.nome === 'Sereia')).toBe(true);          // no mar, só quem é do mar
+    expect(nomes.filter((n) => n.x > 700).some((n) => n.nome === 'Sereia')).toBe(false);
+    const naSerra = perto(nomes, 5000, 4000, 150).map((n) => n.nome);
+    expect(naSerra.length).toBeGreaterThan(0);
+    naSerra.forEach((n) => expect(['Lobo-cinzento', 'Urso Pardo', 'Orc']).toContain(n));           // quem vive em montanha
+    expect(nomes.map((n) => n.nome)).not.toContain('Demônio I');                                  // fora do plano material
+    expect(window.mapaCriaturasNoMapa(lugares, todos, agua)).toEqual(nomes);                      // nada sorteado
+  });
+  it('Abadom tem mais dragões; fora dali, nenhum', () => {
+    const nomes = window.mapaCriaturasNoMapa([reino('Abadom', 4000, 1600)], todos, agua);
+    const ali = perto(nomes, 4000, 1600, 300).map((n) => n.nome);
+    expect(ali.filter((n) => n === 'Dragão').length).toBeGreaterThanOrEqual(2);
+    expect(nomes.filter((n) => Math.hypot(n.x - 4000, n.y - 1600) > 450).map((n) => n.nome)).not.toContain('Dragão');
+  });
+  it('a oeste dos reinos há mais orcs; em Eredra, cavalos raros', () => {
+    const nomes = window.mapaCriaturasNoMapa([reino('Eredra', 4814, 2534)], todos, agua);
+    const oeste = nomes.filter((n) => n.x > 700 && n.x < 3500), leste = nomes.filter((n) => n.x > 3700 && Math.hypot(n.x - 4814, n.y - 2534) > 450);
+    const fracao = (l, nome) => l.filter((n) => n.nome === nome).length / l.length;
+    expect(fracao(oeste, 'Orc')).toBeGreaterThan(fracao(leste, 'Orc') + 0.2);
+    expect(perto(nomes, 4814, 2534, 300).some((n) => n.nome === 'Andaluz')).toBe(true);
+  });
+  it('sem criaturas ou sem a grade de água, nada escrito', () => {
+    expect(window.mapaCriaturasNoMapa([serra('a', 1, 1)], [], agua)).toEqual([]);
+    expect(window.mapaCriaturasNoMapa([serra('a', 1, 1)], todos, null)).toEqual([]);
+  });
+});
