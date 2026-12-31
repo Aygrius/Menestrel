@@ -82,17 +82,22 @@ const giNormal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
 const giArquivo = (src) => String(src || '').replace(/^.*\/|\.webp$/g, '');
 const giLegivel = (k) => { const t = String(k).replace(/[_-]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 const giItens = (n) => n + (n === 1 ? ' item' : ' itens');
+/* CLICAR AMPLIA (31/12/2026, usuário: "ao clicar na imagem, ela expande e mostra
+   maior"). A janela publica o "abrir" por contexto; toda moldura é um botão. */
+const GiAmpliar = React.createContext(null);
 // A arma de verdade: o ataque natural (grupo Livre) é pintado pelo nome, como item.
 const giEhArma = (c) => c.categoria_equip === 'arma' && c.grupo_armas && c.grupo_armas !== 'Livre';
 
-/* Uma pintura na parede: moldura quadrada, legenda e o pé. `dica` lista os
-   itens que a usam, para o Mestre conferir sem abrir nada — no balão do
-   projeto (propsTip), nunca no title nativo. */
-function GiPeca({ src, nome, pe, dica, tip, retrato = false }) {
-  const comDica = dica && tip ? { tabIndex: 0, ...window.propsTip(tip.abrir, tip.fechar, dica) } : {};
+/* Uma pintura na parede: moldura quadrada, legenda e o pé. A moldura é um
+   botão: clicar mostra a pintura grande. */
+function GiPeca({ src, nome, pe, retrato = false }) {
+  const ampliar = React.useContext(GiAmpliar);
   return (
-    <figure className="gi-peca" {...comDica}>
-      <span className={'gi-moldura' + (retrato ? ' gi-moldura--retrato' : '')}><img src={src} alt="" loading="lazy" /></span>
+    <figure className="gi-peca">
+      {!src ? <span className={'gi-moldura gi-moldura--vazia' + (retrato ? ' gi-moldura--retrato' : '')} /> : <button type="button" className={'gi-moldura' + (retrato ? ' gi-moldura--retrato' : '')}
+        aria-label={'Ampliar ' + nome} onClick={() => ampliar && ampliar({ src, nome, retrato })}>
+        <img src={src} alt="" loading="lazy" />
+      </button>}
       <figcaption className="gi-nome">{nome}</figcaption>
       {pe && <span className="gi-arq">{pe}</span>}
     </figure>
@@ -119,6 +124,13 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
   const busca = '';
   const faixa = 'tudo';
   const [tip, abrirTip, fecharTip, manterTip] = window.useTooltip(60);
+  const [ampliada, setAmpliada] = useState(null);   // { src, nome, retrato }
+  useEffect(() => {
+    if (!ampliada) return undefined;
+    const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setAmpliada(null); } };
+    window.addEventListener('keydown', tecla, true);
+    return () => window.removeEventListener('keydown', tecla, true);
+  }, [ampliada]);
   const giTip = { abrir: abrirTip, fechar: fecharTip };
 
   useEffect(() => {
@@ -163,6 +175,11 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
       if (!src) {
         if (!falta.has(secao)) falta.set(secao, []);
         falta.get(secao).push(c.nome);
+        /* O SEM PINTURA TAMBÉM APARECE (31/12/2026, usuário: "Mostre os itens sem
+           pintura, com o fundo aguardando ser preenchido"): moldura vazia, na
+           seção dele. */
+        if (!porSecao.has(secao)) porSecao.set(secao, new Map());
+        porSecao.get(secao).set('sem:' + c.slug, { src: null, itens: [c] });
         continue;
       }
       itensPintados += 1;
@@ -181,15 +198,11 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
       .map(([nome, m]) => ({
         nome,
         equip: ordemSecao(nome) < 100,
-        pecas: [...m.values()].map((p) => {
-          /* A legenda: a base, quando todos os itens da pintura dividem uma;
-             o próprio item, quando é um só; senão, o nome do arquivo. */
-          const bases = new Set(p.itens.map((i) => i.base).filter(Boolean));
-          const base = bases.size === 1 && p.itens.every((i) => i.base) ? [...bases][0] : null;
-          const nome = (base && nomeDaBase[base])
-            || (p.itens.length === 1 ? p.itens[0].nome : giLegivel(giArquivo(p.src)));
-          return { ...p, nome };
-        }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+        /* UMA MOLDURA POR ITEM (31/12/2026, usuário: "mostrar a imagem e o item
+           que ela usa. Quero todos os itens sendo mostrados, pode repetir a
+           imagem"). Antes era uma por pintura, com "3 itens" no pé. */
+        pecas: [...m.values()].flatMap((p) => p.itens.map((i) => ({ src: p.src, slug: i.slug, nome: i.nome, itens: [i] })))
+          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
       }))
       .sort((a, b) => ordemSecao(a.nome) - ordemSecao(b.nome) || a.nome.localeCompare(b.nome, 'pt-BR'));
     return {
@@ -251,7 +264,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     ? parede.armas.filter(({ item, src }) => casa(item.nome, item.grupo_armas, giArquivo(src))) : [];
   const secoesAVista = parede.secoes
     .filter((s) => mostra(s.equip ? 'equip' : 'itens'))
-    .map((s) => ({ ...s, pecas: s.pecas.filter((p) => casa(p.nome, giArquivo(p.src), ...p.itens.map((i) => i.nome))) }))
+    .map((s) => ({ ...s, pecas: s.pecas.filter((p) => casa(p.nome, p.src ? giArquivo(p.src) : '', ...p.itens.map((i) => i.nome))) }))
     .filter((s) => s.pecas.length);
   const criaturasAVista = mostra('criaturas') ? sistema.criaturas.filter((p) => casa(p.nome, p.arq)) : [];
   const retratosAVista = mostra('retratos') ? sistema.retratos.filter((p) => casa(p.nome, p.pe, giArquivo(p.src))) : [];
@@ -276,6 +289,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
       extraClass="modal-imagens"
       onClose={onClose}
     >
+      <GiAmpliar.Provider value={setAmpliada}>
       <div className="gi">
         {/* ── o placar ── */}
         <div className="mn-passe mn-passe--igual gi-placar">
@@ -326,13 +340,9 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
 
         {/* ── o resto do catálogo, uma moldura por pintura ── */}
         {secoesAVista.map(({ nome, pecas }) => (
-          <GiSecao key={nome} titulo={nome} conta={pecas.length + (pecas.length === 1 ? ' pintura' : ' pinturas')}>
+          <GiSecao key={nome} titulo={nome} conta={giItens(pecas.length)}>
             <div className="gi-grade">
-              {pecas.map((p) => (
-                <GiPeca key={p.src} src={p.src} nome={p.nome}
-                  pe={giItens(p.itens.length)}
-                  dica={p.itens.map((i) => i.nome).sort((a, b) => a.localeCompare(b, 'pt-BR')).join(' · ')} tip={giTip} />
-              ))}
+              {pecas.map((p) => <GiPeca key={p.slug} src={p.src} nome={p.nome} />)}
             </div>
           </GiSecao>
         ))}
@@ -417,6 +427,13 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
           a pauta do Figma, em <code>.impeccable/arte-equipamentos.md</code>.
         </p>
       </div>
+      </GiAmpliar.Provider>
+      {ampliada && (
+        <div className="gi-ampliada" role="dialog" aria-label={ampliada.nome} onClick={() => setAmpliada(null)}>
+          <img className={ampliada.retrato ? 'gi-ampliada-img gi-ampliada-img--retrato' : 'gi-ampliada-img'} src={ampliada.src} alt="" />
+          <span className="gi-ampliada-nome">{ampliada.nome}</span>
+        </div>
+      )}
     </ModalShell>
   );
 }

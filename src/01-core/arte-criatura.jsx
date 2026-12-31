@@ -14,13 +14,27 @@
 
 const ARTE_CRIATURA = [
   // Celestiais (28/11/2026)
-  [/^enviado\b/, 'enviado', 'Enviado (Menor, I a V)'],
+  /* UM ROSTO PARA CADA ENVIADO E CADA DEMÔNIO (31/12/2026, usuário: "Enviados (1
+     imagem para cada) [...] Demônio (1 imagem para cada)"). Supera o "para todos os
+     tipos de enviados, será uma única imagem" de 28/11. O Menor é criança; os
+     arquivos novos têm 640px, para a página Imagens ampliar. */
+  [/^enviado menor$/, 'enviado_menor', 'Enviado Menor'],
+  [/^enviado i$/, 'enviado_1', 'Enviado I'],
+  [/^enviado ii$/, 'enviado_2', 'Enviado II'],
+  [/^enviado iii$/, 'enviado_3', 'Enviado III'],
+  [/^enviado iv$/, 'enviado_4', 'Enviado IV'],
+  [/^enviado v$/, 'enviado_5', 'Enviado V'],
   [/^pegaso\b/, 'pegaso', 'Pégaso'],
   [/^planindea\b/, 'planindea', 'Planindea'],
   [/^aguia real$/, 'aguia_real', 'Águia Real'],
   [/^cronomante\b/, 'cronomante', 'Cronomante'],
   // Infernais (28/11/2026). O Simbionte é subtipo Demônio no banco, mas tem rosto próprio.
-  [/^demonio\b/, 'demonio', 'Demônio (Menor, I a V)'],
+  [/^demonio menor$/, 'demonio_menor', 'Demônio Menor'],
+  [/^demonio i$/, 'demonio_1', 'Demônio I'],
+  [/^demonio ii$/, 'demonio_2', 'Demônio II'],
+  [/^demonio iii$/, 'demonio_3', 'Demônio III'],
+  [/^demonio iv$/, 'demonio_4', 'Demônio IV'],
+  [/^demonio v$/, 'demonio_5', 'Demônio V'],
   [/^simbionte\b/, 'simbionte', 'Simbionte (e I a III)'],
   [/^cerberus\b/, 'cerberus', 'Cérberus'],
   [/^bulgae\b/, 'bulgae', 'Bulgae'],

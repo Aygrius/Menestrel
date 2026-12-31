@@ -95,20 +95,39 @@ describe('a parede mostra só o que o catálogo usa', () => {
     abrir();
     await carregada();
     const nomes = nomesNaParede();
-    expect(nomes).toContain('Máscara de Latão');
+    // 31/12/2026: a moldura é do item, não mais da base.
+    expect(nomes).toContain('Máscara Decorativa');
+    expect(nomes).not.toContain('Máscara de Latão');
     for (const fora of ['Máscara de Marfim', 'Coroa de Ouro', 'Tiara de Prata', 'Elmo Pesado']) {
       expect(nomes, fora).not.toContain(fora);
     }
   });
-  it('a pintura aparece uma vez, com quantos itens a usam e, no balão, quais', async () => {
+  /* 31/12/2026, usuário: "mostrar a imagem e o item que ela usa. Quero todos os itens
+     sendo mostrados, pode repetir a imagem [...] Remova o texto abaixo '3 itens'". */
+  it('cada item tem a sua moldura, com o nome dele, e a pintura se repete', async () => {
     abrir();
     await carregada();
-    const mascara = [...document.querySelectorAll('.gi-peca')]
-      .find((p) => p.querySelector('.gi-nome').textContent === 'Máscara de Latão');
-    expect(mascara.querySelector('.gi-arq').textContent).toBe('2 itens');
-    fireEvent.mouseEnter(mascara);
-    await waitFor(() => expect(screen.getByText('Máscara Decorativa · Máscara Verrogari')).toBeTruthy());
-    expect(nomesNaParede().filter((n) => n === 'Máscara de Latão')).toHaveLength(1);
+    const pecas = [...document.querySelectorAll('.gi-peca')];
+    const de = (nome) => pecas.find((p) => p.querySelector('.gi-nome').textContent === nome);
+    const a = de('Máscara Decorativa'), b = de('Máscara Verrogari');
+    expect(a && b).toBeTruthy();
+    expect(a.querySelector('img').getAttribute('src')).toBe(b.querySelector('img').getAttribute('src'));
+    expect(a.querySelector('.gi-arq')).toBeNull();
+  });
+  it('clicar na moldura amplia a pintura; clicar de novo fecha', async () => {
+    abrir();
+    await carregada();
+    const peca = [...document.querySelectorAll('.gi-peca')].find((p) => p.querySelector('button.gi-moldura'));
+    fireEvent.click(peca.querySelector('button.gi-moldura'));
+    const grande = document.querySelector('.gi-ampliada');
+    expect(grande.querySelector('img').getAttribute('src')).toBe(peca.querySelector('img').getAttribute('src'));
+    fireEvent.click(grande);
+    expect(document.querySelector('.gi-ampliada')).toBeNull();
+  });
+  it('o item sem pintura aparece com a moldura vazia', async () => {
+    abrir();
+    await carregada();
+    expect(document.querySelectorAll('.gi-moldura--vazia').length).toBe(1);   // o avestruz
   });
   it('as armas aparecem uma a uma, pelo nome da arma', async () => {
     abrir();
@@ -130,7 +149,7 @@ describe('a parede mostra só o que o catálogo usa', () => {
     abrir();
     await carregada();
     const srcs = new Set([...document.querySelectorAll('.gi-peca img')].map((i) => i.getAttribute('src')));
-    expect(srcs.has('/criaturas/enviado.webp')).toBe(true);
+    expect(srcs.has('/criaturas/enviado_menor.webp')).toBe(true);
     expect(srcs.has('/cond/cond-sono.webp')).toBe(true);
     expect(srcs.has('/energia/gema-bruta.webp')).toBe(true);
   });
@@ -150,7 +169,7 @@ describe('sem texto, busca nem faixas', () => {
 describe('o que falta sai do catálogo', () => {
   it('o item sem pintura entra na lista, agrupado pelo grupo', async () => {
     abrir();
-    await waitFor(() => expect(screen.getByText(/Avestruz Pardo/)).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/Avestruz Pardo/).length).toBeGreaterThan(0));
     const linhas = [...document.querySelectorAll('.gi-falta-linha')]
       .map((l) => l.querySelector('.gi-falta-regiao').textContent);
     expect(linhas).toContain('Animais');

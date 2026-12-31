@@ -2622,11 +2622,12 @@ const ARTE_ITEM_SLUG = new Set([
      plantas [...] pães [...] Falta o restante dos marfins [...] os outros couros [...] uma
      imagem para madeira, diferente de lenha." A Vinna, a Azpha, a Nex e o Pão comum
      seguem com a pintura do tipo; os outros dois de cada ganham a deles. Osso e couro
-     chegam aqui pelos apelidos (ARTE_SLUG_ALIAS). O Couro Podre ficou sem: o ChatGPT
-     recusou o pedido. */
+     chegam aqui pelos apelidos (ARTE_SLUG_ALIAS). */
   'flolha_griffonia', 'flolha_rubus', 'erva_amalil', 'erva_rubashi', 'planta_inina', 'planta_subella',
   'pao_elfico', 'pao_orc', 'madeira', 'couro', 'couro_celestial', 'couro_mistico',
   'marfim_celestial', 'marfim_mistica', 'marfim_podre',
+  // Couro Podre, Fumo de Rolo e Bainha Pequena (31/12/2026, à tarde).
+  'couro_podre', 'fumo_de_rolo', 'bainha_pequena',
   /* O FRASCO COM LÍQUIDO (29/12/2026, pinturas de 30/12): o mesmo vidro, meio ou
      cheio, nas quatro cores — ver arteDoFrasco. */
   'frasco_azul_meio', 'frasco_azul_cheio', 'frasco_dourado_meio', 'frasco_dourado_cheio',

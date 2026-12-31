@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { arteDaCriatura } from './arte-criatura.jsx';
 
 describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
-  it('todos os Enviados dividem a mesma pintura', () => {
-    for (const nome of ['Enviado Menor', 'Enviado I', 'Enviado II', 'Enviado III', 'Enviado IV', 'Enviado V']) {
-      expect(arteDaCriatura({ nome })).toBe('/criaturas/enviado.webp');
-    }
+  // 31/12/2026, usuário: "Enviados (1 imagem para cada)".
+  it('cada Enviado tem a sua pintura', () => {
+    const arq = { 'Enviado Menor': 'enviado_menor', 'Enviado I': 'enviado_1', 'Enviado II': 'enviado_2', 'Enviado III': 'enviado_3', 'Enviado IV': 'enviado_4', 'Enviado V': 'enviado_5' };
+    for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq[nome] + '.webp');
   });
 
   it('cada celestial tem o seu rosto, com ou sem acento', () => {
@@ -15,10 +15,10 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
     expect(arteDaCriatura({ nome: 'Cronomante' })).toBe('/criaturas/cronomante.webp');
   });
 
-  it('infernais: todos os Demônios numa pintura, todos os Simbiontes noutra', () => {
-    for (const nome of ['Demônio Menor', 'Demônio I', 'Demônio II', 'Demônio III', 'Demônio IV', 'Demônio V']) {
-      expect(arteDaCriatura({ nome })).toBe('/criaturas/demonio.webp');
-    }
+  // 31/12/2026, usuário: "Demônio (1 imagem para cada)".
+  it('infernais: cada Demônio com a sua pintura, todos os Simbiontes numa só', () => {
+    const arq = { 'Demônio Menor': 'demonio_menor', 'Demônio I': 'demonio_1', 'Demônio II': 'demonio_2', 'Demônio III': 'demonio_3', 'Demônio IV': 'demonio_4', 'Demônio V': 'demonio_5' };
+    for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome })).toBe('/criaturas/' + arq[nome] + '.webp');
     for (const nome of ['Simbionte', 'Simbionte I', 'Simbionte II', 'Simbionte III']) {
       expect(arteDaCriatura({ nome })).toBe('/criaturas/simbionte.webp');
     }

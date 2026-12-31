@@ -11610,6 +11610,24 @@ body { background-color: var(--p-pagina); }
 }
 /* Os retratos do Salão são 2:3: a moldura acompanha, para não cortar a cabeça. */
 #root .menestrel-ui .gi-moldura--retrato { aspect-ratio: 2 / 3; }
+/* A moldura é um botão (31/12/2026): clicar amplia a pintura. */
+#root .menestrel-ui button.gi-moldura { width: 100%; padding: 0; cursor: zoom-in; font: inherit; color: inherit; }
+#root .menestrel-ui button.gi-moldura:hover { border-color: var(--regua-forte); }
+#root .menestrel-ui button.gi-moldura:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
+/* Item ainda sem pintura: a moldura espera, vazia e tracejada. */
+#root .menestrel-ui .gi-moldura--vazia { background: transparent; border: 1px dashed var(--regua-forte); }
+/* A pintura ampliada: cobre a janela, fundo sólido; clicar ou Esc fecha. */
+#root .menestrel-ui .gi-ampliada {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; padding: 24px;
+  background: var(--chao-celula-opaco); cursor: zoom-out;
+}
+#root .menestrel-ui .gi-ampliada-img {
+  width: min(640px, 100%); max-height: calc(100% - 48px); aspect-ratio: 1; object-fit: contain;
+  border-radius: 12px; border: 1px solid var(--regua-forte);
+}
+#root .menestrel-ui .gi-ampliada-img--retrato { width: auto; aspect-ratio: 2 / 3; height: calc(100% - 48px); }
+#root .menestrel-ui .gi-ampliada-nome { font-size: var(--fs-md, 1rem); font-weight: 600; color: var(--tinta); }
 #root .menestrel-ui .gi-peca img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #root .menestrel-ui .gi-nome {
   font-size: var(--fs-sm); font-weight: 600; line-height: 1.25; color: var(--tinta);
