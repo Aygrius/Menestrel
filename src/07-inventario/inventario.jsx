@@ -373,7 +373,7 @@ function recipienteAceitaSlug(cont, novoSlug, itens, catalogoBySlug) {
 /* ARRASTAR PARA A MOCHILA (02/10/2026): "Pegar um item, arrastar e soltar
    dentro de uma mochila, irá colocar este item dentro da mochila, respeitando
    as regras dos itens." (usuário). As regras são as do botão Armazenar —
-   recipiente não entra em recipiente, item em uso não é guardado, tipo e
+   recipiente só entra em recipiente maior, item em uso não é guardado, tipo e
    grupo aceito batem (podeMoverParaContainer), líquido um só por recipiente.
    O que não cabe fica na casa de origem: entra o que couber (decisão do
    usuário). Pura. Devolve { ok, itens, qtd, total } ou { ok:false, motivo,
@@ -388,7 +388,8 @@ function guardarNoRecipiente(itens, instanceId, containerId, catalogoBySlug, loc
   const catI = it && catalogoBySlug[it.slug];
   const catC = cont && catalogoBySlug[cont.slug];
   if (!it || !cont || !catI || !catC || it === cont || it.containerId === containerId) return { ok: false, motivo: 'invalido' };
-  if (ehContainer(catI)) return { ok: false, motivo: 'recipiente' };
+  // Recipiente só entra em recipiente MAIOR (31/12/2026) — ver recipienteCabeEm.
+  if (!window.recipienteCabeEm(it, catI, cont, catC, lista)) return { ok: false, motivo: 'recipiente' };
   if (estaAVenda(it)) return { ok: false, motivo: 'a_venda' };
   if (it.equipado || it.vestido || it.montado) return { ok: false, motivo: 'em_uso' };
   if (!recipienteAceitaSlug(cont, it.slug, lista, catalogoBySlug)) return { ok: false, motivo: 'outro_liquido' };
@@ -1203,11 +1204,13 @@ function InventarioList({ ac, lang, currentUserId, pjIdFixo, onInventarioChange,
   const containersDisponiveis = useMemo(() => {
     if (!inv || !instanceDetalhes) return [];
     const itemCat = catalogoBySlug[instanceDetalhes.slug];
-    if (!itemCat || ehContainer(itemCat)) return []; // containers não cabem dentro de outros
+    if (!itemCat) return [];
     return inv.itens.filter((it) => {
       if (it.instanceId === instanceDetalhes.instanceId) return false;
       const c = catalogoBySlug[it.slug];
       if (!ehContainer(c)) return false;
+      // Recipiente só entra em recipiente MAIOR (31/12/2026).
+      if (!window.recipienteCabeEm(instanceDetalhes, itemCat, it, c, inv.itens)) return false;
       if (!recipienteAceitaSlug(it, instanceDetalhes.slug, inv.itens, catalogoBySlug)) return false;
       // A Casa só abre na cidade dela (auditoria item 34) — ver localDoPj.
       return podeMoverParaContainer(itemCat, c, it, inv.itens, catalogoBySlug, localDoPj).ok;

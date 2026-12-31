@@ -2618,6 +2618,15 @@ const ARTE_ITEM_SLUG = new Set([
      deles; o Aria segue com a laranja do tipo (`cogumelo`). Carne comum, Arcana e
      Sagrada deixam de emprestar a da Titânica. O slug ganha da tabela por tipo. */
   'cogumelo_lumenia', 'cogumelo_orichalcum', 'carne', 'carne_mistica', 'carne_celestial',
+  /* 31/12/2026, usuário: "Criar mais dois tipos de imagens de flores [...] ervas [...]
+     plantas [...] pães [...] Falta o restante dos marfins [...] os outros couros [...] uma
+     imagem para madeira, diferente de lenha." A Vinna, a Azpha, a Nex e o Pão comum
+     seguem com a pintura do tipo; os outros dois de cada ganham a deles. Osso e couro
+     chegam aqui pelos apelidos (ARTE_SLUG_ALIAS). O Couro Podre ficou sem: o ChatGPT
+     recusou o pedido. */
+  'flolha_griffonia', 'flolha_rubus', 'erva_amalil', 'erva_rubashi', 'planta_inina', 'planta_subella',
+  'pao_elfico', 'pao_orc', 'madeira', 'couro', 'couro_celestial', 'couro_mistico',
+  'marfim_celestial', 'marfim_mistica', 'marfim_podre',
   /* O FRASCO COM LÍQUIDO (29/12/2026, pinturas de 30/12): o mesmo vidro, meio ou
      cheio, nas quatro cores — ver arteDoFrasco. */
   'frasco_azul_meio', 'frasco_azul_cheio', 'frasco_dourado_meio', 'frasco_dourado_cheio',
@@ -2888,6 +2897,14 @@ const ARTE_SLUG_ALIAS = {
   bainha_5: 'bainha',          // "Bainha Longa" no catálogo
   // O Osso Demoníaco usa a pintura do Marfim Profano (04/12/2026, usuário).
   osso_demoniaco: 'marfim_demoniaca',
+  // Os outros ossos, cada um com o marfim do seu tipo (31/12/2026).
+  osso_draconico: 'marfim_draconica',
+  osso_celestial: 'marfim_celestial',
+  osso_mistico: 'marfim_mistica',
+  osso_podre: 'marfim_podre',
+  // Couro comum: o Couro e o Couro Animal usam a mesma pintura (31/12/2026).
+  couro_curtido: 'couro',
+  couro_animal: 'couro',
 };
 /* A PINTURA VEM DA BASE (26/10/2026, pedido do usuário) ───────────────────
    "Existe a base do item, por exemplo 'Máscara de Ouro', e existe o exemplar

@@ -1404,3 +1404,17 @@ Usuário: "Anote as alterações das imagens". Nada gerado ainda.
 9. **Madeira** — 1 pintura, diferente da `lenha`.
 
 O **pergaminho comum** continua como está (resposta dele no mesmo dia); só os quatro de magia mudaram.
+
+### Feito em 31/12/2026 (17 de 18)
+
+Geradas no ChatGPT e ligadas: `flolha_griffonia` (amarela), `flolha_rubus` (Targena, lilás),
+`erva_amalil`, `erva_rubashi`, `planta_inina`, `planta_subella`, `pao_elfico`, `pao_orc`, `carne_podre`
+(refeita), `marfim_celestial`, `marfim_mistica`, `marfim_podre`, `couro` (Couro e Couro Animal),
+`couro_celestial`, `couro_mistico`, `madeira`. Os ossos usam o marfim do tipo (`ARTE_SLUG_ALIAS`).
+Folha: `preview/equip-arte/lote-materiais-2026-12-31.jpg`. Originais em `Downloads/Alimentos` e
+`Downloads/Materiais`, com o nome do item.
+
+- **Fumo de rolo:** pintura feita (`Downloads/Materiais/fumo_de_rolo.png`), mas NÃO instalada — não
+  existe item de fumo no catálogo.
+- **Couro Podre:** o ChatGPT recusou o pedido ("diretrizes sobre violência"). Não foi refeito com
+  outras palavras; segue emprestando a pintura do Couro Titânico até o usuário decidir.

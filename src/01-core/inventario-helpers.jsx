@@ -588,6 +588,24 @@ function acessoAPropriedade(instancia, cat, localizacaoDoPj) {
 /* `localizacaoDoPj` é OPCIONAL de propósito: quem chama sem ela — código que
    não tem o personagem em mão — continua valendo e só perde a checagem de
    endereço. Passar a localização é o que liga a regra. */
+/* RECIPIENTE DENTRO DE RECIPIENTE (31/12/2026, usuário: "Recipientes pequenos
+   podem ficar dentro de recipientes grandes."). Até aqui nenhum recipiente
+   entrava em outro (02/10/2026). Agora entra o que tem MENOS casas que o
+   destino: o cantil (1) na algibeira (4), a algibeira na mochila (8) — e a
+   mochila não entra no alforge, que tem as mesmas 8. O destino não pode estar
+   dentro do próprio recipiente que se quer guardar. Item comum passa direto. */
+function recipienteCabeEm(itemInst, itemCat, contInst, contCat, todosItens) {
+  if (!ehContainer(itemCat)) return true;
+  if (!ehContainer(contCat)) return false;
+  if (casasDoRecipiente(itemCat) >= casasDoRecipiente(contCat)) return false;
+  let p = contInst;
+  for (let i = 0; p && p.containerId && i < 20; i++) {
+    if (itemInst && p.containerId === itemInst.instanceId) return false;
+    p = (todosItens || []).find((x) => x && x.instanceId === p.containerId);
+  }
+  return true;
+}
+
 function podeMoverParaContainer(itemCat, containerCat, containerInst, todosItens, catalogoBySlug, localizacaoDoPj) {
   if (!ehContainer(containerCat)) return { ok: false, motivo: 'não é container' };
   if (localizacaoDoPj !== undefined && ehPropriedade(containerCat)) {
@@ -596,7 +614,8 @@ function podeMoverParaContainer(itemCat, containerCat, containerInst, todosItens
       return { ok: false, motivo: 'propriedade_longe', cidade: acesso.cidade, porque: acesso.motivo };
     }
   }
-  const tipoItem = itemCat?.tipo || 'S';
+  // O recipiente é um objeto sólido, mesmo o que guarda líquido (31/12/2026).
+  const tipoItem = ehContainer(itemCat) ? 'S' : (itemCat?.tipo || 'S');
   const tipoContainer = containerCat?.tipo || 'S';
   if (tipoItem !== tipoContainer) {
     return { ok: false, motivo: tipoContainer === 'L' ? 'só aceita líquidos' : 'só aceita sólidos' };
@@ -2424,7 +2443,7 @@ Object.assign(window, {
   MOEDA_FATOR, MOEDA_ORDEM, moedasToLatao, latoesToMoedas, precoPorExtenso, ajudaDoPreco,
   fetchTabelaPaginada, fetchCatalogoCompleto, SLOT_LABELS, normalizaRaca, getMaosRequeridas,
   REGIOES_EQUIP, SLOT_CANONICO, slotCanonico, moverParaSaque, trocarSaqueRapido, quantidadeDe,
-  getSlotsState, liberarMaosPara, quantosCabemNosRecipientes, novoInstanceId, ehContainer, capacidadeContainer,
+  getSlotsState, liberarMaosPara, quantosCabemNosRecipientes, novoInstanceId, ehContainer, recipienteCabeEm, capacidadeContainer,
   GRUPO_PROPRIEDADE, ehPropriedade, cidadeDaPropriedade, mesmaCidade, acessoAPropriedade,
   podeMoverParaContainer, pecaNoCorpo, calcArmadura, AJUSTE_KEY, gerarAtaques,
   BONUS_ITEM_VALORES, bonusDoItem, itemEhMagico, nivelDoBrilhoMagico, destinoBonusItem, passoBonusItem, absorcaoDaPeca,

@@ -59,9 +59,12 @@ describe('guardarNoRecipiente', () => {
     expect(r.motivo).toBeTruthy();
   });
 
-  it('recipiente não entra em recipiente', () => {
-    const r = G([it_('m', 'mochila', { casa: 0 }), it_('a', 'aljava', { casa: 1 })], 'a', 'm');
-    expect(r).toMatchObject({ ok: false, motivo: 'recipiente' });
+  // 31/12/2026, usuário: "Recipientes pequenos podem ficar dentro de recipientes grandes."
+  it('recipiente só entra em recipiente maior', () => {
+    const itens = [it_('m', 'mochila', { casa: 0 }), it_('a', 'aljava', { casa: 1 }), it_('m2', 'mochila', { casa: 2 })];
+    expect(G(itens, 'a', 'm').ok).toBe(true);                                        // 3 casas em 6
+    expect(G(itens, 'm', 'a')).toMatchObject({ ok: false, motivo: 'recipiente' });   // 6 em 3
+    expect(G(itens, 'm2', 'm')).toMatchObject({ ok: false, motivo: 'recipiente' });  // iguais
   });
 
   it('item equipado, vestido ou montado não é guardado', () => {

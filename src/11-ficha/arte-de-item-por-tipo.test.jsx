@@ -138,12 +138,18 @@ describe('a colheita: uma pintura por tipo', () => {
   it.each(['Cogumelo Aria', 'Cogumelo Lumenia', 'Cogumelo Rubus'])('%s usa a pintura de cogumelo', (nome) => {
     expect(arte(nome)).toBe('/itens/cogumelo.webp');
   });
-  /* As ervas seguem com uma imagem só. Os cogumelos mudaram em 30/12/2026
-     (usuário: "Precisamos de mais 2 tipos de cogumelo"): o Lumenia e o Rubus
-     têm a pintura deles pelo slug; o Aria fica com a do tipo. */
-  it('nenhuma pintura de erva sobrou amarrada a um slug; de cogumelo, só as duas novas', () => {
+  /* Os cogumelos mudaram em 30/12/2026 (usuário: "Precisamos de mais 2 tipos de
+     cogumelo"): o Lumenia e o Rubus têm a pintura deles pelo slug; o Aria fica com
+     a do tipo. As ervas, em 31/12/2026 ("Criar mais dois tipos de imagens de
+     ervas"): a Amalil e a Rubashi têm a delas; a Azpha fica com a do tipo. */
+  it('de erva e de cogumelo, só as duas novas de cada estão amarradas a um slug', () => {
     const presos = [...window.ARTE_ITEM_SLUG].filter((x) => /^(erva|cogumelo)_/.test(x));
-    expect(presos.sort()).toEqual(['cogumelo_lumenia', 'cogumelo_orichalcum']);
+    expect(presos.sort()).toEqual(['cogumelo_lumenia', 'cogumelo_orichalcum', 'erva_amalil', 'erva_rubashi']);
+    expect(arte('Erva Azpha', { slug: 'erva_azpha' })).toBe('/itens/erva.webp');
+    expect(arte('Erva Rubashi', { slug: 'erva_rubashi' })).toBe('/itens/erva_rubashi.webp');
+    expect(arte('Osso Podre', { slug: 'osso_podre' })).toBe('/itens/marfim_podre.webp');
+    expect(arte('Couro', { slug: 'couro_curtido' })).toBe('/itens/couro.webp');
+    expect(arte('Madeira', { slug: 'madeira', base: 'lenha' })).toBe('/itens/madeira.webp');
     expect(arte('Cogumelo Lumenia', { slug: 'cogumelo_lumenia' })).toBe('/itens/cogumelo_lumenia.webp');
     expect(arte('Cogumelo Rubus', { slug: 'cogumelo_orichalcum' })).toBe('/itens/cogumelo_orichalcum.webp');
     expect(arte('Cogumelo Aria', { slug: 'cogumelo_aria' })).toBe('/itens/cogumelo.webp');
