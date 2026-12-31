@@ -146,3 +146,14 @@ describe('o baú', () => {
     expect(container.querySelector('.inv-bloco .ti')).toBeNull();
   });
 });
+
+/* 31/12/2026, usuário: "Ao clicar sobre um item da ficha, e abrir o leque de
+   opções, dê a opção de descartar o item." O corte de 09/12 saiu. */
+describe('Descartar no leque da ficha', () => {
+  it('a ação de descartar não depende mais do contexto', async () => {
+    const fs = await import('node:fs');
+    const fonte = fs.readFileSync('src/07-inventario/inventario.jsx', 'utf8');
+    expect(fonte).not.toMatch(/contexto !== 'ficha' && \{\r?\n\s+chave: 'descartar'/);
+    expect(fonte).toMatch(/\{\r?\n\s+chave: 'descartar', icone: 'ti-trash', perigo: true/);
+  });
+});

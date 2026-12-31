@@ -5204,10 +5204,11 @@ function DetalhesItemModal({
       desativado: estaAVenda(instance) || semQuemReceber,
       onClick: () => { if (mostrarTransferir) { fecharEtapas(); return; } abrirEtapa(setMostrarTransferir); },
     },
-    /* SÓ NO INVENTÁRIO (09/12/2026, usuário: "Na página 'Ficha', ao clicar sob
-       um item, não mostre o botão 'descartar', isso será possível apenas no
-       inventário"). */
-    contexto !== 'ficha' && {
+    /* TAMBÉM NA FICHA (31/12/2026, usuário: "Ao clicar sobre um item da ficha,
+       e abrir o leque de opções, dê a opção de descartar o item."). Desfaz o
+       corte de 09/12/2026, que deixava o Descartar só no Inventário. Na ficha
+       ele mora no leque: a janela de lá só desenha o Voltar (ver `acoes`). */
+    {
       chave: 'descartar', icone: 'ti-trash', perigo: true, armado: confirmandoDestruir,
       rotulo: en ? 'Discard' : 'Descartar',
       // Pilha: vai direto pra janela de quantidade (a padrão).
