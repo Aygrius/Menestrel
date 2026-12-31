@@ -1296,3 +1296,84 @@ das armaduras comuns. Continuam pequenas (sem original grande): 42 em `public/eq
 refeitas, máscaras, luvas, itens mágicos únicos) e 133 em `public/itens` (240 e 320px) — sobem de
 resolução quando forem refeitas. Energia: pedra inteira, perda só na barra, P&B no zero; item mágico sem
 lume, efeito novo em escolha (`preview/magico-efeitos.html`).
+
+### Moeda de Alfiates e recipientes (30/12/2026, noite)
+- **Moeda de Ouro de Alfiates:** refeita na MESMA conversa das moedas, a moeda de ouro com outro relevo
+  (olho fechado num triângulo, três estrelas). Usuário: "quero uma moeda igual a moeda de ouro, mas com
+  o símbolo diferente". `public/equip/moeda-de-alfiates.webp`.
+- **16 recipientes** em `public/itens`: mochila, bolsa, saco, algibeira, algibeira_grande, alforge, cantil,
+  odre, cabaca, jarra, bau, barril, gaiola, aljava, aljava_reforcada, bainha. Folha:
+  `preview/equip-arte/recipientes-2026-12-30.jpg` (feita por `node scripts/folha-pinturas.cjs <pasta> <saida>`).
+- **Como foi feito agora (sem os helpers do localStorage):** duas abas; em cada uma, JS escreve o pedido
+  no `.ProseMirror` (selectAll + delete + insertText, conferindo o tamanho — aba nova herda rascunho),
+  Enter pela ferramenta de teclado, ~55 s, clique no campo (gesto) e `fetch(img.src)` + `<a download>`
+  da última `img` com 1000px ou mais. Um ciclo de duas imagens por lote.
+- **Ainda na fila:** pinturas dos 9 conjuntos de armadura mágica (perguntar quantas: 72 peças ou uma por
+  conjunto) e dos itens novos da cadeia (13 materiais, 5 flechas de pena).
+
+### Materiais da cadeia e flechas de pena (30/12/2026, noite)
+- 13 materiais em `public/itens`, ligados pelo slug em `ARTE_ITEM_SLUG`: areia, argila, sal, pedra, estanho,
+  minerio_de_ferro, trigo, uva, mel, cera, junco, farinha, tinta. Mel e Tinta na cuia (líquido solto).
+- 5 flechas de pena NUMA conversa só (mesma flecha, só a pena muda): flecha_podre (cinza ralo),
+  flecha_arcana (azul-violeta), flecha_sagrada (branca, ponta dourada), flecha_profana (preta, borda
+  vermelho-escura), flecha_titanica (bronze avermelhado). As cores das penas foram escolha do Claude.
+- Helpers novos no localStorage do chatgpt.com: `mnEstiloItem`, `mnEscreve` (`await eval(localStorage.mnEscreve)(texto)`)
+  e `mnBaixa` (`await eval(localStorage.mnBaixa)('<arte>')` → Downloads/mn-<arte>.png).
+- Usuário (30/12): "Deixe em downloads" — NÃO apagar os `mn-*.png` de Downloads depois de instalar.
+- Folha: `preview/equip-arte/materiais-flechas-2026-12-30.jpg`.
+- **Fila:** só as pinturas dos 9 conjuntos de armadura mágica (falta decidir: 72 peças ou uma por conjunto).
+
+### Armaduras mágicas — 72 pinturas (30/12/2026, usuário: "Quero todas as 72 pinturas.")
+- Arte = `armadura-<conjunto>-<peça>` em `public/equip`, em `ARTE_PINTADA` e em `itens.arte`
+  (script `scripts/sql/arte-armaduras-magicas-2026-12-30.sql`).
+- **Instalados (40):** pequeninos, portis, elemental (leves); amien, filanti (médias).
+- **Pintados e NÃO instalados (4, em Downloads):** infernal elmo-aberto, espaldar, cota-parcial;
+  celestial cota-completa.
+- **Faltam gerar (28):** infernal avambraco, greva, perneira, bota-media, escudo-aquecedor;
+  muralha-verrogar e blur (8 cada: elmo-fechado, espaldar-pesado, cota-completa, manopla,
+  perneira-pesada, greva-fechada, bota-pesada, escudo-pipa); celestial (as 7 fora a cota).
+- Parou no limite diário de imagens do ChatGPT (30/12, noite; renovava em ~7 h). Não contornar.
+- Moldes no localStorage do chatgpt.com: `mnArmD` (desenho de cada conjunto), `mnArmP` (peças),
+  `mnArmE` → `await eval(localStorage.mnArmE)('<conjunto>','<peça>')`; baixar com
+  `mnBaixa('armadura-<conjunto>-<peça>')`. Uma conversa por peça, duas abas por ciclo.
+- Folhas: `preview/equip-arte/armaduras-magicas-leves.jpg` e `-medias.jpg`.
+
+### Elixires iguais e dois venenos (30/12/2026, noite)
+- Usuário: "Eu quero que sejam imagens iguais para os elixires usando este de exemplo" (o `elixir.webp`)
+  e "Crie duas novas versões de veneno [...] um de líquido preto e outro bonina".
+- Feito SEM ChatGPT (limite diário): `node scripts/recolorir-liquido.cjs <png> <saida> <matiz|preto|branco> [sat] [valor] [elixir|veneno]`
+  troca só o líquido do original; cordão, fio, lacre e rolha ficam de fora pelo lugar.
+  Matizes: azul 215, roxo 275 (sat 0.9), verde 125; laranja é o próprio exemplo; veneno bonina 322.
+- `elixir_{azul,laranja,roxo,verde,preto,branco}` trocados; `veneno_preto` e `veneno_bonina` novos em
+  `ARTE_ITEM_SLUG`, ainda sem item que os use. Antigas em `preview/equip-arte/elixir-seis-cores-antigo/`.
+- Folha: `preview/equip-arte/elixires-venenos-2026-12-30.jpg`.
+
+### Armaduras mágicas concluídas e elixires repintados (31/12/2026, madrugada)
+- **72 de 72 armaduras mágicas.** As 28 que faltavam foram geradas (limite renovado às ~3h) e as 32
+  (Infernal, Muralha de Verrogar, Blur, Celestial) instaladas em `public/equip`, em `ARTE_PINTADA` e em
+  `itens.arte` (`scripts/sql/arte-armaduras-magicas-2026-12-31.sql`). Folha:
+  `preview/equip-arte/armaduras-magicas-infernal-pesadas.jpg`.
+- **Elixires e venenos repintados no ChatGPT.** Usuário (30/12): "refaça os elixires. Eu não quero essa
+  mudança de cor feia que você fez." — a recoloração local (`recolorir-liquido.cjs`) foi RECUSADA; não
+  usar de novo. Como foi feito: anexar o original (`preview/equip-arte/elixir-chatgpt.png`, depois
+  `veneno-chatgpt.png`) pelo input "Anexar fotos" (file_upload) e pedir "mesmo frasco, mude só o líquido",
+  uma cor por mensagem na MESMA conversa. Azul, roxo, verde, preto, branco; laranja é o próprio exemplo.
+  `veneno_preto` e `veneno_bonina` idem. Folha: `preview/equip-arte/elixires-venenos-2026-12-31.jpg`.
+- **Lições:** (1) dois downloads seguidos na MESMA página sem navegar travam os downloads daquela aba em
+  silêncio (o helper responde "ok" e nada chega) — um download por carregamento de página; conferir a
+  pasta Downloads ao fim de cada lote. (2) `eval(localStorage.x)` só funciona como expressão de topo na
+  ferramenta de JS; dentro de `const r = await eval(...)` a CSP barra. (3) Helper novo `mnPega`:
+  `await eval(localStorage.mnPega)(n, '<arte>')` baixa a n-ésima imagem (negativo conta do fim) da conversa aberta.
+- Fila de pinturas: vazia. `veneno_preto` e `veneno_bonina` seguem sem item ligado (perguntar ao usuário).
+
+### Peças de perna só até o joelho (31/12/2026, manhã)
+- Usuário: "As grevas, calças, etc, precisam ser refeitas, pois elas foram feitas com caneleira, sendo que a
+  caneleira já é uma peça separada. Isso para todas as imagens feitas."
+- Refeitas as 18 pinturas de `perna` (calca, greva, greva-fechada × leao, nobre, sagrada e os nove conjuntos
+  mágicos); `pernas-leve/medio/pesado` copiam as do leão de novo. Calça de PANO (`calca-*`) não mudou.
+- Como: conversa nova por peça, anexando o original antigo ("Anexar fotos" + file_upload) com o pedido
+  guardado em `localStorage.mnJoelho` (mesma peça, terminando logo abaixo do joelho, sem canela nem pé).
+  Esperar 100 s antes de baixar: com 80 s uma veio pela metade (arquivo de 55 KB).
+- **Regra para peça de perna daqui em diante: da cintura ao joelho. Canela é da caneleira/perneira.**
+- Antigas em `preview/equip-arte/pernas-com-canela-2026-12-31/`; em Downloads as antigas viraram
+  `mn-<arte>-com-canela.png` e as novas são `mn-<arte>.png`. Folha: `preview/equip-arte/pernas-ate-o-joelho-2026-12-31.jpg`.
