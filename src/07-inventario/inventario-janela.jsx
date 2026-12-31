@@ -32,7 +32,7 @@ import React from 'react';
 
 // Da cabeça aos pés, com as mãos na frente: arma e escudo são o que mais se procura.
 const ORDEM_DO_CORPO = ['mao', 'cabeca', 'rosto', 'orelha', 'pescoco', 'ombro', 'costas', 'dorso', 'peito',
-  'braco', 'pulso', 'dedo', 'cintura', 'perna', 'canela', 'pe', 'alforje', 'saque'];
+  'braco', 'luva', 'dedo', 'cintura', 'perna', 'canela', 'pe', 'alforje', 'saque'];
 
 const estaEmUso = (it) => !!(it && (it.equipado || it.slot || it.vestido || it.montado));
 

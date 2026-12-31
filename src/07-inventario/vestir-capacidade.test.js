@@ -41,18 +41,19 @@ describe('o teto de vestir acompanha as casas do corpo (REGIOES_EQUIP)', () => {
     expect(est.livre).toBe(3);
   });
 
-  it('dedo: dez casas de anel, e o vocabulário antigo (dedos/joia) ainda conta', () => {
+  it('dedo: doze casas de anel e pulseira (31/12/2026), e o vocabulário antigo (dedos/joia/pulso) ainda conta', () => {
     const doisAneis = [
       { vestido: true, vesteSlot: 'joia', quantidade: 1 },   // instância antiga
       { vestido: true, vesteSlot: 'dedo', quantidade: 1 },   // instância nova
+      { vestido: true, vesteSlot: 'pulso', quantidade: 1 },  // pulseira de antes de 31/12/2026
     ];
     const est = G.vesteSlotState('dedos', doisAneis, {});
-    expect(est.max).toBe(10);
-    expect(est.livre).toBe(8);
+    expect(est.max).toBe(12);
+    expect(est.livre).toBe(9);
   });
 
   it('cheio de verdade ainda bloqueia', () => {
-    const dez = Array.from({ length: 10 }, () => ({ vestido: true, vesteSlot: 'dedo', quantidade: 1 }));
+    const dez = Array.from({ length: 12 }, () => ({ vestido: true, vesteSlot: 'dedo', quantidade: 1 }));
     expect(G.vesteSlotState('dedo', dez, {}).livre).toBe(0);
   });
 

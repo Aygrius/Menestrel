@@ -2091,6 +2091,7 @@ const FP_REGION_ICON = {
   dedos:   'ti-diamond',
   dedo:    'ti-diamond',
   pulso:   'ti-diamond',
+  luva:    'ti-hand-stop',
   rosto:   'ti-masks-theater',
   alforje: 'ti-briefcase',
   joia:    'ti-diamond',
@@ -2177,7 +2178,7 @@ const ARTE_REGIAO = {
   // (capuz, máscara) em ARTE_TIPO_FAMILIAS, não por este mapa; canela e
   // alforje ainda não têm pintura (ver .impeccable/arte-equipamentos.md).
   dorso: 'peitoral', peito: 'roupa', ombro: 'ombreiras', braco: 'bracos',
-  perna: 'pernas', pe: 'botas', costas: 'capa', pulso: 'anel',
+  perna: 'pernas', pe: 'botas', costas: 'capa', pulso: 'anel', luva: 'luvas',
   /* A canela ficou sem silhueta até 26/10/2026 ("a canela ainda está vazia
      para o personagem"): não havia pintura de caneleiras. As três foram
      feitas no Figma no mesmo dia, e ela entrou na escada de peso como as
@@ -2989,7 +2990,7 @@ function arteDoItem(cat) {
     return arteDoSlot(ehEscudo(cat) ? 'mao_e' : 'mao_d', cat);
   }
   // Manoplas s\u00e3o pe\u00e7a de m\u00e3o, n\u00e3o de bra\u00e7o.
-  if (c === 'armadura' && (s === 'braco' || s === 'bracos') && /manopla/.test(n)) {
+  if (c === 'armadura' && (s === 'luva' || s === 'braco' || s === 'bracos') && /manopla/.test(n)) {
     return arteDoSlot('maos', cat);
   }
   // P\u00e9: s\u00f3 bota e sand\u00e1lia t\u00eam pintura (a sand\u00e1lia tem a sua em /itens).
@@ -7282,7 +7283,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
       <div className="fp3-boneco fp3-boneco--grade">
         {/* trilho esquerdo: adornos e vestes */}
         <div className="fp3-trilho">
-          {['rosto', 'orelha', 'pescoco', 'costas', 'peito', 'dedo', 'pulso', 'alforje'].map(fpRegiao)}
+          {['rosto', 'orelha', 'pescoco', 'costas', 'peito', 'dedo', 'cintura', 'alforje'].map(fpRegiao)}
         </div>
 
         {/* retrato no centro — a foto do personagem preenche o vão */}
@@ -7342,7 +7343,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
 
         {/* trilho direito: equipamento */}
         <div className="fp3-trilho">
-          {['cabeca', 'ombro', 'dorso', 'braco', 'perna', 'canela', 'cintura', 'pe'].map(fpRegiao)}
+          {['cabeca', 'ombro', 'dorso', 'braco', 'perna', 'canela', 'luva', 'pe'].map(fpRegiao)}
         </div>
 
         {/* a base: as mãos com o saque rápido */}

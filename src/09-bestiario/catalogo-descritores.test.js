@@ -373,7 +373,7 @@ describe('itens — campos que o banco restringe', () => {
   it('slot_equip = o lado canônico da itens_slot_equip_chk (as 17 regiões)', () => {
     expect(valores('slot_equip')).toEqual(['alforje', 'braco', 'cabeca', 'canela', 'cintura',
       'costas', 'dedo', 'dorso', 'mao', 'orelha', 'pe', 'peito', 'perna', 'pescoco',
-      'pulso', 'rosto', 'ombro'].sort());
+      'luva', 'rosto', 'ombro'].sort());
   });
 
   it('e nenhum nome do vocabulário antigo volta à tela', () => {

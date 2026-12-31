@@ -49,8 +49,8 @@ const GI_CONDICOES = [
 // A ordem do corpo, de cima para baixo: é a ordem das seções equipáveis.
 const GI_REGIAO_NOME = {
   cabeca: 'Cabeça', orelha: 'Orelha', rosto: 'Rosto', pescoco: 'Pescoço', ombro: 'Ombro',
-  costas: 'Costas', dorso: 'Dorso', peito: 'Peito', braco: 'Braço', pulso: 'Pulso', dedo: 'Dedo',
-  mao: 'Mão', cintura: 'Cintura', alforje: 'Alforje', perna: 'Perna', canela: 'Canela', pe: 'Pé',
+  costas: 'Costas', dorso: 'Dorso', peito: 'Peito', braco: 'Braço', luva: 'Mão', dedo: 'Pulso e Dedo',
+  mao: 'Punhos', cintura: 'Cintura', alforje: 'Alforje', perna: 'Perna', canela: 'Canela', pe: 'Pé',
 };
 const GI_ORDEM_REGIAO = Object.keys(GI_REGIAO_NOME);
 
@@ -227,7 +227,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     parede.secoes.forEach((s) => s.pecas.forEach((p) => usadas.add(p.src)));
     if (typeof window.arteDoSlot === 'function') {
       const regioes = ['cabeca', 'ombros', 'bracos', 'maos', 'pernas', 'pes', 'mao_e', 'mao_d', 'saque_e', 'saque_d',
-        'orelha', 'pescoco', 'capa', 'roupa', 'cintura', 'dedos', 'peito', 'rosto', 'costas', 'dorso', 'canela', 'pulso', 'alforje'];
+        'orelha', 'pescoco', 'capa', 'roupa', 'cintura', 'dedos', 'peito', 'rosto', 'costas', 'dorso', 'canela', 'luva', 'alforje'];
       const profissoes = ['', 'Guerreiro', 'Sacerdote', 'Ladino', 'Rastreador', 'Bardo', 'Mago'];
       regioes.forEach((r) => profissoes.forEach((p) => {
         try { const s = window.arteDoSlot(r, null, p); if (s) usadas.add(s); } catch (e) { /* região sem pintura */ }

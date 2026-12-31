@@ -16569,7 +16569,9 @@ html, body,
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-costas  { grid-column: 1; grid-row: 2; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-peito   { grid-column: 2; grid-row: 2; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-dedo    { grid-column: 3; grid-row: 2; }
-  #root .menestrel-ui .fp3-boneco--grade .fp3-r-pulso   { grid-column: 1; grid-row: 3; }
+  /* 31/12/2026: a Cintura ocupa o lugar do Pulso (que se juntou ao Dedo) e a
+     Mão de luva e manopla (`luva`), o lugar que era da Cintura. */
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-cintura { grid-column: 1; grid-row: 3; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-alforje { grid-column: 1; grid-row: 4; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-mao-e     { grid-column: 2 / span 2; grid-row: 3 / span 2; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-cabeca  { grid-column: 6; grid-row: 1; }
@@ -16578,7 +16580,7 @@ html, body,
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-braco   { grid-column: 6; grid-row: 2; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-perna   { grid-column: 7; grid-row: 2; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-canela  { grid-column: 8; grid-row: 2; }
-  #root .menestrel-ui .fp3-boneco--grade .fp3-r-cintura { grid-column: 8; grid-row: 3; }
+  #root .menestrel-ui .fp3-boneco--grade .fp3-r-luva    { grid-column: 8; grid-row: 3; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-r-pe      { grid-column: 8; grid-row: 4; }
   #root .menestrel-ui .fp3-boneco--grade .fp3-mao-d     { grid-column: 6 / span 2; grid-row: 3 / span 2; }
   /* O selo de ocupação cresce com a casa. */

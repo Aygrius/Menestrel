@@ -101,7 +101,9 @@ const BASES_ITEM = [
   ...armadura('elmo', ['cabeca'], ['Gálea', 'Elmo Aberto', 'Elmo Fechado']),
   ...armadura('peitoral', ['dorso'], ['Colete', 'Cota Parcial', 'Cota Completa']),
   ...armadura('ombreiras', ['ombro'], ['Ombreira', 'Espaldar', 'Espaldar Pesado']),
-  ...armadura('bracos', ['braco'], ['Braçadeira', 'Avambraço', 'Manopla']),
+  // A Manopla saiu do braço para a casa Mão (`luva`) em 31/12/2026; o Avambraço fica.
+  ...armadura('bracos', ['braco'], ['Braçadeira', 'Avambraço', 'Manopla'])
+    .map((b) => (b.slug === 'bracos-pesado' ? { ...b, slots: ['luva', 'braco'] } : b)),
   ...armadura('pernas', ['perna'], ['Calça', 'Greva', 'Greva Fechada']),
   ...armadura('caneleiras', ['canela'], ['Caneleira', 'Perneira', 'Perneira Pesada']),
   ...armadura('botas', ['pe'], ['Coturno', 'Bota', 'Bota Pesada']),
@@ -202,11 +204,11 @@ const BASES_ITEM = [
     { seda: 'calca-seda', linho: 'calca-algodao', algodao: 'calca-algodao', couro: 'calca-couro' }),
   ...comArte(veste('anel', 'Anel', ['dedo'], ['ouro', 'prata', 'latao', 'marfim']), METAL_ANTIGO('anel')),
   // Pintura própria por material desde 28/11/2026 ("Crie imagens para os braceletes"); antes, a do anel.
-  ...veste('bracelete', 'Bracelete', ['pulso'], ['ouro', 'prata', 'latao', 'marfim']),
+  ...veste('bracelete', 'Bracelete', ['dedo'], ['ouro', 'prata', 'latao', 'marfim']),
   // Pintura própria desde 29/12/2026 (corrente de elos); antes emprestava a do anel.
-  ...comArte(veste('pulseira', 'Pulseira', ['pulso'], METAL), METAL_PROPRIO('pulseira')),
+  ...comArte(veste('pulseira', 'Pulseira', ['dedo'], METAL), METAL_PROPRIO('pulseira')),
   // Pintura própria desde 27/11/2026 (luva-pano-*); antes emprestava a manopla leve.
-  ...veste('luva-pano', 'Luva', ['pulso'], ['seda', 'couro', 'algodao']),
+  ...veste('luva-pano', 'Luva', ['luva'], ['seda', 'couro', 'algodao']),
   ...veste('sandalia', 'Sandália', ['pe'], TECIDO, BASE_ITEM).map((b) => ({ ...b, arte: 'sandalias' })),
   ...comArte(veste('sapato', 'Sapato', ['pe'], TECIDO), { linho: 'sapato-algodao' }),
 

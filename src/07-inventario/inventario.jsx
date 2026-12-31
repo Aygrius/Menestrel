@@ -425,7 +425,7 @@ function guardarNoRecipiente(itens, instanceId, containerId, catalogoBySlug, loc
 
 // Ordem canônica dos slots de equipamento (paper-doll do quadro "Equipado").
 // Vocabulário novo de 26/10/2026 + o antigo das instâncias já gravadas.
-const SLOT_ORDER = ['cabeca', 'ombro', 'ombros', 'dorso', 'peito', 'braco', 'bracos',
+const SLOT_ORDER = ['cabeca', 'ombro', 'ombros', 'dorso', 'peito', 'braco', 'bracos', 'luva',
   'mao_d', 'mao_e', 'saque_e', 'saque_d', 'maos', 'perna', 'pernas', 'canela', 'pe', 'pes'];
 
 // ── Vestir (grupo "Vestimentas") ─────────────────────────────────────────────
@@ -454,9 +454,9 @@ const VESTE_SLOTS = {
   dorso:   { max: 1,  gastaSlot: true  }, // Dorso (peitoral)
   peito:   { max: 3,  gastaSlot: false }, // Peito (broche/medalha/pingente, túnica, casaco)
   braco:   { max: 2,  gastaSlot: true  }, // Braço (braçadeiras)
-  dedo:    { max: 10, gastaSlot: false }, // Dedo (anéis)
-  pulso:   { max: 2,  gastaSlot: false }, // Pulso (pulseiras, luvas)
-  mao:     { max: 2,  gastaSlot: true  }, // Mãos (arma, escudo)
+  dedo:    { max: 12, gastaSlot: false }, // Pulso e Dedo (anéis, pulseiras, braceletes) — 31/12/2026
+  luva:    { max: 2,  gastaSlot: true  }, // Mão (luva OU manopla) — 31/12/2026
+  mao:     { max: 2,  gastaSlot: true  }, // Punhos (arma, escudo)
   perna:   { max: 2,  gastaSlot: true  }, // Perna (grevas)
   // 4 desde 03/12/2026 (usuário: "Aumente a quantidade de item na cintura para 4"):
   // cinto e calça, e o cantil, o odre, o frasco presos nela.
@@ -474,7 +474,7 @@ const VESTE_SLOTS = {
 const VESTE_SLOT_ALIAS = {
   costas: 'costas', capa: 'costas', corpo: 'peito', roupa: 'peito',
   orelhas: 'orelha', brinco: 'orelha', dedos: 'dedo', joia: 'dedo',
-  cinto: 'cintura', colar: 'pescoco',
+  cinto: 'cintura', colar: 'pescoco', pulso: 'dedo',
   ombros: 'ombro', bracos: 'braco', maos: 'mao', pernas: 'perna', pes: 'pe',
 };
 function vesteSlotDe(slotEquip) {

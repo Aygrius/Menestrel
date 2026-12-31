@@ -194,7 +194,7 @@ describe('vesteSlotDe — slot do banco → região', () => {
     ['dedos', 'dedo'], ['joia', 'dedo'],
     ['cinto', 'cintura'], ['cintura', 'cintura'],
     ['pescoco', 'pescoco'], ['colar', 'pescoco'],
-    ['alforje', 'alforje'], ['rosto', 'rosto'], ['pulso', 'pulso'],
+    ['alforje', 'alforje'], ['rosto', 'rosto'], ['pulso', 'dedo'], ['luva', 'luva'],
   ])('%s → %s', (banco, casa) => { expect(window.vesteSlotDe(banco)).toBe(casa); });
 });
 
