@@ -96,6 +96,13 @@ describe('o menu dos itens finais', () => {
     expect(m[0].itens.map((n) => n.slug)).toEqual(['galea', 'gibao']);
     expect(m[1].itens.map((n) => n.slug)).toEqual(['cota']);   // a Placa entra na Cota: fica no quadro
   });
+  // "ao clicar em banquete, a lista fecha e mostra os itens para fabricá-la"
+  it('consumível não tem subgrupo: a lista abre direto nos itens', () => {
+    expect(window.subgrupoNoDiagrama({ grupo: 'Consumíveis', base: 'banquete' }, false)).toBe('');
+    const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
+    expect(src).toMatch(/<ul className="select-pill-drop confeccao-lista-suspensa" role="menu"/);
+    expect(src).toMatch(/<Drop key=\{menu\.grupo\} anchorRef=\{ancoraRef\} dropRef=\{dropRef\}>/);
+  });
   it('o item final sai do quadro', () => {
     const src = readFileSync('src/10-shell/diagrama-confeccao.jsx', 'utf8');
     expect(src).toMatch(/return base\.nos\.filter\(\(n\) => dentro\.has\(n\.slug\) && !final\(n\)\);/);

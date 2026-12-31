@@ -21416,43 +21416,17 @@ html, body,
 #root .menestrel-ui .confeccao-pilula.is-on,
 #root .menestrel-ui .confeccao-pilula.is-on:hover { background: var(--vivo); border-color: var(--vivo); color: var(--sobre-vivo); }
 #root .menestrel-ui .confeccao-conta { margin-left: auto; color: var(--tinta-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-/* O MENU DO GRUPO (31/12/2026): os itens finais, por subgrupo. Desce da
-   barra dos grupos, de borda a borda, com fundo sólido; o subgrupo à
-   esquerda, os itens dele à direita. Só os itens rolam. */
-#root .menestrel-ui .confeccao-grupos { position: relative; }
+/* A LISTA DO GRUPO (31/12/2026): os itens finais na lista suspensa do
+   sistema (.select-pill-drop, em portal). Daqui só o que ela não tem: a seta
+   do subgrupo e a linha de voltar. */
 #root .menestrel-ui .confeccao-pilula { display: inline-flex; align-items: center; gap: 6px; }
 #root .menestrel-ui .confeccao-pilula-seta { font-size: 14px; margin-right: -4px; }
 #root .menestrel-ui .confeccao-pilula:focus-visible { outline: 2px solid var(--vivo); outline-offset: 2px; }
-#root .menestrel-ui .confeccao-menu {
-  position: absolute; top: 100%; left: var(--confeccao-borda); right: var(--confeccao-borda); z-index: 5;
-  display: grid; grid-template-columns: 240px minmax(0, 1fr); max-height: 560px;
-  background: var(--p-fundo); border: 1px solid var(--regua-forte); border-radius: 8px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.5); overflow: hidden;
-}
-#root .menestrel-ui .confeccao-menu.is-direto { grid-template-columns: minmax(0, 1fr); }
-#root .menestrel-ui .confeccao-menu-subs { display: flex; flex-direction: column; padding: 8px; border-right: 1px solid var(--regua-forte); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent; }
-#root .menestrel-ui .confeccao-menu-sub,
-#root .menestrel-ui .confeccao-menu-item {
-  display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 12px; background: transparent; border: 0; border-radius: 6px;
-  color: var(--tinta); font: 400 var(--fs-sm)/1.2 var(--font-body); text-align: left; cursor: pointer;
-}
-#root .menestrel-ui .confeccao-menu-sub { justify-content: space-between; font-weight: 700; color: var(--tinta-2); }
-#root .menestrel-ui .confeccao-menu-sub:hover,
-#root .menestrel-ui .confeccao-menu-item:hover { background: var(--chao-celula); color: var(--tinta); }
-#root .menestrel-ui .confeccao-menu-sub.is-on { background: var(--chao-celula); color: var(--vivo); }
-#root .menestrel-ui .confeccao-menu-sub:focus-visible,
-#root .menestrel-ui .confeccao-menu-item:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
-#root .menestrel-ui .confeccao-menu-conta { color: var(--tinta-3); font-weight: 400; font-variant-numeric: tabular-nums; }
-#root .menestrel-ui .confeccao-menu-itens {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; gap: 0 8px; padding: 8px;
-  overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--regua-forte) transparent;
-}
-#root .menestrel-ui .confeccao-menu-item { overflow-wrap: anywhere; }
-@container confeccao (max-width: 639px) {
-  #root .menestrel-ui .confeccao-menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: 70dvh; }
-  #root .menestrel-ui .confeccao-menu-subs { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--regua-forte); max-height: 168px; }
-  #root .menestrel-ui .confeccao-menu-itens { grid-template-columns: minmax(0, 1fr); }
-}
+#root .menestrel-ui .confeccao-lista-suspensa { min-width: 220px; }
+#root .menestrel-ui .confeccao-lista-suspensa li { justify-content: space-between; }
+#root .menestrel-ui .confeccao-lista-suspensa li:focus-visible { outline: 2px solid var(--vivo); outline-offset: -2px; }
+#root .menestrel-ui .confeccao-lista-suspensa .confeccao-suspensa-seta { font-size: var(--fs-xs); color: var(--tinta-3); flex-shrink: 0; }
+#root .menestrel-ui .confeccao-lista-suspensa .confeccao-suspensa-volta { justify-content: flex-start; color: var(--tinta-3); border-bottom: 1px solid var(--regua-forte); border-radius: 6px 6px 0 0; margin-bottom: 4px; }
 /* A Sagração na bancada: rótulo à frente das pílulas. */
 #root .menestrel-ui .confeccao-material { align-items: center; }
 #root .menestrel-ui .confeccao-material-rotulo { margin-right: 4px; }

@@ -49,8 +49,8 @@ function grupoNoDiagrama(cat, en) {
    opções "Armadura Leve", "Armadura Média", "Armadura Pesada", ao clicar em
    "Armadura Leve" abre todas as opções de armaduras leves que dá para
    fabricar'). Armadura pela classe de peso, arma pelo grupo de armas, roupa
-   pela casa do corpo; o resto, pela base do catálogo. Sem nada disso, '' (o
-   menu do grupo abre direto nos itens). */
+   pela casa do corpo, livro pelo tipo de livro. O resto não tem subgrupo ('':
+   a lista do grupo abre direto nos itens — o Banquete é um clique). */
 const DC_CLASSE_ARMADURA = { L: ['Armadura Leve', 'Light Armor'], M: ['Armadura Média', 'Medium Armor'], P: ['Armadura Pesada', 'Heavy Armor'] };
 function subgrupoNoDiagrama(cat, en) {
   if (!cat) return '';
@@ -71,8 +71,7 @@ function subgrupoNoDiagrama(cat, en) {
     const rot = (_dc('SLOT_LABELS') || {})[en ? 'en' : 'pt'] || {};
     return rot[cat.slot_equip] || cat.slot_equip;
   }
-  const b = (_dc('BASES_ITEM') || []).find((x) => x.slug === cat.base);
-  return (b && b.nome) || '';
+  return '';
 }
 
 /* O MENU DE CADA GRUPO: os itens FINAIS dele (os que não entram em nenhum
@@ -332,6 +331,8 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   // O menu suspenso do grupo: { grupo, sub } | null.
   const [menu, setMenu] = useStateDC(null);
   const navRef = useRefDC(null);
+  const ancoraRef = useRefDC(null);   // o botão do grupo que abriu a lista
+  const dropRef = useRefDC(null);
   const quadroRef = useRefDC(null);
   const nosRef = useRefDC({});
 
@@ -418,7 +419,12 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   useEffectDC(() => {
     if (!menu) return undefined;
     const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(null); } };
-    const fora = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setMenu(null); };
+    // A lista mora em portal (SelectPillDrop), fora da barra: as duas contam.
+    const fora = (e) => {
+      const naBarra = navRef.current && navRef.current.contains(e.target);
+      const naLista = dropRef.current && dropRef.current.contains(e.target);
+      if (!naBarra && !naLista) setMenu(null);
+    };
     window.addEventListener('keydown', tecla, true);
     document.addEventListener('pointerdown', fora, true);
     return () => { window.removeEventListener('keydown', tecla, true); document.removeEventListener('pointerdown', fora, true); };
@@ -503,6 +509,7 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
   // O botão travado não recebe o mouse: o balão mora no invólucro dele.
   const [tip, abrirTip, fecharTip, manterTip] = (_dc('useTooltip') || (() => [null, () => {}, () => {}, () => {}]))();
   const Tip = _dc('Tooltip');
+  const Drop = (typeof SelectPillDrop === 'function' ? SelectPillDrop : _dc('SelectPillDrop')) || null;
   const Janela = janela ? ((typeof ModalShell === 'function' ? ModalShell : _dc('ModalShell')) || null) : null;
   const botaoVoltar = noFoco && (
     <button type="button" className="btn-ghost btn-md pg-botao-escrito confeccao-voltar" onClick={() => setFoco(null)}>
@@ -598,42 +605,48 @@ function DiagramaConfeccaoView({ lang = 'pt', bancada = null, janela = null }) {
               <button key={g} type="button" aria-pressed={grupoAtivo === g}
                 aria-haspopup={temMenu ? 'true' : undefined} aria-expanded={temMenu ? aberto : undefined}
                 className={'confeccao-pilula' + (grupoAtivo === g ? ' is-on' : '')}
-                onClick={() => { setGrupo(g); setMenu(temMenu && !aberto ? { grupo: g, sub: null } : null); }}>
+                onClick={(e) => { ancoraRef.current = e.currentTarget; setGrupo(g); setMenu(temMenu && !aberto ? { grupo: g, sub: null } : null); }}>
                 {g}
                 {temMenu && <i className={'ti ti-chevron-' + (aberto ? 'up' : 'down') + ' confeccao-pilula-seta'} aria-hidden="true" />}
               </button>
             );
           })}
           <span className="confeccao-conta">{visiveis.length} {en ? 'items' : 'itens'}</span>
-          {menu && (() => {
+          {/* A LISTA SUSPENSA DO SISTEMA (31/12/2026, usuário: "A lista suspensa
+              deve ser padronizada de acordo com o resto do sistema, ao clicar
+              em banquete, a lista fecha e mostra os itens para fabricá-la"):
+              a pele e o portal do SelectPill, uma coluna só. Grupo com
+              subgrupos lista os subgrupos, e o clique troca a lista pelos
+              itens dele; clicar no item fecha e abre a cadeia. */}
+          {menu && Drop && (() => {
             const subs = menuDoGrupo[menu.grupo] || [];
-            // Um subgrupo só (ou nenhum nome): o menu abre direto nos itens.
-            const direto = subs.length === 1;
-            const sub = direto ? subs[0] : subs.find((s) => s.sub === menu.sub) || null;
+            const sub = subs.length === 1 ? subs[0] : subs.find((x) => x.sub === menu.sub) || null;
             return (
-              <div className={'confeccao-menu' + (direto ? ' is-direto' : '')} role="menu" aria-label={menu.grupo}>
-                {!direto && (
-                  <div className="confeccao-menu-subs">
-                    {subs.map((s) => (
-                      <button key={s.sub || 'outros'} type="button" role="menuitem" aria-expanded={!!sub && sub.sub === s.sub}
-                        className={'confeccao-menu-sub' + (sub && sub.sub === s.sub ? ' is-on' : '')}
-                        onClick={() => setMenu({ grupo: menu.grupo, sub: s.sub })}>
-                        <span>{s.sub || (en ? 'Others' : 'Outros')}</span>
-                        <span className="confeccao-menu-conta">{s.itens.length}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {sub && (
-                  <div className="confeccao-menu-itens">
-                    {sub.itens.map((n) => (
-                      <button key={n.slug} type="button" role="menuitem" className="confeccao-menu-item" onClick={() => focar(n.slug)}>
-                        {n.cat.nome}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <Drop key={menu.grupo} anchorRef={ancoraRef} dropRef={dropRef}>
+                <ul className="select-pill-drop confeccao-lista-suspensa" role="menu" aria-label={sub && sub.sub ? sub.sub : menu.grupo}>
+                  {sub && subs.length > 1 && (
+                    <li role="menuitem" tabIndex={0} className="confeccao-suspensa-volta"
+                      onClick={() => setMenu({ grupo: menu.grupo, sub: null })}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu({ grupo: menu.grupo, sub: null }); } }}>
+                      <i className="ti ti-chevron-left" aria-hidden="true" />
+                      <span className="select-pill-opt-label">{sub.sub || (en ? 'Others' : 'Outros')}</span>
+                    </li>
+                  )}
+                  {sub ? sub.itens.map((n) => (
+                    <li key={n.slug} role="menuitem" tabIndex={0} onClick={() => focar(n.slug)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focar(n.slug); } }}>
+                      <span className="select-pill-opt-label">{n.cat.nome}</span>
+                    </li>
+                  )) : subs.map((x) => (
+                    <li key={x.sub || 'outros'} role="menuitem" tabIndex={0} aria-haspopup="true"
+                      onClick={() => setMenu({ grupo: menu.grupo, sub: x.sub })}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu({ grupo: menu.grupo, sub: x.sub }); } }}>
+                      <span className="select-pill-opt-label">{x.sub || (en ? 'Others' : 'Outros')}</span>
+                      <i className="ti ti-chevron-right confeccao-suspensa-seta" aria-hidden="true" />
+                    </li>
+                  ))}
+                </ul>
+              </Drop>
             );
           })()}
         </div>
