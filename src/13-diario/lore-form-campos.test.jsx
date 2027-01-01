@@ -216,9 +216,9 @@ describe('Local', () => {
     montar('local');
     const linha = document.querySelector('.diario-form-linha-nome--cidade');
     expect([...linha.querySelectorAll('.diario-field-label')].map((l) => l.textContent.trim())).toEqual(['Nome', 'Reino']);
-    // 15/11/2026: Fundação · História · Pessoas · Rumores.
-    expect(rotulos()).toEqual(expect.arrayContaining(['População', 'Fundação', 'História', 'Pessoas', 'Rumores']));
-    ['Governante', 'Religião', 'Economia', 'Defesas'].forEach((r) => expect(rotulos()).not.toContain(r));
+    // 01/01/2027: História · Rumores — Fundação e Pessoas saíram também do Local.
+    expect(rotulos()).toEqual(expect.arrayContaining(['População', 'História', 'Rumores']));
+    ['Governante', 'Religião', 'Economia', 'Defesas', 'Fundação', 'Pessoas'].forEach((r) => expect(rotulos()).not.toContain(r));
   });
 });
 

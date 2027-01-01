@@ -2736,13 +2736,8 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
           "fundação, história, cultura", remova o campo "pessoas" [...]. "Rumores"
           permanece'): Fundação e Cultura saíram do formulário deles, e o que havia
           foi juntado à História (scripts/sql/lugares-historia-unica-2027-01-01.sql).
-          As Pessoas da cidade vêm de quem mora nela. O Local segue como era. */}
-      {tipo === 'local' && (
-        <>
-          <label className="diario-field-label diario-field-label--mt">{en ? 'Foundation' : 'Fundação'}</label>
-          <textarea className="diario-textarea" rows={3} value={v.atributos?.fundacao || ''} onChange={(e) => setAttr('fundacao', e.target.value)} />
-        </>
-      )}
+          As Pessoas do lugar vêm de quem mora nele. O Local entrou no mesmo dia ("Sim."):
+          sem Fundação nem Pessoas no formulário; as colunas dele já estavam vazias. */}
       <label className="diario-field-label diario-field-label--mt">{LUGAR_TIPOS.has(tipo) ? (en ? 'History' : 'História') : tl.descricao}</label>
       <textarea className="diario-textarea" rows={5} value={v.descricao} onChange={(e) => set({ descricao: e.target.value })} />
 
@@ -2851,10 +2846,6 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
           <div>
             <label className="diario-field-label">{tl.populacao}</label>
             <input className="diario-input" type="number" min="0" value={v.atributos?.populacao ?? ''} onChange={(e) => setAttr('populacao', e.target.value === '' ? null : Number(e.target.value))} />
-          </div>
-          <div className="diario-form-col-span">
-            <label className="diario-field-label">{en ? 'People' : 'Pessoas'}</label>
-            <textarea className="diario-textarea" rows={3} value={v.atributos?.pessoas || ''} onChange={(e) => setAttr('pessoas', e.target.value)} />
           </div>
           <div className="diario-form-col-span">
             <label className="diario-field-label">{tl.rumores}</label>
