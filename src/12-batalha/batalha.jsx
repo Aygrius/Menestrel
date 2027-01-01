@@ -9564,9 +9564,20 @@ function alvosNoRaio(magia, centro, raio, participantes, nivel, circular = false
 function fotoDoCombatente(p, meta) {
   if (!p) return null;
   const m = (meta || {})[p.tipo + ':' + p.ref_id] || {};
-  if (p.foto_url || m.foto_url) return p.foto_url || m.foto_url;
-  if (p.tipo !== 'criatura' || typeof window.arteDaCriatura !== 'function') return null;
-  return window.arteDaCriatura({ nome: p.especie || p.nome, tipo: p.raca, subtipo: p.subtipo }) || null;
+  /* A PINTURA DE HOJE, NÃO A DO DIA EM QUE A BATALHA COMEÇOU (01/01/2027, usuário:
+     'Porque na batalha da aventura "As Marcas do Passado" os enviados estão sem
+     imagem?'). O snapshot guarda o caminho da pintura; quando ela é trocada ou
+     renomeada com a batalha aberta, o caminho guardado aponta para o vazio. A
+     criatura busca a pintura atual (a do bestiário, ou pela espécie); o caminho
+     guardado em /criaturas/ fica só como último recurso. */
+  if (p.tipo === 'criatura') {
+    const guardada = p.foto_url || null;
+    if (guardada && !guardada.startsWith('/criaturas/')) return guardada;
+    const atual = typeof window.arteDaCriatura === 'function'
+      ? window.arteDaCriatura({ nome: p.especie || p.nome, tipo: p.raca, subtipo: p.subtipo }) : null;
+    return m.foto_url || atual || guardada;
+  }
+  return p.foto_url || m.foto_url || null;
 }
 
 /* ── Texto do efeito de técnica pra Central de Mensagens (puro) ────
