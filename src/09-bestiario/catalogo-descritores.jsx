@@ -505,7 +505,7 @@ const CATALOGO_DESCRITORES = {
       { col: 'tipo_item', grupos: ['Recipientes', 'Vestimentas'], tipo: 'multiopcoes', rotuloKey: 'campoTipoItem',
         opcoes: ['Animais', 'Armaduras', 'Armas', 'Consumíveis', 'Diario', 'Instrumentos', 'Itens',
           'Minerais', 'Moedas', 'Propriedades', 'Recipientes', 'Serviços', 'Transportes', 'Vestimentas'] },
-      { col: 'dano', grupos: ['Armas'],        tipo: 'numero', rotuloKey: 'campoDano',       min: 0 },
+      { col: 'dano', grupos: ['Armas'], so: true, tipo: 'numero', rotuloKey: 'campoDano',    min: 0 },   // só em Armas (01/01/2027)
       { col: 'alcance', grupos: ['Armas'],     tipo: 'numero', rotuloKey: 'campoAlcance',    min: 0 },
       // Mesmo AJUSTE_KEY de 01-core/inventario-helpers.jsx (FIS desde 14/09/2026,
       // com as armas naturais). Sigla no banco, nome na tela.
@@ -525,7 +525,10 @@ const CATALOGO_DESCRITORES = {
          em tecnicas.grupo_armaduras, onde significa "serve com qualquer
          armadura", e nenhum sentido aqui, onde a coluna diz QUE armadura a
          peça É. */
-      { col: 'tipo_armadura', grupos: ['Armas', 'Armaduras'], tipo: 'opcoes', rotuloKey: 'campoTipoArmadura',
+      /* SÓ EM ARMADURAS (01/01/2027, usuário: 'O campo "Tipo de Armadura" só vai
+         aparecer se o "Grupo" for "Armadura"'). Armas saiu dos grupos, e `so`
+         tira o campo até das 72 armas que têm a coluna preenchida. */
+      { col: 'tipo_armadura', grupos: ['Armaduras'], so: true, tipo: 'opcoes', rotuloKey: 'campoTipoArmadura',
         opcoes: [{ value: 'L', label: 'Leve' },
                  { value: 'M', label: 'Médio' },
                  { value: 'P', label: 'Pesado' }] },
@@ -582,21 +585,19 @@ const CATALOGO_DESCRITORES = {
          um dropdown com as magias do sistema"). O banco guarda o NOME da magia
          (magiaDoItem casa pelo nome); a lista vem da tabela `fonte` quando o
          editor abre e entra depois do "nenhuma" daqui. */
+      /* SÓ COM ORIGEM MÁGICO (01/01/2027, usuário: 'O campo "Magia" só vai aparecer
+         se a origem for "Mágico"'). O item de outra origem que já carrega uma
+         magia (pergaminhos, frascos) guarda a coluna, mas não mostra o campo. */
       { col: 'magia',  tipo: 'opcoes', rotuloKey: 'campoMagia', fonte: 'magias', comNivel: 'nivel_magia',
+        quando: { col: 'origem', valor: 'Mágico' }, so: true,
         opcoes: [{ value: '', label: '—' }] },
       /* Fora da tela desde 23/10/2026: o nível vem junto com a magia escolhida
          (campo magia, comNivel). Continua no payload — é o que se grava. */
       { col: 'nivel_magia', tipo: 'numero', rotuloKey: 'campoNivelMagia', min: 0, oculto: true },
-      /* QUEM CRIA ESCOLHE (30/10/2026, usuário: "a escolha do item ser mágico
-         deve ser de quem o criou"). Até aqui era coluna GERADA a partir de
-         `magia` e o campo saía travado — o banco recusava a gravação com
-         "column magico can only be updated to DEFAULT", o erro que derrubou
-         toda edição de item em 11/09/2026. Por isso a ORDEM importa:
-         scripts/sql/magico-escolha-de-quem-cria-2026-10-30.sql (que vira a
-         coluna comum) vai ao banco ANTES deste editor ir ao ar.
-         A peça com Sagração é mágica de qualquer jeito: itemEhMagico. */
-      { col: 'magico', tipo: 'opcoes', rotuloKey: 'campoMagico',
-        opcoes: ['Sim', 'Não'], booleano: true },   // do tamanho dos vizinhos (01/01/2027, usuário: 'O campo "mágico" está menor')
+      /* O CAMPO MÁGICO SAIU (01/01/2027, usuário: 'O campo "mágico" não precisa existir,
+         uma vez que temos o campo "origem"'). O item é mágico pela origem Mágico ou
+         pela magia que carrega (catalogoEhMagico, 01-core); o editor grava
+         itens.magico com essa regra ao salvar. Era um Sim/Não desde 30/10/2026. */
       /* Técnica que o pergaminho ensina (22/10/2026): mesmo molde do campo
          Magia — o banco guarda o NOME; só os Consumíveis (pergaminhos). */
       { col: 'tecnica', tipo: 'opcoes', rotuloKey: 'campoTecnica', fonte: 'tecnicas',

@@ -1066,6 +1066,12 @@ function campoDoGrupo(campo, form) {
   if (!condicional) return true;
   if (Array.isArray(campo.grupos) && campo.grupos.includes(form && form.grupo)) return true;
   if (campo.quando && form && form[campo.quando.col] === campo.quando.valor) return true;
+  /* `so` (01/01/2027, usuário: 'O campo "Magia" só vai aparecer se a origem for
+     "Mágico". O campo "Tipo de Armadura" só vai aparecer se o "Grupo" for
+     "Armadura". O campo "Dano" só vai aparecer se o grupo for "Armas".'): nesses
+     três a condição é a única porta — valor já gravado NÃO segura o campo na
+     tela. O valor continua na linha e é regravado igual. */
+  if (campo.so) return false;
   const v = form ? form[campo.col] : null;
   if (Array.isArray(v)) return v.length > 0;
   return !(v == null || v === '' || v === 0 || v === '0');
@@ -1442,6 +1448,9 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, to
     });
     payload.atualizado_em = new Date().toISOString();
     if (iconeInvalido) { setError(t.campoIconeInvalido); return; }
+    /* Mágico não é mais campo (01/01/2027): sai da origem e da magia do próprio
+       formulário, com a regra de catalogoEhMagico (01-core). */
+    if (descritor.tabela === 'itens') payload.magico = form.origem === 'Mágico' || !!String(form.magia || '').trim();
 
     setSaving(true); setError(null);
     const idCol = descritor.chave || 'id';

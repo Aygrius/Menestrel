@@ -2179,7 +2179,7 @@ function _sorteioDaCriatura(chave) {
   return h >>> 0;
 }
 function pecaAceitaMarca(cat) {
-  if (!cat || cat.magico || cat.grupo_armas === 'Livre' || /-natural$/.test(String(cat.conjunto || ''))) return false;
+  if (!cat || (window.catalogoEhMagico ? window.catalogoEhMagico(cat) : cat.magico) || cat.grupo_armas === 'Livre' || /-natural$/.test(String(cat.conjunto || ''))) return false;
   return !!papelDaMarca(cat) && !/^flecha/.test(String(cat.slug || ''));
 }
 function pecaRaraDaCriatura(batalhaId, instId, slugs, catalogoBySlug, estagio) {

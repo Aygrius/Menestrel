@@ -5089,7 +5089,7 @@ function proximoAtivo(parts, fromOrdem) {
    mão sem dano) no fim. */
 function armasNaoMagicasDaArena(catalogoBySlug) {
   return Object.values(catalogoBySlug || {})
-    .filter((it) => it && it.categoria_equip === 'arma' && !it.magico)
+    .filter((it) => it && it.categoria_equip === 'arma' && !(window.catalogoEhMagico ? window.catalogoEhMagico(it) : it.magico))
     .sort((a, b) => (a.dano == null) - (b.dano == null)
       || String(a.grupo_armas || '').localeCompare(String(b.grupo_armas || '')) || String(a.nome).localeCompare(String(b.nome)));
 }

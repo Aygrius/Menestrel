@@ -732,8 +732,20 @@ function passoBonusItem(atual, direcao) {
    escolha de quem criou o item) ou a Sagração da peça (bonus > 0). A segunda
    não tem campo próprio — é o bônus: o mágico da Sagração some quando o
    bônus volta a 0, e só assim. Pura. */
+/* MÁGICO PELA ORIGEM OU PELA MAGIA (01/01/2027, usuário: 'O campo "mágico" não
+   precisa existir, uma vez que temos o campo "origem" e se mágico, já cumprir
+   o propósito'; e, mostrados os 279 itens mágicos de outra origem — todos
+   carregam uma magia —, "Seguimos sua recomendação"). O item do catálogo é
+   mágico se a origem é Mágico OU se carrega uma magia; Comum, Raro e Alquímico
+   seguem valendo como origem. Desfaz o Sim/Não de 30/10/2026 ("a escolha do
+   item ser mágico deve ser de quem o criou"). A coluna itens.magico continua,
+   gravada com esta regra pelo editor; ler por aqui cobre a linha antiga. Pura. */
+function catalogoEhMagico(cat) {
+  if (!cat) return false;
+  return cat.magico === true || cat.origem === 'Mágico' || !!String(cat.magia || '').trim();
+}
 function itemEhMagico(cat, it) {
-  return !!(cat && cat.magico) || bonusDoItem(it) > 0;
+  return catalogoEhMagico(cat) || bonusDoItem(it) > 0;
 }
 
 /* A FORÇA DO BRILHO (02/12/2026, usuário: "um efeito sob uma imagem quando um
@@ -2467,7 +2479,7 @@ Object.assign(window, {
   envenenarNoInventario, flechasNoInventario, gastarAcaoDoVeneno, FLECHA_DO_VENENO, VENENO_ACOES_ARMA,
   itensDoRitual, conferirItensDoRitual, consumirItensDoRitual,
   MOEDA_FATOR, MOEDA_ORDEM, moedasToLatao, latoesToMoedas, precoPorExtenso, ajudaDoPreco,
-  fetchTabelaPaginada, fetchCatalogoCompleto, SLOT_LABELS, normalizaRaca, getMaosRequeridas,
+  fetchTabelaPaginada, fetchCatalogoCompleto, SLOT_LABELS, normalizaRaca, getMaosRequeridas, catalogoEhMagico,
   REGIOES_EQUIP, SLOT_CANONICO, slotCanonico, moverParaSaque, trocarSaqueRapido, quantidadeDe,
   getSlotsState, liberarMaosPara, quantosCabemNosRecipientes, novoInstanceId, ehContainer, recipienteCabeEm, capacidadeContainer,
   GRUPO_PROPRIEDADE, ehPropriedade, cidadeDaPropriedade, mesmaCidade, acessoAPropriedade,

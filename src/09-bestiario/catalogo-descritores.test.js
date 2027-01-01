@@ -291,9 +291,16 @@ describe('itens — os campos que mudaram em 11/09/2026', () => {
      "a escolha do item ser mágico deve ser de quem o criou" (usuário): a
      coluna virou comum (scripts/sql/magico-escolha-de-quem-cria-2026-10-30.sql)
      e o campo, um Sim/Não que grava true/false. */
-  it('magico é escolha de quem cria: Sim/Não, gravado como booleano', () => {
-    expect(campoDe('magico').somenteLeitura).toBeFalsy();
-    expect(campoDe('magico').booleano).toBe(true);
+  // 01/01/2027 — 'O campo "mágico" não precisa existir, uma vez que temos o campo "origem"'.
+  it('magico não é mais campo: sai da origem Mágico ou da magia que o item carrega', () => {
+    expect(campoDe('magico')).toBeUndefined();
+    const eh = window.catalogoEhMagico;
+    expect(eh({ origem: 'Mágico' })).toBe(true);
+    expect(eh({ origem: 'Comum', magia: 'Acalanto' })).toBe(true);
+    expect(eh({ origem: 'Alquímico', magia: 'Névoa Cáustica' })).toBe(true);
+    expect(eh({ origem: 'Raro', magia: '' })).toBe(false);
+    expect(eh({ origem: 'Comum' })).toBe(false);
+    expect(eh(null)).toBe(false);
   });
 
   it('tipo mostra Sólido/Líquido e grava S/L', () => {

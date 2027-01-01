@@ -822,60 +822,39 @@ describe('apagar campo ao editar', () => {
   });
 });
 
-describe('itens.magico — foi coluna GERADA; desde 30/10/2026, escolha de quem cria', () => {
-  /* CORREÇÃO DE 11/09/2026.
-
-     Este describe travava a expectativa `payload.magico === true` — isto é,
-     que o editor MANDASSE a coluna no UPDATE. Contra o banco real isso nunca
-     funcionou: `magico` é
-
-       GENERATED ALWAYS AS (magia IS NOT NULL AND magia <> '') STORED
-
-     e o Postgres recusa qualquer UPDATE que a mencione, com
-     "column magico can only be updated to DEFAULT". O resultado era que
-     NENHUMA edição de item salvava — o erro que o usuário reportou.
-
-     A suíte ficava verde porque o fake do Supabase (src/test/fake-supabase.js)
-     aceita qualquer payload; a coluna gerada só existe no banco de verdade.
-     Lição registrada aqui pra não voltar: teste de payload prova o que o
-     cliente MANDA, não o que o banco ACEITA.
-
-     O valor continua sendo EXIBIDO — o Mestre precisa ver se o item é mágico
-     —, mas deriva de `magia` e não é editável nem enviado. */
-  it('carrega magico=true mostrando "Sim"', () => {
-    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magico: true } });
-    const pill = Array.from(document.querySelectorAll('.select-pill-btn'))
-      .find((b) => /Sim|Não/.test(b.textContent));
-    expect(pill, 'campo magico não achado').toBeTruthy();
-    expect(pill.textContent).toMatch(/Sim/);
+/* itens.magico: coluna GERADA até 11/09/2026 (mandá-la no UPDATE derrubava toda
+   edição de item), escolha de quem cria desde 30/10/2026, e desde 01/01/2027
+   (usuário: 'O campo "mágico" não precisa existir, uma vez que temos o campo
+   "origem"') sem campo: o editor grava a coluna pela origem Mágico ou pela magia
+   que o item carrega. A lição de 11/09 segue valendo — teste de payload prova o
+   que o cliente MANDA, não o que o banco ACEITA; a coluna hoje é comum. */
+describe('itens.magico — sem campo; sai da origem ou da magia', () => {
+  it('o editor não desenha o Sim/Não do Mágico', () => {
+    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magico: true, origem: 'Mágico' } });
+    const pill = Array.from(document.querySelectorAll('.select-pill-btn')).find((b) => /^(Sim|Não)/.test(b.textContent.trim()));
+    expect(pill).toBeUndefined();
   });
-
-  it('carrega magico=false mostrando "Não"', () => {
-    montar({ tabela: 'itens', linha: { slug: 'corda', nome: 'Corda', magico: false } });
-    const pill = Array.from(document.querySelectorAll('.select-pill-btn'))
-      .find((b) => /Sim|Não/.test(b.textContent));
-    expect(pill.textContent).toMatch(/Não/);
-  });
-
-  /* DESDE 30/10/2026 QUEM CRIA ESCOLHE ("a escolha do item ser mágico deve
-     ser de quem o criou", usuário). A coluna deixou de ser gerada
-     (scripts/sql/magico-escolha-de-quem-cria-2026-10-30.sql) e o campo
-     destravou. A lição acima continua valendo: este teste prova o que o
-     cliente MANDA — o script tem de estar no banco antes do deploy. */
-  it('o controle fica habilitado', () => {
-    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magico: true } });
-    const pill = Array.from(document.querySelectorAll('.select-pill-btn'))
-      .find((b) => /Sim|Não/.test(b.textContent));
-    expect(pill.disabled).toBe(false);
-  });
-
-  it('vai no payload como booleano, sem estragar o que já era mágico', async () => {
-    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magico: true } });
+  it('origem Mágico grava magico = true', async () => {
+    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magico: false, origem: 'Mágico' } });
     fireEvent.change(document.querySelector('textarea[name="descricao"]'), { target: { value: 'nova' } });
     fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
     await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
-    expect(ultimoUpdate.payload.magico, '"Sim" na tela, true no banco').toBe(true);
+    expect(ultimoUpdate.payload.magico).toBe(true);
     expect(ultimoUpdate.payload.descricao, 'o resto do payload segue normal').toBe('nova');
+  });
+  it('origem Comum com magia grava true; sem magia, false', async () => {
+    montar({ tabela: 'itens', linha: { slug: 'perg', nome: 'Pergaminho', magico: false, origem: 'Comum', magia: 'Acalanto' } });
+    fireEvent.change(document.querySelector('textarea[name="descricao"]'), { target: { value: 'nova' } });
+    fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
+    await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
+    expect(ultimoUpdate.payload.magico).toBe(true);
+  });
+  it('origem Comum sem magia grava false, mesmo que a linha viesse marcada', async () => {
+    montar({ tabela: 'itens', linha: { slug: 'corda', nome: 'Corda', magico: true, origem: 'Comum' } });
+    fireEvent.change(document.querySelector('textarea[name="descricao"]'), { target: { value: 'nova' } });
+    fireEvent.click(screen.getAllByRole('button').find((b) => /salvar/i.test(b.textContent)));
+    await vi.waitFor(() => expect(ultimoUpdate).not.toBeNull());
+    expect(ultimoUpdate.payload.magico).toBe(false);
   });
 });
 
@@ -894,7 +873,7 @@ describe('opções com sigla no banco e palavra na tela', () => {
   });
 
   it('itens.tipo_armadura mostra Médio e grava M', async () => {
-    montar({ tabela: 'itens', linha: { slug: 'cota', nome: 'Cota', tipo_armadura: 'M' } });
+    montar({ tabela: 'itens', linha: { slug: 'cota', nome: 'Cota', grupo: 'Armaduras', tipo_armadura: 'M' } });
     const pill = Array.from(document.querySelectorAll('.select-pill-btn'))
       .find((b) => /Leve|Médio|Pesado/.test(b.textContent));
     expect(pill, 'campo tipo_armadura não achado').toBeTruthy();
@@ -1381,8 +1360,35 @@ describe('itens: cada grupo com os seus campos', () => {
   });
 
   it('valor já gravado fora do grupo continua aparecendo — nada some sem alguém ver', () => {
+    montar({ tabela: 'itens', linha: { slug: 'bomba', nome: 'Bomba', grupo: 'Consumíveis', alcance: 12 } });
+    expect(tem('alcance')).toBe(true);
+  });
+
+  /* 01/01/2027 — 'O campo "Magia" só vai aparecer se a origem for "Mágico". O campo
+     "Tipo de Armadura" só vai aparecer se o "Grupo" for "Armadura". O campo "Dano"
+     só vai aparecer se o grupo for "Armas".' Nesses três, valor gravado não segura. */
+  it('Dano só em Armas, mesmo com valor gravado', () => {
     montar({ tabela: 'itens', linha: { slug: 'bomba', nome: 'Bomba', grupo: 'Consumíveis', dano: 12 } });
+    expect(tem('dano')).toBe(false);
+    cleanup();
+    montar({ tabela: 'itens', linha: { slug: 'adaga', nome: 'Adaga', grupo: 'Armas' } });
     expect(tem('dano')).toBe(true);
+  });
+  // Os dois são seletores (sem input): confere-se pelo rótulo do campo.
+  const rotulo = (texto) => Array.from(document.querySelectorAll('.catalogo-form-grid *')).some((l) => l.children.length === 0 && l.textContent.trim() === texto);
+  it('Tipo de Armadura só em Armaduras, mesmo com valor gravado', () => {
+    montar({ tabela: 'itens', linha: { slug: 'espada', nome: 'Espada', grupo: 'Armas', tipo_armadura: 'M' } });
+    expect(rotulo('Tipo de Armadura')).toBe(false);
+    cleanup();
+    montar({ tabela: 'itens', linha: { slug: 'cota', nome: 'Cota', grupo: 'Armaduras' } });
+    expect(rotulo('Tipo de Armadura')).toBe(true);
+  });
+  it('Magia só com origem Mágico, mesmo com magia gravada', () => {
+    montar({ tabela: 'itens', linha: { slug: 'perg', nome: 'Pergaminho', grupo: 'Consumíveis', origem: 'Comum', magia: 'Acalanto' } });
+    expect(rotulo('Magia')).toBe(false);
+    cleanup();
+    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', grupo: 'Itens', origem: 'Mágico' } });
+    expect(rotulo('Magia')).toBe(true);
   });
 
   it('item novo sem grupo mostra só os campos comuns', () => {
@@ -1441,7 +1447,7 @@ describe('itens: Magia em dropdown com as magias do sistema', () => {
       { nome: 'Faro', nivel_3: 'c' },
     ] };
     const onSalvo = vi.fn();
-    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', magia: 'Faro', nivel_magia: 3 }, onSalvo });
+    montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', origem: 'Mágico', magia: 'Faro', nivel_magia: 3 }, onSalvo });
     const pill = await waitFor(() => {
       const p = Array.from(document.querySelectorAll('.select-pill-btn')).find((b) => b.textContent.trim() === 'Faro · Nível 3');
       expect(p).toBeTruthy();
