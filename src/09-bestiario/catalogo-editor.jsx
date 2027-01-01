@@ -117,7 +117,8 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
           busca na próxima casa livre. Só a mochila conta quantidade.
           ARMA E ARMADURA SEM O SELETOR (01/01/2027, usuário: "Qual a necessidade de
           ter o campo seletor de quantidade em 'armadura' e 'arma' se não posso
-          usar?"): a peça vestida é sempre uma; o "1" travado saiu. */}
+          usar?"): a peça vestida é sempre uma; o "1" travado saiu. O do recipiente
+          também (mesmo dia, "Sim."): ele é um só por entrada. */}
       <div className="cat-itens-grade">
         {visiveis.map(({ e, i, papel }) => {
           const cat = porSlug && porSlug[e.slug];
@@ -137,8 +138,7 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
                   <i className="ti ti-x" aria-hidden="true" />
                 </button>
               </span>
-              {(e.slot === F.SLOT_MOCHILA) && <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={qtd} min={1} max={naMochila ? Infinity : 1}
-                disabled={!naMochila}
+              {naMochila && <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={qtd} min={1}
                 onChange={(nv) => mudarQtd(i, nv - qtd)}
                 propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
                 propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />}
