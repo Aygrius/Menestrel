@@ -1566,3 +1566,8 @@ ferramenta de JS não deixa mais LER, mas chamar funciona):
   em duas opções): voltar à conversa depois.
 - Peça de conjunto: anexar uma peça pronta (`find` do input "Anexar fotos" + file_upload, a referência
   muda a cada carregamento) e pedir "outra peça do MESMO conjunto"; as seguintes, na mesma conversa.
+- **Retomada marcada para 08:25 de 01/01.** Ordem: os 4 itens (`i:quadro`, `i:sandalias`,
+  `i:sarcofago`, `i:ticket`, já em `mnFig`), depois as 36 criaturas — os pedidos já estão em
+  `mnCri4` (chave = nome do arquivo: `aguia` … `zumbi`; baixar como `cri-<chave>` e gravar em
+  `public/criaturas/<chave>.webp`, 640px, original em `Downloads/Criaturas`) — e, por fim, as condições
+  (28 arquivos em `public/cond`; falta escrever os pedidos: olhar as pinturas atuais antes).
