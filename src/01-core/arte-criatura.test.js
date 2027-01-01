@@ -211,6 +211,9 @@ describe('o animal do catálogo usa o rosto da criatura dele', () => {
     ]);
     expect(arteDoAnimalDoCatalogo({ slug: 'lobo_alfa', criatura_id: 74 })).toBe('/criaturas/lobo.webp');
     expect(arteDoAnimalDoCatalogo({ slug: 'cavalo_andaluz_de_guerra', criatura_id: 160 })).toBe('/criaturas/cavalo_andaluz.webp');
-    expect(arteDoAnimalDoCatalogo({ slug: 'coelho', criatura_id: null })).toBeNull();
+    // O animal sem criatura tem o rosto pelo slug (01/01/2027); sem pintura, null.
+    expect(arteDoAnimalDoCatalogo({ slug: 'coelho', criatura_id: null })).toBe('/criaturas/coelho.webp');
+    expect(arteDoAnimalDoCatalogo({ slug: 'cavalo_elfico', criatura_id: null })).toBe('/criaturas/cavalo_ludgrimiano.webp');
+    expect(arteDoAnimalDoCatalogo({ slug: 'ganso', criatura_id: null })).toBeNull();
   });
 });

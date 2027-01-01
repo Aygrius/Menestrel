@@ -86,8 +86,6 @@ describe('os outros tipos', () => {
     ['Carro de Boi', '/itens/carroca.webp'],
     ['Sela de Guerra', '/itens/sela.webp'],
     ['Cabeçada e Rédeas', '/itens/arreio.webp'],
-    ['Cavalo Ludgrimiano de Guerra', '/itens/cavalo.webp'],
-    ['Cavalo Puro-Sangue Élfico', '/itens/cavalo.webp'],
     ['Virote Envenenado (Peçonha)', '/itens/virote.webp'],
     ['Dardo Envenenado (Toxina)', '/itens/dardo.webp'],
   ])('%s → %s', (nome, caminho) => {
@@ -290,9 +288,10 @@ describe('as pinturas declaradas estão no disco', () => {
     const asVinte = [
       'livro', 'equipamento', 'gema', 'minerio', 'elixir', 'bau', 'barril', 'mochila',
       'saco', 'jarra', 'quadro', 'estatua', 'carroca', 'barco', 'sela', 'arreio',
-      'casa', 'virote', 'dardo', 'cavalo',
+      'casa', 'virote', 'dardo',
     ];
-    expect(asVinte).toHaveLength(20);
+    // 19 desde 01/01/2027: o "cavalo" saiu (usuário: "Não precisamos da imagem cavalo porque já fizemos a imagem dos cavalos").
+    expect(asVinte).toHaveLength(19);
     const fora = asVinte.filter((n) => !window.ARTE_ITEM_NOVA.has(n));
     expect(fora).toEqual([]);
   });

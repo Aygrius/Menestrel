@@ -115,7 +115,10 @@ describe('o vocabulário e o registro andam juntos', () => {
   it('toda base da família Montaria está registrada em ARTE_ITEM_NOVA', () => {
     const montaria = window.BASES_ITEM.filter((b) => b.familia === 'Montaria');
     expect(montaria.length).toBeGreaterThanOrEqual(11);
-    for (const b of montaria) {
+    /* O Cavalo é a exceção (01/01/2027, usuário: 'Não precisamos da imagem cavalo
+       porque já fizemos a imagem dos cavalos'): cada cavalo tem o rosto dele em
+       public/criaturas, e a pintura genérica da base saiu. */
+    for (const b of montaria.filter((x) => x.slug !== 'cavalo')) {
       const arquivo = b.arte || b.slug;
       expect(existsSync(resolve(raiz, 'public/itens', arquivo + '.webp')), arquivo).toBe(true);
       // Se está no disco e no vocabulário, tem de aparecer na tela.

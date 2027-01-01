@@ -201,6 +201,19 @@ const ARTE_ANIMAL = [
   ['tubarao', 'tubarao', 'Tubarão (Branco, Tigre)'],
   ['urso', 'urso', 'Urso (Negro, Pardo)'],
   ['vaca', 'vaca', 'Vaca'],
+  // Peixes (01/01/2027, usuário: "Faça os civilizados e peixes"): a cabeça de perfil.
+  ['atum', 'atum', 'Atum'],
+  ['bacalhau', 'bacalhau', 'Bacalhau'],
+  ['bagre', 'bagre', 'Bagre'],
+  ['barracuda', 'barracuda', 'Barracuda'],
+  ['carpa', 'carpa', 'Carpa'],
+  ['lambari', 'lambari', 'Lambari'],
+  ['lucio', 'lucio', 'Lúcio'],
+  ['moreia', 'moreia', 'Moreia'],
+  ['peixe-espada', 'peixe_espada', 'Peixe-espada'],
+  ['piranha', 'piranha', 'Piranha'],
+  ['pirarucu', 'pirarucu', 'Pirarucu'],
+  ['sardinha', 'sardinha', 'Sardinha'],
 ];
 
 /* Animais sem subtipo na ficha: a espécie sai do nome (25/12/2026). */
@@ -239,6 +252,19 @@ function rostosDeCriatura() {
    aqui; quem não tem pede uma carga só (id, nome, tipo, subtipo), uma vez por
    aba. Sem a criatura registrada devolve null, e o item segue com a pintura
    que tinha. */
+/* O ANIMAL DO CATÁLOGO SEM CRIATURA (01/01/2027, usuário: "Alguns animais
+   ficaram pendentes, coelho, raia-gigante, cavalo ludgrimiano não ficou no
+   padrão"). Sem ficha no bestiário não há nome nem subtipo de onde tirar o
+   rosto: a pintura sai do slug do item. Chave: itens.slug; valor: o arquivo
+   em public/criaturas. */
+const ARTE_ANIMAL_SEM_CRIATURA = {
+  coelho: 'coelho',
+  pato: 'pato',
+  porco: 'porco',
+  raia_gigante: 'raia_gigante',
+  cavalo_elfico: 'cavalo_ludgrimiano',
+  cavalo_puro_sangue_eredri: 'cavalo_eredri',
+};
 const _criaturaDaArte = {};
 function registrarCriaturasDaArte(lista) {
   (Array.isArray(lista) ? lista : []).forEach((c) => {
@@ -246,7 +272,11 @@ function registrarCriaturasDaArte(lista) {
   });
 }
 function arteDoAnimalDoCatalogo(cat) {
-  if (!cat || cat.criatura_id == null) return null;
+  if (!cat) return null;
+  if (cat.criatura_id == null) {
+    const solto = ARTE_ANIMAL_SEM_CRIATURA[String(cat.slug || '')];
+    return solto ? '/criaturas/' + solto + '.webp' : null;
+  }
   return arteDaCriatura(_criaturaDaArte[String(cat.criatura_id)] || null);
 }
 let _cargaDaArte = null;
@@ -267,10 +297,10 @@ function carregarCriaturasDaArte() {
 }
 
 Object.assign(window, {
-  ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura,
+  ARTE_CRIATURA, ARTE_ANIMAL, ARTE_ANIMAL_SEM_CRIATURA, arteDaCriatura, rostosDeCriatura,
   registrarCriaturasDaArte, arteDoAnimalDoCatalogo, carregarCriaturasDaArte,
 });
 export {
-  ARTE_CRIATURA, ARTE_ANIMAL, arteDaCriatura, rostosDeCriatura,
+  ARTE_CRIATURA, ARTE_ANIMAL, ARTE_ANIMAL_SEM_CRIATURA, arteDaCriatura, rostosDeCriatura,
   registrarCriaturasDaArte, arteDoAnimalDoCatalogo, carregarCriaturasDaArte,
 };

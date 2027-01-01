@@ -2700,7 +2700,7 @@ const ARTE_ITEM_SLUG = new Set([
 const ARTE_ITEM_NOVA = new Set([
   'livro', 'equipamento', 'gema', 'minerio', 'elixir', 'bau', 'barril', 'mochila',
   'saco', 'jarra', 'quadro', 'estatua', 'carroca', 'barco', 'sela', 'arreio',
-  'casa', 'virote', 'dardo', 'cavalo',
+  'casa', 'virote', 'dardo',
   /* O ARREAMENTO COMPLETO (27/10/2026): as oito peças que faltavam para as
      doze casas do bicho terem pintura própria. Gualdrapa e Manta saíram da
      pintura do Arreio, que era empréstimo. Ver a família Montaria em
@@ -2869,7 +2869,6 @@ const ARTE_ITEM_TIPO = [
   [/^alforje\b/, 'alforge'],
   [/^sela\b/, 'sela'],
   [/^(arreio|cabecada|gualdrapa|manta de sela)\b/, 'arreio'],
-  [/^(cavalo|ponei|andaluz|ardennes)\b|puro-sangue/, 'cavalo'],
   // Moedas antigas: a mesma pintura da moeda corrente do metal.
   [/^moeda antiga de cobre/, 'moeda_cobre'],
   [/^moeda antiga de latao/, 'moeda_latao'],
@@ -2971,6 +2970,11 @@ function arteDoItem(cat) {
   /* O ANIMAL USA O ROSTO DA CRIATURA (31/12/2026, usuário: "Os 'Animais' devem
      usar a mesma imagem das criaturas ao qual elas pertencem"). Sem a criatura
      carregada ainda, pede a carga e segue com a pintura de antes. */
+  /* O animal sem criatura (Coelho, Raia-gigante…) tem o rosto pelo slug (01/01/2027). */
+  if (cat.criatura_id == null && cat.grupo === 'Animais' && typeof window !== 'undefined' && window.arteDoAnimalDoCatalogo) {
+    const solto = window.arteDoAnimalDoCatalogo(cat);
+    if (solto) return solto;
+  }
   if (cat.criatura_id != null && typeof window !== 'undefined' && window.arteDoAnimalDoCatalogo) {
     const rosto = window.arteDoAnimalDoCatalogo(cat);
     if (rosto) return rosto;

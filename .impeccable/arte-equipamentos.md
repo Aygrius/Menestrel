@@ -1587,3 +1587,34 @@ O limite voltou às 8h26 e não bateu de novo (69 imagens). Feito e instalado, n
 
 Não sobrou pintura do Figma nesta fila. Os pedidos das condições ficaram em `mnCri4` (chaves
 `cond-<nome>`, `cond-<nome>-m`, `cond-<nome>-f`).
+
+### Animais pendentes, peixes e civilizados — 01/01/2027, 9h30 às 10h
+
+Usuário: "Alguns animais ficaram pendentes, coelho, raia-gigante, cavalo ludgrimiano não ficou no
+padrão, etc." e, sobre a lista: "Faça os civilizados e peixes, os infernais que faltaram ficará para
+depois" (Mocna e Ricutatis seguem sem rosto, por decisão dele).
+
+- **Feito (18):** Coelho, Pato, Porco, Raia-gigante, Cavalo Ludgrimiano e Cavalo Puro-sangue Eredri
+  (animais do catálogo SEM criatura: o rosto sai do slug do item, `ARTE_ANIMAL_SEM_CRIATURA` em
+  `src/01-core/arte-criatura.jsx`) e os 12 peixes (por subtipo, em `ARTE_ANIMAL`; cabeça de perfil).
+  Folha: `preview/equip-arte/animais-peixes-2027-01-01.jpg`.
+- **A pintura genérica `itens/cavalo` saiu** (usuário: "Não precisamos da imagem 'cavalo' porque já
+  fizemos a imagem dos cavalos"): arquivo, registro e regra por nome removidos; a base `cavalo` fica.
+- **Limite diário do ChatGPT bateu às ~9h50** ("será renovado em 17 horas e 7 minutos" → ~3h de 02/01).
+
+**FILA para a volta do limite (02/01, ~3h10), nesta ordem:**
+1. **Civilizados (32):** Anão, Elfo-dourado, Elfo-florestal, Elfo-sombrio, Humano, Meio-elfo, Meio-orc
+   e Pequenino × Jovem, Guerreiro, Capitão, General. Pedidos prontos em `mnCri4`, chaves
+   `<raca>_<posto>` (`anao_jovem` … `pequenino_general`); baixar como `cri-<chave>`, gravar em
+   `public/criaturas/<chave>.webp` (640px) e acrescentar em `ARTE_CRIATURA` as regras pelo nome
+   (`/^anao jovem$/` etc.). Nenhum foi gerado ainda.
+2. **Cada material com a sua pintura (3)** — usuário: "Tapa olho de marfim é feito com marfim, não
+   prata. Mesma coisa para a máscara, cada um tem a sua imagem." Hoje emprestam: `tapa-olho-marfim`
+   (usa a de prata), `mascara-marfim` (usa a de porcelana) e `mascara-latao` (usa a de ferro). Pintar
+   as três (marfim = osso, como na coroa), registrar em `ARTE_PINTADA` e tirar o empréstimo em
+   `src/01-core/bases-item.jsx` (`comArte` da máscara; `marfim: null` no tapa-olho).
+3. **Peças de perna do vestuário, dobradas** — usuário: "calças, bombachas, etc de vestuário, faça
+   novas imagens com elas dobradas para ficar melhor em um quadrado." Refazer `calca-couro`,
+   `calca-algodao`, `calca-seda` dobradas; a Bombacha hoje empresta as três da calça — pintar
+   `bombacha-couro/algodao/seda` próprias, também dobradas, e tirar o empréstimo. (As calças de
+   armadura, `armadura-*-calca` e `pernas-leve`, não são vestuário: perguntar antes de mexer.)

@@ -31,7 +31,7 @@ const CAT = [
   // Sem pintura. Até 31/12/2026 o exemplo era um animal; animal agora é criatura.
   { slug: 'trambolho_zarco', nome: 'Trambolho Zarco', base: null, slot_equip: null, grupo: 'Transportes' },
   { slug: 'avestruz_pardo', nome: 'Avestruz Pardo', base: null, slot_equip: null, grupo: 'Animais', criatura_id: 7 },
-  { slug: 'coelho', nome: 'Coelho', base: null, slot_equip: null, grupo: 'Animais', criatura_id: null },
+  { slug: 'ganso', nome: 'Ganso', base: null, slot_equip: null, grupo: 'Animais', criatura_id: null },
   { slug: 'livro_de_maira', nome: 'Livro de Maira', base: 'livro-milagres', slot_equip: null, grupo: 'Itens' },
   // Armas: uma moldura por arma (28/11/2026).
   { slug: 'espada_longa', nome: 'Espada Longa', base: 'arma-medio', slot_equip: 'mao', grupo: 'Armas', categoria_equip: 'arma', grupo_armas: 'CM' },
@@ -130,7 +130,7 @@ describe('a parede mostra só o que o catálogo usa', () => {
   it('o item sem pintura aparece com a moldura vazia', async () => {
     abrir();
     await carregada();
-    expect(document.querySelectorAll('.gi-moldura--vazia').length).toBe(2);   // o trambolho e o coelho (animal sem criatura)
+    expect(document.querySelectorAll('.gi-moldura--vazia').length).toBe(2);   // o trambolho e o ganso (animal sem criatura e sem pintura; o Coelho ganhou a dele em 01/01/2027)
   });
   it('as armas aparecem uma a uma, pelo nome da arma', async () => {
     abrir();
@@ -180,7 +180,7 @@ describe('animal é criatura', () => {
     expect(titulos.join(' ')).not.toMatch(/Animais/);
     const legendas = [...document.querySelectorAll('.gi-nome')].map((n) => n.textContent);
     expect(legendas).not.toContain('Avestruz Pardo');
-    expect(legendas).toContain('Coelho');
+    expect(legendas).toContain('Ganso');
     const faltam = [...document.querySelectorAll('.gi-falta-regiao')].map((n) => n.textContent);
     expect(faltam).not.toContain('Animais');
   });
