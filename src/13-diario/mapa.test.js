@@ -719,6 +719,74 @@ describe('o nome das criaturas escrito no mapa', () => {
       expect(nomes.filter((n) => n.x < 700).every((n) => n.nome === 'Grupo Grande de Sardinhas')).toBe(true);
     });
   });
+  /* 01/01/2027, usuário: 'os dragoniados vivem em montanhas, e vejo que você
+     colocou próximo de Bassani. Trols e Dragões e outras criaturas também vivem
+     em montanhas.' O chão vem da grade de terreno (public/mapa/terreno.json),
+     não do nome de terreno mais próximo. */
+  describe('o chão de verdade: a grade de terreno', () => {
+    // tudo pradaria (1), menos a faixa 3000 <= x < 3400, que é montanha (3); 4 bits por célula
+    const NX = 60, NY = 47, cod = (k) => (k % NX >= 30 && k % NX < 34 ? 3 : 1);
+    const bytes = new Uint8Array(Math.ceil(NX * NY / 2)); for (let k = 0; k < NX * NY; k += 1) bytes[k >> 1] |= cod(k) << ((k & 1) * 4);
+    const terreno = window.mapaTerrenoDe({ cel: 100, nx: NX, ny: NY, bits: btoa(String.fromCharCode(...bytes)) });
+    const seca = { cel: 100, nx: NX, ny: NY, celulas: new Uint8Array(NX * NY), terreno };
+    const bichos = [
+      { id: 1, nome: 'Dragoniano', subtipo: 'Dragoniano', tipo: 'Civilizado', plano: 'Material', habitat: 'Montanha' },
+      { id: 2, nome: 'Trol', subtipo: 'Trol', tipo: 'Místico', plano: 'Material', habitat: 'Montanha, Floresta' },
+      { id: 3, nome: 'Andaluz', subtipo: 'Cavalo', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria' },
+    ];
+    // a serra tem o NOME a 125 da cidade, mas a montanha desenhada fica longe
+    const lugares = [{ id: 's', tipo: 'local', nome: 'Serra de Teste', x: 1125, y: 2000, estilo: { geo: 'serra' } }, { id: 'c', tipo: 'cidade', nome: 'Bassani', x: 1000, y: 2000 }];
+    it('lê os 4 bits de cada célula e diz o chão do ponto', () => {
+      expect(window.mapaChaoDoPonto(terreno, { x: 1000, y: 2000 })).toBe('Pradaria');
+      expect(window.mapaChaoDoPonto(terreno, { x: 3050, y: 2000 })).toBe('Montanha');
+      expect(window.mapaChaoDoPonto(terreno, { x: -5, y: 2000 })).toBe(null);
+      expect(window.mapaChaoDoPonto(null, { x: 1000, y: 2000 })).toBe(undefined);
+    });
+    it('em volta da cidade na planície não há criatura de montanha, ainda que a serra tenha o nome ali perto', () => {
+      const nomes = window.mapaCriaturasNoMapa(lugares, bichos, seca, false, { id: 'c', nome: 'Bassani', x: 1000, y: 2000, raio: 130, n: 12 });
+      expect(nomes.length).toBeGreaterThan(0);
+      expect(nomes.some((n) => /Dragonian|Trol/.test(n.nome))).toBe(false);
+    });
+    it('no mundo, dragoniano e trol só aparecem onde o desenho é montanha', () => {
+      const nomes = window.mapaCriaturasNoMapa(lugares, bichos, seca);
+      const daSerra = nomes.filter((n) => /Dragonian|Tro/.test(n.nome));
+      expect(daSerra.length).toBeGreaterThan(0);
+      expect(daSerra.every((n) => window.mapaChaoDoPonto(terreno, n) === 'Montanha')).toBe(true);
+    });
+    it('o arquivo da grade existe e o gerador está no repositório', () => {
+      expect(readFileSync(join(aqui, '../../public/mapa/terreno.json'), 'utf8')).toContain('"bits"');
+      expect(readFileSync(join(aqui, '../../scripts/mapa/terreno.mjs'), 'utf8')).toContain('terreno.json');
+    });
+  });
+  /* No mesmo dia: 'O norte dos reinos [...] é a área mais urbana [...] é onde há
+     menos criaturas fantásticas e mais criaturas selvagens comuns, quanto mais
+     ao sul, mais criaturas místicas e misteriosas aparecem.' */
+  describe('o norte é urbano, o sul é misterioso', () => {
+    const animal = { tipo: 'Animal' }, mistico = { tipo: 'Místico' }, povo = { tipo: 'Civilizado' };
+    it('o peso do animal cai e o da criatura fantástica sobe conforme se desce', () => {
+      expect(window.mapaFatorDoSul(animal, 0)).toBeGreaterThan(window.mapaFatorDoSul(animal, 1));
+      expect(window.mapaFatorDoSul(mistico, 0)).toBeLessThan(window.mapaFatorDoSul(mistico, 1));
+      expect(window.mapaFatorDoSul(mistico, 0)).toBeLessThan(window.mapaFatorDoSul(animal, 0));
+      expect(window.mapaFatorDoSul(mistico, 1)).toBeGreaterThan(window.mapaFatorDoSul(animal, 1));
+      expect(window.mapaFatorDoSul({ tipo: 'Dragão' }, 1)).toBe(window.mapaFatorDoSul(mistico, 1));
+      expect(window.mapaFatorDoSul(povo, 0)).toBe(1);
+      expect(window.mapaFatorDoSul(mistico, null)).toBe(1);      // fora dos reinos nada muda
+    });
+    it('no mapa: a mesma planície tem mais criatura fantástica no sul do que no norte', () => {
+      const seca = { cel: 100, nx: 60, ny: 47, celulas: new Uint8Array(60 * 47) };
+      const bichos = [
+        { id: 1, nome: 'Andaluz', subtipo: 'Cavalo', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria' },
+        { id: 2, nome: 'Centauro', subtipo: 'Centauro', tipo: 'Místico', plano: 'Material', habitat: 'Pradaria' },
+      ];
+      const reinos = [{ id: 'n', tipo: 'reino', nome: 'Norte', x: 4500, y: 500 }, { id: 's', tipo: 'reino', nome: 'Sul', x: 4500, y: 4200 }];
+      const nomes = window.mapaCriaturasNoMapa(reinos, bichos, seca).filter((n) => n.x >= 3600);
+      const parte = (l) => l.filter((n) => /Centauro/.test(n.nome)).length / l.length;
+      const norte = nomes.filter((n) => n.y < 1500), sul = nomes.filter((n) => n.y > 3200);
+      expect(norte.length).toBeGreaterThan(20);
+      expect(sul.length).toBeGreaterThan(20);
+      expect(parte(sul)).toBeGreaterThan(parte(norte) * 2);
+    });
+  });
   it('os nomes se espalham pelo mapa, no terreno de cada ponto', () => {
     const lugares = [serra('s', 5000, 4000)];
     const nomes = window.mapaCriaturasNoMapa(lugares, todos, agua);

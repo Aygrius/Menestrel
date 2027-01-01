@@ -68,7 +68,7 @@ const MAPA_KM_DIA_VOANDO = 120;
    Suposição: um veleiro, ~100 km por dia. A água vem de public/mapa/agua.json
    (scripts/mapa/agua.mjs). */
 const MAPA_KM_DIA_NAVEGANDO = 100;
-const MAPA_AGUA = '/mapa/agua.json';
+const MAPA_AGUA = '/mapa/agua.json', MAPA_TERRENO = '/mapa/terreno.json';
 /* A NÉVOA (17/11/2026, usuário: "o jogador só vai conseguir ver um raio de
    100 km ao redor de seu personagem"). */
 const MAPA_NEVOA_KM = 100;
@@ -493,6 +493,21 @@ function mapaCorposDeAgua(agua) {
   }
   agua.corpos = corpos; return corpos;
 }
+/* O terreno.json (4 bits por célula, gerado por scripts/mapa/terreno.mjs a
+   partir do desenho): o chão de verdade de cada ponto, para as criaturas. */
+const MAPA_TERRENO_COD = [null, 'Pradaria', 'Floresta', 'Montanha', 'Deserto', 'Gelo'];
+function mapaTerrenoDe(j) {
+  const s = atob(j.bits), celulas = new Uint8Array(j.nx * j.ny);
+  for (let k = 0; k < celulas.length; k++) celulas[k] = (s.charCodeAt(k >> 1) >> ((k & 1) * 4)) & 15;
+  return { cel: j.cel, nx: j.nx, ny: j.ny, celulas };
+}
+// O chão do ponto: o nome do terreno, null na água e undefined sem a grade.
+function mapaChaoDoPonto(terreno, p) {
+  if (!terreno) return undefined;
+  const i = Math.floor(p.x / terreno.cel), j = Math.floor(p.y / terreno.cel);
+  if (i < 0 || j < 0 || i >= terreno.nx || j >= terreno.ny) return null;
+  return MAPA_TERRENO_COD[terreno.celulas[j * terreno.nx + i]] || null;
+}
 // O agua.json (bits em base64) para a grade que mapaNavegacao lê.
 function mapaAguaDe(j) {
   const s = atob(j.bits), celulas = new Uint8Array(j.nx * j.ny);
@@ -690,9 +705,24 @@ function mapaPesoDaCriatura(c) {
   if (MAPA_LENDARIAS.test(String((c && c.nome) || ''))) peso *= 0.1;
   return peso;
 }
+/* O NORTE É URBANO, O SUL É MISTERIOSO (01/01/2027, usuário: "O norte dos
+   reinos, que é a parte de cima do mapa é a área mais urbana, com maior
+   população, é onde há menos criaturas fantásticas e mais criaturas selvagens
+   comuns, quanto mais ao sul, mais criaturas místicas e misteriosas
+   aparecem."). `sul` vai de 0 (o reino mais ao norte) a 1 (o mais ao sul):
+   o animal comum pesa de 2 a 0,5 e a criatura fantástica de 0,15 a 2. Os
+   povos (Civilizado) não mudam. Fora dos reinos (sul === null), nada muda. */
+const MAPA_FANTASTICA = /^(Místico|Dragão|Morto|Elemental)$/;
+function mapaFatorDoSul(c, sul) {
+  if (sul == null) return 1;
+  const tipos = mapaLista(c && c.tipo);
+  if (tipos.some((t) => MAPA_FANTASTICA.test(t))) return 0.15 + 1.85 * sul;
+  if (tipos.includes('Animal')) return 2 - 1.5 * sul;
+  return 1;
+}
 // Escolhe pela raridade; `r` em [0, 1) vem do ponto do mapa, não de sorteio.
-function mapaEscolherPorPeso(lista, r) {
-  const pesos = lista.map(mapaPesoDaCriatura), total = pesos.reduce((t, p) => t + p, 0);
+function mapaEscolherPorPeso(lista, r, sul) {
+  const pesos = lista.map((c) => mapaPesoDaCriatura(c) * mapaFatorDoSul(c, sul)), total = pesos.reduce((t, p) => t + p, 0);
   let resto = r * total;
   for (let k = 0; k < lista.length; k += 1) { resto -= pesos[k]; if (resto < 0) return lista[k]; }
   return lista[lista.length - 1];
@@ -772,6 +802,9 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   const daRegiao = (k) => { if (!k) return []; if (!porRegiao[k]) { const r = MAPA_FAUNA_DA_REGIAO[k]; porRegiao[k] = nomes((r.foraDoPlano ? lista : material).filter(r.quem)); } return porRegiao[k]; };
   const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
   const marDaGrade = mapaMarDaGrade(agua);
+  // quão ao sul dos reinos o ponto está: 0 no mais ao norte, 1 no mais ao sul; null nas Terras Selvagens ou sem reinos
+  const reinosDoLeste = reinos.filter((r) => r.x >= MAPA_X_SELVAGEM), yNorte = Math.min(...reinosDoLeste.map((r) => r.y)), ySul = Math.max(...reinosDoLeste.map((r) => r.y));
+  const sulDe = (p) => (reinosDoLeste.length < 2 || ySul <= yNorte || p.x < MAPA_X_SELVAGEM ? null : Math.min(1, Math.max(0, (p.y - yNorte) / (ySul - yNorte))));
   const noMar = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && marDaGrade[j * agua.nx + i] === 1; };
   // a terra natal de quem a traz no nome: os pontos do mapa com aquele nome
   const terraDe = new Map();
@@ -805,15 +838,22 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
     else if (naAgua) { const t = maisPerto(p, aguas, 500); habitat = t ? t.habitat : 'Mar'; }
     else {
       const beira = (h >>> 12) % 3 === 0 ? maisPerto(p, aguas.filter((t) => t.habitat === 'Rio'), 90) : null;
-      const t = beira || maisPerto(p, firmes, MAPA_FAUNA_ALCANCE);
-      habitat = t ? t.habitat : 'Pradaria';
+      /* O CHÃO DE VERDADE (01/01/2027, usuário: "os dragonianos vivem em montanhas,
+         e vejo que você colocou próximo de Bassani"). Com a grade de terreno, o
+         ponto é o que o desenho mostra ali; o nome de terreno mais próximo (que
+         fazia a planície a 125 da Serra de Saupami contar como serra) só vale
+         sem a grade. */
+      const chao = mapaChaoDoPonto(agua.terreno, p);
+      const t = beira || (chao ? null : maisPerto(p, firmes, MAPA_FAUNA_ALCANCE));
+      habitat = t ? t.habitat : chao || 'Pradaria';
     }
     const locais = daRegiao(mapaRegiaoDoPonto(p, reinos)).filter((c) => emCasa(c, p));
     const geral = vivem(habitat).filter((c) => emCasa(c, p) && (!naAgua || mapaSoDeAgua(c)));
     // os naturais dali que vivem neste terreno, mais os da fauna da região
     const naturais = geral.filter((c) => terraDe.has(c) && !comuns.has(c));
     const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c) && (!naAgua || mapaSoDeAgua(c)))];
-    const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
+    // sem ninguém da região neste terreno, só entra quem não tem habitat gravado: o dragão de Abadom é da serra, não da planície
+    const tipicos = daqui.length ? daqui : (naAgua ? [] : locais.filter((c) => !mapaLista(c.habitat).length));
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
     const daCasa = citadas.length && k % 2 === 0 ? citadas : null;   // a criatura que dá nome ao lugar
     // em volta de um lugar cada grupo aparece uma vez só (a criatura da casa pode repetir)
@@ -821,7 +861,7 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
     let escolha = daCasa || semRepetir(fonte);
     if (!escolha.length && em) escolha = semRepetir(geral);
     if (!escolha.length) return;
-    const c = mapaEscolherPorPeso(escolha, (h >>> 16) / 65536);
+    const c = mapaEscolherPorPeso(escolha, (h >>> 16) / 65536, daCasa ? null : sulDe(p));
     ditos.add(mapaRotuloDoGrupo(c, en));
     out.push({ id: id + ':' + c.id, nome: mapaRotuloDoGrupo(c, en), x: Math.round(p.x), y: Math.round(p.y), perto });
   });
@@ -1264,7 +1304,8 @@ function criarMotorMapa(raiz, cfg) {
   let agua = plano === 'material' && typeof fetch === 'function' ? undefined : null;
   /* no-cache: o navegador confere se a grade mudou (22/11/2026: com a grade antiga guardada, o
      Lago Denégrio parecia fechado e a rota ia por terra até Azanti para embarcar). */
-  if (agua === undefined) fetch(MAPA_AGUA, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { agua = j ? mapaAguaDe(j) : null; if (vivo && pronto) geoDesenhar(); })
+  const baixar = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null));
+  if (agua === undefined) Promise.all([baixar(MAPA_AGUA), baixar(MAPA_TERRENO).catch(() => null)]).then(([j, t]) => { agua = j ? mapaAguaDe(j) : null; if (agua && t) agua.terreno = mapaTerrenoDe(t); if (vivo && pronto) geoDesenhar(); })
     .catch(() => { agua = null; }).then(() => { if (vivo && rotaAtual && rotaAtual.origem) { calcularRota(); desenhar(); } });
   const calcularRota = () => {
     if (!rotaAtual || !rotaAtual.origem) return;
@@ -2713,7 +2754,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaMarDaGrade, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaMarDaGrade, mapaTerrenoDe, mapaChaoDoPonto, mapaFatorDoSul, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,
