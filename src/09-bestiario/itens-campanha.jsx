@@ -209,7 +209,7 @@ function ItemCampanhaModal({ item, historiaId, lang, onClose, onSaved }) {
     ocupa: '', armazena: '', tipo: '', tipo_item: '', valor_latao: '',
     categoria_equip: '', slot_equip: '', grupo_armas: '', forca_req: '', ajuste_atributo: '',
     dano: '', dano_l: '', dano_m: '', dano_p: '', alcance: '', defesa: '', absorcao: '', resistencia: '', tipo_armadura: '',
-    maos_pequenino: '', maos_anao: '', maos_outras: '',
+    maos_outras: '',
     efeito_positivo: '', efeito_negativo: '', magia: '', nivel_magia: '',
   };
   const fromItem = () => {
@@ -355,13 +355,7 @@ function ItemCampanhaModal({ item, historiaId, lang, onClose, onSaved }) {
             <IcCampo label={en ? 'Armor type' : 'Tipo de armadura'}>
               <IcSelect value={form.tipo_armadura} onChange={set('tipo_armadura')} options={IC_TIPO_ARMADURA} lang={lang} />
             </IcCampo>
-            <IcCampo label={en ? 'Hands — Halfling' : 'Mãos — Pequenino'}>
-              <input type="number" step="1" style={IC_INP} value={form.maos_pequenino} onChange={set('maos_pequenino')} />
-            </IcCampo>
-            <IcCampo label={en ? 'Hands — Dwarf' : 'Mãos — Anão'}>
-              <input type="number" step="1" style={IC_INP} value={form.maos_anao} onChange={set('maos_anao')} />
-            </IcCampo>
-            <IcCampo label={en ? 'Hands — Other' : 'Mãos — Outras'}>
+            <IcCampo label={en ? 'Hands' : 'Mãos'}>
               <input type="number" step="1" style={IC_INP} value={form.maos_outras} onChange={set('maos_outras')} />
             </IcCampo>
 
@@ -575,9 +569,7 @@ function ItensCampanhaManager({ ac, lang, historiaId, tituloHistoria, onBack }) 
                               <BestLinha rotulo={en ? 'Absorption' : 'Absorção'} valor={it.absorcao} />
                               <BestLinha rotulo={en ? 'Durability' : 'Resistência'} valor={it.resistencia} />
                               <BestLinha rotulo={en ? 'Minimum strength' : 'Força mínima'} valor={it.forca_req != null && it.forca_req !== 0 ? it.forca_req : null} />
-                              <BestLinha rotulo={en ? 'Hands (Halfling)' : 'Mãos (Pequenino)'} valor={it.categoria_equip === 'escudo' ? (it.maos_pequenino != null ? `${it.maos_pequenino} ${en ? (it.maos_pequenino === 1 ? 'hand' : 'hands') : (it.maos_pequenino === 1 ? 'mão' : 'mãos')}` : (en ? 'Cannot use' : 'Não pode usar')) : null} />
-                              <BestLinha rotulo={en ? 'Hands (Dwarf)' : 'Mãos (Anão)'} valor={it.categoria_equip === 'escudo' ? (it.maos_anao != null ? `${it.maos_anao} ${en ? (it.maos_anao === 1 ? 'hand' : 'hands') : (it.maos_anao === 1 ? 'mão' : 'mãos')}` : (en ? 'Cannot use' : 'Não pode usar')) : null} />
-                              <BestLinha rotulo={en ? 'Hands (Others)' : 'Mãos (Outros)'} valor={it.categoria_equip === 'escudo' ? (it.maos_outras != null ? `${it.maos_outras} ${en ? (it.maos_outras === 1 ? 'hand' : 'hands') : (it.maos_outras === 1 ? 'mão' : 'mãos')}` : (en ? 'Cannot use' : 'Não pode usar')) : null} />
+                              <BestLinha rotulo={en ? 'Hands' : 'Mãos'} valor={it.categoria_equip === 'escudo' ? (it.maos_outras != null ? `${it.maos_outras} ${en ? (it.maos_outras === 1 ? 'hand' : 'hands') : (it.maos_outras === 1 ? 'mão' : 'mãos')}` : (en ? 'Cannot use' : 'Não pode usar')) : null} />
                             </BestFichaLista>
                             <BestItemMagia item={it} magias={magias} lang={lang} />
                             {it.efeito_positivo && <p className="best-efeito" style={{ color: '#7FB07F' }}>+ {it.efeito_positivo}</p>}

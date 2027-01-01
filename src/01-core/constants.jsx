@@ -235,9 +235,7 @@ const ADMIN_COPY = {
     campoEfeitosProtDica: 'Não mexe na barra: limita o teto dela enquanto a peça está vestida. Em branco ou 0, não protege.',
     campoSlotEquip: 'Slot de Equipamento',
     campoGrupoEquipamento: 'Grupo de Equipamento',
-    campoMaosPequenino: 'Mãos (Pequenino)',
-    campoMaosAnao: 'Mãos (Anão)',
-    campoMaosOutras: 'Mãos (Outras Raças)',
+    campoMaosOutras: 'Mãos',
     // Chrome do editor genérico (catalogo-editor.jsx, Task 4) — título do
     // modal e rótulo do botão durante o salvamento. Não são "campoX"/"tabX"
     // porque não descrevem uma coluna/tabela, são texto fixo do editor.
@@ -434,9 +432,7 @@ const ADMIN_COPY = {
     campoEfeitosProtDica: 'Does not change the bar: it caps the bar while the piece is worn. Blank or 0 means no protection.',
     campoSlotEquip: 'Equip Slot',
     campoGrupoEquipamento: 'Equipment Group',
-    campoMaosPequenino: 'Hands (Halfling)',
-    campoMaosAnao: 'Hands (Dwarf)',
-    campoMaosOutras: 'Hands (Other Races)',
+    campoMaosOutras: 'Hands',
     editorNovo: 'New',
     editorEditar: 'Edit',
     editorSalvando: 'Saving…',

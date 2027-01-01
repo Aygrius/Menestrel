@@ -3742,24 +3742,13 @@ function fraseDoItem(it, lang, { fora, resistenciaTexto, criaturasPorId, semNume
       : juntar([cap, ...resto]);
     frases.push(<React.Fragment key="arma">{corpo}.</React.Fragment>);
   }
-  if (it.categoria_equip === 'escudo') {
-    const maos = (n) => (en ? `${n} ${n === 1 ? 'hand' : 'hands'}` : `${n} ${n === 1 ? 'mão' : 'mãos'}`);
-    // [coluna, "para quem", "por quem"] — "pelas demais raças", não "por as".
-    const racas = [
-      ['maos_pequenino', en ? 'halflings' : 'pequeninos', en ? 'halflings' : 'por pequeninos'],
-      ['maos_anao', en ? 'dwarves' : 'anões', en ? 'dwarves' : 'por anões'],
-      ['maos_outras', en ? 'the other races' : 'as demais raças', en ? 'the other races' : 'pelas demais raças'],
-    ];
-    const usam = racas.filter(([k]) => it[k] != null).map(([k, raca]) => (
-      <React.Fragment key={k}><StatusNoTexto>{maos(Number(it[k]))}</StatusNoTexto>{en ? ` for ${raca}` : ` para ${raca}`}</React.Fragment>));
-    const naoUsam = racas.filter(([k]) => it[k] == null).map(([, , porQuem]) => porQuem);
-    const e_ = en ? ' and ' : ' e ';
-    const juntar = (partes) => partes.flatMap((p, i) => (i === 0 ? [p] : [i === partes.length - 1 ? e_ : ', ', p]));
-    if (usam.length) frases.push(<React.Fragment key="maos">{en ? 'It takes ' : 'Ocupa '}{juntar(usam)}.</React.Fragment>);
-    if (naoUsam.length) {
-      const quem = juntar(naoUsam).join('');
-      frases.push(<React.Fragment key="maos-nao">{en ? `It cannot be used by ${quem}.` : `Não pode ser usado ${quem}.`}</React.Fragment>);
-    }
+  /* AS MÃOS DO ESCUDO, UM VALOR SÓ (01/01/2027, usuário: "um item só terá um valor
+     fixo para uso de mãos para todas as raças"). A frase dizia as mãos de cada
+     raça e quem não podia usar; agora diz quantas ocupa, e mais nada. */
+  if (it.categoria_equip === 'escudo' && it.maos_outras != null) {
+    const n = Number(it.maos_outras);
+    const maos = en ? `${n} ${n === 1 ? 'hand' : 'hands'}` : `${n} ${n === 1 ? 'mão' : 'mãos'}`;
+    frases.push(<React.Fragment key="maos">{en ? 'It takes ' : 'Ocupa '}<StatusNoTexto>{maos}</StatusNoTexto>.</React.Fragment>);
   }
   if (it.criatura_id != null && criaturasPorId) {
     const c = criaturasPorId[it.criatura_id];

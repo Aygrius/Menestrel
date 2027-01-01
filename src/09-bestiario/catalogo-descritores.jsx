@@ -570,9 +570,13 @@ const CATALOGO_DESCRITORES = {
       /* MÃOS SÓ NO QUE VAI NA MÃO (30/10/2026, usuário: "quando o grupo for
          armaduras, não precisa trazer os campos mãos"). Armaduras saiu dos
          grupos; o `quando` mantém os ESCUDOS, que são Armaduras com encaixe
-         na mão e ocupam uma ou duas (Escudo Pipa: 2 para Pequenino). */
-      { col: 'maos_pequenino', grupos: ['Armas', 'Instrumentos'], quando: { col: 'slot_equip', valor: 'mao' }, tipo: 'numero', rotuloKey: 'campoMaosPequenino', min: 0, max: 2 },
-      { col: 'maos_anao', grupos: ['Armas', 'Instrumentos'], quando: { col: 'slot_equip', valor: 'mao' },      tipo: 'numero', rotuloKey: 'campoMaosAnao',      min: 0, max: 2 },
+         na mão e ocupam uma ou duas. */
+      /* UM VALOR SÓ, PARA TODA RAÇA (01/01/2027, usuário: "Vamos remover completamente
+         o sistema de limite de mãos por raça, isso quer dizer que um item só terá um
+         valor fixo para uso de mãos para todas as raças, a restrição será de 'Força
+         requerida'"). Saem os campos de Pequenino e de Anão; fica maos_outras, a
+         coluna que a regra já lia para todos desde 06/10/2026 (getMaosRequeridas),
+         com o rótulo "Mãos". As duas colunas antigas seguem no banco, sem uso. */
       { col: 'maos_outras', grupos: ['Armas', 'Instrumentos'], quando: { col: 'slot_equip', valor: 'mao' },    tipo: 'numero', rotuloKey: 'campoMaosOutras',    min: 0, max: 2 },
       /* DROPDOWN com as magias do sistema (28/09/2026: "no campo magia, mostrar
          um dropdown com as magias do sistema"). O banco guarda o NOME da magia
@@ -592,7 +596,7 @@ const CATALOGO_DESCRITORES = {
          coluna comum) vai ao banco ANTES deste editor ir ao ar.
          A peça com Sagração é mágica de qualquer jeito: itemEhMagico. */
       { col: 'magico', tipo: 'opcoes', rotuloKey: 'campoMagico',
-        opcoes: ['Sim', 'Não'], booleano: true, largura: 'curta' },
+        opcoes: ['Sim', 'Não'], booleano: true },   // do tamanho dos vizinhos (01/01/2027, usuário: 'O campo "mágico" está menor')
       /* Técnica que o pergaminho ensina (22/10/2026): mesmo molde do campo
          Magia — o banco guarda o NOME; só os Consumíveis (pergaminhos). */
       { col: 'tecnica', tipo: 'opcoes', rotuloKey: 'campoTecnica', fonte: 'tecnicas',

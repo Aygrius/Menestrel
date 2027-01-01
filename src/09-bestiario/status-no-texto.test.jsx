@@ -167,11 +167,12 @@ describe('efeitos e proteções em Características', () => {
 /* O que ainda era linha (30/10/2026, usuário: "Em relação ao que ficou
    faltando como linha, faça a mudança"). */
 describe('mãos e criatura na frase', () => {
-  it('o escudo diz as mãos de cada raça, e quem não pode usar', () => {
+  // 01/01/2027 — "um item só terá um valor fixo para uso de mãos para todas as raças".
+  it('o escudo diz quantas mãos ocupa, um valor só, sem raça', () => {
     const t = frase({ slug: 'pipa', nome: 'Escudo Pipa', categoria_equip: 'escudo',
-      maos_pequenino: 2, maos_anao: 1, maos_outras: null }).textContent;
-    expect(t).toMatch(/Ocupa 2 mãos para pequeninos e 1 mão para anões\./);
-    expect(t).toMatch(/Não pode ser usado pelas demais raças\./);
+      maos_pequenino: 2, maos_anao: 1, maos_outras: 1 }).textContent;
+    expect(t).toMatch(/Ocupa 1 mão\./);
+    expect(t).not.toMatch(/pequeninos|anões|demais raças/);
   });
 
   it('o animal diz a criatura e se é montaria', () => {
