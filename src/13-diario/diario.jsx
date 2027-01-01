@@ -720,7 +720,14 @@ function DetalheEntradaModal({
      imagem, o texto ocupa a largura como antes. */
   const pinturaDaCriatura = entrada.tipo === 'criatura' && typeof window !== 'undefined' && window.arteDaCriatura
     ? window.arteDaCriatura(entrada) : null;
-  const secaoDescricao = (antes, titulo = null) => {
+  /* CARACTERÍSTICAS E PESSOAS ANTES DA DESCRIÇÃO (01/01/2027, usuário: "Ao clicar
+     em um reino, cidade, etc, o bloco 'características' e 'pessoas' vem antes de
+     descrição"). A pintura continua abrindo a janela: por isso ela sai de
+     dentro da descrição (`semArte`) e vai sozinha para o topo (`arteDoLugar`). */
+  const arteDoLugar = entrada.imagem_url ? (
+    <div className="diario-det-arte"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
+  ) : null;
+  const secaoDescricao = (antes, titulo = null, semArte = false) => {
     const nomeDaAba = titulo || (en ? 'Description' : 'Descrição');
     const texto = entrada.descricao ? paragrafos(entrada.descricao) : (
       <p className="diario-det-desc diario-det-vazio">{en ? 'No description available.' : 'Nenhuma descrição disponível.'}</p>
@@ -731,7 +738,7 @@ function DetalheEntradaModal({
        pintura abre a janela, de ponta a ponta, e o texto vem embaixo. */
     return (
       <>
-        {entrada.imagem_url ? (
+        {semArte ? null : entrada.imagem_url ? (
           <div className="diario-det-arte"><img src={entrada.imagem_url} alt={entrada.nome} /></div>
         ) : pinturaDaCriatura ? (
           /* Sem imagem própria, a criatura mostra o rosto pintado do sistema
@@ -1041,15 +1048,16 @@ function DetalheEntradaModal({
   if (entrada.tipo === 'cidade') {
     return moldura(<DiarioModalNome entrada={entrada} />, (
       <>
-        <div className="diario-aba-grupo" data-aba={tituloHistoria}>
-          {secaoFundacao}
-          {secaoDescricao(null, tituloHistoria)}
-        </div>
+        {arteDoLugar}
         <div className="diario-aba-grupo" data-aba={en ? 'Details' : 'Detalhes'}>
           {secaoCaracteristicas(pares)}
-          {secaoTexto(en ? 'Culture' : 'Cultura', attrs?.cultura ?? entrada.cultura)}
           {secaoPessoas}
+          {secaoTexto(en ? 'Culture' : 'Cultura', attrs?.cultura ?? entrada.cultura)}
           {secaoTexto(en ? 'Rumors' : 'Rumores', attrs?.rumores ?? entrada.rumores)}
+        </div>
+        <div className="diario-aba-grupo" data-aba={tituloHistoria}>
+          {secaoFundacao}
+          {secaoDescricao(null, tituloHistoria, true)}
         </div>
         {secaoNota}
       </>
@@ -1057,10 +1065,11 @@ function DetalheEntradaModal({
   }
   return moldura(<DiarioModalNome entrada={entrada} />, (
     <>
-      {secaoFundacao}
-      {secaoDescricao(null, tituloHistoria)}
+      {arteDoLugar}
       {secaoCaracteristicas(pares)}
       {secaoPessoas}
+      {secaoFundacao}
+      {secaoDescricao(null, tituloHistoria, true)}
       {secaoTexto(en ? 'Rumors' : 'Rumores', attrs?.rumores ?? entrada.rumores)}
       {secaoNota}
     </>
