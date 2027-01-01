@@ -724,6 +724,41 @@ function mapaCriaturasNoNome(nome, criaturas) {
   const palavras = new Set(mapaSemAcento(nome).split(/[^a-z]+/).filter((p) => p.length >= 4).flatMap((p) => [p, p.replace(/s$/, '')]));
   return (criaturas || []).filter((c) => [c.subtipo, c.nome].some((t) => { const k = mapaSemAcento(t || ''); return k.length >= 4 && palavras.has(k); }));
 }
+/* O MAR É O MAR (01/01/2027, usuário: 'Eu cliquei na cidade de Bassani, e
+   apareceu "Grupo Grande de Búfalos" no mar.'). Duas causas. A grade de água
+   não diz se a célula é mar ou rio, e o ponto molhado tomava o terreno do nome
+   de água mais próximo — junto à foz, o do rio. E quem vive em "Pradaria, Rio"
+   bebe no rio, não nada nele. Agora: mar é a água LARGA ligada à borda do mapa
+   (rio e lago são estreitos ou fechados), calculado uma vez por grade; e em
+   ponto molhado só aparece quem não tem terra firme entre os habitats. */
+const _mapaMarDaGrade = new WeakMap();
+function mapaMarDaGrade(agua) {
+  if (_mapaMarDaGrade.has(agua)) return _mapaMarDaGrade.get(agua);
+  const { nx, ny, celulas } = agua, R = 2;
+  const molhada = (i, j) => i < 0 || j < 0 || i >= nx || j >= ny || celulas[j * nx + i] === 1;   // fora do mapa é mar
+  const largo = new Uint8Array(nx * ny), mar = new Uint8Array(nx * ny), fila = [];
+  for (let j = 0; j < ny; j += 1) for (let i = 0; i < nx; i += 1) {
+    let ok = true;
+    for (let dj = -R; ok && dj <= R; dj += 1) for (let di = -R; di <= R; di += 1) if (!molhada(i + di, j + dj)) { ok = false; break; }
+    if (ok) { largo[j * nx + i] = 1; if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) { mar[j * nx + i] = 1; fila.push(j * nx + i); } }
+  }
+  for (let q = 0; q < fila.length; q += 1) {
+    const c = fila[q], i = c % nx, j = (c - i) / nx;
+    [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].forEach(([a, b]) => {
+      if (a < 0 || b < 0 || a >= nx || b >= ny) return;
+      const k = b * nx + a; if (largo[k] && !mar[k]) { mar[k] = 1; fila.push(k); }
+    });
+  }
+  // de volta até a praia: a célula molhada a até R do miolo do mar é mar
+  const out = new Uint8Array(nx * ny);
+  fila.forEach((c) => { const i = c % nx, j = (c - i) / nx;
+    for (let dj = -R; dj <= R; dj += 1) for (let di = -R; di <= R; di += 1) {
+      const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < nx && b < ny && celulas[b * nx + a] === 1) out[b * nx + a] = 1;
+    } });
+  _mapaMarDaGrade.set(agua, out);
+  return out;
+}
+const mapaSoDeAgua = (c) => !mapaLista(c && c.habitat).some((h) => MAPA_TERRA_FIRME.includes(h));
 function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   const lista = criaturas || [], material = lista.filter((c) => mapaLista(c.plano).includes('Material'));
   if (!lista.length || !agua) return [];
@@ -736,6 +771,8 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   const vivem = (h) => porHabitat[h] || (porHabitat[h] = nomes(mapaFaunaDoHabitat(lista, h)));
   const daRegiao = (k) => { if (!k) return []; if (!porRegiao[k]) { const r = MAPA_FAUNA_DA_REGIAO[k]; porRegiao[k] = nomes((r.foraDoPlano ? lista : material).filter(r.quem)); } return porRegiao[k]; };
   const molhado = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && agua.celulas[j * agua.nx + i] === 1; };
+  const marDaGrade = mapaMarDaGrade(agua);
+  const noMar = (p) => { const i = Math.floor(p.x / agua.cel), j = Math.floor(p.y / agua.cel); return i >= 0 && j >= 0 && i < agua.nx && j < agua.ny && marDaGrade[j * agua.nx + i] === 1; };
   // a terra natal de quem a traz no nome: os pontos do mapa com aquele nome
   const terraDe = new Map();
   const comuns = new Set();
@@ -762,7 +799,9 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   pontos.forEach(({ p, h, id, perto, k }) => {
     const naAgua = molhado(p);
     let habitat;
-    if (terrenoDoLugar) habitat = terrenoDoLugar;
+    // no mar aberto é Mar, diga o que disser o nome do lugar ou o rio mais perto
+    if (naAgua && noMar(p)) habitat = 'Mar';
+    else if (terrenoDoLugar) habitat = terrenoDoLugar;
     else if (naAgua) { const t = maisPerto(p, aguas, 500); habitat = t ? t.habitat : 'Mar'; }
     else {
       const beira = (h >>> 12) % 3 === 0 ? maisPerto(p, aguas.filter((t) => t.habitat === 'Rio'), 90) : null;
@@ -770,10 +809,10 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
       habitat = t ? t.habitat : 'Pradaria';
     }
     const locais = daRegiao(mapaRegiaoDoPonto(p, reinos)).filter((c) => emCasa(c, p));
-    const geral = vivem(habitat).filter((c) => emCasa(c, p));
+    const geral = vivem(habitat).filter((c) => emCasa(c, p) && (!naAgua || mapaSoDeAgua(c)));
     // os naturais dali que vivem neste terreno, mais os da fauna da região
     const naturais = geral.filter((c) => terraDe.has(c) && !comuns.has(c));
-    const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c))];
+    const daqui = [...naturais, ...locais.filter((c) => mapaLista(c.habitat).includes(habitat) && !naturais.includes(c) && (!naAgua || mapaSoDeAgua(c)))];
     const tipicos = daqui.length ? daqui : (naAgua ? [] : locais);
     const fonte = tipicos.length && (h >>> 14) % 3 !== 0 ? tipicos : geral;   // dois em cada três falam da região
     const daCasa = citadas.length && k % 2 === 0 ? citadas : null;   // a criatura que dá nome ao lugar
@@ -2674,7 +2713,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaMarDaGrade, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,

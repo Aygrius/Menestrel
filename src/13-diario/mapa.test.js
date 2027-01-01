@@ -682,6 +682,43 @@ describe('o nome das criaturas escrito no mapa', () => {
   const agua = { cel: 100, nx: 60, ny: 47, celulas: Uint8Array.from({ length: 60 * 47 }, (_, k) => (k % 60 < 6 ? 1 : 0)) };
   const todos = [...fauna, { id: 7, nome: 'Sereia', tipo: 'Místico', plano: 'Material', habitat: 'Mar' }];
   const perto = (lista, x, y, r) => lista.filter((n) => Math.hypot(n.x - x, n.y - y) < r);
+  /* 01/01/2027, usuário: 'Eu cliquei na cidade de Bassani, e apareceu "Grupo
+     Grande de Búfalos" no mar.' Uma costa com um rio estreito desaguando nela;
+     o nome do rio fica junto à foz, mais perto do mar do que qualquer nome de mar. */
+  describe('o mar é o mar, mesmo junto à foz de um rio', () => {
+    // mar: x < 1000 (10 células); rio: a linha j = 20, de x = 1000 a 3000, 1 célula de largura
+    const costa = { cel: 100, nx: 60, ny: 47, celulas: Uint8Array.from({ length: 60 * 47 }, (_, k) => (k % 60 < 10 || (Math.floor(k / 60) === 20 && k % 60 < 30) ? 1 : 0)) };
+    const bichos = [
+      { id: 1, nome: 'Búfalo Mediterrâneo', subtipo: 'Búfalo', coletivo: 'Grupo Grande', tipo: 'Animal', plano: 'Material', habitat: 'Pradaria, Rio' },
+      { id: 2, nome: 'Bagre', subtipo: 'Bagre', coletivo: 'Solitário', tipo: 'Animal', plano: 'Material', habitat: 'Rio' },
+      { id: 3, nome: 'Sardinha', subtipo: 'Sardinha', coletivo: 'Grupo Grande', tipo: 'Animal', plano: 'Material', habitat: 'Mar' },
+    ];
+    const rio = { id: 'rio', tipo: 'local', nome: 'Rio Teste', x: 1100, y: 2050, estilo: { geo: 'rio' } };
+    const cidade = { id: 'bassani', tipo: 'cidade', nome: 'Bassani', x: 1020, y: 1900 };
+    const molhada = (n) => costa.celulas[Math.floor(n.y / 100) * 60 + Math.floor(n.x / 100)] === 1;
+    it('a grade separa o mar (largo, ligado à borda) do rio (estreito)', () => {
+      const mar = window.mapaMarDaGrade(costa);
+      expect(mar[20 * 60 + 3]).toBe(1);      // mar aberto
+      expect(mar[20 * 60 + 9]).toBe(1);      // a praia
+      expect(mar[20 * 60 + 20]).toBe(0);     // o rio, terra adentro
+      expect(mar[10 * 60 + 30]).toBe(0);     // terra
+    });
+    it('em volta da cidade costeira, o búfalo não aparece na água e o bagre não aparece no mar', () => {
+      const nomes = window.mapaCriaturasNoMapa([rio, cidade], bichos, costa, false, { id: 'bassani', nome: 'Bassani', x: 1020, y: 1900, raio: 130, n: 24 });
+      expect(nomes.length).toBeGreaterThan(0);
+      const naAgua = nomes.filter(molhada);
+      expect(naAgua.length).toBeGreaterThan(0);
+      expect(naAgua.map((n) => n.nome)).not.toContain('Grupo Grande de Búfalos');
+      const noMar = naAgua.filter((n) => n.x < 1000 && Math.floor(n.y / 100) !== 20);
+      expect(noMar.length).toBeGreaterThan(0);
+      expect(noMar.every((n) => n.nome === 'Grupo Grande de Sardinhas')).toBe(true);
+    });
+    it('na grade do mundo, ponto molhado nenhum traz bicho de terra firme', () => {
+      const nomes = window.mapaCriaturasNoMapa([rio], bichos, costa);
+      expect(nomes.filter(molhada).map((n) => n.nome)).not.toContain('Grupo Grande de Búfalos');
+      expect(nomes.filter((n) => n.x < 700).every((n) => n.nome === 'Grupo Grande de Sardinhas')).toBe(true);
+    });
+  });
   it('os nomes se espalham pelo mapa, no terreno de cada ponto', () => {
     const lugares = [serra('s', 5000, 4000)];
     const nomes = window.mapaCriaturasNoMapa(lugares, todos, agua);
