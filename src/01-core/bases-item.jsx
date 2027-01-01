@@ -110,7 +110,7 @@ const BASES_ITEM = [
      luvas-medio); o Braçal empresta a do Avambraço até ter a sua. */
   { slug: 'luvas-leve', nome: 'Luva', familia: 'Armadura Leve', slots: ['luva'], onde: BASE_EQUIP },
   { slug: 'luvas-medio', nome: 'Guante', familia: 'Armadura Média', slots: ['luva'], onde: BASE_EQUIP },
-  { slug: 'bracal-pesado', nome: 'Braçal', familia: 'Armadura Pesada', slots: ['braco'], onde: BASE_EQUIP, arte: 'bracos-medio' },
+  { slug: 'bracal-pesado', nome: 'Braçal', familia: 'Armadura Pesada', slots: ['braco'], onde: BASE_EQUIP, arte: 'bracal-pesado' },
   ...armadura('pernas', ['perna'], ['Calça', 'Greva', 'Greva Fechada']),
   ...armadura('caneleiras', ['canela'], ['Caneleira', 'Perneira', 'Perneira Pesada']),
   ...armadura('botas', ['pe'], ['Coturno', 'Bota', 'Bota Pesada']),

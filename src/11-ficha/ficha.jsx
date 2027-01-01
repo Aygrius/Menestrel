@@ -2214,6 +2214,8 @@ const ARTE_PINTADA = new Set([
   'peitoral-leve', 'peitoral-medio', 'peitoral-pesado',
   'bracos-leve', 'bracos-medio', 'bracos-pesado',
   'luvas-leve', 'luvas-medio', 'luvas-pesado',
+  // O Braçal, a nona peça pesada (01/01/2027): cópia do desenho do leão, como as outras bases.
+  'bracal-pesado',
   'pernas-leve', 'pernas-medio', 'pernas-pesado',
   'botas-leve', 'botas-medio', 'botas-pesado',
   'caneleiras-leve', 'caneleiras-medio', 'caneleiras-pesado',
@@ -2339,6 +2341,15 @@ const ARTE_PINTADA = new Set([
   'armadura-muralha-verrogar-elmo-fechado', 'armadura-muralha-verrogar-espaldar-pesado', 'armadura-muralha-verrogar-cota-completa', 'armadura-muralha-verrogar-manopla', 'armadura-muralha-verrogar-perneira-pesada', 'armadura-muralha-verrogar-greva-fechada', 'armadura-muralha-verrogar-bota-pesada', 'armadura-muralha-verrogar-escudo-pipa',
   'armadura-blur-elmo-fechado', 'armadura-blur-espaldar-pesado', 'armadura-blur-cota-completa', 'armadura-blur-manopla', 'armadura-blur-perneira-pesada', 'armadura-blur-greva-fechada', 'armadura-blur-bota-pesada', 'armadura-blur-escudo-pipa',
   'armadura-celestial-elmo-fechado', 'armadura-celestial-espaldar-pesado', 'armadura-celestial-cota-completa', 'armadura-celestial-manopla', 'armadura-celestial-perneira-pesada', 'armadura-celestial-greva-fechada', 'armadura-celestial-bota-pesada', 'armadura-celestial-escudo-pipa',
+  // A nona peça de cada conjunto e a Escama de Dragão inteira (01/01/2027).
+  'armadura-leao-luva', 'armadura-leao-guante', 'armadura-leao-bracal',
+  'armadura-nobre-luva', 'armadura-nobre-guante', 'armadura-nobre-bracal',
+  'armadura-sagrada-luva', 'armadura-sagrada-guante', 'armadura-sagrada-bracal',
+  'armadura-pequeninos-luva', 'armadura-portis-luva', 'armadura-elemental-luva',
+  'armadura-amien-guante', 'armadura-filanti-guante', 'armadura-infernal-guante',
+  'armadura-muralha-verrogar-bracal', 'armadura-blur-bracal', 'armadura-celestial-bracal',
+  'armadura-dragao-elmo-aberto', 'armadura-dragao-espaldar', 'armadura-dragao-cota-parcial', 'armadura-dragao-avambraco', 'armadura-dragao-guante',
+  'armadura-dragao-greva', 'armadura-dragao-perneira', 'armadura-dragao-bota-media', 'armadura-dragao-escudo-aquecedor',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas
@@ -2628,6 +2639,8 @@ const ARTE_ITEM_SLUG = new Set([
   'marfim_celestial', 'marfim_mistica', 'marfim_podre',
   // Couro Podre e Fumo de Rolo (31/12/2026, à tarde).
   'couro_podre', 'fumo_de_rolo',
+  // Penas e sangues que faltavam (01/01/2027): cada tipo com a sua pintura.
+  'pena', 'pena_mistica', 'pena_podre', 'sangue_animal', 'sangue_mistico', 'sangue_podre', 'sangue_demoniaco',
   // 31/12/2026, usuário: "A bainha pequena e bainha curta são a mesma coisa." A
   // Bainha Curta ficou com a pintura nova; a antiga segue na Bainha Longa.
   'bainha_longa',
