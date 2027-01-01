@@ -390,7 +390,8 @@ describe('itens — campos que o banco restringe', () => {
     expect(valores('slot_equip')).toEqual(Object.keys(window.REGIOES_EQUIP).sort());
   });
   it('icone passa pelo normalizador, e todo valor válido casa a itens_icone_formato_chk', () => {
-    expect(MAP.itens.campos.find((c) => c.col === 'icone').formato).toBe('icone');
+    // 01/01/2027 — 'Remova o campo "ícone" dos itens, não usamos mais isso': o campo saiu do editor; o normalizador segue para quem o chama.
+    expect(MAP.itens.campos.find((c) => c.col === 'icone')).toBeUndefined();
     const chk = /^ti-[a-z0-9-]+$/;
     for (const t of ['ti-paw', 'ti ti-paw', '<i class="ti ti-file-star"></i>', 'Paw Print', 'Garra Ácida']) {
       const r = window.normalizarIcone(t);

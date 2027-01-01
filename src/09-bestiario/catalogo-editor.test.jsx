@@ -1056,37 +1056,13 @@ describe('criatura — a primeira linha da grade', () => {
 /* "Na hora de criar um novo item para vincular às criaturas, apareceu: new row
    for relation "itens" violates check constraint "itens_icone_formato_chk""
    (usuário, 14/09/2026). O banco só aceita ^ti-[a-z0-9-]+$. */
-describe('itens — ícone no formato do banco', () => {
-  const criarItem = async (icone) => {
+/* O CAMPO ÍCONE SAIU (01/01/2027, usuário: 'Remova o campo "ícone" dos itens, não
+   usamos mais isso'). Os testes do formato ti-nome foram com ele. */
+describe('itens — sem o campo Ícone', () => {
+  it('o editor de item não desenha o campo Ícone', () => {
     montar({ tabela: 'itens', linha: null });
-    digitar('nome', 'Presas');
-    digitar('icone', icone);
-    salvar();
-  };
-
-  it.each([
-    ['ti ti-paw', 'ti-paw'],
-    ['<i class="ti ti-paw"></i>', 'ti-paw'],
-    ['paw', 'ti-paw'],
-    ['ti-paw', 'ti-paw'],
-  ])('"%s" grava "%s"', async (digitado, gravado) => {
-    await criarItem(digitado);
-    await vi.waitFor(() => expect(ultimoInsert).not.toBeNull());
-    expect(ultimoInsert.payload.icone).toBe(gravado);
-  });
-
-  // A prévia mora no círculo dentro do campo desde 23/10/2026 (CampoIcone).
-  it('mostra a prévia do ícone no círculo do campo', () => {
-    montar({ tabela: 'itens', linha: null });
-    digitar('icone', 'ti ti-paw');
-    expect(document.querySelector('.campo-icone .campo-preco-moeda i').className).toBe('ti ti-paw');
-  });
-
-  it('formato impossível avisa e não manda nada ao banco', async () => {
-    await criarItem('garras!');
-    expect(document.querySelector('.catalogo-icone-erro').textContent).toMatch(/Ícone inválido/);
-    await vi.waitFor(() => expect(document.querySelector('.err-msg')).toBeTruthy());
-    expect(ultimoInsert).toBeNull();
+    expect(document.querySelector('[name="icone"]')).toBeNull();
+    expect(document.querySelector('[name="nome"]')).not.toBeNull();
   });
 });
 

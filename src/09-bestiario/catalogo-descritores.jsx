@@ -466,7 +466,9 @@ const CATALOGO_DESCRITORES = {
          Texto livre fazia o insert falhar com o erro do Postgres (14/09/2026).
          formato: 'icone' → o editor aceita "ti-paw", "ti ti-paw", o <i> colado
          do site do Tabler ou só "paw", grava "ti-paw" e mostra a prévia. */
-      { col: 'icone',     tipo: 'texto', rotuloKey: 'campoIcone', formato: 'icone' },
+      /* O CAMPO ÍCONE SAIU DO EDITOR (01/01/2027, usuário: 'Remova o campo "ícone" dos
+         itens, não usamos mais isso'). A coluna itens.icone continua no banco, com o
+         que já havia; o editor só não a mostra nem a grava mais. */
       { col: 'valor_latao', tipo: 'numero', rotuloKey: 'campoValorLatao', min: 0 },
       { col: 'ocupa', grupos: ['Armas', 'Armaduras', 'Vestimentas', 'Consumíveis', 'Instrumentos', 'Itens', 'Minerais', 'Moedas', 'Recipientes', 'Diario'],       tipo: 'numero', rotuloKey: 'campoOcupa',      min: 0 },
       // O banco guarda a SIGLA (S/L); a tela mostra a palavra. Ver

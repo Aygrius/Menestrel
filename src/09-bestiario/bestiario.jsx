@@ -3882,10 +3882,9 @@ function numerosDoItem(it, lang, { fora, resistenciaTexto } = {}) {
      dele: o da classe (absorção e defesa) e o do poço daquela armadura. */
   const _conj = !sai('conjunto') && it.conjunto && it.grupo === 'Armaduras' ? bonusDoConjuntoPorExtenso(it, en) : null;
   if (_conj) c.push({ chave: 'conjunto', rotulo: en ? 'Full set' : 'Conjunto completo', valor: _conj });
-  /* O NÍVEL NA CADEIA DE FABRICAÇÃO (30/12/2026): Primário, Secundário… Só
-     no item que tem receita ou serve de material. */
-  const _nv = !sai('cadeia') && window.nivelGuardado ? window.nivelGuardado(it.slug) : null;
-  if (_nv) c.push({ chave: 'cadeia', rotulo: en ? 'Crafting tier' : 'Fabricação', valor: (window.nomeDoNivel || String)(_nv) });
+  /* A LINHA "FABRICAÇÃO" SAIU DAS CARACTERÍSTICAS (01/01/2027, usuário: 'Remova essa
+     linha "Fabricação Quinário" das características'). Era o nível do item na cadeia
+     de fabricação (Primário, Secundário…), de 30/12/2026. */
   /* Sem o preço na visualização (07/11/2026, usuário: "Ainda na visualização
      do item, remova o preço"). */
   return c;
