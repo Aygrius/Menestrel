@@ -1571,3 +1571,19 @@ ferramenta de JS não deixa mais LER, mas chamar funciona):
   `mnCri4` (chave = nome do arquivo: `aguia` … `zumbi`; baixar como `cri-<chave>` e gravar em
   `public/criaturas/<chave>.webp`, 640px, original em `Downloads/Criaturas`) — e, por fim, as condições
   (28 arquivos em `public/cond`; falta escrever os pedidos: olhar as pinturas atuais antes).
+
+### Fila geral FECHADA — 01/01/2027, 8h26 às 9h10
+
+O limite voltou às 8h26 e não bateu de novo (69 imagens). Feito e instalado, na main, nada publicado:
+
+- **Itens do Figma (4 que faltavam):** `quadro`, `sandalias`, `sarcofago`, `ticket`. Os 50 estão feitos.
+- **Criaturas do Figma (36):** todas, em `public/criaturas/<slug>.webp` (640px), originais em
+  `Downloads/Criaturas`. Folha: `preview/equip-arte/criaturas-figma-2027-01-01.jpg`.
+- **Condições (28):** os 10 objetos (mesmos motivos de 23/10/2026) e os 18 rostos (mesmas expressões e
+  poses da tabela de 04/12/2026), em `public/cond` (240px), originais em `Downloads/Condicoes`.
+  Cada rosto saiu de uma conversa própria, então o homem e a mulher não são a mesma pessoa de uma
+  condição para outra. Folha nova: `preview/equip-arte/condicoes-2027-01-01.jpg`; as antigas, lado a
+  lado, em `preview/equip-arte/cond-antigas.jpg`.
+
+Não sobrou pintura do Figma nesta fila. Os pedidos das condições ficaram em `mnCri4` (chaves
+`cond-<nome>`, `cond-<nome>-m`, `cond-<nome>-f`).
