@@ -990,3 +990,65 @@ describe('a ferramenta Geografia no trilho', () => {
     expect(fonte).toContain("if (!ne.soTexto) corpo += grupo(");
   });
 });
+
+/* 01/01/2027, usuário: 'O trilho "Material, Celestial, etc" deve ter só ícones.
+   O trilho "Rota, Reino, Cidade, etc" deve ter só ícones. Adicione um campo
+   centralizado no topo para busca de reino, cidade, local, geografia, npc.' */
+describe('a busca do topo e os trilhos só com ícones', () => {
+  const lugares = [
+    { id: 'r1', tipo: 'reino', nome: 'Calco', ficha: 'calco' },
+    { id: 'c1', tipo: 'cidade', nome: 'Saravossa', ficha: 'saravossa' },
+    { id: 'c2', tipo: 'cidade', nome: 'Sadom', ficha: 'sadom' },
+    { id: 'l1', tipo: 'local', nome: 'Torre de Ébano', ficha: 'torre' },
+    { id: 'g1', tipo: 'local', nome: 'Serra de Saupami', geo: 'serra' },
+    { id: 'p1', tipo: 'ponto', nome: 'Sarau da mesa' },
+  ];
+  const lore = [
+    { id: 'n1', tipo: 'npc', nome: 'Sara Olhos-Claros', atributos: { cidade: 'saravossa' } },
+    { id: 'n2', tipo: 'npc', nome: 'Ébano, o Mudo', atributos: {} },
+    { id: 'x1', tipo: 'cidade', nome: 'Sarnal' },
+  ];
+  it('acha reino, cidade, local, geografia e pessoa, sem acento, com quem começa pelo texto na frente', () => {
+    const r = window.mapaBuscaDoTopo('sa', lugares, lore, false);
+    expect(r.map((a) => a.nome)).toEqual(['Sadom', 'Sara Olhos-Claros', 'Saravossa', 'Serra de Saupami']);
+    expect(r.map((a) => a.grupo)).toEqual(['Cidade', 'Pessoa', 'Cidade', 'Geografia']);
+    expect(window.mapaBuscaDoTopo('ebano', lugares, lore, false).map((a) => [a.nome, a.grupo])).toEqual([['Ébano, o Mudo', 'Pessoa'], ['Torre de Ébano', 'Local']]);
+    expect(window.mapaBuscaDoTopo('calco', lugares, lore, true)[0]).toMatchObject({ grupo: 'Kingdom', lugar: 'r1', icone: 'ti-crown' });
+  });
+  it('a pessoa leva ao lugar onde vive, se ele estiver no mapa; ponto da mesa e ficha fora do mapa não entram', () => {
+    const r = window.mapaBuscaDoTopo('sar', lugares, lore, false);
+    expect(r.find((a) => a.tipo === 'npc')).toMatchObject({ lugar: 'c1', ficha: lore[0] });
+    expect(r.map((a) => a.nome)).not.toContain('Sarau da mesa');
+    expect(r.map((a) => a.nome)).not.toContain('Sarnal');
+    expect(window.mapaBuscaDoTopo('mudo', lugares, lore, false)[0].lugar).toBe(null);
+    expect(window.mapaBuscaDoTopo('   ', lugares, lore, false)).toEqual([]);
+  });
+  it('os dois trilhos do topo não escrevem mais o nome ao lado do ícone', () => {
+    const fonte = readFileSync(join(aqui, 'mapa.jsx'), 'utf8');
+    expect(fonte).toMatch(/class="mc-acao mp-ferr so-ico\$\{ligada\(k\)/);
+    expect(fonte).not.toMatch(/<span class="mc-acao-rotulo">\$\{FERR\[k\]\[1\]\}<\/span>/);
+    expect(fonte).toMatch(/'mc-acao mp-ferr mp-plano so-ico'/);
+    expect(fonte).not.toMatch(/<span>\{en \? p\.en : p\.pt\}<\/span>/);
+    // sem o nome, Cidade e Local não dividem o mesmo ícone
+    expect(fonte).toMatch(/cidade: \['ti-building-castle'/);
+  });
+  it('os planos ficam num trilho próprio, no canto de cima à esquerda; a escala é uma pílula como os outros', () => {
+    const fonte = readFileSync(join(aqui, 'mapa.jsx'), 'utf8'), css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
+    expect(fonte).toMatch(/className="mp-barra mp-barra-planos livro-trilho"/);
+    expect(css).toMatch(/\.mp-barra\.mp-barra-planos \{ right: auto; \}/);
+    expect(css).toMatch(/\.mp-escala \{[^}]*height: 46px;[^}]*border-radius: 999px;/);
+  });
+  it('na tela cheia só os trilhos do lado esquerdo desviam do cartão; busca e ferramentas ficam onde estavam', () => {
+    const css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
+    expect(css).toMatch(/\.mp-cheia \.mp-tela:not\(\.so-mapa\) :is\(\.mp-barra-planos, \.mp-escala\) \{ left: 268px; \}/);
+    expect(css).not.toMatch(/\.mp-cheia \.mp-tela:not\(\.so-mapa\) \.mp-barra:not\(\.mp-barra-zoom\) \{ left: 268px; \}/);
+    expect(css).not.toMatch(/left: 428px/);
+  });
+  it('a lista da busca é a do Ctrl + K, e a ficha do painel tem uma régua só entre as linhas', () => {
+    const fonte = readFileSync(join(aqui, 'mapa.jsx'), 'utf8'), css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
+    expect(fonte).toMatch(/className="mp-busca-lista busca-livro-lista mn-rolagem"/);
+    expect(fonte).toMatch(/'busca-livro-linha mp-busca-linha' \+ \(ativa \? ' is-ativa' : ''\)/);
+    expect(css).not.toMatch(/\.best-stat--linha \+ \.best-stat--linha \{ border-top/);
+    expect(css).toMatch(/\.diario-pessoas-do-lugar li:last-child \{ border-bottom: 0; \}/);
+  });
+});

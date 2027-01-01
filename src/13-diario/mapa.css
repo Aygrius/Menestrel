@@ -53,7 +53,13 @@
 #root .menestrel-ui .mp-ficha .best-secao + .best-secao { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--regua); }
 #root .menestrel-ui .mp-ficha .best-lista--2col { grid-template-columns: minmax(0, 1fr); columns: 1; }
 #root .menestrel-ui .mp-ficha .best-stat--linha { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 7px 0; }
-#root .menestrel-ui .mp-ficha .best-stat--linha + .best-stat--linha { border-top: 1px solid var(--regua); }
+/* UMA RÉGUA SÓ ENTRE AS LINHAS (01/01/2027, usuário: "nos campos características e
+   pessoas parece que a linha separadora de texto está duplicada"). A linha já traz
+   a régua de baixo (.best-stat--linha, index.css); a de cima, que havia aqui,
+   dobrava o traço. E a última linha de Características e de Pessoas não fecha com
+   régua: a da seção seguinte vem 18px abaixo, e eram duas paralelas. */
+#root .menestrel-ui .mp-ficha .best-lista > .best-stat--linha:last-child,
+#root .menestrel-ui .mp-ficha .diario-pessoas-do-lugar li:last-child { border-bottom: 0; }
 #root .menestrel-ui .mp-ficha .best-stat-val { white-space: normal; overflow: visible; text-overflow: clip; text-align: left; }
 #root .menestrel-ui .mp-tela.so-mapa { grid-template-columns: minmax(0, 1fr); }
 #root .menestrel-ui .mp-tela.so-mapa > .mp-painel { display: none; }
@@ -469,9 +475,13 @@
    padrão de cor de fonte, fundo e borda"): o chão e a borda de .mp-grupo, a
    letra de .livro-trilho .mc-acao-rotulo. A borda some como a dos trilhos
    ("SEM BORDA NOS TRILHOS", index.css, que lista .mp-escala). */
-#root .menestrel-ui .mp-escala { position: absolute; left: 12px; bottom: 12px; padding: 7px 14px 9px; border-radius: 10px; background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); pointer-events: none; }
-#root .menestrel-ui .mp-escala span { display: block; font: 700 15px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta-2); margin-bottom: 4px; }
-#root .menestrel-ui .mp-escala i { display: block; height: 6px; border: 1.5px solid var(--tinta-2); border-top: 0; }
+/* IGUAL AOS DEMAIS TRILHOS (01/01/2027, usuário: "o trilho lateral esquerdo
+   inferior onde mostra a legenda de escala fique igual aos demais trilhos"): a
+   mesma pílula de .mp-grupo, com os 46px de altura dela; o número e a régua
+   ficam lado a lado, como ícone e rótulo. */
+#root .menestrel-ui .mp-escala { position: absolute; left: 12px; bottom: 12px; height: 46px; box-sizing: border-box; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px; background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); pointer-events: none; }
+#root .menestrel-ui .mp-escala span { display: block; font: 700 15px var(--font-body); font-variant-numeric: lining-nums tabular-nums; color: var(--tinta-2); white-space: nowrap; }
+#root .menestrel-ui .mp-escala i { display: block; flex: none; height: 6px; border: 1.5px solid var(--tinta-2); border-top: 0; }
 #root .menestrel-ui .mp-estado { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #17110A; color: var(--tinta-2); font-size: var(--fs-base); }
 
 /* ───────── Celular: o mapa em cima, o painel embaixo ───────── */
@@ -525,14 +535,18 @@
   padding: 12px; box-sizing: border-box;
   background: rgba(20,15,10,.92); border: 1px solid var(--regua-forte); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.45);
 }
-/* com o cartão aberto, o trilho das ferramentas e a régua começam depois dele */
-#root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-barra:not(.mp-barra-zoom) { left: 268px; }
-#root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-escala { left: 268px; }
-#root .menestrel-ui .mp-pagina.mp-cheia .mp-tela[data-ficha]:not(.so-mapa) :is(.mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas), .mp-escala) { left: 428px; }
+/* CADA TRILHO NO SEU LUGAR NA TELA CHEIA (01/01/2027, usuário: 'Persista o lugar
+   de cada trilho quando o mapa estiver no modo "tela cheia"'). A busca segue no
+   meio do alto, as ferramentas à direita dela, as camadas no meio do pé e o zoom
+   no canto: nenhum deles anda mais quando o cartão abre. Só os dois do lado
+   esquerdo (planos e escala) começam depois do cartão, que flutua sobre aquele
+   canto — senão ficariam debaixo dele. */
+#root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) :is(.mp-barra-planos, .mp-escala) { left: 268px; }
+/* (o recuo de 428px da ficha aberta saiu: o cartão da tela cheia tem 240px com ou sem ficha) */
 @media (max-width: 768px) {
   /* Celular: o cartão desce para baixo, como a folha de baixo do mapa. */
   #root .menestrel-ui .mp-pagina.mp-cheia .mp-painel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 44dvh; }
-  #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-barra:not(.mp-barra-zoom) { left: 8px; }
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) .mp-barra-planos { left: 8px; }
   #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) :is(.mp-escala, .mp-barra-zoom) { bottom: calc(44dvh + 16px); }
   /* SÓ O MAPA NA TELA CHEIA DO CELULAR (06/12/2026, usuário: "O mapa
      fullscreen no celular não ta bom, os menus abaixo estão obstruídos"). A
@@ -580,9 +594,50 @@
    vizinha. Sem will-change: ele congela a escala e o zoom borra (testado). A borda clara que
    sairia entre eles (cada camada translúcida com o seu meio-pixel) é resolvida dentro do SVG,
    num <g opacity=".999"> que achata o ladrilho antes (scripts/mapa/infernal-ladrilhos.mjs). */
-/* O seletor de plano: ícone e nome, no trilho da barra do mapa. */
-#root .menestrel-ui .mp-planos .mc-acao { gap: 6px; padding: 0 14px 0 12px; }
-#root .menestrel-ui .mp-planos .mc-acao span { font: 700 15px var(--font-body); }
+/* O seletor de plano: só o ícone, como as ferramentas (01/01/2027, usuário: 'O
+   trilho "Material, Celestial, etc" deve ter só ícones'); o nome fica no balão. */
+
+/* A BUSCA DO TOPO (01/01/2027, usuário: "Adicione um campo centralizado no topo
+   para busca de reino, cidade, local, geografia, npc"). A pílula é a do trilho
+   (.mp-grupo: chão opaco, borda padrão) e a lista, a mesma pele em cartão. Os
+   trilhos da direita começam depois dela, para quebrar de linha em vez de
+   passar por cima. */
+#root .menestrel-ui .mp-busca { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(340px, calc(100% - 24px)); z-index: 3; cursor: auto; user-select: text; }
+#root .menestrel-ui .mp-busca-campo { height: 46px; box-sizing: border-box; gap: 8px; padding: 0 5px 0 14px; cursor: text; }
+#root .menestrel-ui .mp-busca-campo:focus-within { border-color: var(--vivo); }
+#root .menestrel-ui .mp-busca-campo > .ti { font-size: 18px; color: var(--vivo); }
+/* o aro de foco é o da pílula (:focus-within), não um retângulo dentro dela */
+#root .menestrel-ui .mp-tela .mp-busca .mp-busca-campo input,
+#root .menestrel-ui .mp-tela .mp-busca .mp-busca-campo input:focus { border: 0; outline: 0; box-shadow: none; border-radius: 0; background: transparent; }
+#root .menestrel-ui .mp-busca-campo input {
+  flex: 1 1 auto; min-width: 0; height: 34px; padding: 0; border: 0; outline: 0; background: transparent;
+  font: 600 15px var(--font-body); color: var(--tinta);
+}
+#root .menestrel-ui .mp-busca-campo input::placeholder { color: var(--tinta-2); opacity: 1; }
+/* A casca é a do menu solto do sistema (.select-pill-drop): chão opaco, régua
+   padrão, cantos de 16px e sombra funda. As linhas são as do Ctrl + K
+   (.busca-livro-linha, index.css); daqui só o grupo à direita. */
+#root .menestrel-ui .mp-busca-lista {
+  list-style: none; margin: 6px 0 0; border-radius: 16px; max-height: min(56dvh, 380px); overflow-y: auto;
+  background: var(--chao-celula-opaco); border: 1px solid var(--regua-forte); box-shadow: 0 14px 36px rgba(0,0,0,.55);
+}
+#root .menestrel-ui .mp-busca-lista .busca-livro-linha { flex: none; cursor: pointer; }
+#root .menestrel-ui .mp-busca-grupo { flex: none; font: 600 var(--fs-sm) var(--font-body); color: var(--tinta-2); }
+#root .menestrel-ui .mp-busca-vazio { padding: 10px 12px; font: 600 15px var(--font-body); color: var(--tinta-2); }
+/* Os planos no canto de cima, à esquerda (01/01/2027); com o painel aberto na
+   tela cheia, depois dele, como a escala. */
+#root .menestrel-ui .mp-barra.mp-barra-planos { right: auto; }
+@media (min-width: 769px) {
+  #root .menestrel-ui .mp-mapa > .mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas):not(.mp-barra-planos) { left: calc(50% + 182px); }
+}
+@media (max-width: 768px) {
+  #root .menestrel-ui .mp-busca { top: 8px; left: 8px; right: 8px; width: auto; translate: none; }
+  #root .menestrel-ui .mp-mapa > .mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas) { top: 62px; }
+  #root .menestrel-ui .mp-mapa > .mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas):not(.mp-barra-planos) { left: 140px; }
+  /* na tela cheia do celular, a busca e os trilhos de cima respeitam a área segura */
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-busca { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-mapa > .mp-barra:not(.mp-barra-zoom):not(.mp-barra-camadas) { top: calc(62px + env(safe-area-inset-top, 0px)); }
+}
 
 /* O lugar e o reino lado a lado no topo do passe (09/12/2026). */
 #root .menestrel-ui .mp-passe-nums.mp-passe-topo { border-top: 0; }

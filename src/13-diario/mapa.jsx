@@ -868,6 +868,39 @@ function mapaCriaturasNoMapa(lugares, criaturas, agua, en, em) {
   return out;
 }
 
+/* A BUSCA DO TOPO (01/01/2027, usuário: "Adicione um campo centralizado no
+   topo para busca de reino, cidade, local, geografia, npc"). Pura: recebe o que
+   o mapa pode mostrar a quem olha (`lugares`, já sem o que a névoa esconde) e
+   as fichas que ele conhece (`lore`), e devolve as linhas — nome e grupo, como
+   as listas das janelas (09/12/2026). Quem começa pelo texto vem antes. */
+const MAPA_BUSCA_MAX = 8;
+const MAPA_BUSCA_GRUPO = {
+  reino: ['Reino', 'Kingdom', 'ti-crown'], cidade: ['Cidade', 'City', 'ti-building-castle'], local: ['Local', 'Place', 'ti-map-pin'],
+  geografia: ['Geografia', 'Geography', 'ti-mountain'], npc: ['Pessoa', 'Person', 'ti-user'],
+};
+function mapaBuscaDoTopo(texto, lugares, lore, en) {
+  const sem = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const q = sem(texto);
+  if (!q) return [];
+  const itens = [], vistos = new Set();
+  const entra = (i) => { const k = i.tipo + ':' + sem(i.nome); if (!i.nome || vistos.has(k)) return; vistos.add(k); itens.push(i); };
+  (lugares || []).forEach((l) => {
+    if (!['reino', 'cidade', 'local'].includes(l.tipo)) return;
+    entra({ chave: 'l:' + l.id, tipo: l.tipo === 'local' && l.geo ? 'geografia' : l.tipo, nome: l.nome, lugar: l.id });
+  });
+  (lore || []).forEach((e) => {
+    if (!e || e.tipo !== 'npc') return;
+    // a pessoa leva o mapa até onde vive (ou nasceu), se esse lugar estiver nele
+    const onde = [e.atributos && e.atributos.cidade, e.atributos && e.atributos.origem].filter(Boolean).map(String);
+    const casa = (lugares || []).find((l) => l.ficha != null && onde.includes(String(l.ficha)));
+    entra({ chave: 'n:' + e.id, tipo: 'npc', nome: e.nome, ficha: e, lugar: casa ? casa.id : null });
+  });
+  return itens.map((i) => [sem(i.nome), i]).filter(([n]) => n.includes(q))
+    .sort((a, b) => (a[0].startsWith(q) ? 0 : 1) - (b[0].startsWith(q) ? 0 : 1) || a[0].localeCompare(b[0]))
+    .slice(0, MAPA_BUSCA_MAX)
+    .map(([, i]) => ({ ...i, grupo: MAPA_BUSCA_GRUPO[i.tipo][en ? 1 : 0], icone: MAPA_BUSCA_GRUPO[i.tipo][2] }));
+}
+
 function criarMotorMapa(raiz, cfg) {
   let fauna = Array.isArray(cfg.fauna) ? cfg.fauna : [];
   const L = MAPA_L, A = MAPA_A, dist = mapaDist, km = mapaKm, caminho = mapaComprimento, projeta = mapaProjeta;
@@ -1740,7 +1773,10 @@ function criarMotorMapa(raiz, cfg) {
   const FERR = {
     rota: ['ti-route', tr('Rota', 'Route')], marcar: ['ti-map-pin-plus', tr('Marcar', 'Mark')],
     reino: ['ti-crown', tr('Reino', 'Kingdom')],
-    cidade: ['ti-map-pin', tr('Cidade', 'City')], local: ['ti-map-pin', tr('Local', 'Place')],
+    /* SÓ ÍCONES (01/01/2027, usuário: 'O trilho "Rota, Reino, Cidade, etc" deve
+       ter só ícones'). Sem o nome ao lado, Cidade e Local não podem dividir o
+       mesmo pino: a Cidade fica com o castelo. O nome segue no aria-label e no balão. */
+    cidade: ['ti-building-castle', tr('Cidade', 'City')], local: ['ti-map-pin', tr('Local', 'Place')],
     geografia: ['ti-mountain', tr('Geografia', 'Geography')],
     criatura: ['ti-paw', tr('Criatura', 'Creature')],
     caminho: ['ti-road', tr('Caminho', 'Road')],
@@ -1767,7 +1803,7 @@ function criarMotorMapa(raiz, cfg) {
     if (comCriatura) quais.splice(quais.includes('caminho') ? quais.indexOf('caminho') : quais.length, 0, 'criatura');
     $('ferramentas').innerHTML = quais.map((k) =>
       // As peças do trilho do topo (.livro-trilho .mc-acao), não uma cópia delas (15/11/2026).
-      `<button type="button" class="mc-acao mp-ferr${ligada(k) ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${ligada(k)}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i><span class="mc-acao-rotulo">${FERR[k][1]}</span></button>`).join('');
+      `<button type="button" class="mc-acao mp-ferr so-ico${ligada(k) ? ' is-ativo' : ''}" data-modo="${k}" aria-pressed="${ligada(k)}" aria-label="${FERR[k][1]}" data-dica="${FERR[k][1]}"><i class="ti ${FERR[k][0]}" aria-hidden="true"></i></button>`).join('');
     $('barra').classList.toggle('cheia', mestre);
     elMapa.classList.toggle('ferramenta', !!modo);
     elMapa.classList.toggle('editando-nomes', ehTextos());
@@ -1959,6 +1995,7 @@ function criarMotorMapa(raiz, cfg) {
        desmarca sozinho"): o clique no aviso ou num campo virava toque no mapa,
        que redesenhava o cartão e tirava o cursor do campo. */
     if (e.target.closest && e.target.closest('.mp-aviso, input, select, textarea, label')) return;
+    if (e.target.closest && e.target.closest('.mp-busca')) return;   // nem a busca do topo (01/01/2027)
     const { px, py } = local(e);
     // Com a ferramenta Nomes, o nome tocado vai junto com o dedo.
     const nomeGeoEl = ehTextos() && !novaEntrada && !pondoCidade && e.target.closest && e.target.closest('.mp-geo-nome');
@@ -2101,11 +2138,12 @@ function criarMotorMapa(raiz, cfg) {
   ouvir(elMapa, 'pointercancel', soltar);
   ouvir(elMapa, 'pointerleave', () => { if (passa) { passa = null; elMapa.classList.remove('aponta'); desenhar(); } });
   ouvir(elMapa, 'wheel', (e) => {
+    if (e.target.closest && e.target.closest('.mp-busca')) return;   // a lista da busca rola sozinha
     e.preventDefault();
     const { px, py } = local(e);
     zoomEm(px, py, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)));
   }, { passive: false });
-  ouvir(elMapa, 'dblclick', (e) => { if (e.target.closest('button') || modo || mestre) return; const { px, py } = local(e); const p = noMundo(px, py); voar(p.x, p.y, cam.s * 1.8, 500); });
+  ouvir(elMapa, 'dblclick', (e) => { if (e.target.closest('button, .mp-busca') || modo || mestre) return; const { px, py } = local(e); const p = noMundo(px, py); voar(p.x, p.y, cam.s * 1.8, 500); });
   ouvir(elMapa, 'keydown', (e) => {
     if (e.target !== elMapa) return;
     const passo = 90, t = { ArrowLeft: [passo, 0], ArrowRight: [-passo, 0], ArrowUp: [0, passo], ArrowDown: [0, -passo] }[e.key];
@@ -2311,6 +2349,18 @@ function criarMotorMapa(raiz, cfg) {
       juntarMundo(); acertarNomes(); if (pronto) desenhar();
     },
     buscar(texto) { busca = texto || ''; listas(); },
+    /* A busca do topo: o que este olhar pode achar no mapa, e ir até lá.
+       `semFicha`: só leva o mapa (quem abre a janela é a pessoa procurada). */
+    achaveis() {
+      return mesa.lugares.filter((l) => l.nome && !oculto(l))
+        .map((l) => ({ id: l.id, nome: (l.estilo && l.estilo.texto) || l.nome, tipo: l.tipo, geo: (l.estilo && l.estilo.geo) || null, ficha: l.ficha != null ? l.ficha : null }));
+    },
+    irPara(id, semFicha) {
+      const l = lugarId(id); if (!l) return false;
+      focar(focoDoLugar(l));
+      if (semFicha) fichaNoPainel = chaveDoFoco(); else abrirFichaDoFoco();
+      return true;
+    },
     /* As criaturas chegaram (ou mudaram): os nomes miúdos se refazem. */
     receberFauna(lista) { fauna = Array.isArray(lista) ? lista : []; if (pronto) geoDesenhar(true); },
     /* O rodapé da janela do lugar (10/12/2026) aperta o mesmo botão do passe. */
@@ -2434,6 +2484,9 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
   const raiz = React.useRef(null), motor = React.useRef(null);
   const [estado, setEstado] = React.useState('carregando');   // 'carregando' | 'pronto' | 'erro'
   const [query, setQuery] = React.useState('');
+  const [buscaTopo, setBuscaTopo] = React.useState('');
+  const [buscaAberta, setBuscaAberta] = React.useState(false);
+  const [buscaAtiva, setBuscaAtiva] = React.useState(0);
   const [catalogo, setCatalogo] = React.useState(null);     // { cidades, nomes, lore }
   const [versaoCatalogo, setVersaoCatalogo] = React.useState(0);
   const [fichaAberta, setFichaAberta] = React.useState(null);
@@ -2597,6 +2650,27 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
   }, [historiaId, pjId, mestre, en, banco, base, semMesa, ehImperador, plano]);
 
   React.useEffect(() => { if (motor.current) motor.current.buscar(query); }, [query, estado]);
+  const achadosDoTopo = React.useMemo(
+    () => (buscaTopo.trim() && motor.current ? mapaBuscaDoTopo(buscaTopo, motor.current.achaveis(), (catalogo && catalogo.lore) || [], en) : []),
+    [buscaTopo, catalogo, estado, plano, en]);
+  const escolherDoTopo = (a) => {
+    if (!a || !motor.current) return;
+    if (a.tipo === 'npc') { if (a.lugar != null) motor.current.irPara(a.lugar, true); setFichaAberta({ ficha: a.ficha, acoes: [] }); }
+    else motor.current.irPara(a.lugar);
+    setBuscaTopo(''); setBuscaAberta(false); setBuscaAtiva(0);
+  };
+  const teclaDaBusca = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!achadosDoTopo.length) return;
+      e.preventDefault(); setBuscaAberta(true);
+      setBuscaAtiva((i) => (i + (e.key === 'ArrowDown' ? 1 : achadosDoTopo.length - 1)) % achadosDoTopo.length);
+    } else if (e.key === 'Enter') { e.preventDefault(); escolherDoTopo(achadosDoTopo[Math.min(buscaAtiva, achadosDoTopo.length - 1)]); }
+    else if (e.key === 'Escape' && (buscaTopo || buscaAberta)) {
+      // o Esc primeiro limpa a busca; só depois sai da tela cheia ou da ferramenta
+      e.preventDefault(); e.stopPropagation(); if (e.nativeEvent) e.nativeEvent.stopImmediatePropagation();
+      setBuscaTopo(''); setBuscaAberta(false); setBuscaAtiva(0);
+    }
+  };
 
   /* As cidades cadastradas vêm à parte: o mapa não espera por elas, e uma
      falha aqui só deixa o passe sem a ficha. */
@@ -2695,22 +2769,65 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
               <svg className="mp-nevoa" data-el="nevoa" viewBox={`0 0 ${MAPA_L} ${MAPA_A}`} aria-hidden="true" />
               <div data-el="marcadores" />
             </div>
-            <div className="mp-barra livro-trilho" data-el="barra">
-              {podeTrocarPlano && (
+            {/* OS PLANOS NO CANTO DE CIMA, À ESQUERDA (01/01/2027, usuário: 'O trilho
+                "Material, Celestial, etc" fica no canto esquerdo superior'): um trilho
+                só deles, como o do zoom e o das camadas. */}
+            {podeTrocarPlano && (
+              <div className="mp-barra mp-barra-planos livro-trilho">
                 <div className="mp-grupo mp-planos" role="group" aria-label={en ? 'Plane' : 'Plano'}>
                   {MAPA_PLANOS.map((p) => (
-                    <button key={p.id} type="button" className={'mc-acao mp-ferr mp-plano' + (p.id === plano ? ' is-ativo' : '')}
+                    <button key={p.id} type="button" className={'mc-acao mp-ferr mp-plano so-ico' + (p.id === plano ? ' is-ativo' : '')}
                       aria-pressed={p.id === plano} aria-label={en ? p.en : p.pt} data-dica={en ? p.en : p.pt} onClick={() => { if (p.id !== plano) { setQuery(''); setPlano(p.id); } }}>
-                      <i className={'ti ' + p.ic} aria-hidden="true" /><span>{en ? p.en : p.pt}</span>
+                      <i className={'ti ' + p.ic} aria-hidden="true" />
                     </button>
                   ))}
                 </div>
-              )}
+              </div>
+            )}
+            <div className="mp-barra livro-trilho" data-el="barra">
               <div className="mp-grupo" data-el="ferramentas" />
               {/* O aviso da ferramenta mora no trilho (21/11/2026, usuário: "A mensagem
                   'Escolha na lista...' está acima do trilho e está fora do padrão"):
                   uma linha só dele, logo abaixo dos botões, com a pele do trilho. */}
               <div className="mp-aviso-linha"><div className="mp-aviso" data-el="aviso" /></div>
+            </div>
+            {/* A BUSCA DO TOPO (01/01/2027): um campo no meio do alto do mapa; supera o
+                "removam o botão de buscar" de 09/12/2026. A lista é nome e grupo. */}
+            <div className="mp-busca" role="search"
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setBuscaAberta(false); }}>
+              <label className="mp-grupo mp-busca-campo">
+                <i className="ti ti-search" aria-hidden="true" />
+                <input type="text" value={buscaTopo} autoComplete="off" spellCheck={false} enterKeyHint="search"
+                  role="combobox" aria-expanded={buscaAberta && achadosDoTopo.length > 0} aria-controls="mp-busca-lista" aria-autocomplete="list"
+                  aria-activedescendant={buscaAberta && achadosDoTopo.length ? 'mp-busca-op-' + Math.min(buscaAtiva, achadosDoTopo.length - 1) : undefined}
+                  aria-label={en ? 'Search kingdoms, cities, places, geography and people' : 'Buscar reino, cidade, local, geografia ou pessoa'}
+                  placeholder={en ? 'Search the map' : 'Buscar no mapa'}
+                  onChange={(e) => { setBuscaTopo(e.target.value); setBuscaAberta(true); setBuscaAtiva(0); }}
+                  onFocus={() => setBuscaAberta(true)} onKeyDown={teclaDaBusca} />
+                {buscaTopo && (
+                  <button type="button" className="mc-acao mp-ferr so-ico" aria-label={en ? 'Clear search' : 'Limpar a busca'} data-dica={en ? 'Clear' : 'Limpar'}
+                    onClick={() => { setBuscaTopo(''); setBuscaAtiva(0); }}><i className="ti ti-x" aria-hidden="true" /></button>
+                )}
+              </label>
+              {buscaAberta && buscaTopo.trim() && (
+                /* A LISTA É A DO CTRL + K (01/01/2027, usuário: 'a lista suspensa de
+                   "buscar" está no padrão?'): as mesmas classes (.busca-livro-lista e
+                   .busca-livro-linha), e com elas a linha em pílula e a lâmina que
+                   desce de linha em linha e pousa na escolhida (.is-ativa). */
+                <ul className="mp-busca-lista busca-livro-lista mn-rolagem" id="mp-busca-lista" role="listbox" aria-label={en ? 'Results' : 'Resultados'}>
+                  {achadosDoTopo.length === 0 && <li className="busca-livro-aviso mp-busca-vazio">{en ? 'Nothing with that name.' : 'Nada com esse nome.'}</li>}
+                  {achadosDoTopo.map((a, i) => { const ativa = i === Math.min(buscaAtiva, achadosDoTopo.length - 1); return (
+                    <li key={a.chave} role="option" id={'mp-busca-op-' + i} aria-selected={ativa}
+                      className={'busca-livro-linha mp-busca-linha' + (ativa ? ' is-ativa' : '')}
+                      onMouseMove={() => { if (!ativa) setBuscaAtiva(i); }}
+                      onMouseDown={(e) => e.preventDefault()} onClick={() => escolherDoTopo(a)}>
+                      <i className={'ti ' + a.icone + ' busca-livro-ic'} aria-hidden="true" />
+                      <span className="busca-livro-nome">{a.nome}</span>
+                      <span className="mp-busca-grupo">{a.grupo}</span>
+                    </li>
+                  ); })}
+                </ul>
+              )}
             </div>
             {/* O zoom fica no canto inferior direito (17/11/2026, usuário). */}
             <div className="mp-barra mp-barra-zoom livro-trilho">
@@ -2754,7 +2871,7 @@ function MapaView({ lang, profile, historiaId, pj = null, trilhoPaginas = null, 
 }
 
 Object.assign(window, {
-  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaMarDaGrade, mapaTerrenoDe, mapaChaoDoPonto, mapaFatorDoSul, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
+  mapaHabitatDoLugar, mapaFaunaDoHabitat, mapaCriaturasNoMapa, mapaBuscaDoTopo, mapaMarDaGrade, mapaTerrenoDe, mapaChaoDoPonto, mapaFatorDoSul, mapaRegiaoDoPonto, mapaRotuloDoGrupo, mapaPlural, mapaOrigemDaCriatura, mapaPovoDaCriatura, mapaCriaturasNoNome, mapaTerrenoDoNome, mapaPesoDaCriatura, mapaEscolherPorPeso,
   MapaView, criarMotorMapa, mapaApiSupabase, mapaSemente, mapaNormalizar,
   mapaDist, mapaKm, mapaComprimento, mapaProjeta, mapaCaminhoNaTela, mapaRotaPelosCaminhos,
   MAPA_PINTADAS, MAPA_KM, MAPA_KM_DIA_A_PE, MAPA_KM_DIA_A_CAVALO, MAPA_KM_DIA_VOANDO, MAPA_KM_DIA_NAVEGANDO, MAPA_FORA, mapaNavegacao, mapaAguaDe, mapaSugestoesDeRota, mapaMenorCaminho, mapaCorposDeAgua, mapaItinerario,
