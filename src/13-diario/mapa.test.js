@@ -1042,7 +1042,9 @@ describe('a busca do topo e os trilhos só com ícones', () => {
     const css = readFileSync(join(aqui, 'mapa.css'), 'utf8');
     expect(css).toMatch(/\.mp-cheia \.mp-tela:not\(\.so-mapa\) :is\(\.mp-barra-planos, \.mp-escala\) \{ left: 268px; \}/);
     expect(css).not.toMatch(/\.mp-cheia \.mp-tela:not\(\.so-mapa\) \.mp-barra:not\(\.mp-barra-zoom\) \{ left: 268px; \}/);
-    expect(css).not.toMatch(/left: 428px/);
+    // com a ficha aberta o cartão tem os mesmos 400px de fora da tela cheia
+    expect(css).toMatch(/\.mp-cheia \.mp-tela\[data-ficha\] \.mp-painel \{ width: 400px; \}/);
+    expect(css).toMatch(/\.mp-cheia \.mp-tela\[data-ficha\]:not\(\.so-mapa\) :is\(\.mp-barra-planos, \.mp-escala\) \{ left: 428px; \}/);
   });
   it('a lista da busca é a do Ctrl + K, e a ficha do painel tem uma régua só entre as linhas', () => {
     const fonte = readFileSync(join(aqui, 'mapa.jsx'), 'utf8'), css = readFileSync(join(aqui, 'mapa.css'), 'utf8');

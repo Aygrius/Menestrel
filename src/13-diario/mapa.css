@@ -542,7 +542,15 @@
    esquerdo (planos e escala) começam depois do cartão, que flutua sobre aquele
    canto — senão ficariam debaixo dele. */
 #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela:not(.so-mapa) :is(.mp-barra-planos, .mp-escala) { left: 268px; }
-/* (o recuo de 428px da ficha aberta saiu: o cartão da tela cheia tem 240px com ou sem ficha) */
+/* O CARTÃO NÃO ENCOLHE NA TELA CHEIA (01/01/2027, usuário: "O card com as
+   informações do lado esquerdo não pode diminuir de tamanho no modo tela cheia").
+   Com a ficha aberta o painel tem 400px fora da tela cheia (.mp-tela[data-ficha]);
+   aqui ficava nos 240px do painel vazio. Os mesmos 400px, e planos e escala
+   começam depois dele. No celular o cartão segue de ponta a ponta, embaixo. */
+@media (min-width: 769px) {
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela[data-ficha] .mp-painel { width: 400px; }
+  #root .menestrel-ui .mp-pagina.mp-cheia .mp-tela[data-ficha]:not(.so-mapa) :is(.mp-barra-planos, .mp-escala) { left: 428px; }
+}
 @media (max-width: 768px) {
   /* Celular: o cartão desce para baixo, como a folha de baixo do mapa. */
   #root .menestrel-ui .mp-pagina.mp-cheia .mp-painel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 44dvh; }
