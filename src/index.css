@@ -20384,17 +20384,16 @@ html, body,
    esquerdo e o texto de descrição do lado direito, inline"). A pintura vira um
    quadrado; a descrição, quando vem logo depois dela, sobe para o lado. O resto
    da janela segue de ponta a ponta, embaixo. */
-#root .menestrel-ui .ms-pintura { width: 200px; height: 200px; flex: none; }
-#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) {
-  display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; align-content: start;
-}
-#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) > * { grid-column: 1 / -1; min-width: 0; }
-#root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) > .ms-pintura { grid-column: 1; align-self: start; }
-#root .menestrel-ui .ms-body > .ms-pintura + .best-secao--descricao { grid-column: 2; margin-top: 0; }
-@media (max-width: 640px) {
-  #root .menestrel-ui .ms-pintura { width: 120px; height: 120px; }
-  #root .menestrel-ui .ms-body:has(> .ms-pintura + .best-secao--descricao) { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
-}
+/* A PINTURA NA LARGURA DA JANELA, A DESCRIÇÃO EMBAIXO (01/01/2027, usuário: "a imagem
+   estava ficando grande do tamanho do modal, eu quero que fique assim, e abaixo vem
+   a descrição"). Desfaz, a pedido, o quadrado de 200px à esquerda com o texto ao
+   lado (09/12/2026). Segue quadrada e inteira (contain), de margem a margem. */
+#root .menestrel-ui .ms-pintura { width: 100%; height: auto; aspect-ratio: 1; flex: none; }
+/* O MESMO RESPIRO DOS DOIS LADOS (01/01/2027, usuário: "o lado direito parece estar
+   com um espaçamento maior"): a barra de rolagem comia 10px só da direita.
+   O espaço da barra fica sempre reservado e sai do respiro da direita (24 − 10),
+   para o conteúdo seguir na linha do título e terminar a 24px da borda. */
+#root .menestrel-ui .ms-modal.modal-compendio .ms-body { scrollbar-gutter: stable; padding-right: 14px; }
 
 /* AMBIENTAÇÃO E COMPÊNDIO EM COLUNAS (09/12/2026, usuário: "Eu quero que as
    tabelas de 'Ambientação' e de 'Compêndio' sejam iguais as tabelas de
@@ -20991,7 +20990,7 @@ html, body,
    embaixo. */
 #root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > :is(.best-secao, .best-magia, .ms-pintura) { margin-top: 0; margin-bottom: 0; }
 #root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > * + :is(.best-secao, .best-magia) { margin-top: 20px; }
-#root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > .ms-pintura + .best-secao--descricao { margin-top: 0; }
+#root#root .menestrel-ui .modal-best-detalhe:not(.modal-criatura) .best-detail > .ms-pintura + .best-secao--descricao { margin-top: 20px; }   /* a pintura em cima, a descrição embaixo (01/01/2027) */
 
 /* ── ESTUDAR: O SALDO JUNTO DO CUSTO (27/12/2026) ────────────────────────────
    Usuário: "o total apareça junto com o custo [...] bola de fogo ficaria
