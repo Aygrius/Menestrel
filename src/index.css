@@ -20169,11 +20169,14 @@ html, body,
 /* NO CAMPO ÚNICO (01/01/2027, usuário: "O campo onde se digita 100% na chance de
    cair está fora de padrão"): era uma caixinha de 4ch com canto de 4px; agora a
    altura, o canto, a fonte e o foco dos outros campos da janela. */
-#root .menestrel-ui .cat-itens-chance {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--tinta-2);
+#root .menestrel-ui .cat-itens-chance { flex: none; position: relative; display: inline-flex; align-items: center; }
+/* o ti-percentage dentro do campo, na mesma posição do olho do Buscar */
+#root .menestrel-ui .cat-itens-chance > .busca-ic {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%); z-index: 1;
+  font-size: var(--fs-sm); line-height: 1; color: var(--tinta-3); pointer-events: none;
 }
 #root .menestrel-ui .cat-itens-chance > input {
-  width: 72px; height: var(--campo-h); box-sizing: border-box; padding: 0 12px; text-align: right;
+  width: 84px; height: var(--campo-h); box-sizing: border-box; padding: 0 12px 0 32px; text-align: left;
   background: transparent; border: 1px solid var(--regua-forte); border-radius: var(--campo-raio);
   color: var(--campo-tinta); font: 400 var(--fs-sm) var(--font-body); font-variant-numeric: tabular-nums;
   outline: none; transition: border-color .15s ease;

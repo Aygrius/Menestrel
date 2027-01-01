@@ -339,6 +339,11 @@ const CATALOGO_DESCRITORES = {
          criaturas de uma floresta, rio ou serra — só as do plano Material. */
       { col: 'habitat',  tipo: 'multiopcoes', rotuloKey: 'campoHabitat', largura: 'quarto',
         opcoes: ['Floresta', 'Rio', 'Mar', 'Pradaria', 'Montanha', 'Deserto', 'Gelo'] },
+      /* AO LADO DO HABITAT (01/01/2027, usuário: 'Coloque o "Perfil no automático" ao
+         lado de "Habitat"'); ficava no fim do formulário, com largura 'meia' — hoje a
+         dos outros seletores ('O campo "Perfil no automático" também está fora de padrão'). */
+      { col: 'perfil_auto', tipo: 'opcoes', rotuloKey: 'campoPerfilAuto', largura: 'quarto',
+        opcoes: ['Padrão', 'Agressivo', 'Cauteloso', 'Protetor'] },
       /* ATRIBUTOS (25/09/2026): "os atributos podem variar entre -2 e 8 (no
          caso das criaturas)". `escala` = [mín, máx]: desde 26/09/2026 o
          editor desenha um DROPDOWN com os valores (eram botões redondos). intelecto é TEXT no banco, diferente dos outros
@@ -380,9 +385,6 @@ const CATALOGO_DESCRITORES = {
       { col: 'habilidades',        tipo: 'lista', rotuloKey: 'campoHabilidades',        fonte: 'habilidades' },
       /* O PERFIL NO AUTOMÁTICO (18/11/2026): como a criatura luta quando o
          Mestre a põe no automático. É o padrão; na luta ele troca no card. */
-      // Da largura dos outros seletores (01/01/2027, usuário: 'O campo "Perfil no automático" também está fora de padrão'): era 'meia'.
-      { col: 'perfil_auto', tipo: 'opcoes', rotuloKey: 'campoPerfilAuto',
-        opcoes: ['Padrão', 'Agressivo', 'Cauteloso', 'Protetor'] },
       /* CALCULADOS (14/09/2026) — só leitura, sempre da conta. Antes eram
          sugestões sobrescrevíveis; agora "são calculados automaticamente com
          base nas informações inseridas". `texto`: o valor é texto (o nome da

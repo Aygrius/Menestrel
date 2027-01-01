@@ -207,6 +207,9 @@ function ChanceDeCair({ valor, rotulo, onChange }) {
   const [txt, setTxt] = React.useState(null);
   return (
     <span className="cat-itens-chance">
+      {/* O ícone dentro do campo, como o olho do Buscar (01/01/2027, usuário: 'o campo
+          de porcentagem deve ter <i class="ti ti-percentage"></i>. Padronize'). */}
+      <i className="ti ti-percentage busca-ic" aria-hidden="true" />
       <input type="text" inputMode="numeric" maxLength={3} aria-label={rotulo}
         value={txt != null ? txt : String(valor)}
         onFocus={(ev) => ev.target.select()}
@@ -216,7 +219,6 @@ function ChanceDeCair({ valor, rotulo, onChange }) {
           if (limpo !== '') onChange(Number(limpo));
         }}
         onBlur={() => { if (txt === '') onChange(100); setTxt(null); }} />
-      <span aria-hidden="true">%</span>
     </span>
   );
 }
