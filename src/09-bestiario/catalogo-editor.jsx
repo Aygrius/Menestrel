@@ -1068,8 +1068,9 @@ function campoDoGrupo(campo, form) {
   if (campo.quando && form && form[campo.quando.col] === campo.quando.valor) return true;
   /* `so` (01/01/2027, usuário: 'O campo "Magia" só vai aparecer se a origem for
      "Mágico". O campo "Tipo de Armadura" só vai aparecer se o "Grupo" for
-     "Armadura". O campo "Dano" só vai aparecer se o grupo for "Armas".'): nesses
-     três a condição é a única porta — valor já gravado NÃO segura o campo na
+     "Armadura". O campo "Dano" só vai aparecer se o grupo for "Armas".'): em Tipo
+     de Armadura e Dano a condição é a única porta (a Magia voltou a aparecer em
+     quem já carrega uma, pedido do mesmo dia) — valor já gravado NÃO segura o campo na
      tela. O valor continua na linha e é regravado igual. */
   if (campo.so) return false;
   const v = form ? form[campo.col] : null;

@@ -1383,8 +1383,12 @@ describe('itens: cada grupo com os seus campos', () => {
     montar({ tabela: 'itens', linha: { slug: 'cota', nome: 'Cota', grupo: 'Armaduras' } });
     expect(rotulo('Tipo de Armadura')).toBe(true);
   });
-  it('Magia só com origem Mágico, mesmo com magia gravada', () => {
+  // 'Quero que o campo magia apareça nos itens que carregam magia' (01/01/2027).
+  it('Magia com origem Mágico ou no item que já carrega uma magia', () => {
     montar({ tabela: 'itens', linha: { slug: 'perg', nome: 'Pergaminho', grupo: 'Consumíveis', origem: 'Comum', magia: 'Acalanto' } });
+    expect(rotulo('Magia')).toBe(true);
+    cleanup();
+    montar({ tabela: 'itens', linha: { slug: 'corda', nome: 'Corda', grupo: 'Itens', origem: 'Comum' } });
     expect(rotulo('Magia')).toBe(false);
     cleanup();
     montar({ tabela: 'itens', linha: { slug: 'anel', nome: 'Anel', grupo: 'Itens', origem: 'Mágico' } });

@@ -586,10 +586,11 @@ const CATALOGO_DESCRITORES = {
          (magiaDoItem casa pelo nome); a lista vem da tabela `fonte` quando o
          editor abre e entra depois do "nenhuma" daqui. */
       /* SÓ COM ORIGEM MÁGICO (01/01/2027, usuário: 'O campo "Magia" só vai aparecer
-         se a origem for "Mágico"'). O item de outra origem que já carrega uma
-         magia (pergaminhos, frascos) guarda a coluna, mas não mostra o campo. */
+         se a origem for "Mágico"'; e, no mesmo dia, avisado dos 279 itens de outra
+         origem que carregam magia: 'Quero que o campo magia apareça nos itens que
+         carregam magia'). Por isso SEM `so`: a magia já gravada segura o campo. */
       { col: 'magia',  tipo: 'opcoes', rotuloKey: 'campoMagia', fonte: 'magias', comNivel: 'nivel_magia',
-        quando: { col: 'origem', valor: 'Mágico' }, so: true,
+        quando: { col: 'origem', valor: 'Mágico' },
         opcoes: [{ value: '', label: '—' }] },
       /* Fora da tela desde 23/10/2026: o nível vem junto com a magia escolhida
          (campo magia, comNivel). Continua no payload — é o que se grava. */
