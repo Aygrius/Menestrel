@@ -20166,15 +20166,19 @@ html, body,
   min-width: 0; padding: 6px 0; border-bottom: 1px solid var(--regua);
 }
 #root .menestrel-ui .cat-itens-chances-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* NO CAMPO ÚNICO (01/01/2027, usuário: "O campo onde se digita 100% na chance de
+   cair está fora de padrão"): era uma caixinha de 4ch com canto de 4px; agora a
+   altura, o canto, a fonte e o foco dos outros campos da janela. */
 #root .menestrel-ui .cat-itens-chance {
-  flex: none; display: inline-flex; align-items: baseline; gap: 3px; color: var(--tinta-2);
+  flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--tinta-2);
 }
 #root .menestrel-ui .cat-itens-chance > input {
-  width: 4ch; padding: 2px 3px; text-align: right;
-  background: transparent; border: 1px solid var(--regua-forte); border-radius: 4px;
-  color: var(--tinta); font: inherit; font-variant-numeric: tabular-nums;
+  width: 72px; height: var(--campo-h); box-sizing: border-box; padding: 0 12px; text-align: right;
+  background: transparent; border: 1px solid var(--regua-forte); border-radius: var(--campo-raio);
+  color: var(--campo-tinta); font: 400 var(--fs-sm) var(--font-body); font-variant-numeric: tabular-nums;
+  outline: none; transition: border-color .15s ease;
 }
-#root .menestrel-ui .cat-itens-chance > input:focus-visible { outline: 2px solid var(--vivo); outline-offset: 1px; }
+#root .menestrel-ui .cat-itens-chance > input:focus { border-color: var(--campo-borda-foco); }
 
 /* ── O GRUPO NA LINHA DO NOME, NO CELULAR (09/12/2026) ───────────────────────
    Usuário: "No modo celular de itens, o grupo fica inline, não abaixo." Até
@@ -21495,9 +21499,10 @@ html, body,
 #root .menestrel-ui .catalogo-duas > .catalogo-form-grid { min-width: 0; }
 #root .menestrel-ui .catalogo-ficha-viva {
   position: sticky; top: 0; align-self: start; min-width: 0; box-sizing: border-box;
-  max-height: calc(100dvh - 220px); overflow-y: auto; padding: 0 2px 4px 0;   /* sem régua em pé (01/01/2027, usuário: "Remova a linha separadora vertical do modal") */
+  max-height: calc(100dvh - 220px); overflow-y: auto; padding: 0 2px 4px 0;
+  margin-top: 14px;   /* a ficha começa na linha do primeiro rótulo do formulário (01/01/2027, usuário: 'O campo "Compêndio" e seu espaçamento está fora de padrão') */   /* sem régua em pé (01/01/2027, usuário: "Remova a linha separadora vertical do modal") */
 }
-#root .menestrel-ui .catalogo-ficha-viva-rotulo { display: block; margin: 0 0 10px; font: 800 var(--fs-rotulo, 12px)/1.2 var(--font-body); letter-spacing: var(--rotulo-espaco, .12em); text-transform: uppercase; color: var(--tinta-3); }
+#root .menestrel-ui .catalogo-ficha-viva-rotulo { display: block; margin: 0 0 6px; font: 800 var(--fs-rotulo, 12px)/1.6 var(--font-body); letter-spacing: var(--rotulo-espaco, .12em); text-transform: uppercase; color: var(--tinta-3); }
 #root .menestrel-ui .catalogo-ficha-viva-arte { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--regua-forte); margin: 0 0 12px; }
 #root .menestrel-ui .catalogo-ficha-viva-nome { margin: 0 0 12px; font: 600 var(--fs-titulo, 20px)/1.2 var(--font-title); color: var(--tinta); overflow-wrap: anywhere; }
 #root .menestrel-ui .catalogo-ficha-viva-vazia { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-body); color: var(--tinta-2); }

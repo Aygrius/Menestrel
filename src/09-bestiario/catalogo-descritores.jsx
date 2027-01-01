@@ -380,7 +380,8 @@ const CATALOGO_DESCRITORES = {
       { col: 'habilidades',        tipo: 'lista', rotuloKey: 'campoHabilidades',        fonte: 'habilidades' },
       /* O PERFIL NO AUTOMÁTICO (18/11/2026): como a criatura luta quando o
          Mestre a põe no automático. É o padrão; na luta ele troca no card. */
-      { col: 'perfil_auto', tipo: 'opcoes', rotuloKey: 'campoPerfilAuto', largura: 'meia',
+      // Da largura dos outros seletores (01/01/2027, usuário: 'O campo "Perfil no automático" também está fora de padrão'): era 'meia'.
+      { col: 'perfil_auto', tipo: 'opcoes', rotuloKey: 'campoPerfilAuto',
         opcoes: ['Padrão', 'Agressivo', 'Cauteloso', 'Protetor'] },
       /* CALCULADOS (14/09/2026) — só leitura, sempre da conta. Antes eram
          sugestões sobrescrevíveis; agora "são calculados automaticamente com

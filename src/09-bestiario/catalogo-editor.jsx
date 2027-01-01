@@ -114,8 +114,10 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
           itens, como ritual em magia, armadura em criatura, eu quero 8 campos
           por linha, sendo 4 campos para os itens e 4 para seletores de
           quantidade, com tamanho igual"): item e quantidade lado a lado, e a
-          busca na próxima casa livre. Só a mochila conta quantidade; arma e
-          peça vestida mostram o 1 travado, para a grade ficar igual. */}
+          busca na próxima casa livre. Só a mochila conta quantidade.
+          ARMA E ARMADURA SEM O SELETOR (01/01/2027, usuário: "Qual a necessidade de
+          ter o campo seletor de quantidade em 'armadura' e 'arma' se não posso
+          usar?"): a peça vestida é sempre uma; o "1" travado saiu. */}
       <div className="cat-itens-grade">
         {visiveis.map(({ e, i, papel }) => {
           const cat = porSlug && porSlug[e.slug];
@@ -135,11 +137,11 @@ function CatalogoEquipamento({ label, valor, onChange, catalogo, porSlug, t, par
                   <i className="ti ti-x" aria-hidden="true" />
                 </button>
               </span>
-              <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={qtd} min={1} max={naMochila ? Infinity : 1}
+              {(e.slot === F.SLOT_MOCHILA) && <QuantidadeStepper className="catalogo-lista-qtd cat-itens-qtd" value={qtd} min={1} max={naMochila ? Infinity : 1}
                 disabled={!naMochila}
                 onChange={(nv) => mudarQtd(i, nv - qtd)}
                 propsMenos={{ 'aria-label': `${t.equipMenos}: ${nome}` }}
-                propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />
+                propsMais={{ 'aria-label': `${t.equipMais}: ${nome}` }} />}
             </React.Fragment>
           );
         })}
