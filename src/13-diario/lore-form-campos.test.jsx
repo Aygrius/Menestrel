@@ -171,7 +171,7 @@ describe('Cidade', () => {
   it('Nome e Reino na mesma linha, e o Reino não se repete embaixo', () => {
     montar('cidade');
     const linha = document.querySelector('.diario-form-linha-nome--cidade');
-    expect([...linha.querySelectorAll('.diario-field-label')].map((l) => l.textContent.trim())).toEqual(['Nome', 'Reino']);
+    expect([...linha.querySelectorAll('.diario-field-label')].map((l) => l.textContent.trim())).toEqual(['Nome', 'Reino', 'População', 'Religião'])   // População e Religião subiram em 01/01/2027;
     expect(rotulos().filter((r) => r === 'Reino')).toHaveLength(1);
   });
 
@@ -183,10 +183,14 @@ describe('Cidade', () => {
     expect(rotulos()).not.toContain('Capital');
   });
 
-  it('os campos novos: Governante, Religião, Economia e Rumores — Defesas saiu (22/10/2026)', () => {
+  // 01/01/2027 — 'Remova o campo "Governante" e coloque os campos "população" e "religião" inline com nome e reino.'
+  it('Religião, Rumores e População; sem Governante e sem Defesas; População e Religião na linha do Nome', () => {
     montar('cidade');
-    expect(rotulos()).toEqual(expect.arrayContaining(['Governante', 'Religião', 'Rumores', 'População']));
+    expect(rotulos()).toEqual(expect.arrayContaining(['Religião', 'Rumores', 'População']));
     expect(rotulos()).not.toContain('Defesas');
+    expect(rotulos()).not.toContain('Governante');
+    const linha = Array.from(document.querySelectorAll('.diario-form-linha-nome--cidade4 > div > .diario-field-label')).map((l) => l.textContent.trim());
+    expect(linha).toEqual(['Nome', 'Reino', 'População', 'Religião']);
   });
   // 15/11/2026: Fundação · História · Cultura · Pessoas · Rumores. A Economia saiu do formulário (a Cultura nasceu dela).
   it('os tópicos: Fundação, História, Cultura, Pessoas e Rumores', () => {

@@ -31,10 +31,12 @@ describe('Mapa — a janela do lugar', () => {
   });
   // 30/12/2026, usuário: "mostre o nome dos personagens daquela cidade e sua
   // profissão, além de seus rumores (se houver)".
-  it('a janela recebe as pessoas, e a lista mostra o rumor de cada uma', () => {
+  // 01/01/2027: a lista ficou só com nome e classe; o rumor saiu dela.
+  it('a janela recebe as pessoas, e a lista mostra só nome e classe', () => {
     expect(mapa).toContain("sb().rpc('listar_catalogo_global', { p_tipo: 'npc' })");
     expect(mapa).toContain("map((e) => ({ ...e, tipo: 'npc' }))");
-    expect(diario).toContain('className="diario-pessoa-rumor"');
+    expect(diario).not.toContain('className="diario-pessoa-rumor"');
+    expect(diario).toContain('className="diario-pessoa-meta"');
   });
   it('Mover e Excluir pelo motor; com lugar escolhido, só quem está nele', () => {
     expect(mapa).toContain("out.push({ acao: 'mover'");

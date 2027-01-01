@@ -7537,6 +7537,8 @@ body:not(:has(.rl-root)) .menestrel-ui.at-root { --at-topo: 16px; }
 
 /* Cidade: Nome e Reino na mesma linha (26/09/2026). */
 #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--cidade { grid-template-columns: minmax(0, 1fr) 260px; }
+/* a cidade: Nome · Reino · População · Religião numa linha (01/01/2027) */
+#root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--cidade.diario-form-linha-nome--cidade4 { grid-template-columns: minmax(0, 1fr) 200px 130px 180px; }
 @media (max-width: 640px) {
   #root .menestrel-ui .diario-form-linha-nome.diario-form-linha-nome--cidade { grid-template-columns: minmax(0, 1fr); }
 }

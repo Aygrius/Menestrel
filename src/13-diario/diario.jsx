@@ -865,7 +865,8 @@ function DetalheEntradaModal({
   // Campos texto-longo do NPC que ganham aba própria (não aparecem na grade).
   const NPC_PARAGRAFO_CAMPOS = new Set(['rumores']);
   // Campos ocultos no modal Cidade/Local (redundantes ou irrelevantes para o contexto).
-  const CIDADE_EXCLUIR_CAMPOS = new Set(['reino', 'populacao']);
+  // Governante (01/01/2027, usuário: 'Remova o campo "Governante"'): saiu do formulário e da ficha; o valor segue guardado.
+  const CIDADE_EXCLUIR_CAMPOS = new Set(['reino', 'populacao', 'governante']);
   // A População volta na cidade (01/12/2026): é da aba Detalhes, com Governante e Religião.
   const excluiNoLugar = (k) => ehCidadeOuLocal && CIDADE_EXCLUIR_CAMPOS.has(k) && !(entrada.tipo === 'cidade' && k === 'populacao');
   const ehLugar = LUGAR_TIPOS.has(entrada.tipo);
@@ -1031,9 +1032,9 @@ function DetalheEntradaModal({
             <li key={p.id}>
               <span className="diario-pessoa-nome">{p.nome}</span>
               {p.atributos?.profissao && <span className="diario-pessoa-meta">{p.atributos.profissao}</span>}
-              {/* O rumor da pessoa, embaixo do nome (30/12/2026, usuário: "além de
-                  seus rumores (se houver)"). */}
-              {p.atributos?.rumores && <p className="diario-pessoa-rumor">{p.atributos.rumores}</p>}
+              {/* SÓ NOME E CLASSE (01/01/2027, usuário: mudar de nome + cargo + rumor para
+                  "Celsior Altana / Conselheiro da Paz"). O rumor da pessoa, posto aqui em
+                  30/12/2026, saiu da lista; continua na ficha dela. */}
             </li>
           ))}
         </ul>
@@ -2639,7 +2640,7 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
         /* CIDADE: Reino na linha do Nome (26/09/2026, "o input reino fica
            inline com nome"). LOCAL, igual (22/10/2026) — lá o reino é
            opcional. */
-        <div className="diario-form-linha-nome diario-form-linha-nome--cidade">
+        <div className={'diario-form-linha-nome diario-form-linha-nome--cidade' + (tipo === 'cidade' ? ' diario-form-linha-nome--cidade4' : '')}>
           <div>
             <label className="diario-field-label">{tl.nome}</label>
             <input className="diario-input" type="text" value={v.nome} onChange={(e) => set({ nome: e.target.value })} autoFocus />
@@ -2655,6 +2656,29 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
               ]}
             />
           </div>
+          {/* POPULAÇÃO E RELIGIÃO NA LINHA DO NOME (01/01/2027, usuário: 'coloque os campos
+              "população" e "religião" inline com nome e reino'). Só a cidade as tem. */}
+          {tipo === 'cidade' && (
+            <div>
+              <label className="diario-field-label">{tl.populacao}</label>
+              <input className="diario-input" type="number" min="0" value={v.atributos?.populacao ?? ''} onChange={(e) => setAttr('populacao', e.target.value === '' ? null : Number(e.target.value))} />
+            </div>
+          )}
+          {tipo === 'cidade' && (
+            <div>
+              <label className="diario-field-label">{tl.religiao || 'Religião'}</label>
+              <SelectPill
+                value={v.atributos?.religiao || ''}
+                onChange={(val) => setAttr('religiao', val || '')}
+                options={[
+                  { value: '', label: '—' },
+                  ...(typeof GAME_DATA !== 'undefined' && GAME_DATA.deuses
+                    ? GAME_DATA.deuses.map((d) => ({ value: d, label: d }))
+                    : []),
+                ]}
+              />
+            </div>
+          )}
         </div>
       ) : tipo === 'reino' ? (
         /* REINO: a Capital na linha do Nome (26/09/2026, "adicione um dropdown
@@ -2808,29 +2832,8 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
       )}
       {tipo === 'cidade' && (
         <div className="diario-form-grid">
-          <div>
-            <label className="diario-field-label">{tl.populacao}</label>
-            <input className="diario-input" type="number" min="0" value={v.atributos?.populacao ?? ''} onChange={(e) => setAttr('populacao', e.target.value === '' ? null : Number(e.target.value))} />
-          </div>
-          {/* Campos novos da cidade (26/09/2026): Governante, Religião e
-              Economia — escolhidos pelo usuário. Defesas saiu em 22/10/2026. */}
-          <div>
-            <label className="diario-field-label">{tl.governante || 'Governante'}</label>
-            <input className="diario-input" type="text" value={v.atributos?.governante || ''} onChange={(e) => setAttr('governante', e.target.value)} />
-          </div>
-          <div>
-            <label className="diario-field-label">{tl.religiao || 'Religião'}</label>
-            <SelectPill
-              value={v.atributos?.religiao || ''}
-              onChange={(val) => setAttr('religiao', val || '')}
-              options={[
-                { value: '', label: '—' },
-                ...(typeof GAME_DATA !== 'undefined' && GAME_DATA.deuses
-                  ? GAME_DATA.deuses.map((d) => ({ value: d, label: d }))
-                  : []),
-              ]}
-            />
-          </div>
+          {/* População e Religião subiram para a linha do Nome, e o Governante saiu
+              (01/01/2027); o valor dele viaja intacto em `atributos`. */}
           {/* Cultura · Pessoas · Rumores (15/11/2026). A Economia saiu do
               formulário: a Cultura nasceu com o texto dela, e a coluna segue
               guardada. */}
