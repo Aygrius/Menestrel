@@ -64,14 +64,17 @@ describe('Reino', () => {
     const onChange = vi.fn();
     montar('reino', { atributos: { historia_recente: 'A guerra.' } }, onChange);
     const r = rotulos();
-    const ordem = ['Fundação', 'História', 'Cultura', 'Governo', 'Rumores'].map((t) => r.indexOf(t));
+    // 01/01/2027: Fundação e Cultura foram unidas à História ('una o conteúdo de "fundação, história, cultura"').
+    const ordem = ['História', 'Governo', 'Rumores'].map((t) => r.indexOf(t));
     expect(ordem.every((i) => i >= 0)).toBe(true);
     expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
     expect(r).not.toContain('História Recente');
-    const fundacao = [...document.querySelectorAll('.diario-field-label')].find((l) => l.textContent.trim() === 'Fundação').nextElementSibling;
-    fireEvent.change(fundacao, { target: { value: 'Por Ergon.' } });
+    expect(r).not.toContain('Fundação');
+    expect(r).not.toContain('Cultura');
+    const governo = [...document.querySelectorAll('.diario-field-label')].find((l) => l.textContent.trim() === 'Governo').nextElementSibling;
+    fireEvent.change(governo, { target: { value: 'Por Ergon.' } });
     const atr = onChange.mock.calls.at(-1)[0].atributos;
-    expect(atr.fundacao).toBe('Por Ergon.');
+    expect(atr.governo).toBe('Por Ergon.');
     expect(atr.historia_recente).toBe('A guerra.');
   });
 });
@@ -193,10 +196,12 @@ describe('Cidade', () => {
     expect(linha).toEqual(['Nome', 'Reino', 'População', 'Religião']);
   });
   // 15/11/2026: Fundação · História · Cultura · Pessoas · Rumores. A Economia saiu do formulário (a Cultura nasceu dela).
-  it('os tópicos: Fundação, História, Cultura, Pessoas e Rumores', () => {
+  // 01/01/2027: um texto só (História) e Rumores; Pessoas vem de quem mora na cidade.
+  it('os tópicos: História e Rumores — sem Fundação, Cultura nem Pessoas', () => {
     montar('cidade');
     const r = rotulos();
-    const ordem = ['Fundação', 'História', 'Cultura', 'Pessoas', 'Rumores'].map((t) => r.indexOf(t));
+    ['Fundação', 'Cultura', 'Pessoas'].forEach((t) => expect(r).not.toContain(t));
+    const ordem = ['História', 'Rumores'].map((t) => r.indexOf(t));
     expect(ordem.every((i) => i >= 0)).toBe(true);
     expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
     expect(r).not.toContain('Economia');

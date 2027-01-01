@@ -2730,9 +2730,14 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
 
       </div>
       <div className={'form-aba-painel' + (!umaPagina && aba !== 'historia' ? ' fora-da-aba' : '')} data-aba="historia">
-      {/* FUNDAÇÃO E HISTÓRIA (15/11/2026): os dois primeiros tópicos de reino,
-          cidade e local. A História é a descrição, com outro nome. */}
-      {LUGAR_TIPOS.has(tipo) && (
+      {/* FUNDAÇÃO E HISTÓRIA (15/11/2026): os dois primeiros tópicos dos lugares.
+          A História é a descrição, com outro nome.
+          UM TEXTO SÓ NO REINO E NA CIDADE (01/01/2027, usuário: 'una o conteúdo de
+          "fundação, história, cultura", remova o campo "pessoas" [...]. "Rumores"
+          permanece'): Fundação e Cultura saíram do formulário deles, e o que havia
+          foi juntado à História (scripts/sql/lugares-historia-unica-2027-01-01.sql).
+          As Pessoas da cidade vêm de quem mora nela. O Local segue como era. */}
+      {tipo === 'local' && (
         <>
           <label className="diario-field-label diario-field-label--mt">{en ? 'Foundation' : 'Fundação'}</label>
           <textarea className="diario-textarea" rows={3} value={v.atributos?.fundacao || ''} onChange={(e) => setAttr('fundacao', e.target.value)} />
@@ -2817,10 +2822,6 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
               do formulário: o texto dela foi acrescentado à História, e a
               coluna segue guardada (o valor viaja intacto em `atributos`). */}
           <div className="diario-form-col-span">
-            <label className="diario-field-label">{tl.cultura}</label>
-            <textarea className="diario-textarea" rows={3} value={v.atributos?.cultura || ''} onChange={(e) => setAttr('cultura', e.target.value)} />
-          </div>
-          <div className="diario-form-col-span">
             <label className="diario-field-label">{tl.governo}</label>
             <textarea className="diario-textarea" rows={3} value={v.atributos?.governo || ''} onChange={(e) => setAttr('governo', e.target.value)} />
           </div>
@@ -2837,14 +2838,6 @@ function LoreEntradaForm({ tipo, entrada, onChange, onTipoChange, reinosDaHistor
           {/* Cultura · Pessoas · Rumores (15/11/2026). A Economia saiu do
               formulário: a Cultura nasceu com o texto dela, e a coluna segue
               guardada. */}
-          <div className="diario-form-col-span">
-            <label className="diario-field-label">{tl.cultura || (en ? 'Culture' : 'Cultura')}</label>
-            <textarea className="diario-textarea" rows={3} value={v.atributos?.cultura || ''} onChange={(e) => setAttr('cultura', e.target.value)} />
-          </div>
-          <div className="diario-form-col-span">
-            <label className="diario-field-label">{en ? 'People' : 'Pessoas'}</label>
-            <textarea className="diario-textarea" rows={3} value={v.atributos?.pessoas || ''} onChange={(e) => setAttr('pessoas', e.target.value)} />
-          </div>
           <div className="diario-form-col-span">
             <label className="diario-field-label">{tl.rumores}</label>
             <textarea className="diario-textarea" rows={3} value={v.atributos?.rumores || ''} onChange={(e) => setAttr('rumores', e.target.value)} />

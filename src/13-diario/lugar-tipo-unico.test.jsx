@@ -103,10 +103,10 @@ describe('o tipo do lugar é o primeiro campo, na criação', () => {
 });
 
 describe('os campos seguem o tipo escolhido', () => {
-  it('reino mostra Governo e Cultura, não População', () => {
+  it('reino mostra Governo, não População nem Cultura (unida à História em 01/01/2027)', () => {
     montar({ tipo: 'reino', onTipoChange: () => {} });
     expect(screen.queryByText('Governo')).toBeTruthy();
-    expect(screen.queryByText('Cultura')).toBeTruthy();
+    expect(screen.queryByText('Cultura')).toBeNull();
     expect(screen.queryByText('População')).toBeNull();
   });
 
@@ -117,10 +117,10 @@ describe('os campos seguem o tipo escolhido', () => {
   });
 
   // Nos lugares a Descrição chama-se História desde 15/11/2026, e a Fundação vem antes dela.
-  it('Nome, Fundação e História valem pros dois', () => {
+  it('Nome e História valem pros dois; a Fundação foi unida à História (01/01/2027)', () => {
     montar({ tipo: 'reino', onTipoChange: () => {} });
     expect(screen.queryByText('Nome')).toBeTruthy();
-    expect(screen.queryByText('Fundação')).toBeTruthy();
+    expect(screen.queryByText('Fundação')).toBeNull();
     expect(screen.queryByText('História')).toBeTruthy();
   });
 });
