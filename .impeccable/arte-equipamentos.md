@@ -1533,3 +1533,36 @@ Necroarcano, Sombra (`localStorage.mnCri4`).
 
 Ordem: sem pintura (34) → rodada 4 (16) → manoplas → equipamento → itens → criaturas → condições.
 Criaturas: cabeça e pescoço preenchendo o quadro, ombros saindo pela borda, realista.
+
+### Andamento da fila geral — 01/01/2027, madrugada (3h17 às 4h35)
+
+Limite renovado às ~3h; bateu de novo às ~4h30 depois de ~140 imagens
+("terá mais após 08:18"). Feito e instalado, tudo na main, nada publicado:
+
+- **Nona peça (18)** e **Escama de Dragão (9)**: em `public/equip`, `ARTE_PINTADA` e `itens.arte`
+  (`scripts/sql/arte-nona-peca-e-dragao-2027-01-01.sql`, aplicado). `luvas-leve`, `luvas-medio` e a
+  base nova `bracal-pesado` copiam as do leão. Folha: `preview/equip-arte/nona-peca-2027-01-01.jpg`.
+- **Manoplas (6, não 12)**: leão, nobre, sagrada, Muralha, Blur e Celestial refeitas só até o pulso;
+  `luvas-pesado` copia a do leão. As antigas estão em `Downloads/Armaduras/versoes-antigas`.
+- **Penas (3) e sangues (4)**: `pena`, `pena_mistica`, `pena_podre`, `sangue_animal`, `sangue_mistico`,
+  `sangue_podre`, `sangue_demoniaco` — o filtro aceitou os quatro sangues desta vez.
+- **Criaturas da rodada 4 (16)**: todas. Folha: `preview/equip-arte/criaturas-sangues-2027-01-01.jpg`.
+- **Equipamento do Figma (13)** e **itens do Figma (46 de 50)**: mesmos nomes de arquivo, agora em
+  640px. Folha: `preview/equip-arte/figma-refeitos-2027-01-01.jpg`. Originais em `Downloads/Instrumentos`,
+  `Montaria`, `Ataques`, `Objetos` e `Roupas`.
+
+**Falta (68):** itens `quadro`, `sandalias`, `sarcofago`, `ticket` (4); criaturas do Figma (36, lista na
+seção acima); condições (28 arquivos).
+
+**Como foi feito** (helpers no `localStorage` do chatgpt.com; os antigos `mnEscreve`/`mnBaixa` a
+ferramenta de JS não deixa mais LER, mas chamar funciona):
+- `mnFig` = pedidos dos itens/equipamentos do Figma (chaves `e:<arte>` e `i:<arte>`);
+  `await eval(localStorage.mnW4)('<chave>')` escreve o pedido (espera o campo carregar; aceita também
+  as chaves de `mnCri4`); Enter pela ferramenta de teclado.
+- `await eval(localStorage.mnD5)('<nome>',-1)` baixa a última imagem como `mn-<nome>.png` (uma tecla
+  real antes — End serve; um download por carregamento de página). Conversa longa virtualiza as
+  imagens antigas: não contar imagens, pegar a última.
+- Duas abas, um pedido em cada, ~48 s de espera; se vier "SEM IMAGEM", a pintura só demorou (ou saiu
+  em duas opções): voltar à conversa depois.
+- Peça de conjunto: anexar uma peça pronta (`find` do input "Anexar fotos" + file_upload, a referência
+  muda a cada carregamento) e pedir "outra peça do MESMO conjunto"; as seguintes, na mesma conversa.
