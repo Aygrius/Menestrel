@@ -1123,59 +1123,10 @@ const abaDoCampo = (tabela, campo) => {
   return (def && def.mapa[campo.col]) || (def ? def.abas[0][0] : null);
 };
 
-/* ── A FICHA AO LADO DO FORMULÁRIO (01/01/2027) ─────────────────────
-   Usuário, diante de três sugestões para os editores: "Eu gosto mais da opção
-   3" — o formulário à esquerda e, à direita, a ficha como aparece no
-   Compêndio, refeita a cada tecla. A ficha é a MESMA da consulta (CriaturaCorpo,
-   BestItemFicha, BestMagiaFicha, BestTecnicaFicha, BestHabilidadeFicha): o que
-   se vê aqui é o que o Jogador vai ler. */
-
-// O formulário como a linha que o banco guardaria: o calculado entra, e o
-// "Sim"/"Não" dos campos booleanos volta a ser verdadeiro/falso. Pura.
-function linhaDaFichaViva(form, derivados, descritor) {
-  const out = { ...(form || {}), ...(derivados || {}) };
-  const simNao = (v) => (v === 'Sim' ? true : v === 'Não' ? false : v);
-  if (descritor && descritor.tabela === 'itens') out.magico = simNao(out.magico);
-  ((descritor && descritor.campos) || []).forEach((c) => { if (c.booleano) out[c.col] = simNao(out[c.col]); });
-  return out;
-}
-
-// Um campo pela metade (um número sem fim, uma lista vazia) não pode derrubar
-// o editor: a ficha que falhar dá lugar a uma linha, e volta na tecla seguinte.
-class FichaVivaLimite extends React.Component {
-  constructor(props) { super(props); this.state = { falhou: false }; }
-  static getDerivedStateFromError() { return { falhou: true }; }
-  componentDidUpdate(antes) { if (this.state.falhou && antes.chave !== this.props.chave) this.setState({ falhou: false }); }
-  render() { return this.state.falhou ? <p className="catalogo-ficha-viva-vazia">{this.props.aviso}</p> : this.props.children; }
-}
-
-function CatalogoFichaViva({ tabela, row, lang }) {
-  const en = lang === 'en';
-  const W = typeof window !== 'undefined' ? window : {};
-  const peca = (nome) => (typeof W[nome] === 'function' ? W[nome] : null);
-  const Criatura = peca('CriaturaCorpo'), Item = peca('BestItemFicha'), Magia = peca('BestMagiaFicha'),
-    Tecnica = peca('BestTecnicaFicha'), Habilidade = peca('BestHabilidadeFicha');
-  const corpo = tabela === 'criaturas' && Criatura ? <Criatura row={row} lang={lang} />
-    : tabela === 'itens' && Item ? <Item it={row} lang={lang} emLinhas />
-    : tabela === 'magias' && Magia ? <Magia m={row} lang={lang} />
-    : tabela === 'tecnicas' && Tecnica ? <Tecnica t={row} lang={lang} />
-    : tabela === 'habilidades' && Habilidade ? <Habilidade h={row} lang={lang} doCompendio />
-    : null;
-  if (!corpo) return null;
-  const pintura = tabela === 'criaturas' && peca('arteDaCriatura') ? W.arteDaCriatura(row)
-    : tabela === 'itens' && peca('arteDoItem') ? W.arteDoItem(row) : null;
-  const nome = String(row.nome || '').trim();
-  return (
-    <aside className="catalogo-ficha-viva mn-rolagem" aria-label={en ? 'How it reads in the Compendium' : 'Como aparece no Compêndio'}>
-      <span className="catalogo-ficha-viva-rotulo">{en ? 'In the Compendium' : 'No Compêndio'}</span>
-      {typeof pintura === 'string' && pintura && <img className="catalogo-ficha-viva-arte" src={pintura} alt="" />}
-      <h3 className="catalogo-ficha-viva-nome">{nome || (en ? 'No name yet' : 'Ainda sem nome')}</h3>
-      <FichaVivaLimite chave={JSON.stringify(row)} aviso={en ? 'Fill in the fields to see the sheet.' : 'Preencha os campos para ver a ficha.'}>
-        <div className="catalogo-ficha-viva-corpo best-detail">{corpo}</div>
-      </FichaVivaLimite>
-    </aside>
-  );
-}
+/* A FICHA AO LADO DO FORMULÁRIO SAIU (01/01/2027, usuário: 'Ao abrir o modal de
+   edição, não precisamos da coluna da direita "no compêndio"'). Durou um dia: era
+   a primeira etapa da "opção 3" das sugestões de editor. O editor voltou a ser só
+   a grade, na largura de antes. */
 
 function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, topo = null }) {
   const t = (ADMIN_COPY[lang] || ADMIN_COPY.pt);
@@ -1611,7 +1562,6 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, to
       )}
       {/* O campo Tipo da criação (02/12/2026, "Novo compêndio": SeletorTipoNovo no 10-shell). */}
       {!linha && topo}
-      <div className="catalogo-duas">
       <div className="catalogo-form-grid" ref={gradeRef} data-tabela={descritor.tabela} data-aba-aberta={abasVisiveis.length > 1 ? abaAberta || undefined : undefined}>
         {/* `largura: 'curta'` (25/09/2026): meia coluna da grade — Estágio,
             Montaria, Peso e Altura cabem na linha de Nome e Subtipo. */}
@@ -1681,11 +1631,9 @@ function CatalogoEditor({ tabela, linha, lang, onSalvo, onCancel, onExcluido, to
           return filhos;
         })()}
       </div>
-      <CatalogoFichaViva tabela={descritor.tabela} row={linhaDaFichaViva(form, derivados, descritor)} lang={lang} />
-      </div>
       {error && <div className="err-msg">{error}</div>}
     </ModalShell>
   );
 }
 
-Object.assign(window, { CatalogoEditor, CatalogoFichaViva, linhaDaFichaViva, slugDeNome, chaveLivre, ABAS_CATALOGO, criaturasDaEspecie, especieDaLista });
+Object.assign(window, { CatalogoEditor, slugDeNome, chaveLivre, ABAS_CATALOGO, criaturasDaEspecie, especieDaLista });

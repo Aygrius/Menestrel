@@ -1,26 +1,17 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// 01/01/2027 — usuário, diante de três sugestões para os editores: "Eu gosto mais da opção 3".
+// 01/01/2027 — a ficha ao lado do formulário ("opção 3") entrou e saiu no mesmo dia.
+// Usuário: 'Ao abrir o modal de edição, não precisamos da coluna da direita "no compêndio"'.
 const aqui = dirname(fileURLToPath(import.meta.url));
-beforeAll(async () => { await import('./catalogo-editor.jsx'); });
 
-describe('o editor do Compêndio com a ficha ao lado', () => {
-  it('o formulário vira a linha que a ficha lê: o calculado entra e Sim/Não volta a ser booleano', () => {
-    const descritor = { tabela: 'itens', campos: [{ col: 'montaria', booleano: true }] };
-    const r = window.linhaDaFichaViva({ nome: 'Chá', magico: 'Sim', montaria: 'Não', peso: '0.2' }, { ef: 17 }, descritor);
-    expect(r).toMatchObject({ nome: 'Chá', magico: true, montaria: false, peso: '0.2', ef: 17 });
-    expect(window.linhaDaFichaViva(null, null, null)).toEqual({});
-  });
-  it('a ficha é a mesma da consulta, fica ao lado da grade e não derruba o editor se falhar', () => {
+describe('o editor do Compêndio sem a coluna "No Compêndio"', () => {
+  it('não desenha a ficha ao lado nem alarga a janela', () => {
     const fonte = readFileSync(join(aqui, 'catalogo-editor.jsx'), 'utf8');
-    expect(fonte).toMatch(/<CatalogoFichaViva tabela=\{descritor\.tabela\} row=\{linhaDaFichaViva\(form, derivados, descritor\)\} lang=\{lang\} \/>/);
-    for (const peca of ['CriaturaCorpo', 'BestItemFicha', 'BestMagiaFicha', 'BestTecnicaFicha', 'BestHabilidadeFicha']) expect(fonte).toContain("peca('" + peca + "')");
-    expect(fonte).toMatch(/static getDerivedStateFromError\(\)/);
+    expect(fonte).not.toMatch(/<CatalogoFichaViva|className="catalogo-duas"|catalogo-ficha-viva/);
     const css = readFileSync(join(aqui, '..', 'index.css'), 'utf8');
-    expect(css).toMatch(/\.catalogo-duas \{ display: grid; grid-template-columns: minmax\(0, 1fr\) var\(--ficha-viva, 380px\);/);
-    expect(css).toMatch(/@media \(max-width: 1279px\) \{\r?\n  #root \.menestrel-ui \.ms-modal\.modal-catalogo \{ --ficha-viva: 0px; \}/);
+    expect(css).not.toMatch(/--ficha-viva|\.catalogo-duas|\.catalogo-ficha-viva/);
   });
 });

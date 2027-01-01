@@ -21487,35 +21487,6 @@ html, body,
   #root .menestrel-ui .confeccao-pilula { transition: none; }
 }
 
-/* ── O EDITOR COM A FICHA AO LADO (01/01/2027) ────────────────────────────────
-   Usuário, diante de três sugestões: "Eu gosto mais da opção 3". À esquerda o
-   formulário, como era; à direita, 380px com a ficha do Compêndio, refeita a
-   cada tecla e presa no alto enquanto o formulário rola. A janela cresce esses
-   380px + a régua, em cada tabela, para a grade não perder largura. Abaixo de
-   1280px de tela a ficha desce para depois do formulário. */
-#root .menestrel-ui .ms-modal.modal-catalogo { --ficha-viva: 380px; max-width: calc(var(--janela-g) + var(--ficha-viva) + 19px); }
-#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="tecnicas"]) { max-width: calc(1140px + var(--ficha-viva) + 19px); }
-#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="magias"]),
-#root .menestrel-ui .ms-modal.modal-catalogo:has(.catalogo-form-grid[data-tabela="habilidades"]) { max-width: calc(1240px + var(--ficha-viva) + 19px); }
-#root .menestrel-ui .catalogo-duas { display: grid; grid-template-columns: minmax(0, 1fr) var(--ficha-viva, 380px); gap: 0 18px; align-items: start; }
-#root .menestrel-ui .catalogo-duas > .catalogo-form-grid { min-width: 0; }
-#root .menestrel-ui .catalogo-ficha-viva {
-  position: sticky; top: 0; align-self: start; min-width: 0; box-sizing: border-box;
-  max-height: calc(100dvh - 220px); overflow-y: auto; padding: 0 2px 4px 0;
-  margin-top: 14px;   /* a ficha começa na linha do primeiro rótulo do formulário (01/01/2027, usuário: 'O campo "Compêndio" e seu espaçamento está fora de padrão') */   /* sem régua em pé (01/01/2027, usuário: "Remova a linha separadora vertical do modal") */
-}
-#root .menestrel-ui .catalogo-ficha-viva-rotulo { display: block; margin: 0 0 6px; font: 800 var(--fs-rotulo, 12px)/1.6 var(--font-body); letter-spacing: var(--rotulo-espaco, .12em); text-transform: uppercase; color: var(--tinta-3); }
-#root .menestrel-ui .catalogo-ficha-viva-arte { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--regua-forte); margin: 0 0 12px; }
-#root .menestrel-ui .catalogo-ficha-viva-nome { margin: 0 0 12px; font: 600 var(--fs-titulo, 20px)/1.2 var(--font-title); color: var(--tinta); overflow-wrap: anywhere; }
-#root .menestrel-ui .catalogo-ficha-viva-vazia { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-body); color: var(--tinta-2); }
-/* a ficha cabe em 380px: uma coluna só nas listas de linhas */
-#root .menestrel-ui .catalogo-ficha-viva .best-lista--2col { grid-template-columns: minmax(0, 1fr); columns: 1; }
-@media (max-width: 1279px) {
-  #root .menestrel-ui .ms-modal.modal-catalogo { --ficha-viva: 0px; }
-  #root .menestrel-ui .catalogo-duas { grid-template-columns: minmax(0, 1fr); gap: 18px 0; }
-  #root .menestrel-ui .catalogo-ficha-viva { position: static; max-height: none; overflow: visible; padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--regua-forte); }
-}
-
 /* O SELETOR DE QUANTIDADE DO EDITOR NO CAMPO ÚNICO (01/01/2027, usuário: "arrume o
    campo seletor de quantidade que está sem borda"). A regra de 25/09 (acima, junto
    do .campo-preco-input) deixava o − N + do editor sem aro; com o campo único de

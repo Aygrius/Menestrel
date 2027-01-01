@@ -171,7 +171,7 @@ bônus temporário. Quase toda tela a chama.
 - `catalogo-editor.jsx` é **um formulário só**, que desenha qualquer uma das
   cinco tabelas a partir dessa descrição.
 
-Quem quiser um sexto editor declara um descritor; não escreve JSX novo. Desde 01/01/2027 o editor tem duas colunas: a grade à esquerda e, à direita, a ficha do Compêndio refeita a cada tecla (`CatalogoFichaViva`, que reusa `CriaturaCorpo` e as `Best*Ficha`; `linhaDaFichaViva` converte o formulário na linha). Abaixo de 1280px a ficha desce.
+Quem quiser um sexto editor declara um descritor; não escreve JSX novo.
 
 `criatura-formulas.jsx` guarda as fórmulas puras da criatura — EF = `⌈2√Peso +
 Físico⌉`, EH = `(12+Aura)×Estágio`, VB = `(Físico+Agilidade)×Estágio`, RF/RM =
