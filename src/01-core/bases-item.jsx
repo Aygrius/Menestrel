@@ -175,10 +175,10 @@ const BASES_ITEM = [
      passou para latão), tapa-olho de prata, cobre e latão, medalha de latão e
      marfim. Ver scripts/sql/olhar-da-infamia-latao-2026-11-28.sql. */
   // Couro, Ferro e Porcelana voltaram em 28/11/2026, cada uma com a sua pintura.
-  ...comArte(veste('mascara', 'Máscara', ['rosto'], ['latao', 'marfim', 'couro', 'ferro', 'porcelana']),
-    { latao: 'mascara-ferro', marfim: 'mascara-porcelana' }),
+  // Latão e marfim com pintura própria desde 02/01/2027 (usuário: "cada um tem a sua imagem").
+  ...veste('mascara', 'Máscara', ['rosto'], ['latao', 'marfim', 'couro', 'ferro', 'porcelana']),
   // Tapa-olho e piercing: pintura própria por metal desde 27/11/2026.
-  ...comArte(veste('tapa-olho', 'Tapa-olho', ['rosto'], ['ouro', 'prata', 'marfim']), METAL_PROPRIO('tapa-olho')),
+  ...comArte(veste('tapa-olho', 'Tapa-olho', ['rosto'], ['ouro', 'prata', 'marfim']), { ...METAL_PROPRIO('tapa-olho'), marfim: null }),
   // De couro e de algodão desde 28/11/2026 (usuário: "Vamos criar o item e imagem do tapa olho de couro, e o tapa olho de algodão").
   ...veste('tapa-olho', 'Tapa-olho', ['rosto'], ['couro', 'algodao']),
   // Marfim é osso (28/11/2026): brinco, piercing, colar e pingente de marfim têm pintura própria.
@@ -207,8 +207,8 @@ const BASES_ITEM = [
   // Sobretudo e sapato: pintura própria desde 27/11/2026; o linho usa a do algodão.
   ...comArte(veste('sobretudo', 'Sobretudo', ['costas'], TECIDO), { linho: 'sobretudo-algodao' }),
   ...comArte(veste('calca', 'Calça', ['perna'], TECIDO), { linho: 'calca-algodao' }),
-  ...comArte(veste('bombacha', 'Bombacha', ['perna'], TECIDO),
-    { seda: 'calca-seda', linho: 'calca-algodao', algodao: 'calca-algodao', couro: 'calca-couro' }),
+  // Bombacha com pintura própria, dobrada, desde 02/01/2027; o linho usa a do algodão.
+  ...comArte(veste('bombacha', 'Bombacha', ['perna'], TECIDO), { linho: 'bombacha-algodao' }),
   ...comArte(veste('anel', 'Anel', ['dedo'], ['ouro', 'prata', 'latao', 'marfim']), METAL_ANTIGO('anel')),
   // Pintura própria por material desde 28/11/2026 ("Crie imagens para os braceletes"); antes, a do anel.
   ...veste('bracelete', 'Bracelete', ['dedo'], ['ouro', 'prata', 'latao', 'marfim']),

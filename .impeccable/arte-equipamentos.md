@@ -1618,3 +1618,20 @@ depois" (Mocna e Ricutatis seguem sem rosto, por decisão dele).
    `calca-algodao`, `calca-seda` dobradas; a Bombacha hoje empresta as três da calça — pintar
    `bombacha-couro/algodao/seda` próprias, também dobradas, e tirar o empréstimo. (As calças de
    armadura, `armadura-*-calca` e `pernas-leve`, não são vestuário: perguntar antes de mexer.)
+
+### Fila da volta do limite FECHADA — 02/01/2027, 3h13 às ~4h10
+
+O limite voltou às 3h13 e não bateu de novo (41 imagens). Feito e instalado, na main, nada publicado:
+
+1. **Civilizados (32):** oito raças × Jovem, Guerreiro, Capitão e General, em
+   `public/criaturas/<raca>_<posto>.webp` (640px), originais em `Downloads/Criaturas`, regras pelo
+   nome no fim de `ARTE_CRIATURA`. Folha: `preview/equip-arte/civilizados-2027-01-02.jpg`.
+2. **Cada material com a sua pintura (3):** `tapa-olho-marfim`, `mascara-marfim`, `mascara-latao`
+   em `ARTE_PINTADA`; empréstimos tirados de `bases-item.jsx`.
+3. **Peças de perna dobradas (6):** `calca-couro/algodao/seda` refeitas dobradas e
+   `bombacha-couro/algodao/seda` próprias (o linho usa a de algodão). Originais em
+   `Downloads/Roupas`; as calças antigas ficaram lá como `calca-<tecido> (aberta).png`.
+   Folha: `preview/equip-arte/materiais-calcas-2027-01-02.jpg`.
+
+Pedidos das nove peças em `mnCri4` (chaves `it-<arte>`). Segue sem fazer: Mocna e Ricutatis (decisão
+do usuário) e as calças de armadura (`armadura-*-calca`, `pernas-leve`) — perguntar antes.

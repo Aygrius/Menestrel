@@ -2229,7 +2229,7 @@ const ARTE_PINTADA = new Set([
      não tinha pintura própria e por isso caía no glifo da região. Três
      tecidos, como o traje do peito: algodão cru, couro curtido e seda de
      corte. `pernas-*` continua sendo a armadura; estas são roupa. */
-  'calca-algodao', 'calca-couro', 'calca-seda',
+  'calca-algodao', 'calca-couro', 'calca-seda', 'bombacha-algodao', 'bombacha-couro', 'bombacha-seda',
   // A BLUSA DE COURO (28/12/2026, Figma): emprestava a camisa de pano simples.
   'blusa-couro',
   /* O CHAPÉU (31/10/2026, Figma): até aqui o de couro emprestava o elmo leve
@@ -2247,7 +2247,7 @@ const ARTE_PINTADA = new Set([
   'sapato-couro', 'sapato-algodao', 'sapato-seda',
   'sobretudo-couro', 'sobretudo-algodao', 'sobretudo-seda',
   'piercing-ouro', 'piercing-prata', 'piercing-cobre',
-  'tapa-olho-ouro', 'tapa-olho-prata',
+  'tapa-olho-ouro', 'tapa-olho-prata', 'tapa-olho-marfim',
   'tapa-olho-couro', 'tapa-olho-algodao',
   'cinto-simples', 'cinto-ornado', 'cinto-nobre',
   'anel-simples', 'anel-ornado', 'anel-nobre',
@@ -2268,7 +2268,7 @@ const ARTE_PINTADA = new Set([
   'pulseira-ouro', 'pulseira-prata', 'pulseira-cobre',
   'gargantilha-ouro', 'gargantilha-prata', 'gargantilha-cobre',
   'capuz-seda', 'capuz-couro', 'capuz-algodao',
-  'mascara-porcelana', 'mascara-couro', 'mascara-ferro',
+  'mascara-porcelana', 'mascara-couro', 'mascara-ferro', 'mascara-latao', 'mascara-marfim',
   // "Os próximos itens que eu quero que faça os casacos." (usuário, 26/10/2026)
   'casaco-nobre', 'casaco-couro', 'casaco-algodao',
   /* AS ARMAS POR TIPO **E** PESO (26/10/2026): "crie imagens para espada leve,

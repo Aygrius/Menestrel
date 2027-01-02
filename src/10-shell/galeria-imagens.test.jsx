@@ -235,7 +235,7 @@ describe('a seção Sobrando', () => {
     const sec = [...document.querySelectorAll('.gi-sec')].find((x) => x.querySelector('.gi-sec-titulo')?.textContent === 'Sobrando');
     const srcs = [...sec.querySelectorAll('.gi-peca img')].map((i) => i.getAttribute('src'));
     expect(srcs).toContain('/equip/mascara-couro.webp');      // nenhum item é máscara de couro
-    expect(srcs).not.toContain('/equip/mascara-ferro.webp');  // a máscara de latão usa
+    expect(srcs).not.toContain('/equip/mascara-latao.webp');  // a máscara de latão usa
     expect(srcs).not.toContain('/equip/arma-espada-medio.webp'); // a Espada Longa usa
   });
 });

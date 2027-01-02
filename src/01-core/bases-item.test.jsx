@@ -87,11 +87,11 @@ describe('a pintura vem da BASE, não do nome do exemplar', () => {
     const semBase = window.arteDoItem(verrogari);
     expect(semBase).toBe(window.arteDoItem({ ...verrogari, nome: 'Máscara Padmarashka' }));
     // Com base: a pintura é a da base, qualquer que seja o nome.
-    expect(window.arteDoItem({ ...verrogari, base: 'mascara-latao' })).toBe('/equip/mascara-ferro.webp');
-    expect(window.arteDoItem({ ...verrogari, base: 'mascara-marfim' })).toBe('/equip/mascara-porcelana.webp');
+    expect(window.arteDoItem({ ...verrogari, base: 'mascara-latao' })).toBe('/equip/mascara-latao.webp');
+    expect(window.arteDoItem({ ...verrogari, base: 'mascara-marfim' })).toBe('/equip/mascara-marfim.webp');
     // E a base ganha do nome: "Decorativa" iria para o ferro pelo palpite.
     expect(window.arteDoItem({ nome: 'Máscara Decorativa', slot_equip: 'rosto', base: 'mascara-marfim' }))
-      .toBe('/equip/mascara-porcelana.webp');
+      .toBe('/equip/mascara-marfim.webp');
   });
 
   it('dois exemplares de nomes diferentes, a mesma base, a mesma pintura', () => {

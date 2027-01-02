@@ -50,6 +50,17 @@ describe('arteDaCriatura — um rosto por tipo (28/11/2026)', () => {
     for (const nome of Object.keys(arq)) expect(arteDaCriatura({ nome, tipo: 'Animal', subtipo: 'Búfalo' })).toBe('/criaturas/' + arq[nome] + '.webp');
   });
 
+  // 02/01/2027, usuário: "Faça os civilizados e peixes" — oito raças × quatro postos, cada um com o seu rosto.
+  it('civilizados: um retrato por raça e posto, e o arquivo existe', async () => {
+    const { existsSync } = await import('node:fs');
+    const racas = { 'Anão': 'anao', 'Elfo-dourado': 'elfo_dourado', 'Elfo-florestal': 'elfo_florestal', 'Elfo-sombrio': 'elfo_sombrio', 'Humano': 'humano', 'Meio-elfo': 'meio_elfo', 'Meio-orc': 'meio_orc', 'Pequenino': 'pequenino' };
+    const postos = { 'Jovem': 'jovem', 'Guerreiro': 'guerreiro', 'Capitão': 'capitao', 'General': 'general' };
+    for (const [r, ra] of Object.entries(racas)) for (const [p, pa] of Object.entries(postos)) {
+      expect(arteDaCriatura({ nome: r + ' ' + p, tipo: 'Civilizado', subtipo: r })).toBe('/criaturas/' + ra + '_' + pa + '.webp');
+      expect(existsSync('public/criaturas/' + ra + '_' + pa + '.webp')).toBe(true);
+    }
+  });
+
   it('a Águia-careca (animal) não pega o rosto da Águia Real', () => {
     expect(arteDaCriatura({ nome: 'Águia-careca' })).not.toBe('/criaturas/aguia_real.webp');
   });
