@@ -2665,7 +2665,8 @@ const ARTE_ITEM_SLUG = new Set([
   /* Mesmo dia, mais tarde (usuário: "Eu quero que sejam imagens iguais para os elixires
      usando este de exemplo"): as seis passaram a ser o frasco do Elixir, só com o líquido
      de outra cor, e o Veneno ganhou duas versões, de líquido preto e bonina — todas tiradas
-     do original por scripts/recolorir-liquido.cjs. As do veneno ainda não têm item. */
+     do original por scripts/recolorir-liquido.cjs. As do veneno são do Veneno de Cogumelo (preto)
+     e do Veneno de Flor (bonina) desde 02/01/2027, por ARTE_SLUG_ALIAS. */
   'veneno_preto', 'veneno_bonina',
   // Os livros por tipo (30/12/2026) — as bases dizem qual (01-core/bases-item.jsx).
   'livro_tecnicas', 'livro_magias', 'livro_habilidade',
@@ -2931,6 +2932,9 @@ const ARTE_SLUG_ALIAS = {
   // Couro comum: o Couro e o Couro Animal usam a mesma pintura (31/12/2026).
   couro_curtido: 'couro',
   couro_animal: 'couro',
+  // Os venenos de planta e de fungo usam as duas pinturas que estavam sobrando (02/01/2027).
+  veneno_de_cogumelo: 'veneno_preto',
+  veneno_de_flor: 'veneno_bonina',
 };
 /* A PINTURA VEM DA BASE (26/10/2026, pedido do usuário) ───────────────────
    "Existe a base do item, por exemplo 'Máscara de Ouro', e existe o exemplar
@@ -3145,6 +3149,8 @@ function artesDaBase(slugBase) {
   return fora;
 }
 window.artesDaBase = artesDaBase;
+// A página Imagens separa as armas pelo tipo lido do nome (02/01/2027).
+window.tipoDaArma = tipoDaArma;
 /* A casa do boneco também é consultada de fora (teste da regra por
    profissão, e quem quiser a arte de uma região vazia). */
 window.arteDoSlot = arteDoSlot;

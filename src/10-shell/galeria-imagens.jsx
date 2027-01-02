@@ -54,6 +54,57 @@ const GI_REGIAO_NOME = {
 };
 const GI_ORDEM_REGIAO = Object.keys(GI_REGIAO_NOME);
 
+/* AS SEÇÕES DO QUE SE VESTE E DAS ARMAS (02/01/2027). Usuário: "Separe as armas por tipo" e
+   "Separe os itens de vestir por tipo, roupas, armaduras leves, armaduras médias, armaduras
+   pesadas". Até aqui o que se veste era separado pela região do corpo (Cabeça, Ombro…), com
+   roupa e armadura misturadas; a região agora só ordena as peças dentro da seção. A arma é separada pelo
+   tipo lido do nome (o mesmo tipoDaArma que escolhe a pintura); tipo de uma arma só vai para
+   "Outras armas". */
+const GI_CLASSE_ARMADURA = { L: 'Armaduras leves', M: 'Armaduras médias', P: 'Armaduras pesadas' };
+const GI_ORDEM_VESTIR = ['Roupas', 'Armaduras leves', 'Armaduras médias', 'Armaduras pesadas', 'Armaduras'];
+const giSecaoDoItem = (c) => {
+  if (c.grupo === 'Vestimentas') return 'Roupas';
+  if (c.grupo === 'Armaduras') return GI_CLASSE_ARMADURA[c.tipo_armadura] || 'Armaduras';
+  // O ataque natural de criatura (Garra, Mordida…) é do grupo Armas, mas não é arma de mão.
+  if (c.grupo === 'Armas' && !giEhArma(c)) return 'Ataques naturais';
+  return c.grupo || 'Outros';
+};
+const GI_ARMA_PLURAL = {
+  espada: 'Espadas', cimitarra: 'Espadas', machado: 'Machados', lanca: 'Lanças', arco: 'Arcos', besta: 'Bestas',
+  tridente: 'Tridentes', foice: 'Foices', chicote: 'Chicotes', mangual: 'Manguais', martelo: 'Martelos',
+  maca: 'Maças', cetro: 'Cetros', 'cetro-dourado': 'Cetros', cajado: 'Cajados', adaga: 'Adagas',
+};
+const GI_OUTRAS_ARMAS = 'Outras armas';
+function giArmasPorTipo(armas) {
+  const grupos = new Map();
+  armas.forEach((a) => {
+    const tipo = typeof window !== 'undefined' && window.tipoDaArma ? window.tipoDaArma(a.item) : null;
+    const nome = GI_ARMA_PLURAL[tipo] || GI_OUTRAS_ARMAS;
+    if (!grupos.has(nome)) grupos.set(nome, []);
+    grupos.get(nome).push(a);
+  });
+  // Tipo de uma arma só não ganha seção: junta-se às outras.
+  [...grupos.entries()].forEach(([nome, lista]) => {
+    if (nome === GI_OUTRAS_ARMAS || lista.length > 1) return;
+    if (!grupos.has(GI_OUTRAS_ARMAS)) grupos.set(GI_OUTRAS_ARMAS, []);
+    grupos.get(GI_OUTRAS_ARMAS).push(...lista);
+    grupos.delete(nome);
+  });
+  return [...grupos.entries()]
+    .map(([nome, lista]) => ({ nome, armas: lista.sort((a, b) => a.item.nome.localeCompare(b.item.nome, 'pt-BR')) }))
+    .sort((a, b) => (a.nome === GI_OUTRAS_ARMAS) - (b.nome === GI_OUTRAS_ARMAS) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+/* O FRASCO MUDA COM O CONTEÚDO (29/12/2026): as pinturas "pela metade" e "cheio" não são de
+   item nenhum do catálogo — a ficha as escolhe pelo que está dentro (arteDoFrasco). Usuário,
+   02/01/2027: "Os frascos pela metade serão usados quando um frasco estiver com sua capacidade
+   de peso pela metade". Ficam na parede como imagens do sistema, e não em Sobrando. */
+const GI_FRASCO_COR = [['azul', 'azul'], ['dourado', 'dourado'], ['vermelho', 'vermelho'], ['bordo', 'bordô']];
+const GI_FRASCOS = GI_FRASCO_COR.flatMap(([arq, cor]) => [
+  { arq: 'frasco_' + arq + '_meio', nome: 'Frasco ' + cor + ' · pela metade' },
+  { arq: 'frasco_' + arq + '_cheio', nome: 'Frasco ' + cor + ' · cheio' },
+]);
+
 /* Os retratos do Salão do Herói: a chave é <raça>-<gênero>-<profissão>. */
 const GI_RACA_NOME = {
   'humano': 'Humano', 'meio-elfo': 'Meio-elfo', 'meio-orc': 'Meio-orc', 'elfo-florestal': 'Elfo florestal',
@@ -181,7 +232,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
         continue;
       }
       const src = window.arteDoItem(c);
-      const secao = c.slot_equip ? (GI_REGIAO_NOME[c.slot_equip] || c.slot_equip) : (c.grupo || 'Outros');
+      const secao = giSecaoDoItem(c);
       if (!src) {
         if (!falta.has(secao)) falta.set(secao, []);
         falta.get(secao).push(c.nome);
@@ -201,9 +252,11 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
       doSrc.get(src).itens.push(c);
     }
     const ordemSecao = (nome) => {
-      const i = GI_ORDEM_REGIAO.findIndex((k) => GI_REGIAO_NOME[k] === nome);
+      const i = GI_ORDEM_VESTIR.indexOf(nome);
       return i < 0 ? 100 : i;
     };
+    // Dentro da seção do que se veste: de cima para baixo no corpo, e depois pelo nome.
+    const ordemRegiao = (slot) => { const i = GI_ORDEM_REGIAO.indexOf(slot); return i < 0 ? 100 : i; };
     const secoes = [...porSecao.entries()]
       .map(([nome, m]) => ({
         nome,
@@ -211,8 +264,11 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
         /* UMA MOLDURA POR ITEM (31/12/2026, usuário: "mostrar a imagem e o item
            que ela usa. Quero todos os itens sendo mostrados, pode repetir a
            imagem"). Antes era uma por pintura, com "3 itens" no pé. */
-        pecas: [...m.values()].flatMap((p) => p.itens.map((i) => ({ src: p.src, slug: i.slug, nome: i.nome, itens: [i] })))
-          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+        pecas: [...m.values()].flatMap((p) => p.itens.map((i) => ({
+          src: p.src, slug: i.slug, nome: i.nome, itens: [i],
+          ordem: ordemSecao(nome) < 100 ? ordemRegiao(i.slot_equip) : 0,
+        })))
+          .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR')),
       }))
       .sort((a, b) => ordemSecao(a.nome) - ordemSecao(b.nome) || a.nome.localeCompare(b.nome, 'pt-BR'));
     return {
@@ -246,7 +302,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
      cria o item ou devolve a pintura a ele. */
   const sobrando = useMemo(() => {
     if (!catalogo || typeof window === 'undefined') return [];
-    const usadas = new Set();
+    const usadas = new Set(GI_FRASCOS.map((p) => '/itens/' + p.arq + '.webp'));
     parede.armas.forEach((a) => usadas.add(a.src));
     parede.secoes.forEach((s) => s.pecas.forEach((p) => usadas.add(p.src)));
     if (typeof window.arteDoSlot === 'function') {
@@ -281,6 +337,8 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
     ? [...sistema.criaturas, ...parede.animaisSemCriatura].filter((p) => casa(p.nome, p.arq)) : [];
   const retratosAVista = mostra('retratos') ? sistema.retratos.filter((p) => casa(p.nome, p.pe, giArquivo(p.src))) : [];
   const condAVista = mostra('cond') ? GI_CONDICOES.filter(([a, n]) => casa(n, a)) : [];
+  const frascosAVista = mostra('cond') && typeof window !== 'undefined'
+    ? GI_FRASCOS.filter((p) => (window.ARTE_ITEM_SLUG || new Set()).has(p.arq) && casa(p.nome, p.arq)) : [];
   const energiaAVista = mostra('cond') ? sistema.energia.filter((p) => casa(p.nome, p.arq)) : [];
   const faltaAVista = mostra('falta')
     ? parede.falta.map((g) => ({ ...g, nomes: g.nomes.filter((n) => casa(n, g.regiao)) })).filter((g) => g.nomes.length)
@@ -290,7 +348,7 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
   const sobrandoAVista = mostra('sobrando') ? sobrando.filter((p) => casa(p.nome, p.arq)) : [];
 
   const vazio = catalogo && !armasAVista.length && !secoesAVista.length && !criaturasAVista.length
-    && !retratosAVista.length && !condAVista.length && !energiaAVista.length && !faltaAVista.length && !sobrandoAVista.length
+    && !retratosAVista.length && !condAVista.length && !frascosAVista.length && !energiaAVista.length && !faltaAVista.length && !sobrandoAVista.length
     && faixa !== 'falta';
 
   return (
@@ -340,21 +398,21 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
         )}
 
         {/* ── as armas, uma a uma ── */}
-        {armasAVista.length > 0 && (
-          <GiSecao titulo="Armas" conta={armasAVista.length + (armasAVista.length === 1 ? ' arma' : ' armas')}>
+        {giArmasPorTipo(armasAVista).map(({ nome, armas }) => (
+          <GiSecao key={'armas-' + nome} titulo={nome} conta={armas.length + (armas.length === 1 ? ' arma' : ' armas')}>
             <div className="gi-grade">
-              {armasAVista.map(({ item, src }) => (
+              {armas.map(({ item, src }) => (
                 <GiPeca key={item.slug} src={src} nome={item.nome} pe={item.grupo_armas} />
               ))}
             </div>
           </GiSecao>
-        )}
+        ))}
 
         {/* ── o resto do catálogo, uma moldura por pintura ── */}
         {secoesAVista.map(({ nome, pecas }) => (
           <GiSecao key={nome} titulo={nome} conta={giItens(pecas.length)}>
             <div className="gi-grade">
-              {pecas.map((p) => <GiPeca key={p.slug} src={p.src} nome={p.nome} />)}
+              {pecas.map((p) => <GiPeca key={p.slug} src={p.src} nome={p.nome}/>)}
             </div>
           </GiSecao>
         ))}
@@ -382,6 +440,15 @@ function GaleriaImagensModal({ lang = 'pt', onClose }) {
           <GiSecao titulo="Condições" conta={condAVista.length + ' pinturas'}>
             <div className="gi-grade">
               {condAVista.map(([arq, nome]) => <GiPeca key={arq} src={'/cond/' + arq + '.webp'} nome={nome} />)}
+            </div>
+          </GiSecao>
+        )}
+
+        {frascosAVista.length > 0 && (
+          <GiSecao titulo="Frascos" conta={frascosAVista.length + ' pinturas'}
+            nota="O Frasco muda com o que está dentro: pela metade até três quartos da capacidade, cheio daí em diante. A cor é a do líquido.">
+            <div className="gi-grade">
+              {frascosAVista.map((p) => <GiPeca key={p.arq} src={'/itens/' + p.arq + '.webp'} nome={p.nome} />)}
             </div>
           </GiSecao>
         )}

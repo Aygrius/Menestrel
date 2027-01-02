@@ -135,11 +135,43 @@ describe('a parede mostra só o que o catálogo usa', () => {
   it('as armas aparecem uma a uma, pelo nome da arma', async () => {
     abrir();
     await carregada();
-    const sec = [...document.querySelectorAll('.gi-sec')].find((s) => s.querySelector('.gi-sec-titulo').textContent === 'Armas');
+    const sec = [...document.querySelectorAll('.gi-sec')].find((s) => s.querySelector('.gi-sec-titulo').textContent === 'Outras armas');
     const nomes = [...sec.querySelectorAll('.gi-nome')].map((n) => n.textContent);
     expect(nomes).toEqual(['Espada Longa', 'Maça de Guerra']);
     const img = [...sec.querySelectorAll('.gi-peca')].map((p) => p.querySelector('img').getAttribute('src'));
     expect(img).toEqual(['/equip/arma-espada-medio.webp', '/equip/arma-maca-medio.webp']);
+  });
+  // 02/01/2027, usuário: "Separe as armas por tipo" e "Separe os itens de vestir por tipo, roupas,
+  // armaduras leves, armaduras médias, armaduras pesadas".
+  it('as armas são separadas pelo tipo, e o que se veste por roupa e classe de armadura', async () => {
+    const anterior = window.fetchTabelaPaginada;
+    window.fetchTabelaPaginada = vi.fn(async () => ({ error: null, data: [
+      { slug: 'espada_longa', nome: 'Espada Longa', base: 'arma-medio', slot_equip: 'mao', grupo: 'Armas', categoria_equip: 'arma', grupo_armas: 'CM' },
+      { slug: 'espada_curta', nome: 'Espada Curta', base: 'arma-leve', slot_equip: 'mao', grupo: 'Armas', categoria_equip: 'arma', grupo_armas: 'CL' },
+      { slug: 'rede', nome: 'Rede', base: 'arma-leve', slot_equip: 'mao', grupo: 'Armas', categoria_equip: 'arma', grupo_armas: 'EL' },
+      { slug: 'mascara_verrogari', nome: 'Máscara Verrogari', base: 'mascara-latao', slot_equip: 'rosto', grupo: 'Vestimentas' },
+      { slug: 'elmo_l', nome: 'Elmo Leve', base: 'elmo-leve', slot_equip: 'cabeca', grupo: 'Armaduras', tipo_armadura: 'L' },
+      { slug: 'bota_l', nome: 'Bota Leve', base: 'botas-leve', slot_equip: 'pe', grupo: 'Armaduras', tipo_armadura: 'L' },
+      { slug: 'elmo_p', nome: 'Elmo Pesado', base: 'elmo-pesado', slot_equip: 'cabeca', grupo: 'Armaduras', tipo_armadura: 'P' },
+    ] }));
+    abrir();
+    await carregada();
+    await waitFor(() => expect(document.querySelectorAll('.gi-peca').length).toBeGreaterThan(0));
+    const titulos = [...document.querySelectorAll('.gi-sec-titulo')].map((t) => t.textContent);
+    expect(titulos.slice(0, 5)).toEqual(['Espadas', 'Outras armas', 'Roupas', 'Armaduras leves', 'Armaduras pesadas']);
+    expect(titulos).not.toContain('Cabeça');
+    const leves = [...document.querySelectorAll('.gi-sec')].find((s) => s.querySelector('.gi-sec-titulo').textContent === 'Armaduras leves');
+    // De cima para baixo no corpo: o elmo vem antes da bota, apesar do alfabeto.
+    expect([...leves.querySelectorAll('.gi-nome')].map((n) => n.textContent)).toEqual(['Elmo Leve', 'Bota Leve']);
+    window.fetchTabelaPaginada = anterior;
+  });
+  it('os frascos pela metade são imagens do sistema, não sobra', async () => {
+    abrir();
+    await carregada();
+    await waitFor(() => expect(document.querySelectorAll('.gi-peca').length).toBeGreaterThan(0));
+    const sec = (t) => [...document.querySelectorAll('.gi-sec')].find((s) => s.querySelector('.gi-sec-titulo').textContent === t);
+    expect([...sec('Frascos').querySelectorAll('img')].map((i) => i.getAttribute('src'))).toContain('/itens/frasco_azul_meio.webp');
+    expect([...sec('Sobrando').querySelectorAll('img')].map((i) => i.getAttribute('src'))).not.toContain('/itens/frasco_azul_meio.webp');
   });
   it('o placar conta pinturas e itens do catálogo', async () => {
     abrir();
