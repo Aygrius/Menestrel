@@ -283,11 +283,8 @@ luta), e a ordem das operações em `danoFinal` muda o número.
 `tabuleiro.jsx` é um caso à parte: foi **reconstruído a partir do bundle de
 produção** porque o fonte original nunca foi commitado. A geometria e o CSS são
 fiéis valor por valor; os nomes internos de função são invenção do reconstrutor.
-Desde 29/11/2026 ele guarda os **obstáculos** (`batalhas.obstaculos`,
-`[{x,y,w,h,tipo}]`, sorteados no `iniciar()` por `gerarObstaculos`): o registro
-do módulo (`definirObstaculos`, chamado a cada render pelas duas telas) faz
-`celulaOcupada` recusar a casa e `alvoNoAlcance` recusar o alvo atrás de
-cobertura (`atrasDeCobertura`); o apoio passa com `{ ignoraCobertura: true }`.
+Os obstáculos sorteados e a regra de cobertura (29/11/2026) saíram em 02/01/2027;
+a coluna `batalhas.obstaculos` ficou no banco, sem leitor.
 
 `arena.jsx` (01/12/2026) é a **Arena** do Jogador (Mesa › Arena): o personagem
 ativo luta contra (ou ao lado de) colegas da mesa. É uma batalha de treino

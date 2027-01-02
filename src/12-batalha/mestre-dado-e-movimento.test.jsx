@@ -63,7 +63,6 @@ describe('o movimento depois de agir, para todos', () => {
 describe('aproximar e a invocação com aprovação', () => {
   const base = { status: 'ativo', status_temp: [], pa_max: 1, pa_rest: 1, mov_passo: 5, mov_rest: 5, movimentos_na_rodada: 0 };
   it('Aproximar leva quem está na vez para mais perto do alvo, numa casa livre', () => {
-    window.definirObstaculos([]);
     const ator = { ...base, tipo: 'pj', ref_id: 1, inst_id: 'pj:1', pos: { x: 10, y: 10 } };
     const alvo = { ...base, tipo: 'criatura', ref_id: 2, inst_id: 'cri:2', pos: { x: 18, y: 10 } };
     const d = window.MotorBatalha.destinoDeAproximar(ator, alvo, [ator, alvo]);

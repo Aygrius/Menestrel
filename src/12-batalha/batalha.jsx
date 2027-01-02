@@ -6180,7 +6180,7 @@ function decidirJogadaAutomatica(ator, participantes, catalogos, tecnicasUsadas 
     : [];
   const curarQuem = (quem) => {
     const m = curas.find((c) => apoioMiraEm(c, quem, ator)
-      && (mesmoParticipante(quem, ator) || _noAlcance(ator, quem, _alcance({ magia: c }), { ignoraCobertura: true })));
+      && (mesmoParticipante(quem, ator) || _noAlcance(ator, quem, _alcance({ magia: c }))));
     return m ? { tipo: 'acao', aba: 'apoio', magiaKey: m.key, alvoId: quem.inst_id } : null;
   };
   if (perfil === 'protetor' && curas.length) {
@@ -10981,31 +10981,6 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
   const [cortina, setCortina] = useState(batalha.cortina || null);
   // Quem o Mestre tirou do campo — volta no encerramento (05/12/2026).
   const [retirados, setRetirados] = useState(Array.isArray(batalha.retirados) ? batalha.retirados : []);
-  /* OS OBSTÁCULOS DO CAMPO (29/11/2026): sorteados ao iniciar, gravados na
-     linha da batalha. O registro do tabuleiro (definirObstaculos) é o que o
-     movimento e o alcance leem; ver tabuleiro.jsx. */
-  const [obstaculos, setObstaculos] = useState(Array.isArray(batalha.obstaculos) ? batalha.obstaculos : null);
-  if (typeof window.definirObstaculos === 'function') window.definirObstaculos(estado === 'setup' ? [] : obstaculos);
-  /* A BATALHA QUE JÁ CORRIA SEM OBSTÁCULOS (30/11/2026, usuário: "Onde estão os
-     obstáculos do campo de batalha?"): as batalhas iniciadas antes deles nunca
-     passaram pelo sorteio do iniciar(). Na primeira abertura do Mestre com a
-     luta ativa e a coluna NULA (nunca sorteada — [] é "sorteado e vazio"),
-     sorteia longe de quem está no campo e grava. */
-  const sorteouObstaculos = useRef(false);
-  /* E as do MODELO ANTIGO (30/11/2026, usuário: "Entrei em uma batalha que já
-     existe e só vejo obstáculos retangulares"): obstáculo sem polígono (pts)
-     é do sorteio de retângulos; a batalha ganha o terreno novo uma vez. */
-  const obstaculosAntigos = Array.isArray(obstaculos) && obstaculos.some((o) => o && !Array.isArray(o.pts));
-  useEffect(() => {
-    if (sorteouObstaculos.current || estado !== 'ativa' || (obstaculos != null && !obstaculosAntigos)) return;
-    if (typeof window.gerarObstaculos !== 'function') return;
-    sorteouObstaculos.current = true;
-    const novos = window.gerarObstaculos(participantes);
-    setObstaculos(novos);
-    supabaseClient.from('batalhas').update({ obstaculos: novos }).eq('id', batalha.id)
-      .then(({ error: e }) => { if (e) console.error('[batalha] gravar obstáculos falhou:', e); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estado, obstaculos]);
   /* A Arena (01/12/2026) não tem Mestre para aprovar a vez: nasce sem cortina. */
   const [semCortina, setSemCortina] = useState(!!batalha.arena);
   /* SÓ A COLUNA AUSENTE DESLIGA (14/11/2026, auditoria item 24). Qualquer erro
@@ -11433,13 +11408,6 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
       if (!gravou) {
         setParticipantes(participantes); setRodada(rodada); setEstado('setup');
         return;
-      }
-      // Os obstáculos: sorteados uma vez, longe de quem já está no campo.
-      if (!(Array.isArray(obstaculos) && obstaculos.length) && typeof window.gerarObstaculos === 'function') {
-        const novos = window.gerarObstaculos(ordenados);
-        setObstaculos(novos);
-        const { error: errObs } = await supabaseClient.from('batalhas').update({ obstaculos: novos }).eq('id', batalha.id);
-        if (errObs) console.error('[batalha] gravar obstáculos falhou:', errObs);
       }
     } catch (e) {
       setError((e && e.message) || String(e));
@@ -13745,7 +13713,7 @@ function ConduzirBatalhaView({ batalha, historia, personagens = [], criaturas = 
                cobria. Agora mora na coluna da esquerda, embaixo da ordem. */
             abaixo={null} />
           <div className="batalha-mesa-centro">
-      <TabuleiroBatalha rodada={rodada || 1} obstaculos={obstaculos} treino={!!batalha.treinamento && !batalha.arena /* 01/12/2026: "Remova o card 'Modo treino'" na Arena */}
+      <TabuleiroBatalha rodada={rodada || 1} treino={!!batalha.treinamento && !batalha.arena /* 01/12/2026: "Remova o card 'Modo treino'" na Arena */}
         entradas={participantes.map((p, i) => ({ p, i }))}
         meta={metaTokens}
         visibilidade={visibilidade}
@@ -15760,8 +15728,6 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     : null;
   const distanciaAoAlvo = alvo ? distanciaEntre(ator, alvo) : null;
   const foraDeAlcance = !!(alcanceAcao != null && alvo && !alvoNoAlcance(ator, alvo, alcanceAcao));
-  // Coberto por um obstáculo (29/11/2026): perto o bastante, mas a reta não passa.
-  const alvoCoberto = !!(foraDeAlcance && alvo && alvoNoAlcance(ator, alvo, alcanceAcao, { ignoraCobertura: true }));
   // Magia pronta, alvo caído ou longe: não há dado a rolar, só concluir sem efeito.
   const evocacaoAlvoPerdido = resolvendoEvocacao && (!alvo || foraDeAlcance);
   /* ALCANCE DO APOIO (28/09/2026): "Magias de alcance 'Toque' só podem ser
@@ -15773,7 +15739,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
   const alcanceApoio = (tab === 'apoio' && apoioSel && apoioSel.alcance)
     ? parseAlcance(apoioSel.alcance) : null;
   const apoioForaDeAlcance = !!(alcanceApoio != null && alvoApoio && alvoApoio !== ator
-    && !alvoNoAlcance(ator, alvoApoio, alcanceApoio, { ignoraCobertura: true }));
+    && !alvoNoAlcance(ator, alvoApoio, alcanceApoio));
 
   // ── Cálculos por tab ───────────────────────────────────────
   // Arma: coluna = dano_categoria + bônus_grupo − defesa_valor (clamp [-7,50]).
@@ -15843,18 +15809,16 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
     ? tecAliadosOpcoes.filter((p) => tecAliados.includes(p.inst_id))
     : (tecAlvoUnico && tecAlvoSel ? [tecAlvoSel] : []);
   const tecMultiCheio = tecMultiAlvo && tecAliados.length >= (tecRegistro.maxAlvos || 1);
-  /* ALCANCE E COBERTURA NA ABA TÉCNICA (05/12/2026): a técnica de alvo
+  /* ALCANCE NA ABA TÉCNICA (05/12/2026): a técnica de alvo
      pegava qualquer um no tabuleiro. O alcance é o da linha; sem ele, o da
-     arma da técnica (alcanceDaTecnica). Fora dele, ou atrás de um obstáculo,
+     arma da técnica (alcanceDaTecnica). Fora dele,
      o alvo aparece com a distância (como na aba Arma) e o dado e o confirmar
-     travam, com o aviso de alcance de sempre. No aliado a cobertura não
-     conta, como no apoio. */
+     travam, com o aviso de alcance de sempre. */
   const tecAlcance = (tab === 'tecnica_teste' && tecPrecisaAlvo) ? alcanceDaTecnica(tecnicaTesteSel, armaDaTecnica, catalogos, tecRegistro.alvo) : null;
   const tecNoAlcance = (p) => tecAlcance == null
-    || alvoNoAlcance(ator, p, tecAlcance, tecContraInimigo ? undefined : { ignoraCobertura: true });
+    || alvoNoAlcance(ator, p, tecAlcance);
   const tecAlvoLonge = tecAlvosEscolhidos.find((p) => !tecNoAlcance(p)) || null;
   const tecForaDeAlcance = !!tecAlvoLonge;
-  const tecAlvoCoberto = !!(tecAlvoLonge && alvoNoAlcance(ator, tecAlvoLonge, tecAlcance, { ignoraCobertura: true }));
   const tecSufixoLonge = (p) => (tecNoAlcance(p) ? '' : ` · ${distanciaEntre(ator, p)} m`);
   /* Teto de alvos do golpe (Fase 2, Task 6b). 1 = o de sempre; >1 abre a
      multisseleção. O principal já conta, então sobram teto-1 extras.
@@ -17532,12 +17496,7 @@ function AcaoPanel({ ator, participantes, catalogos, lang, visibilidade, onAplic
           </span>
         )}
         {/* O mesmo aviso para o alvo da técnica (05/12/2026). */}
-        {((foraDeAlcance && alvoCoberto) || (tecForaDeAlcance && tecAlvoCoberto)) && (
-          <span className="batalha-fora-alcance">
-            {isEn ? 'The target is behind cover — move to get a clear line.' : 'O alvo está atrás de um obstáculo — mova-se para ter a linha livre.'}
-          </span>
-        )}
-        {((foraDeAlcance && !alvoCoberto) || (tecForaDeAlcance && !tecAlvoCoberto)) && (
+        {(foraDeAlcance || tecForaDeAlcance) && (
           <span className="batalha-fora-alcance">
             {interpolate(tb.alvoForaDeAlcance || (isEn
               ? 'Target out of reach ({dist} m - weapon reaches {alc} m)'
@@ -17645,8 +17604,6 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
   // O jogador LÊ a visibilidade; quem a define é o Mestre. Vem por prop e se
   // atualiza sozinha pelo realtime, como o resto da batalha.
   const visibilidade = batalha.visibilidade || 'clara';
-  // Os obstáculos do campo (29/11/2026), os mesmos do Mestre.
-  if (typeof window.definirObstaculos === 'function') window.definirObstaculos(batalha.obstaculos || []);
   // O jogador vê o mesmo fundo que o Mestre escolheu (24/10/2026).
   const ambiente = batalha.ambiente || '';
   const [catalogos, setCatalogos] = useState(null);
@@ -18946,7 +18903,7 @@ function BatalhaJogadorView({ batalha, pjAtivoId, lang, onVoltar }) {
           <div className="batalha-conduzir">
             <div className="batalha-mesa batalha-mesa--jogador">
               <div className="batalha-mesa-centro">
-                <TabuleiroBatalha rodada={rodada || 1} obstaculos={batalha.obstaculos || null} treino={false}
+                <TabuleiroBatalha rodada={rodada || 1} treino={false}
                   // Reforço chegando fica de fora: surpresa até a virada (29/09/2026).
                   entradas={visiveis}
                   meta={{}}

@@ -17296,29 +17296,6 @@ html, body,
    começa na borda. */
 #root .menestrel-ui .batalha-mesa:not(:has(> .batalha-ini-col)) { grid-template-columns: minmax(0, 1fr) 320px; }
 
-/* ══ OS OBSTÁCULOS DO CAMPO (29/11/2026) ════════════════════════════════════
-   "Adicione aleatoriamente obstáculos no campo de batalha, servindo de
-   barreiras naturais contra ataques" (usuário). Desenhados em gradiente, sem
-   imagem: a rocha cinza, o tronco caído em madeira, a árvore como copa vista
-   de cima. Abaixo dos tokens, acima da grade. */
-#root .menestrel-ui .batalha-obstaculo { box-sizing: border-box; }
-#root .menestrel-ui .batalha-obstaculo--rocha {
-  border-radius: 38% 46% 42% 50%;
-  background: radial-gradient(circle at 35% 30%, #8b8794 0%, #5d5966 45%, #34313b 100%);
-  box-shadow: inset -4px -6px 10px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.5);
-}
-#root .menestrel-ui .batalha-obstaculo--tronco {
-  border-radius: 999px;
-  background: repeating-linear-gradient(90deg, #6b4a2b 0 6px, #5a3d22 6px 10px), #5a3d22;
-  box-shadow: inset 0 -5px 8px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.5);
-}
-#root .menestrel-ui .batalha-obstaculo--tronco[style*="height"] { background-size: auto; }
-#root .menestrel-ui .batalha-obstaculo--arvore {
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #4f7a3a 0%, #36592a 50%, #1f3519 100%);
-  box-shadow: inset -6px -8px 14px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.55);
-}
-
 /* ══ A AURA VIVA EM VOLTA DO EVOCADOR (29/11/2026) ══════════════════════════
    "Magias que funcionam em área por mais rodadas, como Aura Divina, devem
    mostrar a animação ao redor do evocador" (usuário). A área inteira em ouro
@@ -17611,29 +17588,12 @@ html, body,
    somava o vão da coluna — 25px em cima contra 15 embaixo. */
 #root .menestrel-ui .batalha-mesa-painel .batalha-fighter-stats:empty { display: none; }
 
-/* ══ OS OBSTÁCULOS COMO SOMBRA DE TERRENO (30/11/2026) ══════════════════════
-   "Gostei da primeira opção, mas eu quero formas menos geométricas e
-   variadas. Como se fossem terrenos." (usuário) Sem cor nem textura: um
-   recorte escuro chapado, de contorno orgânico (o desenho vem do SVG,
-   formaDoObstaculo). As cores, gradientes e sombras de antes saem. */
-#root .menestrel-ui svg.batalha-obstaculo {
-  background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
-}
-#root .menestrel-ui svg.batalha-obstaculo path { fill: rgba(4, 3, 10, .78); }
 /* O AVISO DO ROUBO INTEIRO (30/11/2026, usuário: 'O texto "Roubado pelo Ritual
    de Sangue, até 30 de Mês do Conflito, ano 1499." está cortado'). Ele é uma
    .mn-janela-nota, com margin-top: -10px para colar na frase de cima — mas
    aqui ele ABRE o corpo do painel, que rola, e os 10px de cima ficavam fora
    da área visível. Sem a margem, e quebrando em linhas se precisar. */
 #root .menestrel-ui .pc-corpo > .pc-roubado { margin-top: 0; white-space: normal; overflow-wrap: anywhere; }
-
-/* ══ O TERRENO: FUNDO ESCURO E BORDA TRACEJADA (30/11/2026) ═════════════════
-   "não teremos dois tipos de obstáculos. Todos serão com fundo escuro e linha
-   tracejada." (usuário) Um preenchimento opaco (a grade não aparece por
-   baixo) e a linha da borda do campo, tracejada. Vale para todo obstáculo. */
-#root .menestrel-ui svg.batalha-obstaculos path.batalha-obstaculo {
-  fill: #050408; stroke: rgba(170, 150, 240, .45); stroke-width: 1px; stroke-dasharray: 4 3; stroke-linejoin: round;
-}
 
 /* ══ A FALA EM BALÃO NO TABULEIRO (30/11/2026) ══════════════════════════════
    "As falas dos combatentes devem aparecer em um balão no próprio campo de
