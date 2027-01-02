@@ -207,6 +207,97 @@ function celulasEmComum(a, b) {
   return lx * ly;
 }
 
+/* ── OBSTÁCULOS E COBERTURA, FIXOS POR MAPA (02/01/2027) ────────────
+   Usuário: "Vamos manter os obstáculos, mas eles serão predeterminado de
+   acordo com o mapa desenhado e fixos por mapa." O sorteio de 29 e 30/11/2026
+   saiu: o obstáculo é a rocha, o muro ou o tronco PINTADO no fundo, e por isso
+   nada se desenha por cima. O relevo (barranco, baixada) é só visual.
+
+   Cada mapa lista os seus em casas do campo (80×44): { pts: [[x,y]…] }, um
+   polígono traçado sobre a pintura. Bloqueia a casa cujo CENTRO cai dentro.
+
+   Duas regras:
+     • ninguém pisa num obstáculo — celulaOcupada recusa o token que o toca;
+     • ele CORTA a linha do ataque — atrasDeCobertura traça a reta de centro
+       a centro e, se ela passa por um obstáculo, o alvo não pode ser atacado
+       (alvoNoAlcance devolve false). O apoio (cura, bênção) passa por cima.
+
+   O registro é do módulo (definirObstaculos): a tela da batalha o atualiza a
+   cada render com os do mapa. Sem mapa, ou mapa sem lista = campo aberto. */
+const OBSTACULOS_DO_MAPA = {};
+const SEM_OBSTACULOS = [];
+function obstaculosDoMapa(ambiente) {
+  return (Object.prototype.hasOwnProperty.call(OBSTACULOS_DO_MAPA, ambiente || '') && OBSTACULOS_DO_MAPA[ambiente]) || SEM_OBSTACULOS;
+}
+let _obstaculos = [];
+function _ptsDoObstaculo(o) {
+  if (o && Array.isArray(o.pts) && o.pts.length >= 3) return o.pts;
+  if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) {
+    const w = o.w || 1, h = o.h || 1;
+    return [[o.x, o.y], [o.x + w, o.y], [o.x + w, o.y + h], [o.x, o.y + h]];
+  }
+  return null;
+}
+function _dentroDoPoligono(x, y, pts) {
+  let dentro = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+// As casas que um obstáculo toma (centro da casa dentro do polígono).
+function celulasDoObstaculo(o) {
+  const pts = _ptsDoObstaculo(o);
+  const out = [];
+  if (!pts) return out;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(TAB_COLS - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(TAB_ROWS - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (_dentroDoPoligono(x + 0.5, y + 0.5, pts)) out.push(x + ',' + y);
+  }
+  return out;
+}
+const _cacheCelulas = new WeakMap();
+function _celulasDe(lista) {
+  if (!Array.isArray(lista) || !lista.length) return null;
+  let s = _cacheCelulas.get(lista);
+  if (!s) { s = new Set(); lista.forEach((o) => celulasDoObstaculo(o).forEach((k) => s.add(k))); _cacheCelulas.set(lista, s); }
+  return s;
+}
+function definirObstaculos(lista) {
+  _obstaculos = Array.isArray(lista) ? lista.filter((o) => _ptsDoObstaculo(o)) : [];
+  return _obstaculos;
+}
+function obstaculosAtuais() { return _obstaculos; }
+// O token posto em "pos" tocaria alguma casa de obstáculo?
+function tocaObstaculo(pos, obstaculos = _obstaculos) {
+  const s = _celulasDe(obstaculos);
+  if (!pos || !s) return false;
+  for (let dy = 0; dy < TAB_TOKEN; dy++) for (let dx = 0; dx < TAB_TOKEN; dx++) {
+    if (s.has((pos.x + dx) + ',' + (pos.y + dy))) return true;
+  }
+  return false;
+}
+/* A reta do centro de um token ao do outro passa por uma casa de obstáculo?
+   Amostra a cada quarto de casa; o trecho dentro dos próprios tokens não conta. */
+function atrasDeCobertura(ator, alvo, obstaculos = _obstaculos) {
+  const s = _celulasDe(obstaculos);
+  if (!s || !ator || !alvo || !posValida(ator.pos) || !posValida(alvo.pos)) return false;
+  const meio = TAB_TOKEN / 2;
+  const ax = ator.pos.x + meio, ay = ator.pos.y + meio;
+  const bx = alvo.pos.x + meio, by = alvo.pos.y + meio;
+  const passos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 4));
+  const dentro = (x, y, r) => x >= r.x && x < r.x + TAB_TOKEN && y >= r.y && y < r.y + TAB_TOKEN;
+  for (let i = 1; i < passos; i++) {
+    const x = ax + ((bx - ax) * i) / passos;
+    const y = ay + ((by - ay) * i) / passos;
+    if (dentro(x, y, ator.pos) || dentro(x, y, alvo.pos)) continue;
+    if (s.has(Math.floor(x) + ',' + Math.floor(y))) return true;
+  }
+  return false;
+}
 /* Célula ocupada por qualquer participante posicionado (exceto o que está
    se movendo). Desde 29/11/2026 o MORTO também bloqueia: o corpo fica no
    campo (o avatar cinza) e nada pode ficar em cima dele. Desistiu, ausente
@@ -214,6 +305,8 @@ function celulasEmComum(a, b) {
    posto ali dividiria MAIS de MAX_CELULAS_COMPARTILHADAS com alguém. */
 function celulaOcupada(pos, participantes, ignorar) {
   if (!posValida(pos)) return false;
+  // O obstáculo também ocupa (29/11/2026).
+  if (tocaObstaculo(pos)) return true;
   // mesmoParticipante mora em batalha.jsx e chega via MotorBatalha (main.tsx
   // carrega batalha.jsx antes deste arquivo). Resolvido em CHAMADA, não na
   // carga do módulo, pra não depender da ordem de import nos testes.
@@ -551,9 +644,11 @@ function distanciaEntre(a, b) {
 /* Alvo alcançável? Participante fora do tabuleiro NÃO bloqueia a ação
    (devolve true) — o tabuleiro é opcional, quem não posicionou joga
    como antes, sem restrição de alcance. */
-function alvoNoAlcance(ator, alvo, alcance) {
+function alvoNoAlcance(ator, alvo, alcance, { ignoraCobertura = false } = {}) {
   const d = distanciaEntre(ator, alvo);
   if (d == null) return true;
+  // Atrás de um obstáculo, o ataque não passa (29/11/2026); o apoio passa.
+  if (!ignoraCobertura && ator !== alvo && atrasDeCobertura(ator, alvo)) return false;
   /* Alcance 0 é Pessoal e vale 0 (revisão de 24/09/2026 — o `Math.max(1, …)`
      de antes o transformava em 1, e a magia Pessoal aceitava o vizinho).
      Ausente ou ilegível continua sendo corpo a corpo. */
@@ -1959,6 +2054,8 @@ Object.assign(window, {
   // alcance e tinham o mesmo defeito.
   posValida, movimentoBase, preservarPosicoes,
   celulaOcupada, moverParticipante, motivoMovimento,
+  // Obstáculos fixos por mapa e cobertura (02/01/2027).
+  definirObstaculos, obstaculosAtuais, obstaculosDoMapa, tocaObstaculo, atrasDeCobertura,
   // dentroDoAlcance entrou com alvosDeArea (magias, Fase 1) e parseAlcance com
   // alvosDeAura (Fase 2): batalha.jsx chama as duas sem prefixo pra montar a
   // lista de alvos de uma magia de área — a aura usa o `alcance` como raio.
@@ -1984,5 +2081,6 @@ Object.assign(window, {
     casasAoRedor, bandoSegueLider, minionPresoAoLider,
     MAX_CELULAS_COMPARTILHADAS, celulasEmComum,
     CONDUCAO_CASAS_PADRAO, conducaoDisponivel, conduzirParticipante,
+    definirObstaculos, obstaculosAtuais, obstaculosDoMapa, OBSTACULOS_DO_MAPA, tocaObstaculo, atrasDeCobertura, celulasDoObstaculo,
   },
 });

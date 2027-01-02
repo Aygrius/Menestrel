@@ -19,7 +19,7 @@ import './batalha.jsx';
 import './tabuleiro.jsx';
 
 let M;
-beforeAll(() => { M = window.MotorBatalha; });
+beforeAll(() => { M = window.MotorBatalha; window.definirObstaculos([]); });
 
 const base = { status: 'ativo', status_temp: [], tecnicas_usadas: [], pa_max: 1, pa_rest: 1, mov_passo: 5, mov_rest: 5, movimentos_na_rodada: 0 };
 const vampiro = { ...base, tipo: 'criatura', ref_id: 119, inst_id: 'cri:119', nome: 'Vampiro', subtipo: 'Vampiro', raca: 'Morto', ordem: 1, pos: { x: 40, y: 19 }, pa_rest: 0, ef: 39, ef_max: 39, eh: 192, eh_max: 192 };

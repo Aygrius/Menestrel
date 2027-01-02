@@ -200,7 +200,7 @@ describe('N2. a técnica de alvo inimigo escolhe até N', () => {
 });
 
 /* ============================================================
-   N3. alcance na aba Técnica
+   N3. alcance e cobertura na aba Técnica
    ============================================================ */
 describe('N3. o alcance da técnica', () => {
   const ESPADA = { slug: 'espada', nome: 'Espada', grupo_sigla: 'CM', alcance: 0 };
