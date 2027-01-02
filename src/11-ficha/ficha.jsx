@@ -4176,7 +4176,7 @@ function AnimalInventarioView({ instancia, itens, catalogoBySlug, en }) {
   };
   const casas = [...dentro].sort((a, b) => pos(a) - pos(b)).map((x) => {
     const qtd = Number(x.it.quantidade) || 1;
-    const arte = window.arteDoItem ? window.arteDoItem(x.cat) : null;
+    const arte = arteDoFrasco(x.it, x.cat, itens, catalogoBySlug) || (window.arteDoItem ? window.arteDoItem(x.cat) : null);
     return {
       id: x.it.instanceId, nome: x.cat.nome, sub: onde(x), busca: onde(x), x, qtd,
       icone: arte
@@ -6760,7 +6760,8 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     // Placeholder da região: aparece mesmo com a casa vazia (foto esmaecida)
     // e serve de fallback pra item equipado sem arte própria.
     const regionBg = FP_REGION_BG[regiao] || null;
-    const bg = arteDoSlot(regiao, catOk ? cat : null, pj && pj.profissao) || itemBg || regionBg;
+    // O frasco com líquido mostra o líquido também no boneco (02/01/2027).
+    const bg = arteDoFrasco(it, cat, itensPj, catalogoBySlug) || arteDoSlot(regiao, catOk ? cat : null, pj && pj.profissao) || itemBg || regionBg;
     const ghost = !filled && !!bg;   // casa vazia exibindo a arte do tipo de peça
     /* SÓ O NOME NO BALÃO (26/10/2026, pedido do usuário: "no tooltip dos
        slots do card 'equipamentos' não precisa mostrar a descrição do item,
@@ -7266,7 +7267,7 @@ function FichaPersonagem({ ac, lang, currentUserId, pjAtivoId, onVoltar, onEdita
     } else {
       const primeiro = ocupantes[0] || null;
       const cat = primeiro ? catalogoBySlug[primeiro.slug] : null;
-      const bg = arteDoSlot(regiao, cat, pj && pj.profissao) || FP_REGION_BG[regiao] || null;
+      const bg = arteDoFrasco(primeiro, cat, itensPj, catalogoBySlug) || arteDoSlot(regiao, cat, pj && pj.profissao) || FP_REGION_BG[regiao] || null;
       const vazia = ocupantes.length === 0;
       /* Nome repetido vira contagem (30/10/2026, usuário: "Se houver item com
          mesmo nome, no tooltip da ficha escreve '2x Anel de Sacerdote'"). A

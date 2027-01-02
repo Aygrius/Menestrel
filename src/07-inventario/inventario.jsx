@@ -4680,7 +4680,7 @@ function useColunasDaGrade(ref, padrao = 5) {
    O que continua saindo do modal são as COLUNAS: cabem tantas casas de 78px
    quantas a largura permitir, e as casas do porte se distribuem nelas. Assim
    o número é o que o Mestre definiu e o desenho é o que cabe na tela. */
-function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = null, abrirTip, fecharTip, casas = null, selecionadoId = null }) {
+function GradeDoRecipiente({ filhos, todosItens = null, catalogoBySlug, lang, onAbrir, onLeque = null, abrirTip, fecharTip, casas = null, selecionadoId = null }) {
   const en = lang === 'en';
   const gradeRef = useRef(null);
   const COLS = useColunasDaGrade(gradeRef);
@@ -4709,7 +4709,8 @@ function GradeDoRecipiente({ filhos, catalogoBySlug, lang, onAbrir, onLeque = nu
             {...propsTip(abrirTip, fecharTip, { title: nome })}>
             {it.quantidade > 1 && <QtdDoCard n={it.quantidade} />}<BarraDoPerecivel it={it} lang={typeof lang === 'undefined' ? 'pt' : lang} /><DesgasteDaPeca restaPct={resPct} max={resMax} />
             <span className="inv-card-head">
-              <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)} /></span>
+              <span className="inv-card-ic"><ItemIcone cat={cat} icon={invItemIcon(cat)} brilho={brilhoDoItem(cat, it)}
+                pintura={window.arteDoFrasco ? window.arteDoFrasco(it, cat, todosItens, catalogoBySlug) : null} /></span>
             </span>
             {/* Sem o "M" (03/12/2026): o brilho já diz que é mágico. */}
             <span className="inv-card-pills">
@@ -5527,7 +5528,7 @@ function DetalhesItemModal({
             </div>
             {hasContainerContent ? (
               /* O quadriculado do inventário (26/09/2026), no lugar da lista. */
-              <GradeDoRecipiente filhos={containerData.filhos} catalogoBySlug={catalogoBySlug} lang={lang}
+              <GradeDoRecipiente filhos={containerData.filhos} todosItens={todosItens} catalogoBySlug={catalogoBySlug} lang={lang}
                 casas={containerData.casas}
                 onAbrir={onAbrirDetalhesFilho} onLeque={onAbrirLequeFilho} abrirTip={abrirTip} fecharTip={fecharTip}
                 selecionadoId={filhoEmFoco ? filhoEmFoco.instanceId : null} />

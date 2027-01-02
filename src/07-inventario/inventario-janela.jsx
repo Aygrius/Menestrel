@@ -153,14 +153,14 @@ function nomeNaLinha(it, cat) {
   return window.nomeComVeneno(window.nomeDaPecaFabricada(it, cat), it) + (b > 0 ? ' +' + b : '');
 }
 
-function LinhaDoItem({ it, cat, lang, onAbrir, recebe = false }) {
+function LinhaDoItem({ it, cat, lang, onAbrir, recebe = false, pintura = null }) {
   const en = lang === 'en';
   const q = window.quantidadeDe(it);
   return (
     <button type="button" className="invj-linha" data-item={it.instanceId}
       data-recipiente-id={recebe ? it.instanceId : undefined} onClick={() => onAbrir(it.instanceId)}>
       <span className="invj-pintura" aria-hidden="true">
-        <window.ItemIcone cat={cat} icon={window.invItemIcon(cat)} brilho={window.brilhoDoItem(cat, it)} />
+        <window.ItemIcone cat={cat} icon={window.invItemIcon(cat)} brilho={window.brilhoDoItem(cat, it)} pintura={pintura} />
       </span>
       <span className="invj-nome">{nomeNaLinha(it, cat)}</span>
       {window.estaAVenda(it) && (
@@ -228,7 +228,8 @@ function InventarioJanela({ itens, catalogoBySlug, lang, carga, onAbrir, onMover
   const emOrdem = celular ? secoes : medidas.fileiras.flat().map(([i, colunas]) => ({ ...secoes[i], colunas }));
 
   const linhas = (lista) => lista.map((it) => (
-    <LinhaDoItem key={it.instanceId} it={it} cat={cat(it)} lang={lang} onAbrir={onAbrir} recebe={window.ehContainer(cat(it))} />
+    <LinhaDoItem key={it.instanceId} it={it} cat={cat(it)} lang={lang} onAbrir={onAbrir} recebe={window.ehContainer(cat(it))}
+      pintura={window.arteDoFrasco ? window.arteDoFrasco(it, cat(it), itens, catalogoBySlug) : null} />
   ));
   const casas = (props) => (
     <window.InvItemsTable itens={itens} catalogoBySlug={catalogoBySlug} lang={lang} semFerramentas

@@ -64,7 +64,7 @@ const HISTORIA = {
 /* O dublê. `select('*')` de cada catálogo devolve [], que é o bastante: a
    ficha precisa que eles NÃO sejam null (é esse o gate do Carregando), não que
    tenham conteúdo. */
-function stub() {
+function stub({ pj = PJ, itens = [] } = {}) {
   const tabela = (nome) => {
     const b = {
       select: () => b,
@@ -72,13 +72,13 @@ function stub() {
       order: () => b,
       limit: () => b,
       contains: () => b,
-      range: async () => ({ data: [], error: null }),
+      range: async () => ({ data: nome === 'itens' ? itens : [], error: null }),
       maybeSingle: async () => ({
-        data: nome === 'personagens' ? PJ : (nome === 'historias' ? HISTORIA : null),
+        data: nome === 'personagens' ? pj : (nome === 'historias' ? HISTORIA : null),
         error: null,
       }),
       update: () => ({ eq: async () => ({ error: null }) }),
-      then: (ok, falha) => Promise.resolve({ data: [], error: null }).then(ok, falha),
+      then: (ok, falha) => Promise.resolve({ data: nome === 'itens' ? itens : [], error: null }).then(ok, falha),
     };
     return b;
   };
@@ -144,6 +144,25 @@ describe('a ficha do personagem abre', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     montar({ isMestre: true });
     await waitFor(() => expect(document.querySelector('.ms-title')).toBeTruthy());
+  });
+
+  it('o frasco vestido na cintura mostra o líquido que tem dentro', async () => {
+    /* 02/01/2027, usuário: "O personagem Yuldrous tem 4 frascos, na ficha eles
+       parecem vazios." Estavam cheios de água: o boneco não consultava o conteúdo. */
+    const inventario = { itens: [
+      { instanceId: 'f1', slug: 'frasco', quantidade: 1, vestido: true, vesteSlot: 'cintura', equipado: false, slot: null, containerId: null },
+      { instanceId: 'a1', slug: 'agua', quantidade: 5, containerId: 'f1', equipado: false, slot: null },
+    ] };
+    stub({ pj: { ...PJ, inventario }, itens: [
+      { id: 1, slug: 'frasco', nome: 'Frasco', base: 'frasco', grupo: 'Recipientes', tipo: 'L', armazena: 0.5, porte: 'pequeno', slot_equip: 'cintura' },
+      { id: 2, slug: 'agua', nome: 'Água', base: 'agua', grupo: 'Consumíveis', tipo: 'L', ocupa: 0.1 },
+    ] });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    montar({ isMestre: true });
+    await waitFor(() => {
+      const fundos = [...document.querySelectorAll('.inv-slot.filled')].map((b) => b.getAttribute('style') || '');
+      expect(fundos.some((s) => s.includes('/itens/frasco_azul_cheio.webp')), fundos.join(' | ')).toBe(true);
+    });
   });
 
   it('em forma de vampiro, abre e esconde as barras de que ele é imune', async () => {

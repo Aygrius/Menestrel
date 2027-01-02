@@ -107,6 +107,13 @@ describe('a janela', () => {
   };
   const abas = () => [...document.querySelectorAll('.modal-inventario [role="tab"]')].map((t) => t.textContent.trim());
 
+  it('o frasco com líquido mostra o líquido (02/01/2027)', () => {
+    window.arteDoFrasco = vi.fn((inst, cat, todos) => (todos.some((x) => x.containerId === inst.instanceId && x.slug === 'racao') ? '/itens/frasco_azul_cheio.webp' : null));
+    try {
+      montar();
+      expect(document.querySelector('.invj-linha[data-item="cinto"] img, [data-item="cinto"] img').getAttribute('src')).toBe('/itens/frasco_azul_cheio.webp');
+    } finally { delete window.arteDoFrasco; }
+  });
   it('desenha as casas do porte, e o item gravado além delas aparece numa livre', () => {
     montar();
     const mochila = document.querySelector('.invj-recipiente[data-recipiente-id="mochila"]');
