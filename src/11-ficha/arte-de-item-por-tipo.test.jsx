@@ -352,12 +352,24 @@ describe('Livre, Selvagem e armas com desenho próprio', () => {
     }
   });
   it.each(['arma-adaga', 'arma-faca', 'arma-faca-de-arremesso', 'arma-punhal', 'arma-lanca-de-cavalaria',
-    'arma-martelo-de-guerra', 'arma-marreta-de-guerra'])('%s', (arte) => {
+    'arma-martelo-de-guerra', 'arma-marreta-de-guerra', 'arma-mangual-duplo'])('%s', (arte) => {
     const cat = { slug: 'x', nome: 'Adaga', categoria_equip: 'arma', slot_equip: 'mao', base: 'arma-leve', arte };
     expect(window.arteDoItem(cat)).toBe('/equip/' + arte + '.webp');
     expect(existsSync('public/equip/' + arte + '.webp')).toBe(true);
   });
   it('Coração de Lena é martelo', () => {
     expect(window.tipoDaArma({ nome: 'Coração de Lena', categoria_equip: 'arma' })).toBe('martelo');
+  });
+});
+
+// 02/01/2027, usuário: "Crie uma imagem para cada equipamento de agricultor, alfaiate, alpinista, etc".
+describe('cada equipamento de ofício tem a sua pintura', () => {
+  it('são 27, pelo slug, e o arquivo existe', () => {
+    const eq = [...window.ARTE_ITEM_SLUG].filter((s) => /^equipamento(_|s_)/.test(s));
+    expect(eq).toHaveLength(27);
+    eq.forEach((slug) => {
+      expect(window.arteDoItem({ slug, nome: 'Equipamento', base: 'equipamento', slot_equip: null })).toBe('/itens/' + slug + '.webp');
+      expect(existsSync('public/itens/' + slug + '.webp'), slug).toBe(true);
+    });
   });
 });

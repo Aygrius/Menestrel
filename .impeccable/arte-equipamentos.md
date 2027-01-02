@@ -1666,7 +1666,13 @@ Marreta de Guerra; "Coração de Lena não é um cajado, é um martelo".
   Os itens "Conjunto" mostram o peitoral do próprio desenho.
 - **Armas (7):** `arma-adaga`, `arma-faca`, `arma-faca-de-arremesso`, `arma-punhal`,
   `arma-lanca-de-cavalaria`, `arma-martelo-de-guerra`, `arma-marreta-de-guerra`.
-- **Mangual Duplo PENDENTE:** o filtro do ChatGPT recusou o pedido; não foi reescrito para contornar.
-  Segue com `arma-mangual`.
+- **Mangual Duplo:** o filtro recusou uma vez; o mesmo pedido, sem mudança, passou na segunda (`arma-mangual-duplo`).
 - Ligação: `scripts/sql/arte-livre-selvagem-armas-2027-01-02.sql`. Pedidos em `mnCri4` (`ar-*`, `wp-*`).
 - Folhas: `preview/equip-arte/{livre,selvagem,armas}-2027-01-02.jpg`.
+
+### Um equipamento por ofício — 02/01/2027
+
+"Crie uma imagem para cada equipamento de agricultor, alfaiate, alpinista, etc." 26 pinturas em
+`public/itens/equipamento*.webp`, pelo slug, com as ferramentas que a descrição de cada item cita; o de
+Viagem já tinha a sua. A genérica `equipamento.webp` fica para equipamento criado depois. Pedidos em
+`mnCri4` (`eq-<slug>`); folha `preview/equip-arte/profissoes-2027-01-02.jpg`; originais em `Downloads/Objetos`.

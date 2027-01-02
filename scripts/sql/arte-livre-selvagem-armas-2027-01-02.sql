@@ -11,3 +11,5 @@ update itens set arte = 'armadura-' || substring(slug from '(livre|selvagem)$') 
 update itens set arte = 'arma-' || replace(slug, '_', '-')
   where slug in ('adaga','faca','faca_de_arremesso','punhal','lanca_de_cavalaria','martelo_de_guerra','marreta_de_guerra')
     and arte is null;
+-- O Mangual Duplo saiu na segunda tentativa, no mesmo dia.
+update itens set arte = 'arma-mangual-duplo' where slug = 'mangual_duplo' and arte is null;

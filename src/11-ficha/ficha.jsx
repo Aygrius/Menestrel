@@ -2368,7 +2368,7 @@ const ARTE_PINTADA = new Set([
   'armadura-selvagem-ombreira', 'armadura-selvagem-perneira-pesada', 'armadura-selvagem-perneira',
   // Armas com desenho próprio (02/01/2027): as adagas comuns, a lança de justa, o martelo e a marreta.
   'arma-adaga', 'arma-faca', 'arma-faca-de-arremesso', 'arma-punhal',
-  'arma-lanca-de-cavalaria', 'arma-martelo-de-guerra', 'arma-marreta-de-guerra',
+  'arma-lanca-de-cavalaria', 'arma-martelo-de-guerra', 'arma-marreta-de-guerra', 'arma-mangual-duplo',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas
@@ -2647,6 +2647,17 @@ const ARTE_ITEM_SLUG = new Set([
   'barcaca', 'barco_a_remo', 'barco_a_remo_60', 'canoa_10', 'caravela', 'carro_de_boi', 'carruagem',
   'carruagem_composta', 'charrete', 'nau', 'treno', 'veleiro',
   'queijo', 'leite', 'sementes',
+  /* Um equipamento por ofício (02/01/2027, usuário: "Crie uma imagem para cada equipamento de
+     agricultor, alfaiate, alpinista, etc"). A genérica "equipamento" fica para o que for criado depois. */
+  'equipamentos_de_estudo', 'equipamento_de_agricultor', 'equipamento_de_alfaiate',
+  'equipamento_de_alpinista', 'equipamento_de_alquimista', 'equipamento_de_artesao',
+  'equipamento_de_cacador', 'equipamento_de_carpinteiro', 'equipamento_de_cartografo',
+  'equipamento_de_cavalheiro', 'equipamento_de_chaveiro', 'equipamento_de_construtor',
+  'equipamento_de_cozinheiro', 'equipamento_de_escrivao', 'equipamento_de_escultor',
+  'equipamento_de_ferreiro', 'equipamento_de_jogador', 'equipamento_de_lenhador',
+  'equipamento_de_maquiador', 'equipamento_de_marinheiro', 'equipamento_de_pescador',
+  'equipamento_de_pintor', 'equipamento_de_torturador', 'equipamento_de_toxicologista',
+  'equipamento_eclesiastico', 'equipamento_medico',
   'racao', 'pederneira', 'tocha', 'flecha', 'lenha', 'hidromel',
   'pena_draconica', 'couro_demoniaco', 'oleo_draconico', 'sangue_draconico', 'pena_demoniaca',
   'marfim_demoniaca', 'oleo_demoniaco', 'couro_draconico', 'marfim_draconica', 'pena_celestial',
