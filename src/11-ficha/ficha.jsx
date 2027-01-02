@@ -2350,6 +2350,25 @@ const ARTE_PINTADA = new Set([
   'armadura-muralha-verrogar-bracal', 'armadura-blur-bracal', 'armadura-celestial-bracal',
   'armadura-dragao-elmo-aberto', 'armadura-dragao-espaldar', 'armadura-dragao-cota-parcial', 'armadura-dragao-avambraco', 'armadura-dragao-guante',
   'armadura-dragao-greva', 'armadura-dragao-perneira', 'armadura-dragao-bota-media', 'armadura-dragao-escudo-aquecedor',
+  /* LIVRE E SELVAGEM (02/01/2027). Usuário: "Crie imagens próprias para os itens Livre (mais
+     pobres e simples) e Selvagem (mais tribais)". As 27 peças de cada um, por itens.arte. */
+  'armadura-livre-avambraco', 'armadura-livre-bota-media', 'armadura-livre-bota-pesada', 'armadura-livre-bracadeira',
+  'armadura-livre-bracal', 'armadura-livre-calca', 'armadura-livre-caneleira', 'armadura-livre-colete',
+  'armadura-livre-cota-completa', 'armadura-livre-cota-parcial', 'armadura-livre-coturno', 'armadura-livre-elmo-aberto',
+  'armadura-livre-elmo-fechado', 'armadura-livre-escudo-aquecedor', 'armadura-livre-escudo-broquel', 'armadura-livre-escudo-pipa',
+  'armadura-livre-espaldar-pesado', 'armadura-livre-espaldar', 'armadura-livre-galea', 'armadura-livre-greva-fechada',
+  'armadura-livre-greva', 'armadura-livre-guante', 'armadura-livre-luva', 'armadura-livre-manopla',
+  'armadura-livre-ombreira', 'armadura-livre-perneira-pesada', 'armadura-livre-perneira',
+  'armadura-selvagem-avambraco', 'armadura-selvagem-bota-media', 'armadura-selvagem-bota-pesada', 'armadura-selvagem-bracadeira',
+  'armadura-selvagem-bracal', 'armadura-selvagem-calca', 'armadura-selvagem-caneleira', 'armadura-selvagem-colete',
+  'armadura-selvagem-cota-completa', 'armadura-selvagem-cota-parcial', 'armadura-selvagem-coturno', 'armadura-selvagem-elmo-aberto',
+  'armadura-selvagem-elmo-fechado', 'armadura-selvagem-escudo-aquecedor', 'armadura-selvagem-escudo-broquel', 'armadura-selvagem-escudo-pipa',
+  'armadura-selvagem-espaldar-pesado', 'armadura-selvagem-espaldar', 'armadura-selvagem-galea', 'armadura-selvagem-greva-fechada',
+  'armadura-selvagem-greva', 'armadura-selvagem-guante', 'armadura-selvagem-luva', 'armadura-selvagem-manopla',
+  'armadura-selvagem-ombreira', 'armadura-selvagem-perneira-pesada', 'armadura-selvagem-perneira',
+  // Armas com desenho próprio (02/01/2027): as adagas comuns, a lança de justa, o martelo e a marreta.
+  'arma-adaga', 'arma-faca', 'arma-faca-de-arremesso', 'arma-punhal',
+  'arma-lanca-de-cavalaria', 'arma-martelo-de-guerra', 'arma-marreta-de-guerra',
 ]);
 
 /* A PINTURA SAI DO TIPO DA PEÇA (26/10/2026). As famílias novas são nomeadas
@@ -2504,10 +2523,10 @@ const ARMA_POR_NOME = [
   ['foice', /\b(foice|reshanta)\b/],
   ['chicote', /\b(chicote|assassina de vampiros)\b/],
   ['mangual', /\bmangual\b/],
-  ['martelo', /\b(martelo|marreta|malho)\b/],
+  ['martelo', /\b(martelo|marreta|malho|coracao de lena)\b/],
   ['maca', /\b(maca|clava|porrete|hongor-tun|estrela da manha)\b/],
   ['cetro', /\bcetro\b/],
-  ['cajado', /\b(cajado|libano da luz|necroptum|coracao de lena)\b/],
+  ['cajado', /\b(cajado|libano da luz|necroptum)\b/],
   ['adaga', /\b(adaga|punhal|faca)\b/],
   ['espada', /\b(espada|montante|sabre|rapieira|crissaegrim|daeva do mar|jagan|kronagar|sagae|vampirus escarlate)\b/],
 ];

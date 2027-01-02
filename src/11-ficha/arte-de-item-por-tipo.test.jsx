@@ -340,3 +340,24 @@ describe('moedas antigas, propriedades, transportes e alimentos novos têm pintu
     expect(window.arteDoItem({ slug: 'carroca', nome: 'Carroça' })).toBe('/itens/carroca.webp');
   });
 });
+
+// 02/01/2027, usuário: "Crie imagens próprias para os itens Livre e Selvagem"; "Crie uma imagem própria
+// para as adagas"; "Coração de Lena não é um cajado, é um martelo". Ligadas por itens.arte.
+describe('Livre, Selvagem e armas com desenho próprio', () => {
+  it('são 27 peças de cada povo, todas com arquivo', () => {
+    for (const povo of ['livre', 'selvagem']) {
+      const pecas = [...window.ARTE_PINTADA].filter((a) => a.startsWith('armadura-' + povo + '-'));
+      expect(pecas).toHaveLength(27);
+      pecas.forEach((a) => expect(existsSync('public/equip/' + a + '.webp'), a).toBe(true));
+    }
+  });
+  it.each(['arma-adaga', 'arma-faca', 'arma-faca-de-arremesso', 'arma-punhal', 'arma-lanca-de-cavalaria',
+    'arma-martelo-de-guerra', 'arma-marreta-de-guerra'])('%s', (arte) => {
+    const cat = { slug: 'x', nome: 'Adaga', categoria_equip: 'arma', slot_equip: 'mao', base: 'arma-leve', arte };
+    expect(window.arteDoItem(cat)).toBe('/equip/' + arte + '.webp');
+    expect(existsSync('public/equip/' + arte + '.webp')).toBe(true);
+  });
+  it('Coração de Lena é martelo', () => {
+    expect(window.tipoDaArma({ nome: 'Coração de Lena', categoria_equip: 'arma' })).toBe('martelo');
+  });
+});

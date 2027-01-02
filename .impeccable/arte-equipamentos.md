@@ -1655,3 +1655,18 @@ trigo, uva, sementes". 50 imagens no ChatGPT, sem bater o limite. Na main, nada 
   material comum sem efeito nem receita. Farinha, Trigo e Uva já existiam com pintura (30/12).
 - Folhas: `preview/equip-arte/moedas-propriedades-transportes-2027-01-02.jpg` e
   `preview/equip-arte/dragao-couro-2027-01-02.jpg`. Pedidos em `mnCri4` (chaves `it-<slug>` e `dr-<peça>`).
+
+### Livre, Selvagem e armas com desenho próprio — 02/01/2027
+
+Pedidos do usuário: "Crie imagens próprias para os itens Livre (mais pobres e simples) e Selvagem
+(mais tribais)"; imagem própria para as adagas, a Lança de Cavalaria, o Mangual Duplo, o Martelo e a
+Marreta de Guerra; "Coração de Lena não é um cajado, é um martelo".
+
+- **Livre (27) e Selvagem (27):** `armadura-livre-<peça>` e `armadura-selvagem-<peça>` em `public/equip`.
+  Os itens "Conjunto" mostram o peitoral do próprio desenho.
+- **Armas (7):** `arma-adaga`, `arma-faca`, `arma-faca-de-arremesso`, `arma-punhal`,
+  `arma-lanca-de-cavalaria`, `arma-martelo-de-guerra`, `arma-marreta-de-guerra`.
+- **Mangual Duplo PENDENTE:** o filtro do ChatGPT recusou o pedido; não foi reescrito para contornar.
+  Segue com `arma-mangual`.
+- Ligação: `scripts/sql/arte-livre-selvagem-armas-2027-01-02.sql`. Pedidos em `mnCri4` (`ar-*`, `wp-*`).
+- Folhas: `preview/equip-arte/{livre,selvagem,armas}-2027-01-02.jpg`.
