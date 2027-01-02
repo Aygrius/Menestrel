@@ -224,7 +224,20 @@ function celulasEmComum(a, b) {
 
    O registro é do módulo (definirObstaculos): a tela da batalha o atualiza a
    cada render com os do mapa. Sem mapa, ou mapa sem lista = campo aberto. */
-const OBSTACULOS_DO_MAPA = {};
+const OBSTACULOS_DO_MAPA = {
+  // Campo de grama (fundo-grama.webp, 02/01/2027).
+  grama: [
+    // a rocha comprida do centro
+    { pts: [[31.8, 25.6], [32.4, 23.4], [35.8, 21.2], [41, 19.6], [45.6, 19.2], [47.2, 20], [46.8, 21.6], [42.5, 23.8], [38, 25.4], [34.8, 25.8]] },
+    // o muro em ruínas, em L
+    { pts: [[53.1, 6.1], [61.6, 6.1], [63.6, 7.8], [62.8, 8.4], [54.5, 8.1], [54.5, 13.6], [55, 14.8], [52.4, 14.5], [53, 13.5]] },
+    // o tronco caído
+    { pts: [[10.4, 32.2], [12.2, 31.2], [13.6, 33.2], [20, 36.2], [25.2, 38.8], [24.6, 39.7], [21, 38.6], [16, 35.8], [12.5, 34.4], [10.3, 34.4]] },
+    // os matacões da esquerda e os da direita
+    { pts: [[13.6, 22.5], [14.4, 20.6], [16.6, 20.1], [18, 21], [18, 22.1], [19.7, 22.8], [19.8, 24.2], [18.6, 24.9], [17.2, 24.8], [17, 26.2], [15.6, 26.8], [13.9, 26], [13.5, 24.6], [14, 23.6]] },
+    { pts: [[69.2, 16.8], [70.2, 15], [71.8, 14.4], [73.6, 15], [74.1, 16.6], [73.6, 18.2], [74.3, 19.6], [73.6, 20.9], [71.4, 21.1], [70.2, 20.6], [68.6, 20.9], [67.1, 20], [67.1, 18.8], [68, 18], [69.8, 18]] },
+  ],
+};
 const SEM_OBSTACULOS = [];
 function obstaculosDoMapa(ambiente) {
   return (Object.prototype.hasOwnProperty.call(OBSTACULOS_DO_MAPA, ambiente || '') && OBSTACULOS_DO_MAPA[ambiente]) || SEM_OBSTACULOS;
