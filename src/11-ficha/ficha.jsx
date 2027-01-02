@@ -2618,6 +2618,16 @@ function arteDoSlot(regiao, cat, profissao) {
    Titânico = dracônico (vermelho e ouro), Profano = infernal (preto e brasa),
    Sagrado = celestial (branco e ouro). */
 const ARTE_ITEM_SLUG = new Set([
+  /* 02/01/2027, usuário: "Imagem própria para as moedas antigas", "para as residências",
+     "para os transportes" e "Crie item e imagem: queijo, leite [...] sementes". A Casa, o
+     Barco e a Carroça seguem com a pintura da base, que já era a deles. */
+  'moeda_cobre2', 'moeda_latao2', 'moeda_prata2', 'moeda_ouro2',
+  'carpintaria', 'casarao', 'casebre', 'castelo', 'choupana', 'escritorio', 'estabulo', 'farol',
+  'fazenda', 'forjaria', 'fortaleza', 'forte', 'guilda', 'taverna', 'igreja', 'mansao', 'moinho',
+  'padaria', 'palacio', 'rancho', 'taverna_e_hospedaria', 'torreao',
+  'barcaca', 'barco_a_remo', 'barco_a_remo_60', 'canoa_10', 'caravela', 'carro_de_boi', 'carruagem',
+  'carruagem_composta', 'charrete', 'nau', 'treno', 'veleiro',
+  'queijo', 'leite', 'sementes',
   'racao', 'pederneira', 'tocha', 'flecha', 'lenha', 'hidromel',
   'pena_draconica', 'couro_demoniaco', 'oleo_draconico', 'sangue_draconico', 'pena_demoniaca',
   'marfim_demoniaca', 'oleo_demoniaco', 'couro_draconico', 'marfim_draconica', 'pena_celestial',

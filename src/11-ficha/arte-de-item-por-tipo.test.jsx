@@ -321,3 +321,22 @@ describe('o frasco de elixir: um vidro, seis cores', () => {
     expect(arte('Sangue Sagrado', { slug: 'sangue_celestial' })).toBe('/itens/sangue_celestial.webp');
   });
 });
+
+// 02/01/2027, usuário: "Imagem própria para as moedas antigas", "para as residências", "para os
+// transportes", "Crie item e imagem: queijo, leite [...] sementes". Pelo slug do catálogo, e o arquivo existe.
+describe('moedas antigas, propriedades, transportes e alimentos novos têm pintura própria', () => {
+  it.each([
+    ['moeda_cobre2', 'moeda_cobre'], ['moeda_ouro2', 'moeda_ouro'], ['castelo', 'casa'], ['taverna', 'casa'],
+    ['torreao', 'casa'], ['caravela', 'barco'], ['canoa_10', 'barco'], ['carruagem', 'carroca'], ['treno', 'carroca'],
+    ['queijo', null], ['leite', null], ['sementes', null],
+  ])('%s', async (slug, base) => {
+    const { existsSync } = await import('node:fs');
+    expect(window.arteDoItem({ slug, base, nome: slug })).toBe('/itens/' + slug + '.webp');
+    expect(existsSync('public/itens/' + slug + '.webp')).toBe(true);
+  });
+  it('a Casa, o Barco e a Carroça seguem com a pintura da base', () => {
+    expect(window.arteDoItem({ slug: 'casa', base: 'casa', nome: 'Casa' })).toBe('/itens/casa.webp');
+    expect(window.arteDoItem({ slug: 'barco', base: 'barco', nome: 'Barco' })).toBe('/itens/barco.webp');
+    expect(window.arteDoItem({ slug: 'carroca', nome: 'Carroça' })).toBe('/itens/carroca.webp');
+  });
+});

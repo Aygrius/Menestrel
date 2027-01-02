@@ -1635,3 +1635,23 @@ O limite voltou às 3h13 e não bateu de novo (41 imagens). Feito e instalado, n
 
 Pedidos das nove peças em `mnCri4` (chaves `it-<arte>`). Segue sem fazer: Mocna e Ricutatis (decisão
 do usuário) e as calças de armadura (`armadura-*-calca`, `pernas-leve`) — perguntar antes.
+
+### Moedas antigas, propriedades, transportes, dragão de couro e alimentos — 02/01/2027
+
+Pedido do usuário (lista colada): "Imagem própria para as moedas antigas", "para as residências",
+"para os transportes", "Refazer todo o conjunto de armadura de escama do dragão, pois é uma armadura
+de couro vermelho de dragão (realista de couro)" e "Crie item e imagem: queijo, leite, farinha,
+trigo, uva, sementes". 50 imagens no ChatGPT, sem bater o limite. Na main, nada publicado.
+
+- **Moedas antigas (4):** `moeda_cobre2/latao2/prata2/ouro2` em `public/itens`, pelo slug
+  (`ARTE_ITEM_SLUG`); cunhagem arcaica com sol de oito raios.
+- **Propriedades (22):** todas menos a Casa (que segue com `casa.webp`), pelo slug.
+- **Transportes (12):** todos menos Barco e Carroça (pintura da base) e a Pérola Fantasma (já tinha).
+- **Escama de Dragão (9):** as nove `armadura-dragao-*` refeitas em couro vermelho de dragão. Os
+  originais verdes ficaram em `Downloads/Armaduras` como `dragao-<peça> (escama verde).png`.
+  A tentativa de fazer tudo numa conversa só demorou (>3 min por peça e duas opções): cada peça saiu
+  de uma conversa própria com a mesma descrição do couro, e o conjunto ficou coerente.
+- **Itens novos (3):** Queijo, Leite (na cuia) e Sementes — `scripts/sql/queijo-leite-sementes-2027-01-02.sql`,
+  material comum sem efeito nem receita. Farinha, Trigo e Uva já existiam com pintura (30/12).
+- Folhas: `preview/equip-arte/moedas-propriedades-transportes-2027-01-02.jpg` e
+  `preview/equip-arte/dragao-couro-2027-01-02.jpg`. Pedidos em `mnCri4` (chaves `it-<slug>` e `dr-<peça>`).
